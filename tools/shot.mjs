@@ -5,7 +5,7 @@
 // Kimenet (stdout, JSON): { file, errors: [...], console: [...], shots: [...] }
 // A képernyőképek <prefix>-<szélesség>.png néven készülnek (alap: scratch/tmp könyvtár).
 import { spawn } from "node:child_process";
-import { mkdtempSync, writeFileSync, rmSync } from "node:fs";
+import { mkdtempSync, writeFileSync, rmSync, readFileSync, existsSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { resolve, join, basename } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -21,16 +21,18 @@ const full = flag("--full"), dark = flag("--dark"), openDetails = flag("--open-d
 const CHROME = process.env.CHROME || "google-chrome";
 
 const profile = mkdtempSync(join(tmpdir(), "matek-chrome-"));
-const port = 9300 + Math.floor(Math.random() * 500);
 const chrome = spawn(CHROME, ["--headless=new", "--no-sandbox", "--disable-gpu", "--hide-scrollbars", "--allow-file-access-from-files",
-  `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`, "about:blank"], { stdio: "ignore" });
+  "--remote-debugging-port=0", `--user-data-dir=${profile}`, "about:blank"], { stdio: "ignore" });
 const cleanup = () => { try { chrome.kill("SIGKILL"); } catch {} try { rmSync(profile, { recursive: true, force: true }); } catch {} };
 process.on("exit", cleanup);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 async function getWs() {
-  for (let i = 0; i < 100; i++) {
+  for (let i = 0; i < 150; i++) {
     try {
+      const pf = join(profile, "DevToolsActivePort");
+      if (!existsSync(pf)) { await sleep(100); continue; }
+      const port = readFileSync(pf, "utf8").split("\n")[0].trim();
       const r = await fetch(`http://127.0.0.1:${port}/json/list`);
       const j = await r.json();
       const p = j.find((t) => t.type === "page");
