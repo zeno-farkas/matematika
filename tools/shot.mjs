@@ -1,0 +1,104 @@
+#!/usr/bin/env node
+// Lecke renderelése fej nélküli Chrome-mal: hibák kigyűjtése + képernyőképek.
+// Használat:
+//   node tools/shot.mjs <html-fájl> [--out <prefix>] [--widths 1280,390] [--full] [--dark] [--open-details]
+// Kimenet (stdout, JSON): { file, errors: [...], console: [...], shots: [...] }
+// A képernyőképek <prefix>-<szélesség>.png néven készülnek (alap: scratch/tmp könyvtár).
+import { spawn } from "node:child_process";
+import { mkdtempSync, writeFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { resolve, join, basename } from "node:path";
+import { pathToFileURL } from "node:url";
+
+const args = process.argv.slice(2);
+if (!args.length) { console.error("usage: node tools/shot.mjs <file.html> [--out prefix] [--widths 1280,390] [--full] [--dark] [--open-details] [--no-shots]"); process.exit(2); }
+const file = resolve(args[0]);
+const opt = (n, d) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : d; };
+const flag = (n) => args.includes(n);
+const outPrefix = opt("--out", join(process.env.SHOT_DIR || tmpdir(), basename(file, ".html")));
+const widths = opt("--widths", "1280,390").split(",").map(Number);
+const full = flag("--full"), dark = flag("--dark"), openDetails = flag("--open-details"), noShots = flag("--no-shots");
+const CHROME = process.env.CHROME || "google-chrome";
+
+const profile = mkdtempSync(join(tmpdir(), "matek-chrome-"));
+const port = 9300 + Math.floor(Math.random() * 500);
+const chrome = spawn(CHROME, ["--headless=new", "--no-sandbox", "--disable-gpu", "--hide-scrollbars", "--allow-file-access-from-files",
+  `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`, "about:blank"], { stdio: "ignore" });
+const cleanup = () => { try { chrome.kill("SIGKILL"); } catch {} try { rmSync(profile, { recursive: true, force: true }); } catch {} };
+process.on("exit", cleanup);
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+async function getWs() {
+  for (let i = 0; i < 100; i++) {
+    try {
+      const r = await fetch(`http://127.0.0.1:${port}/json/list`);
+      const j = await r.json();
+      const p = j.find((t) => t.type === "page");
+      if (p) return p.webSocketDebuggerUrl;
+    } catch {}
+    await sleep(100);
+  }
+  throw new Error("Chrome nem indult el");
+}
+
+const result = { file, errors: [], console: [], shots: [] };
+try {
+  const ws = new WebSocket(await getWs());
+  await new Promise((r, j) => { ws.onopen = r; ws.onerror = j; });
+  let id = 0; const pending = new Map();
+  const listeners = [];
+  ws.onmessage = (m) => {
+    const d = JSON.parse(m.data);
+    if (d.id && pending.has(d.id)) { const { res, rej } = pending.get(d.id); pending.delete(d.id); d.error ? rej(new Error(d.error.message)) : res(d.result); }
+    else listeners.forEach((f) => f(d));
+  };
+  const send = (method, params = {}) => new Promise((res, rej) => { const i = ++id; pending.set(i, { res, rej }); ws.send(JSON.stringify({ id: i, method, params })); });
+  listeners.push((d) => {
+    if (d.method === "Runtime.consoleAPICalled" && (d.params.type === "error" || d.params.type === "warning"))
+      result.console.push(d.params.type + ": " + d.params.args.map((a) => a.value ?? a.description ?? "").join(" "));
+    if (d.method === "Runtime.exceptionThrown") result.errors.push("exception: " + (d.params.exceptionDetails.exception?.description || d.params.exceptionDetails.text));
+    if (d.method === "Log.entryAdded" && d.params.entry.level === "error") result.console.push("log: " + d.params.entry.text + " " + (d.params.entry.url || ""));
+  });
+  await send("Runtime.enable"); await send("Log.enable"); await send("Page.enable");
+  if (dark) await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: "dark" }] });
+
+  for (const w of widths) {
+    const mobile = w < 700;
+    await send("Emulation.setDeviceMetricsOverride", { width: w, height: mobile ? 844 : 900, deviceScaleFactor: 1, mobile });
+    await send("Page.navigate", { url: pathToFileURL(file).href });
+    for (let i = 0; i < 100; i++) {
+      const r = await send("Runtime.evaluate", { expression: "document.documentElement.getAttribute('data-ready')", returnByValue: true });
+      if (r.result.value === "1") break;
+      await sleep(100);
+    }
+    await sleep(600);
+    if (openDetails) await send("Runtime.evaluate", { expression: "document.querySelectorAll('details').forEach(d=>d.open=true)" });
+    if (openDetails) await sleep(300);
+    const ev = await send("Runtime.evaluate", { returnByValue: true, expression: `(() => ({
+      errors: document.documentElement.getAttribute('data-errors') || '',
+      height: document.documentElement.scrollHeight,
+      overflowX: document.documentElement.scrollWidth > window.innerWidth + 1,
+      wideEls: Array.from(document.querySelectorAll('main *')).filter(e => e.getBoundingClientRect().right > window.innerWidth + 1 && !e.closest('.katex-display, table, .geo-board')).slice(0,5).map(e => e.tagName + '.' + e.className),
+      boards: document.querySelectorAll('.geo-board svg, .geo-board canvas').length,
+      geoFigs: document.querySelectorAll('figure.geo').length,
+    }))()` });
+    const v = ev.result.value;
+    if (v.errors) for (const e of v.errors.split(" || ")) if (!result.errors.includes(e)) result.errors.push(e);
+    if (v.overflowX) result.errors.push(`vízszintes túlcsordulás ${w}px szélességen: ${v.wideEls.join(", ")}`);
+    if (v.geoFigs && v.boards < v.geoFigs) result.errors.push(`csak ${v.boards}/${v.geoFigs} JSXGraph-ábra jött létre (${w}px)`);
+    if (!noShots) {
+      const params = { format: "png" };
+      if (full) { params.captureBeyondViewport = true; params.clip = { x: 0, y: 0, width: w, height: Math.min(v.height, 16000), scale: 1 }; }
+      const shot = await send("Page.captureScreenshot", params);
+      const out = `${outPrefix}-${w}${dark ? "-dark" : ""}.png`;
+      writeFileSync(out, Buffer.from(shot.data, "base64"));
+      result.shots.push(out);
+    }
+  }
+  ws.close();
+} catch (e) {
+  result.errors.push("tool: " + e.message);
+}
+console.log(JSON.stringify(result, null, 1));
+cleanup();
+process.exit(result.errors.length ? 1 : 0);
