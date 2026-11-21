@@ -86,6 +86,8 @@ A számozást és a címkét („2. tétel”) a motor teszi ki; a `data-title` 
   - `\tg x`, `\ctg x`; lnko, lkkt; `$a \mid b$` (osztója); `$a \equiv b \pmod{m}$`;
   - szorzás alsóbb szinteken `\cdot`, osztás `:` is lehet; halmazok: `\cup`, `\cap`, `\setminus`, `\emptyset`.
 - Feladatszövegben a számok is képletben legyenek ($5$ cm), hogy egységes legyen a betűtípus.
+- A képlet és az utána közvetlenül következő írásjel vagy rag (`$5$-öt.`) sorvégi szétválását a motor automatikusan megakadályozza – ehhez nem kell kézzel `nowrap`-ot írni; a ragot sima kötőjellel (`-`) írd.
+- A `<summary>` címben is lehet képlet.
 
 ## 6. Ábrák
 
@@ -122,7 +124,7 @@ Minden geometria-lecke és a legtöbb függvény-lecke kapjon ábrát; ahol a mo
 </figure>
 ```
 
-- Színek: `currentColor` (szövegszín) és CSS-változók: `var(--def)`, `var(--thm)`, `var(--example)`, `var(--warn)`, `var(--note)`, `var(--accent)`, `var(--fg-muted)`, `var(--def-soft)` stb. Hex kód ne legyen.
+- Színek: `currentColor` (szövegszín) és CSS-változók: `var(--def)`, `var(--thm)`, `var(--example)`, `var(--warn)`, `var(--note)`, `var(--accent)`, `var(--fg-muted)`, `var(--def-soft)` stb. Élénk rajzszínek (mindkét témában felismerhetők, pl. színfelismeréshez): `var(--red)`, `var(--yellow)`, `var(--green)`, `var(--blue)`, `var(--orange)`, `var(--purple)`, `var(--pink)`, `var(--brown)`. Hex kód ne legyen.
 - Feliratok `<text>`-tel, `font-size` 13–18 a viewBox-hoz mérten; dőlt (`font-style="italic"`) a változóneveknél.
 - Ne szélesebb 560 px-nél logikailag; mobilon kicsinyedik.
 
@@ -141,7 +143,7 @@ Minden geometria-lecke és a legtöbb függvény-lecke kapjon ábrát; ahol a mo
 
 ```bash
 node tools/validate.mjs lessons/3/3-geometria-04.html        # szerkezet, KaTeX, feladatok, linkek
-SHOT_DIR=<scratch-könyvtár> node tools/shot.mjs lessons/3/3-geometria-04.html --full --open-details
+SHOT_DIR=<saját, leckénkénti scratch-könyvtár> node tools/shot.mjs lessons/3/3-geometria-04.html --full --open-details
                                                              # böngészős futtatás: JS/KaTeX/ábrahibák,
                                                              # túlcsordulás 1280 és 390 px-en, képernyőképek
 ```

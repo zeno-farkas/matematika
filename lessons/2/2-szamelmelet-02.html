@@ -1,0 +1,794 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prímszámok és prímtényezős felbontás</title>
+<link rel="stylesheet" href="../../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../vendor/jsxgraph/jsxgraph.css">
+<link rel="stylesheet" href="../../assets/css/main.css">
+<script defer src="../../vendor/katex/katex.min.js"></script>
+<script defer src="../../vendor/katex/contrib/auto-render.min.js"></script>
+<script defer src="../../vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../../curriculum/curriculum.js"></script>
+<script defer src="../../assets/js/app.js"></script>
+</head>
+<body data-lesson="2-szamelmelet-02">
+<main class="lesson">
+
+<h1>Prímszámok és prímtényezős felbontás</h1>
+<p class="lead">Vannak számok, amelyek szorzással nem rakhatók össze kisebb számokból: ezek a prímszámok. Ebben a leckében megtanulod felismerni és kiválogatni őket, minden számot felbontani prímek szorzatára, és ebből a felbontásból leolvasni a szám összes osztóját.</p>
+
+<h2>Miért érdekes?</h2>
+<p>Ha egy házat építünk, téglákból rakjuk össze. A számokat is „építhetjük”: szorzással. Például a $12$ megkapható úgy, hogy $3 \cdot 4$, vagy úgy, hogy $2 \cdot 6$, és a $4$-et, illetve a $6$-ot tovább is bonthatjuk: $12 = 2 \cdot 2 \cdot 3$. A $60$ még több darabból áll: $60 = 2 \cdot 2 \cdot 3 \cdot 5$.</p>
+<p>A $7$-tel viszont nem boldogulunk: hiába próbálkozunk, nem írható fel két, $1$-nél nagyobb szám szorzataként. Csak $7 = 1 \cdot 7$, ez pedig nem bontja kisebb darabokra. Az ilyen számok a szorzás „téglái”: belőlük minden $1$-nél nagyobb szám felépíthető, ők maguk viszont nem bonthatók tovább.</p>
+
+<figure class="svg small">
+  <svg viewBox="0 0 360 180" role="img" aria-label="Számok téglákból: 12 egyenlő 2 szor 2 szor 3, 60 egyenlő 2 szor 2 szor 3 szor 5, a 7 csak egyetlen tégla">
+    <g font-size="20" fill="currentColor" text-anchor="end">
+      <text x="62" y="42">12 =</text>
+      <text x="62" y="102">60 =</text>
+      <text x="62" y="162">7 =</text>
+    </g>
+    <g stroke-width="2">
+      <rect x="74" y="15" width="44" height="40" rx="7" fill="var(--def-soft)" stroke="var(--def)"/>
+      <rect x="136" y="15" width="44" height="40" rx="7" fill="var(--def-soft)" stroke="var(--def)"/>
+      <rect x="198" y="15" width="44" height="40" rx="7" fill="var(--example-soft)" stroke="var(--example)"/>
+      <rect x="74" y="75" width="44" height="40" rx="7" fill="var(--def-soft)" stroke="var(--def)"/>
+      <rect x="136" y="75" width="44" height="40" rx="7" fill="var(--def-soft)" stroke="var(--def)"/>
+      <rect x="198" y="75" width="44" height="40" rx="7" fill="var(--example-soft)" stroke="var(--example)"/>
+      <rect x="260" y="75" width="44" height="40" rx="7" fill="var(--note-soft)" stroke="var(--note)"/>
+      <rect x="74" y="135" width="44" height="40" rx="7" fill="var(--thm-soft)" stroke="var(--thm)"/>
+    </g>
+    <g font-size="20" text-anchor="middle" font-weight="bold">
+      <text x="96" y="42" fill="var(--def)">2</text><text x="158" y="42" fill="var(--def)">2</text><text x="220" y="42" fill="var(--example)">3</text>
+      <text x="96" y="102" fill="var(--def)">2</text><text x="158" y="102" fill="var(--def)">2</text><text x="220" y="102" fill="var(--example)">3</text><text x="282" y="102" fill="var(--note)">5</text>
+      <text x="96" y="162" fill="var(--thm)">7</text>
+    </g>
+    <g font-size="20" text-anchor="middle" fill="currentColor">
+      <text x="127" y="41">·</text><text x="189" y="41">·</text>
+      <text x="127" y="101">·</text><text x="189" y="101">·</text><text x="251" y="101">·</text>
+    </g>
+    <text x="132" y="161" font-size="14" fill="var(--fg-muted)">nem bontható tovább</text>
+  </svg>
+  <figcaption>A számok felépíthetők „téglákból” szorzással. Ugyanaz a szám mindig ugyanazokat a téglákat jelenti.</figcaption>
+</figure>
+
+<p>Ugyanezt korongokkal is kipróbálhatod. A szorzást téglalap alakú elrendezéssel is el lehet képzelni: $12 = 3 \cdot 4$, mert $12$ korong kirakható $3$ sorba, soronként $4$-gyel. Az alábbi ábrán a korongokat úgy osztjuk ki a sorok között, mint a kártyát: körbe-körbe, egyesével. Ha minden sorba ugyanannyi jut, téglalapot kaptunk.</p>
+
+<figure class="geo small" data-bbox="-0.8,3.6,13,-10.6" data-hint="Húzd a két csúszka pontját: az egyik a korongok számát, a másik a sorok számát állítja.">
+  <script type="text/geo">
+    const N = b.create('slider', [[0.5, -8.9], [7.5, -8.9], [1, 12, 24]], {name: 'korong', snapWidth: 1, precision: 0});
+    const R = b.create('slider', [[0.5, -9.9], [7.5, -9.9], [2, 5, 8]], {name: 'sor', snapWidth: 1, precision: 0,
+      fillColor: C.orange, strokeColor: C.orange, highline: {strokeColor: C.orange}});
+    const n = () => Math.round(N.Value()), r = () => Math.round(R.Value());
+    const dots = [];
+    for (let i = 0; i < 24; i++) {
+      const P = b.create('point', [() => (i < n() ? Math.floor(i / r()) : -50), () => -(i % r())], {visible: false, fixed: true, withLabel: false});
+      dots.push(b.create('circle', [P, 0.38], {fixed: true, highlight: false, strokeColor: C.blue, strokeWidth: 1.5, fillColor: C.blue, fillOpacity: 0.55}));
+    }
+    let last = '';
+    const paint = () => {
+      const key = n() + ',' + r();
+      if (key === last) return;
+      last = key;
+      const full = r() * Math.floor(n() / r());
+      dots.forEach((d, i) => {
+        const col = (i >= full) ? C.red : C.blue;
+        d.setAttribute({strokeColor: col, fillColor: col});
+      });
+    };
+    b.on('update', paint);
+    paint();
+    b.create('text', [-0.5, 2.85, () => {
+      if (r() > n()) return 'Több sor, mint korong – válassz kevesebb sort!';
+      const q = Math.floor(n() / r()), m = n() % r();
+      return m === 0 ? n() + ' = ' + r() + ' · ' + q + ': minden sorban ' + q + ' korong.'
+                     : n() + ' : ' + r() + ' = ' + q + ', maradék ' + m + ': nem egyformák a sorok.';
+    }], {fontSize: 14, fixed: true, highlight: false});
+    b.create('text', [-0.5, 1.6, () => {
+      if (r() > n()) return '';
+      const m = n() % r();
+      if (m !== 0) return 'A piros korongok a maradék.';
+      if (r() === n()) return 'Ez csak egyetlen oszlop.';
+      return 'Igazi téglalap!';
+    }], {fontSize: 14, fixed: true, highlight: false, strokeColor: C.muted});
+  </script>
+  <figcaption>Állítsd a korongok számát $12$-re, és keresd meg, hány sorral kapsz téglalapot! Utána próbáld ki a $7,\ 11,\ 13,\ 17,\ 19,\ 23$ számokat: ezeknél akárhány sort választasz (ha kevesebb a sor, mint a korong), mindig marad piros korong.</figcaption>
+</figure>
+
+<p>Az ilyen „téglalapba nem rakható” számokat <em>prímszámoknak</em> nevezzük. Ezek a számelmélet legfontosabb szereplői.</p>
+
+<h2>Prímszámok és összetett számok</h2>
+<p>Ebben a leckében „szám” alatt mindig az $1, 2, 3, 4, \ldots$ számok valamelyikét értjük. Emlékezz: $a \mid b$ azt jelenti, hogy $a$ osztója $b$-nek, vagyis $b$ felírható $a \cdot (\text{valami})$ alakban. Minden számnak osztója az $1$ és saját maga. A kérdés az, van-e <em>más</em> osztója is.</p>
+
+<p>Írjuk fel az első néhány szám összes osztóját (párosával keresve, ahogy az előző leckében tanultuk)!</p>
+<table>
+  <thead><tr><th>szám</th><th>osztói</th><th>osztók száma</th></tr></thead>
+  <tbody>
+    <tr><td>$1$</td><td>$1$</td><td>$1$</td></tr>
+    <tr><td>$2$</td><td>$1,\ 2$</td><td>$2$</td></tr>
+    <tr><td>$3$</td><td>$1,\ 3$</td><td>$2$</td></tr>
+    <tr><td>$4$</td><td>$1,\ 2,\ 4$</td><td>$3$</td></tr>
+    <tr><td>$5$</td><td>$1,\ 5$</td><td>$2$</td></tr>
+    <tr><td>$6$</td><td>$1,\ 2,\ 3,\ 6$</td><td>$4$</td></tr>
+    <tr><td>$7$</td><td>$1,\ 7$</td><td>$2$</td></tr>
+    <tr><td>$8$</td><td>$1,\ 2,\ 4,\ 8$</td><td>$4$</td></tr>
+    <tr><td>$9$</td><td>$1,\ 3,\ 9$</td><td>$3$</td></tr>
+    <tr><td>$10$</td><td>$1,\ 2,\ 5,\ 10$</td><td>$4$</td></tr>
+    <tr><td>$11$</td><td>$1,\ 11$</td><td>$2$</td></tr>
+    <tr><td>$12$</td><td>$1,\ 2,\ 3,\ 4,\ 6,\ 12$</td><td>$6$</td></tr>
+  </tbody>
+</table>
+<p>Három csoport rajzolódik ki. Van egy szám, amelynek csak egyetlen osztója van (az $1$). Vannak számok, amelyeknek pontosan két osztójuk van ($2, 3, 5, 7, 11$). És vannak, amelyeknek kettőnél több ($4, 6, 8, 9, 10, 12$).</p>
+
+<div class="box def" data-title="prímszám">
+  <p>Az olyan számot, amelynek <strong>pontosan két osztója</strong> van (az $1$ és saját maga), <strong>prímszámnak</strong> vagy röviden <strong>prímnek</strong> nevezzük.</p>
+  <p>A legkisebb prímek: $2, 3, 5, 7, 11, 13, 17, 19, 23, 29, \ldots$</p>
+</div>
+
+<div class="box def" data-title="összetett szám">
+  <p>Az olyan számot, amelynek <strong>kettőnél több osztója</strong> van, <strong>összetett számnak</strong> nevezzük. Például a $15$ összetett, mert osztói $1, 3, 5, 15$.</p>
+  <p>Ha egy szám összetett, akkor van az $1$-től és önmagától különböző osztója is, és ezért felírható <strong>két nála kisebb, $1$-nél nagyobb szám szorzataként</strong>: például $15 = 3 \cdot 5$, $12 = 2 \cdot 6$.</p>
+</div>
+
+<div class="box note" data-title="Az 1 se nem prím, se nem összetett">
+  <p>Az $1$-nek csak egyetlen osztója van: saját maga. Ez nem „pontosan kettő”, tehát az $1$ <strong>nem prím</strong>. De nem is „kettőnél több”, ezért <strong>nem is összetett</strong>. Az $1$ egy külön csoportot alkot egymagában.</p>
+  <p>Minden $1$-nél nagyobb szám tehát vagy prím, vagy összetett – a kettő közül pontosan az egyik. (Később azt is meglátod, miért jó, hogy az $1$-et nem soroljuk a prímek közé.)</p>
+</div>
+
+<p>A korongos ábra nyelvén: egy összetett szám korongjai kirakhatók igazi téglalapba (legalább $2$ sorba, soronként legalább $2$-vel), egy prím korongjai viszont csak egyetlen sorba.</p>
+
+<div class="box note" data-title="A 2 az egyetlen páros prím">
+  <p>Minden páros szám osztható $2$-vel. Ha egy páros szám $2$-nél nagyobb, akkor az $1$, a $2$ és saját maga már három különböző osztó, tehát összetett. Így a $2$ az egyetlen páros prím; az összes többi prím páratlan.</p>
+  <p>Fordítva viszont nem igaz: <em>nem</em> minden páratlan szám prím! A <span class="nowrap">$9 = 3 \cdot 3$,</span> a <span class="nowrap">$15 = 3 \cdot 5$,</span> a <span class="nowrap">$21 = 3 \cdot 7$,</span> a $25 = 5 \cdot 5$ páratlan, mégis összetett.</p>
+</div>
+
+<div class="box example" data-title="prím, összetett vagy egyik sem?">
+  <p><strong>Feladat.</strong> Döntsd el a következő számokról: $1$, $2$, $17$, $27$, $51$.</p>
+  <p><strong>Megoldás.</strong></p>
+  <ul>
+    <li>$1$: se nem prím, se nem összetett (csak egy osztója van).</li>
+    <li>$2$: prím, osztói $1$ és $2$.</li>
+    <li>$17$: nem osztható $2$-vel, $3$-mal <span class="nowrap">($1 + 7 = 8$),</span> $4$-gyel, $5$-tel, … – ha végigpróbáljuk, $1$ és $17$ között nincs osztója. Prím.</li>
+    <li>$27$: a számjegyösszeg $2 + 7 = 9$, ez osztható $3$-mal, tehát $3 \mid 27$. Összetett: $27 = 3 \cdot 9$.</li>
+    <li>$51$: ránézésre „prímnek tűnik”, de a számjegyösszeg $5 + 1 = 6$, tehát $3 \mid 51$, és $51 = 3 \cdot 17$. Összetett!</li>
+  </ul>
+  <p><em>Mire figyeljünk?</em> A $3$-mal való oszthatóságot a számjegyösszeg gyorsan elárulja. Az $51, 57, 87, 91$ számok gyakran becsapják az embert: mindegyik összetett.</p>
+</div>
+
+<h2>Eratoszthenész szitája</h2>
+<p>Hogyan gyűjthetjük össze az összes prímet $100$-ig? Végigpróbálhatnánk minden számot egyenként, de van egy sokkal ügyesebb módszer. Nem a prímeket keressük, hanem az összetett számokat húzzuk ki – ami megmarad, az a prím. Olyan ez, mint a szita: a felesleg kihullik, a lényeg fennmarad.</p>
+
+<div class="box method" data-title="Eratoszthenész szitája 100-ig">
+  <ol>
+    <li>Írd fel a számokat $1$-től $100$-ig egy $10 \times 10$-es táblázatba. Az $1$-et húzd ki, mert nem prím.</li>
+    <li>A legkisebb ki nem húzott szám a $2$. Ez prím: karikázd be! Húzd ki a $2$ összes többi többszörösét: $4, 6, 8, 10, \ldots$ (minden második számot).</li>
+    <li>A következő ki nem húzott szám a $3$. Prím: karikázd be, és húzd ki a többszöröseit: $6, 9, 12, \ldots$ (minden harmadik számot; amelyik már ki van húzva, azzal nem kell törődni).</li>
+    <li>A következő ki nem húzott szám az $5$, utána a $7$. Ugyanígy: bekarikázod, és kihúzod a többszöröseit.</li>
+    <li>Ekkor kész vagy: ami ki nincs húzva, az mind prím.</li>
+  </ol>
+</div>
+
+<figure class="geo small" data-bbox="-0.6,1.6,9.6,-11.2" data-hint="Húzd a csúszka pontját lépésről lépésre, 0-tól 5-ig!">
+  <script type="text/geo">
+    const P = [2, 3, 5, 7], K = [C.blue, C.orange, C.green, C.purple];
+    const s = b.create('slider', [[1.4, -10.5], [7.4, -10.5], [0, 0, 5]], {name: 'lépés', snapWidth: 1, precision: 0});
+    const cells = [];
+    for (let n = 1; n <= 100; n++) {
+      const x = (n - 1) % 10, y = -Math.floor((n - 1) / 10);
+      const p = P.find((q) => n % q === 0);
+      const kind = n === 1 ? 'egy' : (p === undefined ? 'nagyprim' : (p === n ? 'kisprim' : 'osszetett'));
+      const k = p === undefined ? -1 : P.indexOf(p);
+      const box = b.create('polygon', [[x - 0.47, y + 0.47], [x + 0.47, y + 0.47], [x + 0.47, y - 0.47], [x - 0.47, y - 0.47]], {
+        fixed: true, highlight: false, fillColor: C.bg, fillOpacity: 0,
+        vertices: {visible: false}, borders: {strokeColor: C.grid, strokeWidth: 1, highlight: false, fixed: true}
+      });
+      const M = b.create('point', [x, y], {visible: false, fixed: true, withLabel: false});
+      const ring = b.create('circle', [M, 0.41], {fixed: true, highlight: false, strokeWidth: 2.5, strokeColor: C.red, fillOpacity: 0, visible: false});
+      const cross = b.create('segment', [[x - 0.33, y - 0.33], [x + 0.33, y + 0.33]], {fixed: true, highlight: false, strokeWidth: 2, strokeColor: C.gray, visible: false,
+        point1: {visible: false, fixed: true}, point2: {visible: false, fixed: true}});
+      const txt = b.create('text', [x, y, String(n)], {anchorX: 'middle', anchorY: 'middle', fontSize: 13, fixed: true, highlight: false});
+      cells.push({n, kind, k, box, ring, cross, txt});
+    }
+    let last = -1;
+    const paint = () => {
+      const t = Math.round(s.Value());
+      if (t === last) return;
+      last = t;
+      for (const c of cells) {
+        let fill = null, crossed = false, ring = null;
+        if (c.kind === 'egy') { crossed = true; fill = C.gray; }
+        else if (c.kind === 'osszetett' && t >= c.k + 1) { crossed = true; fill = K[c.k]; }
+        else if (c.kind === 'kisprim' && t >= c.k + 1) { ring = t === 5 ? C.red : K[c.k]; }
+        else if (c.kind === 'nagyprim' && t === 5) { ring = C.red; }
+        c.box.setAttribute({fillColor: fill || C.bg, fillOpacity: fill ? 0.3 : 0});
+        c.cross.setAttribute({visible: crossed, strokeColor: fill || C.gray});
+        c.ring.setAttribute({visible: ring !== null, strokeColor: ring || C.red});
+        c.txt.setAttribute({strokeColor: crossed ? C.muted : C.fg});
+      }
+    };
+    b.on('update', paint);
+    paint();
+    const msg = [
+      'Az 1 nem prím: kihúzzuk.',
+      '2 prím. Kihúzzuk többszöröseit 4-től.',
+      '3 prím. Kihúzzuk többszöröseit 9-től.',
+      '5 prím. Kihúzzuk többszöröseit 25-től.',
+      '7 prím. Kihúzzuk többszöröseit 49-től.',
+      'Kész! 25 prím maradt (piros karika).'
+    ];
+    b.create('text', [-0.5, 0.95, () => msg[Math.round(s.Value())]], {fontSize: 14, fixed: true, highlight: false});
+  </script>
+  <figcaption>Eratoszthenész szitája lépésenként. A kihúzott számok színe mutatja, melyik prím többszöröseként húztuk ki őket először: kék a $2$, narancs a $3$, zöld az $5$, lila a $7$.</figcaption>
+</figure>
+
+<p>A szita végén ez a $25$ prím marad $100$-ig:</p>
+<p style="text-align:center">$2,\ 3,\ 5,\ 7,\ 11,\ 13,\ 17,\ 19,\ 23,\ 29,\ 31,\ 37,\ 41,$<br>$43,\ 47,\ 53,\ 59,\ 61,\ 67,\ 71,\ 73,\ 79,\ 83,\ 89,\ 97.$</p>
+
+<p>Két kérdés jogosan felmerül.</p>
+<p><strong>1. Miért kezdhetjük a kihúzást a prím önmagával vett szorzatánál?</strong> Nézzük a $7$-et! A $7$ kisebb többszörösei: $14 = 2 \cdot 7$, $21 = 3 \cdot 7$, $28 = 4 \cdot 7$, $35 = 5 \cdot 7$, $42 = 6 \cdot 7$. Ezek mindegyike egy $7$-nél kisebb prímnek is többszöröse ($14$ és $28$ a $2$-nek, $21$ a $3$-nak, $35$ az $5$-nek, $42$ a $2$-nek), ezért korábban már kihúztuk őket. Az első „új” többszörös a $7 \cdot 7 = 49$.</p>
+<p><strong>2. Miért állhatunk meg a $7$ után?</strong> A következő prím a $11$, de a $11$ többszöröseit sem kellene már kihúzni: $22, 33, \ldots, 99$ közül mindegyik $11$-nél kisebb szám többszöröse is, tehát már ki van húzva. Az első új többszörös a $11 \cdot 11 = 121$ lenne – ez viszont már nagyobb $100$-nál. Ugyanez igaz a $13$-ra, $17$-re, … is. Az alábbi tétel ezt általánosan is megmutatja.</p>
+
+<div class="box history">
+  <p>Eratoszthenész görög tudós volt, aki az i.&nbsp;e.&nbsp;3. században élt, és az egyiptomi Alexandria híres könyvtárát vezette. Nemcsak a róla elnevezett szitát találta ki: elsőként mérte meg elég pontosan a Föld kerületét is – pusztán árnyékok hosszából és egy kis geometriából.</p>
+</div>
+
+<h2>Hogyan döntsük el, prím-e egy szám?</h2>
+<p>Ha egy szám prím voltát akarjuk ellenőrizni, nem kell minden nála kisebb számmal megpróbálni az osztást. A következő tétel megmondja, mikor hagyhatjuk abba.</p>
+
+<div class="box thm" data-title="a legkisebb osztó">
+  <p>Legyen egy szám összetett. Vegyük az $1$-nél nagyobb osztói közül a <strong>legkisebbet</strong>. Erről az osztóról igaz, hogy</p>
+  <ol>
+    <li><strong>prím</strong>, és</li>
+    <li>önmagával szorozva legfeljebb akkora, mint az eredeti szám.</li>
+  </ol>
+</div>
+
+<div class="box proof">
+  <p>Egy példán követjük végig, de a gondolatmenet minden összetett számra ugyanígy működik. Legyen a szám $91$, és tegyük fel, hogy a legkisebb, $1$-nél nagyobb osztóját már megtaláltuk: ez a $7$, és $91 = 7 \cdot 13$.</p>
+  <p><strong>1. A legkisebb osztó prím.</strong> Ha nem volna prím, akkor neki is volna egy $1$-nél nagyobb, nála kisebb osztója. Ez az osztó a számnak is osztója volna. (Például: ha $3 \mid 12$ és $12 \mid 36$, akkor $36 = 12 \cdot 3 = 3 \cdot 4 \cdot 3$, tehát $3 \mid 36$ is igaz. Az osztó osztója is osztó.) Ekkor viszont találtunk volna egy még kisebb, $1$-nél nagyobb osztót – ez ellentmond annak, hogy a legkisebbet vettük. Tehát a legkisebb osztó prím.</p>
+  <p><strong>2. A legkisebb osztó önmagával szorozva sem nagyobb a számnál.</strong> A számot felírtuk két szám szorzataként: (legkisebb osztó) $\cdot$ (a másik tényező), mint $91 = 7 \cdot 13$. A másik tényező is osztója a számnak, és nagyobb $1$-nél (különben a legkisebb osztó maga a szám volna, de egy összetett számnak van nála kisebb, $1$-nél nagyobb osztója). Mivel a legkisebbet vettük, a másik tényező legalább akkora, mint a legkisebb osztó: $13 \ge 7$. Ha a másik tényezőt kicseréljük a legkisebb osztóra, a szorzat nem nő: $7 \cdot 7 \le 7 \cdot 13 = 91$.</p>
+</div>
+
+<div class="box method" data-title="prímteszt próbaosztással">
+  <p>El akarjuk dönteni, hogy egy szám prím-e. Sorra elosztjuk a prímekkel: $2, 3, 5, 7, 11, 13, \ldots$</p>
+  <ul>
+    <li>Ha valamelyik osztja, a szám <strong>összetett</strong>.</li>
+    <li>Csak azokat a prímeket kell kipróbálni, amelyek önmagukkal szorozva nem nagyobbak a számnál. Ha egyik sem osztja, a szám <strong>prím</strong>.</li>
+  </ul>
+  <p>Miért elég ennyi? Ha a szám összetett volna, a tétel szerint lenne olyan prímosztója, amely önmagával szorozva legfeljebb akkora, mint a szám – és ezt a próbálgatás során megtaláltuk volna.</p>
+</div>
+
+<p>Ezért elég a szitában a $7$-ig menni: minden $100$-nál nem nagyobb összetett számnak van olyan prímosztója, amely önmagával szorozva legfeljebb $100$. Mivel $7 \cdot 7 = 49$, de $11 \cdot 11 = 121$, ez a prímosztó csak $2$, $3$, $5$ vagy $7$ lehet.</p>
+
+<div class="box example" data-title="a 91 és a 97">
+  <p><strong>Feladat.</strong> Prím-e a $91$? És a $97$?</p>
+  <p><strong>Megoldás.</strong> Mindkét szám kisebb $100$-nál, és $11 \cdot 11 = 121 \gt 100$, ezért elég a $2$, $3$, $5$, $7$ prímekkel próbálkozni.</p>
+  <p><em>$91$:</em> páratlan, tehát $2$-vel nem osztható; számjegyösszege $9 + 1 = 10$, tehát $3$-mal sem; nem $0$-ra vagy $5$-re végződik, tehát $5$-tel sem. A $7$-tel: $91 : 7 = 13$, maradék nélkül! Tehát $91 = 7 \cdot 13$ összetett.</p>
+  <p><em>$97$:</em> páratlan; számjegyösszege $16$, nem osztható $3$-mal; nem $0$-ra vagy $5$-re végződik; $97 : 7 = 13$, maradék $6$. Egyik sem osztja, tehát a $97$ prím.</p>
+</div>
+
+<div class="box example" data-title="egy háromjegyű szám">
+  <p><strong>Feladat.</strong> Prím-e a $143$?</p>
+  <p><strong>Megoldás.</strong> Mely prímeket kell kipróbálni? $11 \cdot 11 = 121 \le 143$, de <span class="nowrap">$13 \cdot 13 = 169 \gt 143$.</span> Tehát a $2, 3, 5, 7, 11$ prímeket.</p>
+  <ul>
+    <li>$2$: a $143$ páratlan. Nem osztja.</li>
+    <li>$3$: a számjegyösszeg $1 + 4 + 3 = 8$. Nem osztja.</li>
+    <li>$5$: nem $0$-ra vagy $5$-re végződik. Nem osztja.</li>
+    <li>$7$: $143 : 7 = 20$, maradék $3$. Nem osztja.</li>
+    <li>$11$: $143 : 11 = 13$, maradék nélkül! Osztja.</li>
+  </ul>
+  <p>Tehát $143 = 11 \cdot 13$ összetett. Ha a $11$ sem osztotta volna, akkor már tudnánk, hogy prím.</p>
+</div>
+
+<h2>Prímtényezős felbontás</h2>
+<p>Most visszatérünk a „téglákhoz”. Ha egy szám összetett, felírhatjuk két kisebb szám szorzataként. Ha ezek közül valamelyik még mindig összetett, azt is szétbontjuk, és így tovább. A tényezők egyre kisebbek, ezért ez nem tarthat örökké: egyszer minden tényező prím lesz.</p>
+
+<div class="box def" data-title="prímtényezős felbontás">
+  <p>Egy szám <strong>prímtényezős felbontása</strong> az, amikor a számot <strong>prímszámok szorzataként</strong> írjuk fel. A szorzat tényezőit a szám <strong>prímtényezőinek</strong> nevezzük.</p>
+  <p>Szokás szerint a prímeket növekvő sorrendbe írjuk, és az ismétlődő tényezőket hatványként írjuk:
+  $$72 = 2 \cdot 2 \cdot 2 \cdot 3 \cdot 3 = 2^3 \cdot 3^2.$$
+  A csak egyszer szereplő prímnek nem írunk kitevőt: $60 = 2^2 \cdot 3 \cdot 5$. Egy prím „felbontása” egyetlen tényezőből áll: $7 = 7$.</p>
+  <p>(Régebbi neve: <em>törzstényezős felbontás</em>; a prímet <em>törzsszámnak</em> is hívják.)</p>
+</div>
+
+<h3>1. módszer: az osztófa</h3>
+<p>Írd fel a számot felülre, és bontsd két tényezőre, amelyik eszedbe jut. Ha egy tényező prím, karikázd be – az egy „levél”, ott a fa véget ér. Ha összetett, azt is bontsd tovább. A végén a bekarikázott prímek szorzata adja a felbontást.</p>
+
+<figure class="svg">
+  <svg viewBox="0 0 520 262" role="img" aria-label="A 72 két különböző osztófája. Bal: 72 = 8 · 9, 8 = 2 · 4, 4 = 2 · 2, 9 = 3 · 3. Jobb: 72 = 6 · 12, 6 = 2 · 3, 12 = 3 · 4, 4 = 2 · 2. Mindkettőben a levelek: három 2-es és két 3-as.">
+    <g stroke="var(--fg-muted)" stroke-width="1.6">
+      <line x1="122" y1="40" x2="88" y2="76"/><line x1="138" y1="40" x2="172" y2="76"/>
+      <line x1="74" y1="100" x2="56" y2="134"/><line x1="86" y1="100" x2="104" y2="134"/>
+      <line x1="174" y1="100" x2="162" y2="134"/><line x1="186" y1="100" x2="200" y2="134"/>
+      <line x1="104" y1="160" x2="92" y2="194"/><line x1="116" y1="160" x2="128" y2="194"/>
+      <line x1="382" y1="40" x2="338" y2="76"/><line x1="398" y1="40" x2="442" y2="76"/>
+      <line x1="324" y1="100" x2="306" y2="134"/><line x1="336" y1="100" x2="354" y2="134"/>
+      <line x1="444" y1="100" x2="426" y2="134"/><line x1="456" y1="100" x2="474" y2="134"/>
+      <line x1="474" y1="160" x2="462" y2="194"/><line x1="486" y1="160" x2="498" y2="194"/>
+    </g>
+    <g fill="var(--example-soft)" stroke="var(--example)" stroke-width="2">
+      <circle cx="50" cy="150" r="16"/><circle cx="158" cy="150" r="16"/><circle cx="204" cy="150" r="16"/>
+      <circle cx="88" cy="210" r="16"/><circle cx="132" cy="210" r="16"/>
+      <circle cx="300" cy="150" r="16"/><circle cx="360" cy="150" r="16"/><circle cx="420" cy="150" r="16"/>
+      <circle cx="458" cy="210" r="16"/><circle cx="502" cy="210" r="16"/>
+    </g>
+    <g font-size="18" text-anchor="middle" fill="currentColor">
+      <text x="130" y="34" font-weight="bold">72</text>
+      <text x="80" y="94">8</text><text x="180" y="94">9</text>
+      <text x="110" y="154">4</text>
+      <text x="390" y="34" font-weight="bold">72</text>
+      <text x="330" y="94">6</text><text x="450" y="94">12</text>
+      <text x="480" y="154">4</text>
+    </g>
+    <g font-size="18" text-anchor="middle" fill="var(--example)" font-weight="bold">
+      <text x="50" y="156">2</text><text x="158" y="156">3</text><text x="204" y="156">3</text>
+      <text x="88" y="216">2</text><text x="132" y="216">2</text>
+      <text x="300" y="156">2</text><text x="360" y="156">3</text><text x="420" y="156">3</text>
+      <text x="458" y="216">2</text><text x="502" y="216">2</text>
+    </g>
+    <g font-size="18" text-anchor="middle" fill="var(--fg-muted)">
+      <text x="130" y="254">2 · 2 · 2 · 3 · 3</text>
+      <text x="390" y="254">2 · 2 · 2 · 3 · 3</text>
+    </g>
+  </svg>
+  <figcaption>A $72$ két különböző osztófája: bal oldalt $72 = 8 \cdot 9$-cel, jobb oldalt $72 = 6 \cdot 12$-vel kezdtünk. A bekarikázott levelek mégis ugyanazok: három $2$-es és két $3$-as.</figcaption>
+</figure>
+
+<h3>2. módszer: a lépcsős osztás</h3>
+<p>Az osztófa szép, de nagy számoknál könnyű elveszni benne. A lépcsős osztás rendszeresebb: mindig a lehető legkisebb prímmel osztunk.</p>
+
+<div class="box method" data-title="lépcsős osztás">
+  <ol>
+    <li>Húzz egy függőleges vonalat. Bal oldalára, felülre írd a számot.</li>
+    <li>Keresd meg a legkisebb prímet, amely osztja (előbb a $2$-t próbáld, aztán a $3$-at, az $5$-öt, a $7$-et, …). Írd a vonal jobb oldalára.</li>
+    <li>Végezd el az osztást, a hányadost írd a szám alá, a vonal bal oldalára.</li>
+    <li>Ismételd a hányadossal, amíg $1$-et nem kapsz.</li>
+    <li>A jobb oldali oszlop számai a prímtényezők.</li>
+  </ol>
+  <p>Az oszthatósági szabályok itt nagyon hasznosak: a $2$-t az utolsó jegy, a $3$-at a számjegyösszeg, az $5$-öt az utolsó jegy mutatja meg.</p>
+</div>
+
+<div class="box example" data-title="a 360 felbontása">
+  <p><strong>Feladat.</strong> Bontsd fel a $360$-at prímtényezőkre!</p>
+  <p><strong>Megoldás.</strong>
+  $$\begin{array}{r|l}
+  360 & 2\\
+  180 & 2\\
+  90 & 2\\
+  45 & 3\\
+  15 & 3\\
+  5 & 5\\
+  1 &
+  \end{array}$$
+  A gondolatmenet soronként: a $360$ páros, osztjuk $2$-vel: $180$. Ez is páros: $90$. Ez is páros: $45$. A $45$ páratlan, de számjegyösszege $9$, tehát osztható $3$-mal: $15$. A $15$ is osztható $3$-mal: $5$. Az $5$ prím, osztjuk önmagával: $1$. Kész.</p>
+  <p>Tehát $360 = 2 \cdot 2 \cdot 2 \cdot 3 \cdot 3 \cdot 5 = 2^3 \cdot 3^2 \cdot 5$.</p>
+  <p><em>Ellenőrzés:</em> $8 \cdot 9 \cdot 5 = 72 \cdot 5 = 360$. ✓</p>
+</div>
+
+<div class="box example" data-title="ha nagyobb prím is kell">
+  <p><strong>Feladat.</strong> Bontsd fel az $1001$-et prímtényezőkre!</p>
+  <p><strong>Megoldás.</strong> Az $1001$ páratlan, a számjegyösszege $2$ (nem osztható $3$-mal), és nem $0$-ra vagy $5$-re végződik. Jöhet a $7$: $1001 : 7 = 143$, maradék nélkül. A $143$-ról fentebb már kiderült, hogy $11 \cdot 13$.
+  $$\begin{array}{r|l}
+  1001 & 7\\
+  143 & 11\\
+  13 & 13\\
+  1 &
+  \end{array}$$
+  Tehát $1001 = 7 \cdot 11 \cdot 13$.</p>
+</div>
+
+<h3>A felbontás egyértelműsége</h3>
+<p>Az osztófás ábrán két különböző úton indultunk el, és ugyanazokat a prímeket kaptuk. Próbáld ki a $360$-nal is: kezdheted $360 = 10 \cdot 36$-tal, vagy $360 = 4 \cdot 90$-nel, vagy $360 = 12 \cdot 30$-cal – mindig három $2$-es, két $3$-as és egy $5$-ös lesz a vége. Ez nem véletlen.</p>
+
+<div class="box thm" data-title="a felbontás egyértelmű">
+  <p>Minden $1$-nél nagyobb szám felírható prímszámok szorzataként, és ez a felírás – a tényezők sorrendjétől eltekintve – <strong>egyértelmű</strong>: akárhogyan bontjuk is fel a számot, mindig ugyanazokat a prímeket kapjuk, mindegyiket ugyanannyiszor.</p>
+</div>
+
+<p>Azt, hogy a felbontás <em>létezik</em>, már láttuk: az összetett tényezőket addig bontjuk, amíg csak prímek maradnak. Azt viszont, hogy minden úton <em>ugyanaz</em> jön ki, most még csak tapasztalatként fogadjuk el: sok-sok példán kipróbálhatod, és mindig igaz lesz. A bizonyítás nem könnyű; a középiskolában fogjuk megismerni, és ott „a számelmélet alaptétele” néven szerepel.</p>
+
+<div class="box note" data-title="Ezért nem prím az 1">
+  <p>Ha az $1$-et is prímnek neveznénk, a felbontás többé nem volna egyértelmű: $6 = 2 \cdot 3 = 1 \cdot 2 \cdot 3 = 1 \cdot 1 \cdot 2 \cdot 3 = \ldots$ – végtelen sok különböző „prímtényezős felbontás” lenne. Az $1$ semmit nem tesz hozzá a szorzathoz, nem „tégla”. Ezért kényelmes kihagyni a prímek közül.</p>
+</div>
+
+<h2>Osztók leolvasása a felbontásból</h2>
+<p>A prímtényezős felbontás egyik legnagyobb haszna, hogy belőle egy szám összes osztója rendszeresen felírható, és meg is számolható – úgy, hogy egyet sem felejtünk ki.</p>
+
+<p>Nézzük a $72 = 2^3 \cdot 3^2 = 2 \cdot 2 \cdot 2 \cdot 3 \cdot 3$ számot! Ha egy szám osztója a $72$-nek, akkor a $72$ felírható (osztó) $\cdot$ (valami) alakban. Bontsuk fel mindkét tényezőt prímekre, és írjuk egymás mellé a két felbontást: ez a $72$ egy prímtényezős felbontása. Az egyértelműség miatt ez csak a $2 \cdot 2 \cdot 2 \cdot 3 \cdot 3$ lehet. Tehát:</p>
+<ul>
+  <li>a $72$ egy osztójának felbontásában <strong>csak $2$-es és $3$-as</strong> szerepelhet (más prím nem);</li>
+  <li><strong>legfeljebb három</strong> $2$-es és <strong>legfeljebb két</strong> $3$-as.</li>
+</ul>
+<p>És fordítva: ha kiválasztunk legfeljebb három $2$-est és legfeljebb két $3$-ast, és összeszorozzuk őket, a $72$ egy osztóját kapjuk, mert a ki nem választott prímek szorzata éppen a „valami”. Például $2 \cdot 3 \cdot 3 = 18$ osztó, mert a megmaradt $2 \cdot 2 = 4$-gyel szorozva $18 \cdot 4 = 72$.</p>
+
+<p>Egy osztó tehát két részből áll: egy „$2$-es részből” (ez lehet $1$, ha nincs benne $2$-es, vagy $2$, $2^2 = 4$, $2^3 = 8$) és egy „$3$-as részből” ($1$, $3$ vagy $3^2 = 9$). Rendezzük ezeket egy szorzótáblába!</p>
+
+<figure class="svg small">
+  <svg viewBox="0 0 310 200" role="img" aria-label="A 72 osztói szorzótáblában: az oszlopok fejlécei 1, 2, 4, 8, a sorok fejlécei 1, 3, 9; a cellák 1, 2, 4, 8, 3, 6, 12, 24, 9, 18, 36, 72">
+    <rect x="60" y="50" width="240" height="138" fill="var(--thm-soft)" stroke="none"/>
+    <g stroke="var(--border)" stroke-width="1.5">
+      <line x1="60" y1="96" x2="300" y2="96"/><line x1="60" y1="142" x2="300" y2="142"/>
+      <line x1="120" y1="50" x2="120" y2="188"/><line x1="180" y1="50" x2="180" y2="188"/><line x1="240" y1="50" x2="240" y2="188"/>
+    </g>
+    <rect x="60" y="50" width="240" height="138" fill="none" stroke="var(--thm)" stroke-width="2"/>
+    <line x1="10" y1="50" x2="300" y2="50" stroke="currentColor" stroke-width="2"/>
+    <line x1="60" y1="10" x2="60" y2="188" stroke="currentColor" stroke-width="2"/>
+    <text x="35" y="37" text-anchor="middle" font-size="18" fill="var(--fg-muted)">·</text>
+    <g font-size="18" text-anchor="middle" fill="var(--def)" font-weight="bold">
+      <text x="90" y="37">1</text><text x="150" y="37">2</text><text x="210" y="37">4</text><text x="270" y="37">8</text>
+    </g>
+    <g font-size="18" text-anchor="middle" fill="var(--example)" font-weight="bold">
+      <text x="35" y="79">1</text><text x="35" y="125">3</text><text x="35" y="171">9</text>
+    </g>
+    <g font-size="18" text-anchor="middle" fill="currentColor">
+      <text x="90" y="79">1</text><text x="150" y="79">2</text><text x="210" y="79">4</text><text x="270" y="79">8</text>
+      <text x="90" y="125">3</text><text x="150" y="125">6</text><text x="210" y="125">12</text><text x="270" y="125">24</text>
+      <text x="90" y="171">9</text><text x="150" y="171">18</text><text x="210" y="171">36</text><text x="270" y="171" font-weight="bold" fill="var(--thm)">72</text>
+    </g>
+  </svg>
+  <figcaption>A $72$ osztói. Felül (kékkel) a $2$-es rész lehetőségei, balra (zölddel) a $3$-as részé; minden cellában a kettő szorzata áll. A $4$ oszlop és $3$ sor $4 \cdot 3 = 12$ cellát ad.</figcaption>
+</figure>
+
+<p>A táblázat minden cellája a $72$ egy osztója, és minden osztó pontosan egyszer szerepel benne (az egyértelműség miatt). A $72$ osztói tehát:
+$$1,\ 2,\ 3,\ 4,\ 6,\ 8,\ 9,\ 12,\ 18,\ 24,\ 36,\ 72,$$
+összesen $12$ darab. A számolás egyszerű: a $2$-es részre $4$ lehetőség van (nulla, egy, két vagy három $2$-es), a $3$-as részre $3$ (nulla, egy vagy két $3$-as), és a táblázat $4 \cdot 3 = 12$ cellás téglalap.</p>
+
+<div class="box method" data-title="az osztók száma">
+  <p>Írd fel a szám prímtényezős felbontását hatványokkal. Minden prímnél nézd meg, hányszor szerepel (ez a kitevője; ha nincs kitevő, akkor $1$-szer), és adj hozzá $1$-et – ennyiféle lehet az osztóban az ehhez a prímhez tartozó rész. Ezeket a számokat szorozd össze.</p>
+  <p>Például $72 = 2^3 \cdot 3^2$: $(3 + 1) \cdot (2 + 1) = 4 \cdot 3 = 12$ osztó.</p>
+</div>
+
+<div class="box warn">
+  <p>Az „$1$ hozzáadása” azért kell, mert az osztóban egy prím <em>egyáltalán nem is</em> szerepelhet. A $2^3$-ból a $2$-es rész nem csak $2$, $4$, $8$ lehet, hanem $1$ is. Aki ezt elfelejti, a $72$-re $3 \cdot 2 = 6$ osztót kapna – pedig $12$ van.</p>
+</div>
+
+<div class="box example" data-title="a 360 osztóinak száma">
+  <p><strong>Feladat.</strong> Hány osztója van a $360$-nak?</p>
+  <p><strong>Megoldás.</strong> Fentebb láttuk: $360 = 2^3 \cdot 3^2 \cdot 5 = 72 \cdot 5$. Egy osztóban a $2$-es és a $3$-as rész ugyanaz lehet, mint a $72$ osztóinál – ez a fenti $12$ cella –, és ezen felül vagy nincs benne $5$-ös, vagy egy van. Az osztók tehát: a $72$ összes osztója ($12$ darab), és ezek $5$-szörösei ($12$ darab: $5, 10, 15, 20, 30, 40, 45, 60, 90, 120, 180, 360$). Összesen $12 \cdot 2 = 24$ osztó.</p>
+  <p>A szabállyal: $(3 + 1) \cdot (2 + 1) \cdot (1 + 1) = 4 \cdot 3 \cdot 2 = 24$. ✓</p>
+</div>
+
+<div class="box example" data-title="a 100 osztói">
+  <p><strong>Feladat.</strong> Írd fel a $100$ összes osztóját!</p>
+  <p><strong>Megoldás.</strong> $100 = 2^2 \cdot 5^2$. A $2$-es rész: $1, 2, 4$; az $5$-ös rész: $1, 5, 25$. A szorzótábla:</p>
+  <table>
+    <thead><tr><th>$\cdot$</th><th>$1$</th><th>$2$</th><th>$4$</th></tr></thead>
+    <tbody>
+      <tr><th>$1$</th><td>$1$</td><td>$2$</td><td>$4$</td></tr>
+      <tr><th>$5$</th><td>$5$</td><td>$10$</td><td>$20$</td></tr>
+      <tr><th>$25$</th><td>$25$</td><td>$50$</td><td>$100$</td></tr>
+    </tbody>
+  </table>
+  <p>Az osztók: $1, 2, 4, 5, 10, 20, 25, 50, 100$, összesen $3 \cdot 3 = 9$. Mivel a $100 = 10 \cdot 10$ négyzetszám, az osztók páros keresésénél a $10$ „önmagával áll párban” – ezért lett páratlan sok osztó.</p>
+</div>
+
+<h2>Mikor osztható egy szám 6-tal, 12-vel?</h2>
+<p>Az előző leckében megismerted a $2$-vel, $3$-mal, $4$-gyel, $5$-tel, $9$-cel, $10$-zel, $25$-tel és $100$-zal való oszthatóság szabályait. A $6$-ra és a $12$-re nincs ilyen egyszerű, számjegyekre vonatkozó szabály – de a prímtényezős felbontás segítségével a meglévő szabályokból összerakhatjuk őket.</p>
+
+<div class="box thm" data-title="oszthatóság 6-tal">
+  <p>Egy szám pontosan akkor osztható $6$-tal, ha osztható $2$-vel <strong>és</strong> $3$-mal is.</p>
+  <p>Gyakorlatban: ha <strong>páros</strong>, és a <strong>számjegyeinek összege osztható $3$-mal</strong>.</p>
+</div>
+
+<div class="box proof">
+  <p><em>Ha a szám osztható $6$-tal</em>, akkor felírható $6 \cdot (\text{valami}) = 2 \cdot 3 \cdot (\text{valami})$ alakban, tehát $2$-vel és $3$-mal is osztható.</p>
+  <p><em>Fordítva:</em> ha a szám osztható $2$-vel, akkor felírható $2 \cdot (\text{valami})$ alakban; a „valamit” prímekre bontva a szám egy felbontását kapjuk, amelyben van $2$-es. Az egyértelműség miatt tehát a szám prímtényezős felbontásában van $2$-es. Ugyanígy, mert osztható $3$-mal, a felbontásában van $3$-as is. Ez két különböző prím, tehát a felbontásban a $2$ és a $3$ is ott van, így a szám felírható $2 \cdot 3 \cdot (\text{a többi prím}) = 6 \cdot (\text{a többi prím})$ alakban. Vagyis osztható $6$-tal.</p>
+</div>
+
+<div class="box thm" data-title="oszthatóság 12-vel">
+  <p>Egy szám pontosan akkor osztható $12$-vel, ha osztható $4$-gyel <strong>és</strong> $3$-mal is.</p>
+  <p>Gyakorlatban: ha az <strong>utolsó két jegyéből álló szám osztható $4$-gyel</strong>, és a <strong>számjegyösszege osztható $3$-mal</strong>.</p>
+</div>
+<p>Az indoklás ugyanaz: $12 = 2^2 \cdot 3$. Ha a szám osztható $4 = 2 \cdot 2$-vel, akkor a felbontásában legalább két $2$-es van; ha $3$-mal is, akkor van $3$-as is. Így a felbontásból kiválasztható $2 \cdot 2 \cdot 3 = 12$.</p>
+
+<div class="box warn" data-title="12 nem „2 és 6”!">
+  <p>Csábító, hogy mivel $12 = 2 \cdot 6$, elég megnézni a $2$-vel és a $6$-tal való oszthatóságot. Ez <strong>hibás</strong>! A $18$ osztható $2$-vel is és $6$-tal is, de $12$-vel nem.</p>
+  <p>Mi a baj? $18 = 2 \cdot 3^2$: ebben csak <em>egy</em> $2$-es van. A $2$-vel és a $6$-tal való oszthatóság mindkettő „ugyanazt az egy $2$-est” használja. A $12$-hez viszont <em>két</em> $2$-es kell. Ezért kell a $12$-t úgy szétbontani, hogy a darabjai ne tartalmazzanak közös prímet: $12 = 4 \cdot 3$.</p>
+</div>
+
+<div class="box method" data-title="összetett osztóval való oszthatóság">
+  <p>Bontsd fel az osztót prímtényezőkre, és csoportosítsd az egyforma prímeket: $12 = 2^2 \cdot 3 = 4 \cdot 3$, $18 = 2 \cdot 3^2 = 2 \cdot 9$, $20 = 2^2 \cdot 5 = 4 \cdot 5$, $36 = 2^2 \cdot 3^2 = 4 \cdot 9$, $45 = 3^2 \cdot 5 = 9 \cdot 5$. A szám pontosan akkor osztható az osztóval, ha osztható mindegyik csoporttal. Így például (a $\iff$ jel azt jelenti: „pontosan akkor, ha”):</p>
+  <ul>
+    <li>$15$-tel osztható $\iff$ osztható $3$-mal és $5$-tel;</li>
+    <li>$18$-cal osztható $\iff$ osztható $2$-vel és $9$-cel;</li>
+    <li>$36$-tal osztható $\iff$ osztható $4$-gyel és $9$-cel.</li>
+  </ul>
+</div>
+
+<div class="box example" data-title="osztható-e 12-vel?">
+  <p><strong>Feladat.</strong> Osztható-e $12$-vel a $2724$? És a $2718$?</p>
+  <p><strong>Megoldás.</strong> <em>$2724$:</em> az utolsó két jegy $24$, ez osztható $4$-gyel. A számjegyösszeg $2 + 7 + 2 + 4 = 15$, ez osztható $3$-mal. Tehát a $2724$ osztható $12$-vel. (Valóban: $2724 = 12 \cdot 227$.)</p>
+  <p><em>$2718$:</em> a számjegyösszeg $18$, tehát $3$-mal (sőt $9$-cel) osztható; és páros, tehát $6$-tal is osztható. De az utolsó két jegy $18$, ez nem osztható $4$-gyel. Tehát a $2718$ <strong>nem</strong> osztható $12$-vel.</p>
+</div>
+
+<div class="box example" data-title="oszthatóság a felbontásból">
+  <p><strong>Feladat.</strong> Legyen $A = 2^3 \cdot 3^2 \cdot 7$. Osztható-e $A$ a következő számokkal: $12$, $14$, $63$, $27$, $10$, $16$? (Nem kell kiszámolni $A$ értékét!)</p>
+  <p><strong>Megoldás.</strong> $A$ felbontásában három $2$-es, két $3$-as és egy $7$-es van. Egy szám akkor osztója $A$-nak, ha a felbontása „kifér” ebbe:</p>
+  <ul>
+    <li>$12 = 2^2 \cdot 3$: két $2$-es és egy $3$-as – kifér. <strong>Osztója.</strong></li>
+    <li>$14 = 2 \cdot 7$: kifér. <strong>Osztója.</strong></li>
+    <li>$63 = 3^2 \cdot 7$: kifér. <strong>Osztója.</strong></li>
+    <li>$27 = 3^3$: három $3$-as kellene, de csak kettő van. <strong>Nem osztója.</strong></li>
+    <li>$10 = 2 \cdot 5$: $5$-ös nincs $A$ felbontásában. <strong>Nem osztója.</strong></li>
+    <li>$16 = 2^4$: négy $2$-es kellene, csak három van. <strong>Nem osztója.</strong></li>
+  </ul>
+  <p><em>Ellenőrzés:</em> $A = 8 \cdot 9 \cdot 7 = 504$, és valóban $504 = 12 \cdot 42 = 14 \cdot 36 = 63 \cdot 8$, míg $504 : 27$, $504 : 10$, $504 : 16$ maradékot ad.</p>
+</div>
+
+<h2>Gyakori hibák</h2>
+<div class="box warn">
+  <ul>
+    <li><strong>„Az $1$ prím.”</strong> Nem: a prímnek pontosan két osztója van, az $1$-nek csak egy.</li>
+    <li><strong>„Minden páratlan szám prím.”</strong> Nem: $9$, $15$, $21$, $25$, $27$, $33$, $35$, $39$, $45$, $49$, $51$, … páratlan, mégis összetett.</li>
+    <li><strong>„A $2$ nem prím, mert páros.”</strong> De igen: osztói $1$ és $2$, pontosan kettő. Ő az egyetlen páros prím.</li>
+    <li><strong>A felbontásban összetett szám maradt.</strong> A $72 = 2^3 \cdot 9$ nem prímtényezős felbontás, mert a $9$ nem prím. Helyesen: $72 = 2^3 \cdot 3^2$.</li>
+    <li><strong>Az osztók számolásánál kimarad az $1$.</strong> A $72 = 2^3 \cdot 3^2$ osztóinak száma $(3+1)\cdot(2+1) = 12$, nem $3 \cdot 2 = 6$.</li>
+    <li><strong>Hatvány és szorzat összekeverése.</strong> $2^3 = 2 \cdot 2 \cdot 2 = 8$, nem $2 \cdot 3 = 6$.</li>
+    <li><strong>A próbaosztás túl korai abbahagyása.</strong> A $91$-et nem osztja $2$, $3$, $5$ – de a $7$ igen! Addig kell próbálni, amíg a prím önmagával szorozva nagyobb nem lesz a számnál.</li>
+  </ul>
+</div>
+
+<details class="more"><summary>Kitekintés: hány prím van?</summary>
+  <p>A prímek egyre ritkábbak: $1$ és $100$ között $25$ van, $901$ és $1000$ között már csak $14$. Elfogynak-e egyszer? Nem! Ezt már i.&nbsp;e.&nbsp;300 körül tudta a görög Eukleidész, és a gondolatmenete ma is gyönyörű.</p>
+  <p>Tegyük fel, hogy valaki felsorolta az általa ismert összes prímet, például: $2, 3, 5, 7$. Szorozzuk össze őket, és adjunk hozzá $1$-et: $2 \cdot 3 \cdot 5 \cdot 7 + 1 = 211$. Ezt a számot a felsorolt prímek egyike sem osztja, mert bármelyikkel osztva $1$ a maradék. De a $211$-nek (mint minden $1$-nél nagyobb számnak) van prímosztója – tehát van olyan prím, amely nincs a felsorolásban. (Itt maga a $211$ prím.) Bárhogy sorolunk fel prímeket, a módszer mindig talál egy újat: $2 \cdot 3 \cdot 5 \cdot 7 \cdot 11 \cdot 13 + 1 = 30031 = 59 \cdot 509$, és sem az $59$, sem az $509$ nem volt a listán. Prímből tehát <strong>végtelen sok</strong> van.</p>
+  <p>A ma ismert legnagyobb prímek óriásiak: 2024-ben találtak egy olyat, amelynek több mint $41$ millió számjegye van. Kiírva több ezer könyvoldalt töltene meg.</p>
+</details>
+
+<div class="box history">
+  <p>A prímekről ma is sok mindent nem tudunk. 1742-ben Christian Goldbach egy Leonhard Eulernek írt levelében vetette fel azt a sejtést, amelyet ma így mondunk: minden $2$-nél nagyobb páros szám felírható két prím összegeként: $4 = 2 + 2$, $6 = 3 + 3$, $8 = 3 + 5$, $10 = 5 + 5 = 3 + 7$, … Számítógépekkel óriási számokig ellenőrizték, és mindig igaz volt – mégsem tudja senki bebizonyítani. Ez a <em>Goldbach-sejtés</em>, a matematika egyik leghíresebb megoldatlan kérdése.</p>
+</div>
+
+<h2>Feladatok</h2>
+
+<div class="exercise" data-difficulty="1">
+  <p>Melyik szám prím? (Több helyes válasz is lehet.)</p>
+  <ul class="mc">
+    <li data-correct>$29$</li>
+    <li data-correct>$41$</li>
+    <li data-correct>$53$</li>
+    <li>$69$</li>
+    <li>$77$</li>
+    <li>$81$</li>
+    <li>$93$</li>
+  </ul>
+  <details class="hint"><p>Nézd meg a számjegyösszegeket (oszthatóság $3$-mal), és próbáld ki a $7$-et is!</p></details>
+  <details class="solution">
+    <p>Mivel mindegyik szám kisebb $100$-nál, elég a $2$, $3$, $5$, $7$ prímekkel próbálkozni. Egyik szám sem páros, és egyik sem végződik $0$-ra vagy $5$-re.</p>
+    <ul>
+      <li>$69$, $81$, $93$: a számjegyösszegük $15$, $9$, $12$, mindegyik osztható $3$-mal. Valóban: $69 = 3 \cdot 23$, $81 = 3 \cdot 27$, $93 = 3 \cdot 31$. Összetettek.</li>
+      <li>$77$: a számjegyösszeg $14$, a $3$ nem osztja; de $77 : 7 = 11$, tehát $77 = 7 \cdot 11$, összetett.</li>
+      <li>$29$: számjegyösszege $11$, és $29 : 7 = 4$, maradék $1$. Prím.</li>
+      <li>$41$: számjegyösszege $5$, és $41 : 7 = 5$, maradék $6$. Prím.</li>
+      <li>$53$: számjegyösszege $8$, és $53 : 7 = 7$, maradék $4$. Prím.</li>
+    </ul>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="1">
+  <p>Hány prímszám van $50$ és $100$ között?</p>
+  <div class="check" data-answer="10" data-unit="darab"></div>
+  <details class="hint"><p>Használd a szitát, vagy a lecke prímlistáját!</p></details>
+  <details class="solution"><p>A szita szerint ezek: $53, 59, 61, 67, 71, 73, 79, 83, 89, 97$. Ez $10$ prím. (Az $50$ és a $100$ maga nem prím, így nem számít, hogy beleértjük-e őket.)</p></details>
+</div>
+
+<div class="exercise" data-difficulty="1">
+  <p>Melyik a $60$ prímtényezős felbontása?</p>
+  <ul class="mc">
+    <li>$2 \cdot 30$</li>
+    <li>$4 \cdot 3 \cdot 5$</li>
+    <li data-correct>$2^2 \cdot 3 \cdot 5$</li>
+    <li>$2 \cdot 3 \cdot 5$</li>
+    <li>$2^2 \cdot 15$</li>
+  </ul>
+  <details class="solution"><p>Lépcsős osztással: $60 : 2 = 30$, $30 : 2 = 15$, $15 : 3 = 5$, $5 : 5 = 1$, tehát $60 = 2 \cdot 2 \cdot 3 \cdot 5 = 2^2 \cdot 3 \cdot 5$. A $2 \cdot 30$, a $4 \cdot 3 \cdot 5$ és a $2^2 \cdot 15$ ugyan $60$-at ad, de van bennük összetett tényező ($30$, $4$, $15$), tehát nem prímtényezős felbontások. A $2 \cdot 3 \cdot 5$ pedig csak $30$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="1">
+  <p>Bontsd fel lépcsős osztással prímtényezőkre: <strong>a)</strong> $84$; <strong>b)</strong> $90$; <strong>c)</strong> $126$. Írd be a $126$ legnagyobb prímtényezőjét!</p>
+  <div class="check" data-answer="7"></div>
+  <details class="solution">
+    <p><strong>a)</strong> $84 : 2 = 42$, $42 : 2 = 21$, $21 : 3 = 7$, $7 : 7 = 1$. Tehát $84 = 2^2 \cdot 3 \cdot 7$.</p>
+    <p><strong>b)</strong> $90 : 2 = 45$, $45 : 3 = 15$, $15 : 3 = 5$, $5 : 5 = 1$. Tehát $90 = 2 \cdot 3^2 \cdot 5$.</p>
+    <p><strong>c)</strong> $126 : 2 = 63$, $63 : 3 = 21$, $21 : 3 = 7$, $7 : 7 = 1$. Tehát $126 = 2 \cdot 3^2 \cdot 7$, a legnagyobb prímtényező a $7$.</p>
+    <p>$$\begin{array}{r|l} 126 & 2\\ 63 & 3\\ 21 & 3\\ 7 & 7\\ 1 & \end{array}$$</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="1">
+  <p>Melyik szám prímtényezős felbontása $2^2 \cdot 3 \cdot 5^2$?</p>
+  <div class="check" data-answer="300"></div>
+  <details class="solution"><p>$2^2 = 4$ és $5^2 = 25$, így a szám $4 \cdot 3 \cdot 25$. Ügyesen csoportosítva: $4 \cdot 25 = 100$, és $100 \cdot 3 = 300$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Melyik szám prím? (Több helyes válasz is lehet.)</p>
+  <ul class="mc">
+    <li>$119$</li>
+    <li data-correct>$127$</li>
+    <li>$133$</li>
+    <li data-correct>$139$</li>
+    <li>$187$</li>
+  </ul>
+  <details class="hint"><p>Mivel $13 \cdot 13 = 169$, a $169$-nél kisebb számoknál elég a $2, 3, 5, 7, 11$ prímeket kipróbálni. A $187$-nél a $13$-at is.</p></details>
+  <details class="solution">
+    <p>Egyik szám sem páros, és egyik sem végződik $0$-ra vagy $5$-re, ezért a $2$ és az $5$ egyiket sem osztja.</p>
+    <ul>
+      <li>$119$: számjegyösszeg $11$, a $3$ nem osztja; de $119 : 7 = 17$. Tehát $119 = 7 \cdot 17$, összetett.</li>
+      <li>$127$: számjegyösszeg $10$; $127 : 7 = 18$, maradék $1$; $127 : 11 = 11$, maradék $6$. Mivel $13 \cdot 13 = 169 \gt 127$, nem kell tovább próbálni: prím.</li>
+      <li>$133$: $133 : 7 = 19$. Tehát $133 = 7 \cdot 19$, összetett.</li>
+      <li>$139$: számjegyösszeg $13$; $139 : 7 = 19$, maradék $6$; $139 : 11 = 12$, maradék $7$. Mivel $169 \gt 139$, kész: prím.</li>
+      <li>$187$: $187 : 11 = 17$. Tehát $187 = 11 \cdot 17$, összetett.</li>
+    </ul>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Bontsd fel a $48$-at prímtényezőkre, és írd fel az összes osztóját! Hány osztója van?</p>
+  <div class="check" data-answer="10" data-unit="darab"></div>
+  <details class="solution">
+    <p>$48 : 2 = 24$, $24 : 2 = 12$, $12 : 2 = 6$, $6 : 2 = 3$, $3 : 3 = 1$, tehát $48 = 2^4 \cdot 3$.</p>
+    <p>A $2$-es rész lehet $1, 2, 4, 8, 16$ ($5$ lehetőség), a $3$-as rész $1$ vagy $3$ ($2$ lehetőség). Az osztók:</p>
+    <table>
+      <thead><tr><th>$\cdot$</th><th>$1$</th><th>$2$</th><th>$4$</th><th>$8$</th><th>$16$</th></tr></thead>
+      <tbody>
+        <tr><th>$1$</th><td>$1$</td><td>$2$</td><td>$4$</td><td>$8$</td><td>$16$</td></tr>
+        <tr><th>$3$</th><td>$3$</td><td>$6$</td><td>$12$</td><td>$24$</td><td>$48$</td></tr>
+      </tbody>
+    </table>
+    <p>Összesen $(4 + 1) \cdot (1 + 1) = 5 \cdot 2 = 10$ osztó: $1, 2, 3, 4, 6, 8, 12, 16, 24, 48$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Hány osztója van az $1001$-nek? (Felbontását a leckében már megkaptuk.)</p>
+  <div class="check" data-answer="8" data-unit="darab"></div>
+  <details class="solution">
+    <p>$1001 = 7 \cdot 11 \cdot 13$. Minden prím egyszer szerepel, így mindegyikről csak azt kell eldönteni, benne van-e az osztóban vagy sem: $2 \cdot 2 \cdot 2 = 8$ lehetőség. Az osztók: $1$, $7$, $11$, $13$, $7 \cdot 11 = 77$, $7 \cdot 13 = 91$, $11 \cdot 13 = 143$, $7 \cdot 11 \cdot 13 = 1001$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Melyik szám osztható $6$-tal? (Több helyes válasz is lehet.)</p>
+  <ul class="mc">
+    <li data-correct>$234$</li>
+    <li>$316$</li>
+    <li data-correct>$534$</li>
+    <li>$1113$</li>
+    <li data-correct>$1002$</li>
+    <li>$2005$</li>
+  </ul>
+  <details class="solution">
+    <p>A szám legyen páros, és a számjegyösszege legyen osztható $3$-mal.</p>
+    <ul>
+      <li>$234$: páros, $2 + 3 + 4 = 9$. Osztható $6$-tal ($234 = 6 \cdot 39$).</li>
+      <li>$316$: páros, de $3 + 1 + 6 = 10$. Nem osztható.</li>
+      <li>$534$: páros, $5 + 3 + 4 = 12$. Osztható ($534 = 6 \cdot 89$).</li>
+      <li>$1113$: $1 + 1 + 1 + 3 = 6$, tehát $3$-mal osztható – de páratlan! Nem osztható $6$-tal.</li>
+      <li>$1002$: páros, $1 + 0 + 0 + 2 = 3$. Osztható ($1002 = 6 \cdot 167$).</li>
+      <li>$2005$: páratlan. Nem osztható.</li>
+    </ul>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Melyik szám osztható $12$-vel? (Több helyes válasz is lehet.)</p>
+  <ul class="mc">
+    <li data-correct>$1836$</li>
+    <li>$2418$</li>
+    <li data-correct>$3324$</li>
+    <li>$726$</li>
+    <li>$1230$</li>
+  </ul>
+  <details class="hint"><p>$12 = 4 \cdot 3$. Nézd az utolsó két jegyet és a számjegyösszeget!</p></details>
+  <details class="solution">
+    <ul>
+      <li>$1836$: $36$ osztható $4$-gyel, és $1 + 8 + 3 + 6 = 18$ osztható $3$-mal. Osztható $12$-vel ($1836 = 12 \cdot 153$).</li>
+      <li>$2418$: a $18$ nem osztható $4$-gyel. Nem osztható $12$-vel (pedig $6$-tal igen!).</li>
+      <li>$3324$: $24$ osztható $4$-gyel, $3 + 3 + 2 + 4 = 12$ osztható $3$-mal. Osztható ($3324 = 12 \cdot 277$).</li>
+      <li>$726$: a $26$ nem osztható $4$-gyel. Nem osztható.</li>
+      <li>$1230$: a $30$ nem osztható $4$-gyel. Nem osztható.</li>
+    </ul>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Milyen számjegy kerülhet a $\square$ helyére, hogy az $5\square4$ háromjegyű szám osztható legyen $12$-vel? Add meg az összes lehetőséget!</p>
+  <div class="check" data-type="set" data-answer="0;6" data-placeholder="pl. 1;2"></div>
+  <details class="solution">
+    <p>A szám pontosan akkor osztható $12$-vel, ha $4$-gyel és $3$-mal is osztható.</p>
+    <p><em>$4$-gyel:</em> az utolsó két jegyből álló szám, a $\square 4$ legyen osztható $4$-gyel. A $4$-re végződő kétjegyű számok közül (és a $04$) ezek jók: $04$, $24$, $44$, $64$, $84$. Tehát a hiányzó jegy $0$, $2$, $4$, $6$ vagy $8$.</p>
+    <p><em>$3$-mal:</em> a számjegyösszeg $5 + \square + 4 = 9 + \square$ legyen osztható $3$-mal, tehát a hiányzó jegy $0$, $3$, $6$ vagy $9$.</p>
+    <p>Mindkét feltétel csak a $0$-ra és a $6$-ra teljesül: $504 = 12 \cdot 42$ és $564 = 12 \cdot 47$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Hányféleképpen írható fel a $30$ két prímszám összegeként? (A $7 + 23$ és a $23 + 7$ ugyanannak számít.)</p>
+  <div class="check" data-answer="3"></div>
+  <details class="solution">
+    <p>Vegyük sorra a $15$-nél nem nagyobb prímeket ($2, 3, 5, 7, 11, 13$) – a kisebbik tag ezek közül kerül ki –, és nézzük meg, prím-e a $30$-hoz hiányzó szám:</p>
+    <ul>
+      <li>$30 - 2 = 28$ (nem prím), $30 - 3 = 27$ (nem), $30 - 5 = 25$ (nem),</li>
+      <li>$30 - 7 = 23$ (prím!), $30 - 11 = 19$ (prím!), $30 - 13 = 17$ (prím!).</li>
+    </ul>
+    <p>Tehát $3$ felírás van: $7 + 23$, $11 + 19$, $13 + 17$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="3">
+  <p>Melyek azok a $100$-nál kisebb számok, amelyeknek pontosan $3$ osztójuk van? Add meg az összeset!</p>
+  <div class="check" data-type="set" data-answer="4;9;25;49" data-placeholder="pl. 1;2;3"></div>
+  <details class="hint"><p>Gondold végig: ha a felbontásban két különböző prím van, már hány osztó jön ki legalább? És ha csak egyféle prím van, de hányszor?</p></details>
+  <details class="solution">
+    <p>Az osztók száma a felbontás kitevőiből jön: minden prímre (kitevő $+ 1$), ezek szorzata. Ha a szám felbontásában legalább két különböző prím volna, az osztók száma legalább $2 \cdot 2 = 4$ lenne. Tehát csak egyféle prím lehet benne. Ha ez a prím $1$-szer szerepel, $2$ osztó van (a szám prím); ha $2$-szer, akkor $3$ osztó; ha többször, akkor $3$-nál több. A szám tehát egy prím négyzete: $p \cdot p$ alakú, ahol $p$ prím.</p>
+    <p>A prímek négyzetei: $2^2 = 4$, $3^2 = 9$, $5^2 = 25$, $7^2 = 49$, a következő már $11^2 = 121 \gt 100$. A keresett számok: $4$, $9$, $25$, $49$. (Például a $49$ osztói: $1$, $7$, $49$.)</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="3">
+  <p>Melyik a legkisebb szám, amelynek pontosan $6$ osztója van?</p>
+  <div class="check" data-answer="12"></div>
+  <details class="solution">
+    <p><em>Első megoldás (próbálgatással):</em> a lecke elején lévő táblázat szerint az $1, 2, \ldots, 11$ számoknak legfeljebb $4$ osztójuk van, a $12$-nek viszont $6$: $1, 2, 3, 4, 6, 12$. Tehát a $12$ a legkisebb.</p>
+    <p><em>Második megoldás (a felbontásból):</em> az osztók száma a (kitevő $+1$) számok szorzata. A $6$ így állhat elő: $6$ (egyetlen prím, ötödik hatványon), vagy $3 \cdot 2$ (egy prím négyzete szorozva egy másik prímmel). Három vagy több különböző prím már legalább $2 \cdot 2 \cdot 2 = 8$ osztót adna. A lehetőségek közül a legkisebbek: $2^5 = 32$, illetve $2^2 \cdot 3 = 12$ (a legkisebb prímet tesszük a négyzetre, a következőt mellé). A legkisebb: $12$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="3">
+  <p>Bontsd fel prímtényezőkre az $1 \cdot 2 \cdot 3 \cdot 4 \cdot 5 \cdot 6 \cdot 7 \cdot 8 \cdot 9 \cdot 10$ szorzatot! Hányadik hatványon szerepel benne a $2$?</p>
+  <div class="check" data-answer="8" data-label="kitevő:"></div>
+  <details class="hint"><p>Nem kell kiszámolni a szorzatot! Bontsd fel külön mindegyik tényezőt.</p></details>
+  <details class="solution">
+    <p>Bontsuk fel külön a tényezőket: $2$, $3$, $4 = 2^2$, $5$, $6 = 2 \cdot 3$, $7$, $8 = 2^3$, $9 = 3^2$, $10 = 2 \cdot 5$ (az $1$ nem számít).</p>
+    <ul>
+      <li>$2$-esek: a $2$-ben $1$, a $4$-ben $2$, a $6$-ban $1$, a $8$-ban $3$, a $10$-ben $1$; összesen $1 + 2 + 1 + 3 + 1 = 8$.</li>
+      <li>$3$-asok: a $3$-ban $1$, a $6$-ban $1$, a $9$-ben $2$; összesen $4$.</li>
+      <li>$5$-ösök: az $5$-ben és a $10$-ben, összesen $2$.</li>
+      <li>$7$-es: $1$.</li>
+    </ul>
+    <p>Tehát a szorzat $2^8 \cdot 3^4 \cdot 5^2 \cdot 7$, a $2$ kitevője $8$. (A szorzat értéke egyébként $3\,628\,800$.)</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="3">
+  <p>Hány nullára végződik az $1 \cdot 2 \cdot 3 \cdot \ldots \cdot 19 \cdot 20$ szorzat (az összes szám szorzata $1$-től $20$-ig)?</p>
+  <div class="check" data-answer="4" data-unit="nulla"></div>
+  <details class="hint"><p>Minden nulla a végén egy $10$-es szorzót jelent, és $10 = 2 \cdot 5$. Melyik prímből van kevesebb?</p></details>
+  <details class="solution">
+    <p>Egy szám pontosan annyi nullára végződik, ahányszor ki tudunk belőle emelni egy $10$-es szorzót: például ha egy szám $10^4$-nel osztható, de $10^5$-nel nem, akkor pontosan $4$ nullára végződik. Mivel $10 = 2 \cdot 5$, minden $10$-es szorzóhoz kell egy $2$-es és egy $5$-ös a prímtényezős felbontásból.</p>
+    <p>Az $5$-ösök: $5$-tel osztható tényező a $5, 10, 15, 20$, mindegyikben pontosan egy $5$-ös van (a $25$ már nem szerepel). Tehát a felbontásban $4$ darab $5$-ös van. $2$-es sokkal több van (már a $2, 4, 6, 8$ is $1 + 2 + 1 + 3 = 7$ darabot ad). Így pontosan $4$ darab $2 \cdot 5 = 10$ párt tudunk kialakítani, vagyis a szorzat $10^4$-nel osztható, $10^5$-nel nem (ahhoz $5$ darab $5$-ös kellene).</p>
+    <p>A szorzat tehát $4$ nullára végződik. (Valóban: $2\,432\,902\,008\,176\,640\,000$.)</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="bizonyítás">
+  <p>Mutasd meg, hogy minden $3$-nál nagyobb prím $6$-tal osztva $1$ vagy $5$ maradékot ad! (Például <span class="nowrap">$7 = 6 + 1$,</span> <span class="nowrap">$11 = 6 + 5$,</span> <span class="nowrap">$13 = 12 + 1$.)</span></p>
+  <details class="hint"><p>$6$-tal osztva a maradék $0, 1, 2, 3, 4$ vagy $5$ lehet. Melyik maradékok esetén lesz a szám biztosan páros, és melyiknél osztható $3$-mal?</p></details>
+  <details class="solution">
+    <p>Egy szám $6$-tal osztva $0$, $1$, $2$, $3$, $4$ vagy $5$ maradékot adhat; a szám ilyenkor ($6$ egy többszöröse) $+$ (maradék) alakú. Nézzük végig a maradékokat!</p>
+    <ul>
+      <li><strong>Maradék $0$, $2$ vagy $4$:</strong> a $6$ minden többszöröse páros, a maradék is páros, és két páros szám összege páros. Tehát a szám páros. Egy $3$-nál nagyobb páros szám nem prím (osztója az $1$, a $2$ és önmaga is).</li>
+      <li><strong>Maradék $3$:</strong> a $6$ minden többszöröse osztható $3$-mal, a $3$ is; és ha egy összeg mindkét tagja osztható $3$-mal, az összeg is. Tehát a szám osztható $3$-mal. Mivel nagyobb $3$-nál, a $3$ nem önmaga, így a számnak legalább három osztója van ($1$, $3$, önmaga): nem prím.</li>
+    </ul>
+    <p>Egy $3$-nál nagyobb prímnél tehát csak az $1$ és az $5$ maradék lehetséges.</p>
+    <p><em>Figyelem:</em> a megfordítás nem igaz! A $25$ is $1$ maradékot ad ($25 = 24 + 1$), mégsem prím. A tétel csak azt mondja, hogy a prímek ezek közül kerülnek ki.</p>
+  </details>
+</div>
+
+<h2>Összefoglalás</h2>
+<div class="box summary">
+  <ul>
+    <li>A <strong>prímszámnak</strong> pontosan két osztója van: az $1$ és saját maga. Az <strong>összetett számnak</strong> kettőnél több. Az <strong>$1$ se nem prím, se nem összetett.</strong></li>
+    <li>A $2$ az egyetlen páros prím. A prímek $100$-ig: $2, 3, 5, 7, 11,$ $13, 17, 19, 23, 29,$ $31, 37, 41, 43, 47,$ $53, 59, 61, 67, 71,$ $73, 79, 83, 89, 97$ ($25$ darab).</li>
+    <li><strong>Eratoszthenész szitája:</strong> sorra kihúzzuk a $2$, $3$, $5$, $7$ többszöröseit (mindig a prím önmagával vett szorzatától kezdve); ami megmarad, prím.</li>
+    <li><strong>Prímteszt:</strong> elég azokkal a prímekkel próbálkozni, amelyek önmagukkal szorozva nem nagyobbak a számnál.</li>
+    <li><strong>Prímtényezős felbontás:</strong> a szám felírása prímek szorzataként, osztófával vagy lépcsős osztással, pl. $72 = 2^3 \cdot 3^2$, $360 = 2^3 \cdot 3^2 \cdot 5$. A felbontás (a sorrendtől eltekintve) <strong>egyértelmű</strong>.</li>
+    <li><strong>Osztók a felbontásból:</strong> egy osztó felbontása csak a szám prímeit tartalmazhatja, legfeljebb annyiszor, ahányszor a számban vannak. Az osztók száma a (kitevő $+ 1$) számok szorzata: a $72$-nek $4 \cdot 3 = 12$ osztója van.</li>
+    <li><strong>$6$-tal osztható</strong> $\iff$ $2$-vel és $3$-mal is. <strong>$12$-vel osztható</strong> $\iff$ $4$-gyel és $3$-mal is (nem „$2$-vel és $6$-tal”!).</li>
+  </ul>
+</div>
+
+</main>
+</body>
+</html>

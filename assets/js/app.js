@@ -186,12 +186,15 @@
     paint();
     footer.append(btn);
 
-    const order = CUR.lessons.filter((x) => isReady(x) || x.id === id);
-    const i = order.findIndex((x) => x.id === id);
-    const prev = order[i - 1], next = order[i + 1];
+    // lapozó: a tanterv szerinti közvetlen szomszédok; ami még nem kész, az szürkén, link nélkül jelenik meg
+    const i = CUR.lessons.findIndex((x) => x.id === id);
+    const prev = CUR.lessons[i - 1], next = CUR.lessons[i + 1];
     const pager = el("div", { class: "pager" });
-    if (prev) pager.append(el("a", { class: "prev", href: href(prev) }, el("small", null, "← Előző"), prev.title));
-    if (next) pager.append(el("a", { class: "next", href: href(next) }, el("small", null, "Következő →"), next.title));
+    const pageLink = (l, cls, label) => isReady(l)
+      ? el("a", { class: cls, href: href(l) }, el("small", null, label), l.title)
+      : el("span", { class: cls + " planned", title: "Készül" }, el("small", null, label + " (készül)"), l.title);
+    if (prev) pager.append(pageLink(prev, "prev", "← Előző"));
+    if (next) pager.append(pageLink(next, "next", "Következő →"));
     footer.append(pager);
 
     const succ = CUR.lessons.filter((x) => (x.prereqs || []).includes(id));
@@ -261,14 +264,17 @@
     try { const v = expr(); if (i !== s.length) return NaN; return v; } catch (e) { return NaN; }
   }
   window.MatekEval = evaluate;
-  const normText = (t) => String(t).trim().toLowerCase().replace(/\s+/g, " ").replace(/\s*([,;])\s*/g, "$1 ").replace(/[.,;]\s*$/, "").trim();
+  const normText = (t) => String(t).trim().toLowerCase().replace(/\s+/g, " ").replace(/\s*([,;])\s*/g, "$1 ").replace(/\s*:\s*/g, ":").replace(/[.,;]\s*$/, "").trim();
   function closeEnough(a, b, tol) { return Math.abs(a - b) <= tol * Math.max(1, Math.abs(b)); }
   function checkAnswer(spec, input) {
     const type = spec.type || "number";
     const alts = spec.answer.split("|");
     if (type === "text") return alts.some((a) => normText(a) === normText(input));
     if (type === "set") {
-      const want = alts[0].split(";").map(evaluate), got = input.split(";").map(evaluate);
+      const want = alts[0].split(";").map(evaluate);
+      let got = input.split(";").map(evaluate);
+      // ha a tanuló vesszővel/szóközzel választotta el az egész számokat, azt is elfogadjuk
+      if (got.length !== want.length && !input.includes(";") && want.every(Number.isInteger)) got = input.trim().split(/[\s,]+/).map(evaluate);
       if (got.some(isNaN) || got.length !== want.length) return false;
       const used = new Array(got.length).fill(false);
       return want.every((w) => { const k = got.findIndex((g, j) => !used[j] && closeEnough(g, w, spec.tol)); if (k < 0) return false; used[k] = true; return true; });
@@ -360,15 +366,19 @@
     });
     for (const e of $$(".katex-error", root)) reportError("KaTeX: " + (e.getAttribute("title") || e.textContent));
     // a képlet utáni írásjel / rag (pl. "$x$-et.") ne törjön külön sorba
+    // (az auto-render minden képletet egy osztály nélküli <span>-be tesz – azt ragasztjuk az utána jövő szöveghez)
     for (const k of $$(".katex", root)) {
-      if (k.closest(".katex-display") || k.parentNode.classList.contains("nowrap")) continue;
-      const nx = k.nextSibling;
+      if (k.closest(".katex-display")) continue;
+      let host = k;
+      while (host.parentNode && host.parentNode.tagName === "SPAN" && !host.parentNode.className && host.parentNode.childNodes.length === 1) host = host.parentNode;
+      if (host.parentNode && host.parentNode.classList && host.parentNode.classList.contains("nowrap")) continue;
+      const nx = host.nextSibling;
       if (!nx || nx.nodeType !== 3) continue;
-      const m = /^(?:-[\p{L}]+)?[.,;:!?)\]…]*/u.exec(nx.data);
+      const m = /^(?:[-‑–][\p{L}]+)?[.,;:!?)\]…”"'’»]*/u.exec(nx.data);
       if (!m || !m[0]) continue;
       const wrap = el("span", { class: "nowrap" });
-      k.before(wrap);
-      wrap.append(k, document.createTextNode(m[0]));
+      host.before(wrap);
+      wrap.append(host, document.createTextNode(m[0]));
       nx.data = nx.data.slice(m[0].length);
     }
   }
@@ -383,9 +393,9 @@
       return {
         dark,
         fg: v("--fg"), muted: v("--fg-muted"), faint: v("--fg-faint"), bg: v("--bg-elev"), grid: v("--border"),
-        blue: dark ? "#7ea6ff" : "#2357c6", red: dark ? "#ff8a80" : "#c62828", green: dark ? "#5cc98a" : "#1d7a46",
+        blue: dark ? "#7ea6ff" : "#2357c6", red: dark ? "#ff6b6b" : "#d32f2f", green: dark ? "#5cc98a" : "#1d7a46",
         orange: dark ? "#ffb066" : "#d9650b", purple: dark ? "#c39bf2" : "#7a3fb8", teal: dark ? "#5cc6d1" : "#0f6f7a",
-        yellow: dark ? "#e5c15a" : "#a77d00", gray: dark ? "#8a8f99" : "#7a7f88",
+        yellow: dark ? "#f5c84c" : "#e0a800", gray: dark ? "#8a8f99" : "#7a7f88",
         fill: dark ? 0.22 : 0.15,
       };
     },

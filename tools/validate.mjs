@@ -67,6 +67,9 @@ function checkMath(f, html) {
       count++;
       try { katex.renderToString(tex, { displayMode: display, throwOnError: true, macros: { ...MACROS }, strict: "ignore" }); }
       catch (e) { E(f, `KaTeX: ${e.message.split("\n")[0]} ← «${tex.slice(0, 80)}»`); }
+      // elveszett backslash gyanúja (pl. "5 gt 3", "frac12")
+      const bare = /(^|[^\\a-zA-Z])(gt|lt|le|ge|ne|cdot|frac|sqrt|times|div|pm|infty|alpha|beta|pi)(?![a-zA-Z])/.exec(tex.replace(/\\text\{[^}]*\}/g, ""));
+      if (bare && !/^(le|ne|ge|pi)$/.test(bare[2])) E(f, `backslash nélküli parancs gyanúja (${bare[2]}) ← «${tex.slice(0, 80)}»`);
     }
     rest = seg.replace(re, "");
     if (/(^|[^\\])\$/.test(rest)) E(f, `páratlan $ jel egy szövegrészben: «${seg.trim().slice(0, 100)}»`);
