@@ -115,7 +115,10 @@ function checkLesson(path) {
   if (/<figure class="geo[^"]*"(?![^>]*data-bbox)/.test(html)) W(f, "figure.geo data-bbox nélkül (alapértelmezett -5,5,5,-5)");
   // belső hivatkozások
   for (const m of html.matchAll(/href="([^"#:]+\.html)(#[^"]*)?"/g)) {
-    if (!existsSync(resolve(dirname(path), m[1]))) E(f, `törött hivatkozás: ${m[1]}`);
+    const target = resolve(dirname(path), m[1]);
+    if (existsSync(target)) continue;
+    const planned = CUR.lessons.some((x) => join(ROOT, x.file) === target);
+    if (planned) W(f, `hivatkozás még el nem készült leckére: ${m[1]}`); else E(f, `törött hivatkozás: ${m[1]}`);
   }
   const n = checkMath(f, html);
   if (l && n < 5) W(f, `alig van képlet (${n})`);
