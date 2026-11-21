@@ -261,7 +261,7 @@
     try { const v = expr(); if (i !== s.length) return NaN; return v; } catch (e) { return NaN; }
   }
   window.MatekEval = evaluate;
-  const normText = (t) => String(t).trim().toLowerCase().replace(/\s+/g, " ").replace(/[.,;]$/, "");
+  const normText = (t) => String(t).trim().toLowerCase().replace(/\s+/g, " ").replace(/\s*([,;])\s*/g, "$1 ").replace(/[.,;]\s*$/, "").trim();
   function closeEnough(a, b, tol) { return Math.abs(a - b) <= tol * Math.max(1, Math.abs(b)); }
   function checkAnswer(spec, input) {
     const type = spec.type || "number";
@@ -359,6 +359,18 @@
       errorCallback: (msg, err) => reportError("KaTeX: " + msg + " " + (err && err.message ? err.message : "")),
     });
     for (const e of $$(".katex-error", root)) reportError("KaTeX: " + (e.getAttribute("title") || e.textContent));
+    // a képlet utáni írásjel / rag (pl. "$x$-et.") ne törjön külön sorba
+    for (const k of $$(".katex", root)) {
+      if (k.closest(".katex-display") || k.parentNode.classList.contains("nowrap")) continue;
+      const nx = k.nextSibling;
+      if (!nx || nx.nodeType !== 3) continue;
+      const m = /^(?:-[\p{L}]+)?[.,;:!?)\]…]*/u.exec(nx.data);
+      if (!m || !m[0]) continue;
+      const wrap = el("span", { class: "nowrap" });
+      k.before(wrap);
+      wrap.append(k, document.createTextNode(m[0]));
+      nx.data = nx.data.slice(m[0].length);
+    }
   }
 
   /* ---------- Geometria (JSXGraph) ---------- */
@@ -391,6 +403,10 @@
       O.angle.label = { strokeColor: C.orange };
       O.functiongraph = O.functiongraph || {}; O.functiongraph.strokeColor = C.blue; O.functiongraph.strokeWidth = 2.5;
       O.curve.strokeColor = C.blue; O.curve.strokeWidth = 2.5;
+      O.slider = O.slider || {};
+      O.slider.baseline = { strokeColor: C.muted }; O.slider.highline = { strokeColor: C.blue };
+      O.slider.ticks = { strokeColor: C.muted }; O.slider.fillColor = C.blue; O.slider.strokeColor = C.blue;
+      O.slider.label = { strokeColor: C.fg };
       O.board.showCopyright = false;
       O.board.showInfobox = false;
     },

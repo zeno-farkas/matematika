@@ -1,0 +1,687 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Az inverzió alapjai</title>
+<link rel="stylesheet" href="../../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../vendor/jsxgraph/jsxgraph.css">
+<link rel="stylesheet" href="../../assets/css/main.css">
+<script defer src="../../vendor/katex/katex.min.js"></script>
+<script defer src="../../vendor/katex/contrib/auto-render.min.js"></script>
+<script defer src="../../vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../../curriculum/curriculum.js"></script>
+<script defer src="../../assets/js/app.js"></script>
+</head>
+<body data-lesson="7-geometria-02">
+<main class="lesson">
+
+<h1>Az inverzió alapjai</h1>
+<p class="lead">Az inverzió olyan transzformáció, amely a köröket és az egyeneseket egymásba viszi, közben megtartja a szögeket és az érintést. Egy jól választott inverzió után egy bonyolult, egymást érintő körökből álló ábra két párhuzamos egyenessé és néhány körré egyszerűsödik. Ebben a leckében felépítjük az elméletet bizonyításokkal, és megnézzük, hogyan kell vele versenyfeladatot megoldani és leírni.</p>
+
+<h2>Miért érdekes?</h2>
+<p>Vegyünk két kört, amelyek belülről érintik egymást a $T$ pontban: $k_1$ sugara $2$, $k_2$ sugara $1$. Keressük azt a kört, amely érinti $k_1$-et, $k_2$-t és a két középponton átmenő egyenest is. Közvetlenül számolva három, négyzetgyököket tartalmazó egyenletből álló rendszert kapnánk. Pedig az ábrának van egy kitüntetett pontja, a $T$ érintési pont, és mindkét kör átmegy rajta.</p>
+<p>Képzeljünk el egy transzformációt, amely a $T$-n átmenő köröket egyenesekké „egyenesíti ki”, de az érintést megtartja. Ekkor $k_1$ és $k_2$ képe két egyenes lesz. Mivel a két körnek a $T$-n kívül nincs közös pontja, ez a két egyenes <em>párhuzamos</em>. A keresett kör képe egy olyan kör, amely két párhuzamos egyenest és egy harmadik egyenest érint. Ezt fejben is meg tudjuk rajzolni. Ez a transzformáció az <strong>inverzió</strong>. A feladatot a 2. kidolgozott példában oldjuk meg teljesen.</p>
+
+<h2>Az inverzió definíciója</h2>
+<div class="box def" data-title="inverzió">
+  <p>Legyen $\omega$ egy $O$ középpontú, $r$ sugarú kör. Az $\omega$ körre vonatkozó <strong>inverzió</strong> a sík minden $O$-tól különböző $P$ pontjához azt a $P'$ pontot rendeli, amely
+  $$\text{az } OP \text{ félegyenesen van, és } OP\cdot OP' = r^2.$$
+  $O$ az inverzió <strong>középpontja</strong>, $r$ a <strong>sugara</strong>, $\omega$ az <strong>alapköre</strong>. A $P'$ pont a $P$ <strong>inverze</strong> (képe). Az $O$ pontnak nincs képe, és $O$ semminek sem képe.</p>
+</div>
+
+<p>Tehát $OP' = \dfrac{r^2}{OP}$: minél közelebb van $P$ az $O$-hoz, annál messzebb kerül a képe. Ha $O$ az origó és $P(x;\,y)$, akkor
+$$P'\left(\frac{r^2x}{x^2+y^2};\ \frac{r^2y}{x^2+y^2}\right),$$
+mert $P'$ az $\vek{OP}$ vektor pozitív számszorosa, és a hossza $r^2/\sqrt{x^2+y^2}$.</p>
+
+<figure class="geo" data-bbox="-4.5,4.5,7.5,-3.5" data-hint="Mozgasd a P pontot és az alapkörön lévő kék pontot (ezzel a sugarat állítod).">
+  <script type="text/geo">
+    const O = b.create('point', [0, 0], {name: 'O', fixed: true, color: C.fg, size: 2, label: {offset: [-16, -10]}});
+    const R = b.create('point', [2.5, 0], {name: '', size: 2.5});
+    const w = b.create('circle', [O, R], {strokeColor: C.gray, strokeWidth: 2});
+    b.create('text', [-2.1, -2.3, 'ω'], {color: C.gray, fontSize: 16});
+    const r = () => O.Dist(R);
+    const P = b.create('point', [1.4, 0.9], {name: 'P'});
+    const k = () => r() * r() / (P.X() * P.X() + P.Y() * P.Y());
+    const P1 = b.create('point', [() => k() * P.X(), () => k() * P.Y()], {name: "P'", color: C.red, size: 3});
+    b.create('line', [O, P], {straightFirst: false, strokeColor: C.muted, strokeWidth: 1});
+    const inner = () => (O.Dist(P) < r() ? P : P1);
+    const outer = () => (O.Dist(P) < r() ? P1 : P);
+    const Q = b.create('point', [() => inner().X(), () => inner().Y()], {visible: false});
+    const U = b.create('point', [() => outer().X(), () => outer().Y()], {visible: false});
+    const tx = (s) => { const q = inner(), d = O.Dist(q), h = Math.sqrt(Math.max(r() * r() - d * d, 0)); return s === 0 ? q.X() - h * q.Y() / d : q.Y() + h * q.X() / d; };
+    const T = b.create('point', [() => tx(0), () => tx(1)], {name: 'T', color: C.green, size: 2, label: {offset: [4, 10]}});
+    b.create('segment', [O, T], {strokeColor: C.muted, strokeWidth: 1.5});
+    b.create('segment', [Q, T], {strokeColor: C.green, strokeWidth: 1.5, dash: 2});
+    b.create('segment', [T, U], {strokeColor: C.green, strokeWidth: 1.5});
+    const f = (v) => v.toFixed(2).replace('.', ',');
+    b.create('text', [-4.2, 4.0, () => 'OP = ' + f(O.Dist(P)) + ',  OP′ = ' + f(O.Dist(P1))], {fontSize: 14});
+    b.create('text', [-4.2, 3.4, () => 'OP · OP′ = ' + f(O.Dist(P) * O.Dist(P1)) + ' = r²  (r = ' + f(r()) + ')'], {fontSize: 14});
+  </script>
+  <figcaption>Az inverz pont szerkesztése. Ha $P$ az alapkörön belül van, akkor a $P$-ben $OP$-re állított merőleges az alapkört $T$-ben metszi. A $T$-beli érintő az $OP$ félegyenest $P'$-ben metszi. Ha $P$ kívül van, fordított sorrendben szerkesztünk: $T$ az egyik $P$-ből húzott érintő érintési pontja, és $P'$ a $T$-ből $OP$-re bocsátott merőleges talppontja.</figcaption>
+</figure>
+
+<div class="box thm" data-title="az inverzió alaptulajdonságai">
+  <ol>
+    <li><strong>Önmaga inverze:</strong> $(P')' = P$. Az inverzió tehát kölcsönösen egyértelmű leképezés az $O$ nélküli síkon: e sík minden pontjának pontosan egy képe van, és minden pontja pontosan egy pontnak a képe. Ha $P$ képe $P'$, akkor $P'$ képe $P$, ezért $P$ és $P'$ <em>inverz pontpárt</em> alkot.</li>
+    <li><strong>Fixpontok:</strong> $P' = P$ pontosan akkor, ha $P\in\omega$.</li>
+    <li><strong>Belső és külső pontok:</strong> az alapkör belsejének ($O$ nélküli) pontjai a külső pontokba kerülnek, a külső pontok pedig a belsőkbe.</li>
+    <li>Az $O$-n átmenő egyenesek (az $O$ pontot elhagyva) önmagukba képződnek. Csak a két $\omega$-n lévő pontjuk marad helyben, a többi pont elmozdul.</li>
+  </ol>
+</div>
+<div class="box proof">
+  <p>1. $P'$ az $OP$ félegyenesen van, ezért $(P')'$ is ezen a félegyenesen van, és $OP'\cdot O(P')' = r^2 = OP'\cdot OP$. Ebből $O(P')' = OP$, vagyis $(P')' = P$. Egy önmagát visszafordító leképezés kölcsönösen egyértelmű.</p>
+  <p>2. $P = P'$ pontosan akkor teljesül, ha $OP^2 = r^2$, azaz $OP = r$.</p>
+  <p>3. $OP \lt r \iff OP' = r^2/OP \gt r$.</p>
+  <p>4. Egy $O$-n átmenő egyenes $O$ nélkül két nyílt félegyenesből áll, és az inverzió mindkettőt önmagára képezi.</p>
+</div>
+
+<div class="box method" data-title="az inverz pont szerkesztése">
+  <p>Ha $P$ belső pont, akkor $T$ legyen a $P$-ben $OP$-re állított merőleges és $\omega$ egyik metszéspontja. A $T$-beli érintő $OP$-vel vett metszéspontja $P'$. <em>Indoklás:</em> az $OPT$ és az $OTP'$ derékszögű háromszögekben közös az $O$-nál lévő szög, ezért hasonlók, így $\dfrac{OP}{OT} = \dfrac{OT}{OP'}$, vagyis $OP\cdot OP' = OT^2 = r^2$. Ha $P$ külső pont, ugyanez az ábra fordított sorrendben adja $P'$-t.</p>
+</div>
+
+<div class="box note">
+  <p><strong>A sugár szabadon választható.</strong> Az azonos középpontú, $r_1$ és $r_2$ sugarú inverziók csak egy $O$ középpontú, $(r_2/r_1)^2$ arányú középpontos hasonlóságban különböznek: $OP'_2 = \dfrac{r_2^2}{OP} = \left(\dfrac{r_2}{r_1}\right)^2 OP'_1$. A középpontos hasonlóság egyenest egyenesbe, kört körbe visz, és megtartja a szögeket és az érintést. Ezért egy versenyfeladatban rendszerint csak a középpont megválasztása számít. A sugarat úgy választjuk, ahogy kényelmes, vagy egyáltalán nem rögzítjük.</p>
+</div>
+
+<h2>Az alaplemma és a távolság-képlet</h2>
+<p>Az inverzió szinte minden tulajdonsága egyetlen hasonlóságból következik.</p>
+
+<div class="box lemma" data-title="alaplemma">
+  <p>Ha $A$ és $B$ az $O$-tól különböző pontok, és $O$, $A$, $B$ nincs egy egyenesen, akkor
+  $$\triangle OAB \sim \triangle OB'A',$$
+  ahol a csúcsok megfelelése $O\to O$, $A\to B'$, $B\to A'$. Következésképpen $\angle OAB = \angle OB'A'$ és $\angle OBA = \angle OA'B'$. Ha ezenfelül $A\ne A'$ és $B\ne B'$, akkor az $A, B, B', A'$ pontok egy körön vannak.</p>
+</div>
+<div class="box proof">
+  <p>$OA\cdot OA' = r^2 = OB\cdot OB'$, ezért $\dfrac{OA}{OB} = \dfrac{OB'}{OA'}$. A két háromszögben az $O$-nál lévő szög közös, mert $A'$ az $OA$, $B'$ pedig az $OB$ félegyenesen van. A közbezárt szöget és két oldal arányát tekintve az alapeset szerint $\triangle OAB\sim\triangle OB'A'$, és a megfelelés $A\leftrightarrow B'$, $B\leftrightarrow A'$. A négy pont egy körön van, mert a szelőszakaszok tételének megfordítása szerint az $OA\cdot OA' = OB\cdot OB'$ egyenlőség pontosan ezt jelenti.</p>
+</div>
+
+<figure class="svg">
+  <svg viewBox="0 0 320 280" role="img" aria-label="Az OAB és az OB'A' háromszög hasonlósága; az A, B, A', B' pontok egy körön vannak">
+    <path d="M147.8,211.2 A118,118 0 0 0 60.5,91.0" fill="none" stroke="var(--fg-muted)" stroke-width="1.5" stroke-dasharray="5 4"/>
+    <circle cx="179.2" cy="171.9" r="97.2" fill="none" stroke="var(--accent)" stroke-width="1.2" stroke-dasharray="3 4"/>
+    <line x1="30" y1="205" x2="298" y2="143.1" stroke="var(--fg-muted)" stroke-width="1"/>
+    <line x1="30" y1="205" x2="163" y2="62.4" stroke="var(--fg-muted)" stroke-width="1"/>
+    <polygon points="30,205 273.6,148.8 145.9,80.7" fill="var(--def-soft)" stroke="var(--def)" stroke-width="2"/>
+    <polygon points="30,205 85.9,145.1 84.3,192.5" fill="var(--thm-soft)" stroke="var(--thm)" stroke-width="2"/>
+    <path d="M252.2,153.7 A22,22 0 0 1 254.2,138.4" fill="none" stroke="var(--warn)" stroke-width="2"/>
+    <path d="M75.0,156.8 A16,16 0 0 0 85.4,161.1" fill="none" stroke="var(--warn)" stroke-width="2"/>
+    <circle cx="30" cy="205" r="3" fill="currentColor"/>
+    <circle cx="273.6" cy="148.8" r="3" fill="currentColor"/>
+    <circle cx="145.9" cy="80.7" r="3" fill="currentColor"/>
+    <circle cx="84.3" cy="192.5" r="3" fill="currentColor"/>
+    <circle cx="85.9" cy="145.1" r="3" fill="currentColor"/>
+    <text x="14" y="220" font-size="16" fill="currentColor" font-style="italic">O</text>
+    <text x="280" y="163" font-size="16" fill="currentColor" font-style="italic">A</text>
+    <text x="133" y="72" font-size="16" fill="currentColor" font-style="italic">B</text>
+    <text x="82" y="214" font-size="16" fill="currentColor" font-style="italic">A′</text>
+    <text x="64" y="140" font-size="16" fill="currentColor" font-style="italic">B′</text>
+    <text x="38" y="96" font-size="16" fill="var(--fg-muted)" font-style="italic">ω</text>
+  </svg>
+  <figcaption>Az alaplemma: $\triangle OAB\sim\triangle OB'A'$. A pirossal jelölt két szög egyenlő ($\angle OAB = \angle OB'A'$), és a pontozott kör átmegy az $A, B, B', A'$ pontokon. Figyeljük meg a „megfordulást”: $A$ párja $B'$, nem pedig $A'$.</figcaption>
+</figure>
+
+<div class="box thm" data-title="távolság-képlet">
+  <p>Bármely két, $O$-tól különböző $A$, $B$ pontra
+  $$A'B' = \frac{r^2\cdot AB}{OA\cdot OB}.$$</p>
+</div>
+<div class="box proof">
+  <p><em>Ha $O, A, B$ nincs egy egyenesen,</em> akkor az alaplemma hasonlóságának aránya $\dfrac{A'B'}{AB} = \dfrac{OA'}{OB} = \dfrac{r^2/OA}{OB}$, és ez éppen az állítás.</p>
+  <p><em>Ha egy egyenesen vannak, és $A$, $B$ az $O$-ból induló ugyanazon félegyenesen van,</em> akkor $A'B' = \left|\dfrac{r^2}{OA} - \dfrac{r^2}{OB}\right| = \dfrac{r^2\,|OB-OA|}{OA\cdot OB} = \dfrac{r^2\,AB}{OA\cdot OB}$.</p>
+  <p><em>Ha ellentétes félegyeneseken vannak,</em> akkor $AB = OA + OB$ és $A'B' = \dfrac{r^2}{OA} + \dfrac{r^2}{OB} = \dfrac{r^2(OA+OB)}{OA\cdot OB} = \dfrac{r^2\,AB}{OA\cdot OB}$.</p>
+</div>
+<p>A képlet a hosszakat „összekeveri”: az $A'B'$ hossz nemcsak $AB$-től, hanem az $O$-tól mért távolságoktól is függ. Ezért az inverzió a hosszak <em>arányait</em> általában nem tartja meg. Ha viszont egy kifejezésben minden pont ugyanannyiszor szerepel a számlálóban, mint a nevezőben, akkor az $OA$, $OB$, … tényezők kiesnek (lásd a 4. kidolgozott példát és a 10. feladatot).</p>
+
+<h2>Egyenesek és körök képe</h2>
+<p><strong>Megállapodás.</strong> Ha egy alakzat átmegy $O$-n, akkor a képéről beszélve az $O$ pontot is hozzáértjük. (Például egy $O$-n át nem menő egyenes képe egy kör $O$ nélkül; ezt egyszerűen „$O$-n átmenő kör”-nek mondjuk.)</p>
+
+<div class="box thm" data-title="egyenesek és körök képe">
+  <ol>
+    <li>Egy $O$-n átmenő egyenes képe önmaga.</li>
+    <li>Egy $O$-n át nem menő egyenes képe egy $O$-n átmenő kör, és ennek a körnek az $O$-beli érintője párhuzamos az eredeti egyenessel.</li>
+    <li>Egy $O$-n átmenő kör képe egy $O$-n át nem menő egyenes, amely párhuzamos a kör $O$-beli érintőjével.</li>
+    <li>Egy $O$-n át nem menő kör képe egy $O$-n át nem menő kör. Ha a kör középpontja $K$, sugara $\rho$, és $h = OK^2-\rho^2$ az $O$ pont körre vonatkozó hatványa, akkor a képkör az eredeti kör képe az $O$ középpontú, $\lambda = \dfrac{r^2}{h}$ arányú középpontos hasonlóságnál.</li>
+  </ol>
+</div>
+<div class="box proof">
+  <p>(1) Ezt már láttuk.</p>
+  <p>(2) és (3) Legyen $\ell$ egy $O$-n át nem menő egyenes, $F$ az $O$-ból rá bocsátott merőleges talppontja, és $c$ az $OF'$ átmérőjű kör. <em>Először:</em> $\ell$ képe $c$-n van. $F$ képe $F'\in c$. Ha $P\in\ell$, $P\ne F$, akkor az alaplemma szerint $\angle OP'F' = \angle OFP = 90^\circ$, ezért Thalész tételének megfordítása szerint $P'\in c$. <em>Másodszor:</em> $c$ képe $\ell$-en van. $F'$ képe $F\in\ell$. Ha $Q\in c$, $Q\ne O, F'$, akkor az alaplemmát $Q$-ra és $F'$-re alkalmazva $\triangle OQF' \sim \triangle OFQ'$. Így $\angle OFQ' = \angle OQF' = 90^\circ$ (Thalész), tehát $Q'$ az $F$-ben $OF$-re állított merőlegesen, azaz $\ell$-en van. <em>Végül:</em> a két tartalmazás és az, hogy az inverzió önmaga inverze, együtt egyenlőséget ad. $c\setminus\{O\}$ minden pontja $\ell$ egy pontjának a képe, mert $Q = (Q')'$ és $Q'\in\ell$. A $c$ kör középpontja az $OF$ egyenesen van, ezért $O$-beli érintője merőleges $OF$-re, vagyis párhuzamos $\ell$-lel. Ez (2). A (3) állítás ugyanez a kapcsolat fordított irányban, hiszen minden $O$-n átmenő kör megkapható ilyen $c$-ként (ha $OG$ az átmérője, akkor $\ell$ a $G'$-ben $OG$-re állított merőleges).</p>
+  <p>(4) Legyen $P\in k$, és $Q$ az $OP$ egyenes második metszéspontja $k$-val ($Q = P$, ha az egyenes érinti $k$-t). A hatvány szerint $OP\cdot OQ = |h|$. Ha $O$ kívül van $k$-n ($h\gt 0$), akkor $P$ és $Q$ ugyanazon az $O$-ból induló félegyenesen van. Ha belül van ($h\lt 0$), akkor ellentétes félegyeneseken. Mindkét esetben
+  $$\vek{OP'} = \frac{r^2}{OP}\cdot\frac{\vek{OP}}{OP}\quad\text{és}\quad OP' = \frac{r^2}{|h|}\,OQ,$$
+  amiből
+  $$\vek{OP'} = \frac{r^2}{h}\,\vek{OQ},$$
+  ahol az előjelet az dönti el, hogy $Q$ a $P$-vel azonos vagy ellentétes félegyenesen van. Tehát $P'$ a $Q$ képe a $\lambda = r^2/h$ arányú, $O$ középpontú középpontos hasonlóságnál. Ha $P$ végigfut $k$-n, akkor $Q$ is végigfut $k$ összes pontján. Ezért $k$ képe $k$-nak a hasonlóságnál kapott képe, vagyis egy kör, amelynek középpontja $\lambda$-szorosa a $\vek{OK}$ vektornak, sugara $|\lambda|\rho$. Ez a kör nem megy át $O$-n, mert $k$ sem.</p>
+</div>
+
+<div class="box note" data-title="hasznos adatok">
+  <ul>
+    <li>Az $O$-tól $d$ távolságra lévő egyenes képe $\dfrac{r^2}{d}$ átmérőjű kör. Középpontja az $O$-ból az egyenesre bocsátott merőlegesen van.</li>
+    <li>Egy $O$-n átmenő, $\rho$ sugarú, $K$ középpontú kör képe az $OK$-ra merőleges, $O$-tól $\dfrac{r^2}{2\rho}$ távolságra lévő egyenes, a $K$ felőli oldalon.</li>
+    <li>Egy $O$-n át nem menő kör képének sugara $\dfrac{r^2\rho}{|h|}$, középpontja az $OK$ egyenesen van, $O$-tól $\dfrac{r^2\cdot OK}{|h|}$ távolságra.</li>
+  </ul>
+</div>
+
+<figure class="geo" data-bbox="-5.5,4.5,6,-4" data-hint="Mozgasd az e egyenes két kék pontját, a k kör középpontját és a k-n lévő kék pontot, valamint a két csúszó pontot (X, Y).">
+  <script type="text/geo">
+    const O = b.create('point', [0, 0], {name: 'O', fixed: true, color: C.fg, size: 2, label: {offset: [-16, -10]}});
+    const r2 = 6.76;
+    b.create('circle', [O, 2.6], {strokeColor: C.gray, strokeWidth: 1.5, dash: 2});
+    b.create('text', [-2.45, -2.1, 'ω'], {color: C.gray, fontSize: 16});
+    // egyenes és képe
+    const A = b.create('point', [3.7, -3.4], {name: ''});
+    const B = b.create('point', [4.3, 2.4], {name: ''});
+    const e = b.create('line', [A, B], {strokeColor: C.blue});
+    const foot = () => { const ax = A.X(), ay = A.Y(), dx = B.X() - ax, dy = B.Y() - ay; const t = -(ax * dx + ay * dy) / (dx * dx + dy * dy); return [ax + t * dx, ay + t * dy]; };
+    const ec = (i) => { const f = foot(), s = f[0] * f[0] + f[1] * f[1]; return r2 * f[i] / s / 2; };
+    const E = b.create('point', [() => ec(0), () => ec(1)], {visible: false});
+    const erad = () => { const f = foot(); return r2 / (2 * Math.hypot(f[0], f[1])); };
+    b.create('circle', [E, erad], {strokeColor: C.red});
+    b.create('text', [() => B.X() + 0.2, () => B.Y() + 0.1, 'e'], {color: C.blue, fontSize: 16});
+    b.create('text', [() => E.X() + 0.15, () => E.Y() + erad() + 0.3, 'e′'], {color: C.red, fontSize: 16});
+    const X = b.create('glider', [3.8, -1.6, e], {name: 'X'});
+    const inv = (p, i) => { const s = p.X() * p.X() + p.Y() * p.Y(); return r2 * (i === 0 ? p.X() : p.Y()) / s; };
+    const X1 = b.create('point', [() => inv(X, 0), () => inv(X, 1)], {name: "X'", color: C.red, size: 3});
+    b.create('segment', [O, X], {strokeColor: C.muted, strokeWidth: 1, dash: 1});
+    // kör és képe
+    const K = b.create('point', [-3.7, 2.2], {name: 'K'});
+    const M = b.create('point', [-2.7, 2.2], {name: ''});
+    const k = b.create('circle', [K, M], {strokeColor: C.green});
+    const rho = () => K.Dist(M);
+    const lam = () => { const h = K.X() * K.X() + K.Y() * K.Y() - rho() * rho(); return Math.abs(h) < 1e-9 ? 1e9 : r2 / h; };
+    const K1 = b.create('point', [() => lam() * K.X(), () => lam() * K.Y()], {visible: false});
+    b.create('circle', [K1, () => Math.abs(lam()) * rho()], {strokeColor: C.orange});
+    b.create('text', [() => K.X() - 0.25, () => K.Y() + rho() + 0.35, 'k'], {color: C.green, fontSize: 16});
+    b.create('text', [() => K1.X() - 0.3, () => K1.Y() + Math.abs(lam()) * rho() + 0.35, 'k′'], {color: C.orange, fontSize: 16});
+    const Y = b.create('glider', [-3.0, 1.2, k], {name: 'Y'});
+    const Y1 = b.create('point', [() => inv(Y, 0), () => inv(Y, 1)], {name: "Y'", color: C.orange, size: 3});
+    b.create('segment', [O, Y], {strokeColor: C.muted, strokeWidth: 1, dash: 1});
+  </script>
+  <figcaption>Az $e$ egyenes képe az $O$-n átmenő $e'$ kör, a $k$ kör képe a $k'$ kör. Húzd a $k$ kört úgy, hogy átmenjen $O$-n: a $k'$ kör egyre nagyobb lesz, és egyenessé „nyílik ki”. Figyeld meg azt is, hogy a $k'$ kör középpontja <em>nem</em> a $K$ pont képe.</figcaption>
+</figure>
+
+<div class="box thm" data-title="belső és külső tartomány">
+  <p>Legyen $k$ egy kör.</p>
+  <ul>
+    <li>Ha $O$ kívül van $k$-n, akkor $k$ belseje $k'$ belsejébe képződik.</li>
+    <li>Ha $O$ belül van $k$-n, akkor $k$ belseje ($O$ nélkül) $k'$ külsejébe képződik, a külseje pedig $k'$ belsejébe.</li>
+    <li>Ha $O\in k$, akkor $k$ belseje a $k'$ egyenes által határolt, $O$-t nem tartalmazó nyílt félsíkba képződik.</li>
+  </ul>
+</div>
+<div class="box proof">
+  <p>Tekintsünk egy $O$-ból induló félegyenest. Ha $O$ kívül van, és a félegyenes $Q_1$-ben és $Q_2$-ben metszi $k$-t ($OQ_1\le OQ_2$), akkor a félegyenesnek a kör belsejébe eső pontjaira $OQ_1\lt OP\lt OQ_2$. Ez az $OP' = r^2/OP$ összefüggés miatt azzal ekvivalens, hogy $OQ_2'\lt OP'\lt OQ_1'$. Mivel $Q_1'$ és $Q_2'$ a félegyenes és $k'$ metszéspontjai, ez éppen azt jelenti, hogy $P'$ belső pontja $k'$-nek. A $k$-t el nem érő félegyenesek $k'$-t sem érik el. Ha $O$ belül van, akkor minden félegyenes egyetlen $Q$ pontban metszi $k$-t, és $OP\lt OQ\iff OP'\gt OQ'$. Közben $O$ belső pontja $k'$-nek is, mert a $k$-t $k'$-be vivő, $O$ középpontú hasonlóság $O$-t helyben hagyja, és $k$ belsejét $k'$ belsejébe viszi. Így a félegyenes $k'$-t csak $Q'$-ben metszi, és az $OP'\gt OQ'$ pontok kívül vannak. A harmadik esetben a $k$ belsejébe mutató félegyenesek $k$-t még egy $Q$ pontban metszik, és $0\lt OP\lt OQ\iff OP'\gt OQ'$, tehát $P'$ a $k'$ egyenesnek az $O$-val ellentétes oldalán van. A többi félegyenes $k$-t csak $O$-ban éri el, így $k'$-t sem metszi.</p>
+</div>
+
+<details class="more"><summary>Kitekintés: második bizonyítás koordinátákkal, és a hatványok szorzata</summary>
+  <p>Legyen $O$ az origó. Minden kör és egyenes egyenlete $A(x^2+y^2)+Dx+Ey+F = 0$ alakú: egyenesnél $A = 0$, körnél $A\ne 0$. Az $O$ pont rajta van, ha $F = 0$. Helyettesítsük be az inverziót: $x = \dfrac{r^2X}{X^2+Y^2}$, $y = \dfrac{r^2Y}{X^2+Y^2}$, $x^2+y^2 = \dfrac{r^4}{X^2+Y^2}$. A nevezővel átszorozva
+  $$F\,(X^2+Y^2) + r^2(DX+EY) + A\,r^4 = 0.$$
+  Az inverzió tehát az egyenletben <strong>felcseréli $A$ és $F$ szerepét</strong> (és $D, E$ helyére $r^2D$, $r^2E$ kerül). Ebből a tétel mind a négy esete egyszerre leolvasható: $A = 0$ (egyenes) pontosan akkor teljesül, ha a képen $F = 0$ (átmegy $O$-n). Ha $A = 1$ és $F\ne 0$, akkor $F$ éppen az $O$ pont $k$-ra vonatkozó hatványa, és a képkör normált egyenletéből $h_{k'}(O) = r^4/F$ adódik:
+  $$h_k(O)\cdot h_{k'}(O) = r^4.$$</p>
+</details>
+
+<div class="box warn">
+  <p><strong>A képkör középpontja nem a középpont képe!</strong> Például az $r = 2$ sugarú, origó középpontú inverziónál az $(x-5)^2+y^2 = 1$ kör képének középpontja $\left(\tfrac56;\,0\right)$, a $K(5;\,0)$ középpont képe viszont $\left(\tfrac45;\,0\right)$. Az inverzió nem középpontos hasonlóság, és egy kör belsejét „egyenetlenül” torzítja: az $O$-hoz közelebbi részt jobban nagyítja.</p>
+</div>
+
+<h2>Szögtartás és az érintés megmaradása</h2>
+
+<div class="box def" data-title="két alakzat hajlásszöge, érintés">
+  <p>Legyen $c_1$ és $c_2$ kör vagy egyenes, és $P$ egy közös pontjuk. A két alakzat <strong>hajlásszöge</strong> $P$-ben a $P$-beli érintőik hajlásszöge (egyenes érintője önmaga), egy $0^\circ$ és $90^\circ$ közötti szög. A két alakzat <strong>érinti egymást</strong> $P$-ben, ha ez a szög $0^\circ$, azaz közös az érintőjük.</p>
+  <p>Két különböző kör, illetve egy kör és egy egyenes pontosan akkor érinti egymást, ha <em>pontosan egy</em> közös pontjuk van. (Ha két körnek egyetlen közös pontja $P$, akkor $P$ a centrálison (a két középponton átmenő egyenesen) van, mert különben a centrálisra vett tükörképe is közös pont volna. Így a $P$-ben a centrálisra állított merőleges mindkét kört érinti. Fordítva, ha a két körnek közös az érintője $P$-ben, akkor mindkét kör középpontja a $P$-ben az érintőre állított $m$ merőlegesen van, így mindkét kör szimmetrikus $m$-re. Ha volna egy további $Q$ közös pontjuk, és $Q\notin m$, akkor $Q$ tükörképe is közös pont volna. Három közös pontjuk lenne, és mivel három pont legfeljebb egy körön lehet, a két kör egybeesne. Ha pedig $Q\in m$, akkor $PQ$ mindkét körnek átmérője, így a két kör középpontja és sugara is ugyanaz. Egy kör és az érintője esetén pedig az érintő minden más pontja a sugárnál messzebb van a középponttól, ezért csak egy közös pontjuk van.) Két egyenes sosem érinti egymást.</p>
+</div>
+
+<div class="box thm" data-title="az érintés megmaradása">
+  <ol>
+    <li>Ha két kör vagy egyenes egy $P\ne O$ pontban érinti egymást, akkor képeik a $P'$ pontban érintik egymást.</li>
+    <li>Ha két kör az $O$ pontban érinti egymást, akkor a képük két párhuzamos egyenes. Ha egy kör $O$-ban érint egy egyenest, akkor az egyenes képe önmaga, a kör képe pedig vele párhuzamos egyenes. Fordítva: két párhuzamos, $O$-n át nem menő egyenes képe két, $O$-ban egymást érintő kör.</li>
+  </ol>
+</div>
+<div class="box proof">
+  <p>Az inverzió az $O$ nélküli sík kölcsönösen egyértelmű leképezése, ezért két alakzat $O$-tól különböző közös pontjai pontosan a képek $O$-tól különböző közös pontjainak felelnek meg.</p>
+  <p>(1) A két alakzatnak egyetlen közös pontja van, a $P\ne O$. Ezért legfeljebb egyikük megy át $O$-n, és nem lehet mindkettő egyenes. Az előző tétel szerint egy alakzat képe (a megállapodásunk szerint) pontosan akkor megy át $O$-n, ha az alakzat egyenes. Két egyenes nem érintkezik, ezért $O$ nem közös pontja a képeknek, így a képeknek pontosan egy közös pontjuk van, a $P'$. Egy alakzat képe pontosan akkor egyenes, ha az alakzat átmegy $O$-n. Ezért a képek nem lehetnek mindketten egyenesek, tehát érintik egymást.</p>
+  <p>(2) Az $O$-ban érintkező két alakzatnak $O$-n kívül nincs közös pontja, tehát a képeiknek sincs. A képek egyenesek, így párhuzamosak. Az egyenes képének $O$-n átmenő egyenest választva ugyanígy kapjuk a második állítást. A megfordítás az inverzió önmaga inverze voltából következik.</p>
+</div>
+
+<div class="box lemma" data-title="az érintő képe">
+  <p>Legyen $c$ kör vagy egyenes, $P\in c$, $P\ne O$, és legyen $t$ a $c$ érintője $P$-ben, $u$ pedig a $c'$ érintője $P'$-ben. Ekkor $u$ párhuzamos a $t$-nek egy (tetszőleges) $OP$-re merőleges tengelyre vonatkozó tükörképével. Szemléletesen: $t$ és $u$ ugyanakkora szöget zár be az $OP$ egyenessel, de „ellenkező irányba dől”.</p>
+</div>
+<div class="box proof">
+  <p>Ha két tengely is merőleges $OP$-re, akkor párhuzamosak, és a rájuk vett tükrözések egy egyenest egymással párhuzamos egyenesekbe visznek. Ezért mindegy, melyik $OP$-re merőleges tengelyt használjuk. A tükrözést jelöljük $\sigma$-val.</p>
+  <p><em>Ha $t$ átmegy $O$-n,</em> akkor $t$ az $OP$ egyenes, amely önmagába képződik, és az érintés megmaradása miatt $c'$-t $P'$-ben érinti. Tehát $u = t$, és $\sigma(t)$ is párhuzamos $t$-vel, mert $t$ merőleges a tengelyre.</p>
+  <p><em>Ha $t$ nem megy át $O$-n,</em> akkor $t'$ egy $O$-n és $P'$-n átmenő kör. Ennek $O$-beli $t_0$ érintője párhuzamos $t$-vel, és $t'$ az érintés megmaradása miatt $P'$-ben érinti $c'$-t, vagyis $u$ a $t'$ kör $P'$-beli érintője. A $t'$ kör szimmetrikus az $OP'$ húr felezőmerőlegesére, amely merőleges $OP$-re. Válasszuk $\sigma$-nak az erre a tengelyre vonatkozó tükrözést. $\sigma$ a $t'$ kört önmagába, $O$-t $P'$-be viszi, ezért az $O$-beli $t_0$ érintőt a $P'$-beli $u$ érintőbe képezi. Így $u = \sigma(t_0)$, és mivel $t_0\parallel t$, ezért $u\parallel\sigma(t)$.</p>
+</div>
+
+<div class="box thm" data-title="szögtartás">
+  <p>Az inverzió megtartja két kör vagy egyenes hajlásszögét bármely $O$-tól különböző közös pontjukban (a körüljárási irányt megfordítja). Két $O$-n átmenő kör $O$-beli hajlásszöge egyenlő a képegyeneseik hajlásszögével.</p>
+</div>
+<div class="box proof">
+  <p>Legyen $c_1$ és $c_2$ érintője a $P$ közös pontban $t_1$ és $t_2$. Az előző lemma szerint $c_1'$, $c_2'$ érintői $P'$-ben párhuzamosak $\sigma(t_1)$-gyel, illetve $\sigma(t_2)$-vel, ugyanarra a $\sigma$ tükrözésre. A tengelyes tükrözés szögtartó, ezért a hajlásszög nem változik. Az $O$-beli állítás abból következik, hogy egy $O$-n átmenő kör képe párhuzamos a kör $O$-beli érintőjével.</p>
+</div>
+
+<figure class="geo" data-bbox="-3.2,4.6,7.3,-3.6" data-hint="Mozgasd a P pontot és a két egyenes egy-egy további kék pontját.">
+  <script type="text/geo">
+    const O = b.create('point', [0, 0], {name: 'O', fixed: true, color: C.fg, size: 2, label: {offset: [-16, -10]}});
+    const r2 = 6.25;
+    b.create('circle', [O, 2.5], {strokeColor: C.gray, strokeWidth: 1.5, dash: 2});
+    const P = b.create('point', [3.4, 0.6], {name: 'P'});
+    const D1 = b.create('point', [4.4, 3.8], {name: ''});
+    const D2 = b.create('point', [6.0, -2.2], {name: ''});
+    const e1 = b.create('line', [P, D1], {strokeColor: C.blue});
+    const e2 = b.create('line', [P, D2], {strokeColor: C.green});
+    const foot = (Q) => { const ax = P.X(), ay = P.Y(), dx = Q.X() - ax, dy = Q.Y() - ay; const t = -(ax * dx + ay * dy) / (dx * dx + dy * dy); return [ax + t * dx, ay + t * dy]; };
+    const cen = (Q, i) => { const f = foot(Q), s = f[0] * f[0] + f[1] * f[1]; return r2 * f[i] / s / 2; };
+    const E1 = b.create('point', [() => cen(D1, 0), () => cen(D1, 1)], {visible: false});
+    const E2 = b.create('point', [() => cen(D2, 0), () => cen(D2, 1)], {visible: false});
+    b.create('circle', [E1, O], {strokeColor: C.red});
+    b.create('circle', [E2, O], {strokeColor: C.orange});
+    const s = () => P.X() * P.X() + P.Y() * P.Y();
+    const P1 = b.create('point', [() => r2 * P.X() / s(), () => r2 * P.Y() / s()], {name: "P'", color: C.fg, size: 3, label: {offset: [-22, -6]}});
+    // érintők P'-ben
+    const tan = (E, sg, i) => { const vx = P1.X() - E.X(), vy = P1.Y() - E.Y(), l = Math.hypot(vx, vy); const tx = -vy / l, ty = vx / l; return i === 0 ? P1.X() + sg * 1.3 * tx : P1.Y() + sg * 1.3 * ty; };
+    const T1a = b.create('point', [() => tan(E1, 1, 0), () => tan(E1, 1, 1)], {visible: false});
+    const T1b = b.create('point', [() => tan(E1, -1, 0), () => tan(E1, -1, 1)], {visible: false});
+    const T2a = b.create('point', [() => tan(E2, 1, 0), () => tan(E2, 1, 1)], {visible: false});
+    const T2b = b.create('point', [() => tan(E2, -1, 0), () => tan(E2, -1, 1)], {visible: false});
+    b.create('segment', [T1a, T1b], {strokeColor: C.red, strokeWidth: 1.5, dash: 2});
+    b.create('segment', [T2a, T2b], {strokeColor: C.orange, strokeWidth: 1.5, dash: 2});
+    const ang = (ux, uy, vx, vy) => Math.acos(Math.min(1, Math.abs(ux * vx + uy * vy) / Math.hypot(ux, uy) / Math.hypot(vx, vy))) * 180 / Math.PI;
+    const f = (v) => v.toFixed(1).replace('.', ',');
+    b.create('text', [-3.0, -2.75, () => 'e₁, e₂ szöge P-ben: ' + f(ang(D1.X() - P.X(), D1.Y() - P.Y(), D2.X() - P.X(), D2.Y() - P.Y())) + '°'], {fontSize: 14});
+    b.create('text', [-3.0, -3.25, () => 'e₁′, e₂′ szöge P′-ben: ' + f(ang(T1a.X() - T1b.X(), T1a.Y() - T1b.Y(), T2a.X() - T2b.X(), T2a.Y() - T2b.Y())) + '°'], {fontSize: 14});
+    b.create('text', [() => D1.X() + 0.15, () => D1.Y() + 0.1, 'e₁'], {color: C.blue, fontSize: 15});
+    b.create('text', [() => D2.X() + 0.15, () => D2.Y() - 0.15, 'e₂'], {color: C.green, fontSize: 15});
+  </script>
+  <figcaption>Két, $P$-ben metsző egyenes ($e_1$, $e_2$) képe két kör (piros és narancssárga), amelyek $O$-ban és $P'$-ben metszik egymást. A szaggatott vonalak a képkörök $P'$-beli érintői. A két kijelzett szög mindig egyenlő. Az $O$-ban a képkörök érintői párhuzamosak $e_1$-gyel és $e_2$-vel, így a szög ott is ugyanakkora.</figcaption>
+</figure>
+
+<div class="box warn">
+  <p><strong>Nem minden „szög” marad meg!</strong> A szögtartás <em>görbék hajlásszögére</em> vonatkozik. Három pont által meghatározott $\angle ABC$ szög általában <em>nem</em> egyezik meg $\angle A'B'C'$-vel, mert az $AB$ szakasz képe nem az $A'B'$ szakasz, hanem az $O, A', B'$ pontokon átmenő körív. Pontokból számolt szögekhez az alaplemmát használjuk: $\angle OA'B' = \angle OBA$.</p>
+</div>
+
+<h2>Ortogonális körök és a hatvány</h2>
+<div class="box def" data-title="ortogonális körök">
+  <p>Két kör <strong>ortogonális</strong> (merőlegesen metszi egymást), ha metszik egymást, és a metszéspontokban a hajlásszögük $90^\circ$. (A két metszéspont a centrálisra szimmetrikus, ezért elég az egyikben ellenőrizni.) Egy egyenes pontosan akkor ortogonális egy körre, ha átmegy a kör középpontján.</p>
+</div>
+
+<div class="box thm" data-title="az ortogonalitás jellemzései">
+  <p>Legyen $\omega$ az inverzió alapköre ($O$ középpont, $r$ sugár), és $k\ne\omega$ egy $K$ középpontú, $\rho$ sugarú kör. A következő állítások ekvivalensek:</p>
+  <ol>
+    <li>$k$ és $\omega$ ortogonális;</li>
+    <li>$OK^2 = r^2 + \rho^2$;</li>
+    <li>az $O$ pont $k$-ra vonatkozó hatványa $r^2$: $h_k(O) = r^2$;</li>
+    <li>az $\omega$-ra vonatkozó inverzió $k$-t önmagába viszi;</li>
+    <li>$k$ átmegy egy $P\ne P'$ inverz pontpáron.</li>
+  </ol>
+</div>
+<div class="box proof">
+  <p>(1)$\Leftrightarrow$(2): Ha $M$ közös pont, akkor az $M$-beli érintők merőlegessége azt jelenti, hogy az érintőkre merőleges $OM$ és $KM$ sugarak is merőlegesek. Pitagorasz tétele és megfordítása szerint ez azzal ekvivalens, hogy $OK^2 = OM^2+KM^2 = r^2+\rho^2$. Ha (2) teljesül, akkor $(r-\rho)^2\lt r^2+\rho^2\lt (r+\rho)^2$ miatt $|r-\rho|\lt OK\lt r+\rho$, tehát a körök tényleg metszik egymást.</p>
+  <p>(2)$\Leftrightarrow$(3): $h_k(O) = OK^2-\rho^2$.</p>
+  <p>(3)$\Rightarrow$(4): $h = r^2\gt 0$, így $O$ a $k$-n kívül van, és a képkör a $\lambda = r^2/h = 1$ arányú hasonlóságnál kapott kép, vagyis maga $k$. (Közvetlenül: ha egy $O$-n átmenő egyenes $X$-ben és $Y$-ban metszi $k$-t, akkor $OX\cdot OY = r^2$, tehát $Y = X'$.)</p>
+  <p>(4)$\Rightarrow$(5): $k\ne\omega$-nak legfeljebb két pontja van $\omega$-n. Bármely más $P\in k$ pontra $P'\in k$ és $P'\ne P$.</p>
+  <p>(5)$\Rightarrow$(3): Az $OP$ egyenes $k$-t pontosan $P$-ben és $P'$-ben metszi, és $O$ nincs a kettő között. Ezért $O$ külső pont, mert egy belső ponton átmenő húr két végpontja a pont két oldalán van. Így $h_k(O) = OP\cdot OP' = r^2$.</p>
+</div>
+
+<figure class="geo" data-bbox="-3.2,4.2,7.3,-3.8" data-hint="Mozgasd a K középpontot (az alapkörön kívül) és a k körön csúszó X pontot.">
+  <script type="text/geo">
+    const O = b.create('point', [0, 0], {name: 'O', fixed: true, color: C.fg, size: 2, label: {offset: [-16, -10]}});
+    const r = 2;
+    const w = b.create('circle', [O, r], {strokeColor: C.gray, strokeWidth: 2});
+    b.create('text', [-2.0, -1.9, 'ω'], {color: C.gray, fontSize: 16});
+    const K = b.create('point', [3.4, 1.1], {name: 'K'});
+    const rho = () => Math.sqrt(Math.max(K.X() * K.X() + K.Y() * K.Y() - r * r, 0.0004));
+    const k = b.create('circle', [K, rho], {strokeColor: C.green});
+    b.create('text', [() => K.X() + 0.1, () => K.Y() + rho() + 0.3, 'k'], {color: C.green, fontSize: 16});
+    const M = b.create('intersection', [w, k, 0], {name: 'M', color: C.fg, size: 2});
+    b.create('segment', [O, M], {strokeColor: C.gray, strokeWidth: 1.5});
+    b.create('segment', [K, M], {strokeColor: C.green, strokeWidth: 1.5});
+    b.create('nonreflexangle', [O, M, K], {radius: 0.35, name: ''});
+    const X = b.create('glider', [K.X() + 0.8, K.Y() - 2.8, k], {name: 'X'});
+    const s = () => X.X() * X.X() + X.Y() * X.Y();
+    const X1 = b.create('point', [() => r * r * X.X() / s(), () => r * r * X.Y() / s()], {name: "X'", color: C.red, size: 3});
+    b.create('line', [O, X], {straightFirst: false, strokeColor: C.muted, strokeWidth: 1});
+    const f = (v) => v.toFixed(2).replace('.', ',');
+    b.create('text', [-3.0, -3.0, () => 'OK² = ' + f(K.X() ** 2 + K.Y() ** 2) + ' = r² + ρ² = 4 + ' + f(rho() ** 2)], {fontSize: 14});
+    b.create('text', [-3.0, -3.5, () => 'OX · OX′ = ' + f(Math.sqrt(s()) * O.Dist(X1)) + ' = r²'], {fontSize: 14});
+  </script>
+  <figcaption>A $k$ kör sugarát úgy állítottuk be, hogy merőlegesen messe az $\omega$ alapkört. Az $OM$ sugár érinti $k$-t, a $KM$ sugár érinti $\omega$-t. Ekkor $k$ minden $X$ pontjának $X'$ inverze is $k$-n van: $k$ önmagába képződik.</figcaption>
+</figure>
+
+<div class="box cor" data-title="az ortogonalitás következményei">
+  <ol>
+    <li><strong>Szimmetria.</strong> Az ortogonalitás kölcsönös viszony. Ha $k\perp\omega$, akkor a $k$-ra vonatkozó inverzió is önmagába viszi $\omega$-t.</li>
+    <li><strong>Az inverz pont mint metszéspont.</strong> Ha $P\notin\omega$, akkor minden $P$-n és $P'$-n átmenő kör merőleges $\omega$-ra, és $P'$ a $P$-n átmenő, $\omega$-ra merőleges körök (és az $OP$ egyenes) második közös pontja.</li>
+    <li><strong>Kapcsolat a hatványvonallal.</strong> Legyen $k_1$ és $k_2$ két nem koncentrikus kör, $O$ a hatványvonaluk olyan pontja, amelyre a közös hatvány $h\gt 0$. Ekkor az $O$ középpontú, $\sqrt h$ sugarú kör mindkét körre merőleges, és a rá vonatkozó inverzió <em>mindkét</em> kört önmagába viszi. Ugyanígy, ha három kör hatványpontja mindhárom körön kívül van, akkor a hatványpont körüli, a hatvány négyzetgyökével egyenlő sugarú kör mindhárom körre merőleges.</li>
+  </ol>
+</div>
+<p>A 3. pont a leggyakoribb versenyfogás. Ha $k_1$ és $k_2$ az $A$ és $B$ pontokban metszi egymást, és $O$ az $AB$ egyenes egy pontja az $AB$ szakaszon kívül, akkor az $r^2 = OA\cdot OB$ sugarú, $O$ középpontú inverzió mindkét kört helyben hagyja, és felcseréli $A$-t és $B$-t. Az $O$-n át húzott minden egyenes két metszéspontját is felcseréli mindkét körön. Így az ábra nagy része helyben marad, és a feladat a pontpárok cseréjére egyszerűsödik.</p>
+
+<h2>Az inverzió mint módszer</h2>
+<div class="box method" data-title="mikor és hogyan invertáljunk?">
+  <ul>
+    <li><strong>Gyanús jelek:</strong> sok kör megy át ugyanazon a ponton; sok érintés van, főleg egy pontban; körök és egyenesek vegyesen; a feladatban $OA\cdot OB$ alakú szorzatok vagy $\dfrac{AB}{OA\cdot OB}$ jellegű arányok szerepelnek.</li>
+    <li><strong>Középpont:</strong> egy olyan pont, amelyen a lehető legtöbb kör átmegy, leginkább egy <em>érintési pont</em>. Ekkor az érintkező körökből párhuzamos egyenesek lesznek.</li>
+    <li><strong>Sugár:</strong> általában tetszőleges. Ha néhány kört helyben akarunk hagyni, akkor $r^2$ legyen a középpont hatványa ezekre a körökre.</li>
+    <li><strong>Fordítás:</strong> írjuk fel a „szótárt”: mi minek a képe, és miért (átmegy-e $O$-n?). Az új ábrán oldjuk meg a feladatot, aztán fordítsuk vissza az eredményt.</li>
+  </ul>
+</div>
+
+<table>
+  <thead><tr><th>Az eredeti ábrán</th><th>Az $O$ középpontú inverzió után</th></tr></thead>
+  <tbody>
+    <tr><td>$O$-n átmenő egyenes</td><td>önmaga</td></tr>
+    <tr><td>$O$-n át nem menő egyenes</td><td>$O$-n átmenő kör ($O$-beli érintője párhuzamos az egyenessel)</td></tr>
+    <tr><td>$O$-n átmenő kör</td><td>$O$-n át nem menő egyenes (párhuzamos a kör $O$-beli érintőjével)</td></tr>
+    <tr><td>$O$-n át nem menő kör</td><td>$O$-n át nem menő kör (de a középpont képe nem a képkör középpontja)</td></tr>
+    <tr><td>$\omega$-ra merőleges kör</td><td>önmaga</td></tr>
+    <tr><td>$P\ne O$ pontban érintkező alakzatok</td><td>$P'$-ben érintkező alakzatok</td></tr>
+    <tr><td>$O$-ban érintkező körök</td><td>párhuzamos egyenesek</td></tr>
+    <tr><td>két alakzat hajlásszöge</td><td>ugyanakkora</td></tr>
+    <tr><td>$AB$ távolság</td><td>$A'B' = r^2 AB/(OA\cdot OB)$</td></tr>
+  </tbody>
+</table>
+
+<h2>Kidolgozott példák</h2>
+
+<div class="box example" data-title="képek kiszámítása">
+  <p>Legyen $\omega$ az origó középpontú, $r = 2$ sugarú kör. Határozzuk meg (a) az $x = 1$ egyenes, (b) az $(x-1)^2+y^2 = 1$ kör, (c) az $(x-5)^2+y^2 = 1$ kör képét!</p>
+  <p>(a) Az egyenes $O$-tól mért távolsága $d = 1$, ezért a kép az $O$-n átmenő, $r^2/d = 4$ átmérőjű kör. Középpontja az $x$ tengelyen van: $(x-2)^2+y^2 = 4$. Ellenőrzés: az $F(1;\,0)$ talppont képe $F'(4;\,0)$, ez a kör átellenes pontja $O$-val.</p>
+  <p>(b) A kör átmegy $O$-n, ezért a képe egyenes, mégpedig az $x$ tengelyre merőleges. Az $O$-val átellenes $G(2;\,0)$ pont képe $G'(2;\,0)$ (rajta van $\omega$-n), így a kép az $x = 2$ egyenes. Ez összhangban van a „hasznos adatok” $r^2/(2\rho) = 4/2 = 2$ értékével.</p>
+  <p>(c) A kör nem megy át $O$-n. A hatvány $h = 25-1 = 24$, az arány $\lambda = 4/24 = 1/6$. A kép középpontja $\left(\tfrac56;\,0\right)$, sugara $\tfrac16$. Ellenőrzés: az $x$ tengelyen lévő $4$ és $6$ pontok képe $1$ és $\tfrac23$, a felezőpontjuk $\tfrac56$, a távolságuk fele $\tfrac16$. Egy tengelyen kívüli pont: $(5;\,1)$ rajta van a körön, a képe $\dfrac{4}{26}(5;\,1) = \left(\tfrac{10}{13};\,\tfrac{2}{13}\right)$, és valóban $\left(\tfrac{10}{13}-\tfrac56\right)^2+\left(\tfrac2{13}\right)^2 = \tfrac{25+144}{6084} = \tfrac1{36}$.</p>
+  <p><em>Mire figyeljünk?</em> A (c) esetben a középpont képe $\tfrac45$ volna, ez nem a képkör középpontja.</p>
+</div>
+
+<div class="box example" data-title="a bevezető feladat">
+  <p>A $k_1$ ($2$ sugarú) és a $k_2$ ($1$ sugarú) kör belülről érinti egymást a $T$ pontban. Határozzuk meg annak a körnek a sugarát, amely érinti $k_1$-et, $k_2$-t és a középpontjaikon átmenő $t$ egyenest!</p>
+  <p><strong>Ötlet.</strong> Mindkét kör átmegy $T$-n, ezért $T$ legyen az inverzió középpontja. Koordinátázzunk: $T(0;\,0)$, $k_1$ középpontja $(2;\,0)$, $k_2$ középpontja $(1;\,0)$, $t$ az $x$ tengely. Az inverzió sugara legyen $2$ ($r^2 = 4$).</p>
+  <p><strong>A szótár.</strong> $k_1$ átmegy $T$-n, ezért a képe az $x$ tengelyre merőleges, $T$-től $r^2/(2\cdot 2) = 1$ távolságra lévő $\ell_1$: $x = 1$. Ugyanígy $k_2$ képe $\ell_2$: $x = r^2/(2\cdot1) = 2$. A $t$ egyenes átmegy $T$-n, tehát önmagába képződik. A keresett $k_3$ kör nem mehet át $T$-n. Ha átmenne, akkor $k_1$-gyel közös egyetlen pontja $T$ volna, vagyis $T$-ben érintenék egymást, és a képük két párhuzamos egyenes lenne. Ugyanez igaz volna $k_2$-re, így $k_3'$ egyszerre volna párhuzamos $\ell_1$-gyel és – mivel $t$-t is érinti – $t$-vel is, ami lehetetlen. Tehát $k_3'$ egy kör, amely érinti $\ell_1$-et, $\ell_2$-t és $t$-t.</p>
+  <p><strong>Az új feladat.</strong> Egy két párhuzamos egyenest érintő kör a sávban van, átmérője a sáv szélessége. Ezért $k_3'$ sugara $\tfrac12$, középpontja $x = \tfrac32$-nél van, és mivel $t$-t is érinti, a középpontja $\left(\tfrac32;\,\pm\tfrac12\right)$. A két megoldás egymás tükörképe $t$-re, elég az egyiket nézni.</p>
+  <p><strong>Visszafordítás.</strong> $k_3'$ nem megy át $T$-n, és $T$ hatványa rá $h = \tfrac94+\tfrac14-\tfrac14 = \tfrac94$. A $k_3'$ képe (azaz $k_3$) a $\lambda = r^2/h = \tfrac{16}9$ arányú hasonlóságnál kapott kép, a sugara $\tfrac12\cdot\tfrac{16}{9} = \tfrac89$. A középpontja $\tfrac{16}9\left(\tfrac32;\,\tfrac12\right) = \left(\tfrac83;\,\tfrac89\right)$.</p>
+  <p><strong>Ellenőrzés.</strong> A középpont távolsága $(2;\,0)$-tól $\sqrt{\tfrac49+\tfrac{64}{81}} = \tfrac{10}9 = 2-\tfrac89$ (belső érintés), $(1;\,0)$-tól $\sqrt{\tfrac{25}9+\tfrac{64}{81}} = \tfrac{17}9 = 1+\tfrac89$ (külső érintés). A középpont második koordinátája $\tfrac89$, tehát a kör érinti $t$-t. <strong>A sugár $\tfrac89$.</strong></p>
+  <p><em>Miért jó ez az ötlet?</em> Az inverzió után nemcsak a megoldást kaptuk meg, hanem azt is, hogy több megoldás nincs. Két párhuzamos egyenest és rájuk merőleges harmadikat érintő körből ugyanis csak kettő van.</p>
+</div>
+
+<figure class="geo" data-bbox="-2.3,2.6,4.6,-2.4" data-interactive="false">
+  <script type="text/geo">
+    const pt = (x, y) => b.create('point', [x, y], {visible: false, fixed: true});
+    const T = b.create('point', [0, 0], {name: 'T', fixed: true, color: C.fg, size: 2, label: {offset: [-16, -12]}});
+    b.create('line', [pt(0, 0), pt(1, 0)], {strokeColor: C.muted, strokeWidth: 1.2, fixed: true});
+    b.create('circle', [pt(0, 0), 2], {strokeColor: C.gray, strokeWidth: 1.2, dash: 2, fixed: true});
+    b.create('circle', [pt(2, 0), 2], {strokeColor: C.blue, fixed: true});
+    b.create('circle', [pt(1, 0), 1], {strokeColor: C.blue, fixed: true});
+    b.create('line', [pt(1, 0), pt(1, 1)], {strokeColor: C.red, fixed: true});
+    b.create('line', [pt(2, 0), pt(2, 1)], {strokeColor: C.red, fixed: true});
+    b.create('circle', [pt(1.5, 0.5), 0.5], {strokeColor: C.red, strokeWidth: 2.5, fixed: true});
+    b.create('circle', [pt(8 / 3, 8 / 9), 8 / 9], {strokeColor: C.green, strokeWidth: 2.5, fixed: true});
+    b.create('text', [3.45, -1.7, 'k₁'], {color: C.blue, fontSize: 15, fixed: true});
+    b.create('text', [1.15, -1.3, 'k₂'], {color: C.blue, fontSize: 15, fixed: true});
+    b.create('text', [3.55, 1.75, 'k₃'], {color: C.green, fontSize: 15, fixed: true});
+    b.create('text', [1.5, 0.5, 'k₃′'], {color: C.red, fontSize: 15, fixed: true, anchorX: 'middle', anchorY: 'middle'});
+    b.create('text', [0.7, 2.3, 'ℓ₁'], {color: C.red, fontSize: 15, fixed: true});
+    b.create('text', [2.1, 2.3, 'ℓ₂'], {color: C.red, fontSize: 15, fixed: true});
+    b.create('text', [4.3, 0.15, 't'], {color: C.muted, fontSize: 15, fixed: true});
+    b.create('text', [-1.9, -1.55, 'ω'], {color: C.gray, fontSize: 15, fixed: true});
+  </script>
+  <figcaption>A bevezető feladat. Kékkel az eredeti $k_1$, $k_2$ kör, pirossal a képük ($\ell_1$, $\ell_2$) és a sávba írt $k_3'$ kör, zölddel a keresett $k_3$ kör, szaggatottan az inverzió alapköre.</figcaption>
+</figure>
+
+<div class="box example" data-title="négy érintkező kör – klasszikus feladat">
+  <p>A $k_1$, $k_2$, $k_3$, $k_4$ körök közül $k_1$ és $k_2$ az $A$, $k_2$ és $k_3$ a $B$, $k_3$ és $k_4$ a $C$, $k_4$ és $k_1$ a $D$ pontban kívülről érinti egymást (négy különböző pont). Bizonyítsuk be, hogy $A, B, C, D$ egy körön van!</p>
+  <p><strong>Ötlet.</strong> Invertáljunk $D$ középponttal (tetszőleges sugárral). Ekkor $k_1$ és $k_4$ két párhuzamos egyenes lesz. Azt kell belátnunk, hogy $A'$, $B'$, $C'$ egy <em>$D$-n át nem menő</em> egyenesen van. Ennek a képe ugyanis egy $D$-n átmenő kör, amely tartalmazza $A$-t, $B$-t és $C$-t.</p>
+  <p><strong>1. A sáv.</strong> $k_1$ és $k_4$ a $D$-ben érintkezik, így a képük két párhuzamos egyenes, $\ell_1$ és $\ell_4$. Legyen $e$ a közös érintő $D$-ben. A $k_1$ kör belseje az $e$ egyik oldalán van, a $k_4$ köré a másikon. $\ell_1$ a $k_1$ felőli oldalon van (az $O$-n átmenő kör képe a középpont felé eső oldalon van), $\ell_4$ a másikon. Tehát $D$ az $\ell_1$ és $\ell_4$ közötti nyílt sávban van. A tartományokról szóló tétel szerint $k_1$ belseje az $\ell_1$ túlsó (a $D$-t nem tartalmazó) oldalára képződik, és hasonlóan $k_4$ belseje is.</p>
+  <p><strong>2. A $k_2'$ és $k_3'$ kör helyzete.</strong> $k_2$ kívülről érinti $k_1$-et $A$-ban, ezért a két zárt körlapnak csak $A$ a közös pontja. Mivel $D\in k_1$ és $D\ne A$, $D$ a $k_2$ zárt körlapján kívül van. Ezért $k_2'$ kör, és $k_2$ zárt körlapja $k_2'$ zárt körlapjára képződik. Ez a körlap csak $A'$-ben ér el $\ell_1$-ig vagy azon túl, vagyis $k_2'$ a $D$ felőli oldalról érinti $\ell_1$-et $A'$-ben. Ugyanígy $k_3'$ a $D$ felőli oldalról érinti $\ell_4$-et $C'$-ben, és $k_2'$, $k_3'$ kívülről érinti egymást $B'$-ben (zárt körlapjaik képének csak $B'$ a közös pontja). Végül $D$ egyik képkör zárt körlapjában sincs benne. Mivel $D$ a $k_2$-n kívül van ($h\gt 0$), a $k_2'$ kör a $k_2$ képe egy $D$ középpontú, pozitív arányú középpontos hasonlóságnál. Ez a hasonlóság $D$-t helyben hagyja, és a $k_2$ zárt körlapján kívüli pontokat a $k_2'$ zárt körlapján kívüli pontokba viszi, ezért $D$ a $k_2'$ zárt körlapján kívül van. Ugyanígy $D$ a $k_3'$ zárt körlapján is kívül van.</p>
+  <p><strong>3. Kollinearitás.</strong> Legyen $\ell_1$ „alul”, $\ell_4$ „felül”, $k_2'$ és $k_3'$ sugara $\rho_2$, $\rho_3$. A $B'$ középpontú, $-\rho_3/\rho_2$ arányú középpontos hasonlóság $k_2'$-t $k_3'$-be viszi (külső érintés). $k_2'$ legalsó pontja $A'$. A negatív arány miatt ennek képe $k_3'$ legfelső pontja, ez pedig $C'$, hiszen $k_3'$ alulról érinti $\ell_4$-et. Egy pont, a képe és a hasonlóság középpontja egy egyenesen van, tehát $A'$, $B'$, $C'$ kollineáris (egy egyenesen van).</p>
+  <p><strong>4. Az egyenes nem megy át $D$-n.</strong> Az $A'C'$ egyenesnek a zárt sávba eső része az $A'C'$ szakasz, amely az $A'B'$ és a $B'C'$ húr egyesítése, tehát a két zárt körlapban van. $D$ a sávban van, de egyik körlapban sem, ezért $D$ nincs az egyenesen. Így az egyenes visszaképe egy $D$-n átmenő kör, amely tartalmazza $A$-t, $B$-t és $C$-t. $\blacksquare$</p>
+  <p><em>Mire figyeljünk?</em> A „kívülről” feltétel nem dísz. Ha például $k_2'$ az $\ell_1$ túlsó oldaláról érintené $\ell_1$-et, akkor a 3. lépésben $A'$ képe $k_3'$ <em>legalsó</em> pontja volna, és az állítás hamissá válhatna. Az inverziós megoldásban az ilyen „melyik oldalon van?” kérdéseket mindig indokolni kell.</p>
+</div>
+
+<figure class="svg">
+  <svg viewBox="0 0 360 240" role="img" aria-label="Az inverzió utáni ábra: két párhuzamos egyenes, két egymást érintő kör és egy egyenesen lévő A', B', C' pontok">
+    <rect x="20" y="40" width="320" height="160" fill="var(--note-soft)" stroke="none"/>
+    <line x1="20" y1="200" x2="340" y2="200" stroke="var(--def)" stroke-width="2"/>
+    <line x1="20" y1="40" x2="340" y2="40" stroke="var(--def)" stroke-width="2"/>
+    <circle cx="100" cy="150" r="50" fill="none" stroke="var(--example)" stroke-width="2"/>
+    <circle cx="156.6" cy="80" r="40" fill="none" stroke="var(--warn)" stroke-width="2"/>
+    <line x1="100" y1="200" x2="100" y2="150" stroke="var(--fg-muted)" stroke-width="1" stroke-dasharray="4 3"/>
+    <line x1="156.6" y1="40" x2="156.6" y2="80" stroke="var(--fg-muted)" stroke-width="1" stroke-dasharray="4 3"/>
+    <line x1="100" y1="150" x2="156.6" y2="80" stroke="var(--fg-muted)" stroke-width="1" stroke-dasharray="4 3"/>
+    <line x1="95" y1="214.1" x2="161.6" y2="25.9" stroke="var(--thm)" stroke-width="2"/>
+    <circle cx="100" cy="200" r="3" fill="currentColor"/>
+    <circle cx="131.4" cy="111.1" r="3" fill="currentColor"/>
+    <circle cx="156.6" cy="40" r="3" fill="currentColor"/>
+    <circle cx="100" cy="150" r="2" fill="var(--fg-muted)"/>
+    <circle cx="156.6" cy="80" r="2" fill="var(--fg-muted)"/>
+    <circle cx="285" cy="120" r="3.5" fill="currentColor"/>
+    <text x="294" y="125" font-size="16" fill="currentColor" font-style="italic">D</text>
+    <text x="106" y="222" font-size="15" fill="currentColor" font-style="italic">A′</text>
+    <text x="139" y="113" font-size="15" fill="currentColor" font-style="italic">B′</text>
+    <text x="166" y="33" font-size="15" fill="currentColor" font-style="italic">C′</text>
+    <text x="300" y="194" font-size="15" fill="var(--def)" font-style="italic">ℓ₁</text>
+    <text x="300" y="58" font-size="15" fill="var(--def)" font-style="italic">ℓ₄</text>
+    <text x="34" y="128" font-size="15" fill="var(--example)" font-style="italic">k₂′</text>
+    <text x="202" y="96" font-size="15" fill="var(--warn)" font-style="italic">k₃′</text>
+  </svg>
+  <figcaption>A 3. példa az inverzió után: $D$ a sávban van, $k_2'$ a sáv alsó szélét ($\ell_1$), $k_3'$ a felső szélét ($\ell_4$) érinti, mindkettő a sáv belseje felől. A $B'$ középpontú negatív arányú hasonlóság $A'$-t $C'$-be viszi.</figcaption>
+</figure>
+
+<div class="box example" data-title="ISL 2003 G4">
+  <p><strong>Feladat.</strong> A $\Gamma_1,\Gamma_2,\Gamma_3,\Gamma_4$ különböző körök közül $\Gamma_1$ és $\Gamma_3$ a $P$ pontban, $\Gamma_2$ és $\Gamma_4$ ugyancsak a $P$ pontban kívülről érinti egymást. $\Gamma_1$ és $\Gamma_2$ második metszéspontja $A$, $\Gamma_2$ és $\Gamma_3$-é $B$, $\Gamma_3$ és $\Gamma_4$-é $C$, $\Gamma_4$ és $\Gamma_1$-é $D$, és ezek mind különböznek $P$-től. Bizonyítsuk be, hogy
+  $$\frac{AB\cdot BC}{AD\cdot DC} = \frac{PB^2}{PD^2}.$$</p>
+  <p><strong>Ötlet.</strong> Négy kör megy át $P$-n, és két érintési pár van $P$-ben. A $P$ középpontú inverzió után párhuzamos egyenespárok lesznek, a hosszakat pedig a távolság-képlet fordítja vissza.</p>
+  <p><strong>Megoldás.</strong> Invertáljunk $P$ középpontú, $r$ sugarú körre. $\Gamma_1$ és $\Gamma_3$ $P$-ben érintkezik, ezért a képük két párhuzamos egyenes, $\ell_1\parallel\ell_3$. Ugyanígy $\ell_2\parallel\ell_4$. Az egyenesek különbözők, mert a körök is különbözők. $A$ közös pontja $\Gamma_1$-nek és $\Gamma_2$-nek, ezért $A' = \ell_1\cap\ell_2$. Hasonlóan $B' = \ell_2\cap\ell_3$, $C' = \ell_3\cap\ell_4$, $D' = \ell_4\cap\ell_1$. Az $A'B'$ oldal $\ell_2$-n, $C'D'$ az $\ell_4$-en, $B'C'$ az $\ell_3$-on, $D'A'$ az $\ell_1$-en van. Így $A'B'C'D'$ paralelogramma, és $A'B' = C'D'$, $B'C' = A'D'$.</p>
+  <p>Az inverzió önmaga inverze, ezért a távolság-képletet a vesszős pontokra alkalmazva
+  $$AB = \frac{r^2 A'B'}{PA'\cdot PB'},\quad BC = \frac{r^2 B'C'}{PB'\cdot PC'},$$
+  $$AD = \frac{r^2 A'D'}{PA'\cdot PD'},\quad DC = \frac{r^2 D'C'}{PD'\cdot PC'}.$$
+  Így $AB\cdot BC = \dfrac{r^4\,A'B'\cdot B'C'}{PA'\cdot PB'^2\cdot PC'}$ és $AD\cdot DC = \dfrac{r^4\,A'D'\cdot D'C'}{PA'\cdot PD'^2\cdot PC'}$. A hányadosukban $r$, $PA'$ és $PC'$ kiesik:
+  $$\frac{AB\cdot BC}{AD\cdot DC} = \frac{A'B'\cdot B'C'}{A'D'\cdot D'C'}\cdot\frac{PD'^2}{PB'^2} = \frac{PD'^2}{PB'^2}.$$
+  Végül $PB = r^2/PB'$ és $PD = r^2/PD'$, ezért $\dfrac{PB^2}{PD^2} = \dfrac{PD'^2}{PB'^2}$. Ez éppen a bizonyítandó egyenlőség. $\blacksquare$</p>
+  <p><em>Megjegyzés.</em> A „kívülről” feltételt a bizonyítás nem használta, csak az érintést. Az eredeti ábrán ez egy nehéz arányfeladat, az inverzió után viszont csak annyi kell, hogy egy paralelogramma szemközti oldalai egyenlők. Az $r$ értéke kiesett, ezért nem is kellett rögzíteni.</p>
+</div>
+
+<h2>Gyakori hibák</h2>
+<div class="box warn">
+  <ul>
+    <li><strong>A középpont nem képződik a középpontba</strong> (lásd fent). Ha a képkör középpontjára van szükség, a $\lambda = r^2/h$ hasonlóságot használjuk, vagy egy átmérő két végpontjának képét.</li>
+    <li><strong>Az $O$ pont kimarad.</strong> $O$-nak nincs képe. Egy $O$-n átmenő kör „képe” egyenes, és ha az eredeti ábra egy pontja éppen $O$, azzal külön kell foglalkozni.</li>
+    <li><strong>Az $O$-beli érintésből párhuzamosság lesz, nem érintés.</strong> Az $O$-ban érintkező körök képei párhuzamos egyenesek. Egy $O$-ban metsző körpár képe két metsző egyenes, amelyek szöge a körök $O$-beli szöge.</li>
+    <li><strong>A pontok szögei nem maradnak meg</strong>, csak a görbék hajlásszögei. $\angle ABC\ne\angle A'B'C'$ általában.</li>
+    <li><strong>Az érintés fajtája változhat.</strong> Ha $O$ az egyik kör belsejében van, akkor egy külső érintésből belső érintés lehet (lásd a 7. feladatot). A tartományokról szóló tételt kell használni, nem a szemléletet.</li>
+    <li><strong>A visszafordításkor elfelejtjük ellenőrizni, hogy a kapott egyenes átmegy-e $O$-n.</strong> Ha igen, a visszakép is egyenes, nem kör. Ezért a „négy pont egy körön” típusú állításoknál meg kell mutatni, hogy a képegyenes nem megy át $O$-n.</li>
+  </ul>
+</div>
+
+<h2>A megoldás leírása teljes pontszámért</h2>
+<div class="box method" data-title="hogyan írjuk le?">
+  <ol>
+    <li><strong>Az inverzió megadása:</strong> „Invertáljunk a $P$ középpontú, tetszőleges $r$ sugarú körre; $X$ képét $X'$-vel jelöljük.” Ha a sugár számít (például $r^2 = PA\cdot PB$), akkor mondjuk ki, miért pozitív.</li>
+    <li><strong>A szótár indoklással:</strong> minden alakzatra mondjuk meg, átmegy-e a középponton, és ebből mi a képe. Például: „$\Gamma_1$ és $\Gamma_3$ $P$-ben érintkezik, ezért képük párhuzamos egyenes.”</li>
+    <li><strong>A helyzeti kérdések:</strong> melyik oldalon, melyik sávban, melyik körön belül van egy kép. Ezt a belső és külső tartományról szóló tétellel indokoljuk. Itt vesztik el a legtöbb pontot!</li>
+    <li><strong>Az új feladat megoldása:</strong> teljes értékű, önálló bizonyítás az új ábrán.</li>
+    <li><strong>A visszafordítás:</strong> mondjuk ki, hogy a kapott tulajdonság miért jelenti az eredeti állítást (egyenes ↔ $O$-n átmenő kör, a távolság-képlet, szögtartás). Ellenőrizzük az elfajuló eseteket.</li>
+  </ol>
+  <p>Egy jó inverziós megoldás akkor is ellenőrizhető, ha a javító nem rajzolja meg az új ábrát: minden állítás mellett ott van az indoka.</p>
+</div>
+
+<div class="box history">
+  <p>Az inverziót a 19. század első felében többen is felfedezték egymástól függetlenül, köztük Jakob Steiner és Julius Plücker. William Thomson (a későbbi Lord Kelvin) 1845-ben elektrosztatikai feladatok megoldására használta. Régebbi magyar könyvekben a „reciprok sugarak transzformációja” elnevezés is előfordul, ami az $OP' = r^2/OP$ összefüggésre utal.</p>
+</div>
+
+<details class="more"><summary>Kitekintés: a végtelen távoli pont</summary>
+  <p>Ha a síkhoz hozzáveszünk egyetlen új pontot, a „végtelen távoli pontot” ($\infty$), és megállapodunk, hogy $O' = \infty$ és $\infty' = O$, akkor az inverzió a kibővített sík kölcsönösen egyértelmű leképezése lesz. Az egyeneseket pedig tekinthetjük a $\infty$-n átmenő köröknek. Ebben a nyelvben a tétel röviden így szól: <em>kör képe kör</em>, és a párhuzamos egyenesek a $\infty$-ben érintkező körök. Ez csak kényelmes szóhasználat. A leckében mindent bebizonyítottunk enélkül is. (Ez a végtelen távoli pont nem ugyanaz, mint a projektív geometria végtelen távoli pontjai, ott ugyanis minden iránynak saját végtelen távoli pontja van.)</p>
+</details>
+
+<h2>Feladatok</h2>
+
+<div class="exercise" data-difficulty="1">
+  <p>Az inverzió alapkörének sugara $3$. Egy $P$ pont az $O$ középponttól $2$ egységre van. Milyen messze van $O$-tól a $P'$ inverz pont?</p>
+  <div class="check" data-answer="4.5|9/2" data-label="$OP' =$"></div>
+  <details class="solution"><p>$OP' = r^2/OP = 9/2 = 4{,}5$. Mivel $P$ belső pont, $P'$ külső pont, ahogy várható volt.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="1">
+  <p>Melyik állítás igaz az $O$ középpontú, $\omega$ alapkörű inverzióra? (Több helyes válasz is lehet.)</p>
+  <ul class="mc">
+    <li data-correct>Egy $O$-n átmenő egyenes képe önmaga.</li>
+    <li data-correct>Egy $O$-n át nem menő egyenes képe egy $O$-n átmenő kör.</li>
+    <li>Egy $O$-n át nem menő kör képe mindig egyenes.</li>
+    <li>Egy kör $K$ középpontjának képe mindig a képkör középpontja.</li>
+    <li data-correct>Az $\omega$ minden pontja fixpont.</li>
+  </ul>
+  <details class="solution"><p>Az 1., 2. és 5. állítás a tételekből következik. Egy $O$-n át nem menő kör képe kör (a 3. hamis). A 4. is hamis: például az $r = 2$ sugarú, origó középpontú inverziónál az $(x-5)^2+y^2 = 1$ kör képének középpontja $\tfrac56$, a $K(5;\,0)$ képe viszont $\tfrac45$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="1">
+  <p>Az inverzió sugara $6$. Egy $O$-n átmenő kör sugara $4$. A kör képe egy egyenes. Milyen messze van ez az egyenes $O$-tól?</p>
+  <div class="check" data-answer="4.5|9/2"></div>
+  <details class="hint"><p>Melyik pontja van a körnek a legmesszebb $O$-tól, és mi a képe?</p></details>
+  <details class="solution"><p>Az $O$-val átellenes $G$ pont $OG = 8$ távolságra van, a képe $OG' = 36/8 = 4{,}5$ távolságra. A képegyenes merőleges az $OG$ egyenesre, és átmegy $G'$-n, mert a bizonyításban láttuk, hogy az $OG$ átmérőjű kör képe a $G'$-ben $OG$-re állított merőleges. A távolság tehát $r^2/(2\rho) = 4{,}5$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="1">
+  <p>Az inverzió sugara $6$. Az $A$ és a $B$ pontra $OA = 3$, $OB = 8$, $AB = 7$. Mekkora $A'B'$?</p>
+  <div class="check" data-answer="10.5|21/2"></div>
+  <details class="solution"><p>A távolság-képlet szerint $A'B' = \dfrac{r^2\cdot AB}{OA\cdot OB} = \dfrac{36\cdot 7}{24} = 10{,}5$. (Az $OAB$ háromszög létezik, mert $3+7\gt 8$.)</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Az inverzió alapköre az origó középpontú, $4$ sugarú kör. Mekkora a $(6;\,0)$ középpontú, $2$ sugarú kör képének sugara? Hol van a képkör középpontja, és hová kerül a $(6;\,0)$ pont?</p>
+  <div class="check" data-answer="1" data-label="a képkör sugara:"></div>
+  <details class="solution"><p>$h = 36-4 = 32$, $\lambda = r^2/h = 16/32 = \tfrac12$. A képkör középpontja $(3;\,0)$, sugara $2\cdot\tfrac12 = 1$. Ellenőrzés: az $x$ tengelyen lévő $4$ és $8$ pontok képe $16/4 = 4$ és $16/8 = 2$, ezek felezőpontja $3$, a távolságuk fele $1$. A $(6;\,0)$ pont képe viszont $\left(\tfrac{16}6;\,0\right) = \left(\tfrac83;\,0\right)$, ami nem a képkör középpontja.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Az $\omega$ kör középpontja $O$, sugara $5$. A $K$ középpontú $k$ kör merőlegesen metszi $\omega$-t, és $OK = 13$. Mekkora $k$ sugara? Mekkora az $O$ pont $k$-ra vonatkozó hatványa?</p>
+  <div class="check" data-answer="12" data-label="$\rho =$"></div>
+  <details class="solution"><p>Ortogonalitás esetén $OK^2 = r^2+\rho^2$, ezért $\rho^2 = 169-25 = 144$, $\rho = 12$. A hatvány $h_k(O) = OK^2-\rho^2 = 25 = r^2$, ahogy a tétel mondja. Az $\omega$-ra vonatkozó inverzió $k$-t önmagába viszi.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>A $k_1$ és $k_2$ kör kívülről érinti egymást a $Q$ pontban. Az inverzió $O$ középpontja $k_1$ belsejében van. Milyen a $k_1'$ és $k_2'$ kör kölcsönös helyzete?</p>
+  <ul class="mc">
+    <li>Kívülről érintik egymást.</li>
+    <li data-correct>Belülről érintik egymást, és $k_2'$ van $k_1'$ belsejében.</li>
+    <li>Belülről érintik egymást, és $k_1'$ van $k_2'$ belsejében.</li>
+    <li>Nincs közös pontjuk.</li>
+  </ul>
+  <details class="solution"><p>$O$ egyik körön sincs rajta, tehát mindkét kép kör, és az érintés megmarad: $k_1'$ és $k_2'$ $Q'$-ben érintkezik. $O$ a $k_1$ belsejében van, ezért $k_1$ külseje $k_1'$ belsejébe képződik. $k_2$ zárt körlapja $Q$ kivételével $k_1$ külsejében van, és $O$ a $k_2$-n kívül van, ezért $k_2$ zárt körlapja $k_2'$ zárt körlapjára képződik. Így $k_2'$ körlapja $k_1'$ zárt körlapjában van: belső érintés, $k_2'$ van belül.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>A $3$ sugarú $k_1$ és az $1$ sugarú $k_2$ kör belülről érinti egymást a $T$ pontban. Mekkora annak a körnek a sugara, amely érinti $k_1$-et, $k_2$-t és a két középponton átmenő egyenest?</p>
+  <div class="check" data-answer="1.5|3/2"></div>
+  <details class="hint"><p>Kövesd a 2. kidolgozott példát! Az $r^2 = 6$ választással a képegyenesek egész helyekre esnek.</p></details>
+  <details class="solution"><p>Legyen $T$ az origó, a középpontok $(3;\,0)$ és $(1;\,0)$, és invertáljunk $T$ körül $r^2 = 6$-tal. $k_1$ képe az $x = r^2/(2\cdot 3) = 1$, $k_2$ képe az $x = r^2/(2\cdot 1) = 3$ egyenes, az $x$ tengely önmaga. Ahogy a példában, a keresett kör nem mehet át $T$-n. A képe egy $2$ széles sávba írt kör, amely az $x$ tengelyt is érinti: sugara $1$, középpontja $(2;\,1)$ (vagy a tükörképe). $T$ hatványa erre a körre $4+1-1 = 4$, a hasonlóság aránya $\lambda = 6/4 = \tfrac32$, így a keresett sugár $1\cdot\tfrac32 = \tfrac32$. A középpont $(3;\,\tfrac32)$. Ellenőrzés: a távolsága $(3;\,0)$-tól $\tfrac32 = 3-\tfrac32$, $(1;\,0)$-tól $\sqrt{4+\tfrac94} = \tfrac52 = 1+\tfrac32$, a magassága pedig $\tfrac32$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="bizonyítás">
+  <p>A $k_1$ és $k_2$ kör kívülről érinti egymást a $T$ pontban. Egyik közös külső érintőjük $k_1$-et $A$-ban, $k_2$-t $B$-ben érinti. Bizonyítsd be inverzióval, hogy $\angle ATB = 90^\circ$!</p>
+  <details class="hint"><p>Invertálj $T$ körül. Mi lesz az $AB$ egyenes képe, és hol érinti a két képegyenest?</p></details>
+  <details class="solution">
+    <p>Invertáljunk $T$ középpontú, tetszőleges sugarú körre. $k_1$ és $k_2$ $T$-ben érintkezik, ezért a képük két párhuzamos egyenes, $\ell_1$ és $\ell_2$. Az $e = AB$ érintő nem megy át $T$-n. Ha átmenne, akkor $k_1$-gyel egyetlen közös pontja, $A$, egyenlő volna $T$-vel, és $k_2$-vel közös pontja, $B$ is. Ekkor $A = B$ volna, de egy közös külső érintő két érintési pontja különböző. Így $e'$ egy $T$-n átmenő kör, amely az érintés megmaradása miatt $A'$-ben érinti $\ell_1$-et és $B'$-ben $\ell_2$-t.</p>
+    <p>Ha egy kör két párhuzamos egyenest érint, akkor az érintési pontokba húzott sugarak mindkét egyenesre merőlegesek, tehát egy egyenesbe esnek. Az érintési pontok így egy átmérő végpontjai. Az $A'B'$ tehát $e'$ átmérője, és $T\in e'$, ezért Thalész tétele szerint $\angle A'TB' = 90^\circ$. Mivel $A'$ a $TA$, $B'$ a $TB$ félegyenesen van, $\angle ATB = \angle A'TB' = 90^\circ$. $\blacksquare$</p>
+    <p><em>Megjegyzés.</em> Elemi megoldás is van: a $T$-beli közös érintő az $AB$ szakaszt egy $M$ pontban metszi. Erre $MA = MT = MB$ (érintőszakaszok), tehát $T$ rajta van az $AB$ átmérőjű körön. Az inverziós megoldás azt mutatja meg, hogyan lesz az érintésekből párhuzamosság.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="bizonyítás">
+  <p>Az $A, B, C, D$ különböző pontok egyike sem azonos az inverzió $O$ középpontjával. Bizonyítsd be, hogy
+  $$\frac{A'C'\cdot B'D'}{A'D'\cdot B'C'} = \frac{AC\cdot BD}{AD\cdot BC}!$$</p>
+  <details class="solution"><p>A távolság-képlet szerint $A'C' = \dfrac{r^2 AC}{OA\cdot OC}$ és $B'D' = \dfrac{r^2 BD}{OB\cdot OD}$, valamint $A'D' = \dfrac{r^2 AD}{OA\cdot OD}$ és $B'C' = \dfrac{r^2 BC}{OB\cdot OC}$. Ezeket páronként összeszorozva
+  $$A'C'\cdot B'D' = \frac{r^4\,AC\cdot BD}{OA\cdot OB\cdot OC\cdot OD},$$
+  $$A'D'\cdot B'C' = \frac{r^4\,AD\cdot BC}{OA\cdot OB\cdot OC\cdot OD}.$$
+  A két egyenlőség hányadosa éppen a bizonyítandó állítás. Ez azért működik, mert mind a négy pont egyszer szerepel a számlálóban és egyszer a nevezőben, így az $OA,\dots,OD$ tényezők kiesnek. (Ez a mennyiség a későbbi leckékben fontos szerepet kap.) $\blacksquare$</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="bizonyítás">
+  <p>Az $O$ pont a $k$ kör belsejében van, és $h = h_k(O)\lt 0$. Invertáljunk az $O$ középpontú, $r = \sqrt{-h}$ sugarú körre. Bizonyítsd be, hogy $k$ képe a $k$ körnek az $O$ pontra vonatkozó tükörképe! Mikor esik egybe a kép $k$-val?</p>
+  <details class="solution"><p>A tétel (4) részének bizonyítása szerint a képkör $k$ képe az $O$ középpontú, $\lambda = r^2/h = -h/h = -1$ arányú középpontos hasonlóságnál, ez pedig az $O$-ra vonatkozó középpontos tükrözés. Közvetlenül: ha egy $O$-n átmenő húr végpontjai $X$ és $Y$, akkor $OX\cdot OY = -h = r^2$, és $X$, $Y$ ellentétes félegyeneseken van. Ezért $X'$ az $Y$ tükörképe $O$-ra. A tükörkép pontosan akkor egyezik $k$-val, ha a $K$ középpont tükörképe önmaga, azaz $K = O$. Ekkor $-h = \rho^2$, vagyis $r = \rho$, tehát $k = \omega$, és ez valóban önmagába képződik.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="klasszikus">
+  <p>A $k_1$, $k_2$, $k_3$ körök páronként kívülről érintik egymást: $k_1$ és $k_2$ a $C$, $k_2$ és $k_3$ az $A$, $k_3$ és $k_1$ a $B$ pontban. Bizonyítsd be inverzióval, hogy $A$, $B$, $C$ nincs egy egyenesen, és az $ABC$ kör mindhárom kört merőlegesen metszi!</p>
+  <details class="hint"><p>Invertálj $C$ körül. Mit tudsz egy két párhuzamos egyenest érintő körről és az érintési pontjait összekötő egyenesről?</p></details>
+  <details class="solution">
+    <p>Invertáljunk $C$ körül. $k_1$ és $k_2$ $C$-ben érintkezik, ezért a képük két párhuzamos egyenes, $\ell_1$ és $\ell_2$. A kívülről érintkezés miatt (ugyanúgy, mint a 3. kidolgozott példában) $C$ a két egyenes közötti nyílt sávban van. $k_3$ nem megy át $C$-n, mert $k_3\cap k_1 = \{B\}$ és $B\ne C$. Ezért $k_3'$ kör, amely $B'$-ben érinti $\ell_1$-et és $A'$-ben $\ell_2$-t. Ahogy a 9. feladatban, $A'B'$ a $k_3'$ átmérője, és merőleges $\ell_1$-re és $\ell_2$-re.</p>
+    <p><em>$C$ nincs az $A'B'$ egyenesen.</em> Az egyenesnek a zárt sávba eső része az $A'B'$ átmérő, amely $k_3'$ zárt körlapjában van. $C$ viszont nincs ebben a körlapban: $C\in k_1$, és $k_1$, $k_3$ zárt körlapjainak csak $B$ a közös pontja, ezért $C$ a $k_3$ zárt körlapján kívül van, és így $C$ a $k_3'$ zárt körlapján is kívül van. (Ugyanúgy, mint a 3. kidolgozott példa 2. lépésében: $k_3'$ a $k_3$ képe egy $C$ középpontú, pozitív arányú középpontos hasonlóságnál, amely $C$-t helyben hagyja.) Tehát az $A'B'$ egyenes visszaképe egy $C$-n átmenő kör, amely $A$-n és $B$-n is átmegy. Speciálisan $A, B, C$ nincs egy egyenesen, és ez a kör az $ABC$ kör.</p>
+    <p><em>Merőlegesség.</em> Az $A'B'$ egyenes merőleges $\ell_1$-re és $\ell_2$-re, és átmegy $k_3'$ középpontján, ezért merőlegesen metszi $k_3'$-t is. A szögtartás miatt az $ABC$ kör $B$-ben merőlegesen metszi $k_1$-et, $A$-ban $k_2$-t, $A$-ban és $B$-ben $k_3$-at. A $k_1$ és $k_2$ körre a merőlegességet a $C$ pontban is megkapjuk, mert két metsző kör hajlásszöge mindkét metszéspontban ugyanaz. $\blacksquare$</p>
+    <p><em>Megjegyzés.</em> Elemi úton: az $ABC$ kör a $K_1K_2K_3$ középponti háromszög beírt köre, mert $K_1C = K_1B$, $K_2C = K_2A$, $K_3A = K_3B$ (ezek a sugarak), tehát $A, B, C$ a beírt kör érintési pontjai. A beírt kör sugara a $C$ érintési pontban merőleges $K_1K_2$-re, tehát $K_1C$ érinti a beírt kört: ez éppen az ortogonalitás.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="klasszikus">
+  <p>A $k_2$ kör belülről érinti a $k_1$ kört a $T$ pontban. A $k_1$ egy $AB$ húrja a $C$ pontban érinti $k_2$-t. Bizonyítsd be inverzióval, hogy a $TC$ egyenes felezi az $ATB$ szöget!</p>
+  <details class="hint"><p>A $T$ körüli inverzió után $k_1$ és $k_2$ két párhuzamos egyenes. Az $AB$ egyenes képe egy kör, amelynek egyik érintője párhuzamos az $A'B'$ húrjával.</p></details>
+  <details class="solution">
+    <p>Invertáljunk $T$ körül, $r$ sugárral. Legyen $k_1$ sugara $R$, $k_2$ sugara $\rho\lt R$. Mindkét kör átmegy $T$-n, és $T$-ben érintkeznek, ezért a képük két párhuzamos egyenes, $\ell_1$ és $\ell_2$, amelyek merőlegesek a (közös) $TK_1K_2$ egyenesre. A középpontok $T$-ből ugyanabba az irányba esnek, ezért $\ell_1$ és $\ell_2$ $T$-nek ugyanazon az oldalán van, $T$-től $r^2/(2R)\lt r^2/(2\rho)$ távolságra. A sorrend tehát $T$, $\ell_1$, $\ell_2$.</p>
+    <p>Az $AB$ egyenes nem megy át $T$-n. Ha átmenne, akkor $T\in\{A, B\}$ volna, és az egyenes $k_2$-vel közös pontjai között $T$ és $C$ is szerepelne. Egy érintőnek viszont csak egy közös pontja van a körrel, így $C = T$ volna, és az egyenes a $T$-beli közös érintő lenne, amely $k_1$-et nem metszi húrban. Ezért $AB$ képe egy $T$-n átmenő $c$ kör. Ez a kör $A'$-ben és $B'$-ben metszi $\ell_1$-et, és $C'$-ben érinti $\ell_2$-t.</p>
+    <p>A $c$ kör $C'$-beli érintője $\ell_2$, amely párhuzamos az $A'B'$ húrral (ez $\ell_1$-en van). A $C'$-n átmenő átmérő merőleges $\ell_2$-re, tehát az $A'B'$ húrra is, így a húr felezőmerőlegese. Ebből $C'A' = C'B'$. A $c$ kör $\ell_2$-nek a $T$ felőli oldalán van, és $T$ az $\ell_1$ egyik oldalán, $C'$ (az $\ell_2$-n) a másikon van. Így $T$ és $C'$ az $A'B'$ húr két különböző ívén van. Az egyenlő $C'A'$ és $C'B'$ húrokhoz tartozó, $T$-t nem tartalmazó ívek egyenlők, ezért a rájuk támaszkodó kerületi szögek is: $\angle A'TC' = \angle C'TB'$. A $TC'$ félegyenes a szögtartományon belül van, mert $C'$ az $A'B'$ ív $T$-vel szemközti részén van. Tehát $TC'$ felezi az $A'TB'$ szöget.</p>
+    <p>Végül $A'$, $B'$, $C'$ rendre a $TA$, $TB$, $TC$ félegyenesen van, így $\angle ATC = \angle A'TC' = \angle C'TB' = \angle CTB$. $\blacksquare$</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="klasszikus">
+  <p>A $k_1$ és $k_2$ körnek nincs közös pontja, és nem koncentrikusak. Bizonyítsd be, hogy van olyan inverzió, amely koncentrikus körökbe viszi őket!</p>
+  <details class="hint"><p>Először mutasd meg, hogy a hatványvonal $M$ talppontjának hatványa pozitív. Ezután nézd a hatványvonal pontjai körüli, mindkét körre merőleges köröket: mind átmegy két rögzített ponton.</p></details>
+  <details class="hint"><p>Invertálj az egyik közös pont körül. A merőleges körök képei egy ponton átmenő egyenesek, és ezek mindegyike merőleges $k_1'$-re és $k_2'$-re.</p></details>
+  <details class="solution">
+    <p><strong>1. A hatvány pozitív.</strong> Legyen $K_1(0;\,0)$, $K_2(d;\,0)$, $d\gt 0$, a sugarak $\rho_1$, $\rho_2$. A hatványvonal az $x = m$ egyenes, ahol $m^2-\rho_1^2 = (m-d)^2-\rho_2^2$, azaz $m = \dfrac{d^2+\rho_1^2-\rho_2^2}{2d}$. Az $M(m;\,0)$ pont közös hatványa
+    $$h = m^2-\rho_1^2 = \frac{(d^2+\rho_1^2-\rho_2^2)^2-4d^2\rho_1^2}{4d^2},$$
+    és a számlálót kétszer két négyzet különbségeként szorzattá alakítva
+    $$\begin{aligned}h &= \frac{\big((d-\rho_1)^2-\rho_2^2\big)\big((d+\rho_1)^2-\rho_2^2\big)}{4d^2}\\ &= \frac{(d-\rho_1-\rho_2)(d-\rho_1+\rho_2)}{2d}\\ &\quad\cdot\frac{(d+\rho_1-\rho_2)(d+\rho_1+\rho_2)}{2d}.\end{aligned}$$
+    A körök diszjunktak, ezért vagy $d\gt\rho_1+\rho_2$ (mind a négy tényező pozitív), vagy $d\lt|\rho_1-\rho_2|$ (pontosan két tényező negatív). Mindkét esetben $h\gt 0$. Legyen $s = \sqrt h$.</p>
+    <p><strong>2. Merőleges körök két közös ponttal.</strong> A hatványvonal tetszőleges $N$ pontjára Pitagorasz tétele szerint $h_{k_1}(N) = NK_1^2-\rho_1^2 = NM^2+MK_1^2-\rho_1^2 = NM^2+h$, és ugyanez igaz $k_2$-re. Az $N$ középpontú, $\sqrt{NM^2+h}$ sugarú $c_N$ kör tehát az ortogonalitás jellemzése szerint mindkét körre merőleges. Legyen $X$ és $Y$ a centrális két pontja $M$-től $s$ távolságra. Ekkor $NX^2 = NM^2+s^2$, vagyis minden $c_N$ átmegy $X$-en és $Y$-on.</p>
+    <p><strong>3. $X$ nincs a köreinken.</strong> Ha $X\in k_1$ volna, akkor $X$ a $c_M$ és a $k_1$ kör közös pontja volna, és mindkét kör középpontja a centrálison van, amelyen $X$ is rajta van. Ekkor $X$-ben mindkét kör érintője merőleges a centrálisra, vagyis a két kör érintené egymást, nem merőlegesen metszené. Ez ellentmondás. Ugyanígy $X\notin k_2$.</p>
+    <p><strong>4. Az inverzió.</strong> Invertáljunk $X$ körül tetszőleges sugárral. A $c_N$ körök átmennek $X$-en, tehát a képük egyenes. Mind átmegy $Y'$-n ($Y\ne X$, mert $s\gt 0$). $k_1'$ és $k_2'$ kör, mert $X$ nincs rajtuk. A szögtartás miatt minden $c_N'$ egyenes merőleges $k_1'$-re (a $c_N$ és $k_1$ metszéspontjainak képeiben). Egy körre merőleges egyenes átmegy a kör középpontján, mert a metszéspontban merőleges az érintőre, vagyis a sugár egyenese. Így $k_1'$ középpontja rajta van minden $c_N'$ egyenesen. Két különböző ilyen egyenes ($N\ne N'$ esetén $c_N\ne c_{N'}$) egyetlen közös pontja $Y'$, ezért $k_1'$ középpontja $Y'$. Ugyanígy $k_2'$ középpontja is $Y'$, tehát a képek koncentrikusak. $\blacksquare$</p>
+    <p><em>Megjegyzés.</em> Ez a lemma sok körláncos feladat kiindulópontja: koncentrikus körök között minden szimmetrikussá válik.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="IMO 1993/2">
+  <p>A $D$ pont a hegyesszögű $ABC$ háromszög belsejében van, $\angle ADB = \angle ACB + 90^\circ$, és $AC\cdot BD = AD\cdot BC$. Számítsd ki az $\dfrac{AB\cdot CD}{AC\cdot BD}$ arányt!</p>
+  <div class="check" data-answer="sqrt(2)"></div>
+  <details class="hint"><p>Invertálj $C$ körül. Az alaplemmával számold ki az $A'D'B'$ szöget, a távolság-képlettel pedig az $A'D'$ és a $B'D'$ arányát.</p></details>
+  <details class="solution">
+    <p><strong>1. Inverzió.</strong> Invertáljunk $C$ középpontú, $r$ sugarú körre. Mivel $D$ a háromszög belsejében van, sem $C, A, D$, sem $C, B, D$ nincs egy egyenesen, így az alaplemma szerint $\triangle CAD\sim\triangle CD'A'$ és $\triangle CBD\sim\triangle CD'B'$. Ezért $\angle CD'A' = \angle CAD$ és $\angle CD'B' = \angle CBD$.</p>
+    <p><strong>2. A szögfeltétel átírása.</strong> A $D$ belső pont körül a három szög összege $360^\circ$, ezért $\angle ADB = 360^\circ-\angle ADC-\angle BDC$. Az $ADC$ és a $BDC$ háromszögben $\angle ADC = 180^\circ-\angle CAD-\angle ACD$ és $\angle BDC = 180^\circ-\angle CBD-\angle BCD$, továbbá $\angle ACD+\angle BCD = \angle ACB$. Így $\angle ADB = \angle CAD+\angle CBD+\angle ACB$, és a feltételből $\angle CAD+\angle CBD = 90^\circ$.</p>
+    <p><strong>3. Derékszög.</strong> $A'$ a $CA$, $B'$ a $CB$, $D'$ a $CD$ félegyenesen van, és a $CD$ félegyenes az $ACB$ szög belsejében halad, ezért $A'$ és $B'$ a $CD'$ egyenes két különböző oldalán van. Ekkor a $D'A'$ és $D'B'$ félegyenesek szöge vagy $\angle A'D'C+\angle CD'B'$, vagy (ha a $D'C$ félegyenes meghosszabbítása van közöttük) $360^\circ-(\angle A'D'C+\angle CD'B')$. Az 1. és 2. lépés szerint az összeg $90^\circ$, és egy szög nem lehet $270^\circ$, tehát $\angle A'D'B' = 90^\circ$.</p>
+    <p><strong>4. Egyenlő befogók.</strong> A távolság-képlet szerint $A'D' = \dfrac{r^2\,AD}{CA\cdot CD}$ és $B'D' = \dfrac{r^2\,BD}{CB\cdot CD}$, ezért $\dfrac{A'D'}{B'D'} = \dfrac{AD\cdot BC}{AC\cdot BD} = 1$ a második feltétel miatt. Az $A'D'B'$ háromszög tehát egyenlő szárú derékszögű, és Pitagorasz tétele szerint $A'B' = \sqrt2\,A'D'$.</p>
+    <p><strong>5. Visszafordítás.</strong> $A'B' = \dfrac{r^2\,AB}{CA\cdot CB}$, így
+    $$\frac{r^2\,AB}{CA\cdot CB} = \sqrt2\cdot\frac{r^2\,AD}{CA\cdot CD},$$
+    azaz $AB\cdot CD = \sqrt2\,AD\cdot BC = \sqrt2\,AC\cdot BD$. A keresett arány $\sqrt2$.</p>
+    <p><em>Megjegyzés.</em> Az inverzió a két, egymástól független feltételt egy-egy egyszerű tulajdonsággá alakította: a szögfeltételből derékszög, a szorzatfeltételből két egyenlő szakasz lett.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="IMO 1996/2">
+  <p>A $P$ pont az $ABC$ háromszög belsejében van, és $\angle APB-\angle ACB = \angle APC-\angle ABC$. Legyen $D$ az $APB$, $E$ az $APC$ háromszög beírt körének középpontja. Bizonyítsd be, hogy az $AP$, $BD$, $CE$ egyenesek egy ponton mennek át!</p>
+  <details class="hint"><p>$BD$ az $ABP$ szög felezője. Mikor metszi $BD$ és $CE$ az $AP$ szakaszt ugyanabban a pontban? Gondolj a szögfelezőtételre!</p></details>
+  <details class="hint"><p>Invertálj $A$ körül, és nézd meg a $P'B'C'$ háromszög szögeit.</p></details>
+  <details class="solution">
+    <p><strong>1. Visszavezetés.</strong> A beírt kör középpontja a szögfelezőkön van, ezért $BD$ az $ABP$ háromszög $B$-nél lévő szögének felezője. Ez az $AP$ oldalt egy $X$ pontban metszi, és a szögfelezőtétel szerint $AX:XP = AB:BP$. Ugyanígy $CE$ az $AP$ oldalt egy $Y$ pontban metszi, $AY:YP = AC:CP$. Az $AP$ szakaszt minden arányban pontosan egy pont osztja, ezért $X = Y$ pontosan akkor, ha $AB:BP = AC:CP$, azaz $AB\cdot PC = AC\cdot PB$. Ezt kell belátnunk.</p>
+    <p><strong>2. A feltétel átírása.</strong> Mivel $P$ belső pont, $\angle BAC = \angle BAP+\angle PAC$ és $\angle ABC = \angle ABP+\angle PBC$. A szögösszegekből
+    $$\begin{aligned}\angle APB &= 180^\circ-\angle BAP-\angle ABP,\\ \angle ACB &= 180^\circ-\angle BAC-\angle ABC,\end{aligned}$$
+    és a kettő különbségébe a fenti felbontásokat beírva $\angle APB-\angle ACB = \angle PAC+\angle PBC\gt 0$. Ugyanígy $\angle APC-\angle ABC = \angle PAB+\angle PCB\gt 0$.</p>
+    <p><strong>3. Inverzió.</strong> Invertáljunk $A$ középpontú, $r$ sugarú körre. Az $A, B, P$, az $A, C, P$ és az $A, B, C$ pontok egyike sincs egy egyenesen, így az alaplemma szerint ($\triangle ABP\sim\triangle AP'B'$, $\triangle ABC\sim\triangle AC'B'$, $\triangle ACP\sim\triangle AP'C'$)
+    $$\angle AB'P' = \angle APB,\quad \angle AB'C' = \angle ACB,$$
+    $$\angle AC'P' = \angle APC,\quad \angle AC'B' = \angle ABC.$$
+    $P'$ az $AP$, $C'$ az $AC$ félegyenesen van, ezért $P'$ és $C'$ az $AB$ egyenesnek ugyanazon az oldalán van, mint $P$ és $C$. A $B'P'$ és a $B'C'$ félegyenes tehát a $B'A$ félegyenesnek ugyanarra az oldalára esik, és a szögük a két szög különbsége: $\angle P'B'C' = |\angle AB'P'-\angle AB'C'| = \angle APB-\angle ACB$ (a 2. lépés szerint ez pozitív). Ugyanígy $P'$ és $B'$ az $AC$ egyenes ugyanazon oldalán van, és $\angle P'C'B' = \angle APC-\angle ABC$.</p>
+    <p><strong>4. Egyenlő szárú háromszög.</strong> A feltétel szerint ez a két szög egyenlő, és mindkettő pozitív. $P'$ nincs a $B'C'$ egyenesen, mert akkor a két szög közül legalább az egyik $0^\circ$ volna. Így a $P'B'C'$ háromszögnek két szöge egyenlő, tehát egyenlő szárú: $P'B' = P'C'$.</p>
+    <p><strong>5. Visszafordítás.</strong> A távolság-képlet szerint
+    $$\frac{r^2\,PB}{AP\cdot AB} = P'B' = P'C' = \frac{r^2\,PC}{AP\cdot AC},$$
+    azaz $AC\cdot PB = AB\cdot PC$. Az 1. lépés szerint ebből következik az állítás. $\blacksquare$</p>
+    <p><em>Megjegyzés.</em> A feltétel két szögkülönbsége az inverzió után egyetlen háromszög két szöge lett. Ez az alaplemma tipikus használata: a pontokból számolt szögek az inverzió után egy új háromszög szögeivé válnak, a távolság-képlet pedig a szakaszok szorzatait fordítja vissza.</p>
+  </details>
+</div>
+
+<div class="box summary">
+  <ul>
+    <li>Az $\omega(O, r)$ körre vonatkozó inverzió: $P'$ az $OP$ félegyenesen van, és $OP\cdot OP' = r^2$. Önmaga inverze, az $\omega$ pontjai fixek, a belső és a külső pontok helyet cserélnek.</li>
+    <li><strong>Alaplemma:</strong> $\triangle OAB\sim\triangle OB'A'$. Ebből jön a szögcsere ($\angle OA'B' = \angle OBA$) és a <strong>távolság-képlet</strong>: $A'B' = \dfrac{r^2 AB}{OA\cdot OB}$.</li>
+    <li>$O$-n átmenő egyenes ↔ önmaga; $O$-n át nem menő egyenes ↔ $O$-n átmenő kör; $O$-n át nem menő kör ↔ $O$-n át nem menő kör (a $\lambda = r^2/h$ arányú hasonlósággal, de a középpont képe nem a képkör középpontja).</li>
+    <li>Az inverzió szögtartó, és megtartja az érintést. Az $O$-ban érintkező körökből párhuzamos egyenesek lesznek.</li>
+    <li>$k\perp\omega$ $\iff$ $OK^2 = r^2+\rho^2$ $\iff$ $h_k(O) = r^2$ $\iff$ $k$ önmagába képződik. A hatványvonal egy külső pontja körüli, a hatvány gyökével egyenlő sugarú inverzió mindkét kört helyben hagyja.</li>
+    <li>Módszer: a középpont egy érintési pont vagy egy közös pont. Írd fel a szótárt, oldd meg az új feladatot, és fordítsd vissza. A helyzeti kérdéseket (melyik oldalon, melyik körlapban van egy kép) mindig indokold.</li>
+  </ul>
+</div>
+
+</main>
+</body>
+</html>

@@ -2,7 +2,7 @@
 // Lecke renderelése fej nélküli Chrome-mal: hibák kigyűjtése + képernyőképek.
 // Használat:
 //   node tools/shot.mjs <html-fájl> [--out <prefix>] [--widths 1280,390] [--full] [--dark] [--open-details]
-// Kimenet (stdout, JSON): { file, errors: [...], console: [...], shots: [...] }
+// Kimenet (stdout, JSON): { file, errors, warnings, console, shots } – hosszú oldalnál több szelet (-1, -2, …)
 // A képernyőképek <prefix>-<szélesség>.png néven készülnek (alap: scratch/tmp könyvtár).
 import { spawn } from "node:child_process";
 import { mkdtempSync, writeFileSync, rmSync, readFileSync, existsSync } from "node:fs";
@@ -43,7 +43,7 @@ async function getWs() {
   throw new Error("Chrome nem indult el");
 }
 
-const result = { file, errors: [], console: [], shots: [] };
+const result = { file, errors: [], warnings: [], console: [], shots: [] };
 try {
   const ws = new WebSocket(await getWs());
   await new Promise((r, j) => { ws.onopen = r; ws.onerror = j; });
@@ -83,18 +83,25 @@ try {
       wideEls: Array.from(document.querySelectorAll('main *')).filter(e => e.getBoundingClientRect().right > window.innerWidth + 1 && !e.closest('.katex-display, table, .geo-board')).slice(0,5).map(e => e.tagName + '.' + e.className),
       boards: document.querySelectorAll('.geo-board svg, .geo-board canvas').length,
       geoFigs: document.querySelectorAll('figure.geo').length,
+      wideMath: Array.from(document.querySelectorAll('.katex-display')).filter(e => e.scrollWidth > e.clientWidth + 1).slice(0, 8).map(e => (e.querySelector('annotation')?.textContent || '').slice(0, 70)),
     }))()` });
     const v = ev.result.value;
     if (v.errors) for (const e of v.errors.split(" || ")) if (!result.errors.includes(e)) result.errors.push(e);
     if (v.overflowX) result.errors.push(`vízszintes túlcsordulás ${w}px szélességen: ${v.wideEls.join(", ")}`);
     if (v.geoFigs && v.boards < v.geoFigs) result.errors.push(`csak ${v.boards}/${v.geoFigs} JSXGraph-ábra jött létre (${w}px)`);
+    for (const k of v.wideMath) result.warnings.push(`${w}px: kiemelt képlet szélesebb a helyénél (oldalra görgethető): «${k}»`);
     if (!noShots) {
-      const params = { format: "png" };
-      if (full) { params.captureBeyondViewport = true; params.clip = { x: 0, y: 0, width: w, height: Math.min(v.height, 16000), scale: 1 }; }
-      const shot = await send("Page.captureScreenshot", params);
-      const out = `${outPrefix}-${w}${dark ? "-dark" : ""}.png`;
-      writeFileSync(out, Buffer.from(shot.data, "base64"));
-      result.shots.push(out);
+      // hosszú oldalt 7000 px-es szeletekben rögzítünk (-1, -2, ... utótaggal), hogy semmi ne maradjon le
+      const TILE = 7000;
+      const tiles = full ? Math.max(1, Math.ceil(v.height / TILE)) : 1;
+      for (let t = 0; t < tiles; t++) {
+        const params = { format: "png" };
+        if (full) { params.captureBeyondViewport = true; params.clip = { x: 0, y: t * TILE, width: w, height: Math.min(TILE, v.height - t * TILE), scale: 1 }; }
+        const shot = await send("Page.captureScreenshot", params);
+        const out = `${outPrefix}-${w}${dark ? "-dark" : ""}${tiles > 1 ? "-" + (t + 1) : ""}.png`;
+        writeFileSync(out, Buffer.from(shot.data, "base64"));
+        result.shots.push(out);
+      }
     }
   }
   ws.close();
