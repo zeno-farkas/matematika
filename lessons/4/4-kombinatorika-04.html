@@ -1,0 +1,921 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gráfok: utak, körök, fák</title>
+<link rel="stylesheet" href="../../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../vendor/jsxgraph/jsxgraph.css">
+<link rel="stylesheet" href="../../assets/css/main.css">
+<script defer src="../../vendor/katex/katex.min.js"></script>
+<script defer src="../../vendor/katex/contrib/auto-render.min.js"></script>
+<script defer src="../../vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../../curriculum/curriculum.js"></script>
+<script defer src="../../assets/js/app.js"></script>
+</head>
+<body data-lesson="4-kombinatorika-04">
+<main class="lesson">
+
+<h1>Gráfok: utak, körök, fák</h1>
+<p class="lead">Mikor lehet egy gráfban bármely csúcsból bármelyikbe eljutni, és legalább hány él kell ehhez? Ebben a leckében pontosan definiáljuk a sétát, az utat és a kört, megismerjük az összefüggő gráfokat és a komponenseket, majd a fákat – a „takarékos” összefüggő gráfokat. Teljes indukcióval bebizonyítjuk, hogy egy $n$ csúcsú fának mindig $n-1$ éle van, felírjuk a fák több egyenértékű jellemzését, végül megmutatjuk, hogy egy gráf és a komplementere közül legalább az egyik összefüggő.</p>
+
+<h2>Miért érdekes?</h2>
+<p>Egy hegyvidéki kistérségben $10$ falu van, köztük jelenleg semmilyen út. Az önkormányzatok közös útépítésbe kezdenek: minden út két falut köt össze, és a cél az, hogy bármelyik faluból bármelyikbe el lehessen jutni (esetleg más falvakon keresztül). Az útépítés drága, ezért a lehető legkevesebb utat szeretnék megépíteni.</p>
+<ul>
+  <li>Legalább hány útra van szükség?</li>
+  <li>A tervezők többféle hálózatot is felrajzolnak. Mindegyikben ugyanannyi út lesz?</li>
+  <li>Ha egy takarékos hálózatban egyetlen utat lezárnak, mi történik?</li>
+</ul>
+<p>Próbálgatással gyorsan rájössz, hogy $9$ út elég: például egy hosszú „lánc”, amely egymás után végigfűzi a falvakat, vagy egy „csillag”, amelyben minden falut a központtal kötünk össze. Az viszont, hogy $8$ út <em>semmiképpen</em> sem elég, és hogy <em>minden</em> takarékos hálózatban pontosan $9$ út van, már bizonyítást igényel. A takarékos hálózatok a gráfelmélet egyik legfontosabb gráftípusai, a <strong>fák</strong>. A lecke végére mindhárom kérdésre pontos választ adunk.</p>
+<p>Az előzményeket a <a href="../3/3-kombinatorika-03.html">Gráfok első lépései</a> leckéből (csúcs, él, fokszám, kézfogás-lemma, teljes gráf) és <a href="4-logika-04.html">A teljes indukció</a> leckéből használjuk. Ismétlésként: egy gráfban minden él két <em>különböző</em> csúcsot köt össze, két csúcs között legfeljebb egy él fut, és a $v$ csúcs fokszámát $d(v)$ jelöli.</p>
+
+<h2>Séta, út, kör</h2>
+<p>Ha egy úthálózat gráfjában haladunk, csúcsról csúcsra lépünk, mindig egy élen át. Ennek a mozgásnak három fontos változata van, attól függően, hogy mit engedünk meg.</p>
+
+<div class="box def" data-title="séta">
+  <p>Egy gráfban <strong>séta</strong> a csúcsok olyan $v_0, v_1, \ldots, v_k$ sorozata ($k \ge 0$), amelyben bármely két egymást követő csúcs szomszédos. Azt mondjuk, hogy a séta $v_0$-ból $v_k$-ba vezet; $v_0$ a kezdőpontja, $v_k$ a végpontja. A séta <strong>hossza</strong> $k$, vagyis a megtett lépések (élek) száma. A sétában csúcsok és élek is ismétlődhetnek. Ha $v_0 = v_k$, a séta <strong>zárt</strong>.</p>
+</div>
+
+<div class="box def" data-title="út">
+  <p>Az <strong>út</strong> olyan séta, amelyben minden csúcs különböző. (Ekkor élek sem ismétlődhetnek, hiszen egy él megismétlésekor a végpontjai is ismétlődnének.) Az $u$-ból $v$-be vezető utat röviden <strong>$u$–$v$ útnak</strong> nevezzük. Egyetlen csúcs, $v_0$, is út: a $0$ hosszú út.</p>
+</div>
+
+<div class="box def" data-title="kör">
+  <p>A <strong>kör</strong> olyan $v_1, v_2, \ldots, v_k$ csúcssorozat, amelyben</p>
+  <ul>
+    <li>$k \ge 3$, és a csúcsok mind különbözők,</li>
+    <li>bármely két egymást követő csúcs szomszédos, és $v_k$ is szomszédos $v_1$-gyel.</li>
+  </ul>
+  <p>A kör élei tehát $v_1v_2$, $v_2v_3$, …, $v_{k-1}v_k$ és $v_kv_1$; a kör <strong>hossza</strong> $k$ (ennyi csúcsa és ennyi éle van). Ugyanazt a kört máshonnan kezdve vagy fordított irányban felírva nem tekintjük új körnek. Egy gráf <strong>körmentes</strong>, ha nincs benne kör.</p>
+</div>
+
+<p>Miért kell a körhöz legalább $3$ csúcs? Két csúcs között legfeljebb egy él fut, így „két csúcsú kört” csak úgy kaphatnánk, hogy egy élen elindulunk, majd ugyanazon az élen visszajövünk. Ez zárt séta, de nem kör: a kör minden élén pontosan egyszer halad át, és mindegyik élen egy másik csúcsba jut.</p>
+
+<figure class="svg small">
+  <svg viewBox="0 0 340 235" role="img" aria-label="Hatcsúcsú gráf, A-tól F-ig. Kékkel kiemelve az A, D, E, F út, narancssárgával a B, C, E kör.">
+    <g stroke="currentColor" stroke-width="2">
+      <line x1="50" y1="45" x2="170" y2="30"/><line x1="170" y1="30" x2="290" y2="45"/>
+      <line x1="50" y1="45" x2="45" y2="160"/><line x1="170" y1="30" x2="45" y2="160"/>
+      <line x1="170" y1="30" x2="170" y2="150"/><line x1="290" y1="45" x2="170" y2="150"/>
+      <line x1="290" y1="45" x2="295" y2="165"/><line x1="45" y1="160" x2="170" y2="150"/>
+      <line x1="170" y1="150" x2="295" y2="165"/>
+    </g>
+    <g stroke="var(--blue)" stroke-width="5" stroke-linecap="round">
+      <line x1="50" y1="45" x2="45" y2="160"/><line x1="45" y1="160" x2="170" y2="150"/><line x1="170" y1="150" x2="295" y2="165"/>
+    </g>
+    <g stroke="var(--orange)" stroke-width="5" stroke-linecap="round" stroke-dasharray="10 6">
+      <line x1="170" y1="30" x2="290" y2="45"/><line x1="290" y1="45" x2="170" y2="150"/><line x1="170" y1="150" x2="170" y2="30"/>
+    </g>
+    <g fill="currentColor">
+      <circle cx="50" cy="45" r="6"/><circle cx="170" cy="30" r="6"/><circle cx="290" cy="45" r="6"/>
+      <circle cx="45" cy="160" r="6"/><circle cx="170" cy="150" r="6"/><circle cx="295" cy="165" r="6"/>
+    </g>
+    <g font-size="16" fill="currentColor" font-style="italic" text-anchor="middle">
+      <text x="30" y="40">A</text><text x="170" y="18">B</text><text x="311" y="40">C</text>
+      <text x="25" y="172">D</text><text x="170" y="178">E</text><text x="316" y="175">F</text>
+    </g>
+    <line x1="20" y1="212" x2="52" y2="212" stroke="var(--blue)" stroke-width="5" stroke-linecap="round"/>
+    <text x="60" y="217" font-size="15" fill="currentColor">út: <tspan font-style="italic">A, D, E, F</tspan></text>
+    <line x1="190" y1="212" x2="222" y2="212" stroke="var(--orange)" stroke-width="5" stroke-dasharray="10 6"/>
+    <text x="230" y="217" font-size="15" fill="currentColor">kör: <tspan font-style="italic">B, C, E</tspan></text>
+  </svg>
+  <figcaption>Egy út (<span style="color:var(--blue)">kék</span>) és egy kör (<span style="color:var(--orange)">narancssárga, szaggatott</span>) ugyanabban a gráfban.</figcaption>
+</figure>
+
+<div class="box example" data-title="séta, út vagy kör?">
+  <p>A fenti gráf élei: $AB$, $BC$, $AD$, $BD$, $BE$, $CE$, $CF$, $DE$, $EF$. Nézzük meg néhány csúcssorozatról, mi micsoda!</p>
+  <ul>
+    <li>$A, B, E, D, B, C$: séta, mert minden lépés élen történik ($AB$, $BE$, $ED$, $DB$, $BC$). Nem út, mert a $B$ kétszer szerepel. Hossza $5$.</li>
+    <li>$A, D, E, F$: út, hossza $3$ (kék az ábrán).</li>
+    <li>$A, E, F$: nem is séta, mert $A$ és $E$ nem szomszédos.</li>
+    <li>$B, C, E$: kör, hossza $3$ (narancssárga): $BC$, $CE$ és a záró $EB$ is él.</li>
+    <li>$A, B, E, D$: kör, hossza $4$: az élei $AB$, $BE$, $ED$ és a záró $DA$.</li>
+    <li>$B, E, B$: zárt séta, de nem kör (csak $2$ különböző csúcs, és a $BE$ élen kétszer megyünk).</li>
+  </ul>
+  <p><strong>Mire figyeljünk?</strong> A kör felírásakor a kezdőcsúcsot nem ismételjük meg a sorozat végén, de azt is ellenőrizni kell, hogy a záró él ($v_k v_1$) létezik.</p>
+</div>
+
+<p>Ha egy csúcsból egy másikba el lehet jutni, nem mindegy, kanyargós sétával vagy „egyenes” úton tesszük-e: az utak sokkal könnyebben kezelhetők. Szerencsére a kettő ugyanazt jelenti.</p>
+
+<div class="box lemma" data-title="sétából út">
+  <p>Ha egy gráfban $u$-ból $v$-be vezet séta, akkor vezet $u$–$v$ út is. Sőt, ez az út csak a séta csúcsait és éleit használja.</p>
+</div>
+<div class="box proof">
+  <p>Az $u$-ból $v$-be vezető, csak a séta éleit használó séták között – ilyen van, maga az eredeti séta – válasszunk egy <strong>legrövidebbet</strong>: $u = w_0, w_1, \ldots, w_m = v$. (Szélsőséges elem: a hosszak nemnegatív egészek, így van köztük legkisebb.) Megmutatjuk, hogy ez út.</p>
+  <p>Indirekt: tegyük fel, hogy valamelyik csúcs ismétlődik, azaz $w_i = w_j$ valamely $i \lt j$ esetén. Hagyjuk ki a sorozatból a $w_{i+1}, \ldots, w_j$ tagokat: a $w_0, \ldots, w_i, w_{j+1}, \ldots, w_m$ sorozat is séta, mert $w_i = w_j$ szomszédos $w_{j+1}$-gyel. Ez a séta is $u$-ból $v$-be vezet, ugyanazokat az éleket használja, és $j - i \ge 1$ lépéssel rövidebb – ellentmondás. Tehát nincs ismétlődő csúcs, a séta út.</p>
+</div>
+
+<p>A bizonyítás szemléletesen: ha a sétában visszaérünk egy csúcsba, ahol már jártunk, a közbülső „kitérőt” egyszerűen kivágjuk. Az $A, B, E, D, B, C$ sétából így az $A, B, C$ út lesz.</p>
+
+<h2>Összefüggő gráfok és komponensek</h2>
+
+<div class="box def" data-title="összefüggő gráf">
+  <p>Egy gráf <strong>összefüggő</strong>, ha bármely két csúcsa között vezet út. (A lemma szerint ugyanez: bármely két csúcsa között vezet séta.)</p>
+</div>
+
+<p>Ha egy gráf nem összefüggő, „darabokra esik”. Ezeket a darabokat szeretnénk pontosan leírni. Mondjuk azt, hogy a $v$ csúcs <strong>elérhető</strong> az $u$ csúcsból, ha vezet $u$–$v$ út. Ennek három egyszerű tulajdonsága van:</p>
+<ol>
+  <li>minden csúcs elérhető saját magából (a $0$ hosszú úttal);</li>
+  <li>ha $v$ elérhető $u$-ból, akkor $u$ is elérhető $v$-ből (az utat visszafelé járjuk be);</li>
+  <li>ha $v$ elérhető $u$-ból és $w$ elérhető $v$-ből, akkor $w$ elérhető $u$-ból: a két utat egymás után fűzve $u$-ból $w$-be vezető sétát kapunk, és a lemma szerint ekkor van $u$–$w$ út is.</li>
+</ol>
+
+<div class="box def" data-title="komponens">
+  <p>Egy $u$ csúcs <strong>komponense</strong> az $u$-ból elérhető csúcsok halmaza, a köztük futó élekkel együtt. A gráf komponensei a csúcsainak komponensei.</p>
+</div>
+
+<div class="box thm" data-title="a komponensek felosztják a gráfot">
+  <p>Egy gráf bármely két komponense vagy azonos, vagy nincs közös csúcsuk. Minden csúcs pontosan egy komponensben van, minden él mindkét végpontja ugyanabban a komponensben van, és minden komponens összefüggő. A gráf akkor és csak akkor összefüggő, ha egyetlen komponense van.</p>
+</div>
+<div class="box proof">
+  <p>Tegyük fel, hogy az $u$ és a $v$ komponensének van egy közös $x$ csúcsa. Ekkor $x$ elérhető $u$-ból és $v$-ből is, így a 2. és 3. tulajdonság szerint $v$ elérhető $u$-ból ($u \to x \to v$), és $u$ is $v$-ből. Ha most $w$ a $v$ komponensében van, akkor $u \to v \to w$ miatt $u$ komponensében is; és fordítva. A két komponens tehát azonos.</p>
+  <p>Az $u$ csúcs benne van a saját komponensében (1. tulajdonság), és az előbbiek szerint csak egyben lehet. Ha $xy$ él, akkor $y$ elérhető $x$-ből, így egy komponensben vannak. Egy komponens bármely két csúcsa elérhető $u$-ból, tehát egymásból is; az összekötő út minden csúcsa is elérhető $u$-ból, így az út a komponensen belül halad – a komponens összefüggő. Végül ha a gráf összefüggő, minden csúcs elérhető bármelyikből, tehát egyetlen komponens van; ha pedig egyetlen komponens van, bármely két csúcs egy komponensben van, tehát van köztük út.</p>
+</div>
+
+<p>A komponensek között tehát egyetlen él sem fut: ha a gráfot lerajzoljuk, a komponensek egymástól „elszigetelt szigetek”. Egy izolált csúcs (fokszáma $0$) egymagában alkot egy komponenst. A komponensek számát a továbbiakban $k$-val jelöljük.</p>
+
+<p>Kísérletezz! Az alábbi ábrán éleket rajzolhatsz egy $8$ csúcsú gráfba. Az azonos komponensbe tartozó csúcsok azonos színűek, a szürke csúcsok izoláltak. A program azt is jelzi, melyik él van rajta valamilyen körön (ezek pirosak).</p>
+
+<figure class="geo" data-bbox="-4.6,4.6,4.6,-4.9" data-hint="Kattints egymás után két csúcsra: összekötöd őket, vagy törlöd a köztük futó élt. A gombokkal törölhetsz, véletlen fát vagy kört rajzolhatsz.">
+  <script type="text/geo">
+    const W = b.canvasWidth, narrow = W < 480, fs = narrow ? 13 : 15;
+    const T = {fixed: true, highlight: false};
+    const N = 8, R = 2.25, cy = 0.5;
+    const names = 'ABCDEFGH'.split('');
+    const E = Array.from({length: N}, () => Array(N).fill(false));
+    const ang = (i) => Math.PI / 2 - 2 * Math.PI * i / N;
+    const px = (i, r = R) => r * Math.cos(ang(i)), py = (i, r = R) => cy + r * Math.sin(ang(i));
+    const deg = (i) => E[i].filter(Boolean).length;
+    // elérhetőség (egy él kihagyásával is)
+    const reach = (s, t, a, c) => {
+      const seen = Array(N).fill(false), st = [s]; seen[s] = true;
+      while (st.length) {
+        const x = st.pop(); if (x === t) return true;
+        for (let y = 0; y < N; y++) if (E[x][y] && !seen[y] && !((x === a && y === c) || (x === c && y === a))) { seen[y] = true; st.push(y); }
+      }
+      return false;
+    };
+    let comp = [], k = 0, m = 0, cyc = false, leaves = 0;
+    const analyse = () => {
+      comp = Array(N).fill(-1); k = 0;
+      for (let s = 0; s < N; s++) if (comp[s] < 0) {
+        const st = [s]; comp[s] = k;
+        while (st.length) { const x = st.pop(); for (let y = 0; y < N; y++) if (E[x][y] && comp[y] < 0) { comp[y] = k; st.push(y); } }
+        k++;
+      }
+      m = 0; cyc = false; leaves = 0;
+      for (let i = 0; i < N; i++) { if (deg(i) === 1) leaves++; for (let j = i + 1; j < N; j++) if (E[i][j]) { m++; if (reach(i, j, i, j)) cyc = true; } }
+    };
+    const pal = [C.blue, C.green, C.purple, C.teal];
+    const colorOf = (i) => {
+      if (deg(i) === 0) return C.gray;
+      // a nem izolált komponensek sorszáma
+      const big = []; for (let j = 0; j < N; j++) if (deg(j) > 0 && !big.includes(comp[j])) big.push(comp[j]);
+      return pal[big.indexOf(comp[i]) % pal.length];
+    };
+    const P = [], seg = [];
+    for (let i = 0; i < N; i++) { seg[i] = []; P[i] = b.create('point', [px(i), py(i)], {...T, name: '', size: narrow ? 9 : 11, showInfobox: false}); }
+    for (let i = 0; i < N; i++) for (let j = i + 1; j < N; j++)
+      seg[i][j] = b.create('segment', [P[i], P[j]], {...T, strokeColor: C.fg, strokeWidth: 2.5, visible: false});
+    const L = [];
+    for (let i = 0; i < N; i++)
+      L[i] = b.create('text', [px(i, R + 0.6), py(i, R + 0.6), names[i]], {...T, anchorX: 'middle', anchorY: 'middle', fontSize: fs + 1,
+        cssStyle: 'font-style:italic;font-weight:600'});
+    let sel = -1;
+    const refresh = () => {
+      analyse();
+      for (let i = 0; i < N; i++) {
+        for (let j = i + 1; j < N; j++) {
+          const onC = E[i][j] && reach(i, j, i, j);
+          seg[i][j].setAttribute({visible: E[i][j], strokeColor: onC ? C.red : C.fg, strokeWidth: onC ? 4 : 2.5});
+        }
+        const c = colorOf(i);
+        P[i].setAttribute({fillColor: c, strokeColor: i === sel ? C.fg : c, strokeWidth: i === sel ? 4 : 1});
+        L[i].setAttribute({strokeColor: deg(i) === 1 ? C.orange : C.fg});
+      }
+      b.update();
+    };
+    for (let i = 0; i < N; i++) P[i].on('down', () => {
+      if (sel === -1) sel = i;
+      else if (sel === i) sel = -1;
+      else { E[sel][i] = E[i][sel] = !E[sel][i]; sel = -1; }
+      refresh();
+    });
+    const clear = () => { for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) E[i][j] = false; sel = -1; };
+    const randTree = () => {
+      clear();
+      const p = [...Array(N).keys()];
+      for (let i = N - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [p[i], p[j]] = [p[j], p[i]]; }
+      for (let t = 1; t < N; t++) { const u = p[t], v = p[Math.floor(Math.random() * t)]; E[u][v] = E[v][u] = true; }
+      refresh();
+    };
+    const cycle = () => { clear(); for (let i = 0; i < N; i++) { const j = (i + 1) % N; E[i][j] = E[j][i] = true; } refresh(); };
+    const xmin = -4.6, u = 9.2 / W;
+    let bx = xmin + 0.12;
+    const btn = (label, fn) => {
+      const e = b.create('button', [bx, 4.15, label, fn], {fixed: true, fontSize: fs - 1, anchorY: 'middle'});
+      e.rendNodeButton.className = 'btn';
+      bx += ((e.rendNodeButton.offsetWidth || label.length * 9 + 26) + 8) * u;
+    };
+    btn('Törlés', () => { clear(); refresh(); });
+    btn('Véletlen fa', randTree);
+    btn('Kör', cycle);
+    const tx = xmin + 0.15;
+    b.create('text', [tx, -2.95, () => 'Élek: ' + m + ' · komponensek: ' + k + ' · n − k = ' + (N - k)], {...T, anchorY: 'middle', fontSize: fs});
+    b.create('text', [tx, -3.6, () => cyc ? 'Van kör (piros élek), és e > n − k.' : 'Körmentes, és e = n − k.'],
+      {...T, anchorY: 'middle', fontSize: fs, strokeColor: () => (cyc ? C.red : C.fg)});
+    b.create('text', [tx, -4.25, () => {
+      if (k === 1 && !cyc) return 'Ez egy fa! Levelek száma: ' + leaves;
+      if (k === 1) return 'Összefüggő, de nem fa (van kör).';
+      if (!cyc) return 'Körmentes, de nem összefüggő: ' + k + ' komponens.';
+      return 'Nem összefüggő, és van benne kör.';
+    }], {...T, anchorY: 'middle', fontSize: fs, cssStyle: 'font-weight:600', strokeColor: () => (k === 1 && !cyc ? C.green : C.muted)});
+    for (const [i, j] of [[0, 1], [1, 2], [1, 7], [3, 4], [4, 5], [5, 3]]) E[i][j] = E[j][i] = true;
+    refresh();
+  </script>
+  <figcaption>Komponensek és körök. Az azonos színű csúcsok egy komponensbe tartoznak, a piros élek valamilyen körön vannak, a <span style="color:var(--orange)">narancssárga betűjelű</span> csúcsok elsőfokúak. Az alsó sorok az élek $e$ számát, a komponensek $k$ számát és az $n - k$ értéket hasonlítják össze; itt $n = 8$.</figcaption>
+</figure>
+
+<p>Próbáld ki: kezdj üres gráffal (Törlés), és rajzolj be éleket egyenként! Ha egy új él két különböző komponenst köt össze, a komponensek száma eggyel csökken. Ha egy komponensen belül húzol új élt, a komponensek száma nem változik – viszont megjelenik egy piros kör. Ezt a megfigyelést a lecke későbbi részében be is bizonyítjuk.</p>
+
+<h2>Fák</h2>
+<p>A bevezető útépítési feladatában olyan hálózatot keresünk, amely összefüggő, de nincs benne „fölösleges” út. Ha a hálózatban volna kör, annak bármelyik útját lezárhatnánk: a kör többi élén kerülővel továbbra is el lehetne jutni mindenhová. A takarékos hálózatban tehát nincs kör.</p>
+
+<div class="box def" data-title="fa, erdő">
+  <p>A <strong>fa</strong> összefüggő és körmentes gráf. Az <strong>erdő</strong> körmentes gráf; az erdő komponensei fák (hiszen minden komponens összefüggő, és körmentes gráfnak a darabjaiban sincs kör).</p>
+</div>
+
+<div class="box def" data-title="levél">
+  <p>Egy gráf elsőfokú csúcsát (amelynek pontosan egy szomszédja van) <strong>levélnek</strong> nevezzük.</p>
+</div>
+
+<figure class="svg">
+  <svg viewBox="0 0 360 300" role="img" aria-label="Felső sor: három fa (egy öt csúcsú út, egy csillag és egy hét csúcsú fa). Alsó sor: három gráf, amely nem fa: egy ötszög alakú kör, egy két komponensből álló gráf és egy kört tartalmazó összefüggő gráf.">
+    <g stroke="currentColor" stroke-width="2.2">
+      <polyline fill="none" points="20,100 40,40 60,100 80,40 100,100"/>
+      <line x1="180" y1="70" x2="219.9" y2="57"/><line x1="180" y1="70" x2="180" y2="28"/><line x1="180" y1="70" x2="140.1" y2="57"/>
+      <line x1="180" y1="70" x2="155.3" y2="104"/><line x1="180" y1="70" x2="204.7" y2="104"/>
+      <line x1="300" y1="28" x2="262" y2="62"/><line x1="300" y1="28" x2="338" y2="62"/>
+      <line x1="262" y1="62" x2="240" y2="102"/><line x1="262" y1="62" x2="282" y2="102"/>
+      <line x1="338" y1="62" x2="322" y2="102"/><line x1="338" y1="62" x2="352" y2="102"/>
+      <line x1="140" y1="180" x2="165" y2="215"/><line x1="165" y1="215" x2="140" y2="250"/>
+      <line x1="210" y1="180" x2="210" y2="215"/><line x1="210" y1="215" x2="190" y2="250"/><line x1="210" y1="215" x2="230" y2="250"/>
+      <line x1="300" y1="215" x2="260" y2="250"/><line x1="300" y1="215" x2="340" y2="250"/>
+    </g>
+    <g stroke="var(--red)" stroke-width="3.2">
+      <polygon fill="none" points="60,170 17.2,201.1 33.5,251.4 86.5,251.4 102.8,201.1"/>
+      <polygon fill="none" points="270,180 330,180 300,215"/>
+    </g>
+    <g fill="currentColor">
+      <circle cx="20" cy="100" r="5"/><circle cx="40" cy="40" r="5"/><circle cx="60" cy="100" r="5"/><circle cx="80" cy="40" r="5"/><circle cx="100" cy="100" r="5"/>
+      <circle cx="180" cy="70" r="5"/><circle cx="219.9" cy="57" r="5"/><circle cx="180" cy="28" r="5"/><circle cx="140.1" cy="57" r="5"/><circle cx="155.3" cy="104" r="5"/><circle cx="204.7" cy="104" r="5"/>
+      <circle cx="300" cy="28" r="5"/><circle cx="262" cy="62" r="5"/><circle cx="338" cy="62" r="5"/><circle cx="240" cy="102" r="5"/><circle cx="282" cy="102" r="5"/><circle cx="322" cy="102" r="5"/><circle cx="352" cy="102" r="5"/>
+      <circle cx="60" cy="170" r="5"/><circle cx="17.2" cy="201.1" r="5"/><circle cx="33.5" cy="251.4" r="5"/><circle cx="86.5" cy="251.4" r="5"/><circle cx="102.8" cy="201.1" r="5"/>
+      <circle cx="140" cy="180" r="5"/><circle cx="165" cy="215" r="5"/><circle cx="140" cy="250" r="5"/>
+      <circle cx="210" cy="180" r="5"/><circle cx="210" cy="215" r="5"/><circle cx="190" cy="250" r="5"/><circle cx="230" cy="250" r="5"/>
+      <circle cx="270" cy="180" r="5"/><circle cx="330" cy="180" r="5"/><circle cx="300" cy="215" r="5"/><circle cx="260" cy="250" r="5"/><circle cx="340" cy="250" r="5"/>
+    </g>
+    <g font-size="14" text-anchor="middle">
+      <text x="60" y="135" fill="var(--green)">fa (út)</text>
+      <text x="180" y="135" fill="var(--green)">fa (csillag)</text>
+      <text x="300" y="135" fill="var(--green)">fa</text>
+      <text x="60" y="285" fill="var(--red)">kör: nem fa</text>
+      <text x="185" y="285" fill="var(--red)">nem összefüggő</text>
+      <text x="300" y="285" fill="var(--red)">van benne kör</text>
+    </g>
+  </svg>
+  <figcaption>Fent három fa, lent három gráf, amely nem fa. A középső alsó gráf erdő: két fából áll.</figcaption>
+</figure>
+
+<p>A fenti fák leveleit könnyű megszámolni: az öt csúcsú útnak $2$ levele van (a két vége), a csillagnak $5$, a jobb felső fának $4$ (az alsó sorban lévő csúcsai). Egy jelölés a későbbiekhez: ha egy gráf maga is egyetlen útból áll, <strong>útgráfnak</strong> nevezzük, és ha $n$ csúcsa van, $P_n$-nel jelöljük; ha egyetlen körből áll, <strong>körgráf</strong>, $n$ csúcs esetén $C_n$ a jele. A bal felső fa tehát a $P_5$, a bal alsó gráf a $C_5$.</p>
+
+<p>A bizonyításokban gyakran el fogunk hagyni egy csúcsot vagy egy élt.</p>
+<div class="box def" data-title="csúcs és él elhagyása">
+  <p>Ha a $G$ gráfból elhagyjuk a $v$ csúcsot és az összes belőle induló élt, a kapott gráf jele $G - v$. Ha csak az $xy$ élt hagyjuk el (a csúcsok mind megmaradnak), a kapott gráf jele $G - xy$. Ha pedig a $G$ két nem szomszédos csúcsát, $u$-t és $v$-t, egy új éllel összekötjük, a kapott gráf jele $G + uv$.</p>
+</div>
+
+<h2>Minden fának van levele</h2>
+<p>A fák vizsgálatának kulcsa, hogy mindig van levelük – egy olyan csúcs, amelyet „le lehet csípni”. Ezt a leghosszabb út segítségével bizonyítjuk: ez ugyanaz a szélsőséges elem választása, amelyet a <a href="4-logika-03.html">Bizonyítási módszerek a középiskolában</a> leckében láttál.</p>
+
+<div class="box thm" data-title="levelek létezése">
+  <p>Minden legalább $2$ csúcsú fának van legalább két levele. Pontosabban: egy fa bármely leghosszabb útjának mindkét végpontja levél.</p>
+</div>
+
+<figure class="svg small">
+  <svg viewBox="0 0 360 235" role="img" aria-label="Két eset: a leghosszabb út kezdőpontjának egy további szomszédja az úton van, ekkor kör keletkezik; vagy nincs az úton, ekkor hosszabb út keletkezik.">
+    <g stroke="currentColor" stroke-width="2.5">
+      <line x1="40" y1="70" x2="320" y2="70"/>
+      <line x1="96" y1="175" x2="320" y2="175"/>
+    </g>
+    <path d="M40,70 Q124,8 208,70" fill="none" stroke="var(--red)" stroke-width="2.5" stroke-dasharray="7 5"/>
+    <line x1="40" y1="175" x2="96" y2="175" stroke="var(--red)" stroke-width="2.5" stroke-dasharray="7 5"/>
+    <g fill="currentColor">
+      <circle cx="40" cy="70" r="6"/><circle cx="96" cy="70" r="6"/><circle cx="152" cy="70" r="6"/><circle cx="208" cy="70" r="6"/><circle cx="264" cy="70" r="6"/><circle cx="320" cy="70" r="6"/>
+      <circle cx="96" cy="175" r="6"/><circle cx="152" cy="175" r="6"/><circle cx="208" cy="175" r="6"/><circle cx="264" cy="175" r="6"/><circle cx="320" cy="175" r="6"/>
+    </g>
+    <circle cx="40" cy="175" r="6" fill="var(--red)"/>
+    <g font-size="15" fill="currentColor" font-style="italic" text-anchor="middle">
+      <text x="40" y="93">v<tspan font-size="11" dy="4">0</tspan></text>
+      <text x="96" y="93">v<tspan font-size="11" dy="4">1</tspan></text>
+      <text x="152" y="93">v<tspan font-size="11" dy="4">2</tspan></text>
+      <text x="208" y="93">v<tspan font-size="11" dy="4">i</tspan></text>
+      <text x="264" y="93">…</text>
+      <text x="320" y="93">v<tspan font-size="11" dy="4">m</tspan></text>
+      <text x="40" y="198" fill="var(--red)">w</text>
+      <text x="96" y="198">v<tspan font-size="11" dy="4">0</tspan></text>
+      <text x="152" y="198">v<tspan font-size="11" dy="4">1</tspan></text>
+      <text x="208" y="198">…</text>
+      <text x="320" y="198">v<tspan font-size="11" dy="4">m</tspan></text>
+    </g>
+    <g font-size="13" fill="var(--fg-muted)" text-anchor="middle">
+      <text x="180" y="122">(a) a szomszéd az úton van: kör keletkezik</text>
+      <text x="180" y="228">(b) nincs az úton: hosszabb utat kapunk</text>
+    </g>
+  </svg>
+  <figcaption>Ha a leghosszabb út $v_0$ végpontjának volna egy $v_1$-től különböző szomszédja (piros, szaggatott él), az mindkét esetben ellentmondásra vezetne.</figcaption>
+</figure>
+
+<div class="box proof">
+  <p>Legyen $T$ egy legalább $2$ csúcsú fa. Mivel $T$ összefüggő, bármely két különböző csúcsa között van út, így van legalább $1$ hosszú út. A gráf véges, ezért csak véges sok út van benne; válasszunk közülük egy <strong>leghosszabbat</strong>: $v_0, v_1, \ldots, v_m$, ahol $m \ge 1$.</p>
+  <p>Megmutatjuk, hogy $d(v_0) = 1$. A $v_0$ szomszédos $v_1$-gyel. Tegyük fel indirekt, hogy van egy további, $v_1$-től különböző $w$ szomszédja is. Két eset van.</p>
+  <ul>
+    <li><strong>(a) $w$ rajta van az úton:</strong> $w = v_i$ valamely $i \ge 2$ esetén. Ekkor $v_0, v_1, \ldots, v_i$ kör (legalább $3$ különböző csúcs, egymást követők szomszédosak, és $v_i v_0$ is él). De $T$ körmentes – ellentmondás.</li>
+    <li><strong>(b) $w$ nincs rajta az úton:</strong> ekkor $w, v_0, v_1, \ldots, v_m$ is út, és hossza $m + 1$. Ez ellentmond annak, hogy a választott út a leghosszabb.</li>
+  </ul>
+  <p>Tehát $v_0$-nak csak egy szomszédja van, levél. Ugyanígy (az utat a másik végéről nézve) $v_m$ is levél, és $v_0 \ne v_m$, mert $m \ge 1$. Így $T$-nek legalább két levele van.</p>
+</div>
+
+<div class="box note">
+  <p>A feltétel, hogy a fának legalább $2$ csúcsa legyen, szükséges: az egyetlen csúcsból álló gráf is fa (összefüggő és körmentes), de a csúcsának foka $0$, tehát nincs levele. A bizonyításban a körmentességet az (a) esetben használtuk ki; az összefüggőség csak ahhoz kellett, hogy legyen él. Ugyanez a gondolatmenet azt mutatja, hogy <em>minden</em> körmentes gráfban, amelynek van éle, van legalább két levél.</p>
+</div>
+
+<p>A levél azért hasznos, mert elhagyható anélkül, hogy a fa „szétesne”.</p>
+
+<div class="box lemma" data-title="levél elhagyása">
+  <p>Ha $T$ egy legalább $2$ csúcsú fa és $\ell$ egy levele, akkor $T - \ell$ is fa. A $T - \ell$-nek eggyel kevesebb csúcsa és eggyel kevesebb éle van, mint $T$-nek.</p>
+</div>
+<div class="box proof">
+  <p><strong>Körmentes:</strong> a $T - \ell$ minden köre $T$-nek is köre volna, de $T$-ben nincs kör.</p>
+  <p><strong>Összefüggő:</strong> legyen $u$ és $v$ a $T - \ell$ két csúcsa. A $T$-ben van $u$–$v$ út. Ez az út nem halad át $\ell$-en: egy út belső csúcsának két különböző szomszédja van az úton (az előtte és az utána következő csúcs), $\ell$-nek viszont csak egy szomszédja van; végpontja pedig nem lehet, mert a végpontok $u$ és $v$. Az út tehát $T - \ell$-ben halad, így $T - \ell$ összefüggő.</p>
+  <p>Mivel $\ell$ levél, pontosan egy él indul belőle, így pontosan egy élt hagytunk el.</p>
+</div>
+
+<figure class="svg small">
+  <svg viewBox="0 0 300 150" role="img" aria-label="Egy hat csúcsú fa, amelynek egyik levelét, az ℓ csúcsot és a w szomszédjához vezető élt elhagyjuk.">
+    <g stroke="currentColor" stroke-width="2.5">
+      <line x1="60" y1="35" x2="130" y2="75"/><line x1="60" y1="115" x2="130" y2="75"/>
+      <line x1="130" y1="75" x2="210" y2="75"/><line x1="210" y1="75" x2="265" y2="30"/>
+    </g>
+    <line x1="210" y1="75" x2="265" y2="120" stroke="var(--orange)" stroke-width="2.5" stroke-dasharray="7 5"/>
+    <g fill="currentColor">
+      <circle cx="60" cy="35" r="6"/><circle cx="60" cy="115" r="6"/><circle cx="130" cy="75" r="6"/><circle cx="210" cy="75" r="6"/><circle cx="265" cy="30" r="6"/>
+    </g>
+    <circle cx="265" cy="120" r="7" fill="none" stroke="var(--orange)" stroke-width="2.5"/>
+    <g font-size="16" font-style="italic" text-anchor="middle">
+      <text x="282" y="140" fill="var(--orange)">ℓ</text>
+      <text x="205" y="100" fill="currentColor">w</text>
+      <text x="95" y="145" fill="var(--fg-muted)" font-style="normal" font-size="14">T − ℓ</text>
+    </g>
+  </svg>
+  <figcaption>A <span style="color:var(--orange)">narancssárga</span> levelet az egyetlen élével együtt elhagyva a megmaradó $T - \ell$ is fa.</figcaption>
+</figure>
+
+<h2>Az $n$ csúcsú fa élszáma</h2>
+<p>Rajzolj néhány fát, vagy nyomkodd a „Véletlen fa” gombot a fenti ábrán: a $8$ csúcsú fáknak mindig $7$ élük van. Az öt csúcsú útnak $4$, a hat csúcsú csillagnak $5$, a hét csúcsú fának $6$ éle van. A sejtés tehát: egy $n$ csúcsú fának $n - 1$ éle van. A levél elhagyása pontosan azt adja, amire egy indukciós bizonyításhoz szükség van.</p>
+
+<div class="box thm" data-title="a fa élszáma">
+  <p>Minden $n$ csúcsú fának pontosan $n - 1$ éle van ($n \ge 1$).</p>
+</div>
+<div class="box proof">
+  <p>Teljes indukcióval bizonyítunk $n$ szerint. Az állítás $A(n)$: „minden $n$ csúcsú fának $n-1$ éle van”.</p>
+  <p><strong>Kezdőlépés ($n = 1$).</strong> Az egy csúcsú gráfnak nincs éle, mert egy él két különböző csúcsot köt össze. Így $0 = 1 - 1$ éle van.</p>
+  <p><strong>Indukciós feltevés.</strong> Valamely $k \ge 1$ egészre minden $k$ csúcsú fának $k - 1$ éle van.</p>
+  <p><strong>Indukciós állítás.</strong> Minden $k + 1$ csúcsú fának $k$ éle van.</p>
+  <p><strong>Az indukciós lépés.</strong> Legyen $T$ egy tetszőleges $k + 1$ csúcsú fa. Mivel $k + 1 \ge 2$, a levelek létezéséről szóló tétel szerint van egy $\ell$ levele. A levél elhagyásáról szóló lemma szerint $T - \ell$ is fa, és $k$ csúcsa van, így az indukciós feltevés szerint $k - 1$ éle van. A $T$-nek ennél pontosan eggyel több éle van (az $\ell$ egyetlen éle), vagyis $(k - 1) + 1 = k$. Ezt kellett belátni.</p>
+  <p>Az indukció elve szerint az állítás minden $n \ge 1$ egészre igaz.</p>
+</div>
+
+<div class="box warn" data-title="a „felépítő” indukció csapdája">
+  <p>Csábító az indukciós lépést így írni: „Vegyünk egy $k$ csúcsú fát; ennek $k - 1$ éle van. Adjunk hozzá egy új csúcsot, és kössük össze egy éllel valamelyik régi csúccsal: $k + 1$ csúcsú fát kapunk, $k$ éllel.” Ez <strong>hiányos</strong>! Így csak azokról a $k+1$ csúcsú fákról bizonyítottunk valamit, amelyek ilyen módon felépíthetők – honnan tudjuk, hogy minden $k+1$ csúcsú fa ilyen? Éppen ezt mondja ki a levelek létezése: minden fa egy kisebb fából egy levél hozzáadásával keletkezik. Ezért a helyes lépés mindig így indul: „Legyen $T$ egy <em>tetszőleges</em> $k + 1$ csúcsú fa”, és ezt bontjuk le kisebbre.</p>
+</div>
+
+<h2>Fában bármely két csúcs között egyetlen út vezet</h2>
+<p>A bevezető úthálózatában ez azt jelenti, hogy egy takarékos hálózatban bármely két falu között pontosan egyféleképpen lehet eljutni úgy, hogy egyetlen falun se menjünk át kétszer. Szemléletesen könnyű megérteni, miért: ha két falu között két különböző út vezetne, a két út együtt „körbezárna” valamit.</p>
+
+<figure class="svg small">
+  <svg viewBox="0 0 320 145" role="img" aria-label="Két különböző út u-ból v-be: ahol szétválnak és újra találkoznak, ott kört zárnak be.">
+    <path d="M85,72 L140,25 L200,25 L250,72 L205,118 L130,118 Z" fill="var(--note-soft)" stroke="none"/>
+    <g stroke="currentColor" stroke-width="2.5">
+      <line x1="30" y1="72" x2="85" y2="72"/><line x1="250" y1="72" x2="295" y2="72"/>
+    </g>
+    <polyline points="85,72 140,25 200,25 250,72" fill="none" stroke="var(--blue)" stroke-width="3.5"/>
+    <polyline points="85,72 130,118 205,118 250,72" fill="none" stroke="var(--orange)" stroke-width="3.5" stroke-dasharray="9 5"/>
+    <g fill="currentColor">
+      <circle cx="30" cy="72" r="6"/><circle cx="85" cy="72" r="6"/><circle cx="140" cy="25" r="6"/><circle cx="200" cy="25" r="6"/>
+      <circle cx="250" cy="72" r="6"/><circle cx="295" cy="72" r="6"/><circle cx="130" cy="118" r="6"/><circle cx="205" cy="118" r="6"/>
+    </g>
+    <g font-size="16" font-style="italic" text-anchor="middle" fill="currentColor">
+      <text x="30" y="98">u</text><text x="295" y="98">v</text>
+    </g>
+    <text x="167" y="77" font-size="14" text-anchor="middle" fill="var(--fg-muted)">kör</text>
+  </svg>
+  <figcaption>Két különböző $u$–$v$ út (<span style="color:var(--blue)">kék</span> és <span style="color:var(--orange)">narancssárga</span>): ahol szétválnak, majd újra találkoznak, kört zárnak be.</figcaption>
+</figure>
+
+<p>A pontos bizonyítást ismét a levélelhagyással, indukcióval végezzük – így nem kell az utak „szétválását és találkozását” körülményesen leírni.</p>
+
+<div class="box thm" data-title="egyetlen út">
+  <p>Egy fában bármely két különböző csúcs között pontosan egy út vezet.</p>
+</div>
+<div class="box proof">
+  <p>Út biztosan van, mert a fa összefüggő; azt kell belátni, hogy legfeljebb egy. Indukciót alkalmazunk a csúcsok $n$ számára, $n \ge 2$ esetén (egy csúcsú fában nincs két különböző csúcs).</p>
+  <p><strong>Kezdőlépés ($n = 2$).</strong> A két csúcsú fa egyetlen $uv$ élből áll (összefüggő, tehát a két csúcs szomszédos). Az egyetlen $u$–$v$ út: $u, v$.</p>
+  <p><strong>Indukciós lépés.</strong> Tegyük fel, hogy valamely $k \ge 2$-re minden $k$ csúcsú fában igaz az állítás, és legyen $T$ egy $k + 1$ csúcsú fa. Legyen $\ell$ egy levele, $w$ az egyetlen szomszédja; a lemma szerint $T - \ell$ egy $k$ csúcsú fa. Legyen $u \ne v$ a $T$ két csúcsa.</p>
+  <ul>
+    <li><strong>Ha egyikük sem $\ell$:</strong> a levél elhagyásáról szóló lemma bizonyítása szerint egyetlen $u$–$v$ út sem halad át $\ell$-en, tehát a $T$ minden $u$–$v$ útja a $T - \ell$ fa útja is. Ott az indukciós feltevés szerint csak egy ilyen út van.</li>
+    <li><strong>Ha valamelyikük, mondjuk $u = \ell$:</strong> az $\ell$-ből induló út második csúcsa csak $w$ lehet. Ha $v = w$, az út $\ell, w$, és itt véget ér (a végpontja $v$). Ha $v \ne w$, az út $\ell, w, \ldots, v$ alakú, és a $w$-től kezdődő része egy $w$–$v$ út, amely nem tartalmazza $\ell$-t (az út nem ismételhet csúcsot), tehát a $T - \ell$ útja. Ilyenből az indukciós feltevés szerint csak egy van, így $\ell$–$v$ útból is csak egy.</li>
+  </ul>
+  <p>Az indukció elve szerint az állítás minden legalább $2$ csúcsú fára igaz.</p>
+</div>
+
+<h2>Élek és komponensek</h2>
+<p>Most egy általánosabb kérdést vizsgálunk, amelyből a fák minden fontos tulajdonsága egyszerre kiolvasható: hogyan változik a komponensek száma, ha egy gráfba új élt húzunk? Az interaktív ábrán már megfigyelted; most bebizonyítjuk.</p>
+
+<div class="box lemma" data-title="új él behúzása">
+  <p>Legyen $u$ és $v$ a $G$ gráf két nem szomszédos csúcsa.</p>
+  <ol type="a">
+    <li>Ha $u$ és $v$ a $G$ különböző komponenseiben van, akkor $G + uv$-nek eggyel kevesebb komponense van, mint $G$-nek, és $G + uv$-ben nincs olyan kör, amely $G$-ben ne lett volna meg.</li>
+    <li>Ha $u$ és $v$ a $G$ ugyanazon komponensében van, akkor $G + uv$-nek ugyanannyi komponense van, mint $G$-nek, és $G + uv$-ben van olyan kör, amely az $uv$ élt tartalmazza.</li>
+  </ol>
+</div>
+<div class="box proof">
+  <p><strong>a)</strong> A $G + uv$ élei az $uv$ kivételével egy-egy komponensen belül futnak, az $uv$ pedig az $u$ és a $v$ komponensét köti össze. Ezért a két komponens csúcsai $G + uv$-ben egymásból elérhetők, és egyetlen komponenst alkotnak, a többi komponens pedig változatlan marad: a komponensek száma eggyel csökken. Ha $G + uv$-ben volna egy új, az $uv$ élt tartalmazó kör, $u, v, x_1, \ldots, x_r$ (ahol $r \ge 1$), akkor $v, x_1, \ldots, x_r, u$ egy $v$–$u$ út volna, amely nem használja az $uv$ élt, tehát már $G$-ben is megvolt. Ekkor viszont $u$ és $v$ egy komponensben lett volna – ellentmondás.</p>
+  <p><strong>b)</strong> Az új él egy komponensen belül fut, így a komponensek nem változnak. Mivel $u$ és $v$ egy komponensben van, $G$-ben vezet köztük egy $u = p_0, p_1, \ldots, p_r = v$ út, és $r \ge 2$, mert $u$ és $v$ nem szomszédos. Ekkor $p_0, p_1, \ldots, p_r$ kör a $G + uv$ gráfban: legalább $3$ különböző csúcs, és a záró $p_r p_0 = vu$ is él.</p>
+</div>
+
+<div class="box thm" data-title="élszám és komponensszám">
+  <p>Ha egy gráfnak $n$ csúcsa, $e$ éle és $k$ komponense van, akkor
+  $$e \ge n - k,$$
+  és itt egyenlőség akkor és csak akkor áll, ha a gráf körmentes.</p>
+</div>
+<div class="box proof">
+  <p>Építsük fel a gráfot lépésenként! Induljunk a $G$ csúcsaiból, élek nélkül: ennek a gráfnak $n$ komponense van (minden csúcs izolált), és nincs benne kör. Húzzuk be a $G$ éleit egyenként, tetszőleges sorrendben. A lemma szerint minden lépésben két eset lehet:</p>
+  <ul>
+    <li>a) típusú lépés: a komponensek száma $1$-gyel csökken, új kör nem keletkezik;</li>
+    <li>b) típusú lépés: a komponensek száma nem változik, és keletkezik egy kör (ami a további élek behúzásakor is megmarad).</li>
+  </ul>
+  <p>Ha az $e$ lépésből $a$ darab a) típusú, akkor a végén $k = n - a \ge n - e$ komponens van, azaz $e \ge n - k$. Egyenlőség pontosan akkor van, ha minden lépés a) típusú.</p>
+  <p>Ha $G$ körmentes, egyetlen lépés sem lehet b) típusú, mert az kört hozna létre $G$-ben: ekkor $e = n - k$. Ha $G$-ben van egy kör, nézzük azt a lépést, amelyben a kör <em>utolsó</em> élét húztuk be! A kör többi éle ekkor már megvolt, így az él két végpontja között már vezetett út – egy komponensben voltak, és ez a lépés b) típusú. Ekkor tehát $e \gt n - k$.</p>
+</div>
+
+<p>A tétel néhány azonnali következménye:</p>
+<div class="box cor" data-title="következmények">
+  <ul>
+    <li>Egy $n$ csúcsú <strong>összefüggő</strong> gráfnak ($k = 1$) legalább $n - 1$ éle van.</li>
+    <li>Egy $n$ csúcsú, $k$ komponensű <strong>erdőnek</strong> pontosan $n - k$ éle van. Speciálisan egy $n$ csúcsú fának $n - 1$ – ez az élszámtétel második bizonyítása.</li>
+    <li>Egy $n$ csúcsú körmentes gráfnak legfeljebb $n - 1$ éle van. Tehát ha egy $n$ csúcsú gráfnak <strong>legalább $n$ éle</strong> van, akkor biztosan van benne kör.</li>
+  </ul>
+</div>
+
+<p>Most már válaszolhatunk a bevezető első két kérdésére: $10$ falu összefüggő úthálózatához legalább $9$ út kell, és minden takarékos (körmentes, összefüggő) hálózatban pontosan $9$ út van.</p>
+
+<h2>A fák egyenértékű jellemzései</h2>
+<p>A fát úgy definiáltuk, hogy összefüggő és körmentes. Az eddigi tételekből kiderül, hogy sok más, első ránézésre különböző tulajdonság is pontosan a fákat jellemzi. Ez a gyakorlatban nagyon hasznos: ha egy gráfról azt kell bizonyítani, hogy fa, azt a tulajdonságot ellenőrizhetjük, amelyik a legkönnyebb.</p>
+
+<div class="box thm" data-title="a fák jellemzései">
+  <p>Egy $n$ csúcsú $G$ gráfra a következő állítások egyenértékűek:</p>
+  <ol>
+    <li>$G$ fa, azaz összefüggő és körmentes;</li>
+    <li>$G$ bármely két különböző csúcsa között pontosan egy út vezet;</li>
+    <li>$G$ összefüggő, de bármely élét elhagyva már nem az <em>(minimálisan összefüggő)</em>;</li>
+    <li>$G$ körmentes, de bármely két nem szomszédos csúcsát összekötve kör keletkezik <em>(maximálisan körmentes)</em>;</li>
+    <li>$G$ összefüggő, és $n - 1$ éle van;</li>
+    <li>$G$ körmentes, és $n - 1$ éle van.</li>
+  </ol>
+</div>
+
+<p>Mindegyik állításról belátjuk, hogy egyenértékű az 1.-vel: következik belőle, és maga után is vonja. (Egy ekvivalenciát két irányban kell igazolni, ahogyan a bizonyítási módszerekről szóló leckében láttuk.)</p>
+
+<div class="box proof">
+  <p><strong>1 ⇔ 2.</strong> Az 1 ⇒ 2 irány az előző tétel. 2 ⇒ 1: ha bármely két csúcs között van út, $G$ összefüggő. Ha volna egy $v_1, v_2, \ldots, v_r$ kör ($r \ge 3$), akkor $v_1, v_2$ és $v_1, v_r, v_{r-1}, \ldots, v_2$ két különböző $v_1$–$v_2$ út volna – ellentmondás. Tehát $G$ körmentes.</p>
+  <p><strong>1 ⇔ 5 és 1 ⇔ 6.</strong> Az 1 ⇒ 5 és az 1 ⇒ 6 irány az élszámtétel. 5 ⇒ 1: most $k = 1$ és $e = n - 1$, tehát $e = n - k$; az előző tétel egyenlőségi esete szerint $G$ körmentes. 6 ⇒ 1: $G$ körmentes, ezért $e = n - k$, azaz $n - 1 = n - k$, így $k = 1$: $G$ összefüggő.</p>
+  <p><strong>1 ⇔ 3.</strong> 1 ⇒ 3: egy fa bármely élét elhagyva $n - 2$ élű gráfot kapunk, egy $n$ csúcsú összefüggő gráfnak viszont legalább $n - 1$ éle van – tehát a kapott gráf nem összefüggő. 3 ⇒ 1: ha $G$-ben volna egy kör, hagyjuk el annak egy $xy$ élét. A $G - xy$ is összefüggő maradna: bármely séta, amely az $xy$ élt használta, az él helyett a kör többi élén is eljuthat $x$-ből $y$-ba (és vissza). Ez ellentmond a 3. feltételnek, tehát $G$ körmentes.</p>
+  <p><strong>1 ⇔ 4.</strong> 1 ⇒ 4: a fa körmentes, és két nem szomszédos csúcsa ugyanabban, az egyetlen komponensében van, így az új él a lemma b) része szerint kört hoz létre. 4 ⇒ 1: tegyük fel, hogy $G$ nem összefüggő. Válasszunk két különböző komponensből egy-egy csúcsot, $u$-t és $v$-t; ezek nem szomszédosak. A lemma a) része szerint $G + uv$-ben nem keletkezik kör – ellentmondás a 4. feltétellel. Tehát $G$ összefüggő.</p>
+</div>
+
+<div class="box note">
+  <p>A 3. és a 4. tulajdonság mutatja a fák kettős természetét: a fa éppen „a határon” áll. Egyetlen élt elvéve szétesik, egyetlen élt hozzáadva kör keletkezik benne. Összefüggő gráfok közül a fáknak van a legkevesebb élük ($n - 1$), körmentes gráfok közül a fáknak van a legtöbb ($n - 1$).</p>
+</div>
+
+<h2>Kidolgozott példák</h2>
+
+<div class="box example" data-title="lezárható utak">
+  <p><strong>Feladat.</strong> Egy vidéken $10$ falu van és $12$ út, mindegyik két falut köt össze, és bármely faluból bármelyikbe el lehet jutni. Felújítás miatt néhány utat le kell zárni, de úgy, hogy továbbra is mindenhonnan mindenhová el lehessen jutni. Legfeljebb hány utat lehet egyszerre lezárni?</p>
+  <p><strong>Megoldás.</strong> A falvak és utak gráfja $10$ csúcsú, $12$ élű, összefüggő gráf.</p>
+  <p><em>Felső becslés.</em> A lezárás után is összefüggő $10$ csúcsú gráfnak kell maradnia, ennek legalább $9$ éle van. Tehát legfeljebb $12 - 9 = 3$ utat zárhatunk le.</p>
+  <p><em>Ennyi meg is valósítható.</em> Amíg a gráfban van kör, hagyjuk el egy kör egyik élét: a jellemzések bizonyításában (3 ⇒ 1) láttuk, hogy a gráf ettől összefüggő marad. Minden lépésben eggyel csökken az élek száma, így ez véget ér; a végén egy összefüggő, körmentes gráf, vagyis egy fa marad, amelynek $10 - 1 = 9$ éle van. Pontosan $3$ élt hagytunk el.</p>
+  <p>Tehát legfeljebb $3$ utat lehet lezárni. (A megmaradó fát az eredeti gráf <strong>feszítőfájának</strong> nevezik: olyan fa, amely a gráf összes csúcsát tartalmazza, és csak a gráf éleiből áll. A gondolatmenet azt is mutatja, hogy minden összefüggő gráfnak van feszítőfája.)</p>
+  <p><strong>Mire figyeljünk?</strong> Egy „legfeljebb hány” kérdésnél két dolgot kell bizonyítani: hogy többet nem lehet (becslés), és hogy ennyi lehetséges (konstrukció). Az nem elég, ha mutatunk egy lezárást $3$ úttal.</p>
+</div>
+
+<div class="box example" data-title="levelek a fokszámokból">
+  <p><strong>Feladat.</strong> Egy fának $3$ harmadfokú és $2$ másodfokú csúcsa van, a többi csúcsa levél. Hány levele van?</p>
+  <p><strong>Megoldás.</strong> Legyen a levelek száma $L$. Ekkor a fának $n = 5 + L$ csúcsa, és az élszámtétel szerint $n - 1 = 4 + L$ éle van. A kézfogás-lemma szerint a fokszámok összege az élek számának kétszerese:
+  $$3 \cdot 3 + 2 \cdot 2 + L \cdot 1 = 2(4 + L).$$
+  Innen $13 + L = 8 + 2L$, azaz $L = 5$.</p>
+  <p><strong>Ellenőrzés.</strong> $n = 10$ csúcs, $9$ él, a fokszámok összege $9 + 4 + 5 = 18 = 2 \cdot 9$. ✓ Ilyen fa létezik is: rajzolj egy $A, B, C$ utat a három harmadfokú csúccsal, $A$-hoz és $C$-hez köss két-két levelet, $B$-hez pedig egy $D, E, F$ utat (ahol $D$ és $E$ másodfokú, $F$ levél). Ez $10$ csúcs, $5$ levél: $A$ két levele, $C$ két levele és $F$.</p>
+  <p><strong>Miért jó ez az ötlet?</strong> A fát nem kellett ismerni: a két összefüggés (élszám és kézfogás-lemma) együtt egyenletet ad. Ugyanígy látható, hogy egy fa fokszámaira mindig $d(v_1) + \ldots + d(v_n) = 2n - 2$.</p>
+</div>
+
+<div class="box example" data-title="kör és élszám">
+  <p><strong>Feladat.</strong> Egy $9$ csúcsú, $8$ élű gráfban van kör. Bizonyítsuk be, hogy nem összefüggő! Legalább hány komponense van?</p>
+  <p><strong>Megoldás.</strong> Ha összefüggő volna, akkor összefüggő és $n - 1 = 8$ élű, tehát a jellemzés (5. állítás) szerint fa volna – de a fában nincs kör. Ellentmondás, tehát nem összefüggő.</p>
+  <p>Pontosabban: mivel van benne kör, az élszám–komponensszám tétel szerint $e \gt n - k$, azaz $8 \gt 9 - k$, így $k \gt 1$, vagyis $k \ge 2$. Két komponens elég is lehet: például egy $3$ hosszú kör és egy $6$ csúcsú fa együtt $3 + 6 = 9$ csúcsú, és $3 + 5 = 8$ élű.</p>
+</div>
+
+<div class="box history">
+  <p>A fákat elsőként Gustav Kirchhoff (1847) használta tudatosan, amikor elektromos áramkörök egyenleteit vizsgálta: a független egyenletek felírásához egy feszítőfát választott. Arthur Cayley (1857, 1875) kémiai indíttatásból foglalkozott velük: a szénhidrogén-molekulák atomjai és kötései sokszor fát alkotnak, és a lehetséges molekulák (izomerek) számához a különböző fákat kellett összeszámolni. A „fa” elnevezés is Cayley-től származik.</p>
+</div>
+
+<details class="more"><summary>Kitekintés: hány fa van $n$ megcímkézett csúcson?</summary>
+  <p>Ha az $n$ csúcs meg van címkézve (például $1, 2, \ldots, n$), és két fát akkor tekintünk különbözőnek, ha az élhalmazuk különbözik, akkor $3$ csúcson $3$ fa van (az út három lehetséges „közepe”), $4$ csúcson pedig $16$: a $P_4$ útgráfból $4! : 2 = 12$ különböző címkézés van, a háromágú csillagból $4$ (a közép kiválasztása). Cayley tétele szerint az $n$ csúcsú címkézett fák száma
+  $$n^{n-2},$$
+  ami $n = 3$-ra $3$, $n = 4$-re $16$, $n = 5$-re $125$. A tétel bizonyításához ügyes bijekció kell (Prüfer-kód), ez a versenyszintű kombinatorika anyaga.</p>
+</details>
+
+<h2>A komplementer gráf</h2>
+<p>Egy társaságban az ismeretségek gráfja mellett felrajzolhatjuk az „idegenségek” gráfját is: ugyanazok az emberek, és két ember között akkor fut él, ha <em>nem</em> ismerik egymást.</p>
+
+<div class="box def" data-title="komplementer gráf">
+  <p>A $G$ gráf <strong>komplementere</strong> az a $\overline{G}$ gráf, amelynek a csúcsai ugyanazok, mint $G$-é, és két különböző csúcs pontosan akkor szomszédos $\overline{G}$-ben, ha $G$-ben nem szomszédos.</p>
+</div>
+
+<p>A definícióból rögtön következik néhány tulajdonság. Legyen $G$-nek $n$ csúcsa.</p>
+<ul>
+  <li>Minden csúcspár pontosan az egyik gráfban van összekötve, ezért $G$ és $\overline{G}$ élszámának összege a csúcspárok száma: $e(G) + e(\overline{G}) = \frac{n(n-1)}{2}$. Másképp: $G$ és $\overline{G}$ élei együtt éppen a $K_n$ teljes gráf élei.</li>
+  <li>Egy $v$ csúcs a többi $n - 1$ csúcs mindegyikével pontosan az egyik gráfban szomszédos, így a $\overline{G}$-beli fokszáma $n - 1 - d(v)$.</li>
+  <li>A komplementer komplementere az eredeti gráf: $\overline{\overline{G}} = G$.</li>
+  <li>A teljes gráf komplementere az élek nélküli gráf (minden csúcs izolált), és fordítva.</li>
+</ul>
+
+<figure class="svg small">
+  <svg viewBox="0 0 360 170" role="img" aria-label="Balra a négy csúcsú A, B, C, D útgráf, jobbra a komplementere, amely szintén négy csúcsú út: C, A, D, B.">
+    <g stroke="currentColor" stroke-width="2.5">
+      <line x1="40" y1="30" x2="140" y2="30"/><line x1="140" y1="30" x2="140" y2="120"/><line x1="140" y1="120" x2="40" y2="120"/>
+    </g>
+    <g stroke="var(--accent)" stroke-width="2.5">
+      <line x1="220" y1="30" x2="320" y2="120"/><line x1="220" y1="30" x2="220" y2="120"/><line x1="320" y1="30" x2="220" y2="120"/>
+    </g>
+    <g fill="currentColor">
+      <circle cx="40" cy="30" r="6"/><circle cx="140" cy="30" r="6"/><circle cx="140" cy="120" r="6"/><circle cx="40" cy="120" r="6"/>
+      <circle cx="220" cy="30" r="6"/><circle cx="320" cy="30" r="6"/><circle cx="320" cy="120" r="6"/><circle cx="220" cy="120" r="6"/>
+    </g>
+    <g font-size="16" font-style="italic" text-anchor="middle" fill="currentColor">
+      <text x="24" y="26">A</text><text x="156" y="26">B</text><text x="156" y="134">C</text><text x="24" y="134">D</text>
+      <text x="204" y="26">A</text><text x="336" y="26">B</text><text x="336" y="134">C</text><text x="204" y="134">D</text>
+      <text x="90" y="160">G</text><text x="270" y="160">G</text>
+    </g>
+    <line x1="264" y1="144" x2="276" y2="144" stroke="currentColor" stroke-width="1.5"/>
+  </svg>
+  <figcaption>A $P_4$ útgráf ($A, B, C, D$) komplementere a $C, A, D, B$ út – szintén egy $P_4$. Itt $3 + 3 = 6 = \frac{4 \cdot 3}{2}$.</figcaption>
+</figure>
+
+<p>Kísérletezz: rajzolj a bal oldali $G$ gráfba éleket, és figyeld, mikor összefüggő a $G$, illetve a jobb oldali $\overline{G}$!</p>
+
+<figure class="geo" data-bbox="-6.4,4.5,6.4,-4.6" data-hint="Kattints a bal oldali G gráf két csúcsára: összekötöd őket, vagy törlöd a köztük futó élt. A jobb oldali komplementer magától változik.">
+  <script type="text/geo">
+    const W = b.canvasWidth, narrow = W < 480, fs = narrow ? 13 : 15;
+    const T = {fixed: true, highlight: false};
+    const N = 6, R = 2.0, cy = 0.45, cxL = -3.2, cxR = 3.2;
+    const names = 'ABCDEF'.split('');
+    const E = Array.from({length: N}, () => Array(N).fill(false));
+    const ang = (i) => Math.PI / 2 - 2 * Math.PI * i / N;
+    const px = (c, i, r = R) => c + r * Math.cos(ang(i)), py = (i, r = R) => cy + r * Math.sin(ang(i));
+    const adj = (side, i, j) => i !== j && (side === 0 ? E[i][j] : !E[i][j]);
+    const comps = (side) => {
+      const c = Array(N).fill(-1); let k = 0;
+      for (let s = 0; s < N; s++) if (c[s] < 0) {
+        const st = [s]; c[s] = k;
+        while (st.length) { const x = st.pop(); for (let y = 0; y < N; y++) if (adj(side, x, y) && c[y] < 0) { c[y] = k; st.push(y); } }
+        k++;
+      }
+      return {c, k};
+    };
+    const pal = [C.blue, C.green, C.purple, C.teal, C.orange, C.gray];
+    let st = [comps(0), comps(1)], sel = -1;
+    const P = [[], []], S = [[], []];
+    [cxL, cxR].forEach((cx, side) => {
+      for (let i = 0; i < N; i++) {
+        P[side][i] = b.create('point', [px(cx, i), py(i)], {...T, name: '', size: narrow ? 8 : 10, showInfobox: false});
+        b.create('text', [px(cx, i, R + 0.55), py(i, R + 0.55), names[i]], {...T, anchorX: 'middle', anchorY: 'middle', fontSize: fs,
+          cssStyle: 'font-style:italic;font-weight:600'});
+      }
+      for (let i = 0; i < N; i++) { S[side][i] = []; for (let j = i + 1; j < N; j++)
+        S[side][i][j] = b.create('segment', [P[side][i], P[side][j]], {...T, strokeColor: side ? C.red : C.fg, strokeWidth: 2.5, visible: false}); }
+    });
+    b.create('text', [cxL, 3.95, 'G'], {...T, anchorX: 'middle', anchorY: 'middle', fontSize: fs + 3, cssStyle: 'font-style:italic'});
+    b.create('text', [cxR, 3.95, '\\overline{G}'], {...T, useKatex: true, anchorX: 'middle', anchorY: 'middle', fontSize: fs + 3});
+    const ecount = (side) => { let m = 0; for (let i = 0; i < N; i++) for (let j = i + 1; j < N; j++) if (adj(side, i, j)) m++; return m; };
+    const refresh = () => {
+      st = [comps(0), comps(1)];
+      for (let side = 0; side < 2; side++) {
+        for (let i = 0; i < N; i++) {
+          for (let j = i + 1; j < N; j++) S[side][i][j].setAttribute({visible: adj(side, i, j)});
+          const c = pal[st[side].c[i] % pal.length];
+          P[side][i].setAttribute({fillColor: c, strokeColor: side === 0 && i === sel ? C.fg : c, strokeWidth: side === 0 && i === sel ? 4 : 1});
+        }
+      }
+      b.update();
+    };
+    for (let i = 0; i < N; i++) P[0][i].on('down', () => {
+      if (sel === -1) sel = i;
+      else if (sel === i) sel = -1;
+      else { E[sel][i] = E[i][sel] = !E[sel][i]; sel = -1; }
+      refresh();
+    });
+    [cxL, cxR].forEach((cx, side) => {
+      b.create('text', [cx, -2.85, () => 'élek: ' + ecount(side)], {...T, anchorX: 'middle', anchorY: 'middle', fontSize: fs});
+      b.create('text', [cx, -3.45, () => 'komponensek: ' + st[side].k], {...T, anchorX: 'middle', anchorY: 'middle', fontSize: fs});
+      b.create('text', [cx, -4.05, () => (st[side].k === 1 ? 'összefüggő' : 'nem összefüggő')], {...T, anchorX: 'middle', anchorY: 'middle',
+        fontSize: fs, cssStyle: 'font-weight:600', strokeColor: () => (st[side].k === 1 ? C.green : C.muted)});
+    });
+    for (const [i, j] of [[0, 1], [1, 2], [2, 0], [3, 4], [4, 5], [5, 3]]) E[i][j] = E[j][i] = true;
+    refresh();
+  </script>
+  <figcaption>Egy gráf és a komplementere. Kezdetben $G$ két háromszögből áll (két komponens), a komplementere összefüggő. Bárhogy rajzolod $G$-t, a két „nem összefüggő” felirat soha nem jelenik meg egyszerre.</figcaption>
+</figure>
+
+<div class="box thm" data-title="G vagy komplementere összefüggő">
+  <p>Bármely $G$ gráf és $\overline{G}$ komplementere közül legalább az egyik összefüggő.</p>
+</div>
+<div class="box proof">
+  <p>Ha $G$ összefüggő, kész vagyunk. Tegyük fel, hogy $G$ nem összefüggő; megmutatjuk, hogy ekkor $\overline{G}$ összefüggő. Legyen $u$ és $v$ két tetszőleges különböző csúcs.</p>
+  <ul>
+    <li>Ha $u$ és $v$ a $G$ különböző komponenseiben van, akkor $G$-ben nem szomszédosak (komponensek között nem fut él), tehát $\overline{G}$-ben szomszédosak: $u, v$ egy $\overline{G}$-beli út.</li>
+    <li>Ha $u$ és $v$ a $G$ ugyanazon komponensében van, válasszunk egy $w$ csúcsot egy <em>másik</em> komponensből – ilyen van, mert $G$-nek legalább két komponense van. A $w$ sem $u$-val, sem $v$-vel nem szomszédos $G$-ben, ezért $\overline{G}$-ben mindkettővel szomszédos: $u, w, v$ egy $\overline{G}$-beli út.</li>
+  </ul>
+  <p>Bármely két csúcs között van tehát út $\overline{G}$-ben, azaz $\overline{G}$ összefüggő.</p>
+</div>
+
+<div class="box note">
+  <p>A bizonyítás többet is ad: ha $G$ nem összefüggő, akkor $\overline{G}$-ben bármely két csúcs között van legfeljebb $2$ hosszú út. A tétel megfordítása viszont nem igaz: <em>mindkettő</em> lehet összefüggő. A $P_4$ és a komplementere (szintén $P_4$) például mindkettő összefüggő.</p>
+</div>
+
+<div class="box example" data-title="a szétszakadt osztály">
+  <p><strong>Feladat.</strong> Egy $30$ fős évfolyam diákjairól kiderül, hogy az ismeretségi gráfjuk nem összefüggő: nem lehet mindenkit „ismerősök láncán” keresztül elérni mindenkitől. Bizonyítsuk be, hogy ekkor bármely két diákra igaz: vagy nem ismerik egymást, vagy van egy harmadik diák, aki egyiküket sem ismeri!</p>
+  <p><strong>Megoldás.</strong> Legyen $G$ az ismeretségi gráf, $\overline{G}$ az „idegenségi” gráf. Az állítás azt mondja, hogy bármely két csúcs között $\overline{G}$-ben vezet $1$ vagy $2$ hosszú út. Pontosan ezt mutatta a tétel bizonyítása: ha a két diák a $G$ különböző komponenseiben van, nem ismerik egymást; ha egy komponensben vannak, egy másik komponensbeli diák egyiküket sem ismeri.</p>
+  <p><strong>Mire figyeljünk?</strong> A hétköznapi megfogalmazást előbb le kell fordítani a gráfok nyelvére. A „nem ismeri” kapcsolat a komplementer éleinek felel meg.</p>
+</div>
+
+<h2>Gyakori hibák</h2>
+<div class="box warn">
+  <ul>
+    <li><strong>Séta, út, kör összekeverése.</strong> A sétában ismétlődhetnek csúcsok, az útban nem. Az $A, B, A$ „oda-vissza” séta nem kör: a körnek legalább $3$ különböző csúcsa van, és minden élén egyszer halad át.</li>
+    <li><strong>„$n - 1$ él, tehát fa.”</strong> Az élszám önmagában nem elég! A $4$ csúcsú gráf, amely egy háromszögből és egy izolált csúcsból áll, $3$ élű, mégsem fa. A jellemzés szerint az $n - 1$ élhez még összefüggőség <em>vagy</em> körmentesség is kell.</li>
+    <li><strong>A levéltétel egy csúcsra.</strong> Az egy csúcsú fának nincs levele. A levelek létezése csak legalább $2$ csúcsú fákra igaz – az indukciós lépésben ezért fontos, hogy $k + 1 \ge 2$.</li>
+    <li><strong>Felépítő indukció.</strong> Ha egy kisebb fához levelet adunk, abból csak az ilyen módon kapható fákra következik valami. Helyesen: tetszőleges nagyobb fából indulunk, és levelet hagyunk el.</li>
+    <li><strong>A komplementer félreértése.</strong> A komplementer nem az élek „elhagyásával” keletkezik: a $\overline{G}$ élei éppen a $G$-ben hiányzó csúcspárok. Az élszámok összege $\frac{n(n-1)}{2}$, nem $0$.</li>
+    <li><strong>„G vagy $\overline{G}$ összefüggő” – a „vagy” megengedő.</strong> Lehet, hogy mindkettő összefüggő; az lehetetlen, hogy egyik sem.</li>
+  </ul>
+</div>
+
+<h2>Feladatok</h2>
+
+<div class="exercise" data-difficulty="1">
+  <p>Az alábbi gráfban melyik csúcssorozat kör?</p>
+  <figure class="svg small">
+    <svg viewBox="0 0 300 180" role="img" aria-label="Öt csúcsú gráf: P, Q, R, S négyzet a PR átlóval, és a T csúcs Q-val és R-rel összekötve.">
+      <g stroke="currentColor" stroke-width="2.2">
+        <line x1="40" y1="30" x2="160" y2="30"/><line x1="160" y1="30" x2="160" y2="150"/><line x1="160" y1="150" x2="40" y2="150"/>
+        <line x1="40" y1="150" x2="40" y2="30"/><line x1="40" y1="30" x2="160" y2="150"/>
+        <line x1="160" y1="30" x2="260" y2="90"/><line x1="160" y1="150" x2="260" y2="90"/>
+      </g>
+      <g fill="var(--accent)">
+        <circle cx="40" cy="30" r="6"/><circle cx="160" cy="30" r="6"/><circle cx="160" cy="150" r="6"/><circle cx="40" cy="150" r="6"/><circle cx="260" cy="90" r="6"/>
+      </g>
+      <g font-size="16" fill="currentColor" font-style="italic" text-anchor="middle">
+        <text x="24" y="26">P</text><text x="164" y="18">Q</text><text x="164" y="172">R</text><text x="24" y="166">S</text><text x="278" y="95">T</text>
+      </g>
+    </svg>
+  </figure>
+  <ul class="mc">
+    <li data-correct>$P, Q, R$</li>
+    <li>$P, Q, P$</li>
+    <li data-correct>$S, P, Q, T, R$</li>
+    <li>$P, R, Q, T$</li>
+    <li>$S, Q, R$</li>
+  </ul>
+  <details class="solution">
+    <p>Az élek: $PQ$, $QR$, $RS$, $SP$, $PR$, $QT$, $RT$.</p>
+    <ul>
+      <li>$P, Q, R$: három különböző csúcs, $PQ$, $QR$ és a záró $RP$ is él – <strong>kör</strong> (hossza $3$).</li>
+      <li>$P, Q, P$: nem kör, csak két különböző csúcs van benne (oda-vissza séta a $PQ$ élen).</li>
+      <li>$S, P, Q, T, R$: $SP$, $PQ$, $QT$, $TR$ és a záró $RS$ is él, a csúcsok különbözők – <strong>kör</strong> (hossza $5$).</li>
+      <li>$P, R, Q, T$: $PR$, $RQ$, $QT$ él, de a záró $TP$ nem él. Ez út, de nem kör.</li>
+      <li>$S, Q, R$: $SQ$ nem él, így nem is séta.</li>
+    </ul>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="1">
+  <p>Hány komponense van az alábbi gráfnak? Legalább hány új élt kell behúzni, hogy összefüggő legyen? Legalább hány élét kell elhagyni, hogy körmentes legyen?</p>
+  <figure class="svg small">
+    <svg viewBox="0 0 320 175" role="img" aria-label="Kilenc csúcsú gráf: A, B, C háromszög, C-hez kapcsolódik D; E, F, G út; H és I egy éllel.">
+      <g stroke="currentColor" stroke-width="2.2">
+        <line x1="30" y1="40" x2="110" y2="30"/><line x1="110" y1="30" x2="70" y2="100"/><line x1="70" y1="100" x2="30" y2="40"/>
+        <line x1="70" y1="100" x2="130" y2="145"/>
+        <line x1="180" y1="40" x2="230" y2="95"/><line x1="230" y1="95" x2="290" y2="40"/>
+        <line x1="190" y1="148" x2="290" y2="140"/>
+      </g>
+      <g fill="var(--accent)">
+        <circle cx="30" cy="40" r="6"/><circle cx="110" cy="30" r="6"/><circle cx="70" cy="100" r="6"/><circle cx="130" cy="145" r="6"/>
+        <circle cx="180" cy="40" r="6"/><circle cx="230" cy="95" r="6"/><circle cx="290" cy="40" r="6"/>
+        <circle cx="190" cy="148" r="6"/><circle cx="290" cy="140" r="6"/>
+      </g>
+      <g font-size="16" fill="currentColor" font-style="italic" text-anchor="middle">
+        <text x="16" y="34">A</text><text x="124" y="26">B</text><text x="54" y="110">C</text><text x="132" y="168">D</text>
+        <text x="166" y="34">E</text><text x="230" y="120">F</text><text x="305" y="36">G</text>
+        <text x="176" y="166">H</text><text x="306" y="158">I</text>
+      </g>
+    </svg>
+  </figure>
+  <div class="check" data-answer="3" data-label="komponensek:"></div>
+  <div class="check" data-answer="2" data-label="új élek:"></div>
+  <div class="check" data-answer="1" data-label="elhagyott élek:"></div>
+  <details class="solution">
+    <p>A komponensek: $\{A, B, C, D\}$, $\{E, F, G\}$ és $\{H, I\}$, tehát $k = 3$.</p>
+    <p>Minden új él legfeljebb eggyel csökkenti a komponensek számát (a lemma szerint vagy eggyel, vagy semennyivel), így $3$-ról $1$-re legalább $2$ él kell. Kettő elég is: például $DE$ és $GI$.</p>
+    <p>Az egyetlen kör az $A, B, C$ háromszög; ennek egy élét (például $AB$-t) elhagyva a gráf körmentes lesz. Élhagyás nélkül nem az. Ellenőrzés a tétellel: $n = 9$, $e = 7$, $k = 3$, és $7 \gt 9 - 3 = 6$, valóban van kör; egy él elhagyása után $6 = 9 - 3$, körmentes.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="1">
+  <p>a) Hány éle van egy $15$ csúcsú fának? b) Hány éle van egy $20$ csúcsú erdőnek, amely $4$ fából áll? c) Egy $20$ csúcsú gráfnak $16$ éle van. Legalább hány komponense van?</p>
+  <div class="check" data-answer="14" data-label="a)" data-unit="él"></div>
+  <div class="check" data-answer="16" data-label="b)" data-unit="él"></div>
+  <div class="check" data-answer="4" data-label="c)" data-unit="komponens"></div>
+  <details class="solution">
+    <p>a) $n - 1 = 14$ él.</p>
+    <p>b) Egy $n$ csúcsú, $k$ komponensű erdőnek $n - k = 20 - 4 = 16$ éle van. (Másképp: ha a négy fának $n_1, n_2, n_3, n_4$ csúcsa van, az élek száma $(n_1 - 1) + (n_2 - 1) + (n_3 - 1) + (n_4 - 1) = 20 - 4$.)</p>
+    <p>c) Az $e \ge n - k$ egyenlőtlenségből $k \ge n - e = 20 - 16 = 4$. Ennyi lehet is: egy $4$ fából álló, $20$ csúcsú erdőnek éppen $16$ éle van.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="1">
+  <p>Melyik állítás igaz?</p>
+  <ul class="mc">
+    <li>Minden $5$ csúcsú, $4$ élű gráf fa.</li>
+    <li data-correct>Minden fa körmentes.</li>
+    <li>Minden összefüggő gráfnak van levele.</li>
+    <li data-correct>Egy $10$ csúcsú, $9$ élű összefüggő gráf biztosan fa.</li>
+    <li data-correct>Ha egy $8$ csúcsú gráfnak $8$ éle van, akkor van benne kör.</li>
+  </ul>
+  <details class="solution">
+    <ul>
+      <li>Hamis: egy háromszög és egy tőle független él együtt $5$ csúcsú, $4$ élű, de nem összefüggő (és van benne kör).</li>
+      <li>Igaz: a definíció része.</li>
+      <li>Hamis: a $C_5$ körgráf összefüggő, de minden csúcsa másodfokú. (Az egy csúcsú gráf is ellenpélda.)</li>
+      <li>Igaz: a fák jellemzésének 5. pontja (összefüggő és $n - 1$ élű).</li>
+      <li>Igaz: egy $8$ csúcsú körmentes gráfnak legfeljebb $7$ éle van.</li>
+    </ul>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="1">
+  <p>Egy $8$ csúcsú $G$ gráfnak $10$ éle van, és van egy harmadfokú $v$ csúcsa. a) Hány éle van $\overline{G}$-nek? b) Mennyi a $v$ fokszáma $\overline{G}$-ben?</p>
+  <div class="check" data-answer="18" data-label="a)" data-unit="él"></div>
+  <div class="check" data-answer="4" data-label="b)"></div>
+  <details class="solution">
+    <p>a) A $K_8$-nak $\frac{8 \cdot 7}{2} = 28$ éle van, és ezek mindegyike pontosan az egyik gráfban szerepel: $28 - 10 = 18$.</p>
+    <p>b) A $v$ a többi $7$ csúcs közül $3$-mal szomszédos $G$-ben, a többi $7 - 3 = 4$-gyel $\overline{G}$-ben.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Egy fának $4$ negyedfokú és $3$ harmadfokú csúcsa van, a többi csúcsa levél. Hány levele van?</p>
+  <div class="check" data-answer="13" data-unit="levél"></div>
+  <details class="hint"><p>Írd fel a fokszámok összegét kétféleképpen: közvetlenül, és a kézfogás-lemmával az élszámból!</p></details>
+  <details class="solution">
+    <p>Legyen $L$ a levelek száma. A csúcsok száma $n = 7 + L$, az élszám $n - 1 = 6 + L$. A kézfogás-lemma szerint
+    $$4 \cdot 4 + 3 \cdot 3 + L = 2(6 + L),$$
+    azaz $25 + L = 12 + 2L$, így $L = 13$.</p>
+    <p>Ellenőrzés: $n = 20$, $19$ él, fokszámösszeg $16 + 9 + 13 = 38 = 2 \cdot 19$. ✓</p>
+    <p>Általában: ha egy fában nincs másodfokú csúcs, a levelek száma $2 + \sum (d(v) - 2)$, ahol az összeg a legalább harmadfokú csúcsokon fut. Itt $2 + 4 \cdot 2 + 3 \cdot 1 = 13$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="alkalmazás">
+  <p>A telített szénhidrogének (alkánok) molekulájában minden szénatom $4$, minden hidrogénatom $1$ másik atomhoz kapcsolódik, két atom között legfeljebb egy kötés van, és az atomok és a kötések gráfja fa. Hány hidrogénatom van egy $n$ szénatomos alkánmolekulában? Mennyi ez $n = 5$ esetén?</p>
+  <div class="check" data-answer="12" data-label="$n = 5$:" data-unit="hidrogénatom"></div>
+  <details class="solution">
+    <p>Legyen $h$ a hidrogénatomok száma. A fának $n + h$ csúcsa és $n + h - 1$ éle van. A fokszámok összege $4n + h$, és ez a kézfogás-lemma szerint az élszám kétszerese:
+    $$4n + h = 2(n + h - 1).$$
+    Innen $4n + h = 2n + 2h - 2$, azaz $h = 2n + 2$. Az alkánok képlete tehát $\mathrm{C}_n\mathrm{H}_{2n+2}$; például a pentán $\mathrm{C}_5\mathrm{H}_{12}$: $n = 5$ esetén $12$ hidrogénatom.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Hány lényegesen különböző $5$ csúcsú fa van? (Két fát nem tekintünk lényegesen különbözőnek, ha az egyik csúcsait átnevezve a másikat kapjuk.)</p>
+  <div class="check" data-answer="3" data-unit="fa"></div>
+  <details class="hint"><p>Osztályozd a fákat a leghosszabb útjuk hossza szerint!</p></details>
+  <details class="solution">
+    <p>Egy $5$ csúcsú fa leghosszabb útjának hossza $1$ és $4$ között van. Nézzük az eseteket!</p>
+    <ul>
+      <li><strong>Hossza $4$:</strong> az út mind az $5$ csúcsot tartalmazza, és a fának $4$ éle van, tehát a fa maga az út: $P_5$.</li>
+      <li><strong>Hossza $3$:</strong> az út $v_0, v_1, v_2, v_3$, ez $3$ él; az ötödik csúcs, $x$, egy további éllel kapcsolódik. Ha $x$ a $v_0$-hoz vagy a $v_3$-hoz kapcsolódna, $4$ hosszú út keletkezne. Tehát $x$ a $v_1$-hez vagy a $v_2$-höz kapcsolódik – a két eset tükörképe egymásnak, ugyanaz a fa (egy harmadfokú csúcs, amelyből két levél és egy kétéles „ág” indul).</li>
+      <li><strong>Hossza $2$:</strong> legyen az út $a, c, b$. Legyen $x$ egy további csúcs, és tegyük fel, hogy nem szomszédja $c$-nek. Az $x$–$c$ út ekkor $x, \ldots, y, c$ alakú, legalább $2$ hosszú, ahol $y$ a $c$ egy szomszédja. Az $a$ és $b$ közül legalább az egyik különbözik $y$-tól, mondjuk $a$; ekkor $x, \ldots, y, c, a$ legalább $3$ hosszú út – ellentmondás. Tehát minden további csúcs $c$ szomszédja: a fa a csillag.</li>
+      <li><strong>Hossza $1$:</strong> lehetetlen. A fokszámok összege $2 \cdot 4 = 8 \gt 5$, tehát van legalább másodfokú $v$ csúcs; ha $x$ és $y$ két szomszédja, akkor $x, v, y$ egy $2$ hosszú út.</li>
+    </ul>
+    <p>Összesen $3$ lényegesen különböző $5$ csúcsú fa van. (Az egyiknek $2$, a másiknak $3$, a csillagnak $4$ levele van, tehát valóban különbözők.)</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="bizonyítás">
+  <p>Bizonyítsd be, hogy ha egy fából elhagyjuk egy élét, akkor a kapott gráfnak pontosan két komponense lesz!</p>
+  <details class="solution">
+    <p>Legyen a fa $n$ csúcsú; $n - 1$ éle van, egy él elhagyása után $n - 2$. A kapott gráf körmentes, mert minden köre a fának is köre volna. Körmentes gráfra az élszám–komponensszám tételben egyenlőség áll: $e = n - k$, azaz $n - 2 = n - k$, így $k = 2$.</p>
+    <p>Másképp, a lemmával: ha $T - xy$-ba visszahúzzuk az $xy$ élt, a fát kapjuk vissza, amelyben nincs kör. A lemma b) része szerint, ha $x$ és $y$ egy komponensben volna, kör keletkezne; tehát különböző komponensben vannak, és az a) rész szerint $T - xy$-nak eggyel több komponense van, mint $T$-nek: $2$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>a) Van-e olyan $6$ csúcsú gráf, amelynek ugyanannyi éle van, mint a komplementerének? b) Mutasd meg, hogy a $C_5$ körgráf komplementere is egy $5$ hosszú kör!</p>
+  <div class="check" data-type="text" data-answer="nem" data-label="a)" data-placeholder="igen / nem"></div>
+  <details class="solution">
+    <p>a) Nincs. A $G$ és a $\overline{G}$ élszámának összege $\frac{6 \cdot 5}{2} = 15$. Ha egyenlők volnának, mindkettő $7{,}5$ volna, ami nem egész.</p>
+    <p>b) Legyen a kör $A, B, C, D, E$; élei $AB$, $BC$, $CD$, $DE$, $EA$. Az $5$ csúcs között $10$ csúcspár van, a komplementer élei a maradék $5$: $AC$, $AD$, $BD$, $BE$, $CE$. Ezek egy kört alkotnak: $A, C, E, B, D$ (élei $AC$, $CE$, $EB$, $BD$ és a záró $DA$). Rajzban: az ötszög komplementere az ötágú csillag, amely egyetlen vonallal körbejárható.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="bizonyítás">
+  <p>Bizonyítsd be, hogy ha egy gráfban minden csúcs foka legalább $2$, akkor a gráfban van kör!</p>
+  <details class="hint"><p>Válassz egy leghosszabb utat, és nézd meg a kezdőpontja szomszédait!</p></details>
+  <details class="solution">
+    <p>A gráfnak van éle (bármely csúcs foka legalább $2$), így van legalább $1$ hosszú út. Az utak száma véges; legyen $v_0, v_1, \ldots, v_m$ egy leghosszabb út ($m \ge 1$).</p>
+    <p>A $v_0$ foka legalább $2$, tehát $v_1$-en kívül van egy másik $w$ szomszédja is. Ha $w$ nem volna az úton, a $w, v_0, \ldots, v_m$ út hosszabb lenne – ellentmondás. Tehát $w = v_i$ valamely $i$-re, és $i \ne 0$ (a $v_0$ nem saját szomszédja), $i \ne 1$ ($w \ne v_1$), azaz $i \ge 2$. Ekkor $v_0, v_1, \ldots, v_i$ kör: legalább $3$ különböző csúcs, az egymást követők szomszédosak, és $v_i v_0$ is él.</p>
+    <p>(Ez éppen a levéltétel bizonyításának megfordítása: ha nincs kör és van él, akkor van levél, azaz elsőfokú csúcs.)</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="bizonyítás">
+  <p>Egy fának van egy $k$-adfokú csúcsa ($k \ge 2$). Bizonyítsd be, hogy a fának legalább $k$ levele van!</p>
+  <details class="hint"><p>A fa fokszámainak összege $2n - 2$. Becsüld alulról az összeget!</p></details>
+  <details class="solution">
+    <p>Legyen a fa $n$ csúcsú, $L$ levelű, és $v$ a $k$-adfokú csúcs ($v$ nem levél, mert $k \ge 2$). Az $n \ge 2$ csúcsú fában nincs izolált csúcs (összefüggő), így a $v$-n és a leveleken kívüli $n - L - 1$ csúcs mindegyikének foka legalább $2$. A fokszámok összege a kézfogás-lemma és az élszámtétel szerint $2(n - 1)$, ezért
+    $$2n - 2 \ge k + L + 2(n - L - 1).$$
+    Rendezve: $2n - 2 \ge k + 2n - L - 2$, azaz $L \ge k$.</p>
+    <p>A becslés éles: a $k$ ágú csillagnak pontosan $k$ levele van.</p>
+    <p><em>Másik megoldás:</em> a $v$ minden $s$ szomszédjára válasszunk egy leghosszabb utat azok közül, amelyek $v, s$-sel kezdődnek. Ennek $z$ végpontja levél: a levéltétel bizonyításához hasonlóan, ha $z$-nek az úton előtte álló csúcson kívül volna még szomszédja, akkor vagy kör, vagy hosszabb ilyen út keletkezne. Különböző $s$ szomszédokhoz különböző levelek tartoznak, mert a $v$–$z$ út egyértelmű, és a második csúcsa éppen $s$. Így legalább $k$ levél van.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="bizonyítás">
+  <p>Bizonyítsd be teljes indukcióval, hogy minden fa csúcsai kiszínezhetők két színnel úgy, hogy bármely két szomszédos csúcs különböző színű legyen!</p>
+  <details class="solution">
+    <p>Indukció a csúcsok $n$ számára. <strong>Kezdőlépés ($n = 1$):</strong> az egyetlen csúcsot kiszínezzük bármelyik színnel; szomszédos pár nincs.</p>
+    <p><strong>Indukciós lépés:</strong> tegyük fel, hogy minden $k$ csúcsú fára igaz az állítás ($k \ge 1$), és legyen $T$ egy tetszőleges $k + 1$ csúcsú fa. Mivel $k + 1 \ge 2$, van egy $\ell$ levele; legyen $w$ az egyetlen szomszédja. A $T - \ell$ egy $k$ csúcsú fa, így az indukciós feltevés szerint jól kiszínezhető. Adjuk $\ell$-nek a $w$-től különböző színt. A $T$ élei a $T - \ell$ élei – ezek végpontjai különböző színűek – és az $\ell w$ él, amelynek végpontjai szintén különböző színűek. Tehát $T$ is jól ki van színezve.</p>
+    <p>Az indukció elve szerint az állítás minden fára igaz. (Kör esetén nem mindig megy: a háromszög csúcsait nem lehet két színnel így kiszínezni.)</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="bizonyítás">
+  <p>Egy $n \ge 2$ csúcsú gráfban bármely két különböző csúcs fokszámának összege legalább $n - 1$. Bizonyítsd be, hogy a gráf összefüggő!</p>
+  <details class="hint"><p>Ha két csúcs nem szomszédos, van-e közös szomszédjuk? Használd a logikai szitát két halmazra!</p></details>
+  <details class="solution">
+    <p>Legyen $u \ne v$ két csúcs. Ha szomszédosak, van köztük út. Ha nem szomszédosak, jelölje $A$ az $u$, $B$ a $v$ szomszédainak halmazát. Mivel $u$ és $v$ nem szomszédosak, és egyik sem saját szomszédja, $A$ és $B$ is a többi $n - 2$ csúcs közül kerül ki, így $|A \cup B| \le n - 2$. A logikai szita szerint
+    $$|A \cap B| = |A| + |B| - |A \cup B|,$$
+    ahol $|A| + |B| = d(u) + d(v) \ge n - 1$. Így $|A \cap B| \ge (n - 1) - (n - 2) = 1$.</p>
+    <p>Van tehát egy $w$ közös szomszéd, és $u, w, v$ egy út. Bármely két csúcs között van út, a gráf összefüggő.</p>
+    <p>A feltételben az $n - 1$ nem cserélhető $n - 2$-re: a $K_{n-1}$ teljes gráf és egy izolált csúcs együtt $n$ csúcsú, nem összefüggő gráf, és benne bármely két csúcs fokszámösszege legalább $0 + (n - 2) = n - 2$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="3">
+  <p>Hány csúcsú lehet az a $G$ gráf, amelyre $G$ is és $\overline{G}$ is fa? (Legalább $2$ csúcsú gráfokat keresünk.)</p>
+  <div class="check" data-answer="4" data-unit="csúcs"></div>
+  <details class="hint"><p>Írd fel a két gráf élszámának összegét kétféleképpen!</p></details>
+  <details class="solution">
+    <p>Ha mindkettő $n$ csúcsú fa, mindkettőnek $n - 1$ éle van, összesen $2(n - 1)$. Másrészt az élszámok összege $\frac{n(n-1)}{2}$. Tehát
+    $$2(n - 1) = \frac{n(n-1)}{2},$$
+    azaz $4(n - 1) = n(n - 1)$.
+    Átrendezve $n(n - 1) - 4(n - 1) = 0$, kiemelve $(n - 1)(n - 4) = 0$. Egy szorzat csak akkor $0$, ha valamelyik tényezője $0$: $n = 1$ vagy $n = 4$. Mivel $n \ge 2$, csak $n = 4$ jöhet szóba.</p>
+    <p>És $n = 4$ valóban jó: a $P_4$ útgráf fa, és a komplementere is $P_4$ (lásd a komplementerről szóló ábrát), ami szintén fa.</p>
+  </details>
+</div>
+
+<h2>Összefoglalás</h2>
+<div class="box summary">
+  <ul>
+    <li><strong>Séta:</strong> egymást követő szomszédos csúcsok sorozata (ismétlés megengedett). <strong>Út:</strong> séta ismétlődő csúcs nélkül. <strong>Kör:</strong> legalább $3$ különböző csúcs körbe fűzve. Ha $u$-ból $v$-be vezet séta, akkor út is (a legrövidebb séta út).</li>
+    <li><strong>Összefüggő</strong> a gráf, ha bármely két csúcsa között van út. A <strong>komponensek</strong> az egymásból elérhető csúcsok csoportjai; köztük nem fut él.</li>
+    <li><strong>Fa:</strong> összefüggő, körmentes gráf; <strong>erdő:</strong> körmentes gráf. <strong>Levél:</strong> elsőfokú csúcs. Minden legalább $2$ csúcsú fának van legalább két levele: egy leghosszabb út két vége.</li>
+    <li>Egy fából levelet elhagyva fa marad. Ezzel indukcióval: <strong>$n$ csúcsú fának $n - 1$ éle van</strong>, és fában bármely két csúcs között <strong>pontosan egy út</strong> vezet.</li>
+    <li>Új él behúzása vagy eggyel csökkenti a komponensek számát, vagy kört hoz létre. Ezért $e \ge n - k$, és egyenlőség pontosan körmentes gráfra áll.</li>
+    <li>A fa egyenértékű jellemzései ($n$ csúcs): összefüggő és körmentes; bármely két csúcs között pontosan egy út; minimálisan összefüggő; maximálisan körmentes; összefüggő és $n - 1$ élű; körmentes és $n - 1$ élű.</li>
+    <li><strong>Komplementer:</strong> $\overline{G}$-ben azok a csúcspárok szomszédosak, amelyek $G$-ben nem; $e(G) + e(\overline{G}) = \frac{n(n-1)}{2}$. $G$ és $\overline{G}$ közül legalább az egyik összefüggő.</li>
+  </ul>
+</div>
+
+</main>
+</body>
+</html>

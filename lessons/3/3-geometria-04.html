@@ -1,0 +1,730 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Háromszögek egybevágósága</title>
+<link rel="stylesheet" href="../../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../vendor/jsxgraph/jsxgraph.css">
+<link rel="stylesheet" href="../../assets/css/main.css">
+<script defer src="../../vendor/katex/katex.min.js"></script>
+<script defer src="../../vendor/katex/contrib/auto-render.min.js"></script>
+<script defer src="../../vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../../curriculum/curriculum.js"></script>
+<script defer src="../../assets/js/app.js"></script>
+</head>
+<body data-lesson="3-geometria-04">
+<main class="lesson">
+
+<h1>Háromszögek egybevágósága</h1>
+<p class="lead">Mikor mondhatjuk biztosan, hogy két háromszög „ugyanolyan”? Ebben a leckében pontosan megfogalmazzuk, mit jelent két háromszög egybevágósága, bebizonyítjuk az egybevágóság négy alapesetét, megnézzük, mi köze ezeknek a szerkesztésekhez, és megtanuljuk, hogyan írjunk fel egy bizonyítást lépésről lépésre, állításokkal és indokokkal.</p>
+
+<h2>Miért érdekes?</h2>
+<p>Nézz meg egy vasúti hidat, egy daru karját vagy egy tetőszerkezetet: tele vannak háromszögekkel. Miért nem négyzetekből vagy téglalapokból építik őket? Próbáld ki az alábbi ábrán! Egy négy rúdból álló keretet látsz, a rudak a végeiknél csuklósan kapcsolódnak. A rudak hossza nem változik, a keret mégis „összecsuklik”: ugyanabból a négy rúdból sokféle négyszög rakható ki.</p>
+
+<figure class="geo" data-bbox="-3.2,4.9,8.4,-2.0" data-hint="Mozgasd a φ csúszkát, majd kapcsold be a merevítő rudat, és próbáld újra!">
+  <script type="text/geo">
+    const narrow = b.canvasWidth < 480, fs = narrow ? 12 : 15;
+    const rad = Math.PI / 180;
+    const s = b.create('slider', [[-2.6, -0.85], [1.6, -0.85], [35, 70, 145]], {
+      name: 'φ', snapWidth: 1, precision: 0, unitLabel: '°',
+      fillColor: C.orange, strokeColor: C.orange,
+      baseline: {strokeColor: C.gray}, highline: {strokeColor: C.orange},
+      label: {strokeColor: C.fg, fontSize: fs}
+    });
+    const cb = b.create('checkbox', [-2.6, -1.6, ' merevítő rúd a B és D között'], {fontSize: fs, fixed: true});
+    let last = 70;
+    const phi = () => { if (!cb.Value()) last = s.Value(); return last * rad; };
+    s.on('drag', () => { if (cb.Value()) { s.setValue(last); b.update(); } });
+    const A = b.create('point', [0, 0], {name: 'A', fixed: true, color: C.fg, size: 4, label: {offset: [-14, -12], fontSize: fs + 1}});
+    const B = b.create('point', [5, 0], {name: 'B', fixed: true, color: C.fg, size: 4, label: {offset: [6, -12], fontSize: fs + 1}});
+    const D = b.create('point', [() => 3 * Math.cos(phi()), () => 3 * Math.sin(phi())], {name: 'D', fixed: true, color: C.fg, size: 4, label: {offset: [-14, 8], fontSize: fs + 1}});
+    const Cc = b.create('point', [() => 5 + 3 * Math.cos(phi()), () => 3 * Math.sin(phi())], {name: 'C', fixed: true, color: C.fg, size: 4, label: {offset: [6, 8], fontSize: fs + 1}});
+    const rod = {strokeColor: C.blue, strokeWidth: 5, fixed: true, highlight: false};
+    b.create('segment', [A, B], rod); b.create('segment', [B, Cc], rod);
+    b.create('segment', [Cc, D], rod); b.create('segment', [D, A], rod);
+    b.create('segment', [B, D], {strokeColor: () => cb.Value() ? C.red : C.gray, strokeWidth: () => cb.Value() ? 5 : 1.5,
+      dash: () => cb.Value() ? 0 : 2, fixed: true, highlight: false});
+    const nf = (x) => x.toFixed(2).replace('.', ',');
+    b.create('text', [4.6, -0.85, () => 'BD = ' + nf(B.Dist(D))], {fontSize: fs, fixed: true, anchorY: 'middle', strokeColor: () => cb.Value() ? C.red : C.fg});
+    b.create('text', [-3.0, 4.55, () => 'AB = CD = 5,  BC = DA = 3'], {fontSize: fs, fixed: true, anchorY: 'middle'});
+    b.create('text', [-3.0, 3.95, () => cb.Value() ? 'Merev: két háromszögre bomlott.' : 'A keret szabadon elmozdul.'],
+      {fontSize: fs, fixed: true, anchorY: 'middle', strokeColor: () => cb.Value() ? C.red : C.muted});
+  </script>
+  <figcaption>A négy rúd hossza végig ugyanaz, a keret alakja mégis változik. A $BD$ merevítő rúd két háromszögre bontja a keretet – és ettől kezdve a csúszka hiába mozog, a keret nem mozdul.</figcaption>
+</figure>
+
+<p>Egy háromszög alakú keretet viszont nem lehet „elcsuklani”: ha a három rúd hossza adott, a háromszög alakja meg van határozva. Ezt már a szerkesztéseknél is tapasztaltad: <a href="../2/2-geometria-07.html">három oldalból szerkesztve</a> mindig „ugyanazt” a háromszöget kaptad, legfeljebb máshol vagy tükrözve a lapon. Ott azt ígértük, hogy ezt az egybevágóságnál pontosan meg is indokoljuk. Most eljött az ideje.</p>
+<p>Ennél többről is szó lesz. Az egybevágóság a geometriai bizonyítások egyik legfontosabb eszköze: ha be akarjuk látni, hogy két szakasz egyenlő hosszú vagy két szög egyenlő, sokszor az a legjobb ötlet, hogy keresünk két egybevágó háromszöget, amelyeknek ezek a megfelelő részei.</p>
+
+<h2>Mit jelent az egybevágóság?</h2>
+<p>Az előző leckében megismerted az <strong>egybevágósági transzformációkat</strong>: a tengelyes tükrözést, a középpontos tükrözést, az eltolást, a forgatást és ezek egymás utáni végrehajtását. Mindegyik <em>távolságtartó</em> (bármely két pont képének távolsága ugyanannyi, mint a két pont távolsága) és <em>szögtartó</em>. Két alakzatot egybevágónak nevezünk, ha van olyan egybevágósági transzformáció, amely az egyiket a másikba viszi. Háromszögeknél azt is fontos rögzíteni, melyik csúcs melyikbe kerül.</p>
+
+<div class="box def" data-title="egybevágó háromszögek">
+  <p>Az $ABC$ és az $A'B'C'$ háromszög <strong>egybevágó</strong>, ha van olyan egybevágósági transzformáció, amely az $A$ csúcsot $A'$-be, a $B$ csúcsot $B'$-be, a $C$ csúcsot $C'$-be viszi. Jelölése:
+  $$ABC\triangle \cong A'B'C'\triangle.$$
+  Ilyenkor $A$ és $A'$, $B$ és $B'$, $C$ és $C'$ <strong>megfelelő csúcsok</strong>; a megfelelő csúcsokat összekötő oldalak (például $AB$ és $A'B'$) <strong>megfelelő oldalak</strong>, a megfelelő csúcsoknál lévő szögek <strong>megfelelő szögek</strong>.</p>
+</div>
+
+<p>Szemléletesen: két háromszög akkor egybevágó, ha az egyiket pauszpapírra átrajzolva, a papírt csúsztatva, forgatva és akár meg is fordítva a másikra pontosan ráilleszthetjük. A papír megfordítása a tengelyes tükrözésnek felel meg.</p>
+
+<figure class="svg">
+  <svg viewBox="0 0 440 212" role="img" aria-label="Két egybevágó háromszög, ABC és A'B'C'. A második tükrözött és elforgatott helyzetű. Az egyenlő oldalak azonos számú vonással, az egyenlő szögek azonos színű és számú ívvel jelölve.">
+<polygon points="30,170 190,170 80,55" fill="var(--def-soft)" stroke="currentColor" stroke-width="2"/><polygon points="399.8,109 258.5,184.1 301.7,30.9" fill="var(--example-soft)" stroke="currentColor" stroke-width="2"/><line x1="110" y1="176" x2="110" y2="164" stroke="currentColor" stroke-width="1.8"/><line x1="140.7" y1="109.8" x2="132" y2="118.1" stroke="currentColor" stroke-width="1.8"/><line x1="138" y1="106.9" x2="129.3" y2="115.2" stroke="currentColor" stroke-width="1.8"/><line x1="51.1" y1="106.4" x2="62.1" y2="111.2" stroke="currentColor" stroke-width="1.8"/><line x1="49.5" y1="110.1" x2="60.5" y2="114.9" stroke="currentColor" stroke-width="1.8"/><line x1="47.9" y1="113.8" x2="58.9" y2="118.6" stroke="currentColor" stroke-width="1.8"/><path d="M50,170 A20 20 0 0 0 38,151.7" fill="none" stroke="var(--red)" stroke-width="1.8"/><path d="M177.6,157 A18 18 0 0 0 172,170" fill="none" stroke="var(--blue)" stroke-width="1.8"/><path d="M174.8,154.1 A22 22 0 0 0 168,170" fill="none" stroke="var(--blue)" stroke-width="1.8"/><path d="M73.6,69.7 A16 16 0 0 0 91.1,66.6" fill="none" stroke="var(--green)" stroke-width="1.8"/><path d="M72,73.3 A20 20 0 0 0 93.8,69.5" fill="none" stroke="var(--green)" stroke-width="1.8"/><path d="M70.4,77 A24 24 0 0 0 96.6,72.3" fill="none" stroke="var(--green)" stroke-width="1.8"/><line x1="326.4" y1="141.2" x2="332" y2="151.8" stroke="currentColor" stroke-width="1.8"/><line x1="285.3" y1="111.1" x2="273.8" y2="107.8" stroke="currentColor" stroke-width="1.8"/><line x1="286.4" y1="107.2" x2="274.9" y2="104" stroke="currentColor" stroke-width="1.8"/><line x1="343.9" y1="72.2" x2="351.3" y2="62.8" stroke="currentColor" stroke-width="1.8"/><line x1="347" y1="74.6" x2="354.5" y2="65.3" stroke="currentColor" stroke-width="1.8"/><line x1="350.1" y1="77.1" x2="357.6" y2="67.7" stroke="currentColor" stroke-width="1.8"/><path d="M382.1,118.4 A20 20 0 0 1 384.2,96.5" fill="none" stroke="var(--red)" stroke-width="1.8"/><path d="M263.4,166.8 A18 18 0 0 1 274.4,175.6" fill="none" stroke="var(--blue)" stroke-width="1.8"/><path d="M264.5,162.9 A22 22 0 0 1 278,173.8" fill="none" stroke="var(--blue)" stroke-width="1.8"/><path d="M314.2,40.9 A16 16 0 0 1 297.3,46.3" fill="none" stroke="var(--green)" stroke-width="1.8"/><path d="M317.3,43.4 A20 20 0 0 1 296.2,50.2" fill="none" stroke="var(--green)" stroke-width="1.8"/><path d="M320.4,45.9 A24 24 0 0 1 295.2,54" fill="none" stroke="var(--green)" stroke-width="1.8"/><text x="17.7" y="182.3" text-anchor="middle" font-size="16" fill="currentColor">A</text><text x="202.9" y="181.1" text-anchor="middle" font-size="16" fill="currentColor">B</text><text x="76.5" y="47.1" text-anchor="middle" font-size="16" fill="currentColor">C</text><text x="415.8" y="114.8" text-anchor="middle" font-size="16" fill="currentColor">A'</text><text x="248.5" y="202.1" text-anchor="middle" font-size="16" fill="currentColor">B'</text><text x="298" y="21" text-anchor="middle" font-size="16" fill="currentColor">C'</text>
+  </svg>
+  <figcaption>$ABC\triangle \cong A'B'C'\triangle$. A második háromszög tükrözött és elforgatott helyzetű, mégis egybevágó az elsővel. Az egyenlő oldalakat azonos számú vonással, az egyenlő szögeket azonos színű és számú ívvel jelöljük – ez a szokásos jelölés az ábrákon.</figcaption>
+</figure>
+
+<div class="box thm" data-title="egybevágó háromszögek részei">
+  <p>Ha $ABC\triangle \cong A'B'C'\triangle$, akkor a megfelelő oldalak és a megfelelő szögek páronként egyenlők:
+  $$\begin{gathered}AB = A'B',\quad BC = B'C',\quad CA = C'A',\\ \alpha = \alpha',\quad \beta = \beta',\quad \gamma = \gamma'.\end{gathered}$$</p>
+</div>
+<div class="box proof">
+  <p>A definíció szerint van egy egybevágósági transzformáció, amely $A$-t $A'$-be, $B$-t $B'$-be, $C$-t $C'$-be viszi. Ez távolságtartó, ezért például az $A$ és $B$ pont távolsága ugyanannyi, mint a képeik, $A'$ és $B'$ távolsága: $AB = A'B'$. Ugyanígy $BC = B'C'$ és $CA = C'A'$. A transzformáció szögtartó is, és az $A$ csúcsnál lévő szöget (amelynek szárai az $AB$ és $AC$ félegyenesek) az $A'B'$ és $A'C'$ szárú szögbe viszi, így $\alpha = \alpha'$. Ugyanígy $\beta = \beta'$ és $\gamma = \gamma'$.</p>
+</div>
+
+<div class="box warn" data-title="a betűk sorrendje számít">
+  <p>Az $ABC\triangle \cong PQR\triangle$ és az $ABC\triangle \cong PRQ\triangle$ két különböző állítás! Az első szerint $B$ megfelelője $Q$, tehát $AB = PQ$; a második szerint $B$ megfelelője $R$, tehát $AB = PR$. A jelölésben mindig a megfelelő csúcsokat írjuk ugyanarra a helyre. Ha a sorrend nem egyértelmű, inkább írd ki a megfeleltetést: $A \leftrightarrow P$, $B \leftrightarrow R$, $C \leftrightarrow Q$.</p>
+</div>
+
+<div class="box example" data-title="a megfelelő részek leolvasása">
+  <p><strong>Feladat.</strong> Tudjuk, hogy $KLM\triangle \cong XZY\triangle$, és $KL = 4$ cm, $LM = 6$ cm, $\angle M = 35^\circ$. Mely adatai ismertek ebből az $XZY$ háromszögnek?</p>
+  <p><strong>Megoldás.</strong> A betűk helye adja a megfeleltetést: $K \leftrightarrow X$, $L \leftrightarrow Z$, $M \leftrightarrow Y$. Ezért a $KL$ oldal megfelelője $XZ$, az $LM$ oldalé $ZY$, az $M$-nél lévő szögé az $Y$-nál lévő szög:
+  $$\begin{gathered}XZ = 4 \text{ cm},\qquad ZY = 6 \text{ cm},\\ \angle Y = 35^\circ.\end{gathered}$$
+  <em>Mire figyeljünk?</em> Nem az számít, hogy az ábécében hányadik betű, hanem hogy a jelölésben hányadik helyen áll. Az $X$, $Y$, $Z$ ábécérend itt félrevezető volna.</p>
+</div>
+
+<h2>Elég három adat: az alapesetek</h2>
+<p>Ha két háromszögről be akarjuk látni, hogy egybevágók, nem kell mind a hat egyenlőséget ellenőrizni – és nem is kell egybevágósági transzformációt keresni. Elég három jól megválasztott adat. Hogy melyik három, azt a szerkesztések mutatják meg: ha néhány adatból a háromszög „egyértelműen” megszerkeszthető, akkor ezek az adatok meghatározzák a háromszöget.</p>
+
+<div class="box def" data-title="szerkeszthetőség és egyértelműség">
+  <p>Egy háromszögre vonatkozó adatokból (például három oldalhosszból) a háromszög <strong>szerkeszthető</strong>, ha van olyan háromszög, amelynek ezek az adatai. A feladat megoldása <strong>egyértelmű</strong>, ha bármely két ilyen háromszög egybevágó. (Ugyanaz a háromszög a lap más helyére, elforgatva vagy tükrözve is megrajzolható – ezeket nem tekintjük különböző megoldásnak.)</p>
+</div>
+
+<div class="box thm" data-title="az egybevágóság alapesetei">
+  <p>Két háromszög egybevágó, ha páronként egyenlő</p>
+  <ol>
+    <li>a <strong>három oldaluk</strong>; vagy</li>
+    <li><strong>két oldaluk és az általuk közbezárt szög</strong>; vagy</li>
+    <li><strong>egy oldaluk és a rajta fekvő két szög</strong>; vagy</li>
+    <li><strong>két oldaluk és a nagyobbik oldallal szemközti szög</strong>.</li>
+  </ol>
+  <p>Mindegyik esetben a „páronként egyenlő” a megfelelő részekre vonatkozik: ugyanabban az elrendezésben kell egyenlőnek lenniük.</p>
+</div>
+
+<figure class="svg">
+  <svg viewBox="0 0 400 335" role="img" aria-label="A négy alapeset: kiemelve a megadott oldalak és szögek.">
+<polygon points="44,116 154,116 69,26" fill="var(--def-soft)" stroke="var(--fg-muted)" stroke-width="1.5"/><line x1="44" y1="116" x2="154" y2="116" stroke="var(--thm)" stroke-width="4" stroke-linecap="round"/><line x1="154" y1="116" x2="69" y2="26" stroke="var(--thm)" stroke-width="4" stroke-linecap="round"/><line x1="69" y1="26" x2="44" y2="116" stroke="var(--thm)" stroke-width="4" stroke-linecap="round"/><text x="34" y="127.6" text-anchor="middle" font-size="14" fill="currentColor">A</text><text x="164.9" y="125.9" text-anchor="middle" font-size="14" fill="currentColor">B</text><text x="65.2" y="19.5" text-anchor="middle" font-size="14" fill="currentColor">C</text><text x="100" y="142.9" text-anchor="middle" font-size="14" fill="currentColor">1. három oldal</text><text x="100" y="160.9" text-anchor="middle" font-size="14" fill="currentColor"></text><polygon points="244,116 354,116 269,26" fill="var(--def-soft)" stroke="var(--fg-muted)" stroke-width="1.5"/><line x1="244" y1="116" x2="354" y2="116" stroke="var(--thm)" stroke-width="4" stroke-linecap="round"/><line x1="269" y1="26" x2="244" y2="116" stroke="var(--thm)" stroke-width="4" stroke-linecap="round"/><path d="M244,116 L261,116 A17 17 0 0 0 248.5,99.6 Z" fill="var(--thm)" fill-opacity="0.18" stroke="none"/><path d="M261,116 A17 17 0 0 0 248.5,99.6" fill="none" stroke="var(--thm)" stroke-width="1.8"/><text x="234" y="127.6" text-anchor="middle" font-size="14" fill="currentColor">A</text><text x="364.9" y="125.9" text-anchor="middle" font-size="14" fill="currentColor">B</text><text x="265.2" y="19.5" text-anchor="middle" font-size="14" fill="currentColor">C</text><text x="300" y="142.9" text-anchor="middle" font-size="14" fill="currentColor">2. két oldal és</text><text x="300" y="160.9" text-anchor="middle" font-size="14" fill="currentColor">a közbezárt szög</text><polygon points="44,286 154,286 69,196" fill="var(--def-soft)" stroke="var(--fg-muted)" stroke-width="1.5"/><line x1="44" y1="286" x2="154" y2="286" stroke="var(--thm)" stroke-width="4" stroke-linecap="round"/><path d="M44,286 L61,286 A17 17 0 0 0 48.5,269.6 Z" fill="var(--thm)" fill-opacity="0.18" stroke="none"/><path d="M61,286 A17 17 0 0 0 48.5,269.6" fill="none" stroke="var(--thm)" stroke-width="1.8"/><path d="M154,286 L142.3,273.6 A17 17 0 0 0 137,286 Z" fill="var(--thm)" fill-opacity="0.18" stroke="none"/><path d="M142.3,273.6 A17 17 0 0 0 137,286" fill="none" stroke="var(--thm)" stroke-width="1.8"/><text x="34" y="297.6" text-anchor="middle" font-size="14" fill="currentColor">A</text><text x="164.9" y="295.9" text-anchor="middle" font-size="14" fill="currentColor">B</text><text x="65.2" y="189.5" text-anchor="middle" font-size="14" fill="currentColor">C</text><text x="100" y="312.9" text-anchor="middle" font-size="14" fill="currentColor">3. egy oldal és</text><text x="100" y="330.9" text-anchor="middle" font-size="14" fill="currentColor">a rajta fekvő két szög</text><polygon points="244,286 354,286 269,196" fill="var(--def-soft)" stroke="var(--fg-muted)" stroke-width="1.5"/><line x1="244" y1="286" x2="354" y2="286" stroke="var(--thm)" stroke-width="4" stroke-linecap="round"/><line x1="354" y1="286" x2="269" y2="196" stroke="var(--thm)" stroke-width="4" stroke-linecap="round"/><path d="M244,286 L261,286 A17 17 0 0 0 248.5,269.6 Z" fill="var(--thm)" fill-opacity="0.18" stroke="none"/><path d="M261,286 A17 17 0 0 0 248.5,269.6" fill="none" stroke="var(--thm)" stroke-width="1.8"/><text x="234" y="297.6" text-anchor="middle" font-size="14" fill="currentColor">A</text><text x="364.9" y="295.9" text-anchor="middle" font-size="14" fill="currentColor">B</text><text x="265.2" y="189.5" text-anchor="middle" font-size="14" fill="currentColor">C</text><text x="300" y="312.9" text-anchor="middle" font-size="14" fill="currentColor">4. két oldal és a nagyobb</text><text x="300" y="330.9" text-anchor="middle" font-size="14" fill="currentColor">oldallal szemközti szög</text><line x1="200" y1="6" x2="200" y2="328" stroke="var(--border)" stroke-width="1"/><line x1="6" y1="166" x2="394" y2="166" stroke="var(--border)" stroke-width="1"/>
+  </svg>
+  <figcaption>A négy alapeset. Kiemelve azok az oldalak és szögek, amelyeknek egyenlősége elég az egybevágósághoz. A 4. esetben az $\alpha$ szöggel szemközti $BC$ oldal a hosszabb a két megadott oldal közül.</figcaption>
+</figure>
+
+<p>A tételt esetenként bizonyítjuk. Mind a négy bizonyítás ugyanazzal a lépéssel indul: a második háromszöget egybevágósági transzformációkkal „ráhelyezzük” az elsőre úgy, hogy egy oldaluk fedje egymást. Ezt egyszer s mindenkorra elintézzük.</p>
+
+<h3>Az áthelyezés</h3>
+<div class="box lemma" data-title="áthelyezés">
+  <p>Legyen $ABC$ és $A'B'C'$ két háromszög, amelyekben $AB = A'B'$. Ekkor van olyan egybevágósági transzformáció, amely $A'$-t $A$-ba, $B'$-t $B$-be, $C'$-t pedig egy olyan $C''$ pontba viszi, amely az $AB$ egyenesnek ugyanazon az oldalán van, mint $C$.</p>
+</div>
+<div class="box proof">
+  <p><strong>1. Eltolás.</strong> Toljuk el az $A'B'C'$ háromszöget úgy, hogy $A'$ képe $A$ legyen.</p>
+  <p><strong>2. Forgatás.</strong> Forgassuk el az eltolt háromszöget $A$ körül úgy, hogy az eltolt $B'$ pont az $AB$ félegyenesre kerüljön. A forgatás $A$-t helyben hagyja, és távolságtartó, ezért $B'$ képe olyan pont lesz az $AB$ félegyenesen, amely $A$-tól $A'B'$ távolságra van. Mivel $A'B' = AB$, ez éppen a $B$ pont.</p>
+  <p><strong>3. Tükrözés (ha kell).</strong> Ha $C'$ képe ekkor az $AB$ egyenesnek nem azon az oldalán van, mint $C$, akkor tükrözzük még az $AB$ egyenesre is. Ez $A$-t és $B$-t helyben hagyja, a harmadik csúcsot pedig átviszi a másik oldalra. (A $C'$ képe nem lehet az $AB$ egyenesen, mert akkor a háromszög három csúcsa egy egyenesre esne.)</p>
+  <p>Egybevágósági transzformációk egymás után végrehajtva is egybevágósági transzformációt adnak, így az állítást beláttuk.</p>
+</div>
+
+<p>Az alábbi ábrán végig is nézheted ezt a három lépést. Az $A'B'C'$ háromszög az $ABC$ egybevágó (tükrözött és elforgatott) példánya; a csúszkát $0$-tól $3$-ig húzva előbb eltoljuk, aztán elforgatjuk, végül tükrözzük – és pontosan fedésbe kerül az eredetivel.</p>
+
+<figure class="geo" data-bbox="-0.8,6.4,14.6,-2.6" data-hint="Húzd a t csúszkát 0-tól 3-ig! Az A, B, C pontok is mozgathatók.">
+  <script type="text/geo">
+    const narrow = b.canvasWidth < 480, fs = narrow ? 12 : 15;
+    const rad = Math.PI / 180;
+    const A = b.create('point', [0.6, 0.6], {name: 'A', label: {offset: [-16, -10], fontSize: fs + 1}});
+    const B = b.create('point', [5.2, 0.9], {name: 'B', label: {offset: [6, -10], fontSize: fs + 1}});
+    const Cp = b.create('point', [1.8, 4.2], {name: 'C', label: {offset: [-6, 12], fontSize: fs + 1}});
+    b.create('polygon', [A, B, Cp], {fillColor: C.blue, fillOpacity: C.fill + 0.05, highlight: false,
+      borders: {strokeColor: C.fg, strokeWidth: 2, highlight: false}, vertices: {visible: false}});
+    const t = b.create('slider', [[0.4, -1.1], [5.6, -1.1], [0, 0, 3]], {
+      name: 't', snapWidth: 0.02, precision: 2,
+      fillColor: C.orange, strokeColor: C.orange,
+      baseline: {strokeColor: C.gray}, highline: {strokeColor: C.orange},
+      label: {strokeColor: C.fg, fontSize: fs}
+    });
+    const D = [12.9, 0.4], th0 = -20 * rad;
+    const cl = (x) => Math.max(0, Math.min(1, x));
+    const rot = (v, a) => [v[0] * Math.cos(a) - v[1] * Math.sin(a), v[0] * Math.sin(a) + v[1] * Math.cos(a)];
+    // a „titkos” példány: tükrözés függőlegesen A-n át, forgatás th0-val, eltolás D-vel
+    const base = (P) => rot([-(P.X() - A.X()), P.Y() - A.Y()], th0);
+    const phi = () => {
+      const u = base(B);
+      let d = Math.atan2(B.Y() - A.Y(), B.X() - A.X()) - Math.atan2(u[1], u[0]);
+      while (d > Math.PI) d -= 2 * Math.PI;
+      while (d <= -Math.PI) d += 2 * Math.PI;
+      return d;
+    };
+    const img = (P) => {
+      const T = t.Value(), s1 = cl(T), s2 = cl(T - 1), s3 = cl(T - 2);
+      const v = rot(base(P), s2 * phi());
+      let x = A.X() + (1 - s1) * D[0] + v[0], y = A.Y() + (1 - s1) * D[1] + v[1];
+      if (s3 > 0) {
+        const ux = B.X() - A.X(), uy = B.Y() - A.Y(), L2 = ux * ux + uy * uy;
+        const k = ((x - A.X()) * ux + (y - A.Y()) * uy) / L2;
+        const fx = A.X() + k * ux, fy = A.Y() + k * uy;
+        x = fx + (1 - 2 * s3) * (x - fx); y = fy + (1 - 2 * s3) * (y - fy);
+      }
+      return [x, y];
+    };
+    const mk = (P, nm, off) => b.create('point', [() => img(P)[0], () => img(P)[1]],
+      {name: nm, fixed: true, size: 2.5, color: C.red, label: {offset: off, fontSize: fs + 1, strokeColor: C.red}});
+    const A2 = mk(A, "A'", [8, -10]), B2 = mk(B, "B'", [-18, -12]), C2 = mk(Cp, "C'", [8, 8]);
+    b.create('polygon', [A2, B2, C2], {fillColor: C.red, fillOpacity: 0.16, highlight: false,
+      borders: {strokeColor: C.red, strokeWidth: 2, dash: 2, highlight: false}, vertices: {visible: false}});
+    const stage = () => {
+      const T = t.Value();
+      if (T < 0.01) return 'Kiindulás: A\'B\'C\' ≅ ABC';
+      if (T < 1) return '1. eltolás: A\' → A';
+      if (T < 2) return '2. forgatás A körül: B\' → B';
+      if (T < 2.99) return '3. tükrözés az AB egyenesre';
+      return 'Kész: A\'B\'C\' fedi ABC-t!';
+    };
+    b.create('text', [0.4, -2.05, stage], {fontSize: fs, fixed: true, anchorY: 'middle', strokeColor: C.red});
+  </script>
+  <figcaption>Az áthelyezés három lépése: eltolás, forgatás, tükrözés. Az $ABC$ háromszög csúcsait elmozdítva a piros példány is változik, de a három lépés után mindig fedésbe kerül az eredetivel.</figcaption>
+</figure>
+
+<h3>1. alapeset: három oldal</h3>
+<div class="box proof">
+  <p>Legyen $AB = A'B'$, $BC = B'C'$ és $CA = C'A'$. Az áthelyezés után $A'$ helyén $A$, $B'$ helyén $B$ van, $C'$ pedig egy $C''$ pontba került, amely az $AB$ egyenesnek ugyanazon az oldalán van, mint $C$. A transzformáció távolságtartó, ezért
+  $$\begin{gathered}AC'' = A'C' = AC \quad\text{és}\\ BC'' = B'C' = BC.\end{gathered}$$
+  Megmutatjuk, hogy $C'' = C$. Tegyük fel, hogy nem így van. Az $A$ pont egyenlő messze van $C$-től és $C''$-től, tehát rajta van a $CC''$ szakasz felezőmerőlegesén; ugyanez igaz $B$-re is. Két különböző ponton át csak egy egyenes megy, ezért az $AB$ egyenes maga a $CC''$ szakasz felezőmerőlegese. Akkor viszont $C''$ a $C$ tükörképe az $AB$ egyenesre, vagyis az egyenes <em>másik</em> oldalán van. Ez ellentmond annak, hogy $C$ és $C''$ ugyanazon az oldalon vannak. Tehát $C'' = C$.</p>
+  <p>Kaptunk tehát egy egybevágósági transzformációt, amely $A'$-t $A$-ba, $B'$-t $B$-be, $C'$-t $C$-be viszi: a két háromszög egybevágó.</p>
+</div>
+
+<figure class="svg small">
+  <svg viewBox="0 0 300 230" role="img" aria-label="Az AB szakasz, a k(A; b) és k(B; a) körök két metszéspontja C és C*, amelyek egymás tükörképei az AB egyenesre.">
+<line x1="20" y1="110" x2="290" y2="110" stroke="var(--fg-muted)" stroke-width="1" stroke-dasharray="2 4"/><path d="M107.7,6.7 A110 110 0 0 1 165.4,55.3" fill="none" stroke="var(--fg-muted)" stroke-width="1.5" stroke-dasharray="5 4"/><path d="M165.4,164.7 A110 110 0 0 1 107.7,213.3" fill="none" stroke="var(--fg-muted)" stroke-width="1.5" stroke-dasharray="5 4"/><path d="M120.5,58.9 A130 130 0 0 1 170.2,0.3" fill="none" stroke="var(--fg-muted)" stroke-width="1.5" stroke-dasharray="5 4"/><path d="M170.2,219.7 A130 130 0 0 1 120.5,161.1" fill="none" stroke="var(--fg-muted)" stroke-width="1.5" stroke-dasharray="5 4"/><polygon points="70,110 240,110 140.9,25.9" fill="var(--def-soft)" stroke="currentColor" stroke-width="2"/><polygon points="70,110 240,110 140.9,194.1" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="6 4"/><line x1="140.9" y1="25.9" x2="140.9" y2="194.1" stroke="var(--red)" stroke-width="1.2" stroke-dasharray="3 3"/><circle cx="70" cy="110" r="3" fill="currentColor"/><circle cx="240" cy="110" r="3" fill="currentColor"/><circle cx="140.9" cy="25.9" r="3.5" fill="var(--red)"/><circle cx="140.9" cy="194.1" r="3.5" fill="var(--red)"/><text x="56" y="119.6" text-anchor="middle" font-size="16" fill="currentColor">A</text><text x="254" y="119.6" text-anchor="middle" font-size="16" fill="currentColor">B</text><text x="140.9" y="15.5" text-anchor="middle" font-size="16" fill="var(--red)">C</text><text x="140.9" y="217.7" text-anchor="middle" font-size="16" fill="var(--red)">C*</text><text x="91.4" y="67.5" text-anchor="middle" font-size="16" fill="currentColor" font-style="italic">b</text><text x="204.4" y="67.5" text-anchor="middle" font-size="16" fill="currentColor" font-style="italic">a</text><text x="150" y="129.6" text-anchor="middle" font-size="16" fill="currentColor" font-style="italic">c</text>
+  </svg>
+  <figcaption>Három oldalból szerkesztve két metszéspont adódik, $C$ és $C^*$. A bizonyításból látszik, hogy ezek egymás tükörképei az $AB$ egyenesre – ezért a két háromszög egybevágó, a szerkesztés egyértelmű.</figcaption>
+</figure>
+
+<p><strong>Kapcsolat a szerkesztéssel.</strong> A szerkesztés lépései: felmérjük az $AB = c$ szakaszt, majd a $k(A;\,b)$ és a $k(B;\,a)$ kör metszéspontja adja $C$-t. <em>Szerkeszthetőség:</em> pontosan akkor van megoldás, ha a három szakasz teljesíti a háromszög-egyenlőtlenséget (a két rövidebb összege nagyobb a leghosszabbnál). <em>Egyértelműség:</em> az alapeset szerint bármely két megoldás egybevágó.</p>
+
+<h3>2. alapeset: két oldal és a közbezárt szög</h3>
+<p>A bizonyításhoz egy egyszerű tényre lesz szükség, amelyet a szögmásolásnál és a szögmérő használatakor is kihasználunk: <em>egy egyenes adott oldalán, az egyenes egy $A$ pontjából csak egyetlen olyan félegyenes indul, amely az egyenesen fekvő $AB$ félegyenessel adott nagyságú szöget zár be.</em></p>
+<div class="box proof">
+  <p>Legyen $AB = A'B'$, $AC = A'C'$ és $\alpha = \alpha'$ (a két oldal által közbezárt szög). Az áthelyezés után $A'$ helyén $A$, $B'$ helyén $B$ van, $C'$ képe pedig $C''$, a $C$-vel azonos oldalon. A transzformáció szögtartó, ezért
+  $$\angle BAC'' = \alpha' = \alpha = \angle BAC.$$
+  Az $AC''$ és az $AC$ félegyenes tehát az $AB$ egyenes ugyanazon oldalán van, és ugyanakkora szöget zár be az $AB$ félegyenessel – így a fenti tény szerint egybeesik. Ezen a félegyenesen $C''$ és $C$ is $A$-tól ugyanakkora távolságra van ($AC'' = A'C' = AC$), egy félegyenesen pedig adott távolságra csak egy pont van. Tehát $C'' = C$, és a két háromszög egybevágó.</p>
+</div>
+<p><strong>Kapcsolat a szerkesztéssel.</strong> Átmásoljuk az $\alpha$ szöget, az egyik szárára felmérjük $c$-t, a másikra $b$-t, és összekötjük a két végpontot. <em>Szerkeszthetőség:</em> bármely $0^\circ$ és $180^\circ$ közötti szöggel és bármely két szakasszal van megoldás. <em>Egyértelműség:</em> az alapeset szerint.</p>
+
+<h3>3. alapeset: egy oldal és a rajta fekvő két szög</h3>
+<div class="box proof">
+  <p>Legyen $AB = A'B'$, $\alpha = \alpha'$ és $\beta = \beta'$. Az áthelyezés után $C''$ a $C$-vel azonos oldalon van, és a szögtartás miatt $\angle BAC'' = \alpha$, $\angle ABC'' = \beta$. Az előbbi tény szerint az $AC''$ félegyenes egybeesik az $AC$ félegyenessel, és ugyanígy (a $B$ pontban) a $BC''$ félegyenes a $BC$ félegyenessel. A $C''$ pont tehát rajta van az $AC$ és a $BC$ egyenesen is. Ez két különböző egyenes (különben $A$, $B$, $C$ egy egyenesre esne), és két különböző egyenesnek legfeljebb egy közös pontja van: a $C$. Így $C'' = C$, a két háromszög egybevágó.</p>
+</div>
+<p><strong>Kapcsolat a szerkesztéssel.</strong> Felmérjük $AB = c$-t, $A$-ban felmásoljuk $\alpha$-t, $B$-ben $\beta$-t (az egyenes ugyanazon oldalára); a két új szár metszéspontja $C$. <em>Szerkeszthetőség:</em> a két szár pontosan akkor metszi egymást, ha $\alpha + \beta \lt 180^\circ$. Ha $\alpha + \beta = 180^\circ$, a két szár párhuzamos (társszögek), ha pedig $\alpha + \beta \gt 180^\circ$, a szárak „széttartanak”, és a háromszög szögösszege sem lehetne $180^\circ$.</p>
+
+<div class="box note" data-title="egy oldal és bármely két szög">
+  <p>A háromszög szögeinek összege $180^\circ$, ezért ha két szöge adott, a harmadik is: $\gamma = 180^\circ - \alpha - \beta$. Így az is elég az egybevágósághoz, ha egy oldal, egy rajta fekvő és a vele szemközti szög egyenlő: a harmadik szögeket kiszámolva visszajutunk a 3. alapesethez. Ezért mondjuk röviden, hogy „egy oldal és két szög” – de az oldalnak a két háromszögben <em>ugyanolyan helyzetűnek</em> kell lennie a szögekhez képest (például mindkettőben a $\gamma$-val szemközti oldal).</p>
+</div>
+
+<div class="box history">
+  <p>Eukleidész az <em>Elemek</em> első könyvében (kb. i. e. 300) a 4. tételként bizonyította a „két oldal és a közbezárt szög” esetet, éppen ráhelyezéssel, ahogy mi is. A 8. tétel a „három oldal”, a 26. az „egy oldal és két szög” esete. A ráhelyezés módszere később sok matematikusnak nem tetszett, mert az Elemek alapállításai nem mondják ki, hogy az alakzatok mozgathatók. David Hilbert ezért 1899-ben megjelent könyvében az egyik alapesetet egyszerűen alapigazságnak (axiómának) választotta. Mi a ráhelyezést az egybevágósági transzformációkkal tettük pontossá.</p>
+</div>
+
+<h3>4. alapeset: két oldal és a nagyobbikkal szemközti szög</h3>
+<p>Ebben az esetben a megadott szög <em>nem</em> a két oldal között van. Legyen a két megadott oldal $c = AB$ és $a = BC$, és tudjuk, hogy $a \gt c$; a nagyobbik, $a$ oldallal szemközti szög az $A$ csúcsnál lévő $\alpha$.</p>
+<div class="box proof">
+  <p>Legyen $AB = A'B'$, $BC = B'C'$, $\alpha = \alpha'$, és $BC \gt AB$. Az áthelyezés után $C''$ a $C$-vel azonos oldalon van, és $\angle BAC'' = \alpha$, ezért (mint a 2. esetben) $C''$ rajta van az $AC$ félegyenesen. Továbbá $BC'' = B'C' = BC = a$.</p>
+  <p>Tegyük fel, hogy $C'' \ne C$. Akkor az $AC$ félegyenesen van két különböző pont, amelyek $B$-től egyaránt $a$ távolságra vannak; nevezzük az $A$-hoz közelebbit $X$-nek, a távolabbit $Y$-nak. ($X$ nem lehet maga az $A$, hiszen $BA = c \ne a$.)</p>
+  <ul>
+    <li>A $BXY$ háromszög egyenlő szárú ($BX = BY = a$), ezért alapszögei egyenlők: $\angle BXY = \angle BYX$. Egy háromszögnek nem lehet két derékszöge vagy két tompaszöge, ezért ez a két egyenlő szög hegyesszög.</li>
+    <li>Az $X$ pont az $A$ és $Y$ között van, így a $BXA$ szög a $BXY$ szög mellékszöge: $\angle BXA = 180^\circ - \angle BXY \gt 90^\circ$, vagyis tompaszög.</li>
+    <li>Az $ABX$ háromszögben tehát az $X$-nél tompaszög van, ez a háromszög legnagyobb szöge. A nagyobb szöggel szemben nagyobb oldal van, így a vele szemközti $AB$ oldal hosszabb, mint $BX$: $c \gt a$.</li>
+  </ul>
+  <p>Ez ellentmond annak, hogy $a \gt c$. Tehát $C'' = C$, és a két háromszög egybevágó.</p>
+</div>
+
+<figure class="svg">
+  <svg viewBox="0 0 460 215" role="img" aria-label="Bal oldalt a nagyobbik oldallal szemközti szög adott: a B középpontú kör a félegyenest egy pontban metszi. Jobb oldalt a kisebbik oldallal szemközti szög adott: a kör a félegyenest két pontban metszi, két különböző háromszög adódik.">
+<line x1="40" y1="180" x2="210.9" y2="26.1" stroke="currentColor" stroke-width="1.5"/><line x1="40" y1="180" x2="6.6" y2="210.1" stroke="var(--fg-muted)" stroke-width="1.2" stroke-dasharray="3 4"/><path d="M130.6,55 A125 125 0 0 1 207.1,81.6" fill="none" stroke="var(--blue)" stroke-width="1.5" stroke-dasharray="5 4"/><polygon points="40,180 130,180 171.1,62" fill="var(--def-soft)" stroke="currentColor" stroke-width="2"/><path d="M40,180 L62,180 A22 22 0 0 0 56.3,165.3 Z" fill="var(--orange)" fill-opacity="0.18" stroke="none"/><path d="M62,180 A22 22 0 0 0 56.3,165.3" fill="none" stroke="var(--orange)" stroke-width="1.8"/><circle cx="40" cy="180" r="3" fill="currentColor"/><circle cx="130" cy="180" r="3" fill="currentColor"/><circle cx="171.1" cy="62" r="3.5" fill="var(--red)"/><text x="36" y="203.6" text-anchor="middle" font-size="16" fill="currentColor">A</text><text x="136" y="203.6" text-anchor="middle" font-size="16" fill="currentColor">B</text><text x="159.1" y="57.6" text-anchor="middle" font-size="16" fill="var(--red)">C</text><text x="72" y="174.9" text-anchor="middle" font-size="14" fill="var(--orange)">α</text><text x="85" y="201.6" text-anchor="middle" font-size="16" fill="currentColor" font-style="italic">c</text><text x="164.6" y="130.6" text-anchor="middle" font-size="16" fill="currentColor" font-style="italic">a</text><text x="115" y="20.9" text-anchor="middle" font-size="14" fill="currentColor">a &gt; c: egy megoldás</text><line x1="255" y1="190" x2="441.2" y2="82.5" stroke="currentColor" stroke-width="1.5"/><path d="M316.2,175.5 A90 90 0 0 1 339.9,127.9" fill="none" stroke="var(--blue)" stroke-width="1.5" stroke-dasharray="5 4"/><path d="M383.8,102.5 A90 90 0 0 1 436.9,105.8" fill="none" stroke="var(--blue)" stroke-width="1.5" stroke-dasharray="5 4"/><polygon points="255,190 405,190 410.6,100.2" fill="var(--example-soft)" stroke="currentColor" stroke-width="2"/><polygon points="255,190 405,190 324.4,149.9" fill="var(--def-soft)" stroke="currentColor" stroke-width="2"/><path d="M255,190 L281,190 A26 26 0 0 0 277.5,177 Z" fill="var(--orange)" fill-opacity="0.18" stroke="none"/><path d="M281,190 A26 26 0 0 0 277.5,177" fill="none" stroke="var(--orange)" stroke-width="1.8"/><circle cx="255" cy="190" r="3" fill="currentColor"/><circle cx="405" cy="190" r="3" fill="currentColor"/><circle cx="324.4" cy="149.9" r="3.5" fill="var(--red)"/><circle cx="410.6" cy="100.2" r="3.5" fill="var(--red)"/><text x="251" y="213.6" text-anchor="middle" font-size="16" fill="currentColor">A</text><text x="411" y="213.6" text-anchor="middle" font-size="16" fill="currentColor">B</text><text x="318.4" y="139.5" text-anchor="middle" font-size="16" fill="var(--red)">C₁</text><text x="414.6" y="89.8" text-anchor="middle" font-size="16" fill="var(--red)">C₂</text><text x="295" y="185.9" text-anchor="middle" font-size="14" fill="var(--orange)">α</text><text x="330" y="211.6" text-anchor="middle" font-size="16" fill="currentColor" font-style="italic">c</text><text x="358.7" y="187.6" text-anchor="middle" font-size="16" fill="currentColor" font-style="italic">a</text><text x="419.8" y="150.7" text-anchor="middle" font-size="16" fill="currentColor" font-style="italic">a</text><text x="345" y="20.9" text-anchor="middle" font-size="14" fill="currentColor">a &lt; c: két megoldás</text><line x1="232" y1="10" x2="232" y2="205" stroke="var(--border)" stroke-width="1"/>
+  </svg>
+  <figcaption>Szerkesztés két oldalból és az egyikkel szemközti szögből: az $\alpha$ szög szárára a $B$ középpontú, $a$ sugarú kör „metszi ki” a $C$ csúcsot. Bal oldalt $a \gt c$: az $A$ pont a körön belül van, a félegyenest a kör egyetlen pontban metszi (a kör a félegyenes $A$ mögötti, szaggatott meghosszabbítását is metszi, de az a pont nem jó). Jobb oldalt $a \lt c$: két metszéspont, két különböző háromszög.</figcaption>
+</figure>
+
+<p><strong>Kapcsolat a szerkesztéssel.</strong> Felmérjük $AB = c$-t, $A$-ban felmásoljuk az $\alpha$ szöget, és a $k(B;\,a)$ kör kimetszi a szárból a $C$ pontot. Ha $a \gt c$, akkor $A$ a kör belsejében van ($AB \lt a$), és a félegyenes – amely a kör belsejéből indul, és a végtelenbe tart – valahol kilép a körből; a bizonyítás szerint pontosan egy pontban. <em>Szerkeszthetőség:</em> bármely $0^\circ$ és $180^\circ$ közötti $\alpha$-val van megoldás, ha $a \gt c$. <em>Egyértelműség:</em> az alapeset szerint.</p>
+
+<h2>Ellenpéldák: amikor három adat nem elég</h2>
+<h3>Két oldal és a kisebbikkel szemközti szög</h3>
+<p>Mi történik, ha a szög a <em>kisebbik</em> megadott oldallal van szemben, vagyis $a \lt c$? Ekkor az $A$ pont a $k(B;\,a)$ körön kívül van, és a félegyenes – ha egyáltalán eléri a kört – kétszer is átmetszheti. A fenti ábra jobb oldalán $C_1$ és $C_2$ is jó: az $ABC_1$ és az $ABC_2$ háromszögben
+$$\begin{gathered}AB = AB,\qquad BC_1 = BC_2 = a,\\ \angle BAC_1 = \angle BAC_2 = \alpha,\end{gathered}$$
+a két háromszög mégsem egybevágó, hiszen $AC_1 \lt AC_2$ (a $C_1$ pont az $A$ és $C_2$ között van). Ez <strong>ellenpélda</strong>: megmutatja, hogy a 4. alapesetből a „nagyobbikkal szemközti” feltétel nem hagyható el.</p>
+
+<p>Az alábbi ábrán $c = AB = 6$ rögzített; az $\alpha$ szöget és az $a$ oldalt a csúszkákkal állíthatod. Figyeld, hány háromszög felel meg az adatoknak!</p>
+
+<figure class="geo" data-bbox="-1.2,7.2,11.2,-2.6" data-interactive="true" data-hint="Állítsd a két csúszkát! Mikor van 0, 1 vagy 2 megoldás?">
+  <script type="text/geo">
+    const narrow = b.canvasWidth < 480, fs = narrow ? 12 : 15;
+    const rad = Math.PI / 180, c = 6;
+    const sAl = b.create('slider', [[0.3, -1.05], [4.6, -1.05], [10, 30, 150]], {
+      name: 'α', snapWidth: 1, precision: 0, unitLabel: '°',
+      fillColor: C.orange, strokeColor: C.orange, baseline: {strokeColor: C.gray}, highline: {strokeColor: C.orange},
+      label: {strokeColor: C.fg, fontSize: fs}});
+    const sA = b.create('slider', [[0.3, -2.0], [4.6, -2.0], [1, 4, 10]], {
+      name: 'a', snapWidth: 0.1, precision: 1,
+      fillColor: C.blue, strokeColor: C.blue, baseline: {strokeColor: C.gray}, highline: {strokeColor: C.blue},
+      label: {strokeColor: C.fg, fontSize: fs}});
+    const al = () => sAl.Value() * rad, a = () => sA.Value();
+    const A = b.create('point', [0, 0], {name: 'A', fixed: true, color: C.fg, size: 3, label: {offset: [-14, -12], fontSize: fs + 1}});
+    const B = b.create('point', [c, 0], {name: 'B', fixed: true, color: C.fg, size: 3, label: {offset: [4, -14], fontSize: fs + 1}});
+    b.create('segment', [A, B], {strokeColor: C.fg, strokeWidth: 2.5, fixed: true, highlight: false});
+    b.create('segment', [A, [() => 20 * Math.cos(al()), () => 20 * Math.sin(al())]], {strokeColor: C.fg, strokeWidth: 1.5, fixed: true, highlight: false});
+    b.create('circle', [B, a], {strokeColor: C.blue, strokeWidth: 1.5, dash: 2, fixed: true, highlight: false});
+    const disc = () => a() * a() - (c * Math.sin(al())) ** 2;
+    const roots = () => {
+      const d = disc(), m = c * Math.cos(al());
+      if (d < -1e-9) return [];
+      if (Math.abs(d) < 1e-9) return m > 1e-6 ? [m] : [];
+      const r = Math.sqrt(d);
+      return [m - r, m + r].filter((x) => x > 1e-6);
+    };
+    const pt = (i) => () => { const r = roots(); const tt = r.length > i ? r[i] : (r.length ? r[0] : 0); return [tt * Math.cos(al()), tt * Math.sin(al())]; };
+    const vis = (i) => () => roots().length > i;
+    const C1 = b.create('point', [() => pt(0)()[0], () => pt(0)()[1]], {name: 'C₁', fixed: true, color: C.red, size: 3, visible: vis(0), label: {offset: [-20, 6], fontSize: fs + 1, strokeColor: C.red}});
+    const C2 = b.create('point', [() => pt(1)()[0], () => pt(1)()[1]], {name: 'C₂', fixed: true, color: C.red, size: 3, visible: vis(1), label: {offset: [6, 8], fontSize: fs + 1, strokeColor: C.red}});
+    b.create('polygon', [A, B, C2], {fillColor: C.green, fillOpacity: 0.2, highlight: false, visible: vis(1),
+      borders: {strokeColor: C.green, strokeWidth: 2, highlight: false, visible: vis(1)}, vertices: {visible: false}});
+    b.create('polygon', [A, B, C1], {fillColor: C.blue, fillOpacity: 0.22, highlight: false, visible: vis(0),
+      borders: {strokeColor: C.blue, strokeWidth: 2, highlight: false, visible: vis(0)}, vertices: {visible: false}});
+    const Dir = b.create('point', [() => Math.cos(al()), () => Math.sin(al())], {visible: false, fixed: true});
+    b.create('angle', [B, A, Dir], {name: '', radius: 0.8, fillColor: C.orange, strokeColor: C.orange, fixed: true, highlight: false});
+    const nf = (x) => x.toFixed(1).replace('.', ',');
+    const rel = () => Math.abs(a() - c) < 0.05 ? 'a = c' : (a() > c ? 'a > c' : 'a < c');
+    b.create('text', [-1.0, 6.75, () => 'c = 6,  a = ' + nf(a()) + '  (' + rel() + ')'], {fontSize: fs, fixed: true, anchorY: 'middle'});
+    b.create('text', [-1.0, 6.05, () => 'Háromszögek száma: ' + roots().length], {fontSize: fs + 1, fixed: true, anchorY: 'middle', strokeColor: C.red});
+  </script>
+  <figcaption>Ha $a \gt c$ (a szög a nagyobbik oldallal szemben van), mindig pontosan egy háromszög van. Ha $a \lt c$, lehet $0$, $1$ vagy $2$ – próbáld ki például $\alpha = 30^\circ$ mellett az $a = 2$, $a = 3$ és $a = 4$ értéket!</figcaption>
+</figure>
+
+<h3>Három szög</h3>
+<p>Ha két háromszög három szöge páronként egyenlő, attól még nem kell egybevágónak lenniük: egy $2$ cm és egy $5$ cm oldalú szabályos háromszög minden szöge $60^\circ$, mégis különböző méretűek. A három szög csak a háromszög <em>alakját</em> határozza meg, a <em>méretét</em> nem – a négyzetrácsos nagyításnál láttál ilyet. (Ráadásul a harmadik szög a másik kettőből már kiszámolható, tehát a „három szög” valójában csak két adat.)</p>
+
+<h3>Összefoglaló táblázat</h3>
+<table>
+  <thead><tr><th>Adatok</th><th>Szerkeszthető?</th><th>Egyértelmű?</th></tr></thead>
+  <tbody>
+    <tr><td>három oldal</td><td>ha teljesül a háromszög-egyenlőtlenség</td><td>igen</td></tr>
+    <tr><td>két oldal + közbezárt szög</td><td>mindig*</td><td>igen</td></tr>
+    <tr><td>egy oldal + két szög</td><td>ha a két szög összege $180^\circ$-nál kisebb</td><td>igen</td></tr>
+    <tr><td>két oldal + a nagyobbikkal szemközti szög</td><td>mindig*</td><td>igen</td></tr>
+    <tr><td>két oldal + a kisebbikkel szemközti szög</td><td>nem mindig</td><td>nem mindig ($0$, $1$ vagy $2$ megoldás)</td></tr>
+    <tr><td>három szög</td><td>ha az összegük $180^\circ$</td><td>nem (különböző méretűek)</td></tr>
+  </tbody>
+</table>
+<p>(*A „mindig” itt azt jelenti: bármilyen szakaszhosszakkal és bármely $0^\circ$ és $180^\circ$ közötti szöggel.)</p>
+
+<h2>Hogyan írjunk fel egy bizonyítást?</h2>
+<p>Az egybevágóságot legtöbbször arra használjuk, hogy két szakasz vagy két szög egyenlőségét bebizonyítsuk. Egy ilyen bizonyítást érdemes rendezetten, <strong>állítás – indok</strong> párokban felírni: minden sorban egy állítás, mellette pedig az, hogy miért igaz. Indok csak a feltétel (amit a feladat megad), egy már bebizonyított tétel vagy egy definíció lehet – az, hogy „az ábrán így látszik”, nem.</p>
+
+<div class="box method" data-title="egybevágósági bizonyítás lépései">
+  <ol>
+    <li>Készíts ábrát, és jelöld rajta a feltételeket (vonásokkal, ívekkel).</li>
+    <li>Írd fel külön, mi adott (<em>feltétel</em>) és mit kell bizonyítani (<em>állítás</em>).</li>
+    <li>Keress két háromszöget, amelyeknek a bizonyítandó szakaszok (szögek) megfelelő részei.</li>
+    <li>Gyűjts össze három egyenlőséget a két háromszög megfelelő részeiről, mindegyikhez indokkal.</li>
+    <li>Nevezd meg az alapesetet, és írd fel az egybevágóságot a csúcsok helyes sorrendjével.</li>
+    <li>Az egybevágóságból olvasd ki a bizonyítandó egyenlőséget (megfelelő részek).</li>
+  </ol>
+</div>
+
+<div class="box example" data-title="egyenlő szakaszok egy szög szárain">
+  <p><strong>Feladat.</strong> Egy $O$ csúcsú szög egyik szárán az $A$ és a $C$, a másikon a $B$ és a $D$ pont van úgy, hogy $OA = OB$ és $OC = OD$. Bizonyítsuk be, hogy $AD = BC$!</p>
+  <figure class="svg small">
+    <svg viewBox="0 0 320 215" role="img" aria-label="Szög O csúcsal; az egyik szárán A és C, a másikon B és D, OA = OB és OC = OD. Az OAD (kék) és az OBC (zöld) háromszög.">
+<line x1="30" y1="185" x2="315" y2="185" stroke="currentColor" stroke-width="2"/><line x1="30" y1="185" x2="254.6" y2="9.5" stroke="currentColor" stroke-width="2"/><polygon points="30,185 125,185 227,31.1" fill="var(--def-soft)" stroke="var(--blue)" stroke-width="2"/><polygon points="30,185 104.9,126.5 280,185" fill="var(--example-soft)" stroke="var(--green)" stroke-width="2" fill-opacity="0.7"/><path d="M30,185 L56,185 A26 26 0 0 0 50.5,169 Z" fill="var(--orange)" fill-opacity="0.18" stroke="none"/><path d="M56,185 A26 26 0 0 0 50.5,169" fill="none" stroke="var(--orange)" stroke-width="1.8"/><line x1="77.5" y1="191" x2="77.5" y2="179" stroke="currentColor" stroke-width="1.8"/><line x1="71.1" y1="160.5" x2="63.7" y2="151" stroke="currentColor" stroke-width="1.8"/><circle cx="30" cy="185" r="3" fill="currentColor"/><circle cx="125" cy="185" r="3" fill="currentColor"/><circle cx="104.9" cy="126.5" r="3" fill="currentColor"/><circle cx="280" cy="185" r="3" fill="currentColor"/><circle cx="227" cy="31.1" r="3" fill="currentColor"/><text x="18" y="198.6" text-anchor="middle" font-size="16" fill="currentColor">O</text><text x="125" y="208.6" text-anchor="middle" font-size="16" fill="currentColor">A</text><text x="280" y="208.6" text-anchor="middle" font-size="16" fill="currentColor">C</text><text x="96.9" y="118.1" text-anchor="middle" font-size="16" fill="currentColor">B</text><text x="219" y="22.7" text-anchor="middle" font-size="16" fill="currentColor">D</text>
+  </svg>
+    <figcaption>Az $OAD$ (kék) és az $OBC$ (zöld) háromszögnek közös az $O$-nál lévő szöge.</figcaption>
+  </figure>
+  <p><em>Feltétel:</em> $OA = OB$, $OC = OD$. <em>Állítás:</em> $AD = BC$.</p>
+  <p><em>Ötlet:</em> az $AD$ szakasz az $OAD$, a $BC$ szakasz az $OBC$ háromszög oldala. Hasonlítsuk össze ezt a két háromszöget!</p>
+  <table>
+    <thead><tr><th></th><th>Állítás</th><th>Indok</th></tr></thead>
+    <tbody>
+      <tr><td>1.</td><td>$OA = OB$</td><td>feltétel</td></tr>
+      <tr><td>2.</td><td>$\angle AOD = \angle BOC$</td><td>ugyanaz a szög (az $O$ csúcsú szög)</td></tr>
+      <tr><td>3.</td><td>$OD = OC$</td><td>feltétel</td></tr>
+      <tr><td>4.</td><td>$OAD\triangle \cong OBC\triangle$</td><td>1–3. alapján: két oldal és a közbezárt szög</td></tr>
+      <tr><td>5.</td><td>$AD = BC$</td><td>egybevágó háromszögek megfelelő oldalai</td></tr>
+    </tbody>
+  </table>
+  <p><em>Mire figyeljünk?</em> A 4. sorban a csúcsok sorrendje: $O \leftrightarrow O$, $A \leftrightarrow B$ (mert $OA = OB$), $D \leftrightarrow C$ (mert $OD = OC$). Így az $AD$ oldal megfelelője valóban $BC$. Bónusz: ugyanebből az egybevágóságból az is következik, hogy $\angle ODA = \angle OCB$.</p>
+</div>
+
+<h2>Alkalmazások</h2>
+<h3>Az egyenlő szárú háromszög tulajdonságai</h3>
+<p>Azt, hogy az egyenlő szárú háromszög alapszögei egyenlők, már bebizonyítottuk a tengelyes tükrözés segítségével. Most egybevágósággal is belátjuk – és közben még többet is megtudunk.</p>
+
+<div class="box thm" data-title="az egyenlő szárú háromszög">
+  <p>Legyen az $ABC$ háromszögben $AB = AC$, és legyen $F$ a $BC$ alap felezőpontja. Ekkor</p>
+  <ol>
+    <li>az alapszögek egyenlők: $\angle ABC = \angle ACB$;</li>
+    <li>az $AF$ szakasz felezi a szárszöget: $\angle BAF = \angle CAF$;</li>
+    <li>az $AF$ szakasz merőleges az alapra.</li>
+  </ol>
+</div>
+
+<figure class="svg small">
+  <svg viewBox="0 0 280 220" role="img" aria-label="Egyenlő szárú háromszög AB = AC szárakkal, F a BC alap felezőpontja. Az AF szakasz két egybevágó háromszögre bontja.">
+<polygon points="140,30 45,190 140,190" fill="var(--def-soft)" stroke="currentColor" stroke-width="2"/><polygon points="140,30 140,190 235,190" fill="var(--example-soft)" stroke="currentColor" stroke-width="2"/><line x1="140" y1="30" x2="140" y2="190" stroke="currentColor" stroke-width="2" stroke-dasharray="6 4"/><line x1="87.3" y1="106.9" x2="97.7" y2="113.1" stroke="currentColor" stroke-width="1.8"/><line x1="182.3" y1="113.1" x2="192.7" y2="106.9" stroke="currentColor" stroke-width="1.8"/><line x1="90.5" y1="196" x2="90.5" y2="184" stroke="currentColor" stroke-width="1.8"/><line x1="94.5" y1="196" x2="94.5" y2="184" stroke="currentColor" stroke-width="1.8"/><line x1="185.5" y1="196" x2="185.5" y2="184" stroke="currentColor" stroke-width="1.8"/><line x1="189.5" y1="196" x2="189.5" y2="184" stroke="currentColor" stroke-width="1.8"/><path d="M67,190 A22 22 0 0 0 56.2,171.1" fill="none" stroke="var(--red)" stroke-width="1.8"/><path d="M223.8,171.1 A22 22 0 0 0 213,190" fill="none" stroke="var(--red)" stroke-width="1.8"/><path d="M124.7,55.8 A30 30 0 0 0 140,60" fill="none" stroke="var(--blue)" stroke-width="1.8"/><path d="M122.6,59.2 A34 34 0 0 0 140,64" fill="none" stroke="var(--blue)" stroke-width="1.8"/><path d="M140,68 A38 38 0 0 0 159.4,62.7" fill="none" stroke="var(--green)" stroke-width="1.8"/><path d="M140,72 A42 42 0 0 0 161.4,66.1" fill="none" stroke="var(--green)" stroke-width="1.8"/><polyline points="152,190 152,178 140,178" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="140" y="21.6" text-anchor="middle" font-size="16" fill="currentColor">A</text><text x="33" y="205.6" text-anchor="middle" font-size="16" fill="currentColor">B</text><text x="247" y="205.6" text-anchor="middle" font-size="16" fill="currentColor">C</text><text x="140" y="213.6" text-anchor="middle" font-size="16" fill="currentColor">F</text>
+  </svg>
+  <figcaption>Az $AF$ szakasz az egyenlő szárú háromszöget két egybevágó háromszögre bontja.</figcaption>
+</figure>
+
+<div class="box proof">
+  <table>
+    <thead><tr><th></th><th>Állítás</th><th>Indok</th></tr></thead>
+    <tbody>
+      <tr><td>1.</td><td>$AB = AC$</td><td>feltétel</td></tr>
+      <tr><td>2.</td><td>$BF = CF$</td><td>$F$ a $BC$ felezőpontja</td></tr>
+      <tr><td>3.</td><td>$AF = AF$</td><td>közös oldal</td></tr>
+      <tr><td>4.</td><td>$ABF\triangle \cong ACF\triangle$</td><td>1–3. alapján: három oldal</td></tr>
+      <tr><td>5.</td><td>$\angle ABF = \angle ACF$</td><td>megfelelő szögek</td></tr>
+      <tr><td>6.</td><td>$\angle BAF = \angle CAF$</td><td>megfelelő szögek</td></tr>
+      <tr><td>7.</td><td>$\angle AFB = \angle AFC$</td><td>megfelelő szögek</td></tr>
+      <tr><td>8.</td><td>$\angle AFB + \angle AFC = 180^\circ$</td><td>mellékszögek ($B$, $F$, $C$ egy egyenesen)</td></tr>
+      <tr><td>9.</td><td>$\angle AFB = \angle AFC = 90^\circ$</td><td>7. és 8. alapján</td></tr>
+    </tbody>
+  </table>
+  <p>Az 5. sor az 1. állítás (mert $\angle ABF = \angle ABC$ és $\angle ACF = \angle ACB$), a 6. a 2., a 9. a 3.</p>
+</div>
+<p>Az egyenlő szárú háromszögben tehát a csúcsot az alap felezőpontjával összekötő szakasz egyszerre felezi a szárszöget, és merőleges az alapra. Az $AF$ egyenes ezért az alap felezőmerőlegese – és ez a háromszög szimmetriatengelye is.</p>
+
+<div class="box thm" data-title="megfordítás">
+  <p>Ha egy háromszög két szöge egyenlő, akkor a velük szemközti oldalak is egyenlők: ha $\angle ABC = \angle ACB$, akkor $AB = AC$.</p>
+</div>
+<div class="box proof">
+  <p>Ezt is láttuk már (a nagyobb szöggel szemben nagyobb oldal van), de egybevágósággal is megy. Húzzuk meg az $A$-nál lévő szög szögfelezőjét; messe ez a $BC$ oldalt a $D$ pontban. Az $ABD$ és az $ACD$ háromszögben $\angle BAD = \angle CAD$ (szögfelező), $\angle ABD = \angle ACD$ (feltétel), így a szögösszeg miatt a harmadik szögük is egyenlő: $\angle ADB = \angle ADC$. Az $AD$ oldal közös, és ezen az oldalon fekszik a $\angle BAD = \angle CAD$, valamint az $\angle ADB = \angle ADC$ szögpár. Az „egy oldal és a rajta fekvő két szög” alapeset szerint $ABD\triangle \cong ACD\triangle$, ezért $AB = AC$.</p>
+</div>
+
+<h3>A paralelogramma szemközti oldalai</h3>
+<p>A négyszögekről szóló leckében mérésekkel tapasztaltuk, hogy a paralelogramma szemközti oldalai egyenlő hosszúak. Most ezt be is bizonyítjuk. Emlékeztető: a paralelogramma olyan négyszög, amelynek két-két szemközti oldala párhuzamos.</p>
+
+<div class="box thm" data-title="a paralelogramma oldalai">
+  <p>A paralelogramma szemközti oldalai egyenlő hosszúak: ha $ABCD$ paralelogramma, akkor $AB = CD$ és $BC = DA$.</p>
+</div>
+
+<figure class="svg small">
+  <svg viewBox="0 0 360 195" role="img" aria-label="Az ABCD paralelogramma az AC átlóval két háromszögre bontva. Pirossal a BAC és DCA váltószögek, kékkel a BCA és DAC váltószögek.">
+<polygon points="40,165 250,165 320,50" fill="var(--def-soft)" stroke="currentColor" stroke-width="2"/><polygon points="40,165 320,50 110,50" fill="var(--example-soft)" stroke="currentColor" stroke-width="2"/><line x1="40" y1="165" x2="320" y2="50" stroke="currentColor" stroke-width="2" stroke-dasharray="6 4"/><path d="M40,165 L86,165 A46 46 0 0 0 82.6,147.5 Z" fill="var(--red)" fill-opacity="0.18" stroke="none"/><path d="M86,165 A46 46 0 0 0 82.6,147.5" fill="none" stroke="var(--red)" stroke-width="1.8"/><path d="M320,50 L274,50 A46 46 0 0 0 277.4,67.5 Z" fill="var(--red)" fill-opacity="0.18" stroke="none"/><path d="M274,50 A46 46 0 0 0 277.4,67.5" fill="none" stroke="var(--red)" stroke-width="1.8"/><path d="M67.8,153.6 A30 30 0 0 0 55.6,139.4" fill="none" stroke="var(--blue)" stroke-width="1.8"/><path d="M71.5,152.1 A34 34 0 0 0 57.7,136" fill="none" stroke="var(--blue)" stroke-width="1.8"/><path d="M292.2,61.4 A30 30 0 0 0 304.4,75.6" fill="none" stroke="var(--blue)" stroke-width="1.8"/><path d="M288.5,62.9 A34 34 0 0 0 302.3,79" fill="none" stroke="var(--blue)" stroke-width="1.8"/><text x="28" y="180.6" text-anchor="middle" font-size="16" fill="currentColor">A</text><text x="262" y="180.6" text-anchor="middle" font-size="16" fill="currentColor">B</text><text x="332" y="49.6" text-anchor="middle" font-size="16" fill="currentColor">C</text><text x="98" y="49.6" text-anchor="middle" font-size="16" fill="currentColor">D</text>
+  </svg>
+  <figcaption>Az $AC$ átló két háromszögre bontja a paralelogrammát. Az azonos színű szögek váltószögek.</figcaption>
+</figure>
+
+<div class="box proof">
+  <p>Húzzuk be az $AC$ átlót, és hasonlítsuk össze az $ABC$ és a $CDA$ háromszöget!</p>
+  <table>
+    <thead><tr><th></th><th>Állítás</th><th>Indok</th></tr></thead>
+    <tbody>
+      <tr><td>1.</td><td>$\angle BAC = \angle DCA$</td><td>váltószögek, mert $AB \parallel CD$ ($AC$ a szelő)</td></tr>
+      <tr><td>2.</td><td>$AC = CA$</td><td>közös oldal</td></tr>
+      <tr><td>3.</td><td>$\angle BCA = \angle DAC$</td><td>váltószögek, mert $BC \parallel AD$ ($AC$ a szelő)</td></tr>
+      <tr><td>4.</td><td>$ABC\triangle \cong CDA\triangle$</td><td>1–3. alapján: egy oldal és a rajta fekvő két szög</td></tr>
+      <tr><td>5.</td><td>$AB = CD$ és $BC = DA$</td><td>megfelelő oldalak</td></tr>
+    </tbody>
+  </table>
+  <p>A 4. sorban a megfeleltetés: $A \leftrightarrow C$, $B \leftrightarrow D$, $C \leftrightarrow A$. Ezért az $AB$ oldal megfelelője $CD$, a $BC$ oldalé $DA$.</p>
+</div>
+<p>Ugyanebből az egybevágóságból az is kiolvasható, hogy $\angle ABC = \angle CDA$: a paralelogramma szemközti szögei egyenlők (ezt már a társszögekből is tudtuk).</p>
+
+<h2>Kidolgozott példák</h2>
+
+<div class="box example" data-title="melyik alapeset?">
+  <p><strong>Feladat.</strong> Döntsük el, hogy az alábbi adatok alapján biztosan egybevágó-e az $ABC$ és az $A'B'C'$ háromszög!</p>
+  <ol type="a">
+    <li>$AB = A'B' = 5$, $BC = B'C' = 7$, $\beta = \beta' = 40^\circ$.</li>
+    <li>$AB = A'B' = 5$, $BC = B'C' = 7$, $\alpha = \alpha' = 40^\circ$.</li>
+    <li>$AB = A'B' = 7$, $BC = B'C' = 5$, $\alpha = \alpha' = 40^\circ$.</li>
+    <li>$AB = A'B' = 4$, $\alpha = \alpha' = 50^\circ$, $\beta = 60^\circ$, $\gamma' = 70^\circ$.</li>
+    <li>$\alpha = \alpha' = 50^\circ$, $\beta = \beta' = 60^\circ$, $BC = 4$, $A'B' = 4$.</li>
+  </ol>
+  <p><strong>Megoldás.</strong></p>
+  <ol type="a">
+    <li>A $\beta$ szög a $B$ csúcsnál van, szárai a $BA$ és a $BC$ oldal: ez a két oldal által közbezárt szög. <strong>Egybevágók</strong> (két oldal és a közbezárt szög).</li>
+    <li>Az $\alpha$ szög az $A$ csúcsnál van, vele szemben a $BC = 7$ oldal áll, ez a nagyobbik a két megadott oldal közül. <strong>Egybevágók</strong> (két oldal és a nagyobbikkal szemközti szög).</li>
+    <li>Most az $\alpha$ szöggel szemben a $BC = 5$ oldal áll, ez a <em>kisebbik</em>. Erre nincs alapeset, és a fenti ellenpélda mutatja, hogy két különböző háromszög is lehet. <strong>Nem biztos</strong>, hogy egybevágók.</li>
+    <li>Az $A'B'C'$ háromszögben $\beta' = 180^\circ - 50^\circ - 70^\circ = 60^\circ = \beta$. Az $AB$ oldal és a rajta fekvő $\alpha$, $\beta$ szög egyenlő. <strong>Egybevágók</strong> (egy oldal és a rajta fekvő két szög).</li>
+    <li>A szögek ugyan egyenlők, de a megadott oldalak nem megfelelő oldalak: $BC$ az $\alpha$-val, $A'B'$ a $\gamma'$-vel szemközti oldal. Sőt, a két háromszög biztosan <strong>nem egybevágó</strong>. Mindkettő szögei $50^\circ$, $60^\circ$, $70^\circ$; ha egybevágók volnának, az $50^\circ$-os szögekkel szemközti oldalaknak is egyenlőnek kellene lenniük. Az $ABC$-ben ez az oldal $BC = 4$. Az $A'B'C'$-ben viszont a $70^\circ$-kal szemközti oldal $4$ hosszú, az $50^\circ$-kal szemközti ennél rövidebb (kisebb szöggel szemben kisebb oldal van).</li>
+  </ol>
+</div>
+
+<div class="box example" data-title="szerkesztés egy oldalból és két szögből">
+  <p><strong>Feladat.</strong> Szerkesszünk háromszöget, amelynek egyik oldala $c = 6$ cm, a rajta fekvő szögek $\alpha = 60^\circ$ és $\beta = 45^\circ$! Hány megoldás van? És ha $\alpha = 100^\circ$, $\beta = 80^\circ$?</p>
+  <p><strong>Megoldás.</strong> <em>Szerkesztés:</em> (1) felmérjük az $AB = 6$ cm szakaszt; (2) $A$-ban $60^\circ$-os szöget szerkesztünk (szabályos háromszöggel); (3) $B$-ben, ugyanazon az oldalon, $45^\circ$-os szöget (merőleges állítása, majd a derékszög felezése); (4) a két szár metszéspontja $C$.</p>
+  <p><em>Szerkeszthetőség:</em> $60^\circ + 45^\circ = 105^\circ \lt 180^\circ$, ezért a két szár metszi egymást, van megoldás. A harmadik szög $\gamma = 180^\circ - 105^\circ = 75^\circ$.</p>
+  <p><em>Egyértelműség:</em> ha a szögeket az $AB$ egyenes másik oldalára szerkesztjük, a kapott háromszög az előbbinek a tükörképe – egybevágó vele. Az „egy oldal és a rajta fekvő két szög” alapeset szerint bármely két megoldás egybevágó: <strong>egy</strong> megoldás van.</p>
+  <p>A második esetben $100^\circ + 80^\circ = 180^\circ$: a két szár párhuzamos (társszögek), nem metszik egymást. <strong>Nincs</strong> megoldás. Ezt a válaszban meg is kell indokolni.</p>
+</div>
+
+<div class="box example" data-title="két oldal és a kisebbikkel szemközti szög">
+  <p><strong>Feladat.</strong> Hány háromszög van (az egybevágóktól eltekintve), amelyben $c = AB = 6$ cm, $a = BC = 4$ cm és $\alpha = 30^\circ$?</p>
+  <p><strong>Megoldás.</strong> Itt $a \lt c$, tehát az $\alpha$ a kisebbik oldallal van szemben – nincs alapeset, gondolkodni kell. A $C$ pont az $A$-ból induló, $30^\circ$-os szögű félegyenesen és a $k(B;\,4 \text{ cm})$ körön van.</p>
+  <figure class="svg small">
+    <svg viewBox="0 0 290 200" role="img" aria-label="Az A-ból induló 30 fokos félegyenes, B-ből rá bocsátott merőleges T talpponttal, B tükörképe B*, az ABB* szabályos háromszög, és a B körüli 4 cm sugarú kör két metszéspontja a félegyenessel.">
+<polygon points="30,178 210,178 120,22.1" fill="var(--def-soft)" stroke="var(--fg-muted)" stroke-width="1.5" stroke-dasharray="6 4"/><line x1="30" y1="178" x2="268.2" y2="40.5" stroke="currentColor" stroke-width="1.8"/><line x1="30" y1="178" x2="210" y2="178" stroke="currentColor" stroke-width="2.2"/><line x1="210" y1="178" x2="165" y2="100.1" stroke="var(--red)" stroke-width="2"/><polyline points="170,108.7 161.3,113.7 156.3,105.1" fill="none" stroke="var(--red)" stroke-width="1.5"/><path d="M90.3,169.1 A120 120 0 0 1 109.3,112.8" fill="none" stroke="var(--blue)" stroke-width="1.5" stroke-dasharray="5 4"/><path d="M203.9,58.2 A120 120 0 0 1 262.1,69.9" fill="none" stroke="var(--blue)" stroke-width="1.5" stroke-dasharray="5 4"/><path d="M30,178 L60,178 A30 30 0 0 0 56,163 Z" fill="var(--orange)" fill-opacity="0.18" stroke="none"/><path d="M60,178 A30 30 0 0 0 56,163" fill="none" stroke="var(--orange)" stroke-width="1.8"/><circle cx="30" cy="178" r="3" fill="currentColor"/><circle cx="210" cy="178" r="3" fill="currentColor"/><circle cx="165" cy="100.1" r="3" fill="var(--red)"/><circle cx="120" cy="22.1" r="3" fill="currentColor"/><circle cx="96.3" cy="139.7" r="3.5" fill="var(--blue)"/><circle cx="233.7" cy="60.4" r="3.5" fill="var(--blue)"/><text x="26" y="199.6" text-anchor="middle" font-size="16" fill="currentColor">A</text><text x="216" y="199.6" text-anchor="middle" font-size="16" fill="currentColor">B</text><text x="106" y="29.7" text-anchor="middle" font-size="16" fill="currentColor">B*</text><text x="161" y="90.7" text-anchor="middle" font-size="16" fill="var(--red)">T</text><text x="92.3" y="130.3" text-anchor="middle" font-size="16" fill="var(--blue)">C₁</text><text x="219.7" y="56" text-anchor="middle" font-size="16" fill="var(--blue)">C₂</text><text x="74" y="173.6" text-anchor="middle" font-size="13" fill="var(--orange)">30°</text><text x="120" y="198.9" text-anchor="middle" font-size="14" fill="currentColor">6</text><text x="203.5" y="149.9" text-anchor="middle" font-size="14" fill="var(--red)">3</text>
+  </svg>
+    <figcaption>A $B$ pont távolsága a félegyenestől $BT = 3$ cm, mert az $ABB^*$ háromszög szabályos. A $k(B;\,4\text{ cm})$ kör két pontban metszi a félegyenest.</figcaption>
+  </figure>
+  <p><em>Milyen messze van $B$ a félegyenestől?</em> Bocsássunk merőlegest $B$-ből a félegyenes egyenesére, a talppont legyen $T$. A $T$ pont a félegyenesen van (ha a félegyenes $A$ mögötti meghosszabbításán volna, az $ABT$ háromszögben $A$-nál $150^\circ$, $T$-nél $90^\circ$ lenne, ami több $180^\circ$-nál). Az $ABT$ háromszög szögei tehát $30^\circ$, $90^\circ$ és $60^\circ$. Mérjük fel a $BT$ egyenesére $T$-n túl a $TB^* = TB$ szakaszt. Az $ATB$ és az $ATB^*$ háromszögben $AT$ közös, $TB = TB^*$, és a közbezárt szög mindkettőben $90^\circ$, így ezek egybevágók. Ezért $AB^* = AB$ és $\angle TAB^* = \angle TAB = 30^\circ$. Az $ABB^*$ háromszög tehát egyenlő szárú, a szárszöge $60^\circ$, így az alapszögei is $60^\circ$-osak: szabályos háromszög. Emiatt $BB^* = AB = 6$, és $BT = 3$ cm.</p>
+  <p><em>Hány metszéspont?</em> A $B$ távolsága a félegyenes egyenesétől $3$ cm, a kör sugara $4$ cm, tehát a kör az egyenest két pontban metszi. Mindkét pont a félegyenesen van: a két pont között a kör belseje van (a két pont közötti húr a körlapon belül halad), az $A$ pont viszont a körön kívül esik ($AB = 6 \gt 4$), tehát $A$ nem a két pont között van – a két pont az $A$-nak ugyanazon az oldalán van, mint $T$. Ezért <strong>két</strong> nem egybevágó háromszög van, $ABC_1$ és $ABC_2$ (mint a fenti ábra jobb oldalán).</p>
+  <p><em>Kitekintés:</em> ugyanígy látható, hogy $a = 3$ cm esetén a kör éppen érinti az egyenest (egy háromszög, $T$-nél derékszöggel), $a \lt 3$ cm esetén pedig nincs megoldás. Az interaktív ábrán ellenőrizheted.</p>
+</div>
+
+<div class="box example" data-title="egymást felező szakaszok">
+  <p><strong>Feladat.</strong> Az $AB$ és a $CD$ szakasz az $M$ pontban metszi egymást, és mindkettőnek $M$ a felezőpontja. Bizonyítsuk be, hogy $AC = BD$ és $AC \parallel BD$!</p>
+  <figure class="svg small">
+    <svg viewBox="0 0 300 220" role="img" aria-label="Az AB és CD szakaszok az M pontban felezik egymást; az AMC és BMD háromszögek, M-nél csúcsszögekkel.">
+<polygon points="40,55 150,110 55,165" fill="var(--def-soft)" stroke="currentColor" stroke-width="2"/><polygon points="260,165 150,110 245,55" fill="var(--example-soft)" stroke="currentColor" stroke-width="2"/><line x1="92.3" y1="87.9" x2="97.7" y2="77.1" stroke="currentColor" stroke-width="1.8"/><line x1="202.3" y1="142.9" x2="207.7" y2="132.1" stroke="currentColor" stroke-width="1.8"/><line x1="103.8" y1="143.7" x2="97.8" y2="133.3" stroke="currentColor" stroke-width="1.8"/><line x1="107.2" y1="141.7" x2="101.2" y2="131.3" stroke="currentColor" stroke-width="1.8"/><line x1="198.8" y1="88.7" x2="192.8" y2="78.3" stroke="currentColor" stroke-width="1.8"/><line x1="202.2" y1="86.7" x2="196.2" y2="76.3" stroke="currentColor" stroke-width="1.8"/><path d="M150,110 L132.1,101.1 A20 20 0 0 0 132.7,120 Z" fill="var(--red)" fill-opacity="0.18" stroke="none"/><path d="M132.1,101.1 A20 20 0 0 0 132.7,120" fill="none" stroke="var(--red)" stroke-width="1.8"/><path d="M150,110 L167.9,118.9 A20 20 0 0 0 167.3,100 Z" fill="var(--red)" fill-opacity="0.18" stroke="none"/><path d="M167.9,118.9 A20 20 0 0 0 167.3,100" fill="none" stroke="var(--red)" stroke-width="1.8"/><text x="30" y="52.6" text-anchor="middle" font-size="16" fill="currentColor">A</text><text x="270" y="180.6" text-anchor="middle" font-size="16" fill="currentColor">B</text><text x="45" y="180.6" text-anchor="middle" font-size="16" fill="currentColor">C</text><text x="255" y="52.6" text-anchor="middle" font-size="16" fill="currentColor">D</text><text x="150" y="97.6" text-anchor="middle" font-size="16" fill="currentColor">M</text>
+  </svg>
+    <figcaption>Az $AMC$ és a $BMD$ háromszög; $M$-nél csúcsszögek.</figcaption>
+  </figure>
+  <table>
+    <thead><tr><th></th><th>Állítás</th><th>Indok</th></tr></thead>
+    <tbody>
+      <tr><td>1.</td><td>$AM = BM$</td><td>$M$ az $AB$ felezőpontja</td></tr>
+      <tr><td>2.</td><td>$\angle AMC = \angle BMD$</td><td>csúcsszögek</td></tr>
+      <tr><td>3.</td><td>$CM = DM$</td><td>$M$ a $CD$ felezőpontja</td></tr>
+      <tr><td>4.</td><td>$AMC\triangle \cong BMD\triangle$</td><td>1–3. alapján: két oldal és a közbezárt szög</td></tr>
+      <tr><td>5.</td><td>$AC = BD$</td><td>megfelelő oldalak</td></tr>
+      <tr><td>6.</td><td>$\angle MAC = \angle MBD$</td><td>megfelelő szögek</td></tr>
+      <tr><td>7.</td><td>$AC \parallel BD$</td><td>6. alapján: az $AB$ szelővel egyenlő váltószögeket zárnak be</td></tr>
+    </tbody>
+  </table>
+  <p><em>Miért jó ez az ötlet?</em> A 7. lépésben a váltószögekről szóló tétel <em>megfordítását</em> használtuk: ha egy szelő két egyenessel egyenlő váltószögeket zár be, akkor a két egyenes párhuzamos. Az egybevágóság egy szög-egyenlőséget adott, abból pedig párhuzamosság lett. (Ugyanígy $AD = BC$ és $AD \parallel BC$; tehát az $ACBD$ négyszög paralelogramma.)</p>
+</div>
+
+<h2>Gyakori hibák</h2>
+<div class="box warn">
+  <ul>
+    <li><strong>„Két oldal és egy szög” – de melyik szög?</strong> Ha a szög nem a két oldal között van, és nem is a nagyobbikkal szemben, az egybevágóság nem következik (lásd az ellenpéldát).</li>
+    <li><strong>Három szög nem elég.</strong> Az egyenlő szögű háromszögek különböző méretűek is lehetnek.</li>
+    <li><strong>Nem megfelelő részek.</strong> Ha az egyik háromszögben az $\alpha$-val szemközti, a másikban a $\gamma'$-vel szemközti oldal egyenlő, az nem ugyanolyan elrendezés. Mindig ellenőrizd: ugyanott van-e a két háromszögben az oldal a szögekhez képest?</li>
+    <li><strong>Rossz betűsorrend az egybevágóságban.</strong> $ABC\triangle \cong DEF\triangle$-ből $AC = DF$ következik, nem $AC = EF$. Írd úgy a betűket, hogy a megfelelő csúcsok ugyanazon a helyen álljanak.</li>
+    <li><strong>„Az ábrán látszik”.</strong> Az ábra segít ötletet találni, de nem indok. Ha két szög „egyformának látszik”, azt is be kell bizonyítani.</li>
+    <li><strong>A bizonyítandó felhasználása.</strong> Ha azt kell bizonyítani, hogy $AD = BC$, akkor ez nem szerepelhet indokként a bizonyítás közben.</li>
+  </ul>
+</div>
+
+<h2>Feladatok</h2>
+
+<div class="exercise" data-difficulty="1">
+  <p>Tudjuk, hogy $ABC\triangle \cong DEF\triangle$, továbbá $AB = 7$ cm, $\alpha = 50^\circ$ és $\beta = 60^\circ$. Mekkora a $DE$ oldal, az $E$-nél és az $F$-nél lévő szög?</p>
+  <div class="check" data-answer="7" data-unit="cm" data-label="$DE=$"></div>
+  <div class="check" data-answer="60" data-unit="°" data-label="$\angle E=$"></div>
+  <div class="check" data-answer="70" data-unit="°" data-label="$\angle F=$"></div>
+  <details class="solution"><p>A megfeleltetés: $A \leftrightarrow D$, $B \leftrightarrow E$, $C \leftrightarrow F$. Ezért $DE = AB = 7$ cm, $\angle E = \beta = 60^\circ$. Az $F$-nél lévő szög a $C$-nél lévőnek felel meg: $\gamma = 180^\circ - 50^\circ - 60^\circ = 70^\circ$, tehát $\angle F = 70^\circ$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="1">
+  <p>Melyik adathármas határozza meg a háromszöget egyértelműen (az egybevágóság erejéig)? (Több helyes válasz is lehet.)</p>
+  <ul class="mc">
+    <li data-correct>$a = 5$, $b = 6$, $c = 8$</li>
+    <li data-correct>$b = 4$, $c = 6$, $\alpha = 70^\circ$</li>
+    <li>$\alpha = 40^\circ$, $\beta = 60^\circ$, $\gamma = 80^\circ$</li>
+    <li data-correct>$c = 5$, $\alpha = 30^\circ$, $\gamma = 100^\circ$</li>
+    <li>$a = 3$, $c = 5$, $\alpha = 25^\circ$</li>
+  </ul>
+  <details class="solution">
+  <ul>
+    <li>Három oldal, és $5 + 6 \gt 8$: egyértelmű.</li>
+    <li>Az $\alpha$ szög a $b$ és $c$ oldal által közbezárt szög (az $A$ csúcsnál találkozik a $b = CA$ és a $c = AB$ oldal): egyértelmű.</li>
+    <li>Három szög: csak az alakot határozza meg, a méretet nem. Nem egyértelmű.</li>
+    <li>Egy oldal és két szög: $\beta = 180^\circ - 30^\circ - 100^\circ = 50^\circ$, így a $c$ oldal és a rajta fekvő $\alpha$, $\beta$ szög adott. Egyértelmű.</li>
+    <li>Az $\alpha$ szöggel szemben az $a = 3$ oldal van, ez a kisebbik. Nincs ilyen alapeset; nem biztos, hogy egyértelmű.</li>
+  </ul></details>
+</div>
+
+<div class="exercise" data-difficulty="1">
+  <p>Az $AB$ szakasz két különböző oldalán van a $C$ és a $D$ pont úgy, hogy $AC = AD$ és $BC = BD$. Melyik alapesettel látható be, hogy $ABC\triangle \cong ABD\triangle$?</p>
+  <ul class="mc">
+    <li data-correct>három oldal</li>
+    <li>két oldal és a közbezárt szög</li>
+    <li>egy oldal és a rajta fekvő két szög</li>
+    <li>két oldal és a nagyobbikkal szemközti szög</li>
+  </ul>
+  <details class="solution"><p>$AC = AD$ és $BC = BD$ a feltétel, az $AB$ oldal pedig közös. A három oldal páronként egyenlő, így a „három oldal” alapeset szerint $ABC\triangle \cong ABD\triangle$. (Ebből például $\angle CAB = \angle DAB$ következik: az $AB$ egyenes felezi a $CAD$ szöget.)</p></details>
+</div>
+
+<div class="exercise" data-difficulty="1">
+  <p>Melyik adatokból <em>szerkeszthető</em> háromszög? (Több helyes válasz is lehet.)</p>
+  <ul class="mc">
+    <li>$a = 3$ cm, $b = 4$ cm, $c = 8$ cm</li>
+    <li>$c = 5$ cm, $\alpha = 95^\circ$, $\beta = 85^\circ$</li>
+    <li data-correct>$b = 4$ cm, $c = 6$ cm, $\alpha = 170^\circ$</li>
+    <li data-correct>$c = 5$ cm, $\alpha = 30^\circ$, $\beta = 120^\circ$</li>
+  </ul>
+  <details class="solution">
+  <ul>
+    <li>$3 + 4 = 7 \lt 8$: a háromszög-egyenlőtlenség nem teljesül, nem szerkeszthető.</li>
+    <li>$95^\circ + 85^\circ = 180^\circ$: a két szár párhuzamos, nem metszik egymást. Nem szerkeszthető.</li>
+    <li>Két oldal és a közbezárt szög; a szög $0^\circ$ és $180^\circ$ között van, tehát szerkeszthető (egy nagyon „lapos”, tompaszögű háromszög).</li>
+    <li>$30^\circ + 120^\circ = 150^\circ \lt 180^\circ$, szerkeszthető; $\gamma = 30^\circ$.</li>
+  </ul></details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Egy háromszögben $c = AB = 6$ cm és $\alpha = 30^\circ$. Hány nem egybevágó háromszög van, ha a $BC = a$ oldal hossza</p>
+  <div class="check" data-answer="0" data-label="$a = 2$ cm:"></div>
+  <div class="check" data-answer="1" data-label="$a = 3$ cm:"></div>
+  <div class="check" data-answer="2" data-label="$a = 5$ cm:"></div>
+  <div class="check" data-answer="1" data-label="$a = 6$ cm:"></div>
+  <div class="check" data-answer="1" data-label="$a = 9$ cm:"></div>
+  <details class="hint"><p>A kidolgozott példa szerint $B$ távolsága az $A$-ból induló $30^\circ$-os félegyenestől $3$ cm. Hány pontban metszi a $k(B;\,a)$ kör a félegyenest?</p></details>
+  <details class="solution"><p>A $C$ pont a félegyenesen és a $k(B;\,a)$ körön van, és $B$ távolsága a félegyenes egyenesétől $3$ cm (lásd a kidolgozott példát; a $T$ talppont a félegyenesen van).</p>
+  <ul>
+    <li>$a = 2 \lt 3$: a kör nem éri el az egyenest – <strong>0</strong> háromszög.</li>
+    <li>$a = 3$: a kör érinti az egyenest a $T$ pontban – <strong>1</strong> háromszög, amelynek $T$-nél derékszöge van.</li>
+    <li>$a = 5$: $3 \lt 5 \lt 6$, a kör két pontban metszi az egyenest, és mivel $A$ a körön kívül van ($AB = 6 \gt 5$), mindkét pont a félegyenesen van – <strong>2</strong> háromszög.</li>
+    <li>$a = 6 = c$: a kör átmegy az $A$ ponton. Az egyik metszéspont maga az $A$ (ez nem ad háromszöget). A két metszéspont a $T$-re szimmetrikusan helyezkedik el (a $BT$ egyenesre tükrözve a kör és az egyenes is önmagába megy át), így a másik metszéspont az $A$ tükörképe, $T$-n túl, a félegyenesen – <strong>1</strong> háromszög, egy egyenlő szárú háromszög ($BA = BC = 6$).</li>
+    <li>$a = 9 \gt 6 = c$: a szög a nagyobbik oldallal van szemben, a 4. alapeset szerint <strong>1</strong> háromszög.</li>
+  </ul></details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Az $ABC$ és az $A'B'C'$ háromszögben $AB = A'B'$, $AC = A'C'$ és $\beta = \beta'$. Mikor következik ebből biztosan, hogy a két háromszög egybevágó?</p>
+  <ul class="mc">
+    <li>mindig</li>
+    <li>soha</li>
+    <li data-correct>ha $AC \ge AB$</li>
+    <li>ha $AC \le AB$</li>
+  </ul>
+  <details class="solution"><p>A $\beta$ szög a $B$ csúcsnál van, vele szemben az $AC$ oldal áll. Ha $AC \gt AB$, akkor a szög a nagyobbik megadott oldallal van szemben: a 4. alapeset szerint egybevágók. Ha $AC = AB$, a háromszög egyenlő szárú, így $\gamma = \beta$, és $\alpha = 180^\circ - 2\beta$ is meg van határozva; ekkor a két oldal és a közbezárt $\alpha$ szög alapján egybevágók. Ha viszont $AC \lt AB$, a szög a kisebbik oldallal van szemben, és az ellenpélda szerint két különböző háromszög is lehet. A helyes feltétel tehát $AC \ge AB$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="bizonyítás">
+  <p>Bizonyítsd be egybevágósággal, hogy a paralelogramma átlói felezik egymást!</p>
+  <details class="hint"><p>Legyen $M$ az átlók metszéspontja. Hasonlítsd össze az $ABM$ és a $CDM$ háromszöget! Használd a már bizonyított $AB = CD$ egyenlőséget!</p></details>
+  <details class="solution"><p>Legyen $ABCD$ paralelogramma, az $AC$ és a $BD$ átló metszéspontja $M$.</p>
+  <table>
+    <thead><tr><th></th><th>Állítás</th><th>Indok</th></tr></thead>
+    <tbody>
+      <tr><td>1.</td><td>$\angle MAB = \angle MCD$</td><td>váltószögek ($AB \parallel CD$, szelő: $AC$)</td></tr>
+      <tr><td>2.</td><td>$AB = CD$</td><td>a paralelogramma szemközti oldalai egyenlők</td></tr>
+      <tr><td>3.</td><td>$\angle MBA = \angle MDC$</td><td>váltószögek ($AB \parallel CD$, szelő: $BD$)</td></tr>
+      <tr><td>4.</td><td>$ABM\triangle \cong CDM\triangle$</td><td>egy oldal és a rajta fekvő két szög</td></tr>
+      <tr><td>5.</td><td>$AM = CM$ és $BM = DM$</td><td>megfelelő oldalak</td></tr>
+    </tbody>
+  </table>
+  <p>Tehát $M$ mindkét átlónak felezőpontja.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="bizonyítás">
+  <p>Az $ABC$ háromszögben $AB = AC$. Az $AB$ száron a $D$, az $AC$ száron az $E$ pont van úgy, hogy $BD = CE$. Bizonyítsd be, hogy $BE = CD$!</p>
+  <details class="hint"><p>A $BE$ és a $CD$ szakasz melyik két háromszögnek oldala, ha a $BC$ alapot is felhasználod?</p></details>
+  <details class="solution"><p>Hasonlítsuk össze a $DBC$ és az $ECB$ háromszöget!</p>
+  <table>
+    <thead><tr><th></th><th>Állítás</th><th>Indok</th></tr></thead>
+    <tbody>
+      <tr><td>1.</td><td>$BD = CE$</td><td>feltétel</td></tr>
+      <tr><td>2.</td><td>$\angle DBC = \angle ECB$</td><td>az egyenlő szárú háromszög alapszögei</td></tr>
+      <tr><td>3.</td><td>$BC = CB$</td><td>közös oldal</td></tr>
+      <tr><td>4.</td><td>$DBC\triangle \cong ECB\triangle$</td><td>két oldal és a közbezárt szög</td></tr>
+      <tr><td>5.</td><td>$CD = BE$</td><td>megfelelő oldalak ($D \leftrightarrow E$, $C \leftrightarrow B$)</td></tr>
+    </tbody>
+  </table>
+  <p>A 2. sorban a $\angle DBC$ ugyanaz, mint $\angle ABC$, mert $D$ az $AB$ szakaszon van; ugyanígy $\angle ECB = \angle ACB$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="bizonyítás">
+  <p>Bizonyítsd be: ha egy négyszög két-két szemközti oldala egyenlő hosszú ($AB = CD$ és $BC = DA$), akkor a négyszög paralelogramma! (A négyszög legyen konvex, vagyis az $AC$ átló a belsejében haladjon.)</p>
+  <details class="hint"><p>Húzd be az $AC$ átlót. Melyik alapesettel egybevágó a két háromszög? Mit mondanak a megfelelő szögek a párhuzamosságról?</p></details>
+  <details class="solution"><p>Az $ABC$ és a $CDA$ háromszögben $AB = CD$, $BC = DA$ (feltétel) és $AC$ közös. A „három oldal” alapeset szerint $ABC\triangle \cong CDA\triangle$ (a megfeleltetés $A \leftrightarrow C$, $B \leftrightarrow D$, $C \leftrightarrow A$). A megfelelő szögekből $\angle BAC = \angle DCA$ és $\angle BCA = \angle DAC$.</p>
+  <p>Az $AC$ szelő az $AB$ és a $CD$ egyenessel egyenlő váltószögeket zár be ($B$ és $D$ az $AC$ különböző oldalán vannak, mert az átló a négyszög belsejében halad), ezért a váltószögekről szóló tétel megfordítása szerint $AB \parallel CD$. Ugyanígy $\angle BCA = \angle DAC$-ből $BC \parallel AD$. A négyszög két-két szemközti oldala párhuzamos: paralelogramma.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="szöveges">
+  <p>Egy folyó szélességét szeretnénk megmérni anélkül, hogy átkelnénk rajta. A túlsó parton áll egy fa ($A$). Az innenső parton a vele szemben lévő $B$ pontból a parttal párhuzamosan, a $BA$ irányra merőlegesen elsétálunk $40$ métert, ott leszúrunk egy botot ($C$), majd ugyanabban az irányban még $40$ métert megyünk ($D$). Itt derékszögben elfordulunk, és a folyótól távolodva addig sétálunk, amíg a bot és a fa egy vonalba nem kerül ($E$). A $DE$ távolság $27$ méter. Milyen széles a folyó?</p>
+  <figure class="svg small">
+    <svg viewBox="0 0 340 175" role="img" aria-label="Folyó; a túlsó parton az A fa, az innenső parton B, C, D egy egyenesen, BC = CD = 40 m. D-ből merőlegesen elindulva E-ben látszik egy vonalban C és A.">
+<rect x="10" y="10" width="320" height="85" fill="var(--def-soft)"/><line x1="10" y1="95" x2="330" y2="95" stroke="var(--def)" stroke-width="2"/><line x1="10" y1="18" x2="330" y2="18" stroke="var(--def)" stroke-width="2"/><text x="250" y="54.9" text-anchor="middle" font-size="14" fill="var(--def)" font-style="italic">folyó</text><line x1="60" y1="25" x2="60" y2="95" stroke="currentColor" stroke-width="2"/><line x1="60" y1="95" x2="290" y2="95" stroke="currentColor" stroke-width="2"/><line x1="290" y1="95" x2="290" y2="165" stroke="currentColor" stroke-width="2"/><line x1="60" y1="25" x2="290" y2="165" stroke="currentColor" stroke-width="1.6" stroke-dasharray="6 4"/><polyline points="60,84 71,84 71,95" fill="none" stroke="currentColor" stroke-width="1.5"/><polyline points="279,95 279,106 290,106" fill="none" stroke="currentColor" stroke-width="1.5"/><line x1="117.5" y1="101" x2="117.5" y2="89" stroke="currentColor" stroke-width="1.8"/><line x1="232.5" y1="101" x2="232.5" y2="89" stroke="currentColor" stroke-width="1.8"/><circle cx="60" cy="25" r="3" fill="currentColor"/><circle cx="60" cy="95" r="3" fill="currentColor"/><circle cx="175" cy="95" r="3" fill="currentColor"/><circle cx="290" cy="95" r="3" fill="currentColor"/><circle cx="290" cy="165" r="3" fill="currentColor"/><text x="46" y="32.6" text-anchor="middle" font-size="16" fill="currentColor">A</text><text x="46" y="112.6" text-anchor="middle" font-size="16" fill="currentColor">B</text><text x="175" y="84.6" text-anchor="middle" font-size="16" fill="currentColor">C</text><text x="304" y="90.6" text-anchor="middle" font-size="16" fill="currentColor">D</text><text x="304" y="174.6" text-anchor="middle" font-size="16" fill="currentColor">E</text><text x="118" y="116.6" text-anchor="middle" font-size="13" fill="currentColor">40 m</text><text x="232" y="84.6" text-anchor="middle" font-size="13" fill="currentColor">40 m</text><text x="312" y="134.6" text-anchor="middle" font-size="13" fill="currentColor">27 m</text>
+  </svg>
+  </figure>
+  <div class="check" data-answer="27" data-unit="m"></div>
+  <details class="solution"><p>Hasonlítsuk össze az $ABC$ és az $EDC$ háromszöget! $BC = DC = 40$ m (így mértük ki). $\angle ABC = \angle EDC = 90^\circ$ (merőlegesen haladtunk). $\angle ACB = \angle ECD$, mert csúcsszögek: $A$, $C$, $E$ egy egyenesen vannak (ezt a „vonalba kerülés” biztosítja), és $B$, $C$, $D$ is. Az „egy oldal és a rajta fekvő két szög” alapeset szerint $ABC\triangle \cong EDC\triangle$, ezért $AB = ED = 27$ m. A folyó $27$ méter széles.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="bizonyítás">
+  <p>Egy derékszögű háromszögben a derékszöget közrefogó egyik oldal pontosan fele olyan hosszú, mint a derékszöggel szemközti oldal. Bizonyítsd be, hogy ezzel a rövid oldallal szemben $30^\circ$-os szög van!</p>
+  <details class="hint"><p>Legyen $\gamma = 90^\circ$ és $BC = \frac{AB}{2}$. Tükrözd a $B$ pontot a $C$-re (azaz mérd fel a $BC$ egyenesére $C$-n túl a $CB^* = CB$ szakaszt), és nézd meg az $ABB^*$ háromszöget!</p></details>
+  <details class="solution"><p>Legyen az $ABC$ háromszögben $\gamma = 90^\circ$ és $BC = \frac{AB}{2}$. Mérjük fel a $BC$ egyenesére $C$-n túl a $CB^* = CB$ szakaszt. Az $ACB$ és az $ACB^*$ háromszögben $AC$ közös, $CB = CB^*$, és a közbezárt szög mindkettőben $90^\circ$ (az $ACB^*$ szög az $ACB$ derékszög mellékszöge). A „két oldal és a közbezárt szög” alapeset szerint egybevágók, így $AB^* = AB$.</p>
+  <p>Másrészt $BB^* = 2\cdot BC = AB$. Az $ABB^*$ háromszögnek tehát mindhárom oldala $AB$ hosszú: szabályos háromszög, minden szöge $60^\circ$. Ezért $\beta = \angle ABB^* = 60^\circ$, és a szögösszeg miatt $\alpha = 180^\circ - 90^\circ - 60^\circ = 30^\circ$. A $BC$ oldallal szemközti szög valóban $30^\circ$.</p>
+  <p>(A kidolgozott példában ennek a fordítottját láttuk: ha $\alpha = 30^\circ$, akkor a vele szemközti oldal a derékszöggel szemközti oldal fele.)</p></details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="bizonyítás">
+  <p>Az $ABC$ szabályos háromszög $AB$, $BC$, $CA$ oldalán úgy vesszük fel a $D$, $E$, $F$ pontot, hogy $AD = BE = CF$. Bizonyítsd be, hogy a $DEF$ háromszög is szabályos!</p>
+  <details class="hint"><p>A $DEF$ háromszög oldalai a sarkokban levágott három kis háromszög oldalai is. Milyen hosszúak ezeknek a kis háromszögeknek a többi oldalai?</p></details>
+  <details class="solution"><p>Legyen a szabályos háromszög oldala $s$, és $AD = BE = CF = x$. Ekkor
+  $$DB = EC = FA = s - x.$$
+  Nézzük a sarkokban lévő $ADF$, $BED$ és $CFE$ háromszöget! Mindegyiknek van egy $x$ és egy $s - x$ hosszú oldala, és ezek a szabályos háromszög egy $60^\circ$-os szögét zárják közre:</p>
+  <ul>
+    <li>$ADF$: $AD = x$, $AF = s - x$, $\angle DAF = 60^\circ$;</li>
+    <li>$BED$: $BE = x$, $BD = s - x$, $\angle EBD = 60^\circ$;</li>
+    <li>$CFE$: $CF = x$, $CE = s - x$, $\angle FCE = 60^\circ$.</li>
+  </ul>
+  <p>A „két oldal és a közbezárt szög” alapeset szerint $ADF\triangle \cong BED\triangle \cong CFE\triangle$. A megfelelő oldalak (a $60^\circ$-os szöggel szemközti oldalak) egyenlők: $DF = ED = FE$. A $DEF$ háromszög tehát szabályos.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="bizonyítás">
+  <p>Az $ABC$ háromszög $AB$ és $AC$ oldalára kifelé egy-egy szabályos háromszöget rajzolunk: $ABD$-t és $ACE$-t. Bizonyítsd be, hogy $DC = BE$!</p>
+  <figure class="svg small">
+    <svg viewBox="0 0 320 230" role="img" aria-label="Az ABC háromszög AB és AC oldalára kifelé rajzolt ABD és ACE szabályos háromszög; behúzva a DC és a BE szakasz.">
+<polygon points="130,110 60,200 250,200" fill="var(--def-soft)" stroke="currentColor" stroke-width="2"/><polygon points="130,110 60,200 17.1,94.4" fill="var(--example-soft)" stroke="currentColor" stroke-width="1.6"/><polygon points="130,110 250,200 267.9,51.1" fill="var(--example-soft)" stroke="currentColor" stroke-width="1.6"/><line x1="17.1" y1="94.4" x2="250" y2="200" stroke="var(--red)" stroke-width="2.2"/><line x1="60" y1="200" x2="267.9" y2="51.1" stroke="var(--blue)" stroke-width="2.2"/><text x="130" y="99.6" text-anchor="middle" font-size="16" fill="currentColor">A</text><text x="50" y="217.6" text-anchor="middle" font-size="16" fill="currentColor">B</text><text x="260" y="217.6" text-anchor="middle" font-size="16" fill="currentColor">C</text><text x="5.1" y="100" text-anchor="middle" font-size="16" fill="currentColor">D</text><text x="279.9" y="56.7" text-anchor="middle" font-size="16" fill="currentColor">E</text>
+  </svg>
+  </figure>
+  <details class="hint"><p>Melyik két háromszögnek oldala a $DC$, illetve a $BE$ szakasz? Mindkettőnek egyik csúcsa az $A$.</p></details>
+  <details class="solution"><p>Hasonlítsuk össze a $DAC$ és a $BAE$ háromszöget!</p>
+  <table>
+    <thead><tr><th></th><th>Állítás</th><th>Indok</th></tr></thead>
+    <tbody>
+      <tr><td>1.</td><td>$AD = AB$</td><td>az $ABD$ háromszög szabályos</td></tr>
+      <tr><td>2.</td><td>$\angle DAC = \angle BAE$</td><td>mindkettő $60^\circ + \alpha$ (lásd lent)</td></tr>
+      <tr><td>3.</td><td>$AC = AE$</td><td>az $ACE$ háromszög szabályos</td></tr>
+      <tr><td>4.</td><td>$DAC\triangle \cong BAE\triangle$</td><td>két oldal és a közbezárt szög</td></tr>
+      <tr><td>5.</td><td>$DC = BE$</td><td>megfelelő oldalak</td></tr>
+    </tbody>
+  </table>
+  <p>A 2. sor indoklása: a $DAC$ szög a $DAB$ és a $BAC$ szögből áll: $60^\circ + \alpha$. A $BAE$ szög a $BAC$ és a $CAE$ szögből áll: $\alpha + 60^\circ$. (Ha $\alpha \gt 120^\circ$, akkor $60^\circ + \alpha \gt 180^\circ$, és a háromszögek $A$-nál lévő szöge mindkét esetben $360^\circ - (60^\circ + \alpha)$ – ez is egyenlő.)</p></details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="bizonyítás">
+  <p>Az $ABCD$ és az $AEFG$ négyzetnek közös az $A$ csúcsa, és mindkettő csúcsai ugyanabban a körüljárási irányban (az ábrán az óramutatóval ellentétesen) követik egymást. Bizonyítsd be, hogy $BE = DG$! (Az ábra elrendezésében dolgozz.)</p>
+  <figure class="svg small">
+    <svg viewBox="0 0 300 262" role="img" aria-label="Az ABCD és az AEFG négyzet közös A csúccsal; behúzva a BE és a DG szakasz.">
+<polygon points="150,132 254,132 254,28 150,28" fill="var(--def-soft)" stroke="currentColor" stroke-width="2"/><polygon points="150,132 123.3,205.3 196.6,232 223.3,158.7" fill="var(--example-soft)" stroke="currentColor" stroke-width="2"/><line x1="254" y1="132" x2="123.3" y2="205.3" stroke="var(--red)" stroke-width="2.2"/><line x1="150" y1="28" x2="223.3" y2="158.7" stroke="var(--blue)" stroke-width="2.2"/><text x="136" y="131.6" text-anchor="middle" font-size="16" fill="currentColor">A</text><text x="266" y="129.6" text-anchor="middle" font-size="16" fill="currentColor">B</text><text x="264" y="25.6" text-anchor="middle" font-size="16" fill="currentColor">C</text><text x="140" y="25.6" text-anchor="middle" font-size="16" fill="currentColor">D</text><text x="111.3" y="216.9" text-anchor="middle" font-size="16" fill="currentColor">E</text><text x="202.6" y="253.6" text-anchor="middle" font-size="16" fill="currentColor">F</text><text x="235.3" y="172.3" text-anchor="middle" font-size="16" fill="currentColor">G</text>
+  </svg>
+  </figure>
+  <details class="hint"><p>Hasonlítsd össze az $ABE$ és az $ADG$ háromszöget! Mekkora az $A$-nál lévő szögük?</p></details>
+  <details class="solution"><p>Az $ABE$ és az $ADG$ háromszögben:</p>
+  <ul>
+    <li>$AB = AD$, mert az $ABCD$ négyzet oldalai;</li>
+    <li>$AE = AG$, mert az $AEFG$ négyzet oldalai;</li>
+    <li>a közbezárt szögek egyenlők, mert az ábrán
+    $$\begin{aligned}\angle BAE &= \angle BAG + \angle GAE\\ &= \angle BAG + 90^\circ,\\ \angle DAG &= \angle DAB + \angle BAG\\ &= 90^\circ + \angle BAG.\end{aligned}$$</li>
+  </ul>
+  <p>A „két oldal és a közbezárt szög” alapeset szerint $ABE\triangle \cong ADG\triangle$ (a megfeleltetés $A \leftrightarrow A$, $B \leftrightarrow D$, $E \leftrightarrow G$), így a megfelelő oldalak egyenlők: $BE = DG$.</p>
+  <p><em>Másik út:</em> az $A$ körüli $90^\circ$-os forgatás (az óramutatóval ellentétesen) $B$-t $D$-be, $E$-t $G$-be viszi, így a $BE$ szakasz képe a $DG$ szakasz. A forgatás távolságtartó, ezért $BE = DG$. Ez az érvelés más elrendezésben is működik, és még azt is megmutatja, hogy a $BE$ és a $DG$ egyenes merőleges egymásra.</p></details>
+</div>
+
+<div class="box summary">
+  <ul>
+    <li>Két háromszög <strong>egybevágó</strong> ($ABC\triangle \cong A'B'C'\triangle$), ha egybevágósági transzformációval egymásba vihetők. Ekkor a <strong>megfelelő</strong> oldalak és szögek páronként egyenlők. A betűk sorrendje a megfeleltetést jelzi.</li>
+    <li><strong>Az alapesetek:</strong> két háromszög egybevágó, ha páronként egyenlő (1) három oldaluk; (2) két oldaluk és a közbezárt szög; (3) egy oldaluk és a rajta fekvő két szög (vagy bármely két, megfelelő helyzetű szög); (4) két oldaluk és a nagyobbikkal szemközti szög.</li>
+    <li>A bizonyítások <strong>áthelyezéssel</strong> (eltolás, forgatás, esetleg tükrözés) indulnak: a két háromszög egy oldalát fedésbe hozzuk, és megmutatjuk, hogy a harmadik csúcsok is egybeesnek.</li>
+    <li><strong>Szerkeszthetőség és egyértelműség:</strong> az alapesetek adataiból a háromszög – ha szerkeszthető – egyértelműen szerkeszthető. Két oldalból és a <em>kisebbikkel</em> szemközti szögből $0$, $1$ vagy $2$ háromszög is adódhat; három szögből végtelen sok, különböző méretű.</li>
+    <li><strong>Alkalmazások:</strong> az egyenlő szárú háromszög alapszögei egyenlők, és a csúcsot az alap felezőpontjával összekötő szakasz felezi a szárszöget, és merőleges az alapra; a paralelogramma szemközti oldalai egyenlők.</li>
+    <li><strong>Bizonyítás felírása:</strong> állítás – indok párokban; indok csak feltétel, definíció vagy már bizonyított tétel lehet.</li>
+  </ul>
+</div>
+
+</main>
+</body>
+</html>

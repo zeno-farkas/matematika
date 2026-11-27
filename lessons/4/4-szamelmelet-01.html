@@ -1,0 +1,858 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Az oszthatóság tulajdonságai és az euklideszi algoritmus</title>
+<link rel="stylesheet" href="../../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../vendor/jsxgraph/jsxgraph.css">
+<link rel="stylesheet" href="../../assets/css/main.css">
+<script defer src="../../vendor/katex/katex.min.js"></script>
+<script defer src="../../vendor/katex/contrib/auto-render.min.js"></script>
+<script defer src="../../vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../../curriculum/curriculum.js"></script>
+<script defer src="../../assets/js/app.js"></script>
+</head>
+<body data-lesson="4-szamelmelet-01">
+<main class="lesson">
+
+<h1>Az oszthatóság tulajdonságai és az euklideszi algoritmus</h1>
+<p class="lead">Az oszthatóság definíciójából kiindulva, lépésről lépésre bebizonyítjuk az oszthatóság alaptulajdonságait és a maradékos osztás tételét. Megismerjük az euklideszi algoritmust, amellyel két szám legnagyobb közös osztója prímtényezős felbontás nélkül, néhány osztással kiszámítható. Visszahelyettesítéssel az lnko-t a két szám lineáris kombinációjaként is felírjuk, és ebből a relatív prímekre, valamint az lnko és az lkkt szorzatára vonatkozó tételeket is levezetjük.</p>
+
+<h2>Miért érdekes?</h2>
+<p>Mennyi $\lnko(9\,991;\,8\,633)$? Az általános iskolában tanult módszer szerint mindkét számot prímtényezőkre bontanánk. Csakhogy ehhez a $8\,633$-at sorra el kellene osztanunk a $2, 3, 5, 7, 11, \dots$ prímekkel, és csak a $24$. prímnél, a $89$-nél akadnánk az első osztóra: $8\,633 = 89 \cdot 97$. A $9\,991$-gyel még tovább tartana. Ebben a leckében megtanulunk egy módszert, amellyel az eredmény négy-öt osztással megvan, és a felbontásra egyáltalán nincs szükség.</p>
+<p>Egy másik kérdés: vannak-e olyan $x$ és $y$ egész számok, amelyekre
+$$9\,991\,x + 8\,633\,y = 97?$$
+Próbálgatással reménytelen keresni. A lecke végére látni fogod, hogy ugyanaz a módszer ilyen $x$-et és $y$-t is szállít.</p>
+<p>Van egy harmadik, mélyebb ok is. A 2. szinten az lnko-t és az lkkt-t a prímtényezős felbontásból olvastuk le, és ott elhittük, hogy minden számnak lényegében egyetlen felbontása van. Ezt eddig nem bizonyítottuk. Most mindent a puszta definíciókból építünk fel, prímtényezős felbontás nélkül. A következő leckében éppen az itt bizonyított tételekre támaszkodva igazoljuk majd a felbontás egyértelműségét.</p>
+
+<h2>Az oszthatóság és alaptulajdonságai</h2>
+<p>Ebben a leckében minden betű <strong>egész számot</strong> jelöl, hacsak külön nem mondjuk másképp. Az oszthatóságot eddig főleg pozitív számokra használtuk; most negatív számokra és a $0$-ra is kiterjesztjük.</p>
+
+<div class="box def" data-title="oszthatóság">
+  <p>Azt mondjuk, hogy az $a$ egész szám <strong>osztója</strong> a $b$ egész számnak (vagy $b$ <strong>osztható</strong> $a$-val, vagy $b$ az $a$ <strong>többszöröse</strong>), ha van olyan $k$ egész szám, amelyre
+  $$b = a \cdot k.$$
+  Jele: $a \mid b$. Ha ilyen $k$ nincs, akkor $a \nmid b$.</p>
+</div>
+
+<p>Néhány példa: $3 \mid 12$, mert $12 = 3 \cdot 4$; $-3 \mid 12$, mert $12 = (-3)\cdot(-4)$; $5 \mid -35$, mert $-35 = 5 \cdot (-7)$. Ugyanakkor $4 \nmid 10$, hiszen $10 = 4 \cdot k$-ból $k = 2{,}5$ adódna, ami nem egész.</p>
+
+<div class="box note" data-title="a $0$ és az $1$">
+  <ul>
+    <li>Minden $a$ egész szám osztója a $0$-nak, mert $0 = a \cdot 0$. A $0$ tehát minden egész szám többszöröse.</li>
+    <li>A $0$ csak a $0$-nak osztója: ha $0 \mid b$, akkor $b = 0 \cdot k = 0$.</li>
+    <li>Az $1$ és a $-1$ minden egész számnak osztója: $b = 1 \cdot b = (-1)\cdot(-b)$.</li>
+    <li>Az $a \mid b$ <em>állítás</em> (igaz vagy hamis), nem pedig művelet. Ne keverd össze az $a : b$ osztással, és figyelj a sorrendre: $3 \mid 12$ igaz, $12 \mid 3$ hamis.</li>
+  </ul>
+</div>
+
+<p>A következő tételben összegyűjtjük azokat a tulajdonságokat, amelyekre a lecke további része épül. Néhányat már a 3. szinten is láttunk; most mindegyiket a definícióból bizonyítjuk.</p>
+
+<div class="box thm" data-title="az oszthatóság alaptulajdonságai">
+  <p>Legyenek $a, b, c, d, x, y$ egész számok.</p>
+  <ol>
+    <li><strong>Reflexivitás:</strong> $a \mid a$.</li>
+    <li><strong>Tranzitivitás:</strong> ha $a \mid b$ és $b \mid c$, akkor $a \mid c$.</li>
+    <li><strong>Többszörös:</strong> ha $a \mid b$, akkor $a \mid bc$.</li>
+    <li><strong>Összeg és különbség:</strong> ha $d \mid a$ és $d \mid b$, akkor $d \mid a + b$ és $d \mid a - b$.</li>
+    <li><strong>Lineáris kombináció:</strong> ha $d \mid a$ és $d \mid b$, akkor $d \mid ax + by$ minden $x$, $y$ egészre.</li>
+    <li><strong>Méret:</strong> ha $a \mid b$ és $b \ne 0$, akkor $\abs{a} \le \abs{b}$.</li>
+    <li><strong>Kölcsönös oszthatóság:</strong> ha $a \mid b$ és $b \mid a$, akkor $a = b$ vagy $a = -b$.</li>
+    <li><strong>Szorzás és egyszerűsítés:</strong> ha $a \mid b$, akkor $ac \mid bc$; megfordítva, ha $c \ne 0$ és $ac \mid bc$, akkor $a \mid b$.</li>
+  </ol>
+</div>
+
+<div class="box proof">
+  <p>Minden pontban ugyanaz a recept: a feltételeket a definíció szerint egyenlőségekké írjuk, és a kívánt alakot algebrai átalakítással állítjuk elő.</p>
+  <p><strong>1.</strong> $a = a \cdot 1$.</p>
+  <p><strong>2.</strong> A feltétel szerint $b = ak$ és $c = bl$ valamilyen $k$, $l$ egészekre. Ekkor $c = bl = (ak)l = a(kl)$, és $kl$ egész, tehát $a \mid c$.</p>
+  <p><strong>3.</strong> Ha $b = ak$, akkor $bc = a(kc)$.</p>
+  <p><strong>4.</strong> Ha $a = dk$ és $b = dl$, akkor $a + b = d(k + l)$ és $a - b = d(k - l)$. (Két <em>különböző</em> betű kell, hiszen a két hányados általában nem egyenlő.)</p>
+  <p><strong>5.</strong> Ha $a = dk$ és $b = dl$, akkor kiemeléssel $ax + by = dkx + dly = d(kx + ly)$, és $kx + ly$ egész.</p>
+  <p><strong>6.</strong> Legyen $b = ak$. Mivel $b \ne 0$, a $k$ sem $0$, így $\abs{k} \ge 1$. Ezért $\abs{b} = \abs{a}\cdot\abs{k} \ge \abs{a}$.</p>
+  <p><strong>7.</strong> Ha $a = 0$, akkor $a \mid b$ miatt $b = 0$ is, és kész. Ugyanígy, ha $b = 0$, akkor $b \mid a$ miatt $a = 0$. Ha egyik sem $0$, akkor a 6. pontot kétszer alkalmazva $\abs{a} \le \abs{b}$ és $\abs{b} \le \abs{a}$, vagyis $\abs{a} = \abs{b}$, azaz $a = b$ vagy $a = -b$.</p>
+  <p><strong>8.</strong> Ha $b = ak$, akkor $bc = (ac)k$. Megfordítva, ha $bc = (ac)k$, akkor $c(b - ak) = 0$. Egy szorzat csak akkor $0$, ha valamelyik tényezője $0$; mivel $c \ne 0$, csak $b - ak = 0$ lehet, vagyis $b = ak$.</p>
+</div>
+
+<p>Az 5. pont a lecke egyik főszereplője, ezért nevet adunk a benne szereplő kifejezésnek.</p>
+
+<div class="box def" data-title="lineáris kombináció">
+  <p>Az $a$ és $b$ egész számok (egész együtthatós) <strong>lineáris kombinációja</strong> minden $ax + by$ alakú szám, ahol $x$ és $y$ egész.</p>
+  <p>Például a $12$ és a $18$ lineáris kombinációi: $12 \cdot 1 + 18 \cdot 1 = 30$, $\;12 \cdot 2 - 18 \cdot 1 = 6$, $\;12 \cdot (-3) + 18 \cdot 2 = 0$, …</p>
+</div>
+
+<p>Az 5. tulajdonság tehát így is mondható: <em>ami osztja $a$-t és $b$-t, az osztja $a$ és $b$ minden lineáris kombinációját is.</em> Ennek a mondatnak hatalmas ereje van. Ha két szám valamely lineáris kombinációja kicsi (például $1$), akkor a közös osztóik is csak kicsik lehetnek.</p>
+
+<div class="box example" data-title="egy tört, amely sosem egyszerűsíthető">
+  <p>Bizonyítsuk be, hogy a $\dfrac{3n + 2}{5n + 3}$ tört minden $n$ nemnegatív egészre tovább nem egyszerűsíthető!</p>
+  <p><strong>Ötlet.</strong> A tört akkor egyszerűsíthető, ha a számlálónak és a nevezőnek van $1$-nél nagyobb közös osztója. Keressünk olyan lineáris kombinációt, amelyből az $n$ kiesik!</p>
+  <p><strong>Megoldás.</strong> Legyen $d$ pozitív közös osztó: $d \mid 3n + 2$ és $d \mid 5n + 3$. Az 5. tulajdonság szerint $d$ osztja ezt a lineáris kombinációt is:
+  $$\begin{aligned}
+  &5\,(3n + 2) - 3\,(5n + 3)\\
+  &\quad= 15n + 10 - 15n - 9 = 1.
+  \end{aligned}$$
+  Tehát $d \mid 1$, és így (pozitív lévén) $d = 1$. A számlálónak és a nevezőnek tehát csak az $1$ a pozitív közös osztója, a tört nem egyszerűsíthető.</p>
+  <p><strong>Honnan jött az $5$ és a $3$?</strong> Azt akartuk, hogy az $n$-es tagok kiessenek: a $3n$-t $5$-tel, az $5n$-t $3$-mal szorozva mindkettőből $15n$ lesz. Ezután már csak a két szorzatot kellett kivonni.</p>
+</div>
+
+<div class="box warn" data-title="a tulajdonságok nem fordíthatók meg">
+  <ul>
+    <li>Ha $d \mid a + b$, abból <strong>nem</strong> következik, hogy $d \mid a$: $\;5 \mid 2 + 3$, de $5 \nmid 2$.</li>
+    <li>Ha $a \mid c$ és $b \mid c$, abból <strong>nem</strong> következik, hogy $ab \mid c$: $\;4 \mid 12$ és $6 \mid 12$, de $24 \nmid 12$.</li>
+    <li>Ha $a \mid bc$, abból <strong>nem</strong> következik, hogy $a \mid b$ vagy $a \mid c$: $\;6 \mid 4 \cdot 9$, de $6 \nmid 4$ és $6 \nmid 9$.</li>
+  </ul>
+  <p>Az utóbbi két állítás bizonyos feltételek mellett mégis igaz lesz; ezt a <a href="#relativ">relatív prímekről szóló részben</a> látjuk majd.</p>
+</div>
+
+<h2>A maradékos osztás tétele</h2>
+<p>A <a href="../3/3-szamelmelet-01.html">maradékok számtanáról szóló leckében</a> megismertük a maradékos osztás alakját: $a = q \cdot b + r$, ahol $0 \le r \lt b$. Ott a számegyenesen, „rekeszekkel” láttuk be, hogy ilyen felírás mindig van, és csak egy. Most egy másik, a középiskolai bizonyítási módszerekre épülő bizonyítást adunk: a <em>legkisebb elem</em> elvét használjuk. Eszerint a nemnegatív egész számok minden nem üres halmazában van legkisebb elem.</p>
+
+<div class="box thm" data-title="a maradékos osztás tétele">
+  <p>Ha $a$ egész szám és $b$ pozitív egész szám, akkor <strong>pontosan egy</strong> olyan $q$ és $r$ egész számpár van, amelyre
+  $$a = q \cdot b + r \qquad\text{és}\qquad 0 \le r \lt b.$$
+  Itt $q$ a <strong>hányados</strong>, $r$ a <strong>maradék</strong>.</p>
+</div>
+
+<p>A bizonyítás ötlete: vonjuk le $a$-ból újra és újra a $b$-t (vagy adjuk hozzá, ha $a$ negatív), és nézzük a kapott $a - kb$ számokat! A maradék az lesz közülük, amely még nem negatív, de már a lehető legkisebb.</p>
+
+<figure class="svg">
+  <svg viewBox="0 0 430 130" role="img" aria-label="Számegyenes: a = 23, b = 5 esetén az a − kb számok 23, 18, 13, 8, 3 és −2; a legkisebb nemnegatív közülük a 3, ez a maradék.">
+    <path d="M5,80H418" stroke="currentColor" stroke-width="1.5" fill="none"/>
+    <path d="M425,80l-9,-4.5v9z" fill="currentColor"/>
+    <path d="M15,76V84M28.75,76V84M42.5,76V84M56.25,76V84M70,76V84M83.75,76V84M97.5,76V84M111.25,76V84M125,76V84M138.75,76V84M152.5,76V84M166.25,76V84M180,76V84M193.75,76V84M207.5,76V84M221.25,76V84M235,76V84M248.75,76V84M262.5,76V84M276.25,76V84M290,76V84M303.75,76V84M317.5,76V84M331.25,76V84M345,76V84M358.75,76V84M372.5,76V84M386.25,76V84M400,76V84M413.75,76V84" stroke="var(--fg-muted)" stroke-width="1"/>
+    <path d="M70,72V88" stroke="currentColor" stroke-width="2"/>
+    <g fill="none" stroke="var(--def)" stroke-width="1.6">
+      <path d="M386.25,73Q351.9,45 317.5,73"/>
+      <path d="M317.5,73Q283.1,45 248.75,73"/>
+      <path d="M248.75,73Q214.4,45 180,73"/>
+      <path d="M180,73Q145.6,45 111.25,73"/>
+    </g>
+    <path d="M111.25,73Q76.9,45 42.5,73" fill="none" stroke="var(--fg-muted)" stroke-width="1.4" stroke-dasharray="4 3"/>
+    <path d="M70,80H111.25" stroke="var(--orange)" stroke-width="6"/>
+    <g fill="var(--def)">
+      <circle cx="386.25" cy="80" r="4.5"/>
+      <circle cx="317.5" cy="80" r="4.5"/>
+      <circle cx="248.75" cy="80" r="4.5"/>
+      <circle cx="180" cy="80" r="4.5"/>
+    </g>
+    <circle cx="111.25" cy="80" r="5.5" fill="var(--red)"/>
+    <circle cx="42.5" cy="80" r="4.5" fill="var(--bg)" stroke="var(--fg-muted)" stroke-width="1.5"/>
+    <g font-size="17" fill="currentColor" text-anchor="middle">
+      <text x="386.25" y="44" font-style="italic">a</text>
+      <text x="317.5" y="44"><tspan font-style="italic">a</tspan> − <tspan font-style="italic">b</tspan></text>
+      <text x="248.75" y="44"><tspan font-style="italic">a</tspan> − 2<tspan font-style="italic">b</tspan></text>
+      <text x="180" y="44"><tspan font-style="italic">a</tspan> − 3<tspan font-style="italic">b</tspan></text>
+      <text x="111.25" y="44" fill="var(--red)"><tspan font-style="italic">a</tspan> − 4<tspan font-style="italic">b</tspan></text>
+      <text x="42.5" y="44" fill="var(--fg-muted)"><tspan font-style="italic">a</tspan> − 5<tspan font-style="italic">b</tspan></text>
+      <text x="386.25" y="105">23</text>
+      <text x="317.5" y="105">18</text>
+      <text x="248.75" y="105">13</text>
+      <text x="180" y="105">8</text>
+      <text x="111.25" y="105" fill="var(--red)">3</text>
+      <text x="70" y="105">0</text>
+      <text x="42.5" y="105" fill="var(--fg-muted)">−2</text>
+      <text x="90.6" y="126" font-style="italic" fill="var(--orange)">r</text>
+      <text x="42.5" y="126" font-size="15" fill="var(--fg-muted)">∉ <tspan font-style="italic">S</tspan></text>
+    </g>
+  </svg>
+  <figcaption>Az $a = 23$, $b = 5$ esetben az $a - kb$ alakú nemnegatív számok halmaza $S = \{23, 18, 13, 8, 3, \dots\}$ (nagyobb számok is vannak benne, ha $k$ negatív). A legkisebb eleme $r = 3 = 23 - 4 \cdot 5$: ez a maradék. Még egy $b$-t levonva már negatív számot kapnánk.</figcaption>
+</figure>
+
+<div class="box proof">
+  <p><strong>Létezés.</strong> Tekintsük az
+  $$S = \{\, a - kb \;:\; k \text{ egész, és } a - kb \ge 0 \,\}$$
+  halmazt. Ez nem üres: a $k = -\abs{a}$ választással $a - kb = a + \abs{a}\cdot b \ge a + \abs{a} \ge 0$, hiszen $b \ge 1$, és $a + \abs{a}$ sosem negatív. Az $S$ nemnegatív egészekből áll, ezért van legkisebb eleme; legyen ez $r = a - qb$. Ekkor $a = qb + r$, és $r \ge 0$, mert $r \in S$.</p>
+  <p>Már csak $r \lt b$-t kell belátnunk. Tegyük fel indirekt, hogy $r \ge b$. Ekkor
+  $$r - b = a - (q + 1)\,b \ge 0,$$
+  tehát $r - b$ is eleme $S$-nek, ráadásul kisebb $r$-nél. Ez ellentmond annak, hogy $r$ a legkisebb elem. Így $0 \le r \lt b$.</p>
+  <p><strong>Egyértelműség.</strong> Tegyük fel, hogy $a = qb + r = q'b + r'$, ahol $0 \le r \lt b$ és $0 \le r' \lt b$. Átrendezve
+  $$r - r' = (q' - q)\,b,$$
+  tehát $b \mid r - r'$. Másrészt mindkét maradék a $[0;\,b[$ intervallumban van, így $-b \lt r - r' \lt b$, azaz $\abs{r - r'} \lt b$. Ha $r - r' \ne 0$ volna, akkor a 6. tulajdonság szerint $b \le \abs{r - r'}$ teljesülne, ami nem igaz. Tehát $r = r'$. Ekkor $(q' - q)\,b = 0$, és mivel $b \ne 0$, $q = q'$.</p>
+</div>
+
+<div class="box example" data-title="negatív osztandó">
+  <p>Mi a hányados és a maradék, ha $-23$-at osztjuk $5$-tel?</p>
+  <p>A $-23 = (-4)\cdot 5 - 3$ felírás <em>nem</em> jó, mert a $-3$ negatív. Egy $5$-öst „kölcsön kell venni”:
+  $$-23 = (-5)\cdot 5 + 2.$$
+  Itt $0 \le 2 \lt 5$, tehát az egyértelműség miatt $q = -5$ és $r = 2$. Ellenőrzés: $(-5)\cdot 5 + 2 = -25 + 2 = -23$.</p>
+</div>
+
+<div class="box cor" data-title="oszthatóság és maradék">
+  <p>Ha $b$ pozitív egész, akkor $b \mid a$ pontosan akkor, ha $a$-t $b$-vel osztva a maradék $0$.</p>
+</div>
+<p>Ha ugyanis $a = bk$, akkor $a = k \cdot b + 0$ egy megengedett felírás, és az egyértelműség miatt a maradék $0$. Megfordítva, ha a maradék $0$, akkor $a = q \cdot b$.</p>
+
+<h2>Közös osztók és a legnagyobb közös osztó</h2>
+<p>A 2. szinten két pozitív egész legnagyobb közös osztójával foglalkoztunk. Most a definíciót tetszőleges egészekre is kiterjesztjük.</p>
+
+<div class="box def" data-title="legnagyobb közös osztó">
+  <p>Ha $d \mid a$ és $d \mid b$, akkor $d$ az $a$ és $b$ <strong>közös osztója</strong>. Ha $a$ és $b$ nem mindkettő $0$, akkor a közös osztóik közül a legnagyobbat <strong>legnagyobb közös osztónak</strong> nevezzük. Jele: $\lnko(a;\,b)$.</p>
+</div>
+
+<p>Miért létezik ez a legnagyobb közös osztó? Az $1$ mindig közös osztó, tehát a közös osztók halmaza nem üres. Ha például $a \ne 0$, akkor a 6. tulajdonság szerint minden közös osztóra $\abs{d} \le \abs{a}$, így csak véges sok közös osztó van, és köztük van legnagyobb. Ez legalább $1$, tehát az lnko mindig <strong>pozitív</strong>. (Ha $a = b = 0$, akkor minden egész szám közös osztó, legnagyobb nincs, ezért $\lnko(0;\,0)$-t nem értelmezzük.)</p>
+
+<p>A definícióból azonnal adódik:</p>
+<ul>
+  <li>$\lnko(a;\,b) = \lnko(b;\,a)$, hiszen a „közös osztó” fogalma szimmetrikus;</li>
+  <li>$\lnko(a;\,b) = \lnko(\abs{a};\,\abs{b})$, mert $d$ pontosan akkor osztója $a$-nak, ha $-a$-nak (ha $a = dk$, akkor $-a = d\cdot(-k)$);</li>
+  <li>$\lnko(a;\,0) = \abs{a}$, ha $a \ne 0$, mert $a$ minden osztója a $0$-nak is osztója, és $a$ legnagyobb osztója $\abs{a}$.</li>
+</ul>
+
+<p>Az egész lecke kulcsa a következő egyszerű észrevétel.</p>
+
+<div class="box lemma" data-title="a kulcslemma">
+  <p>Legyenek $a$, $b$, $k$ egészek. Az $a$ és $b$ közös osztói pontosan ugyanazok, mint az $a - kb$ és $b$ közös osztói. Következésképpen (ha $a$ és $b$ nem mindkettő $0$)
+  $$\lnko(a;\,b) = \lnko(a - kb;\,b).$$
+  Speciálisan, ha $a = qb + r$ a maradékos osztás, akkor
+  $$\lnko(a;\,b) = \lnko(b;\,r).$$</p>
+</div>
+
+<div class="box proof">
+  <p>Ha $d \mid a$ és $d \mid b$, akkor $d$ osztja a lineáris kombinációjukat, az $a - kb = a\cdot 1 + b\cdot(-k)$ számot is. Megfordítva, ha $d \mid a - kb$ és $d \mid b$, akkor $d$ osztja az
+  $$(a - kb)\cdot 1 + b \cdot k = a$$
+  lineáris kombinációt is. A két számpár közös osztóinak halmaza tehát ugyanaz, így a legnagyobb elemük is ugyanaz. A „speciálisan” rész a $k = q$ választás: ekkor $a - qb = r$.</p>
+</div>
+
+<div class="box example" data-title="szomszédos számok és társaik">
+  <p><strong>a)</strong> Két szomszédos egész szám mindig relatív prím:
+  $$\begin{aligned}
+  \lnko(n + 1;\,n) &= \lnko\big((n + 1) - n;\,n\big)\\
+  &= \lnko(1;\,n) = 1.
+  \end{aligned}$$</p>
+  <p><strong>b)</strong> Ugyanígy, $k = 2$ választással:
+  $$\begin{aligned}
+  \lnko(2n + 1;\,n) &= \lnko\big((2n + 1) - 2n;\,n\big)\\
+  &= \lnko(1;\,n) = 1.
+  \end{aligned}$$</p>
+  <p><strong>c)</strong> Itt $k = 1$:
+  $$\begin{aligned}
+  &\lnko(n + 6;\,n + 2)\\
+  &\quad= \lnko\big((n + 6) - (n + 2);\,n + 2\big)\\
+  &\quad= \lnko(4;\,n + 2).
+  \end{aligned}$$
+  Ez $1$, $2$ vagy $4$ lehet, attól függően, hogy $n + 2$ a $4$ melyik osztójával osztható. Például $n = 1$-re $1$, $n = 0$-ra $2$, $n = 2$-re $4$.</p>
+</div>
+
+<h2>Az euklideszi algoritmus</h2>
+<p>A kulcslemma egy hatékony eljárást ad. Ha $a$-t elosztjuk $b$-vel, az lnko nem változik, de a nagyobbik szám helyére egy kisebb, a maradék kerül. Ezt ismételjük, amíg a maradék $0$ nem lesz.</p>
+
+<div class="box method" data-title="az euklideszi algoritmus">
+  <p>Legyen $a$ és $b$ pozitív egész. Végezzük el egymás után a következő maradékos osztásokat (minden lépésben az előző osztót osztjuk az előző maradékkal):
+  $$\begin{aligned}
+  a &= q_1 b + r_1, & 0 &\lt r_1 \lt b,\\
+  b &= q_2 r_1 + r_2, & 0 &\lt r_2 \lt r_1,\\
+  r_1 &= q_3 r_2 + r_3, & 0 &\lt r_3 \lt r_2,\\
+  &\;\;\vdots\\
+  r_{n-2} &= q_n r_{n-1} + r_n, & 0 &\lt r_n \lt r_{n-1},\\
+  r_{n-1} &= q_{n+1} r_n + 0.
+  \end{aligned}$$
+  Amikor a maradék először $0$, megállunk. <strong>Az utolsó, $0$-tól különböző maradék, $r_n$, éppen $\lnko(a;\,b)$.</strong> (Ha már az első osztás maradéka $0$, akkor $b \mid a$, és $\lnko(a;\,b) = b$.)</p>
+</div>
+
+<div class="box thm" data-title="az euklideszi algoritmus helyessége">
+  <p>Az euklideszi algoritmus véges sok lépés után megáll, és az utolsó nem nulla maradék $\lnko(a;\,b)$.</p>
+</div>
+
+<div class="box proof">
+  <p><strong>Megáll.</strong> A maradékokra $b \gt r_1 \gt r_2 \gt r_3 \gt \dots \ge 0$, hiszen minden maradék kisebb a saját osztójánál, és az osztó az előző maradék. Ez szigorúan csökkenő nemnegatív egészek sorozata, ilyen pedig nem folytatódhat a végtelenségig: minden lépésben legalább $1$-gyel csökken, így legfeljebb $b$ lépés után eléri a $0$-t.</p>
+  <p><strong>Jó eredményt ad.</strong> Minden sorra alkalmazzuk a kulcslemmát:
+  $$\begin{aligned}
+  \lnko(a;\,b) &= \lnko(b;\,r_1) = \lnko(r_1;\,r_2)\\
+  &= \dots = \lnko(r_{n-1};\,r_n)\\
+  &= \lnko(r_n;\,0) = r_n.
+  \end{aligned}$$
+  Az utolsó előtti egyenlőség azért igaz, mert $r_{n-1} = q_{n+1} r_n + 0$ is egy maradékos osztás.</p>
+</div>
+
+<p>Az algoritmusnak szemléletes geometriai jelentése is van. Egy $a \times b$-s téglalapból vágjunk le annyi $b$ oldalú négyzetet, amennyi csak lehet: ez $q_1$ darab, és marad egy $r_1 \times b$-s téglalap. Ebből most $r_1$ oldalú négyzeteket vágunk le, és így tovább. A legutolsó, legkisebb négyzet oldala az lnko: ezekkel a négyzetekkel az egész eredeti téglalap hézagmentesen kirakható, és ennél nagyobb négyzettel nem.</p>
+
+<figure class="geo" data-bbox="-0.2,10.3,12.6,-0.9" data-hint="Állítsd be a csúszkákkal a téglalap két oldalát (1 és 60 között)! Az azonos színű négyzetek egy-egy osztáshoz tartoznak.">
+  <script type="text/geo">
+    const fix = {fixed: true, highlight: false};
+    const sl = (y, v, name) => b.create('slider', [[0.4, y], [6.4, y], [1, v, 60]], {
+      name, snapWidth: 1, digits: 0, precision: 0, withTicks: false,
+      label: {fontSize: 15, strokeColor: C.fg}
+    });
+    const sa = sl(9.6, 42, 'a');
+    const sb = sl(8.6, 30, 'b');
+    const A = () => Math.round(sa.Value());
+    const B = () => Math.round(sb.Value());
+    const pal = [C.blue, C.orange, C.green, C.purple, C.teal, C.red, C.yellow, C.gray];
+    const X0 = 0.4, W = 10.2, H = 7.6;
+    let key = '', sq = [], steps = [], s = 1;
+    function lay() {
+      const a = A(), c = B(), k = a + ',' + c;
+      if (k === key) return;
+      key = k; sq = []; steps = [];
+      s = Math.min(W / a, H / c);
+      let x = 0, y = 0, w = a, h = c, st = 0;
+      while (w > 0 && h > 0) {
+        if (w >= h) {
+          const q = Math.floor(w / h);
+          for (let i = 0; i < q; i++) sq.push([x + i * h, y, h, st]);
+          steps.push([w, q, h, w - q * h]); x += q * h; w -= q * h;
+        } else {
+          const q = Math.floor(h / w);
+          for (let i = 0; i < q; i++) sq.push([x, y + i * w, w, st]);
+          steps.push([h, q, w, h - q * w]); y += q * w; h -= q * w;
+        }
+        st++;
+      }
+    }
+    // egy görbe színenként: az adott színű négyzetek, NaN-nal elválasztva
+    pal.forEach((col, ci) => {
+      const cv = b.create('curve', [[0], [0]], {...fix, strokeColor: C.fg, strokeWidth: 1.2, fillColor: col, fillOpacity: 0.34});
+      cv.updateDataArray = function () {
+        lay();
+        const X = [], Y = [];
+        for (const [x, y, d, st] of sq) {
+          if (st % pal.length !== ci) continue;
+          const x1 = X0 + x * s, y1 = y * s, x2 = x1 + d * s, y2 = y1 + d * s;
+          X.push(x1, x2, x2, x1, x1, NaN); Y.push(y1, y1, y2, y2, y1, NaN);
+        }
+        this.dataX = X; this.dataY = Y;
+      };
+    });
+    // a téglalap kerete
+    const fr = b.create('curve', [[0], [0]], {...fix, strokeColor: C.fg, strokeWidth: 2.2});
+    fr.updateDataArray = function () {
+      lay();
+      const x2 = X0 + A() * s, y2 = B() * s;
+      this.dataX = [X0, x2, x2, X0, X0]; this.dataY = [0, 0, y2, y2, 0];
+    };
+    b.create('text', [() => { lay(); return X0 + A() * s / 2; }, -0.45, 'a'],
+      {...fix, anchorX: 'middle', anchorY: 'middle', fontSize: 16, cssStyle: 'font-style:italic'});
+    b.create('text', [() => { lay(); return X0 + A() * s + 0.2; }, () => { lay(); return B() * s / 2; }, 'b'],
+      {...fix, anchorX: 'left', anchorY: 'middle', fontSize: 16, cssStyle: 'font-style:italic'});
+    // a lépések listája az ábra alatt
+    const fig = b.containerObj.closest('figure');
+    let panel = fig.querySelector('.euklid-lepesek');
+    if (!panel) {
+      panel = document.createElement('div');
+      panel.className = 'euklid-lepesek';
+      panel.setAttribute('aria-live', 'polite');
+      b.containerObj.after(panel);
+    }
+    panel.style.cssText = 'display:table;margin:.5rem auto .2rem;text-align:left;line-height:1.6;font-variant-numeric:tabular-nums;';
+    let shown = '';
+    const render = () => {
+      lay();
+      if (shown === key) return;
+      shown = key;
+      const sw = (i) => '<span style="display:inline-block;width:.85em;height:.85em;margin-right:.5em;vertical-align:-.1em;border:1px solid ' + C.fg + ';background:' + pal[i % pal.length] + ';opacity:.6"></span>';
+      let h = steps.map(([u, q, v, r], i) => '<div>' + sw(i) + u + ' = ' + q + ' · ' + v + ' + ' + r +
+        '<span style="color:' + C.muted + '"> &nbsp;(' + q + ' db ' + v + ' oldalú négyzet)</span></div>').join('');
+      const g = steps[steps.length - 1][2];
+      h += '<div style="margin-top:.2rem"><strong>lnko(' + A() + '; ' + B() + ') = ' + g + '</strong>: a legkisebb négyzet oldala.</div>';
+      panel.innerHTML = h;
+    };
+    render();
+    b.on('update', render);
+  </script>
+  <figcaption>Az euklideszi algoritmus négyzetekre vágással. Minden osztás egy színnek felel meg: $a = q \cdot b + r$ esetén $q$ darab $b$ oldalú négyzetet vágunk le, és egy $r$ szélességű csík marad. Próbáld ki a $42$ és $30$, a $60$ és $35$, majd az $55$ és $34$ számpárt! Az utóbbinál nagyon sok, egyre kisebb négyzet keletkezik.</figcaption>
+</figure>
+
+<div class="box example" data-title="$\lnko(9\,991;\,8\,633)$ – a bevezető kérdés">
+  <p>Az osztásokat egymás alá írjuk; minden sorban az előző sor osztóját osztjuk az előző sor maradékával:
+  $$\begin{aligned}
+  9\,991 &= 1 \cdot 8\,633 + 1\,358,\\
+  8\,633 &= 6 \cdot 1\,358 + 485,\\
+  1\,358 &= 2 \cdot 485 + 388,\\
+  485 &= 1 \cdot 388 + 97,\\
+  388 &= 4 \cdot 97 + 0.
+  \end{aligned}$$
+  Az utolsó nem nulla maradék $97$, tehát $\lnko(9\,991;\,8\,633) = 97$. Öt osztás – egyetlen prímmel sem kellett próbálkozni.</p>
+  <p><strong>Ellenőrzés:</strong> $9\,991 = 97 \cdot 103$ és $8\,633 = 97 \cdot 89$. Mellékesen azt is megkaptuk, hogy
+  $$\frac{8\,633}{9\,991} = \frac{89}{103},$$
+  és ez a tört már nem egyszerűsíthető tovább, mert a számláló és a nevező lnko-val egyszerűsítve relatív prímek lesznek. (Ezt hamarosan be is bizonyítjuk.)</p>
+</div>
+
+<p>Az algoritmus helyességének bizonyításából egy olyan tény is kiesik, amelyet a 2. szinten még csak a prímtényezős felbontásból láttunk.</p>
+
+<div class="box cor" data-title="a közös osztók az lnko osztói">
+  <p>Ha $a$ és $b$ nem mindkettő $0$, akkor az $a$ és $b$ közös osztói pontosan a $\lnko(a;\,b)$ osztói. Különösen: <strong>minden közös osztó osztja az lnko-t.</strong></p>
+</div>
+
+<div class="box proof">
+  <p>Elég pozitív $a$ és $b$ esetén belátni, mert az előjel nem számít, ha pedig az egyik szám $0$, az állítás nyilvánvaló. A kulcslemma szerint az algoritmus minden lépésében a közös osztók <em>halmaza</em> nem változik (nemcsak a legnagyobb eleme). Így $a$ és $b$ közös osztói ugyanazok, mint $r_n$ és $0$ közös osztói. Mivel minden szám osztója a $0$-nak, ezek éppen az $r_n = \lnko(a;\,b)$ osztói.</p>
+</div>
+
+<div class="box history">
+  <p>Az eljárás Eukleidész <em>Elemek</em> című művének VII. könyvében szerepel (i. e. 300 körül), és valószínűleg még régebbi. Az egyik legrégebbi ma is használt algoritmus: a számítógépek a törtek egyszerűsítésétől a titkosításig ma is ezt futtatják. 1844-ben Gabriel Lamé francia mérnök és matematikus bebizonyította, hogy az osztások száma legfeljebb ötször annyi, ahány jegyű a kisebbik szám. Ez volt az egyik első tétel, amely egy algoritmus <em>gyorsaságát</em> vizsgálta.</p>
+</div>
+
+<h2>Visszahelyettesítés: az lnko mint lineáris kombináció</h2>
+<p>Az euklideszi algoritmus sorai nemcsak az lnko-t adják meg. Ha visszafelé olvassuk őket, az lnko-t a két eredeti szám lineáris kombinációjaként is felírhatjuk. Nézzünk először egy példát!</p>
+
+<div class="box example" data-title="$\lnko(1\,071;\,462)$ felírása">
+  <p><strong>1. Az algoritmus.</strong>
+  $$\begin{aligned}
+  1\,071 &= 2 \cdot 462 + 147,\\
+  462 &= 3 \cdot 147 + 21,\\
+  147 &= 7 \cdot 21 + 0.
+  \end{aligned}$$
+  Tehát $\lnko(1\,071;\,462) = 21$.</p>
+  <p><strong>2. Minden maradékot kifejezünk</strong> (az utolsó előtti sortól felfelé):
+  $$\begin{aligned}
+  21 &= 462 - 3 \cdot 147,\\
+  147 &= 1\,071 - 2 \cdot 462.
+  \end{aligned}$$</p>
+  <p><strong>3. Visszahelyettesítünk.</strong> Az első sorba a $147$ helyére beírjuk a második sor jobb oldalát, és a $462$-t, illetve az $1\,071$-et „betűként” kezelve összevonunk:
+  $$\begin{aligned}
+  21 &= 462 - 3\cdot(1\,071 - 2 \cdot 462)\\
+  &= 462 - 3 \cdot 1\,071 + 6 \cdot 462\\
+  &= 7 \cdot 462 - 3 \cdot 1\,071.
+  \end{aligned}$$</p>
+  <p><strong>4. Ellenőrzés:</strong> $7 \cdot 462 = 3\,234$, $\;3 \cdot 1\,071 = 3\,213$, és $3\,234 - 3\,213 = 21$. Valóban $1\,071 \cdot (-3) + 462 \cdot 7 = 21$.</p>
+</div>
+
+<div class="box thm" data-title="Bézout-tétel: az lnko mint lineáris kombináció">
+  <p>Ha az $a$ és $b$ egészek nem mindkettő $0$-k, akkor vannak olyan $x$ és $y$ egészek, amelyekre
+  $$ax + by = \lnko(a;\,b).$$</p>
+</div>
+
+<div class="box proof">
+  <p>Először legyen $a$ és $b$ pozitív, és futtassuk le az euklideszi algoritmust. A rövidség kedvéért jelölje $r_{-1} = a$ és $r_0 = b$; így az algoritmus minden sora
+  $$r_{i-2} = q_i\, r_{i-1} + r_i$$
+  alakú, és $r_n = \lnko(a;\,b)$. Megmutatjuk, hogy <em>minden</em> $r_i$ felírható $a$ és $b$ lineáris kombinációjaként.</p>
+  <p>Az $r_{-1} = a = a\cdot 1 + b \cdot 0$ és az $r_0 = b = a \cdot 0 + b \cdot 1$ ilyen. Tegyük fel indirekt, hogy van olyan maradék, amely nem írható fel így, és legyen $r_i$ a legkisebb indexű ilyen. Ekkor $i \ge 1$, és a két előző, $r_{i-2}$ és $r_{i-1}$ már felírható:
+  $$r_{i-2} = ax + by, \qquad r_{i-1} = ax' + by'.$$
+  De akkor
+  $$\begin{aligned}
+  r_i &= r_{i-2} - q_i\, r_{i-1}\\
+  &= ax + by - q_i\,(ax' + by')\\
+  &= a\,(x - q_i x') + b\,(y - q_i y'),
+  \end{aligned}$$
+  és ez is lineáris kombináció. Ez ellentmondás, tehát minden maradék, így $r_n = \lnko(a;\,b)$ is felírható.</p>
+  <p>Ha $a$ vagy $b$ negatív, használjuk, hogy $\lnko(a;\,b) = \lnko(\abs{a};\,\abs{b})$: ha $\abs{a}x + \abs{b}y = d$, akkor az $x$, illetve $y$ előjelét szükség szerint megfordítva $a$-ra és $b$-re is kapunk felírást. Ha pedig $b = 0$, akkor $\lnko(a;\,0) = \abs{a} = a \cdot (\pm 1) + 0 \cdot 0$.</p>
+</div>
+
+<p>A bizonyítás egy második, sokszor kényelmesebb számolási módot is mutat: nem kell visszafelé haladni, hanem az algoritmussal <em>együtt</em>, előre is számolhatjuk az együtthatókat.</p>
+
+<div class="box method" data-title="az együtthatók táblázata">
+  <p>Írjuk az első két sorba: $a = a\cdot 1 + b\cdot 0$ és $b = a\cdot 0 + b \cdot 1$, vagyis az $(x;\,y)$ együtthatópárok $(1;\,0)$ és $(0;\,1)$. Ezután minden új sort a fölötte lévő két sorból kapunk: a kettővel feljebbi sorból kivonjuk az eggyel feljebbi sor $q$-szorosát, ahol $q$ a két feljebbi maradék osztásának hányadosa. Ezt a műveletet a maradékkal és mindkét együtthatóval is elvégezzük. Mivel minden sorban $\text{maradék} = a\,x + b\,y$ teljesül, az utolsó nem nulla maradék sorában ott áll a keresett $x$ és $y$.</p>
+</div>
+
+<div class="box example" data-title="a bevezető egyenlet megoldása">
+  <p>Keressünk $x$-et és $y$-t, amelyekre $9\,991\,x + 8\,633\,y = 97$! Az algoritmus hányadosai (lásd fent): $1, 6, 2, 1$.</p>
+  <table>
+    <thead><tr><th>sor</th><th>maradék</th><th>hányados</th><th>$x$</th><th>$y$</th></tr></thead>
+    <tbody>
+      <tr><td>1.</td><td>$9\,991$</td><td></td><td>$1$</td><td>$0$</td></tr>
+      <tr><td>2.</td><td>$8\,633$</td><td></td><td>$0$</td><td>$1$</td></tr>
+      <tr><td>3.</td><td>$1\,358$</td><td>$1$</td><td>$1$</td><td>$-1$</td></tr>
+      <tr><td>4.</td><td>$485$</td><td>$6$</td><td>$-6$</td><td>$7$</td></tr>
+      <tr><td>5.</td><td>$388$</td><td>$2$</td><td>$13$</td><td>$-15$</td></tr>
+      <tr><td>6.</td><td>$97$</td><td>$1$</td><td>$-19$</td><td>$22$</td></tr>
+    </tbody>
+  </table>
+  <p>A $k$-adik sor (a 3. sortól kezdve) $=$ a $(k-2)$-edik sor $- \,q \,\cdot$ a $(k-1)$-edik sor, ahol $q$ a $k$-adik sorban álló hányados. Például a 4. sorban: $x = 0 - 6 \cdot 1 = -6$ és $y = 1 - 6\cdot(-1) = 7$. Tényleg:
+  $$\begin{aligned}
+  &9\,991 \cdot (-6) + 8\,633 \cdot 7\\
+  &\quad= -59\,946 + 60\,431 = 485.
+  \end{aligned}$$</p>
+  <p>Az utolsó sorból: $x = -19$, $y = 22$. Ellenőrzés:
+  $$\begin{aligned}
+  &9\,991 \cdot (-19) + 8\,633 \cdot 22\\
+  &\quad= -189\,829 + 189\,926 = 97.
+  \end{aligned}$$
+  A bevezető kérdésre tehát igen a válasz.</p>
+</div>
+
+<div class="box note" data-title="a felírás nem egyértelmű">
+  <p>Ha $ax + by = d$, akkor
+  $$\begin{aligned}
+  &a\,(x + b) + b\,(y - a)\\
+  &\quad= ax + ab + by - ab = d
+  \end{aligned}$$
+  is teljesül. Például
+  $$1\,071 \cdot 459 + 462 \cdot (-1\,064) = 21$$
+  is jó felírás. A Bézout-tétel csak azt állítja, hogy <em>van</em> megfelelő $x$, $y$; azt, hogy pontosan melyek a megfelelő párok, a lineáris diofantoszi egyenletekről szóló leckében vizsgáljuk.</p>
+</div>
+
+<p>A Bézout-tételnek két azonnali következménye van, amelyeket a továbbiakban sokszor használunk.</p>
+
+<div class="box cor" data-title="a relatív prímség jellemzése">
+  <p>Az $a$ és $b$ pontosan akkor relatív prímek (azaz $\lnko(a;\,b) = 1$), ha vannak olyan $x$, $y$ egészek, amelyekre $ax + by = 1$.</p>
+</div>
+<div class="box proof">
+  <p>Ha $\lnko(a;\,b) = 1$, a Bézout-tétel ilyen $x$-et és $y$-t ad. Megfordítva, ha $ax + by = 1$, akkor $a$ és $b$ minden pozitív közös osztója osztja az $1$-et (5. tulajdonság), tehát csak az $1$ lehet.</p>
+</div>
+
+<div class="box cor" data-title="egyszerűsítés az lnko-val">
+  <p>Ha $d = \lnko(a;\,b)$, és $a = d\,a'$, $b = d\,b'$, akkor $\lnko(a';\,b') = 1$.</p>
+</div>
+<div class="box proof">
+  <p>A Bézout-tétel szerint $ax + by = d$, azaz $d\,a'x + d\,b'y = d$. Mindkét oldalt $d$-vel elosztva (ez nem $0$): $a'x + b'y = 1$. Az előző következmény szerint $\lnko(a';\,b') = 1$.</p>
+</div>
+
+<details class="more"><summary>Kitekintés: az lnko a legkisebb pozitív lineáris kombináció</summary>
+  <p>A Bézout-tételnek van egy rövid, „algoritmus nélküli” bizonyítása is, amely a legkisebb elem elvén alapul. Legyen $L$ az $a$ és $b$ pozitív lineáris kombinációinak halmaza. Ez nem üres ($a^2 + b^2 \gt 0$ benne van), ezért van legkisebb eleme: $m = ax_0 + by_0$.</p>
+  <p>Állítjuk, hogy $m \mid a$. Osszuk el $a$-t $m$-mel: $a = qm + r$, $0 \le r \lt m$. Ekkor
+  $$r = a - qm = a\,(1 - qx_0) + b\,(-qy_0)$$
+  is lineáris kombináció. Ha $r$ pozitív volna, $L$-nek $m$-nél kisebb eleme lenne, ami lehetetlen. Tehát $r = 0$, és $m \mid a$. Ugyanígy $m \mid b$. Így $m$ közös osztó, vagyis $m \le \lnko(a;\,b)$. Másrészt az lnko osztja az $m = ax_0 + by_0$ lineáris kombinációt, így $\lnko(a;\,b) \le m$. Tehát $m = \lnko(a;\,b)$.</p>
+  <p>Ez a bizonyítás szép, de nem mondja meg, <em>hogyan</em> találjuk meg $x_0$-t és $y_0$-t. Az euklideszi algoritmus viszont ki is számolja őket.</p>
+</details>
+
+<h2 id="relativ">Relatív prímek</h2>
+<p>A figyelmeztetésben láttuk, hogy $6 \mid 4 \cdot 9$, de a $6$ egyik tényezőnek sem osztója. A baj az, hogy a $6$ két „része” két különböző tényezőben van: a $2$ a $4$-ben, a $3$ a $9$-ben. Ha azonban $a$-nak semmi köze $b$-hez, vagyis relatív prímek, akkor $a$ a $bc$ szorzatnak csak a $c$ tényezőjéből „vehet” osztót.</p>
+
+<div class="box thm" data-title="relatív prím tényező elhagyása">
+  <p>Ha $a \mid bc$ és $\lnko(a;\,b) = 1$, akkor $a \mid c$.</p>
+</div>
+
+<div class="box proof">
+  <p>Mivel $\lnko(a;\,b) = 1$, a Bézout-tétel szerint van olyan $x$ és $y$ egész, amelyre
+  $$ax + by = 1.$$
+  Szorozzuk meg mindkét oldalt $c$-vel:
+  $$c = a\,(cx) + (bc)\,y.$$
+  Az $a$ osztja önmagát, és a feltétel szerint osztja $bc$-t is. Így osztja ezek lineáris kombinációját, a jobb oldalt, vagyis $c$-t.</p>
+</div>
+
+<div class="box cor" data-title="relatív prím osztók szorzata">
+  <p>Ha $a \mid c$, $b \mid c$ és $\lnko(a;\,b) = 1$, akkor $ab \mid c$.</p>
+</div>
+
+<div class="box proof">
+  <p>Mivel $a \mid c$, ezért $c = ak$ valamilyen $k$ egészre. Ekkor $b \mid ak$, és $\lnko(b;\,a) = 1$, ezért az előző tétel szerint $b \mid k$, azaz $k = bl$. Így $c = abl$, tehát $ab \mid c$.</p>
+</div>
+
+<p>Ez az eredmény indokolja az „összetett” oszthatósági szabályokat. Egy szám pontosan akkor osztható $6$-tal, ha osztható $2$-vel és $3$-mal is, mert $\lnko(2;\,3) = 1$. Hasonlóan $12$-vel akkor, ha $3$-mal és $4$-gyel is osztható. De $2$-vel és $6$-tal való oszthatóságból nem következik a $12$-vel való oszthatóság: a $6$ osztható $2$-vel és $6$-tal, de $12$-vel nem.</p>
+
+<div class="box example" data-title="$24 \mid n^2 - 1$">
+  <p>Bizonyítsuk be, hogy ha az $n$ egész szám se $2$-vel, se $3$-mal nem osztható, akkor $24 \mid n^2 - 1$!</p>
+  <p><strong>Terv.</strong> $24 = 8 \cdot 3$ és $\lnko(8;\,3) = 1$, tehát elég külön belátni, hogy $8 \mid n^2 - 1$ és $3 \mid n^2 - 1$.</p>
+  <p><strong>A $8$.</strong> Az $n$ páratlan, tehát $n = 2k + 1$ valamilyen $k$ egészre. Ekkor
+  $$n^2 - 1 = 4k^2 + 4k = 4k\,(k + 1).$$
+  A $k$ és a $k + 1$ közül az egyik páros, ezért $k(k + 1)$ páros, és így $4k(k + 1)$ osztható $8$-cal.</p>
+  <p><strong>A $3$.</strong> A $3$-mal nem osztható számok négyzete $3$-mal osztva $1$ maradékot ad (ezt a 3. szinten láttuk: $n = 3m \pm 1$ esetén $n^2 = 9m^2 \pm 6m + 1$). Tehát $3 \mid n^2 - 1$.</p>
+  <p><strong>Összerakás.</strong> $8 \mid n^2 - 1$, $3 \mid n^2 - 1$ és $\lnko(8;\,3) = 1$, ezért a következmény szerint $24 \mid n^2 - 1$. Például $n = 5$-re $24$, $n = 7$-re $48$, $n = 11$-re $120$.</p>
+</div>
+
+<h2>Az lnko és az lkkt szorzata</h2>
+<p>Emlékeztetőül: két pozitív egész szám <strong>legkisebb közös többszöröse</strong>, $\lkkt(a;\,b)$, a pozitív közös többszöröseik közül a legkisebb. A 2. szinten a prímtényezős felbontásból azt is láthattuk, hogy például $\lnko(12;\,18) = 6$ és $\lkkt(12;\,18) = 36$, a szorzatuk pedig $6 \cdot 36 = 216 = 12 \cdot 18$. Most ezt általánosan, felbontás nélkül bizonyítjuk.</p>
+
+<div class="box thm" data-title="az lnko és az lkkt kapcsolata">
+  <p>Ha $a$ és $b$ pozitív egészek, akkor
+  $$\lnko(a;\,b) \cdot \lkkt(a;\,b) = a \cdot b.$$
+  Ezen felül $a$ és $b$ minden közös többszöröse az $\lkkt(a;\,b)$ többszöröse.</p>
+</div>
+
+<div class="box proof">
+  <p>Legyen $d = \lnko(a;\,b)$, és írjuk fel: $a = d\,a'$, $b = d\,b'$. Az „egyszerűsítés az lnko-val” következmény szerint $\lnko(a';\,b') = 1$. Legyen
+  $$m = d\,a'b' = \frac{ab}{d}.$$
+  Azt kell belátnunk, hogy $m = \lkkt(a;\,b)$.</p>
+  <p><strong>$m$ közös többszörös:</strong> $m = (d\,a')\,b' = a\,b'$, és $m = (d\,b')\,a' = b\,a'$. Tehát $a \mid m$ és $b \mid m$, és $m$ pozitív.</p>
+  <p><strong>Minden közös többszörös $m$ többszöröse:</strong> legyen $M$ egy közös többszörös. Mivel $a \mid M$, $M = ak = d\,a'k$ valamilyen $k$ egészre. Mivel $b \mid M$, ezért $d\,b' \mid d\,a'k$, és a $d$-vel egyszerűsítve (8. tulajdonság) $b' \mid a'k$. Mivel $\lnko(b';\,a') = 1$, a relatív prím tényező elhagyása szerint $b' \mid k$, azaz $k = b'\,t$. Így
+  $$M = d\,a'b'\,t = m\,t.$$</p>
+  <p><strong>$m$ a legkisebb:</strong> ha $M$ pozitív közös többszörös, akkor $M = mt$, ahol $t$ pozitív egész, tehát $M \ge m$. Így $m$ a legkisebb pozitív közös többszörös: $m = \lkkt(a;\,b)$, és $d \cdot m = ab$.</p>
+</div>
+
+<div class="box example" data-title="lkkt az euklideszi algoritmussal">
+  <p>Mennyi $\lkkt(1\,071;\,462)$?</p>
+  <p>Fentebb kiszámoltuk, hogy $\lnko(1\,071;\,462) = 21$. A tétel szerint
+  $$\begin{aligned}
+  \lkkt(1\,071;\,462) &= \frac{1\,071 \cdot 462}{21}\\
+  &= 51 \cdot 462 = 23\,562.
+  \end{aligned}$$
+  Ügyes sorrend: előbb osztunk, $1\,071 : 21 = 51$, és csak utána szorzunk, így kisebb számokkal kell dolgozni.</p>
+</div>
+
+<div class="box example" data-title="számpárok adott lnko-val és lkkt-vel">
+  <p>Melyik az a két pozitív egész szám, amelyek legnagyobb közös osztója $6$, legkisebb közös többszöröse $90$?</p>
+  <p>Legyen $a = 6a'$, $b = 6b'$, ahol $\lnko(a';\,b') = 1$. A tétel szerint $ab = 6 \cdot 90 = 540$, azaz $36\,a'b' = 540$, így $a'b' = 15$. A $15$ felbontásai két pozitív tényező szorzatára: $1 \cdot 15$ és $3 \cdot 5$. Mindkét párban relatív prímek a tényezők. Ezért a megoldások ($a \le b$ esetén):
+  $$(a;\,b) = (6;\,90) \quad\text{vagy}\quad (a;\,b) = (18;\,30).$$
+  Ellenőrzés: $\lnko(18;\,30) = 6$, és $\lkkt(18;\,30) = 540 : 6 = 90$.</p>
+  <p><strong>Mire figyeljünk?</strong> Az $a'b' = 15$ feltétel önmagában nem elég, a relatív prímséget is meg kell követelni. Ha például $\lnko = 2$ és $\lkkt = 24$ lenne a feltétel, akkor $a'b' = 12$, de a $2 \cdot 6$ felbontás nem jó, mert $\lnko(2;\,6) = 2$. Valóban, $\lnko(4;\,12) = 4$, nem $2$.</p>
+</div>
+
+<div class="box warn" data-title="csak két számra igaz">
+  <p>Három számra a szorzatképlet nem érvényes: $\lnko(2;\,2;\,2) = 2$ és $\lkkt(2;\,2;\,2) = 2$, a szorzatuk $4$, a három szám szorzata viszont $8$.</p>
+</div>
+
+<h2>További kidolgozott példák</h2>
+
+<div class="box example" data-title="lnko betűs kifejezésekkel">
+  <p>Mennyi lehet $\lnko(n^2 + 1;\,n + 1)$, ha $n$ nemnegatív egész?</p>
+  <p><strong>Ötlet.</strong> Az euklideszi algoritmus lépései betűs kifejezésekkel is működnek: a kulcslemma szerint $n^2 + 1$-ből levonhatjuk az $n + 1$ bármely egész szeresét. Olyan szorzót keresünk, amelytől az $n^2$ eltűnik. Mivel $(n - 1)(n + 1) = n^2 - 1$, ezért
+  $$n^2 + 1 = (n - 1)(n + 1) + 2.$$</p>
+  <p><strong>Számolás.</strong> A kulcslemma ($k = n - 1$ választással) szerint
+  $$\lnko(n^2 + 1;\,n + 1) = \lnko(2;\,n + 1).$$
+  Ez $2$, ha $n + 1$ páros, és $1$, ha $n + 1$ páratlan. Tehát az lnko <strong>$2$, ha $n$ páratlan</strong>, és <strong>$1$, ha $n$ páros</strong>.</p>
+  <p><strong>Ellenőrzés:</strong> $n = 3$: $\lnko(10;\,4) = 2$. $\;n = 4$: $\lnko(17;\,5) = 1$.</p>
+  <p><strong>Mire figyeljünk?</strong> A $(n - 1)(n + 1) + 2$ felírás $n = 0$-ra nem maradékos osztás (a hányados $-1$), de ez nem baj: a kulcslemma tetszőleges egész $k$-ra igaz.</p>
+</div>
+
+<div class="box example" data-title="egy törtet egyszerűsíteni – vagy nem">
+  <p>Egyszerűsíthető-e a $\dfrac{391}{299}$ tört? Ha igen, egyszerűsítsük!</p>
+  <p>Az euklideszi algoritmus:
+  $$\begin{aligned}
+  391 &= 1 \cdot 299 + 92,\\
+  299 &= 3 \cdot 92 + 23,\\
+  92 &= 4 \cdot 23 + 0.
+  \end{aligned}$$
+  Tehát $\lnko(391;\,299) = 23$, és $391 = 23 \cdot 17$, $299 = 23 \cdot 13$, így
+  $$\frac{391}{299} = \frac{17}{13}.$$
+  Az eredmény tovább nem egyszerűsíthető, mert az lnko-val egyszerűsítve a számláló és a nevező relatív prímek lesznek.</p>
+</div>
+
+<details class="more"><summary>Kitekintés: a Fibonacci-számok legnagyobb közös osztója</summary>
+  <p>A Fibonacci-számok sorozatában az első két tag $1$, és minden további tag az előző kettő összege:
+  $$1,\ 1,\ 2,\ 3,\ 5,\ 8,\ 13,\ 21,\ 34,\ 55,\ 89,\ 144,\ \dots$$
+  Jelölje $F_n$ az $n$-edik tagot: $F_1 = F_2 = 1$, és $F_{n+1} = F_n + F_{n-1}$.</p>
+  <p><strong>Szomszédos Fibonacci-számok relatív prímek.</strong> A kulcslemmát ismételve:
+  $$\begin{aligned}
+  \lnko(F_{n+1};\,F_n) &= \lnko(F_n;\,F_{n-1})\\
+  &= \dots = \lnko(F_2;\,F_1) = 1.
+  \end{aligned}$$
+  Közben az euklideszi algoritmus minden hányadosa $1$ (kivéve a legutolsót), tehát a maradékok a lehető leglassabban csökkennek. Az ábrán az $a = 55$, $b = 34$ beállítással nyolc osztást láthatsz. Lamé tétele éppen ezen alapul: a Fibonacci-számpárok a „legrosszabb esetek”.</p>
+  <p><strong>Egy meglepő tétel.</strong> $\lnko(F_m;\,F_n) = F_{\lnko(m;\,n)}$. Például
+  $$\lnko(F_{12};\,F_{18}) = \lnko(144;\,2\,584) = 8 = F_6,$$
+  és valóban $\lnko(12;\,18) = 6$. A bizonyítás vázlata: az
+  $$F_{m+n} = F_{m+1}F_n + F_m F_{n-1}$$
+  azonosságból (amelyet később a teljes indukció módszerével lehet igazolni) a kulcslemma és a relatív prímekről tanultak segítségével $\lnko(F_{m+n};\,F_n) = \lnko(F_m;\,F_n)$ következik. Az indexekkel tehát ugyanaz történik, mint a kivonásos euklideszi algoritmusban: $(m + n;\,n) \to (m;\,n)$. Így a folyamat végén az indexek lnko-ja áll elő.</p>
+</details>
+
+<h2>Gyakori hibák</h2>
+
+<div class="box warn" data-title="nem a hányados az lnko">
+  <p>Az euklideszi algoritmusban az lnko az <strong>utolsó nem nulla maradék</strong>, vagyis annak a sornak az osztója, amelyben a maradék $0$. Nem a $0$, és nem is az utolsó hányados. A $147 = 7 \cdot 21 + 0$ sorban az lnko a $21$, nem a $7$.</p>
+</div>
+
+<div class="box warn" data-title="rossz számot osztunk">
+  <p>Minden új sorban az <em>előző osztót</em> osztjuk az <em>előző maradékkal</em>. Gyakori hiba, hogy valaki mindig az eredeti $a$-t osztja tovább: a $9\,991$-et osztja $1\,358$-cal, aztán $485$-tel, és így tovább. Ez nem az euklideszi algoritmus, és általában rossz eredményt ad.</p>
+</div>
+
+<div class="box warn" data-title="visszahelyettesítéskor ne számold ki a szorzatokat">
+  <p>A visszahelyettesítés közben a két eredeti számot ($a$-t és $b$-t) és a köztes maradékokat végig „betűként” kell kezelni. Ha a $462 - 3 \cdot (1\,071 - 2 \cdot 462)$ kifejezést egyszerűen kiszámoljuk, csak a $21$-et kapjuk vissza, a felírást nem. Csak azonos számokat vonjunk össze: $462 + 6 \cdot 462 = 7 \cdot 462$. A végén pedig mindig ellenőrizzünk!</p>
+</div>
+
+<div class="box warn" data-title="a relatív prímség feltétele nem hagyható el">
+  <p>Az „$a \mid bc \Rightarrow a \mid c$” következtetés csak $\lnko(a;\,b) = 1$ esetén jogos: $6 \mid 4 \cdot 3$, de $6 \nmid 3$. Az „$a \mid c,\ b \mid c \Rightarrow ab \mid c$” is csak relatív prím $a$-ra és $b$-re igaz. Mindig ellenőrizd a feltételt, mielőtt alkalmazod!</p>
+</div>
+
+<div class="box warn" data-title="negatív maradék">
+  <p>A maradék sosem negatív. $-17$-et $3$-mal osztva a maradék nem $-2$, hanem $1$, mert $-17 = (-6) \cdot 3 + 1$.</p>
+</div>
+
+<h2>Feladatok</h2>
+
+<div class="exercise" data-difficulty="1">
+  <p>Mi a hányados és mi a maradék, ha $-47$-et osztjuk $6$-tal? Írd be a maradékot!</p>
+  <div class="check" data-answer="1" data-label="$r =$"></div>
+  <details class="hint"><p>A $6$-nak azt a többszörösét keresd, amely $-47$-nél nem nagyobb, de a lehető legközelebb van hozzá!</p></details>
+  <details class="solution"><p>A $6$ többszörösei $-47$ közelében: $-42$ és $-48$. A $-42$ nagyobb $-47$-nél, ezért nem jó (negatív maradékot adna: $-47 = (-7)\cdot 6 - 5$). A $-48 \le -47$, így
+  $$-47 = (-8) \cdot 6 + 1,$$
+  és $0 \le 1 \lt 6$. A hányados $q = -8$, a maradék $r = 1$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="1">
+  <p>Melyik állítás igaz <em>minden</em> $a$, $b$, $c$ egész számra? (Több helyes válasz is lehet.)</p>
+  <ul class="mc">
+    <li data-correct>Ha $3 \mid a$ és $3 \mid b$, akkor $3 \mid 5a - 7b$.</li>
+    <li>Ha $6 \mid a + b$, akkor $6 \mid a$ vagy $6 \mid b$.</li>
+    <li data-correct>Ha $a \mid b$ és $b \mid c$, akkor $a \mid c$.</li>
+    <li>Ha $4 \mid c$ és $6 \mid c$, akkor $24 \mid c$.</li>
+    <li data-correct>Ha $5 \mid 7c$, akkor $5 \mid c$.</li>
+  </ul>
+  <details class="solution"><ul>
+    <li><strong>Igaz:</strong> az $5a - 7b$ az $a$ és $b$ lineáris kombinációja ($x = 5$, $y = -7$), és ezt osztja minden közös osztó.</li>
+    <li><strong>Hamis:</strong> $a = 2$, $b = 4$ esetén $6 \mid 6$, de $6 \nmid 2$ és $6 \nmid 4$.</li>
+    <li><strong>Igaz:</strong> ez a tranzitivitás.</li>
+    <li><strong>Hamis:</strong> $c = 12$ ellenpélda. (A $4$ és a $6$ nem relatív prímek, így a következmény nem alkalmazható; csak $\lkkt(4;\,6) = 12 \mid c$ igaz.)</li>
+    <li><strong>Igaz:</strong> $\lnko(5;\,7) = 1$, és $5 \mid 7c$, így a relatív prím tényező elhagyható: $5 \mid c$.</li>
+  </ul></details>
+</div>
+
+<div class="exercise" data-difficulty="1">
+  <p>Számítsd ki az euklideszi algoritmussal: $\lnko(2\,024;\,1\,518)$.</p>
+  <div class="check" data-answer="506"></div>
+  <details class="solution"><p>
+  $$\begin{aligned}
+  2\,024 &= 1 \cdot 1\,518 + 506,\\
+  1\,518 &= 3 \cdot 506 + 0.
+  \end{aligned}$$
+  Az utolsó nem nulla maradék $506$, tehát $\lnko(2\,024;\,1\,518) = 506$. (Valóban $2\,024 = 4 \cdot 506$ és $1\,518 = 3 \cdot 506$.)</p></details>
+</div>
+
+<div class="exercise" data-difficulty="1">
+  <p>Az előző feladat eredményét felhasználva számítsd ki: $\lkkt(2\,024;\,1\,518)$.</p>
+  <div class="check" data-answer="6072"></div>
+  <details class="solution"><p>Az lnko és az lkkt szorzata a két szám szorzata, ezért
+  $$\begin{aligned}
+  \lkkt(2\,024;\,1\,518) &= \frac{2\,024 \cdot 1\,518}{506}\\
+  &= 4 \cdot 1\,518 = 6\,072.
+  \end{aligned}$$
+  Ellenőrzés: $6\,072 = 3 \cdot 2\,024 = 4 \cdot 1\,518$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Határozd meg $\lnko(126;\,49)$ értékét, és írd fel $126x + 49y$ alakban! Mennyi $x$, ha $y = -5$?</p>
+  <div class="check" data-answer="2" data-label="$x =$"></div>
+  <details class="solution"><p><strong>Az algoritmus:</strong>
+  $$\begin{aligned}
+  126 &= 2 \cdot 49 + 28,\\
+  49 &= 1 \cdot 28 + 21,\\
+  28 &= 1 \cdot 21 + 7,\\
+  21 &= 3 \cdot 7 + 0.
+  \end{aligned}$$
+  Tehát $\lnko(126;\,49) = 7$.</p>
+  <p><strong>Visszahelyettesítés</strong> (a maradékok: $7 = 28 - 21$, $21 = 49 - 28$, $28 = 126 - 2 \cdot 49$):
+  $$\begin{aligned}
+  7 &= 28 - 21 = 28 - (49 - 28)\\
+  &= 2 \cdot 28 - 49\\
+  &= 2\cdot(126 - 2 \cdot 49) - 49\\
+  &= 2 \cdot 126 - 5 \cdot 49.
+  \end{aligned}$$
+  Tehát $x = 2$, $y = -5$. Ellenőrzés: $252 - 245 = 7$. (Ha $y = -5$ adott, akkor $126x = 7 + 245 = 252$-ből $x = 2$ egyértelmű.)</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Milyen értékeket vehet fel $\lnko(n + 7;\,n + 2)$, ha $n$ nemnegatív egész? Add meg az összes lehetséges értéket!</p>
+  <div class="check" data-type="set" data-answer="1;5" data-placeholder="pl. 1;3"></div>
+  <details class="solution"><p>A kulcslemma szerint
+  $$\begin{aligned}
+  &\lnko(n + 7;\,n + 2)\\
+  &\quad= \lnko\big((n + 7) - (n + 2);\,n + 2\big)\\
+  &\quad= \lnko(5;\,n + 2).
+  \end{aligned}$$
+  Ez az $5$ egy pozitív osztója, tehát $1$ vagy $5$. Mindkettő elő is fordul: $n = 0$-ra $\lnko(7;\,2) = 1$, $n = 3$-ra $\lnko(10;\,5) = 5$. Az lnko pontosan akkor $5$, ha $5 \mid n + 2$, vagyis ha $n$ az $5$-tel osztva $3$ maradékot ad.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="IMO 1959/1">
+  <p>Bizonyítsd be, hogy a $\dfrac{21n + 4}{14n + 3}$ tört semmilyen $n$ pozitív egészre sem egyszerűsíthető!</p>
+  <details class="hint"><p>Keress olyan lineáris kombinációt, amelyben az $n$-es tagok kiesnek! A $21$ és a $14$ legkisebb közös többszöröse $42$.</p></details>
+  <details class="solution"><p>Legyen $d$ a számláló és a nevező egy pozitív közös osztója. Ekkor $d$ osztja a következő lineáris kombinációt is:
+  $$\begin{aligned}
+  &3\,(14n + 3) - 2\,(21n + 4)\\
+  &\quad= 42n + 9 - 42n - 8 = 1.
+  \end{aligned}$$
+  Tehát $d \mid 1$, így $d = 1$: a számláló és a nevező relatív prímek, a tört nem egyszerűsíthető.</p>
+  <p><em>Másképp, az euklideszi algoritmus lépéseivel:</em>
+  $$\begin{aligned}
+  &\lnko(21n + 4;\,14n + 3)\\
+  &\quad= \lnko(7n + 1;\,14n + 3)\\
+  &\quad= \lnko(7n + 1;\,1) = 1,
+  \end{aligned}$$
+  ahol először $21n + 4$-ből levontuk $14n + 3$-at, majd $14n + 3$-ból $2\,(7n + 1)$-et.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Két pozitív egész szám legnagyobb közös osztója $15$, legkisebb közös többszöröse $450$. Melyik ez a két szám, ha mindkettő kétjegyű?</p>
+  <div class="check" data-type="set" data-answer="75;90" data-placeholder="pl. 10;20"></div>
+  <details class="solution"><p>Legyen $a = 15a'$, $b = 15b'$, ahol $\lnko(a';\,b') = 1$. Az $ab = \lnko \cdot \lkkt = 15 \cdot 450$ összefüggésből $225\,a'b' = 6\,750$, azaz $a'b' = 30$. A $30$ felbontásai két relatív prím pozitív tényező szorzatára, ahol $a' \le b'$:
+  $$1 \cdot 30,\quad 2 \cdot 15,\quad 3 \cdot 10,\quad 5 \cdot 6.$$
+  (Mind a négyben relatív prímek a tényezők.) A számpárok: $(15;\,450)$, $(30;\,225)$, $(45;\,150)$, $(75;\,90)$. Ezek közül csak a $(75;\,90)$ áll két kétjegyű számból.</p>
+  <p>Ellenőrzés: $90 = 1 \cdot 75 + 15$, $75 = 5 \cdot 15$, tehát $\lnko(75;\,90) = 15$, és $\lkkt(75;\,90) = 75 \cdot 90 : 15 = 450$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Milyen értékeket vehet fel $\lnko(n^2 + 3;\,n + 1)$, ha $n$ nemnegatív egész? Add meg az összes lehetséges értéket!</p>
+  <div class="check" data-type="set" data-answer="1;2;4"></div>
+  <details class="hint"><p>Írd fel $n^2 + 3$-at $(n - 1)(n + 1) + \text{valami}$ alakban!</p></details>
+  <details class="solution"><p>Mivel $(n - 1)(n + 1) = n^2 - 1$, ezért $n^2 + 3 = (n - 1)(n + 1) + 4$. A kulcslemma ($k = n - 1$) szerint
+  $$\lnko(n^2 + 3;\,n + 1) = \lnko(4;\,n + 1).$$
+  Ez a $4$ valamelyik pozitív osztója: $1$, $2$ vagy $4$. Mindhárom elő is fordul:</p>
+  <ul>
+    <li>$n = 0$: $\lnko(3;\,1) = 1$;</li>
+    <li>$n = 1$: $\lnko(4;\,2) = 2$;</li>
+    <li>$n = 3$: $\lnko(12;\,4) = 4$.</li>
+  </ul>
+  <p>Általában: ha $n$ páros, az lnko $1$; ha $n$ a $4$-gyel osztva $1$ maradékot ad, akkor $2$; ha $3$ maradékot ad, akkor $4$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="bizonyítás">
+  <p>Legyenek $a$, $b$, $k$ pozitív egészek. Bizonyítsd be, hogy $\lnko(ka;\,kb) = k \cdot \lnko(a;\,b)$.</p>
+  <details class="hint"><p>Mi történik az euklideszi algoritmus soraival, ha mindegyiket megszorzod $k$-val?</p></details>
+  <details class="solution"><p>Írjuk fel $a$ és $b$ euklideszi algoritmusát, és minden sort szorozzunk meg $k$-val:
+  $$\begin{aligned}
+  ka &= q_1\,(kb) + kr_1, & 0 &\lt kr_1 \lt kb,\\
+  kb &= q_2\,(kr_1) + kr_2, & 0 &\lt kr_2 \lt kr_1,\\
+  &\;\;\vdots\\
+  kr_{n-1} &= q_{n+1}\,(kr_n) + 0.
+  \end{aligned}$$
+  A maradékra vonatkozó egyenlőtlenségek is megmaradnak ($k$ pozitív), így ezek a sorok éppen $ka$ és $kb$ euklideszi algoritmusát adják (a maradékos osztás egyértelmű). Az utolsó nem nulla maradék $kr_n = k \cdot \lnko(a;\,b)$.</p>
+  <p><em>Másik megoldás Bézout-tétellel:</em> legyen $d = \lnko(a;\,b)$. Mivel $d \mid a$ és $d \mid b$, ezért $kd \mid ka$ és $kd \mid kb$, tehát $kd$ közös osztó, így $kd \le \lnko(ka;\,kb)$. Másrészt $ax + by = d$, tehát $(ka)x + (kb)y = kd$, így $\lnko(ka;\,kb)$ osztja $kd$-t, és ezért nem nagyobb nála. Tehát egyenlők.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="bizonyítás">
+  <p>Legyen $\lnko(a;\,b) = 1$. Bizonyítsd be, hogy $\lnko(a + b;\,a - b)$ értéke $1$ vagy $2$! Mutass példát mindkét esetre!</p>
+  <details class="hint"><p>Egy közös osztó osztja a két szám összegét és különbségét is. Mi ezek értéke?</p></details>
+  <details class="solution"><p>Legyen $d$ az $a + b$ és az $a - b$ egy pozitív közös osztója. Ekkor $d$ osztja az összegüket és a különbségüket is:
+  $$\begin{aligned}
+  (a + b) + (a - b) &= 2a,\\
+  (a + b) - (a - b) &= 2b.
+  \end{aligned}$$
+  Mivel $\lnko(a;\,b) = 1$, van olyan $x$, $y$, hogy $ax + by = 1$. Ekkor $2a \cdot x + 2b \cdot y = 2$, és $d$ ezt a lineáris kombinációt is osztja: $d \mid 2$. Tehát $d = 1$ vagy $d = 2$, így az lnko is $1$ vagy $2$.</p>
+  <p>Példák: $a = 3$, $b = 2$: $\lnko(5;\,1) = 1$. $\;a = 3$, $b = 1$: $\lnko(4;\,2) = 2$. (Az lnko pontosan akkor $2$, ha $a$ és $b$ mindketten páratlanok.)</p></details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="bizonyítás">
+  <p><strong>a)</strong> Bizonyítsd be, hogy ha $\lnko(a;\,b) = 1$ és $\lnko(a;\,c) = 1$, akkor $\lnko(a;\,bc) = 1$.<br>
+  <strong>b)</strong> Ennek segítségével bizonyítsd be, hogy ha $\lnko(a;\,b) = 1$, akkor $\lnko(a + b;\,ab) = 1$.</p>
+  <details class="hint"><p>a) Írd fel mindkét feltételt a Bézout-tétellel, és szorozd össze a két egyenlőséget!<br>b) Mennyi $\lnko(a + b;\,a)$ és $\lnko(a + b;\,b)$?</p></details>
+  <details class="solution"><p><strong>a)</strong> A feltételek szerint vannak olyan $x, y, u, v$ egészek, amelyekre $ax + by = 1$ és $au + cv = 1$. A két egyenlőséget összeszorozva:
+  $$\begin{aligned}
+  1 &= (ax + by)(au + cv)\\
+  &= a^2xu + axcv + byau + bcyv\\
+  &= a\,(axu + xcv + byu) + bc\,(yv).
+  \end{aligned}$$
+  Ez $a$ és $bc$ lineáris kombinációja, amelynek értéke $1$, tehát (a relatív prímség jellemzése szerint) $\lnko(a;\,bc) = 1$.</p>
+  <p><strong>b)</strong> A kulcslemma szerint $\lnko(a + b;\,a) = \lnko(b;\,a) = 1$ és $\lnko(a + b;\,b) = \lnko(a;\,b) = 1$. Az a) részt az $a + b$, $a$, $b$ számhármasra alkalmazva: $\lnko(a + b;\,ab) = 1$.</p>
+  <p>Példa: $a = 4$, $b = 9$: $\lnko(13;\,36) = 1$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="bizonyítás">
+  <p>Az euklideszi algoritmus maradékai $r_1 \gt r_2 \gt r_3 \gt \dots$ (a jelölés a módszer leírásában). Legyen $r_0 = b$.</p>
+  <p><strong>a)</strong> Bizonyítsd be, hogy minden lépésben $r_{i+2} \lt \dfrac{r_i}{2}$, azaz két lépés alatt a maradék legalább a felére csökken!<br>
+  <strong>b)</strong> Mutasd meg, hogy ha $b \lt 1\,000$, akkor az algoritmus legfeljebb $20$ osztás után megáll!</p>
+  <details class="hint"><p>a) Két eset van: $r_{i+1} \le \dfrac{r_i}{2}$ vagy $r_{i+1} \gt \dfrac{r_i}{2}$. A második esetben mennyi az $r_i : r_{i+1}$ osztás hányadosa?</p></details>
+  <details class="solution"><p><strong>a)</strong> Az $r_{i+2}$ maradék az $r_i$-nek $r_{i+1}$-gyel való osztásából keletkezik: $r_i = q\,r_{i+1} + r_{i+2}$, ahol $0 \le r_{i+2} \lt r_{i+1}$.</p>
+  <ul>
+    <li>Ha $r_{i+1} \le \dfrac{r_i}{2}$, akkor $r_{i+2} \lt r_{i+1} \le \dfrac{r_i}{2}$.</li>
+    <li>Ha $r_{i+1} \gt \dfrac{r_i}{2}$, akkor $2r_{i+1} \gt r_i$, tehát $r_{i+1} \le r_i \lt 2r_{i+1}$, így a hányados $q = 1$, és
+  $$r_{i+2} = r_i - r_{i+1} \lt r_i - \frac{r_i}{2} = \frac{r_i}{2}.$$</li>
+  </ul>
+  <p><strong>b)</strong> Az a) rész szerint
+  $$r_2 \lt \frac{b}{2},\quad r_4 \lt \frac{b}{4},\quad \dots,\quad r_{2k} \lt \frac{b}{2^k}.$$
+  Mivel $b \lt 1\,000 \lt 1\,024 = 2^{10}$, ezért $r_{20} \lt \dfrac{b}{2^{10}} \lt 1$, vagyis $r_{20} = 0$ (ha az algoritmus addig egyáltalán eljut). Az $r_{20}$ maradék a $20$. osztásnál keletkezik, tehát legkésőbb a $20$. osztás maradéka $0$, és az algoritmus megáll.</p>
+  <p>Megjegyzés: a valódi legrosszabb eset ennél jobb. $1\,000$ alatti számokra a legtöbb, $14$ osztást a $987$ és a $610$ – két szomszédos Fibonacci-szám – igényli.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="3">
+  <p>Legyenek $m \gt n$ pozitív egészek.</p>
+  <p><strong>a)</strong> Igazold, hogy
+  $$2^m - 1 = 2^{m-n}\,(2^n - 1) + (2^{m-n} - 1).$$
+  
+  <strong>b)</strong> Bizonyítsd be, hogy $\lnko(2^m - 1;\,2^n - 1) = 2^{\lnko(m;\,n)} - 1$.<br>
+  <strong>c)</strong> Számítsd ki: $\lnko(4\,095;\,262\,143)$. (Segítség: $4\,095 = 2^{12} - 1$ és $262\,143 = 2^{18} - 1$.)</p>
+  <div class="check" data-answer="63" data-label="c) $\lnko =$"></div>
+  <details class="hint"><p>b) Az a) és a kulcslemma szerint a $2^{\,\cdot} - 1$ számok lnko-ja nem változik, ha a nagyobbik kitevőt a két kitevő különbségére cseréljük. Mi történik eközben a kitevőkkel?</p></details>
+  <details class="solution"><p><strong>a)</strong> A jobb oldalt kibontva:
+  $$2^{m-n}\cdot 2^n - 2^{m-n} + 2^{m-n} - 1 = 2^m - 1.$$</p>
+  <p><strong>b)</strong> Jelölje $A_k = 2^k - 1$ (így $A_0 = 0$). Az a) rész szerint $A_m = 2^{m-n}A_n + A_{m-n}$, tehát a kulcslemma ($k = 2^{m-n}$) szerint
+  $$\lnko(A_m;\,A_n) = \lnko(A_{m-n};\,A_n).$$
+  Ugyanakkor a kitevőkre is $\lnko(m;\,n) = \lnko(m - n;\,n)$. Ismételjük ezt a lépést: mindig a nagyobbik kitevőt cseréljük a két kitevő különbségére. Eközben sem a $2^{\,\cdot} - 1$ számok lnko-ja, sem a kitevők lnko-ja nem változik, a kitevők összege viszont minden lépésben csökken. Egyszer tehát az egyik kitevő $0$ lesz; ekkor a kitevőpár $(g;\,0)$ alakú, ahol $g = \lnko(g;\,0) = \lnko(m;\,n)$. Így
+  $$\begin{aligned}
+  \lnko(A_m;\,A_n) &= \lnko(A_g;\,A_0)\\
+  &= \lnko(2^g - 1;\,0)\\
+  &= 2^g - 1.
+  \end{aligned}$$</p>
+  <p><strong>c)</strong> $\lnko(12;\,18) = 6$, így $\lnko(2^{12} - 1;\,2^{18} - 1) = 2^6 - 1 = 63$. Közvetlen ellenőrzés: $262\,143 = 64 \cdot 4\,095 + 63$ és $4\,095 = 65 \cdot 63$.</p></details>
+</div>
+
+<div class="box summary">
+  <ul>
+    <li>$a \mid b$, ha $b = ak$ valamilyen $k$ egészre. Az oszthatóság tranzitív; ha $d \mid a$ és $d \mid b$, akkor $d$ osztja $a$ és $b$ minden <strong>lineáris kombinációját</strong>, az $ax + by$ számokat is. Ha $a \mid b \ne 0$, akkor $\abs{a} \le \abs{b}$.</li>
+    <li><strong>Maradékos osztás tétele:</strong> $b \gt 0$ esetén pontosan egy $q$, $r$ van, amelyre $a = qb + r$ és $0 \le r \lt b$. (Létezés: a legkisebb nemnegatív $a - kb$; egyértelműség: $b \mid r - r'$ és $\abs{r - r'} \lt b$.)</li>
+    <li><strong>Kulcslemma:</strong> $\lnko(a;\,b) = \lnko(a - kb;\,b)$, speciálisan $\lnko(a;\,b) = \lnko(b;\,r)$; a közös osztók halmaza sem változik.</li>
+    <li><strong>Euklideszi algoritmus:</strong> ismételt maradékos osztás (az előző osztót osztjuk az előző maradékkal); az utolsó nem nulla maradék az lnko. A közös osztók éppen az lnko osztói.</li>
+    <li><strong>Bézout-tétel:</strong> $\lnko(a;\,b) = ax + by$ alkalmas $x$, $y$ egészekkel; ezek visszahelyettesítéssel vagy az együtthatók táblázatával számíthatók ki. $\lnko(a;\,b) = 1 \iff$ van $ax + by = 1$ felírás.</li>
+    <li><strong>Relatív prímek:</strong> ha $a \mid bc$ és $\lnko(a;\,b) = 1$, akkor $a \mid c$. Ha $a \mid c$, $b \mid c$ és $\lnko(a;\,b) = 1$, akkor $ab \mid c$.</li>
+    <li><strong>lnko és lkkt:</strong> pozitív $a$, $b$ esetén $\lnko(a;\,b) \cdot \lkkt(a;\,b) = ab$, és minden közös többszörös az lkkt többszöröse.</li>
+  </ul>
+</div>
+
+</main>
+</body>
+</html>

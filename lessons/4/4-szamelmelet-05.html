@@ -1,0 +1,649 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nemlineáris diofantoszi egyenletek elemi módszerei</title>
+<link rel="stylesheet" href="../../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../vendor/jsxgraph/jsxgraph.css">
+<link rel="stylesheet" href="../../assets/css/main.css">
+<script defer src="../../vendor/katex/katex.min.js"></script>
+<script defer src="../../vendor/katex/contrib/auto-render.min.js"></script>
+<script defer src="../../vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../../curriculum/curriculum.js"></script>
+<script defer src="../../assets/js/app.js"></script>
+</head>
+<body data-lesson="4-szamelmelet-05">
+<main class="lesson">
+
+<h1>Nemlineáris diofantoszi egyenletek elemi módszerei</h1>
+<p class="lead">Hogyan találjuk meg egy olyan egyenlet <em>összes</em> egész megoldását, mint $xy + x + y = 23$ vagy $\frac1x + \frac1y = \frac12$, és hogyan bizonyítjuk be, hogy az $x^2 - 3y^2 = 2$ egyenletnek egyáltalán nincs egész megoldása? Négy elemi eszközt ismerünk meg: a szorzattá alakítást, a maradékvizsgálatot, a becslést (rendezéssel) és a diszkrimináns vizsgálatát.</p>
+
+<h2>Miért érdekes?</h2>
+<p>Melyek azok a téglalapok, amelyeknek az oldalai egész centiméterek, és a <em>kerületük</em> (centiméterben) ugyanakkora szám, mint a <em>területük</em> (négyzetcentiméterben)? Ha az oldalak $a$ és $b$, akkor a feltétel:
+$$ab = 2a + 2b.$$
+Kis próbálgatással találunk megoldást: a $4 \times 4$-es négyzet kerülete $16$ és területe is $16$; a $3 \times 6$-os téglalapnál mindkettő $18$. De van-e több? Ha nagyon hosszú, keskeny téglalapot veszünk, a terület kicsi marad a kerülethez képest; ha nagy négyzetet, a terület nő gyorsabban. Sejthető, hogy csak kevés megoldás van – de a próbálgatás <em>soha nem bizonyítja</em>, hogy nem maradt ki egy. Erre olyan módszer kell, amely a végtelen sok lehetőséget néhány esetre szűkíti.</p>
+<p>Ha az egyenlet elsőfokú (például $5x + 7y = 100$), akkor egész megoldásainak teljes elmélete van (erről szól <a href="4-szamelmelet-04.html">a lineáris diofantoszi egyenletekről szóló lecke</a> – ebben a leckében nem lesz rá szükség). A <em>nemlineáris</em> egyenletekre – amelyekben $xy$, $x^2$, $\frac1x$ vagy hasonló kifejezés szerepel – nincs általános recept. Van viszont néhány egyszerű ötlet, amelyekkel az ilyen feladatok nagy része megoldható. A téglalapos kérdésre is pontos választ adunk majd.</p>
+
+<h2>Alapfogalmak</h2>
+<div class="box def" data-title="diofantoszi egyenlet">
+  <p><strong>Diofantoszi egyenletnek</strong> nevezzük azt az egyenletet, amelynek csak az <em>egész</em> számokból álló megoldásait keressük (néha még szűkebben: a pozitív egész vagy a nemnegatív egész megoldásait). Ha az egyenlet két ismeretlenes, akkor egy megoldás egy $(x;\,y)$ <strong>rendezett számpár</strong>: például az $ab = 2a + 2b$ egyenletnek $(a;\,b) = (3;\,6)$ és $(a;\,b) = (6;\,3)$ két különböző megoldása, bár ugyanazt a téglalapot írják le.</p>
+</div>
+<p>Az elnevezés a görög Diophantosz (alexandriai matematikus, valószínűleg a 3. században) nevéből származik, aki <em>Arithmetika</em> című művében sok ilyen jellegű feladatot oldott meg (ő maga főleg racionális megoldásokat keresett).</p>
+
+<div class="box note" data-title="mit jelent „megoldani”?">
+  <p>Egy diofantoszi egyenlet megoldása mindig <strong>két részből</strong> áll:</p>
+  <ol>
+    <li><strong>Szükséges feltételek:</strong> megmutatjuk, hogy <em>ha</em> $(x;\,y)$ megoldás, akkor csak véges sok, felsorolható lehetőség közé tartozhat (vagy bebizonyítjuk, hogy egyáltalán nincs megoldás).</li>
+    <li><strong>Ellenőrzés:</strong> a jelöltekről behelyettesítéssel eldöntjük, melyik valóban megoldás.</li>
+  </ol>
+  <p>A „találtam néhány megoldást” még nem megoldás: azt is bizonyítani kell, hogy <em>nincs több</em>. Fordítva: ha az első rész átalakításai nem voltak ekvivalensek (például négyzetre emeltünk vagy oszthatósági feltételt használtunk), akkor az ellenőrzés sem hagyható el.</p>
+</div>
+
+<div class="box method" data-title="a négy alapeszköz">
+  <ol>
+    <li><strong>Szorzattá alakítás:</strong> az egyenletet $A \cdot B = N$ alakra hozzuk, ahol $A$, $B$ egész értékű kifejezések, $N \ne 0$ adott szám. Ekkor $A$ csak $N$ osztója lehet – véges sok eset.</li>
+    <li><strong>Maradékvizsgálat (paritás, modulo $m$):</strong> ha az egyenlet két oldala valamilyen $m$-mel osztva biztosan más maradékot ad, akkor nincs megoldás.</li>
+    <li><strong>Becslés:</strong> egyenlőtlenségekkel megmutatjuk, hogy az ismeretlenek nem lehetnek nagyok. Szimmetrikus egyenletnél ehhez feltehetjük, hogy $x \le y$.</li>
+    <li><strong>Diszkrimináns:</strong> az egyenletet az egyik ismeretlenben másodfokúnak tekintjük; egész gyök csak akkor lehet, ha a diszkrimináns nemnegatív <em>és</em> teljes négyzet.</li>
+  </ol>
+  <p>A nehezebb feladatokban ezeket kombináljuk: például szorzattá alakítunk, és a sok osztópár közül maradékvizsgálattal szűrjük ki a lehetségeseket.</p>
+</div>
+
+<h2>Szorzattá alakítás és osztópárok</h2>
+<p>Az egész számok világában a szorzás nagyon „merev”: ha két egész szám szorzata $24$, akkor mindkettő a $24$ osztója, és csak $16$-féleképpen választhatók. Ez az egyszerű megfigyelés a leghasznosabb eszközünk.</p>
+
+<div class="box lemma" data-title="osztópárok">
+  <p>Legyen $N$ nullától különböző egész szám. Ha az $A$ és $B$ egészekre $A \cdot B = N$, akkor $A$ osztója $N$-nek (pozitív vagy negatív osztója), és $B = \frac{N}{A}$. Ha $N$ pozitív osztóinak száma $d(N)$, akkor pontosan $2\,d(N)$ ilyen rendezett $(A;\,B)$ pár van.</p>
+</div>
+<div class="box proof">
+  <p>$A \cdot B = N$ éppen azt jelenti, hogy $A \mid N$ (és $A \ne 0$, mert $N \ne 0$), a hányados pedig $B$. Fordítva, $N$ minden $A$ osztója (pozitív és negatív is) egy párt ad: $(A;\,\frac NA)$. A pozitív osztók száma $d(N)$, mindegyiknek az ellentettje is osztó, így összesen $2\,d(N)$ lehetőség van. Ha $N \gt 0$, akkor $A$ és $B$ azonos előjelű; ha $N \lt 0$, akkor ellenkező előjelű.</p>
+</div>
+<div class="box warn">
+  <p>A lemma $N = 0$ esetén nem használható: az $A \cdot B = 0$ egyenlőség csak annyit mond, hogy $A = 0$ vagy $B = 0$, és ez általában végtelen sok megoldást enged meg. A cél tehát mindig az, hogy a jobb oldalon nullától különböző szám álljon.</p>
+</div>
+
+<div class="box example" data-title="$xy + x + y = 23$">
+  <p><strong>Feladat.</strong> Oldjuk meg az $xy + x + y = 23$ egyenletet a pozitív egészek, majd az összes egész szám körében!</p>
+  <p><strong>Az ötlet.</strong> A bal oldal „majdnem” szorzat: $(x + 1)(y + 1) = xy + x + y + 1$. Adjunk tehát mindkét oldalhoz $1$-et:
+  $$(x + 1)(y + 1) = 24.$$</p>
+  <p><strong>Az osztópárok.</strong> $24 = 2^3 \cdot 3$, így pozitív osztóinak száma $(3 + 1)(1 + 1) = 8$: ezek $1, 2, 3, 4, 6, 8, 12, 24$. Pozitív $x$, $y$ esetén $x + 1 \ge 2$ és $y + 1 \ge 2$, ezért az $1 \cdot 24$ és a $24 \cdot 1$ felbontás kiesik:</p>
+  <table>
+    <thead><tr><th>$x + 1$</th><td>$2$</td><td>$3$</td><td>$4$</td><td>$6$</td><td>$8$</td><td>$12$</td></tr></thead>
+    <tbody>
+      <tr><th>$y + 1$</th><td>$12$</td><td>$8$</td><td>$6$</td><td>$4$</td><td>$3$</td><td>$2$</td></tr>
+      <tr><th>$(x;\,y)$</th><td>$(1;\,11)$</td><td>$(2;\,7)$</td><td>$(3;\,5)$</td><td>$(5;\,3)$</td><td>$(7;\,2)$</td><td>$(11;\,1)$</td></tr>
+    </tbody>
+  </table>
+  <p>A pozitív egész megoldások száma tehát $6$. (Ellenőrzés, pl. $(3;\,5)$: $15 + 3 + 5 = 23$.)</p>
+  <p><strong>Az összes egész megoldás.</strong> Az $(x + 1;\,y + 1)$ pár a $24$ bármelyik $2 \cdot 8 = 16$ osztópárja lehet. A két kimaradt pozitív pár $(0;\,23)$ és $(23;\,0)$, a negatív osztópárok pedig, pl. $x + 1 = -4$, $y + 1 = -6$ esetén $(-5;\,-7)$. Összesen $16$ egész megoldás van:
+  $$\begin{gathered}
+  (0;\,23),\ (1;\,11),\ (2;\,7),\\
+  (3;\,5),\ (5;\,3),\ (7;\,2),\\
+  (11;\,1),\ (23;\,0),\ (-2;\,-25),\\
+  (-3;\,-13),\ (-4;\,-9),\ (-5;\,-7),\\
+  (-7;\,-5),\ (-9;\,-4),\\
+  (-13;\,-3),\ (-25;\,-2).
+  \end{gathered}$$</p>
+  <p><strong>Mire figyeljünk?</strong> Itt minden átalakítás ekvivalens volt (mindkét oldalhoz $1$-et adtunk), ezért a talált párok mind megoldások. A negatív osztókat könnyű elfelejteni – ha a feladat <em>egész</em> megoldást kér, nem hagyhatók ki.</p>
+</div>
+
+<p>Az alábbi ábra ugyanezt mutatja meg geometriailag. A valós megoldások, vagyis az $(x + 1)(y + 1) = N$ egyenletet kielégítő $(x;\,y)$ pontok egy kétágú görbén, egy <em>hiperbolán</em> fekszenek, amelynek „középpontja” a $(-1;\,-1)$ pont. Az egész megoldások azok a rácspontok, amelyeken a görbe áthalad – és ezekből mindig csak véges sok van.</p>
+
+<figure class="geo" data-bbox="-18.5,16.5,16.5,-18.5" data-axis="true" data-interactive="true" data-hint="Húzd az N csúszkát! Hány rácsponton megy át a görbe?">
+  <script type="text/geo">
+    const fix = {fixed: true, highlight: false};
+    const sN = b.create('slider', [[-17, 14.5], [-7.5, 14.5], [1, 12, 16]], {
+      name: 'N', snapWidth: 1, digits: 0, precision: 0, withTicks: false,
+      label: {fontSize: 15, strokeColor: C.fg}
+    });
+    const N = () => Math.round(sN.Value());
+    const g = {...fix, strokeColor: C.blue, strokeWidth: 2};
+    b.create('functiongraph', [(x) => N() / (x + 1) - 1, -18.5, -1.02], g);
+    b.create('functiongraph', [(x) => N() / (x + 1) - 1, -0.98, 16.5], g);
+    const sols = () => {
+      const s = [];
+      for (let d = -N(); d <= N(); d++) if (d !== 0 && N() % d === 0) s.push([d - 1, N() / d - 1]);
+      return s;
+    };
+    const posit = (k) => { const s = sols()[k]; return s && s[0] > 0 && s[1] > 0; };
+    for (let k = 0; k < 24; k++) {
+      b.create('point', [() => (sols()[k] || [0, 0])[0], () => (sols()[k] || [0, 0])[1]], {
+        ...fix, name: '', withLabel: false, size: 4, visible: () => k < sols().length,
+        fillColor: () => (posit(k) ? C.green : C.red), strokeColor: () => (posit(k) ? C.green : C.red)
+      });
+    }
+    b.create('point', [-1, -1], {...fix, name: '', withLabel: false, size: 3, fillColor: C.purple, strokeColor: C.purple});
+    const t = {...fix, fontSize: 14, anchorY: 'middle'};
+    b.create('text', [1, -11.5, () => '(x+1)(y+1) = ' + N()], t);
+    b.create('text', [1, -13.8, () => 'egész megoldás: ' + sols().length], {...t, strokeColor: C.red});
+    b.create('text', [1, -16.1, () => 'ebből pozitív: ' + sols().filter((p) => p[0] > 0 && p[1] > 0).length], {...t, strokeColor: C.green});
+  </script>
+  <figcaption>Az $(x + 1)(y + 1) = N$ egyenlet görbéje és egész megoldásai ($N = 24$ már nem fér el az ábrán, ezért itt $N \le 16$). A <span style="color:var(--green)">zöld</span> pontok a pozitív, a <span style="color:var(--red)">piros</span> pontok a többi egész megoldás. Figyeld meg: az egész megoldások száma mindig $2\,d(N)$, prím $N$ esetén például $4$; és a pontok a $(-1;\,-1)$ középpontra (<span style="color:var(--purple)">lila</span> pont) szimmetrikusan helyezkednek el.</figcaption>
+</figure>
+
+<h3>A kiegészítés általános fogása</h3>
+<p>Az előző példában szerencsénk volt: elég volt $1$-et hozzáadni. Mi a helyzet, ha az $xy$ tag együtthatója nem $1$? Egy általános fogás:</p>
+<div class="box method" data-title="$axy + bx + cy = d$ szorzattá alakítása">
+  <p>Ha $a$, $b$, $c$, $d$ egészek és $a \ne 0$, akkor szorozzuk meg az egyenletet $a$-val, és adjunk hozzá mindkét oldalhoz $bc$-t:
+  $$\begin{aligned}
+  a^2xy + abx + acy + bc &= ad + bc,\\
+  (ax + c)(ay + b) &= ad + bc.
+  \end{aligned}$$
+  (A bal oldal kifejtésével ellenőrizhető.) Ha $ad + bc \ne 0$, akkor az osztópárok végignézése véges sok esetet ad. Az $ax + c$ tényező $a$-val osztva mindig $c$-vel kongruens maradékot ad, ezért az osztópárok jó része maradékvizsgálattal azonnal kiszűrhető.</p>
+</div>
+<p>Nem kell a képletet megjegyezni: elég tudni, hogy olyan szorzatot keresünk, amelynek kifejtésében az $xy$, az $x$ és az $y$ tag éppen a megfelelő együtthatóval szerepel, és a „maradékot” a jobb oldalra visszük.</p>
+
+<div class="box example" data-title="$3xy + 2x - y = 10$">
+  <p><strong>Feladat.</strong> Keressük meg a $3xy + 2x - y = 10$ egyenlet összes egész megoldását!</p>
+  <p><strong>Szorzattá alakítás.</strong> Szorozzunk $3$-mal: $9xy + 6x - 3y = 30$. A $(3x - 1)(3y + 2) = 9xy + 6x - 3y - 2$ szorzat kifejtése a bal oldalt adja, csak $2$-vel kisebb. Vonjunk ki tehát mindkét oldalból $2$-t:
+  $$(3x - 1)(3y + 2) = 28.$$</p>
+  <p><strong>Szűrés maradékokkal.</strong> A $28$ osztói $\pm 1, \pm 2, \pm 4, \pm 7, \pm 14, \pm 28$ – ez $12$ lehetőség az első tényezőre. De $3x - 1 \equiv 2 \pmod 3$ és $3y + 2 \equiv 2 \pmod 3$, vagyis mindkét tényezőnek $2$ maradékot kell adnia $3$-mal osztva. A $28$ osztói közül ilyen a $2$, a $14$, a $-1$, a $-4$, a $-7$ és a $-28$ (pl. $-7 = (-3) \cdot 3 + 2$). A párjuk ($28$ osztva velük) $14$, $2$, $-28$, $-7$, $-4$, $-1$ – szerencsére mindegyik szintén $2$ maradékú:</p>
+  <table>
+    <thead><tr><th>$3x - 1$</th><td>$2$</td><td>$14$</td><td>$-1$</td><td>$-4$</td><td>$-7$</td><td>$-28$</td></tr></thead>
+    <tbody>
+      <tr><th>$3y + 2$</th><td>$14$</td><td>$2$</td><td>$-28$</td><td>$-7$</td><td>$-4$</td><td>$-1$</td></tr>
+      <tr><th>$(x;\,y)$</th><td>$(1;\,4)$</td><td>$(5;\,0)$</td><td>$(0;\,-10)$</td><td>$(-1;\,-3)$</td><td>$(-2;\,-2)$</td><td>$(-9;\,-1)$</td></tr>
+    </tbody>
+  </table>
+  <p>Az egyenletnek tehát $6$ egész megoldása van. (Ellenőrzés, pl. $(-2;\,-2)$: $12 - 4 + 2 = 10$.)</p>
+  <p><strong>Másik út.</strong> Kifejezhetjük az egyik ismeretlent is: $y\,(3x - 1) = 10 - 2x$, és mivel $3x - 1 \ne 0$ (egész $x$-re), $y = \frac{10 - 2x}{3x - 1}$. Ez akkor egész, ha $3x - 1 \mid 10 - 2x$. Ezt a feltételt is a fenti szorzattá alakítás teszi kezelhetővé – a szorzatos alak a rendezettebb.</p>
+</div>
+
+<h3>Két négyzet különbsége</h3>
+<p>Az $a^2 - b^2 = (a - b)(a + b)$ azonosság a nevezetes azonosságok közül talán a leghasznosabb a diofantoszi egyenleteknél.</p>
+
+<div class="box example" data-title="$x^2 - y^2 = 45$">
+  <p><strong>Feladat.</strong> Keressük meg az $x^2 - y^2 = 45$ egyenlet pozitív egész, majd összes egész megoldását!</p>
+  <p><strong>Megoldás.</strong> Szorzattá alakítva $(x - y)(x + y) = 45$. Pozitív $x$, $y$ esetén $x + y \gt 0$, ezért $x - y \gt 0$ is, és $x - y \lt x + y$. A $45 = 3^2 \cdot 5$ szám olyan felbontásai, amelyekben az első tényező a kisebb: $1 \cdot 45$, $3 \cdot 15$, $5 \cdot 9$. Mindegyik esetben a két egyenletből álló rendszert összeadással és kivonással oldjuk meg: $x = \frac{(x + y) + (x - y)}{2}$, $y = \frac{(x + y) - (x - y)}{2}$.</p>
+  <table>
+    <thead><tr><th>$x - y$</th><td>$1$</td><td>$3$</td><td>$5$</td></tr></thead>
+    <tbody>
+      <tr><th>$x + y$</th><td>$45$</td><td>$15$</td><td>$9$</td></tr>
+      <tr><th>$(x;\,y)$</th><td>$(23;\,22)$</td><td>$(9;\,6)$</td><td>$(7;\,2)$</td></tr>
+    </tbody>
+  </table>
+  <p>Ellenőrzés: $529 - 484 = 81 - 36 = 49 - 4 = 45$. Tehát három pozitív megoldás van.</p>
+  <p><strong>Az összes egész megoldás.</strong> Mivel csak $x^2$ és $y^2$ szerepel, egy megoldásból az előjelek tetszőleges cseréjével újabb megoldás lesz; és $y = 0$ nem lehet, mert $45$ nem négyzetszám, $x = 0$ pedig azért nem, mert $-y^2 \le 0$. Minden pozitív megoldás így $4$ egész megoldást ad, pl. $(\pm 7;\,\pm 2)$, összesen $12$-t.</p>
+  <p><strong>Mire figyeljünk?</strong> Az $x - y$ és $x + y$ összege $2x$, ezért a két tényező <em>azonos paritású</em>. Itt minden felbontásban két páratlan szám szerepelt, ezért mindig egész $x$, $y$ jött ki. Ha a jobb oldal páros, a különböző paritású felbontások eleve kiesnek – ebből jön a következő tétel.</p>
+</div>
+
+<div class="box thm" data-title="mely számok írhatók fel két négyzet különbségeként?">
+  <p>Egy $n$ pozitív egész szám pontosan akkor írható fel két egész szám négyzetének különbségeként $(n = x^2 - y^2)$, ha $n$ nem ad $2$ maradékot $4$-gyel osztva, vagyis $n \not\equiv 2 \pmod 4$.</p>
+</div>
+<div class="box proof">
+  <p><strong>Szükségesség.</strong> Egy négyzetszám $4$-gyel osztva $0$ vagy $1$ maradékot ad (páros szám négyzete $4k^2$, páratlané $4k^2 + 4k + 1$). Ezért $x^2 - y^2$ modulo $4$ csak $0 - 0 = 0$, $1 - 1 = 0$, $1 - 0 = 1$ vagy $0 - 1 \equiv 3$ lehet, a $2$ soha.</p>
+  <p><strong>Elégségesség.</strong> Ha $n$ páratlan, akkor az $1 \cdot n$ felbontás jó: $x - y = 1$, $x + y = n$ megoldása
+  $$n = \left(\frac{n + 1}{2}\right)^2 - \left(\frac{n - 1}{2}\right)^2,$$
+  és itt mindkét alap egész. Ha $4 \mid n$, azaz $n = 4k$, akkor a $2 \cdot 2k$ felbontás jó:
+  $$4k = (k + 1)^2 - (k - 1)^2,$$
+  amit kifejtéssel ellenőrizhetünk: $(k^2 + 2k + 1) - (k^2 - 2k + 1) = 4k$.</p>
+</div>
+<p>Például $2026 = 4 \cdot 506 + 2$, ezért az $x^2 - y^2 = 2026$ egyenletnek nincs egész megoldása; a $2025$ és a $2028$ viszont felírható: $2025 = 1013^2 - 1012^2$ és $2028 = 508^2 - 506^2$.</p>
+
+<figure class="geo" data-bbox="-17.5,17.5,17.5,-17.5" data-axis="true" data-interactive="true" data-hint="Húzd az n csúszkát, és figyeld, mikor nem megy át a görbe egyetlen rácsponton sem!">
+  <script type="text/geo">
+    const fix = {fixed: true, highlight: false};
+    const sn = b.create('slider', [[-12.5, 13.5], [-3, 13.5], [1, 15, 32]], {
+      name: 'n', snapWidth: 1, digits: 0, precision: 0, withTicks: false,
+      label: {fontSize: 15, strokeColor: C.fg}
+    });
+    const n = () => Math.round(sn.Value());
+    const dash = {...fix, strokeColor: C.muted, strokeWidth: 1, dash: 2};
+    b.create('line', [[0, 0], [1, 1]], dash);
+    b.create('line', [[0, 0], [1, -1]], dash);
+    const g = {...fix, strokeColor: C.blue, strokeWidth: 2};
+    b.create('curve', [(t) => Math.sqrt(n() + t * t), (t) => t, -18, 18], g);
+    b.create('curve', [(t) => -Math.sqrt(n() + t * t), (t) => t, -18, 18], g);
+    const sols = () => {
+      const s = [];
+      for (let x = -17; x <= 17; x++) for (let y = -17; y <= 17; y++) if (x * x - y * y === n()) s.push([x, y]);
+      return s;
+    };
+    const posit = (k) => { const s = sols()[k]; return s && s[0] > 0 && s[1] > 0; };
+    for (let k = 0; k < 24; k++) {
+      b.create('point', [() => (sols()[k] || [0, 0])[0], () => (sols()[k] || [0, 0])[1]], {
+        ...fix, name: '', withLabel: false, size: 4, visible: () => k < sols().length,
+        fillColor: () => (posit(k) ? C.green : C.red), strokeColor: () => (posit(k) ? C.green : C.red)
+      });
+    }
+    const t = {...fix, fontSize: 14, anchorY: 'middle'};
+    b.create('text', [0.8, -12.2, () => 'n mod 4 = ' + (n() % 4)], {...t, strokeColor: C.muted});
+    b.create('text', [0.8, -14.6, () => (sols().length ? 'megoldás: ' + sols().length + ' db' : 'nincs megoldás')],
+      {...t, strokeColor: () => (sols().length ? C.red : C.fg), cssStyle: 'font-weight:600'});
+  </script>
+  <figcaption>Az $x^2 - y^2 = n$ hiperbola és rácspontjai $(1 \le n \le 32)$. A szaggatott egyenesek az $y = x$ és az $y = -x$. Ha $n$ maradéka $4$-gyel osztva $2$ (pl. $n = 2, 6, 10, 14, \ldots$), a görbe egyetlen rácsponton sem halad át – pontosan, ahogy a tétel állítja.</figcaption>
+</figure>
+
+<div class="box example" data-title="a téglalapos kérdés">
+  <p><strong>Feladat.</strong> Mely egész oldalú téglalapok kerülete és területe egyenlő számértékű, azaz $ab = 2a + 2b$ (ahol $a$, $b$ pozitív egészek)?</p>
+  <p><strong>Megoldás.</strong> Rendezzük egy oldalra: $ab - 2a - 2b = 0$. Az $(a - 2)(b - 2) = ab - 2a - 2b + 4$ szorzat éppen $4$-gyel több, így
+  $$(a - 2)(b - 2) = 4.$$
+  Mivel $a, b \ge 1$, ezért $a - 2 \ge -1$ és $b - 2 \ge -1$. Negatív tényezőpár – $(-1)\cdot(-4)$, $(-2)\cdot(-2)$ vagy $(-4)\cdot(-1)$ – nem lehet, mert ezekben az egyik tényező $-1$-nél kisebb. Marad az $1 \cdot 4$, $2 \cdot 2$ és $4 \cdot 1$ felbontás, vagyis $(a;\,b) = (3;\,6)$, $(4;\,4)$, $(6;\,3)$.</p>
+  <p><strong>Válasz.</strong> Két ilyen téglalap van: a $3 \times 6$-os és a $4 \times 4$-es. A próbálgatással talált megoldásokon kívül tehát valóban nincs más.</p>
+</div>
+
+<h2>Megoldhatatlanság maradékokkal</h2>
+<p>Ha egy egyenletnek <em>nincs</em> egész megoldása, azt nem lehet próbálgatással megmutatni: végtelen sok számpárt kellene kipróbálni. Itt segít a kongruenciák egyik egyszerű következménye.</p>
+<div class="box thm" data-title="a maradékvizsgálat elve">
+  <p>Ha az $L = R$ egyenlőség egész számok között fennáll, akkor minden $m$ pozitív egészre $L \equiv R \pmod m$. Ezért ha találunk olyan $m$-et, amelyre $L$ és $R$ <em>minden</em> lehetséges egész behelyettesítésnél más maradékot ad, akkor az egyenletnek nincs egész megoldása.</p>
+</div>
+<p>Az elv a gyakorlatban így működik: a kongruenciák műveleti szabályai miatt elég az ismeretlenek helyére a $0, 1, \ldots, m - 1$ maradékokat írni, és így véges sok esetet kell átnézni. A legegyszerűbb eset az $m = 2$, a <strong>paritás</strong>.</p>
+
+<div class="box example" data-title="paritás">
+  <p><strong>Feladat.</strong> Bizonyítsuk be, hogy az $x^2 + x + 2y^2 = 2027$ egyenletnek nincs egész megoldása!</p>
+  <p><strong>Megoldás.</strong> A bal oldal $x(x + 1) + 2y^2$. Itt $x(x + 1)$ két szomszédos egész szorzata, ezért páros, és $2y^2$ is páros. A bal oldal tehát mindig páros, a jobb oldal páratlan – nincs megoldás.</p>
+</div>
+
+<h3>A négyzetszámok maradékai</h3>
+<p>A legtöbb nemlineáris egyenletben négyzetek szerepelnek, ezért érdemes tudni, milyen maradékot adhat egy négyzetszám kis számokkal osztva. Mivel $a \equiv r \pmod m$ esetén $a^2 \equiv r^2 \pmod m$, elég a $0, 1, \ldots, m - 1$ maradékok négyzetét megnézni. A táblázat egy sora azt mutatja, hogy az $a$ szám adott maradéka esetén mennyi lesz $a^2$ maradéka:</p>
+<table>
+  <thead><tr><th>$a$ maradéka</th><th>$0$</th><th>$1$</th><th>$2$</th><th>$3$</th><th>$4$</th><th>$5$</th><th>$6$</th><th>$7$</th></tr></thead>
+  <tbody>
+    <tr><th>$a^2$ mod $3$</th><td>$0$</td><td>$1$</td><td>$1$</td><td></td><td></td><td></td><td></td><td></td></tr>
+    <tr><th>$a^2$ mod $4$</th><td>$0$</td><td>$1$</td><td>$0$</td><td>$1$</td><td></td><td></td><td></td><td></td></tr>
+    <tr><th>$a^2$ mod $5$</th><td>$0$</td><td>$1$</td><td>$4$</td><td>$4$</td><td>$1$</td><td></td><td></td><td></td></tr>
+    <tr><th>$a^2$ mod $8$</th><td>$0$</td><td>$1$</td><td>$4$</td><td>$1$</td><td>$0$</td><td>$1$</td><td>$4$</td><td>$1$</td></tr>
+  </tbody>
+</table>
+<p>(Például modulo $5$: $3^2 = 9 \equiv 4$ és $4^2 = 16 \equiv 1$; modulo $8$: $5^2 = 25 \equiv 1$, $6^2 = 36 \equiv 4$.) A táblázat a lehetséges maradékok egy-egy részét „tiltja”: egy négyzetszám $3$-mal osztva sosem ad $2$ maradékot, $4$-gyel osztva sosem $2$-t vagy $3$-at, $5$-tel osztva sosem $2$-t vagy $3$-at, $8$-cal osztva pedig csak $0$, $1$ vagy $4$ lehet a maradék. Külön is érdemes megjegyezni: <strong>páratlan szám négyzete $8$-cal osztva mindig $1$ maradékot ad</strong>, hiszen $(2k + 1)^2 = 4k(k + 1) + 1$, és $k(k + 1)$ páros.</p>
+
+<div class="box example" data-title="$x^2 - 3y^2 = 2$">
+  <p><strong>Feladat.</strong> Bizonyítsuk be, hogy az $x^2 - 3y^2 = 2$ egyenletnek nincs egész megoldása!</p>
+  <p><strong>Megoldás.</strong> Vizsgáljuk az egyenletet modulo $3$! Mivel $3y^2 \equiv 0 \pmod 3$, egy megoldásra
+  $$x^2 \equiv x^2 - 3y^2 = 2 \pmod 3$$
+  teljesülne. Egy négyzetszám azonban $3$-mal osztva csak $0$ vagy $1$ maradékot adhat. Ellentmondás, tehát nincs egész megoldás.</p>
+  <p><strong>Hogyan jöhetünk rá, melyik modulus kell?</strong> Érdemes olyan $m$-et választani, amelyre egy tag „eltűnik”: itt a $3y^2$ együtthatója $3$, ezért modulo $3$ csak $x^2$ marad. A modulus megválasztása nem mindig ilyen szerencsés: modulo $4$ például semmi ellentmondás nem adódik, mert $x = y = 1$ esetén $x^2 - 3y^2 = -2 \equiv 2 \pmod 4$. A maradékvizsgálat tehát csak <em>egy alkalmasan választott</em> modulussal sikeres.</p>
+</div>
+
+<div class="box example" data-title="két és három négyzet összege">
+  <p><strong>a)</strong> Az $x^2 + y^2 = 2027$ egyenletnek nincs egész megoldása, mert két négyzetszám összege modulo $4$ csak $0 + 0$, $0 + 1$ vagy $1 + 1$, azaz $0$, $1$ vagy $2$ maradékú lehet, viszont $2027 = 4 \cdot 506 + 3 \equiv 3 \pmod 4$.</p>
+  <p><strong>b)</strong> Három négyzetszám összege soha nem ad $7$ maradékot $8$-cal osztva. Valóban, a $0$, $1$, $4$ maradékok közül hármat (ismétlést is megengedve) összeadva a lehetséges összegek: $0, 1, 2, 3, 4, 5, 6$, $8 \equiv 0$, $9 \equiv 1$, $12 \equiv 4$ – a $7$ nincs köztük. Így például az $x^2 + y^2 + z^2 = 2023$ egyenletnek sincs egész megoldása, mert $2023 = 8 \cdot 252 + 7$.</p>
+</div>
+
+<div class="box warn">
+  <p>A maradékvizsgálat csak <strong>nemlétezést</strong> bizonyíthat. Ha egy modulusra nem jön ki ellentmondás, abból <em>nem</em> következik, hogy van megoldás – lehet, hogy csak rossz modulust választottunk. Az $x^2 - 3y^2 = 2$ egyenletnél modulo $4$ nincs ellentmondás, mégsincs megoldás.</p>
+</div>
+
+<h2>Becslés, szimmetria és rendezés</h2>
+<p>A harmadik eszköz: egyenlőtlenségekkel megmutatjuk, hogy az ismeretlenek nem lehetnek nagyok, így csak véges sok értéket kell kipróbálni. Ez különösen törtes egyenleteknél és pozitív ismeretleneknél hatásos, ahol a reciprokok nagysága gyorsan csökken.</p>
+
+<div class="box def" data-title="szimmetrikus egyenlet, rendezés">
+  <p>Egy egyenlet <strong>szimmetrikus</strong> az $x$ és $y$ ismeretlenekben, ha a két ismeretlen felcserélésével ugyanazt az egyenletet kapjuk (például $\frac1x + \frac1y = \frac12$ vagy $x + y + z = xyz$). Szimmetrikus egyenletnél ha $(x;\,y)$ megoldás, akkor $(y;\,x)$ is az. Ezért <strong>az általánosság megszorítása nélkül</strong> feltehetjük, hogy $x \le y$: ha megtaláltuk az összes ilyen megoldást, a többi ezek „megfordításával” adódik.</p>
+</div>
+<p>A rendezés két haszna: egyrészt felére csökkenti a vizsgálandó eseteket, másrészt – és ez a fontosabb – új egyenlőtlenséget ad, amelyből becslés jön. Ha $x \le y$ pozitívak, akkor $\frac1x \ge \frac1y$, vagyis a két reciprok közül a nagyobbik legalább a két szám összegének fele.</p>
+
+<figure class="svg">
+  <svg viewBox="0 0 360 120" role="img" aria-label="Egy 1/2 hosszú szakasz két részre osztva: a bal oldali 1/x rész a nagyobb, legalább 1/4, de kisebb 1/2-nél; a jobb oldali rész 1/y">
+    <rect x="20" y="40" width="213" height="30" fill="var(--def-soft)" stroke="var(--def)" stroke-width="2"/>
+    <rect x="233" y="40" width="107" height="30" fill="none" stroke="currentColor" stroke-width="2"/>
+    <line x1="180" y1="28" x2="180" y2="82" stroke="var(--red)" stroke-width="1.5" stroke-dasharray="4 3"/>
+    <text x="126" y="31" text-anchor="middle" font-size="15" fill="var(--def)" font-style="italic">1/x</text>
+    <text x="286" y="31" text-anchor="middle" font-size="15" fill="currentColor" font-style="italic">1/y</text>
+    <g font-size="13" fill="var(--fg-muted)" text-anchor="middle">
+      <text x="20" y="96">0</text>
+      <text x="180" y="96" fill="var(--red)">1/4</text>
+      <text x="340" y="96">1/2</text>
+    </g>
+    <text x="180" y="114" text-anchor="middle" font-size="13" fill="currentColor">1/x ≥ 1/y esetén 1/x a középponton túlnyúlik</text>
+  </svg>
+  <figcaption>Az $\frac1x + \frac1y = \frac12$ egyenlet szemléltetése: az $\frac12$ hosszú szakaszt két részre vágjuk. Ha $x \le y$, akkor az $\frac1x$ rész a nagyobbik, ezért legalább a szakasz fele $(\frac14)$, de kisebb az egész szakasznál $(\frac12)$.</figcaption>
+</figure>
+
+<div class="box example" data-title="$\frac1x + \frac1y = \frac12$">
+  <p><strong>Feladat.</strong> Oldjuk meg az $\frac1x + \frac1y = \frac12$ egyenletet a pozitív egész számok körében!</p>
+  <p><strong>Rendezés.</strong> Az egyenlet szimmetrikus, ezért feltehetjük, hogy $x \le y$. Ekkor $\frac1y \le \frac1x$.</p>
+  <p><strong>Becslés felülről.</strong> $\frac12 = \frac1x + \frac1y \le \frac1x + \frac1x = \frac2x$, tehát $x \le 4$.</p>
+  <p><strong>Becslés alulról.</strong> $\frac1y \gt 0$ miatt $\frac1x \lt \frac12$, tehát $x \gt 2$.</p>
+  <p><strong>Esetek.</strong> Így $x = 3$ vagy $x = 4$.</p>
+  <ul>
+    <li>$x = 3$: $\frac1y = \frac12 - \frac13 = \frac16$, tehát $y = 6$.</li>
+    <li>$x = 4$: $\frac1y = \frac12 - \frac14 = \frac14$, tehát $y = 4$.</li>
+  </ul>
+  <p>Mindkettőre $x \le y$ teljesül. <strong>Válasz:</strong> a megoldások $(3;\,6)$, $(4;\,4)$ és – a rendezés „visszacsinálásával” – $(6;\,3)$.</p>
+  <p><strong>Ugyanez szorzattá alakítással.</strong> A nevezőkkel ($2xy$-nal) szorozva $2y + 2x = xy$, azaz $(x - 2)(y - 2) = 4$ – pontosan a téglalapos egyenlet! A két módszer ugyanazt adja. A szorzatos alak előnye, hogy negatív megoldásokat is kezel: a $(-1)(-4)$ és a $(-4)(-1)$ felbontásból az $(1;\,-2)$ és a $(-2;\,1)$ pár jön (valóban $\frac11 - \frac12 = \frac12$), a $(-2)(-2)$ felbontás pedig $x = y = 0$-t adna, ami nem megengedett, hiszen $0$-val nem oszthatunk. Az egész számok körében tehát $5$ megoldás van.</p>
+</div>
+
+<div class="box example" data-title="$x + y + z = xyz$">
+  <p><strong>Feladat.</strong> Keressük meg az összes olyan $x$, $y$, $z$ pozitív egészt, amelyekre $x + y + z = xyz$!</p>
+  <p><strong>Rendezés.</strong> Az egyenlet bármely két ismeretlen cseréjére szimmetrikus, ezért feltehetjük, hogy $x \le y \le z$.</p>
+  <p><strong>Becslés.</strong> Ekkor $xyz = x + y + z \le z + z + z = 3z$. Osszunk a pozitív $z$-vel: $xy \le 3$. Mivel $x \le y$, a lehetőségek: $(x;\,y) = (1;\,1)$, $(1;\,2)$ vagy $(1;\,3)$.</p>
+  <ul>
+    <li>$(1;\,1)$: $2 + z = z$ – lehetetlen.</li>
+    <li>$(1;\,2)$: $3 + z = 2z$, tehát $z = 3$; és valóban $y \le z$.</li>
+    <li>$(1;\,3)$: $4 + z = 3z$, tehát $z = 2$, de ez ellentmond a $y \le z$ feltevésnek $(3 \gt 2)$. Ez nem új megoldás, hanem az előző sorrendje.</li>
+  </ul>
+  <p><strong>Válasz.</strong> Rendezve csak az $(1;\,2;\,3)$ hármas jó $(1 + 2 + 3 = 6 = 1 \cdot 2 \cdot 3)$, és ennek mind a $6$ sorrendje megoldás: $(1;\,2;\,3)$, $(1;\,3;\,2)$, $(2;\,1;\,3)$, $(2;\,3;\,1)$, $(3;\,1;\,2)$, $(3;\,2;\,1)$.</p>
+  <p><strong>Miért jó ez az ötlet?</strong> A szorzat általában sokkal gyorsabban nő, mint az összeg. A rendezés megmondja, melyik tag a legnagyobb, és az összeget ezzel felülről becsülhetjük $(\le 3z)$; a szorzatból pedig a $z$ „kiosztható”. Rendezés nélkül nem tudnánk, melyik ismeretlennel osszunk.</p>
+</div>
+
+<div class="box warn">
+  <p>Rendezést (például $x \le y$) <strong>csak szimmetrikus</strong> egyenletnél szabad általánosság megszorítása nélkül feltenni. Az $x + 2y = xy$ egyenletben a két ismeretlen nem cserélhető fel. Szorzattá alakítva $(x - 2)(y - 1) = 2$, és ebből a pozitív megoldások $(3;\,3)$ és $(4;\,2)$ – a „megfordított” $(2;\,4)$ viszont nem megoldás $(2 + 8 \ne 8)$. Ha itt $x \le y$-t tettünk volna fel, a $(4;\,2)$ megoldást elveszítettük volna. Ilyenkor vagy két esetre bontunk ($x \le y$ és $x \gt y$), vagy más módszert választunk.</p>
+</div>
+
+<h2>Másodfokú egyenletként: a diszkrimináns</h2>
+<p>Ha egy kétismeretlenes egyenletben az egyik ismeretlen (mondjuk $x$) legfeljebb a második hatványon szerepel, az egyenletet tekinthetjük $x$-ben másodfokú egyenletnek, amelynek együtthatói $y$-tól függnek. A megoldóképlet szerint a gyökök $\frac{-b \pm \sqrt D}{2a}$ alakúak – és egy ilyen szám csak akkor lehet egész, ha $\sqrt D$ „szép”. Ezt pontosítjuk.</p>
+
+<div class="box lemma" data-title="mikor racionális egy négyzetgyök?">
+  <p>Egy $n$ nemnegatív egész szám négyzetgyöke pontosan akkor racionális, ha $n$ teljes négyzet (azaz $n = k^2$ valamilyen $k$ egészre). Ha $n$ nem teljes négyzet, akkor $\sqrt n$ irracionális.</p>
+</div>
+<div class="box proof">
+  <p>Ha $n = k^2$, akkor $\sqrt n = \abs{k}$ egész, tehát racionális. Fordítva, tegyük fel, hogy $\sqrt n = \frac pq$, ahol $p$, $q$ pozitív egészek ($n = 0$ teljes négyzet, azt nem kell vizsgálni). Négyzetre emelve és átszorozva:
+  $$n \cdot q^2 = p^2.$$
+  Vegyünk egy tetszőleges $r$ prímet. A számelmélet alaptétele szerint $p^2$ és $q^2$ prímtényezős felbontásában $r$ kitevője páros (a $p$, illetve $q$ felbontásában szereplő kitevő kétszerese). Az egyértelműség miatt $r$ kitevője $n$-ben a $p^2$-beli és a $q^2$-beli kitevő különbsége, tehát két páros szám különbsége: páros. Mivel $n$ minden prímtényezőjének kitevője páros, $n$ négyzetszám.</p>
+</div>
+
+<div class="box thm" data-title="racionális gyök és a diszkrimináns">
+  <p>Legyen $a \ne 0$, $b$, $c$ egész, és $D = b^2 - 4ac$. Ha az $ax^2 + bx + c = 0$ egyenletnek van racionális (speciálisan egész) gyöke, akkor $D$ teljes négyzet. Fordítva, ha $D$ teljes négyzet, akkor mindkét gyök racionális.</p>
+</div>
+<div class="box proof">
+  <p>Ha van valós gyök, akkor $D \ge 0$, és a gyökök $x_{1,2} = \frac{-b \pm \sqrt D}{2a}$. Ha például $x_1$ racionális, akkor
+  $$\sqrt D = 2a x_1 + b$$
+  is racionális, hiszen racionális számok szorzata és összege racionális. A lemma szerint ekkor $D$ teljes négyzet. (A $-\sqrt D$ esete ugyanígy megy.) Fordítva, ha $D = k^2$, akkor $x_{1,2} = \frac{-b \pm k}{2a}$ két egész hányadosa.</p>
+</div>
+<div class="box warn">
+  <p>A tétel <em>szükséges</em> feltételt ad az egész gyökre, nem elégségeset. A $2x^2 + 3x + 1 = 0$ egyenletben $D = 9 - 8 = 1$ teljes négyzet, a gyökök mégis $-\frac12$ és $-1$: az egyik nem egész. A teljes négyzet vizsgálata után tehát mindig ki kell számolni a gyököket. (Ha $a = 1$, akkor $D = b^2 - 4c$ és $b^2$ azonos paritású, így $D = k^2$ esetén $-b \pm k$ páros, és mindkét gyök egész.)</p>
+</div>
+
+<div class="box method" data-title="kétismeretlenes egyenlet diszkriminánssal">
+  <ol>
+    <li>Rendezzük az egyenletet $x$ hatványai szerint: $A x^2 + B x + C = 0$, ahol $A$, $B$, $C$ az $y$-tól függ.</li>
+    <li><strong>Becslés:</strong> valós gyökhöz $D(y) = B^2 - 4AC \ge 0$ kell. Ha $D$ főegyütthatója $y$-ban negatív, ebből $y$-ra korlát jön (teljes négyzetté kiegészítéssel).</li>
+    <li><strong>Szűrés:</strong> a szóba jövő $y$ értékek közül csak azok maradnak, amelyekre $D(y)$ teljes négyzet.</li>
+    <li><strong>Befejezés:</strong> a megmaradt $y$-okra kiszámítjuk $x$-et, és megnézzük, egész-e.</li>
+  </ol>
+</div>
+
+<div class="box example" data-title="$x^2 - xy + y^2 = x + y$">
+  <p><strong>Feladat.</strong> Keressük meg az $x^2 - xy + y^2 = x + y$ egyenlet összes egész megoldását!</p>
+  <p><strong>Másodfokú egyenlet $x$-ben.</strong> $x$ hatványai szerint rendezve:
+  $$x^2 - (y + 1)\,x + (y^2 - y) = 0.$$
+  A diszkrimináns:
+  $$\begin{aligned}
+  D &= (y + 1)^2 - 4(y^2 - y)\\
+  &= -3y^2 + 6y + 1 = 4 - 3(y - 1)^2.
+  \end{aligned}$$</p>
+  <p><strong>Becslés.</strong> Valós $x$-hez $D \ge 0$ kell, azaz $3(y - 1)^2 \le 4$. Mivel $(y - 1)^2$ négyzetszám, csak $0$ vagy $1$ lehet, így $y \in \{0;\,1;\,2\}$.</p>
+  <p><strong>Esetek.</strong></p>
+  <ul>
+    <li>$y = 0$: $D = 1 = 1^2$, az egyenlet $x^2 - x = 0$, gyökei $x = 0$ és $x = 1$.</li>
+    <li>$y = 1$: $D = 4 = 2^2$, az egyenlet $x^2 - 2x = 0$, gyökei $x = 0$ és $x = 2$.</li>
+    <li>$y = 2$: $D = 1$, az egyenlet $x^2 - 3x + 2 = 0$, gyökei $x = 1$ és $x = 2$.</li>
+  </ul>
+  <p><strong>Válasz.</strong> Hat megoldás van: $(0;\,0)$, $(1;\,0)$, $(0;\,1)$, $(2;\,1)$, $(1;\,2)$, $(2;\,2)$. (Az egyenlet szimmetrikus, és a megoldáshalmaz is az: ez jó ellenőrzés.)</p>
+  <p><strong>Mire figyeljünk?</strong> Itt a $D \ge 0$ feltétel egyedül elvégezte a munka oroszlánrészét, mert $D$-ben $y^2$ negatív együtthatóval szerepelt. Ha $D$ pozitív főegyütthatós lenne $y$-ban, a becslés nem működne, és a „$D$ teljes négyzet” feltételt kellene más módszerrel (pl. szorzattá alakítással) kezelni – erre mutat példát a következő feladat.</p>
+</div>
+
+<div class="box example" data-title="egész gyök paraméteres egyenletben">
+  <p><strong>Feladat.</strong> A $p$ egész paraméter mely értékeire lesz az $x^2 - px + 2p = 0$ egyenlet mindkét gyöke egész?</p>
+  <p><strong>1. megoldás (diszkriminánssal).</strong> $D = p^2 - 8p$ teljes négyzet kell legyen: $p^2 - 8p = k^2$, ahol $k \ge 0$ egész. Teljes négyzetté kiegészítve $(p - 4)^2 - k^2 = 16$, vagyis
+  $$(p - 4 - k)(p - 4 + k) = 16.$$
+  A két tényező összege $2(p - 4)$ páros, tehát azonos paritásúak; mivel szorzatuk páros, mindkettő páros. A második tényező nem kisebb az elsőnél $(k \ge 0)$. A lehetséges párok: $2 \cdot 8$, $4 \cdot 4$, $(-8) \cdot (-2)$, $(-4) \cdot (-4)$, és ezekből $p - 4 = 5, 4, -5, -4$, azaz $p = 9, 8, -1, 0$. Mivel a főegyüttható $1$, ezekben az esetekben a gyökök egészek is (lásd a fenti megjegyzést): $p = 9$: $3$ és $6$; $p = 8$: $4$ (kétszeres); $p = -1$: $1$ és $-2$; $p = 0$: $0$ (kétszeres).</p>
+  <p><strong>2. megoldás (Viète-formulákkal).</strong> Ha $x_1$, $x_2$ egész gyökök, akkor $x_1 + x_2 = p$ és $x_1 x_2 = 2p$, így a paramétert kiküszöbölve
+  $$\begin{gathered}
+  x_1 x_2 = 2(x_1 + x_2),\ \text{azaz}\\
+  (x_1 - 2)(x_2 - 2) = 4.
+  \end{gathered}$$
+  Ismét a téglalapos egyenlet! A $4$ osztópárjaiból $x_1 \le x_2$ mellett: $(3;\,6)$, $(4;\,4)$, $(-2;\,1)$, $(0;\,0)$, és $p = x_1 + x_2 = 9, 8, -1, 0$. Fordítva, ezekre a $p$ értékekre a gyöktényezős alakból látszik, hogy a gyökök valóban ezek, például $x^2 - 9x + 18 = (x - 3)(x - 6)$.</p>
+  <p><strong>Válasz.</strong> $p \in \{-1;\,0;\,8;\,9\}$.</p>
+  <p><strong>Miért jó a második út?</strong> A Viète-formulákból a paraméter kiküszöbölhető, és a gyökökre egy paraméter nélküli diofantoszi egyenlet marad – ezt pedig már tudjuk szorzattá alakítani. Ügyelni kell arra, hogy ez a módszer csak akkor alkalmazható így, ha <em>mindkét</em> gyök egészségét feltesszük. (Ha a főegyüttható $1$ és $p$ egész, akkor elég az egyik: $x_2 = p - x_1$ is egész.)</p>
+</div>
+
+<details class="more"><summary>Kitekintés: amikor végtelen sok megoldás van</summary>
+  <p>Eddig minden egyenletnél véges sok megoldás jött ki, vagy egy sem. Ez nem mindig van így. Az $x^2 - 2y^2 = 1$ egyenletnek például végtelen sok pozitív egész megoldása van: $(3;\,2)$, $(17;\,12)$, $(99;\,70)$, …, ezért itt sem szorzattá alakítással, sem becsléssel nem kaphatunk véges listát. Az ilyen ún. Pell-egyenletek elmélete, valamint a <em>végtelen leszállás</em> módszere (amellyel például az $x^2 + y^2 = 3z^2$ egyenlet megoldhatatlansága bizonyítható) a versenyszintű leckékben következik.</p>
+</details>
+
+<div class="box history">
+  <p>Pierre de Fermat 1637 körül Diophantosz <em>Arithmetika</em>-jának margójára írta fel, hogy az $x^n + y^n = z^n$ egyenletnek $n \ge 3$ esetén nincs pozitív egész megoldása, és hogy „csodálatos bizonyítást” talált erre, de a margó túl keskeny hozzá. Az állítást – a <em>nagy Fermat-tételt</em> – csak $1994$-ben bizonyította be Andrew Wiles, a 20. század matematikájának legmélyebb eszközeivel. Egy egyszerűnek látszó diofantoszi egyenlet tehát lehet rendkívül nehéz; ezért is értékesek azok az esetek, amelyeket elemi úton meg tudunk oldani.</p>
+</div>
+
+<h2>Gyakori hibák</h2>
+<div class="box warn" data-title="elfelejtett negatív osztók">
+  <p>Az $(x + 1)(y + 1) = 24$ egyenletnél csak a pozitív osztópárokat végignézve $8$ megoldást kapunk a $16$ helyett. Ha a feladat <em>egész</em> megoldásokat kér, a negatív osztók is kellenek; ha pozitívakat, akkor is meg kell indokolni, miért esnek ki.</p>
+</div>
+<div class="box warn" data-title="elfelejtett sorrendek">
+  <p>Az $x \le y$ feltevéssel talált megoldásokat a végén „meg kell fordítani”: az $\frac1x + \frac1y = \frac12$ egyenletnek $3$ megoldása van, nem $2$. Három ismeretlen esetén egy hármas akár $6$ megoldást is adhat.</p>
+</div>
+<div class="box warn" data-title="szorzattá alakítás nullával a jobb oldalon">
+  <p>Az $xy - 2x - 2y = 0$ egyenletet $x(y - 2) = 2y$ alakra hozni nem szorzattá alakítás: a jobb oldalon nem egy szám áll. A cél az $(x - 2)(y - 2) = 4$ alak, ahol a jobb oldal <em>nullától különböző állandó</em>.</p>
+</div>
+<div class="box warn" data-title="osztás ismeretlennel">
+  <p>Az $xy = 2x$ egyenletből $x$-szel osztva $y = 2$ adódik – de ezzel elveszítjük az $x = 0$ (tetszőleges $y$) megoldásokat. Helyesen: $x(y - 2) = 0$, tehát $x = 0$ vagy $y = 2$.</p>
+</div>
+<div class="box warn" data-title="„néhány értékre nem jó, tehát nincs megoldás”">
+  <p>Ha $x = 0, 1, \ldots, 10$-re nem találunk megoldást, az nem bizonyítás. Nemlétezést maradékvizsgálattal (vagy becsléssel) kell bizonyítani, és a maradékvizsgálatnál az <em>összes</em> maradékot végig kell nézni.</p>
+</div>
+
+<h2>Feladatok</h2>
+
+<div class="exercise" data-difficulty="1">
+  <p>Melyik szorzatos alak ekvivalens az $xy - 2x + 3y = 13$ egyenlettel?</p>
+  <ul class="mc">
+    <li>$(x - 2)(y + 3) = 13$</li>
+    <li>$(x + 3)(y - 2) = 13$</li>
+    <li data-correct>$(x + 3)(y - 2) = 7$</li>
+    <li>$(x + 3)(y - 2) = 19$</li>
+  </ul>
+  <details class="hint"><p>Fejtsd ki az $(x + 3)(y - 2)$ szorzatot, és hasonlítsd össze a bal oldallal!</p></details>
+  <details class="solution">
+    <p>$(x + 3)(y - 2) = xy - 2x + 3y - 6$, ami a bal oldalnál $6$-tal kisebb. Mindkét oldalból $6$-ot levonva $(x + 3)(y - 2) = 13 - 6 = 7$. (Az első válasz kifejtése $xy + 3x - 2y - 6$, ez rossz.)</p>
+    <p>Érdemes be is fejezni: a $7$ osztópárjai $(1;\,7)$, $(7;\,1)$, $(-1;\,-7)$, $(-7;\,-1)$, és ezekből $(x;\,y) = (-2;\,9)$, $(4;\,3)$, $(-4;\,-5)$, $(-10;\,1)$ – négy egész megoldás.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="1">
+  <p>Hány pozitív egész megoldása van az $xy = 2x + 3y$ egyenletnek? (A megoldásokat rendezett párként számoljuk.)</p>
+  <div class="check" data-answer="4"></div>
+  <details class="hint"><p>Vidd át a tagokat a bal oldalra, és egészítsd ki szorzattá: $(x - 3)(y - 2) = \,?$</p></details>
+  <details class="solution">
+    <p>$xy - 2x - 3y = 0$, és $(x - 3)(y - 2) = xy - 2x - 3y + 6$, tehát $(x - 3)(y - 2) = 6$.</p>
+    <p>Pozitív $x$, $y$ esetén $x - 3 \ge -2$ és $y - 2 \ge -1$. Ha mindkét tényező negatív volna, akkor $y - 2 = -1$ és $x - 3 \ge -2$ miatt a szorzat legfeljebb $2$ lenne, nem $6$. Így mindkét tényező pozitív, és a $6$ pozitív osztópárjai ($1 \cdot 6$, $2 \cdot 3$, $3 \cdot 2$, $6 \cdot 1$) adják a megoldásokat:
+    $$(x;\,y) = (4;\,8),\ (5;\,5),\ (6;\,4),\ (9;\,3).$$
+    Ellenőrzés, pl. $(4;\,8)$: $32 = 8 + 24$. A válasz: $4$ megoldás.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="1">
+  <p>Hány pozitív egész megoldása van az $x^2 - y^2 = 21$ egyenletnek?</p>
+  <div class="check" data-answer="2"></div>
+  <details class="solution">
+    <p>$(x - y)(x + y) = 21$, ahol $0 \lt x - y \lt x + y$. A $21$ felbontásai: $1 \cdot 21$ és $3 \cdot 7$.</p>
+    <ul>
+      <li>$x - y = 1$, $x + y = 21$: $x = 11$, $y = 10$.</li>
+      <li>$x - y = 3$, $x + y = 7$: $x = 5$, $y = 2$.</li>
+    </ul>
+    <p>Ellenőrzés: $121 - 100 = 21$, $25 - 4 = 21$. Tehát $2$ pozitív megoldás van.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="1">
+  <p>Az alábbi egyenletek közül melyiknek <em>van</em> egész megoldása?</p>
+  <ul class="mc">
+    <li>$x^2 + y^2 = 2023$</li>
+    <li>$x^2 - y^2 = 2022$</li>
+    <li>$x^2 - 3y^2 = 2$</li>
+    <li data-correct>$x^2 - y^2 = 2023$</li>
+  </ul>
+  <details class="solution">
+    <p>$2023 \equiv 3 \pmod 4$, két négyzetszám összege viszont modulo $4$ csak $0$, $1$, $2$ lehet: az elsőnek nincs megoldása. $2022 \equiv 2 \pmod 4$, ezért a tétel szerint nem írható fel két négyzet különbségeként. A harmadiknak modulo $3$ nincs megoldása (lásd a kidolgozott példát).</p>
+    <p>A $2023$ páratlan, ezért két négyzet különbsége: $2023 = 1012^2 - 1011^2$ (az $x - y = 1$, $x + y = 2023$ felbontásból).</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Mely $n$ egész számokra lesz $n^2 + 6n + 20$ négyzetszám? (Az értékeket pontosvesszővel elválasztva írd be.)</p>
+  <div class="check" data-type="set" data-answer="2;-8" data-label="$n =$"></div>
+  <details class="hint"><p>Egészíts ki teljes négyzetté: $n^2 + 6n + 20 = (n + 3)^2 + 11$.</p></details>
+  <details class="solution">
+    <p>Legyen $n^2 + 6n + 20 = k^2$, ahol $k \ge 0$ egész. Mivel $n^2 + 6n + 20 = (n + 3)^2 + 11$, ezért
+    $$\begin{gathered}
+    k^2 - (n + 3)^2 = 11,\ \text{azaz}\\
+    (k - n - 3)(k + n + 3) = 11.
+    \end{gathered}$$
+    A két tényező összege $2k \ge 0$, és szorzatuk pozitív, ezért mindkettő pozitív. A $11$ prím, így a tényezők $1$ és $11$ (valamilyen sorrendben). Összegük $2k = 12$, tehát $k = 6$, és $n + 3 = \pm 5$, azaz $n = 2$ vagy $n = -8$.</p>
+    <p>Ellenőrzés: $4 + 12 + 20 = 36$ és $64 - 48 + 20 = 36$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="bizonyítás">
+  <p>Bizonyítsd be, hogy az $x^2 - 5y^2 = 3$ egyenletnek nincs egész megoldása!</p>
+  <details class="hint"><p>Melyik modulus tünteti el az $5y^2$ tagot?</p></details>
+  <details class="solution">
+    <p>Modulo $5$ vizsgálva: $5y^2 \equiv 0$, így egy megoldásra $x^2 \equiv 3 \pmod 5$ teljesülne. A négyzetszámok $5$-ös maradékai viszont csak $0$, $1$, $4$ lehetnek $(0^2, 1^2, 2^2 = 4, 3^2 = 9 \equiv 4, 4^2 = 16 \equiv 1)$. Ellentmondás, tehát nincs egész megoldás.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Hány pozitív egész megoldása van az $\frac1x + \frac1y = \frac13$ egyenletnek? Oldd meg becsléssel is és szorzattá alakítással is!</p>
+  <div class="check" data-answer="3"></div>
+  <details class="solution">
+    <p><strong>Becsléssel.</strong> Szimmetrikus egyenlet, legyen $x \le y$. Ekkor $\frac13 \le \frac2x$, tehát $x \le 6$, és $\frac1x \lt \frac13$, tehát $x \ge 4$.</p>
+    <ul>
+      <li>$x = 4$: $\frac1y = \frac13 - \frac14 = \frac1{12}$, $y = 12$.</li>
+      <li>$x = 5$: $\frac1y = \frac13 - \frac15 = \frac2{15}$, $y = 7{,}5$ – nem egész.</li>
+      <li>$x = 6$: $\frac1y = \frac16$, $y = 6$.</li>
+    </ul>
+    <p>A megoldások $(4;\,12)$, $(6;\,6)$, $(12;\,4)$.</p>
+    <p><strong>Szorzattá alakítással.</strong> $3xy$-nal szorozva $3y + 3x = xy$, azaz $(x - 3)(y - 3) = 9$. Ha $x - 3 \lt 0$, akkor $x \lt 3$, $\frac1x \gt \frac13$, és $\frac1y$ negatív lenne – lehetetlen; ugyanígy $y - 3 \gt 0$. A $9$ pozitív osztópárjai $1 \cdot 9$, $3 \cdot 3$, $9 \cdot 1$, ezek ugyanazt a $3$ megoldást adják.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Hány egész megoldása van a $2xy + x + y = 13$ egyenletnek?</p>
+  <div class="check" data-answer="8"></div>
+  <details class="hint"><p>Szorozz $2$-vel, majd adj hozzá $1$-et mindkét oldalhoz!</p></details>
+  <details class="solution">
+    <p>$2$-vel szorozva $4xy + 2x + 2y = 26$, és $(2x + 1)(2y + 1) = 4xy + 2x + 2y + 1$, tehát
+    $$(2x + 1)(2y + 1) = 27.$$
+    A $27 = 3^3$ osztói $\pm 1, \pm 3, \pm 9, \pm 27$; mindegyik páratlan, így minden osztópár egész $x$-et és $y$-t ad. A $2 \cdot 4 = 8$ osztópárból $8$ megoldás lesz:
+    $$\begin{gathered}
+    (0;\,13),\ (1;\,4),\ (4;\,1),\ (13;\,0),\\
+    (-1;\,-14),\ (-2;\,-5),\\
+    (-5;\,-2),\ (-14;\,-1).
+    \end{gathered}$$
+    Ellenőrzés, pl. $(-2;\,-5)$: $20 - 2 - 5 = 13$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Az $m$ egész paraméter mely értékeire lesz az $x^2 + mx + m + 3 = 0$ egyenlet mindkét gyöke egész? (Pontosvesszővel elválasztva.)</p>
+  <div class="check" data-type="set" data-answer="-3;-2;6;7" data-label="$m =$"></div>
+  <details class="hint"><p>Írd fel a Viète-formulákat, és küszöböld ki $m$-et! Mit kapsz $x_1 x_2 + x_1 + x_2$-re?</p></details>
+  <details class="solution">
+    <p>Ha $x_1$, $x_2$ egész gyökök, akkor $x_1 + x_2 = -m$ és $x_1 x_2 = m + 3$. Összeadva $x_1 x_2 + x_1 + x_2 = 3$, azaz
+    $$(x_1 + 1)(x_2 + 1) = 4.$$
+    A $4$ osztópárjai ($x_1 \le x_2$ mellett): $1 \cdot 4$, $2 \cdot 2$, $(-4)\cdot(-1)$, $(-2) \cdot (-2)$. Ezekből:</p>
+    <ul>
+      <li>$x_1 = 0$, $x_2 = 3$: $m = -3$ (az egyenlet $x^2 - 3x = 0$);</li>
+      <li>$x_1 = x_2 = 1$: $m = -2$ $(x^2 - 2x + 1 = (x - 1)^2)$;</li>
+      <li>$x_1 = -5$, $x_2 = -2$: $m = 7$ $(x^2 + 7x + 10 = (x + 2)(x + 5))$;</li>
+      <li>$x_1 = x_2 = -3$: $m = 6$ $(x^2 + 6x + 9 = (x + 3)^2)$.</li>
+    </ul>
+    <p>Mindegyik esetben a gyöktényezős alak igazolja, hogy a gyökök valóban egészek. Tehát $m \in \{-3;\,-2;\,6;\,7\}$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="bizonyítás">
+  <p>Bizonyítsd be, hogy az $x^2 + y^2 + z^2 = 2031$ egyenletnek nincs egész megoldása! Igaz-e ugyanez a $2030$-ra is?</p>
+  <details class="solution">
+    <p>$2031 = 8 \cdot 253 + 7$, tehát $2031 \equiv 7 \pmod 8$. Egy négyzetszám $8$-cal osztva csak $0$, $1$ vagy $4$ maradékot ad, és három ilyen maradék összege modulo $8$ csak $0, 1, 2, 3, 4, 5, 6$ lehet (a kidolgozott példa szerint), $7$ soha. Így nincs megoldás.</p>
+    <p>A $2030 \equiv 6 \pmod 8$ esetén nincs ellentmondás $(4 + 1 + 1 = 6)$, és valóban van megoldás, például $2030 = 45^2 + 2^2 + 1^2 = 2025 + 4 + 1$. Ez is mutatja: a maradékvizsgálat sikertelensége után a létezést konstrukcióval kell igazolni.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="3">
+  <p>Hány egész megoldása van az $x^2 + xy + y^2 = 3$ egyenletnek?</p>
+  <div class="check" data-answer="6"></div>
+  <details class="hint"><p>Tekintsd $x$-ben másodfokú egyenletnek! Mikor nemnegatív a diszkrimináns?</p></details>
+  <details class="solution">
+    <p>$x$-ben rendezve: $x^2 + y\,x + (y^2 - 3) = 0$, a diszkrimináns
+    $$D = y^2 - 4(y^2 - 3) = 12 - 3y^2.$$
+    $D \ge 0$ miatt $y^2 \le 4$, tehát $y \in \{-2;\,-1;\,0;\,1;\,2\}$.</p>
+    <ul>
+      <li>$y = 0$: $D = 12$ nem teljes négyzet, nincs egész $x$.</li>
+      <li>$y = 1$: $D = 9$, $x = \frac{-1 \pm 3}{2}$, azaz $x = 1$ vagy $x = -2$.</li>
+      <li>$y = -1$: $D = 9$, $x = \frac{1 \pm 3}{2}$, azaz $x = 2$ vagy $x = -1$.</li>
+      <li>$y = 2$: $D = 0$, $x = -1$.</li>
+      <li>$y = -2$: $D = 0$, $x = 1$.</li>
+    </ul>
+    <p>A megoldások: $(1;\,1)$, $(-2;\,1)$, $(2;\,-1)$, $(-1;\,-1)$, $(-1;\,2)$, $(1;\,-2)$ – összesen $6$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="3">
+  <p>Hány pozitív egész megoldása van az $\frac1x + \frac1y = \frac16$ egyenletnek?</p>
+  <div class="check" data-answer="9"></div>
+  <details class="solution">
+    <p>$6xy$-nal szorozva $6y + 6x = xy$, azaz $(x - 6)(y - 6) = 36$.</p>
+    <p>A tényezők nem lehetnek negatívak: ha $x - 6 \lt 0$, akkor $x \lt 6$, így $\frac1x \gt \frac16$, és $\frac1y = \frac16 - \frac1x \lt 0$ lenne, ami pozitív $y$-ra lehetetlen; ugyanez igaz $y$-ra. (Nulla sem lehet egyik tényező sem, mert a szorzat $36$.) Tehát $x - 6$ a $36$ tetszőleges pozitív osztója, és $y - 6 = \frac{36}{x - 6}$.</p>
+    <p>$36 = 2^2 \cdot 3^2$ pozitív osztóinak száma $(2 + 1)(2 + 1) = 9$, így $9$ megoldás van: $(7;\,42)$, $(8;\,24)$, $(9;\,18)$, $(10;\,15)$, $(12;\,12)$, $(15;\,10)$, $(18;\,9)$, $(24;\,8)$, $(42;\,7)$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="3">
+  <p>Keresd meg az összes olyan $x$, $y$ pozitív egészt, amelyre $2^x + 1 = y^2$!</p>
+  <div class="check" data-answer="3" data-label="$x =$"></div>
+  <details class="hint"><p>$2^x = y^2 - 1 = (y - 1)(y + 1)$. Milyen osztói vannak egy $2$-hatványnak?</p></details>
+  <details class="solution">
+    <p>Az egyenlet $(y - 1)(y + 1) = 2^x$. Itt $y \ge 2$ (mert $y = 1$ esetén a bal oldal $0$), tehát mindkét tényező pozitív osztója $2^x$-nek. A számelmélet alaptétele szerint $2^x$ pozitív osztói csak $2$-hatványok lehetnek: $y - 1 = 2^a$ és $y + 1 = 2^b$, ahol $0 \le a \lt b$. A két tényező különbsége $2$:
+    $$2^b - 2^a = 2.$$</p>
+    <ul>
+      <li>Ha $a = 0$: $2^b = 3$, lehetetlen.</li>
+      <li>Ha $a \ge 2$: a bal oldal osztható $4$-gyel (mert $b \gt a \ge 2$), a jobb oldal nem – lehetetlen.</li>
+      <li>Ha $a = 1$: $2^b = 4$, $b = 2$. Ekkor $y - 1 = 2$, $y = 3$, és $2^x = 2 \cdot 4 = 8$, $x = 3$.</li>
+    </ul>
+    <p>Az egyetlen megoldás $x = 3$, $y = 3$ $(8 + 1 = 9)$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="3">
+  <p>Keresd meg az $x^3 - y^3 = 91$ egyenlet összes egész megoldását! Hány megoldás van?</p>
+  <div class="check" data-answer="4"></div>
+  <details class="hint"><p>$x^3 - y^3 = (x - y)(x^2 + xy + y^2)$. Mutasd meg, hogy a második tényező nemnegatív, majd vizsgáld $91$ osztóit!</p></details>
+  <details class="solution">
+    <p>Szorzattá alakítva $(x - y)(x^2 + xy + y^2) = 91 = 7 \cdot 13$. A második tényező nemnegatív, mert teljes négyzetté kiegészítve
+    $$x^2 + xy + y^2 = \left(x + \frac y2\right)^2 + \frac{3y^2}{4} \ge 0.$$
+    Így $d = x - y$ a $91$ pozitív osztója: $d \in \{1;\,7;\,13;\,91\}$. Helyettesítsük be $x = y + d$-t: $x^2 + xy + y^2 = 3y^2 + 3dy + d^2$, tehát
+    $$3y^2 + 3dy + d^2 = \frac{91}{d}.$$</p>
+    <ul>
+      <li>$d = 1$: $3y^2 + 3y + 1 = 91$, azaz $y^2 + y - 30 = 0$, $y = 5$ vagy $y = -6$. Megoldások: $(6;\,5)$ és $(-5;\,-6)$.</li>
+      <li>$d = 7$: $3y^2 + 21y + 49 = 13$, azaz $y^2 + 7y + 12 = 0$, $y = -3$ vagy $y = -4$. Megoldások: $(4;\,-3)$ és $(3;\,-4)$.</li>
+      <li>$d = 13$: $3y^2 + 39y + 169 = 7$, azaz $y^2 + 13y + 54 = 0$; $D = 169 - 216 \lt 0$, nincs valós gyök.</li>
+      <li>$d = 91$: $3y^2 + 273y + 8281 = 1$, azaz $y^2 + 91y + 2760 = 0$; $D = 8281 - 11\,040 \lt 0$, nincs gyök.</li>
+    </ul>
+    <p>Összesen $4$ megoldás van. Ellenőrzés: $216 - 125 = 91$ és $64 - (-27) = 91$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="szöveges">
+  <p>Egy téglatest élei egész centiméterek, és a felszíne (cm²-ben) ugyanakkora szám, mint a térfogata (cm³-ben). Hány ilyen, egymással nem egybevágó téglatest van?</p>
+  <div class="check" data-answer="10"></div>
+  <details class="hint"><p>A $2(ab + bc + ca) = abc$ egyenletet oszd el $abc$-vel, és rendezd az éleket: $a \le b \le c$.</p></details>
+  <details class="solution">
+    <p>Az élek $a \le b \le c$ (a sorrend a téglatestet nem változtatja meg). A feltétel $2(ab + bc + ca) = abc$; $2abc$-vel osztva
+    $$\frac1a + \frac1b + \frac1c = \frac12.$$
+    <strong>Becslés $a$-ra:</strong> $\frac12 \le \frac3a$, tehát $a \le 6$; és $\frac1a \lt \frac12$, tehát $a \ge 3$.</p>
+    <ul>
+      <li>$a = 3$: $\frac1b + \frac1c = \frac16$, azaz $(b - 6)(c - 6) = 36$, ahol (mint az előző feladatban) mindkét tényező pozitív, és $b \le c$ miatt $b - 6 \le 6$. Az $1 \cdot 36$, $2 \cdot 18$, $3 \cdot 12$, $4 \cdot 9$, $6 \cdot 6$ felbontásokból: $(3;\,7;\,42)$, $(3;\,8;\,24)$, $(3;\,9;\,18)$, $(3;\,10;\,15)$, $(3;\,12;\,12)$.</li>
+      <li>$a = 4$: $\frac1b + \frac1c = \frac14$, azaz $(b - 4)(c - 4) = 16$, pozitív tényezőkkel és $b - 4 \le 4$: $1 \cdot 16$, $2 \cdot 8$, $4 \cdot 4$, vagyis $(4;\,5;\,20)$, $(4;\,6;\,12)$, $(4;\,8;\,8)$.</li>
+      <li>$a = 5$: $\frac1b + \frac1c = \frac3{10}$, ahol $5 \le b$ és $\frac3{10} \le \frac2b$, tehát $b \le 6$. $b = 5$: $\frac1c = \frac1{10}$, $c = 10$; $b = 6$: $\frac1c = \frac3{10} - \frac16 = \frac2{15}$, nem egész. Egy téglatest: $(5;\,5;\,10)$.</li>
+      <li>$a = 6$: $\frac1b + \frac1c = \frac13$, $6 \le b$ és $\frac13 \le \frac2b$, tehát $b = 6$, $c = 6$: a $(6;\,6;\,6)$ kocka.</li>
+    </ul>
+    <p>Összesen $5 + 3 + 1 + 1 = 10$ téglatest van. Ellenőrzés, pl. $(5;\,5;\,10)$: felszín $2(25 + 50 + 50) = 250$, térfogat $250$.</p>
+  </details>
+</div>
+
+<div class="box summary">
+  <ul>
+    <li>Diofantoszi egyenletnél <strong>az összes</strong> egész megoldást keressük: szükséges feltételekkel véges sok jelöltre szűkítünk, aztán ellenőrzünk.</li>
+    <li><strong>Szorzattá alakítás:</strong> $A \cdot B = N \ne 0$ esetén $A$ az $N$ osztója – $2\,d(N)$ eset, negatív osztókkal együtt. Fogások: kiegészítés, például $xy + x + y + 1 = (x + 1)(y + 1)$, általában szorzás $a$-val és $bc$ hozzáadása; két négyzet különbsége.</li>
+    <li>$n = x^2 - y^2$ pontosan akkor oldható meg egészekben, ha $n \not\equiv 2 \pmod 4$; az $x - y$ és $x + y$ tényezők azonos paritásúak.</li>
+    <li><strong>Maradékvizsgálat:</strong> ha a két oldal valamely modulus szerint sosem egyezik, nincs megoldás. A négyzetek maradékai: mod $3$ és mod $4$: $0, 1$; mod $5$ és mod $8$: $0, 1, 4$. Csak nemlétezést bizonyít, és a modulust ügyesen kell választani.</li>
+    <li><strong>Becslés és rendezés:</strong> szimmetrikus egyenletben feltehető, hogy $x \le y$ (a végén a sorrendeket vissza kell adni); ebből egyenlőtlenség, abból korlát jön, pl. $\frac1x + \frac1y = \frac12 \Rightarrow 2 \lt x \le 4$.</li>
+    <li><strong>Diszkrimináns:</strong> egész együtthatós másodfokú egyenlet racionális gyökéhez $D$ teljes négyzet kell (szükséges, nem elégséges). Kétismeretlenes egyenletnél $D \ge 0$ korlátot, „$D$ teljes négyzet” szűrést ad. Paraméteres feladatnál a Viète-formulákkal a paraméter kiküszöbölhető.</li>
+  </ul>
+</div>
+
+</main>
+</body>
+</html>

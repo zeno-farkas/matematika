@@ -1,0 +1,746 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A teljes indukció</title>
+<link rel="stylesheet" href="../../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../vendor/jsxgraph/jsxgraph.css">
+<link rel="stylesheet" href="../../assets/css/main.css">
+<script defer src="../../vendor/katex/katex.min.js"></script>
+<script defer src="../../vendor/katex/contrib/auto-render.min.js"></script>
+<script defer src="../../vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../../curriculum/curriculum.js"></script>
+<script defer src="../../assets/js/app.js"></script>
+</head>
+<body data-lesson="4-logika-04">
+<main class="lesson">
+
+<h1>A teljes indukció</h1>
+<p class="lead">Hogyan lehet egy állítást végtelen sok számra – minden pozitív egészre – egyszerre bebizonyítani, ha egyenként sosem érnénk a végére? A teljes indukció erre ad pontos módszert: elég megmutatni, hogy az állítás igaz az első számra, és hogy egyik számról mindig „továbböröklődik” a következőre. Ebben a leckében összegképleteket, oszthatósági állításokat és egyenlőtlenségeket bizonyítunk így, és megtanuljuk felismerni a hibás indukciós „bizonyításokat”.</p>
+
+<h2>Miért érdekes?</h2>
+<p>Számoljuk ki az $n^2 + n + 41$ kifejezés értékét néhány nemnegatív egész $n$-re!</p>
+<table>
+  <thead><tr><th>$n$</th><td>$0$</td><td>$1$</td><td>$2$</td><td>$3$</td><td>$4$</td><td>$5$</td><td>$6$</td></tr></thead>
+  <tbody><tr><th>$n^2+n+41$</th><td>$41$</td><td>$43$</td><td>$47$</td><td>$53$</td><td>$61$</td><td>$71$</td><td>$83$</td></tr></tbody>
+</table>
+<p>Mind prímszám! Folytathatjuk: $n = 10$-re $151$, $n = 20$-ra $461$, $n = 39$-re $1601$ – és valóban, $n = 0, 1, 2, \ldots, 39$ esetén mind a $40$ érték prím. Negyven egymás utáni eset után már erősen hinnénk, hogy a kifejezés <em>mindig</em> prímet ad. Pedig $n = 40$-re
+$$\begin{aligned}40^2 + 40 + 41 &= 40\cdot 40 + 40 + 40 + 1\\ &= 40 \cdot 42 + 1 = 41^2 = 1681,\end{aligned}$$
+ami nem prím. Negyven példa sem bizonyít semmit.</p>
+<p>A sorozatoknál is láttál már ilyet: a körbe rajzolt pontokat összekötő húrok $1, 2, 4, 8, 16$ részre osztják a kört, $6$ pontnál mégis $31$ rész lesz, nem $32$ (<a href="../3/3-fuggveny-05.html">Sorozatok: szabály és képlet</a>). Ugyanott azt is láttad, hogy egy képlet és egy rekurzió egyezését egy „láncreakciós” érveléssel lehet igazolni: ami az első tagra igaz, és mindig továbbadódik a következőre, az minden tagra igaz. Ebben a leckében ezt az érvelést tesszük pontossá – ez a <strong>teljes indukció</strong>.</p>
+
+<h2>A dominó-hasonlat</h2>
+<p>Képzelj el egy végtelen hosszú dominósort. Mikor lehetünk biztosak abban, hogy <em>minden</em> dominó eldől? Két dolog kell hozzá:</p>
+<ol>
+  <li><strong>Az első dominó eldől</strong> – meglökjük.</li>
+  <li><strong>Bármelyik dominó, ha eldől, feldönti a következőt</strong> – a dominók elég közel állnak egymáshoz.</li>
+</ol>
+<p>Ha mindkettő teljesül, akkor az első feldönti a másodikat, a második a harmadikat, és így tovább: egyik dominó sem maradhat állva. Ha viszont bármelyik feltétel hiányzik, a lánc nem működik. Nem elég, ha a dominók jól állnak, de senki sem löki meg az elsőt; és nem elég meglökni az elsőt, ha valahol túl nagy a rés.</p>
+
+<figure class="geo wide" data-bbox="-0.3,6.1,13.7,-1.6" data-hint="Kapcsold ki és be a két feltételt, és mozgasd a rés helyét!">
+  <script type="text/geo">
+    const N = 10, w = 0.3, h = 2.2, GAP = 1.9, off = 100, rad = Math.PI / 180;
+    const cbStart = b.create('checkbox', [0, 5.3, ' kezdőlépés'], {fixed: true, checked: true, fontSize: 15});
+    const cbStep = b.create('checkbox', [5.2, 5.3, ' indukciós lépés'], {fixed: true, checked: true, fontSize: 15});
+    const s = b.create('slider', [[0.4, 4.1], [5.4, 4.1], [1, 5, 9]], {name: 'rés helye', snapWidth: 1, precision: 0,
+      label: {fontSize: 14, strokeColor: C.fg}});
+    const g = () => Math.round(s.Value());
+    const start = () => cbStart.Value();
+    const step = () => cbStep.Value();
+    const xpos = (i) => i + (!step() && i > g() ? GAP : 0);
+    const fallen = (i) => start() && (step() || i <= g());
+    const theta = (i) => !fallen(i) ? 0 : (!step() && i === g() ? 76 : 21) * rad;
+    for (let i = 1; i <= N; i++) {
+      const corner = (u, v) => {
+        const px = () => xpos(i) + w, t = () => theta(i);
+        return b.create('point', [
+          () => px() + u * Math.cos(t()) + v * Math.sin(t()),
+          () => -u * Math.sin(t()) + v * Math.cos(t())
+        ], {visible: false, withLabel: false});
+      };
+      const P = [corner(-w, 0), corner(0, 0), corner(0, h), corner(-w, h)];
+      b.create('polygon', P, {fillColor: () => fallen(i) ? C.green : C.blue, fillOpacity: 0.55, highlight: false, fixed: true,
+        vertices: {visible: false}, borders: {strokeColor: C.fg, strokeWidth: 1.5, highlight: false}});
+      b.create('text', [() => xpos(i) + w / 2, -0.4, String(i)],
+        {fontSize: 13, anchorX: 'middle', anchorY: 'middle', fixed: true, highlight: false, strokeColor: C.muted});
+    }
+    b.create('text', [() => xpos(N) + 1.1, 1.0, '…'], {fontSize: 22, anchorX: 'middle', anchorY: 'middle', fixed: true, highlight: false});
+    const ax = () => start() ? 0.85 : off;
+    b.create('arrow', [[() => ax() - 0.9, 1.9], [() => ax(), 1.9]], {strokeColor: C.orange, strokeWidth: 3, fixed: true, highlight: false});
+    b.create('text', [0, -1.1, () => {
+      if (!start()) return 'Egy sem dől el: hiányzik a kezdőlépés.';
+      if (step()) return 'Mind eldől, a végtelenségig.';
+      const a = (g() === 1 || g() === 5) ? 'az' : 'a';
+      return 'Csak az 1–' + g() + '. dől el: ' + a + ' ' + g() + '. után rés van.';
+    }], {fontSize: 15, fixed: true, highlight: false, strokeColor: C.fg});
+  </script>
+  <figcaption>A zöld dominók eldőltek, a kékek állnak. Ha kikapcsolod az indukciós lépést, a csúszkával választott helyen rés keletkezik: onnan a lánc megszakad. Ha a kezdőlépést kapcsolod ki, semmi sem történik – hiába állnak jól a dominók.</figcaption>
+</figure>
+
+<p>A matematikai fordítás: legyen minden pozitív egész $n$-re $A(n)$ egy állítás (például: „$1 + 2 + \dots + n = \frac{n(n+1)}{2}$”). Az $n$-edik dominó eldőlése annak felel meg, hogy <em>$A(n)$ igaz</em>.</p>
+
+<h2>Az indukció elve</h2>
+<div class="box def" data-title="a teljes indukció elve">
+  <p>Legyen minden pozitív egész $n$-re $A(n)$ egy állítás. Ha</p>
+  <ol>
+    <li><strong>(kezdőlépés)</strong> $A(1)$ igaz, és</li>
+    <li><strong>(indukciós lépés)</strong> minden pozitív egész $k$-ra: ha $A(k)$ igaz, akkor $A(k+1)$ is igaz,</li>
+  </ol>
+  <p>akkor $A(n)$ <strong>minden</strong> pozitív egész $n$-re igaz. A kvantorokkal felírva:
+  $$\begin{gathered}\Bigl(A(1) \land \forall k \ge 1\colon \bigl(A(k) \to A(k+1)\bigr)\Bigr)\\ \to\ \forall n \ge 1\colon A(n).\end{gathered}$$</p>
+</div>
+
+<p>Az indukciós lépésben az $A(k)$ állítást <strong>indukciós feltevésnek</strong> nevezzük, az $A(k+1)$ állítást pedig <strong>indukciós állításnak</strong> (ezt kell belőle levezetni).</p>
+
+<div class="box note" data-title="ez nem körben forgó érvelés">
+  <p>Az indukciós lépésben <em>nem</em> tételezzük fel, hogy az állítás igaz – nem is tudjuk még. Egy <strong>implikációt</strong> bizonyítunk: „ha $A(k)$ igaz, akkor $A(k+1)$ is”. Ez a dominóknál annak felel meg, hogy a dominók jól állnak: <em>ha</em> egyikük eldől, a következő is eldől. Hogy ténylegesen eldőlnek-e, az a kezdőlépésen múlik.</p>
+</div>
+
+<p>Miért fogadhatjuk el ezt az elvet? A <a href="4-logika-03.html">bizonyítási módszerekről szóló leckében</a> megismert jólrendezettséggel be is láthatjuk.</p>
+
+<div class="box thm" data-title="az indukció elve helyes">
+  <p>Ha $A(1)$ igaz, és minden pozitív egész $k$-ra $A(k) \to A(k+1)$, akkor $A(n)$ minden pozitív egész $n$-re igaz.</p>
+</div>
+<div class="box proof">
+  <p>Indirekt bizonyítunk. Tegyük fel, hogy van olyan pozitív egész, amelyre $A$ hamis. Ezek halmaza tehát nem üres, így a jólrendezettség miatt van legkisebb eleme: a <strong>legkisebb ellenpélda</strong>, legyen ez $m$.</p>
+  <p>Az $m$ nem lehet $1$, mert $A(1)$ igaz. Tehát $m \ge 2$, és így $m - 1$ is pozitív egész. Mivel $m - 1 \lt m$, és $m$ a legkisebb ellenpélda, $A(m-1)$ igaz. Az indukciós lépést $k = m - 1$-re alkalmazva $A(m)$ is igaz. Ez ellentmond annak, hogy $m$ ellenpélda. Tehát nincs ellenpélda: $A(n)$ minden pozitív egészre igaz.</p>
+</div>
+
+<p>Nem mindig $1$-től kell indulni. Ha az állítást csak az $n_0$-nál nem kisebb egészekre akarjuk bizonyítani (vagy csak azokra igaz), akkor a kezdőlépés $A(n_0)$ lesz:</p>
+
+<div class="box thm" data-title="indukció tetszőleges kezdőértékkel">
+  <p>Legyen $n_0$ egész szám. Ha $A(n_0)$ igaz, és minden $k \ge n_0$ egészre $A(k) \to A(k+1)$, akkor $A(n)$ minden $n \ge n_0$ egészre igaz.</p>
+</div>
+<div class="box proof">
+  <p>Ugyanaz, mint az előbb: ha volna ellenpélda az $n \ge n_0$ egészek között, volna legkisebb, $m$. Mivel $A(n_0)$ igaz, $m \gt n_0$, így $m - 1 \ge n_0$ nem ellenpélda, és a $k = m - 1$-re alkalmazott indukciós lépés szerint $A(m)$ igaz – ellentmondás.</p>
+</div>
+
+<p>Gyakori kezdőérték az $n_0 = 0$ is, ha az állítás a nemnegatív egészekről szól. A lecke egy későbbi részében olyan állítást is látunk, amely csak $n \ge 5$-re igaz – ott $n_0 = 5$.</p>
+
+<div class="box method" data-title="egy indukciós bizonyítás felépítése">
+  <ol>
+    <li><strong>Az állítás.</strong> Fogalmazd meg pontosan $A(n)$-t, és hogy mely $n$-ekre bizonyítod ($n \ge 1$, $n \ge 0$, $n \ge 5$, …).</li>
+    <li><strong>Kezdőlépés.</strong> Ellenőrizd, hogy $A(n_0)$ igaz. Ezt soha ne hagyd ki, akkor sem, ha „nyilvánvaló”!</li>
+    <li><strong>Indukciós feltevés.</strong> „Tegyük fel, hogy valamely $k \ge n_0$ egészre $A(k)$ igaz, azaz …” – és írd ki konkrétan, mit jelent ez.</li>
+    <li><strong>Indukciós állítás.</strong> Írd ki konkrétan $A(k+1)$-et is (minden $n$ helyére $k + 1$ kerül). Ez a cél, ne a kiindulópont.</li>
+    <li><strong>Az indukciós lépés.</strong> Vezesd le $A(k+1)$-et, és közben <em>használd fel</em> a feltevést. A legjobb ötlet általában: keresd meg $A(k)$-t az $A(k+1)$ belsejében.</li>
+    <li><strong>Következtetés.</strong> „Az indukció elve szerint $A(n)$ minden $n \ge n_0$ egészre igaz.”</li>
+  </ol>
+</div>
+
+<div class="box example" data-title="a kettőhatványok összege">
+  <p>Bizonyítsuk be, hogy minden pozitív egész $n$-re
+  $$1 + 2 + 4 + \dots + 2^{n-1} = 2^n - 1.$$</p>
+  <p><strong>Az állítás.</strong> $A(n)$: az első $n$ kettőhatvány ($2^0$-tól $2^{n-1}$-ig) összege $2^n - 1$. Kipróbálva: $1 = 1$, $1 + 2 = 3$, $1 + 2 + 4 = 7$, $1 + 2 + 4 + 8 = 15$ – ezek valóban eggyel kisebbek $2$, $4$, $8$, $16$-nál.</p>
+  <p><strong>Kezdőlépés.</strong> $n = 1$-re a bal oldal egyetlen tag, $2^0 = 1$; a jobb oldal $2^1 - 1 = 1$. Igaz.</p>
+  <p><strong>Indukciós feltevés.</strong> Valamely $k \ge 1$-re $1 + 2 + \dots + 2^{k-1} = 2^k - 1$.</p>
+  <p><strong>Indukciós állítás.</strong> $1 + 2 + \dots + 2^{k-1} + 2^k = 2^{k+1} - 1$.</p>
+  <p><strong>Lépés.</strong> Az indukciós állítás bal oldala az első $k$ tag összege, plusz még egy tag, $2^k$. Az első $k$ tag összegét a feltevés megadja:
+  $$\begin{aligned}&\underbrace{1 + 2 + \dots + 2^{k-1}}_{=\,2^k - 1} + 2^k\\ &= 2^k - 1 + 2^k\\ &= 2\cdot 2^k - 1 = 2^{k+1} - 1.\end{aligned}$$
+  Ez éppen az indukciós állítás jobb oldala.</p>
+  <p><strong>Következtetés.</strong> Az indukció elve szerint az állítás minden pozitív egész $n$-re igaz.</p>
+</div>
+
+<div class="box history">
+  <p>A módszert tudatosan már Francesco Maurolico olasz matematikus használta $1575$-ben (például az első $n$ páratlan szám összegére), Blaise Pascal pedig $1654$-ben a róla elnevezett számháromszög vizsgálatában. A „matematikai indukció” nevet Augustus De Morgan angol matematikus vezette be $1838$-ban. A magyar „<em>teljes</em> indukció” elnevezés a hétköznapi, „nem teljes” indukciótól különbözteti meg: az utóbbi néhány példából általánosít (mint a bevezető $n^2 + n + 41$ példában), és nem bizonyítás.</p>
+</div>
+
+<h2>A Σ jelölés</h2>
+<p>Az összegképletekben a „$1 + 2 + \dots + n$” típusú írásmód hosszadalmas, és néha nem is egyértelmű: mi áll a „$\dots$” helyén? Erre van egy rövid és pontos jelölés.</p>
+
+<div class="box def" data-title="Σ jelölés">
+  <p>Ha $a_1, a_2, \ldots, a_n$ számok, akkor az összegüket így jelöljük:
+  $$\sum_{i=1}^{n} a_i = a_1 + a_2 + \dots + a_n.$$
+  Kiolvasva: „szumma $a_i$, $i$ egyenlő $1$-től $n$-ig”. Itt $i$ az <strong>összegzési index</strong> (futóindex), $1$ az alsó, $n$ a felső határ, $a_i$ az összeg általános tagja.</p>
+  <p>Általánosabban, ha $p \le q$ egészek, $\displaystyle\sum_{i=p}^{q} a_i = a_p + a_{p+1} + \dots + a_q$; ebben az összegben $q - p + 1$ tag van.</p>
+</div>
+
+<p>A $\Sigma$ a görög ábécé nagy szigmája, a latin <em>summa</em> (összeg) szó kezdőbetűjének megfelelője. Az összegzési index helyére sorra beírjuk az alsó határtól a felső határig terjedő egészeket, és a kapott tagokat összeadjuk.</p>
+
+<div class="box example" data-title="Σ-val felírt összegek kiszámítása és felírása">
+  <p><strong>a)</strong> $\displaystyle\sum_{i=1}^{4} i^2 = 1^2 + 2^2 + 3^2 + 4^2 = 1 + 4 + 9 + 16 = 30.$</p>
+  <p><strong>b)</strong> $\displaystyle\sum_{k=3}^{6} (2k - 1) = 5 + 7 + 9 + 11 = 32$ (itt $6 - 3 + 1 = 4$ tag van, és az index neve $k$).</p>
+  <p><strong>c)</strong> $\displaystyle\sum_{i=1}^{5} 2 = 2 + 2 + 2 + 2 + 2 = 10$: az általános tag nem függ $i$-től, ezért mind az $5$ tag $2$.</p>
+  <p><strong>d)</strong> Fordítva: a $2 + 4 + 6 + \dots + 2n$ összeg tagjai a $2i$ alakú számok, $i = 1, \ldots, n$, tehát $\displaystyle\sum_{i=1}^{n} 2i$. A $1\cdot 2 + 2 \cdot 3 + \dots + n(n+1)$ összeg $\displaystyle\sum_{i=1}^{n} i(i+1)$.</p>
+  <p><strong>e)</strong> A bevezető példa összege: $\displaystyle 1 + 2 + \dots + 2^{n-1} = \sum_{i=0}^{n-1} 2^i$. Az alsó határ itt $0$, a tagok száma $(n - 1) - 0 + 1 = n$.</p>
+</div>
+
+<p>A $\Sigma$ jelöléssel végzett számolások az összeadás és a szorzás jól ismert tulajdonságain múlnak (felcserélhetőség, csoportosíthatóság, széttagolás). A legfontosabb szabályok:</p>
+
+<div class="box note" data-title="számolási szabályok">
+  <ul>
+    <li><strong>Az index neve mindegy:</strong> $\sum_{i=1}^{n} a_i = \sum_{k=1}^{n} a_k$.</li>
+    <li><strong>Az utolsó tag leválasztása</strong> (az indukcióban ez a legfontosabb!):
+    $$\sum_{i=1}^{k+1} a_i = \sum_{i=1}^{k} a_i + a_{k+1}.$$</li>
+    <li><strong>Tagonkénti összeadás:</strong> $\sum_{i=1}^{n} (a_i + b_i) = \sum_{i=1}^{n} a_i + \sum_{i=1}^{n} b_i$.</li>
+    <li><strong>Állandó szorzó kiemelése:</strong> $\sum_{i=1}^{n} c\, a_i = c \sum_{i=1}^{n} a_i$.</li>
+    <li><strong>Állandó tagok összege:</strong> $\sum_{i=1}^{n} c = n\cdot c$.</li>
+  </ul>
+</div>
+
+<div class="box warn" data-title="ami NEM szabály">
+  <p>Az összeg négyzete nem a négyzetek összege, és a szorzatok összege nem az összegek szorzata. Már $n = 2$-re:
+  $$\sum_{i=1}^{2} i^2 = 1 + 4 = 5, \qquad \Bigl(\sum_{i=1}^{2} i\Bigr)^2 = 3^2 = 9.$$</p>
+</div>
+
+<h2>Összegképletek bizonyítása</h2>
+<p>Az első $n$ pozitív egész összegét Gauss ötletével már kiszámoltad. Most indukcióval is bebizonyítjuk – egyrészt gyakorlásképpen, másrészt mert ugyanez a gondolatmenet olyan összegekre is működik, amelyekre nincs ilyen ügyes „párosítós” trükk.</p>
+
+<div class="box thm" data-title="az első $n$ pozitív egész összege">
+  <p>Minden pozitív egész $n$-re
+  $$\sum_{i=1}^{n} i = 1 + 2 + \dots + n = \frac{n(n+1)}{2}.$$</p>
+</div>
+<div class="box proof">
+  <p><strong>Kezdőlépés.</strong> $n = 1$: a bal oldal $1$, a jobb oldal $\frac{1 \cdot 2}{2} = 1$. Igaz.</p>
+  <p><strong>Indukciós feltevés.</strong> Valamely $k \ge 1$-re $\sum_{i=1}^{k} i = \frac{k(k+1)}{2}$.</p>
+  <p><strong>Indukciós állítás.</strong> $\sum_{i=1}^{k+1} i = \frac{(k+1)(k+2)}{2}$.</p>
+  <p><strong>Lépés.</strong> Leválasztjuk az utolsó tagot, és a többire a feltevést használjuk:
+  $$\begin{aligned}
+  \sum_{i=1}^{k+1} i &= \sum_{i=1}^{k} i + (k+1)\\
+  &= \frac{k(k+1)}{2} + (k+1)\\
+  &= \frac{k(k+1) + 2(k+1)}{2}\\
+  &= \frac{(k+1)(k+2)}{2}.
+  \end{aligned}$$
+  Az utolsó lépésben $(k+1)$-et emeltük ki. Ez az indukciós állítás, így az indukció elve szerint a képlet minden $n \ge 1$-re igaz.</p>
+</div>
+
+<p>Figyeld meg a kiemelést: nem bontottuk fel a zárójeleket, hanem tudtuk, hova akarunk eljutni – a célban $(k+1)$ szorzótényező, ezért azt emeltük ki. <strong>Az indukciós állítás ismerete irányt mutat a számolásnak.</strong></p>
+
+<h3>A négyzetszámok összege</h3>
+<p>Az indukció <em>bizonyítja</em> a képletet, de nem találja meg. A képletet előbb meg kell sejteni. Számoljuk ki az első $n$ négyzetszám összegét, $Q_n = 1^2 + 2^2 + \dots + n^2$-et, és vessük össze az első $n$ pozitív egész összegével, $S_n = 1 + 2 + \dots + n$-nel!</p>
+<table>
+  <thead><tr><th>$n$</th><td>$1$</td><td>$2$</td><td>$3$</td><td>$4$</td><td>$5$</td><td>$6$</td></tr></thead>
+  <tbody>
+    <tr><th>$Q_n$</th><td>$1$</td><td>$5$</td><td>$14$</td><td>$30$</td><td>$55$</td><td>$91$</td></tr>
+    <tr><th>$S_n$</th><td>$1$</td><td>$3$</td><td>$6$</td><td>$10$</td><td>$15$</td><td>$21$</td></tr>
+    <tr><th>$Q_n : S_n$</th><td>$\frac33$</td><td>$\frac53$</td><td>$\frac73$</td><td>$\frac93$</td><td>$\frac{11}3$</td><td>$\frac{13}3$</td></tr>
+  </tbody>
+</table>
+<p>A hányados minden esetben $\frac{2n+1}{3}$. Ebből a sejtés: $Q_n = S_n \cdot \frac{2n+1}{3} = \frac{n(n+1)(2n+1)}{6}$. Hat példa persze nem bizonyítás – de most már van mit bizonyítani.</p>
+
+<div class="box thm" data-title="az első $n$ négyzetszám összege">
+  <p>Minden pozitív egész $n$-re
+  $$\begin{aligned}\sum_{i=1}^{n} i^2 &= 1^2 + 2^2 + \dots + n^2\\ &= \frac{n(n+1)(2n+1)}{6}.\end{aligned}$$</p>
+</div>
+<div class="box proof">
+  <p><strong>Kezdőlépés.</strong> $n = 1$: a bal oldal $1$, a jobb oldal $\frac{1 \cdot 2 \cdot 3}{6} = 1$. Igaz.</p>
+  <p><strong>Indukciós feltevés.</strong> Valamely $k \ge 1$-re $\sum_{i=1}^{k} i^2 = \frac{k(k+1)(2k+1)}{6}$.</p>
+  <p><strong>Indukciós állítás.</strong> Az $n = k + 1$ esetben $n + 1 = k + 2$ és $2n + 1 = 2k + 3$, tehát a cél:
+  $$\sum_{i=1}^{k+1} i^2 = \frac{(k+1)(k+2)(2k+3)}{6}.$$</p>
+  <p><strong>Lépés.</strong>
+  $$\begin{aligned}
+  \sum_{i=1}^{k+1} i^2 &= \sum_{i=1}^{k} i^2 + (k+1)^2\\
+  &= \frac{k(k+1)(2k+1)}{6} + (k+1)^2\\
+  &= \frac{(k+1)\bigl[k(2k+1) + 6(k+1)\bigr]}{6}\\
+  &= \frac{(k+1)(2k^2 + 7k + 6)}{6}.
+  \end{aligned}$$
+  Másrészt
+  $$\begin{aligned}(k+2)(2k+3) &= 2k^2 + 3k + 4k + 6\\ &= 2k^2 + 7k + 6,\end{aligned}$$
+  tehát a kapott kifejezés éppen $\frac{(k+1)(k+2)(2k+3)}{6}$. Ez az indukciós állítás. Az indukció elve szerint a képlet minden pozitív egész $n$-re igaz.</p>
+</div>
+
+<div class="box example" data-title="két út ugyanahhoz az összeghez">
+  <p>Számítsuk ki: $\displaystyle\sum_{i=1}^{n} i(i+1) = 1\cdot 2 + 2\cdot 3 + \dots + n(n+1)$.</p>
+  <p><strong>1. út: a Σ szabályaival.</strong> Mivel $i(i+1) = i^2 + i$, a tagonkénti összeadás szerint
+  $$\begin{aligned}
+  \sum_{i=1}^{n} i(i+1) &= \sum_{i=1}^{n} i^2 + \sum_{i=1}^{n} i\\
+  &= \frac{n(n+1)(2n+1)}{6}\\
+  &\quad + \frac{3n(n+1)}{6}\\
+  &= \frac{n(n+1)(2n+4)}{6}\\
+  &= \frac{n(n+1)(n+2)}{3}.
+  \end{aligned}$$</p>
+  <p><strong>2. út: közvetlenül indukcióval.</strong> $n = 1$-re $1 \cdot 2 = 2 = \frac{1\cdot 2\cdot 3}{3}$. Ha valamely $k \ge 1$-re az összeg $\frac{k(k+1)(k+2)}{3}$, akkor
+  $$\begin{aligned}
+  \sum_{i=1}^{k+1} i(i+1) &= \frac{k(k+1)(k+2)}{3}\\
+  &\quad + (k+1)(k+2)\\
+  &= \frac{(k+1)(k+2)(k+3)}{3},
+  \end{aligned}$$
+  ami a képlet $n = k + 1$-re. (A közös $(k+1)(k+2)$ tényezőt emeltük ki: $\frac{k}{3} + 1 = \frac{k+3}{3}$.)</p>
+  <p>Például $1\cdot 2 + 2 \cdot 3 + \dots + 10 \cdot 11 = \frac{10 \cdot 11 \cdot 12}{3} = 440$.</p>
+</div>
+
+<div class="box example" data-title="hány négyzet van a sakktáblán?">
+  <p>Hány (bármekkora) négyzet látható egy $8 \times 8$-as sakktáblán, ha csak a mezők határvonalai mentén haladó négyzeteket számoljuk?</p>
+  <p><strong>Megoldás.</strong> Számoljuk meg méret szerint! Egy $j \times j$-es négyzet bal felső mezője vízszintesen $8 - j + 1 = 9 - j$ helyen lehet, függőlegesen szintén, így a szorzási szabály szerint $(9 - j)^2$ ilyen négyzet van. Ha $j = 1, 2, \ldots, 8$, akkor $9 - j$ értéke $8, 7, \ldots, 1$, tehát az összes négyzet száma
+  $$\sum_{j=1}^{8} (9-j)^2 = \sum_{i=1}^{8} i^2 = \frac{8 \cdot 9 \cdot 17}{6} = 204.$$</p>
+</div>
+
+<h2>Oszthatóság bizonyítása indukcióval</h2>
+<p>Az indukció nemcsak egyenlőségek bizonyítására jó. Oszthatósági állításokban az ötlet: írjuk fel a $k+1$-hez tartozó kifejezést úgy, hogy benne legyen a $k$-hoz tartozó kifejezés (amelyről a feltevés szerint tudjuk, hogy osztható), plusz valami, amiről közvetlenül látszik, hogy osztható. Közben azt használjuk, hogy ha $d \mid a$ és $d \mid b$, akkor $d \mid a + b$ és $d \mid c\cdot a$ bármely egész $c$-re.</p>
+
+<div class="box thm" data-title="$3 \mid 4^n - 1$">
+  <p>Minden pozitív egész $n$-re a $4^n - 1$ szám osztható $3$-mal.</p>
+</div>
+<div class="box proof">
+  <p><strong>Kezdőlépés.</strong> $n = 1$: $4^1 - 1 = 3$, ez osztható $3$-mal.</p>
+  <p><strong>Indukciós feltevés.</strong> Valamely $k \ge 1$-re $3 \mid 4^k - 1$.</p>
+  <p><strong>Indukciós állítás.</strong> $3 \mid 4^{k+1} - 1$.</p>
+  <p><strong>Lépés.</strong> A $4^{k+1}$-ből kiemeljük a $4^k$-t, és „előcsalogatjuk” a $4^k - 1$-et:
+  $$\begin{aligned}
+  4^{k+1} - 1 &= 4 \cdot 4^k - 1\\
+  &= 4\cdot(4^k - 1) + 4 - 1\\
+  &= 4\cdot(4^k - 1) + 3.
+  \end{aligned}$$
+  Az első tag a feltevés szerint osztható $3$-mal (egy $3$-mal osztható szám $4$-szerese), a második tag $3$. Két $3$-mal osztható szám összege is osztható $3$-mal. Az indukció elve szerint tehát minden $n \ge 1$-re $3 \mid 4^n - 1$.</p>
+</div>
+
+<div class="box note" data-title="más út is van">
+  <p>Ez az állítás indukció nélkül is belátható: az $a^n - b^n = (a - b)(a^{n-1} + \dots + b^{n-1})$ azonosság szerint $4^n - 1^n$ osztható $4 - 1 = 3$-mal; vagy maradékokkal: $4$ maradéka $3$-mal osztva $1$, így $4^n$ maradéka is $1^n = 1$. Az indukció ereje az, hogy akkor is működik, amikor nem látunk ilyen közvetlen utat.</p>
+</div>
+
+<div class="box thm" data-title="$6 \mid n^3 - n$">
+  <p>Minden pozitív egész $n$-re az $n^3 - n$ szám osztható $6$-tal.</p>
+</div>
+<div class="box proof">
+  <p><strong>Kezdőlépés.</strong> $n = 1$: $1^3 - 1 = 0$, és a $0$ minden egész számmal osztható ($0 = 6 \cdot 0$). Igaz.</p>
+  <p><strong>Indukciós feltevés.</strong> Valamely $k \ge 1$-re $6 \mid k^3 - k$.</p>
+  <p><strong>Indukciós állítás.</strong> $6 \mid (k+1)^3 - (k+1)$.</p>
+  <p><strong>Lépés.</strong> Az $(a+b)^3$ azonossága szerint
+  $$\begin{aligned}
+  (k+1)^3 - (k+1) &= k^3 + 3k^2 + 3k + 1\\
+  &\quad - k - 1\\
+  &= (k^3 - k) + 3k^2 + 3k\\
+  &= (k^3 - k) + 3k(k+1).
+  \end{aligned}$$
+  Az első tag a feltevés szerint osztható $6$-tal. A második tagban $k(k+1)$ két szomszédos egész szorzata; közülük az egyik páros, így $k(k+1)$ páros, azaz $k(k+1) = 2m$ valamilyen egész $m$-re. Ekkor $3k(k+1) = 6m$, ami osztható $6$-tal. A két tag összege is osztható $6$-tal, és ez az indukciós állítás. Az indukció elve szerint minden $n \ge 1$-re $6 \mid n^3 - n$.</p>
+</div>
+
+<div class="box note" data-title="indukció vagy közvetlen út?">
+  <p>Itt is van közvetlen bizonyítás: $n^3 - n = n(n^2 - 1) = (n-1)\,n\,(n+1)$ három egymást követő egész szorzata, így van köztük páros és $3$-mal osztható is; a $2$ és a $3$ relatív prímek, tehát a szorzat $6$-tal is osztható. Ez a bizonyítás rövidebb, és ráadásul minden egész $n$-re (a negatívakra is) működik, míg az indukció csak az $n \ge 1$ esetet adta. Az indukciós bizonyításban viszont érdemes megfigyelni, hogy az indukciós lépés egy <em>egyszerűbb</em> oszthatóságra vezette vissza a feladatot ($6 \mid 3k(k+1)$).</p>
+</div>
+
+<div class="box example" data-title="ha a szorzó nem illik: szétbontás">
+  <p>Bizonyítsuk be, hogy minden nemnegatív egész $n$-re $7 \mid 3^{2n+1} + 2^{n+2}$.</p>
+  <p><strong>Kezdőlépés.</strong> Most $n_0 = 0$: $3^1 + 2^2 = 7$. Igaz.</p>
+  <p><strong>Indukciós feltevés.</strong> Valamely $k \ge 0$-ra $7 \mid 3^{2k+1} + 2^{k+2}$.</p>
+  <p><strong>Indukciós állítás.</strong> $7 \mid 3^{2k+3} + 2^{k+3}$, hiszen $2(k+1)+1 = 2k + 3$ és $(k+1)+2 = k+3$.</p>
+  <p><strong>Lépés.</strong> $3^{2k+3} = 9 \cdot 3^{2k+1}$ és $2^{k+3} = 2 \cdot 2^{k+2}$. A két tag szorzója különböző ($9$ és $2$), ezért a feltevésben szereplő összeget nem tudjuk egyszerűen kiemelni. Bontsuk szét a $9$-et: $9 = 2 + 7$.
+  $$\begin{aligned}
+  3^{2k+3} + 2^{k+3} &= 9 \cdot 3^{2k+1} + 2 \cdot 2^{k+2}\\
+  &= 2\cdot\bigl(3^{2k+1} + 2^{k+2}\bigr)\\
+  &\quad + 7 \cdot 3^{2k+1}.
+  \end{aligned}$$
+  Az első tag a feltevés szerint osztható $7$-tel, a második nyilvánvalóan. Tehát az összeg is, és az indukció elve szerint az állítás minden $n \ge 0$-ra igaz.</p>
+  <p><strong>Miért jó ez az ötlet?</strong> Azt a szorzót ($2$) választottuk a kiemeléshez, amellyel a feltevés teljes kifejezése előállítható; ami „kimaradt” ($7 \cdot 3^{2k+1}$), annak a $7$-tel való oszthatósága már látszik.</p>
+</div>
+
+<h2>Egyenlőtlenségek indukcióval</h2>
+<p>Egyenlőtlenségek bizonyításakor az indukciós lépésben egy becslésláncot építünk az $A(k+1)$ bal oldalától a jobb oldaláig; a lánc egyik láncszeme az indukciós feltevés.</p>
+
+<div class="box thm" data-title="$2^n \gt n$">
+  <p>Minden pozitív egész $n$-re $2^n \gt n$.</p>
+</div>
+<div class="box proof">
+  <p><strong>Kezdőlépés.</strong> $n = 1$: $2^1 = 2 \gt 1$.</p>
+  <p><strong>Indukciós lépés.</strong> Tegyük fel, hogy valamely $k \ge 1$-re $2^k \gt k$. Ekkor
+  $$2^{k+1} = 2 \cdot 2^k \gt 2k = k + k \ge k + 1.$$
+  Az első egyenlőtlenségnél a feltevést szoroztuk meg a pozitív $2$-vel, az utolsónál azt használtuk, hogy $k \ge 1$. Tehát $2^{k+1} \gt k + 1$, ami az indukciós állítás. Az indukció elve szerint $2^n \gt n$ minden $n \ge 1$-re.</p>
+</div>
+
+<h3>Kezdőérték máshol: $2^n$ és $n^2$</h3>
+<p>Melyik nagyobb, $2^n$ vagy $n^2$? Nézzük meg az első néhány értéket!</p>
+<table>
+  <thead><tr><th>$n$</th><td>$1$</td><td>$2$</td><td>$3$</td><td>$4$</td><td>$5$</td><td>$6$</td><td>$7$</td><td>$8$</td></tr></thead>
+  <tbody>
+    <tr><th>$2^n$</th><td>$2$</td><td>$4$</td><td>$8$</td><td>$16$</td><td>$32$</td><td>$64$</td><td>$128$</td><td>$256$</td></tr>
+    <tr><th>$n^2$</th><td>$1$</td><td>$4$</td><td>$9$</td><td>$16$</td><td>$25$</td><td>$36$</td><td>$49$</td><td>$64$</td></tr>
+    <tr><th>$2^n \gt n^2$?</th><td>✓</td><td>✗</td><td>✗</td><td>✗</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td></tr>
+  </tbody>
+</table>
+
+<figure class="geo" data-bbox="-0.8,75,8.6,-9" data-keepaspect="false" data-ratio="1.35" data-axis="true" data-interactive="false">
+  <script type="text/geo">
+    b.create('functiongraph', [(x) => Math.pow(2, x), 0, 6.2], {strokeColor: C.blue, strokeWidth: 1.5, dash: 2, highlight: false});
+    b.create('functiongraph', [(x) => x * x, 0, 8.4], {strokeColor: C.orange, strokeWidth: 1.5, dash: 2, highlight: false});
+    for (let n = 1; n <= 8; n++) {
+      if (Math.pow(2, n) <= 72) b.create('point', [n, Math.pow(2, n)], {name: '', fixed: true, size: 4, color: C.blue, highlight: false});
+      b.create('point', [n, n * n], {name: '', fixed: true, size: 4, color: C.orange, highlight: false, face: 'square'});
+    }
+    b.create('text', [5.15, 66, '2ⁿ'], {fontSize: 17, strokeColor: C.blue, fixed: true, highlight: false});
+    b.create('text', [7.25, 40, 'n²'], {fontSize: 17, strokeColor: C.orange, fixed: true, highlight: false});
+  </script>
+  <figcaption>Kék körök: $2^n$, narancs négyzetek: $n^2$. Az $n = 2$ és $n = 4$ helyen a két érték egyenlő, közöttük $n^2$ a nagyobb; $n = 5$-től kezdve $2^n$ „elhúz”, és egyre gyorsabban nő.</figcaption>
+</figure>
+
+<p>Úgy tűnik, $n \ge 5$-re mindig $2^n \gt n^2$. Ezt indukcióval bizonyítjuk, a kezdőérték $n_0 = 5$.</p>
+
+<div class="box thm" data-title="$2^n \gt n^2$, ha $n \ge 5$">
+  <p>Minden $n \ge 5$ egészre $2^n \gt n^2$.</p>
+</div>
+<div class="box proof">
+  <p><strong>Kezdőlépés.</strong> $n = 5$: $2^5 = 32 \gt 25 = 5^2$.</p>
+  <p><strong>Indukciós feltevés.</strong> Valamely $k \ge 5$ egészre $2^k \gt k^2$.</p>
+  <p><strong>Indukciós állítás.</strong> $2^{k+1} \gt (k+1)^2$.</p>
+  <p><strong>Lépés.</strong> A feltevést $2$-vel szorozva:
+  $$2^{k+1} = 2 \cdot 2^k \gt 2k^2 = k^2 + k^2.$$
+  Elég tehát megmutatni, hogy $k^2 \ge 2k + 1$, mert akkor $k^2 + k^2 \ge k^2 + 2k + 1 = (k+1)^2$. Teljes négyzetté alakítva:
+  $$\begin{aligned}k^2 - 2k - 1 &= (k-1)^2 - 2\\ &\ge 4^2 - 2 = 14 \gt 0,\end{aligned}$$
+  hiszen $k \ge 5$ miatt $k - 1 \ge 4$. Így $k^2 \gt 2k + 1$, és
+  $$2^{k+1} \gt k^2 + k^2 \gt k^2 + 2k + 1 = (k+1)^2.$$
+  Az indukció elve szerint $2^n \gt n^2$ minden $n \ge 5$-re.</p>
+</div>
+
+<div class="box note" data-title="a két rész összjátéka">
+  <p>Érdemes megnézni, hol „bukik el” a bizonyítás kisebb számokra.</p>
+  <ul>
+    <li>Az indukciós lépés valójában már $k \ge 3$-ra is működik, hiszen akkor $(k-1)^2 - 2 \ge 2^2 - 2 = 2 \gt 0$. Tehát igaz az $A(3) \to A(4)$ és az $A(4) \to A(5)$ implikáció is. Csakhogy $A(3)$ és $A(4)$ <em>hamis</em> ($8 \lt 9$, $16 = 16$) – egy hamis feltételből induló implikáció igaz, de nem mond semmit. Ezért kell a kezdőlépést $5$-nél tenni, nem $3$-nál.</li>
+    <li>$A(1)$ igaz ($2 \gt 1$), de az $A(1) \to A(2)$ lépés nem működik ($k = 1$-re $(k-1)^2 - 2 = -2 \lt 0$), és valóban, $A(2)$ hamis.</li>
+  </ul>
+  <p>A dominók nyelvén: az $1$-es dominó eldől, de túl messze áll a $2$-estől; a $3$-astól kezdve a dominók jól állnak, de a $3$-ast és a $4$-est senki sem dönti fel. Az $5$-östől viszont minden dominó eldől.</p>
+</div>
+
+<h2>Egy alkalmazás: lefedés L alakú elemekkel</h2>
+<p>Az indukció nemcsak képletekre jó. A következő feladatban egy geometriai konstrukciót építünk fel lépésről lépésre: a nagyobb tábla lefedését a kisebb táblák lefedéséből rakjuk össze.</p>
+
+<div class="box example" data-title="L-triminók">
+  <p>Egy $2^n \times 2^n$-es négyzetrácsos tábláról ($n \ge 1$) tetszőlegesen kivágunk egyetlen mezőt. Bizonyítsuk be, hogy a maradék hézag és átfedés nélkül lefedhető olyan L alakú elemekkel, amelyek $3$ mezőt takarnak (egy $2 \times 2$-es négyzetből egy mezőt elhagyva kapjuk őket)!</p>
+  <p><strong>Kezdőlépés.</strong> $n = 1$: a $2 \times 2$-es tábláról egy mezőt kivágva éppen egy L alakú elem marad. Igaz.</p>
+  <p><strong>Indukciós feltevés.</strong> Valamely $k \ge 1$-re <em>bármelyik</em> $2^k \times 2^k$-es tábla bármelyik mezőjét kivágva a maradék lefedhető.</p>
+  <p><strong>Lépés.</strong> Vegyünk egy $2^{k+1} \times 2^{k+1}$-es táblát egy kivágott mezővel. Vágjuk a táblát négy $2^k \times 2^k$-es negyedre (a $2^{k+1}$ fele $2^k$). A kivágott mező az egyik negyedbe esik. Tegyünk le egy L alakú elemet a tábla közepére úgy, hogy a <em>másik három</em> negyed mindegyikéből a középponthoz legközelebbi mezőt takarja. Ekkor mind a négy negyedben pontosan egy mező foglalt vagy hiányzik, a többi szabad – tehát mindegyik negyed egy „egy mezővel csonkított” $2^k \times 2^k$-es tábla. A feltevés szerint mindegyik lefedhető, így az egész tábla is.</p>
+  <p>Az indukció elve szerint minden $n \ge 1$-re igaz az állítás.</p>
+</div>
+
+<figure class="svg">
+  <svg viewBox="0 0 430 205" role="img" aria-label="Balra: egy 4×4-es tábla egy kivágott mezővel, öt L alakú elemmel lefedve, a középső piros. Jobbra: a 2 a k+1-ediken méretű tábla négy negyedre bontva, középen egy L alakú elem.">
+    <!-- bal: 4x4, cella 34 -->
+    <g transform="translate(20,20)">
+      <rect x="34" y="0" width="34" height="34" fill="var(--fg-muted)"/><path d="M40,6 L62,28 M62,6 L40,28" stroke="var(--bg-elev)" stroke-width="2.5"/>
+      <g fill="var(--blue)" fill-opacity="0.45"><rect x="0" y="0" width="34" height="34"/><rect x="0" y="34" width="34" height="34"/><rect x="34" y="34" width="34" height="34"/></g>
+      <g fill="var(--green)" fill-opacity="0.45"><rect x="68" y="0" width="34" height="34"/><rect x="102" y="0" width="34" height="34"/><rect x="102" y="34" width="34" height="34"/></g>
+      <g fill="var(--orange)" fill-opacity="0.45"><rect x="0" y="68" width="34" height="34"/><rect x="0" y="102" width="34" height="34"/><rect x="34" y="102" width="34" height="34"/></g>
+      <g fill="var(--purple)" fill-opacity="0.45"><rect x="102" y="68" width="34" height="34"/><rect x="68" y="102" width="34" height="34"/><rect x="102" y="102" width="34" height="34"/></g>
+      <g fill="var(--red)" fill-opacity="0.6"><rect x="68" y="34" width="34" height="34"/><rect x="34" y="68" width="34" height="34"/><rect x="68" y="68" width="34" height="34"/></g>
+      <g stroke="currentColor" stroke-width="1" opacity="0.5">
+        <line x1="34" y1="0" x2="34" y2="136"/><line x1="102" y1="0" x2="102" y2="136"/>
+        <line x1="0" y1="34" x2="136" y2="34"/><line x1="0" y1="102" x2="136" y2="102"/>
+      </g>
+      <g stroke="currentColor" stroke-width="2.5" fill="none">
+        <rect x="0" y="0" width="136" height="136"/>
+        <line x1="68" y1="0" x2="68" y2="136"/><line x1="0" y1="68" x2="136" y2="68"/>
+      </g>
+      <text x="68" y="160" text-anchor="middle" font-size="15" fill="currentColor">4 × 4-es tábla</text>
+    </g>
+    <!-- jobb: vázlat -->
+    <g transform="translate(240,20)">
+      <rect x="0" y="0" width="136" height="136" fill="var(--def-soft)" stroke="currentColor" stroke-width="2.5"/>
+      <line x1="68" y1="0" x2="68" y2="136" stroke="currentColor" stroke-width="2.5"/>
+      <line x1="0" y1="68" x2="136" y2="68" stroke="currentColor" stroke-width="2.5"/>
+      <rect x="18" y="14" width="12" height="12" fill="var(--fg-muted)"/>
+      <g fill="var(--red)" fill-opacity="0.75" stroke="currentColor" stroke-width="1"><rect x="68" y="56" width="12" height="12"/><rect x="56" y="68" width="12" height="12"/><rect x="68" y="68" width="12" height="12"/></g>
+      <text x="34" y="50" text-anchor="middle" font-size="13" fill="currentColor">2<tspan dy="-6" font-size="10">k</tspan><tspan dy="6"> × 2</tspan><tspan dy="-6" font-size="10">k</tspan></text>
+      <text x="102" y="38" text-anchor="middle" font-size="13" fill="currentColor">2<tspan dy="-6" font-size="10">k</tspan><tspan dy="6"> × 2</tspan><tspan dy="-6" font-size="10">k</tspan></text>
+      <text x="34" y="112" text-anchor="middle" font-size="13" fill="currentColor">2<tspan dy="-6" font-size="10">k</tspan><tspan dy="6"> × 2</tspan><tspan dy="-6" font-size="10">k</tspan></text>
+      <text x="102" y="112" text-anchor="middle" font-size="13" fill="currentColor">2<tspan dy="-6" font-size="10">k</tspan><tspan dy="6"> × 2</tspan><tspan dy="-6" font-size="10">k</tspan></text>
+      <text x="152" y="72" text-anchor="start" font-size="14" fill="currentColor" font-style="italic">2<tspan dy="-6" font-size="10">k+1</tspan></text>
+      <text x="68" y="160" text-anchor="middle" font-size="15" fill="currentColor">az indukciós lépés</text>
+    </g>
+  </svg>
+  <figcaption>Balra: egy $4 \times 4$-es tábla lefedése (a szürke, áthúzott mező a kivágott). A piros elem a középen van, a négy negyed mindegyike egy-egy csonkított $2 \times 2$-es tábla. Jobbra az általános lépés: a középső elem után mind a négy negyedben pontosan egy mező foglalt.</figcaption>
+</figure>
+
+<p>Mellékesen ebből is látszik, hogy $3 \mid 4^n - 1$: a $2^n \times 2^n$-es táblán $4^n$ mező van, egyet kivágva $4^n - 1$ marad, és ezt $3$-mezős elemekkel fedtük le.</p>
+
+<h2>Hibás indukciós „bizonyítások”</h2>
+<p>Az indukció szigorú módszer – de csak akkor, ha mindkét része hibátlan. Nézzük meg, hogyan lehet „bebizonyítani” hamis állításokat, ha valamelyik rész sántít!</p>
+
+<div class="box example" data-title="„minden ló egyszínű”">
+  <p><strong>Az „állítás”.</strong> Bármely $n \ge 1$ ló közül mind ugyanolyan színű.</p>
+  <p><strong>A „bizonyítás”.</strong> Kezdőlépés: $n = 1$-re igaz, hiszen egy ló önmagával egyszínű. Indukciós lépés: tegyük fel, hogy bármely $k$ ló egyszínű, és vegyünk $k + 1$ lovat, számozzuk meg őket $1$-től $k+1$-ig. Az $1, 2, \ldots, k$ sorszámú lovak a feltevés szerint egyszínűek; a $2, 3, \ldots, k+1$ sorszámúak szintén. A két csoportnak vannak közös lovai (a $2, \ldots, k$ sorszámúak), ezért a két csoport színe ugyanaz, tehát mind a $k + 1$ ló egyszínű.</p>
+  <p><strong>Hol a hiba?</strong> A kezdőlépés jó. Az indukciós lépés azonban nem működik <em>minden</em> $k \ge 1$-re: $k = 1$ esetén a két csoport az $\{1\}$ és a $\{2\}$, ezeknek nincs közös lova. A „$2, \ldots, k$ sorszámú lovak” felsorolás $k = 1$-re üres! Az $A(1) \to A(2)$ implikáció tehát hamis (két ló lehet különböző színű), és így a lánc rögtön az elején megszakad. $k \ge 2$-re a lépés hibátlan – de ez nem segít, mert $A(2)$ hamis.</p>
+</div>
+
+<figure class="svg">
+  <svg viewBox="0 0 430 210" role="img" aria-label="Felül öt ló: az első négy és az utolsó négy csoportnak három közös tagja van. Alul két ló: az első egy és az utolsó egy csoportnak nincs közös tagja.">
+    <g font-size="15" text-anchor="middle">
+      <!-- felső sor, k+1 = 5 -->
+      <path d="M24,38 V30 H206 V38" fill="none" stroke="var(--blue)" stroke-width="2.5"/>
+      <text x="115" y="22" fill="var(--blue)">első k ló</text>
+      <path d="M74,74 V82 H256 V74" fill="none" stroke="var(--orange)" stroke-width="2.5"/>
+      <text x="165" y="100" fill="var(--orange)">utolsó k ló</text>
+      <rect x="72" y="41" width="136" height="30" rx="15" fill="var(--green)" fill-opacity="0.25"/>
+      <g fill="var(--bg-elev, none)" stroke="currentColor" stroke-width="1.8">
+        <circle cx="40" cy="56" r="14"/><circle cx="90" cy="56" r="14"/><circle cx="140" cy="56" r="14"/><circle cx="190" cy="56" r="14"/><circle cx="240" cy="56" r="14"/>
+      </g>
+      <g fill="currentColor"><text x="40" y="61">1</text><text x="90" y="61">2</text><text x="140" y="61">3</text><text x="190" y="61">4</text><text x="240" y="61">5</text></g>
+      <text x="282" y="52" text-anchor="start" fill="currentColor">k + 1 = 5:</text>
+      <text x="282" y="72" text-anchor="start" fill="var(--green)">3 közös ló</text>
+      <!-- alsó sor, k+1 = 2 -->
+      <path d="M24,148 V140 H56 V148" fill="none" stroke="var(--blue)" stroke-width="2.5"/>
+      <text x="40" y="132" fill="var(--blue)">első</text>
+      <path d="M74,184 V192 H106 V184" fill="none" stroke="var(--orange)" stroke-width="2.5"/>
+      <text x="90" y="207" fill="var(--orange)">utolsó</text>
+      <g fill="var(--bg-elev, none)" stroke="currentColor" stroke-width="1.8"><circle cx="40" cy="166" r="14"/><circle cx="90" cy="166" r="14"/></g>
+      <g fill="currentColor"><text x="40" y="171">1</text><text x="90" y="171">2</text></g>
+      <text x="282" y="162" text-anchor="start" fill="currentColor">k + 1 = 2:</text>
+      <text x="282" y="182" text-anchor="start" fill="var(--red)" font-weight="bold">nincs közös ló!</text>
+    </g>
+  </svg>
+  <figcaption>A „bizonyítás” a két csoport közös lovain keresztül köti össze a színeket. Ha $k \ge 2$, van közös ló (zöld sáv); ha $k = 1$, nincs – itt szakad meg a lánc.</figcaption>
+</figure>
+
+<div class="box example" data-title="hiányzó kezdőlépés">
+  <p><strong>Az „állítás”.</strong> Minden pozitív egész $n$-re $n^2 + n$ páratlan.</p>
+  <p><strong>A „bizonyítás”.</strong> Tegyük fel, hogy $k^2 + k$ páratlan. Ekkor
+  $$\begin{aligned}(k+1)^2 + (k+1) &= k^2 + 2k + 1 + k + 1\\ &= (k^2 + k) + 2(k+1),\end{aligned}$$
+  ami egy páratlan és egy páros szám összege, tehát páratlan.</p>
+  <p><strong>Hol a hiba?</strong> Az indukciós lépés hibátlan: az $A(k) \to A(k+1)$ implikáció valóban igaz minden $k$-ra. De a kezdőlépés kimaradt, és nem is lehetne elvégezni: $1^2 + 1 = 2$ páros. Sőt, $n^2 + n = n(n+1)$ két szomszédos egész szorzata, tehát <em>mindig</em> páros – az állítás egyetlen $n$-re sem igaz. A dominók jól állnak, csak senki sem löki meg az elsőt.</p>
+</div>
+
+<div class="box warn" data-title="gyakori hibák indukciós bizonyításban">
+  <ul>
+    <li><strong>A kezdőlépés elhagyása.</strong> Lásd az előző példát: kezdőlépés nélkül hamis állítás is „bizonyítható”.</li>
+    <li><strong>Nem minden $k$-ra működő lépés.</strong> Az indukciós lépésnek a kezdőértéktől kezdve <em>minden</em> $k$-ra érvényesnek kell lennie. Ha a lépés csak nagyobb $k$-ra működik (mint a lovaknál vagy a $2^n \gt n^2$ esetében), a kezdőlépést is onnan kell indítani – ha ott igaz az állítás.</li>
+    <li><strong>Az indukciós állításból kiindulás.</strong> Ha az $A(k+1)$ egyenlőségből indulunk ki, és átalakítva igaz állításra jutunk, az csak akkor bizonyít, ha minden lépés megfordítható. Biztonságosabb az egyik oldalból kiindulva eljutni a másikig.</li>
+    <li><strong>A feltevés felhasználásának elmaradása.</strong> Ha az indukciós lépésben sehol sem használtad az $A(k)$ feltevést, akkor vagy nem is kellett indukció, vagy (gyakrabban) hiba van a gondolatmenetben.</li>
+    <li><strong>Konkrét $k$ általános helyett.</strong> „$k = 3$-ra $A(3) \to A(4)$ igaz, $k = 4$-re is…” – ez néhány példa, nem az indukciós lépés. A lépést általános $k$-val kell elvégezni.</li>
+    <li><strong>Az állítás és a kifejezés összekeverése.</strong> $A(n)$ egy <em>állítás</em> (igaz vagy hamis), nem egy szám. Ne írd, hogy „$A(n) = \frac{n(n+1)}{2}$”; helyesen: „$A(n)$: $1 + \dots + n = \frac{n(n+1)}{2}$”.</li>
+  </ul>
+</div>
+
+<h2>Feladatok</h2>
+
+<div class="exercise" data-difficulty="1">
+  <p>Számítsd ki: $\displaystyle\sum_{i=1}^{5} (3i - 1)$.</p>
+  <div class="check" data-answer="40"></div>
+  <details class="solution">
+    <p>Az $i = 1, 2, 3, 4, 5$ értékeket beírva a tagok $2, 5, 8, 11, 14$, összegük $2 + 5 + 8 + 11 + 14 = 40$.</p>
+    <p>Másképp, a szabályokkal:
+    $$\begin{aligned}\sum_{i=1}^{5} (3i - 1) &= 3\sum_{i=1}^{5} i - \sum_{i=1}^{5} 1\\ &= 3 \cdot 15 - 5 = 40.\end{aligned}$$</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="1">
+  <p>Melyik jelöli a $3 + 5 + 7 + \dots + 21$ összeget (a páratlan számokat $3$-tól $21$-ig)? Több helyes válasz is lehet.</p>
+  <ul class="mc">
+    <li data-correct>$\displaystyle\sum_{i=1}^{10} (2i + 1)$</li>
+    <li>$\displaystyle\sum_{i=1}^{10} (2i - 1)$</li>
+    <li data-correct>$\displaystyle\sum_{i=2}^{11} (2i - 1)$</li>
+    <li>$\displaystyle\sum_{i=3}^{21} i$</li>
+  </ul>
+  <details class="solution">
+    <p>Az 1. összegben $i = 1$-re $3$, $i = 10$-re $21$ a tag, és közben minden páratlan szám sorra előfordul: helyes. A 2. összeg tagjai $1, 3, \ldots, 19$: rossz. A 3. összegben $i = 2$-re $3$, $i = 11$-re $21$: helyes (ugyanaz, mint az 1., csak az index el van tolva). A 4. összeg $3$-tól $21$-ig <em>minden</em> egészet összead, a párosakat is: rossz.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="1">
+  <p>Mennyi $1^2 + 2^2 + 3^2 + \dots + 20^2$?</p>
+  <div class="check" data-answer="2870"></div>
+  <details class="solution">
+    <p>A négyzetösszeg képletével $n = 20$-ra: $\dfrac{20 \cdot 21 \cdot 41}{6} = \dfrac{17\,220}{6} = 2870$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="1">
+  <p>Mely pozitív egész $n$-ekre <em>hamis</em> a $2^n \gt n^2$ egyenlőtlenség? (Az összes ilyen $n$-et add meg, pontosvesszővel elválasztva.)</p>
+  <div class="check" data-type="set" data-answer="2;3;4"></div>
+  <details class="solution">
+    <p>A táblázat szerint $n = 1$-re igaz ($2 \gt 1$), $n = 2$-re $4 = 4$, $n = 3$-ra $8 \lt 9$, $n = 4$-re $16 = 16$ – ezekben az esetekben hamis. A lecke tétele szerint $n \ge 5$-re igaz. Tehát pontosan $n = 2, 3, 4$ esetén hamis.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="1" data-tag="bizonyítás">
+  <p>Bizonyítsd be teljes indukcióval, hogy az első $n$ páratlan szám összege $n^2$, azaz minden pozitív egész $n$-re
+  $$\sum_{i=1}^{n} (2i - 1) = n^2.$$</p>
+  <details class="hint"><p>Az utolsó tag $n = k + 1$ esetén $2(k+1) - 1 = 2k + 1$.</p></details>
+  <details class="solution">
+    <p><strong>Kezdőlépés.</strong> $n = 1$: a bal oldal $2 \cdot 1 - 1 = 1$, a jobb oldal $1^2 = 1$.</p>
+    <p><strong>Indukciós lépés.</strong> Tegyük fel, hogy valamely $k \ge 1$-re $\sum_{i=1}^{k} (2i - 1) = k^2$. Az utolsó tagot leválasztva:
+    $$\begin{aligned}\sum_{i=1}^{k+1} (2i - 1) &= \sum_{i=1}^{k} (2i - 1) + (2k + 1)\\ &= k^2 + 2k + 1 = (k+1)^2.\end{aligned}$$
+    Ez az állítás $n = k + 1$-re. Az indukció elve szerint az állítás minden pozitív egész $n$-re igaz.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="bizonyítás">
+  <p>Bizonyítsd be, hogy minden pozitív egész $n$-re
+  $$\frac{1}{1\cdot 2} + \frac{1}{2 \cdot 3} + \dots + \frac{1}{n(n+1)} = \frac{n}{n+1}.$$
+  Ennek segítségével add meg az összeg értékét $n = 99$ esetén!</p>
+  <div class="check" data-answer="99/100|0.99"></div>
+  <details class="solution">
+    <p><strong>Kezdőlépés.</strong> $n = 1$: a bal oldal $\frac{1}{2}$, a jobb oldal $\frac{1}{2}$.</p>
+    <p><strong>Indukciós lépés.</strong> Tegyük fel, hogy valamely $k \ge 1$-re az első $k$ tag összege $\frac{k}{k+1}$. Hozzáadva a következő tagot, $\frac{1}{(k+1)(k+2)}$-t:
+    $$\begin{aligned}
+    &\frac{k}{k+1} + \frac{1}{(k+1)(k+2)}\\
+    &= \frac{k(k+2) + 1}{(k+1)(k+2)}\\
+    &= \frac{k^2 + 2k + 1}{(k+1)(k+2)}\\
+    &= \frac{(k+1)^2}{(k+1)(k+2)} = \frac{k+1}{k+2}.
+    \end{aligned}$$
+    Ez az állítás $n = k+1$-re. Az indukció elve szerint a képlet minden $n \ge 1$-re igaz.</p>
+    <p>$n = 99$-re az összeg $\frac{99}{100} = 0{,}99$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="bizonyítás">
+  <p>Bizonyítsd be, hogy minden pozitív egész $n$-re
+  $$1^3 + 2^3 + \dots + n^3 = \left(\frac{n(n+1)}{2}\right)^2,$$
+  vagyis az első $n$ köbszám összege az első $n$ pozitív egész összegének négyzete. Mennyi $1^3 + 2^3 + \dots + 10^3$?</p>
+  <div class="check" data-answer="3025"></div>
+  <details class="hint"><p>A lépésben emeld ki $\frac{(k+1)^2}{4}$-et!</p></details>
+  <details class="solution">
+    <p><strong>Kezdőlépés.</strong> $n = 1$: $1^3 = 1 = \left(\frac{1 \cdot 2}{2}\right)^2$.</p>
+    <p><strong>Indukciós lépés.</strong> Tegyük fel, hogy valamely $k \ge 1$-re $\sum_{i=1}^{k} i^3 = \frac{k^2(k+1)^2}{4}$. Ekkor
+    $$\begin{aligned}
+    \sum_{i=1}^{k+1} i^3 &= \frac{k^2(k+1)^2}{4} + (k+1)^3\\
+    &= \frac{(k+1)^2\bigl(k^2 + 4(k+1)\bigr)}{4}\\
+    &= \frac{(k+1)^2 (k^2 + 4k + 4)}{4}\\
+    &= \frac{(k+1)^2(k+2)^2}{4},
+    \end{aligned}$$
+    ami $\left(\frac{(k+1)(k+2)}{2}\right)^2$, vagyis a képlet $n = k + 1$-re. Az indukció elve szerint a képlet minden $n \ge 1$-re igaz.</p>
+    <p>$n = 10$-re: $\left(\frac{10 \cdot 11}{2}\right)^2 = 55^2 = 3025$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="bizonyítás">
+  <p>Bizonyítsd be teljes indukcióval, hogy minden pozitív egész $n$-re $3 \mid n^3 + 2n$.</p>
+  <details class="hint"><p>Bontsd ki $(k+1)^3 + 2(k+1)$-et, és keresd meg benne $k^3 + 2k$-t!</p></details>
+  <details class="solution">
+    <p><strong>Kezdőlépés.</strong> $n = 1$: $1 + 2 = 3$, osztható $3$-mal.</p>
+    <p><strong>Indukciós lépés.</strong> Tegyük fel, hogy valamely $k \ge 1$-re $3 \mid k^3 + 2k$. Ekkor
+    $$\begin{aligned}
+    &(k+1)^3 + 2(k+1)\\
+    &= k^3 + 3k^2 + 3k + 1 + 2k + 2\\
+    &= (k^3 + 2k) + 3(k^2 + k + 1).
+    \end{aligned}$$
+    Az első tag a feltevés szerint osztható $3$-mal, a második egy egész szám háromszorosa. Így az összeg is osztható $3$-mal. Az indukció elve szerint az állítás minden $n \ge 1$-re igaz.</p>
+    <p>(Közvetlenül is látszik: $n^3 + 2n = (n^3 - n) + 3n$, és a lecke szerint $6 \mid n^3 - n$.)</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="bizonyítás">
+  <p>Bizonyítsd be, hogy minden pozitív egész $n$-re $9 \mid 4^n + 15n - 1$.</p>
+  <details class="hint"><p>$4^{k+1} + 15(k+1) - 1 = 4\cdot(4^k + 15k - 1) + \ldots$ – számold ki, mi marad!</p></details>
+  <details class="solution">
+    <p><strong>Kezdőlépés.</strong> $n = 1$: $4 + 15 - 1 = 18 = 2 \cdot 9$.</p>
+    <p><strong>Indukciós lépés.</strong> Tegyük fel, hogy valamely $k \ge 1$-re $9 \mid 4^k + 15k - 1$. A $k + 1$-hez tartozó kifejezésből kiemeljük a feltevésben szereplőt, $4$-szeres szorzóval:
+    $$\begin{aligned}
+    &4^{k+1} + 15(k+1) - 1\\
+    &= 4 \cdot 4^k + 15k + 14\\
+    &= 4\cdot(4^k + 15k - 1) - 60k + 4\\
+    &\quad + 15k + 14\\
+    &= 4\cdot(4^k + 15k - 1) - 45k + 18\\
+    &= 4\cdot(4^k + 15k - 1) - 9(5k - 2).
+    \end{aligned}$$
+    Az első tag a feltevés szerint osztható $9$-cel, a második $9$ többszöröse. Tehát a különbségük is osztható $9$-cel. Az indukció elve szerint az állítás minden $n \ge 1$-re igaz.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Valaki ezt „bizonyította”: minden pozitív egész $n$-re
+  $$1 + 2 + \dots + n = \frac{(2n+1)^2}{8}.$$
+  Indukciós lépése: ha $k$-ra igaz, akkor
+  $$\begin{aligned}\frac{(2k+1)^2}{8} + (k+1) &= \frac{4k^2 + 12k + 9}{8}\\ &= \frac{(2k+3)^2}{8},\end{aligned}$$
+  és ez a képlet $k + 1$-re. Mi a helyzet?</p>
+  <ul class="mc">
+    <li>A bizonyítás hibátlan, a képlet igaz.</li>
+    <li>Az indukciós lépésben számolási hiba van.</li>
+    <li data-correct>Az indukciós lépés jó, de a kezdőlépés nem teljesül, ezért a képlet hamis.</li>
+    <li>Az indukciós feltevést nem szabad felhasználni, ezért a bizonyítás körben forog.</li>
+  </ul>
+  <details class="solution">
+    <p>Az indukciós lépés számolása helyes:
+    $$\begin{aligned}&(2k+1)^2 + 8(k+1)\\ &= 4k^2 + 4k + 1 + 8k + 8\\ &= 4k^2 + 12k + 9 = (2k+3)^2,\end{aligned}$$
+    és $2(k+1) + 1 = 2k + 3$. Az $A(k) \to A(k+1)$ implikáció tehát igaz. A kezdőlépés viszont hamis: $n = 1$-re a bal oldal $1$, a jobb oldal $\frac{9}{8}$.</p>
+    <p>Valójában
+    $$\begin{aligned}\frac{(2n+1)^2}{8} &= \frac{4n^2 + 4n + 1}{8}\\ &= \frac{n(n+1)}{2} + \frac{1}{8},\end{aligned}$$
+    tehát a „képlet” mindig pontosan $\frac18$-dal nagyobb a valódi összegnél – egyetlen $n$-re sem igaz. Az indukciós lépés azért működik, mert az eltérés lépésről lépésre változatlanul „öröklődik”.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="szöveges">
+  <p>Csak $3$ és $5$ forintos érméink vannak (mindkettőből akármennyi). Melyik a legnagyobb pozitív egész összeg, amelyet nem tudunk pontosan kifizetni? Bizonyítsd be indukcióval, hogy minden ennél nagyobb összeg kifizethető!</p>
+  <div class="check" data-answer="7" data-unit="Ft"></div>
+  <details class="hint"><p>Az indukciós lépésben két esetet vizsgálj: van-e a kifizetésben $5$ forintos érme, vagy nincs.</p></details>
+  <details class="solution">
+    <p>A $7$ nem fizethető ki: $5$ forintosból legfeljebb egy fér bele; ha egy van, $2$ Ft marad, ha nincs, $7$ Ft – egyik sem osztható $3$-mal. Megmutatjuk, hogy minden $n \ge 8$ kifizethető; ebből következik, hogy a $7$ a legnagyobb ki nem fizethető összeg.</p>
+    <p><strong>Kezdőlépés.</strong> $n = 8$: $8 = 3 + 5$.</p>
+    <p><strong>Indukciós lépés.</strong> Tegyük fel, hogy valamely $k \ge 8$-ra $k = 3a + 5b$ alkalmas $a, b \ge 0$ egészekkel. Két eset van.</p>
+    <ul>
+      <li>Ha $b \ge 1$, akkor egy $5$ forintost két $3$ forintosra cserélünk: $k + 1 = 3(a + 2) + 5(b - 1)$.</li>
+      <li>Ha $b = 0$, akkor $k = 3a \ge 8$, így $a \ge 3$. Ekkor három $3$ forintost két $5$ forintosra cserélünk: $k + 1 = 3(a - 3) + 5 \cdot 2$, hiszen $3a - 9 + 10 = 3a + 1$.</li>
+    </ul>
+    <p>Mindkét esetben a $k + 1$ is kifizethető, és az érmék száma nemnegatív. Az indukció elve szerint minden $n \ge 8$ összeg kifizethető. A legnagyobb ki nem fizethető összeg tehát $7$ Ft.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="bizonyítás">
+  <p>Bizonyítsd be, hogy minden pozitív egész $n$-re
+  $$\begin{aligned}\sum_{i=1}^{n} i \cdot 2^i &= 1 \cdot 2 + 2 \cdot 4 + \dots + n \cdot 2^n\\ &= (n-1)\cdot 2^{n+1} + 2.\end{aligned}$$
+  Mennyi az összeg $n = 10$ esetén?</p>
+  <div class="check" data-answer="18434"></div>
+  <details class="solution">
+    <p><strong>Kezdőlépés.</strong> $n = 1$: a bal oldal $1 \cdot 2 = 2$, a jobb oldal $0 \cdot 4 + 2 = 2$.</p>
+    <p><strong>Indukciós lépés.</strong> Tegyük fel, hogy valamely $k \ge 1$-re $\sum_{i=1}^{k} i\cdot 2^i = (k-1)\cdot 2^{k+1} + 2$. A cél: $\sum_{i=1}^{k+1} i \cdot 2^i = k \cdot 2^{k+2} + 2$. Valóban,
+    $$\begin{aligned}
+    \sum_{i=1}^{k+1} i \cdot 2^i &= (k-1)\cdot 2^{k+1} + 2\\
+    &\quad + (k+1) \cdot 2^{k+1}\\
+    &= 2k \cdot 2^{k+1} + 2 = k \cdot 2^{k+2} + 2.
+    \end{aligned}$$
+    Az indukció elve szerint a képlet minden $n \ge 1$-re igaz.</p>
+    <p>$n = 10$-re: $9 \cdot 2^{11} + 2 = 9 \cdot 2048 + 2 = 18\,434$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="bizonyítás">
+  <p>Bizonyítsd be, hogy minden $n \ge 4$ egészre $3^n \gt n^3$! Melyik az az egyetlen pozitív egész $n$, amelyre az egyenlőtlenség nem teljesül?</p>
+  <div class="check" data-answer="3" data-label="$n =$"></div>
+  <details class="hint"><p>Az indukciós lépéshez elég belátni, hogy $k \ge 4$ esetén $(k+1)^3 \lt 3k^3$. Bontsd ki $(k+1)^3$-t, és becsüld a tagokat $k^2$-tel!</p></details>
+  <details class="solution">
+    <p><strong>Kezdőlépés.</strong> $n = 4$: $3^4 = 81 \gt 64 = 4^3$.</p>
+    <p><strong>Segédállítás.</strong> Ha $k \ge 4$, akkor $(k+1)^3 \lt 3k^3$. Ugyanis $3k \le 3k^2$ és $1 \le k^2$, ezért
+    $$\begin{aligned}(k+1)^3 &= k^3 + 3k^2 + 3k + 1\\ &\le k^3 + 3k^2 + 3k^2 + k^2\\ &= k^3 + 7k^2,\end{aligned}$$
+    másrészt $k \ge 4$ miatt $2k^3 = 2k \cdot k^2 \ge 8k^2 \gt 7k^2$. Így $(k+1)^3 \le k^3 + 7k^2 \lt k^3 + 2k^3 = 3k^3$.</p>
+    <p><strong>Indukciós lépés.</strong> Tegyük fel, hogy valamely $k \ge 4$-re $3^k \gt k^3$. Ekkor a segédállítással
+    $$3^{k+1} = 3 \cdot 3^k \gt 3k^3 \gt (k+1)^3.$$
+    Az indukció elve szerint $3^n \gt n^3$ minden $n \ge 4$-re.</p>
+    <p><strong>A kis esetek.</strong> $n = 1$: $3 \gt 1$; $n = 2$: $9 \gt 8$; $n = 3$: $27 = 27$, itt az egyenlőtlenség <em>nem</em> teljesül. Tehát az egyetlen kivétel $n = 3$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="bizonyítás">
+  <p>Bizonyítsd be, hogy minden pozitív egész $n$-re $133 \mid 11^{n+1} + 12^{2n-1}$.</p>
+  <details class="hint"><p>$12^{2(k+1)-1} = 12^2 \cdot 12^{2k-1} = 144 \cdot 12^{2k-1}$, és $144 = 11 + 133$.</p></details>
+  <details class="solution">
+    <p><strong>Kezdőlépés.</strong> $n = 1$: $11^2 + 12^1 = 121 + 12 = 133$.</p>
+    <p><strong>Indukciós lépés.</strong> Tegyük fel, hogy valamely $k \ge 1$-re $133 \mid 11^{k+1} + 12^{2k-1}$. Az $n = k + 1$-hez tartozó kifejezés $11^{k+2} + 12^{2k+1}$. Itt
+    $$\begin{aligned}
+    &11^{k+2} + 12^{2k+1}\\
+    &= 11 \cdot 11^{k+1} + 144 \cdot 12^{2k-1}\\
+    &= 11 \cdot \bigl(11^{k+1} + 12^{2k-1}\bigr)\\
+    &\quad + 133 \cdot 12^{2k-1}.
+    \end{aligned}$$
+    Az első tag a feltevés szerint osztható $133$-mal, a második nyilvánvalóan. Tehát az összeg is osztható $133$-mal, és az indukció elve szerint az állítás minden $n \ge 1$-re igaz.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="3">
+  <p>A következő „tétel” nyilvánvalóan hamis: <em>Ha a síkon adott $n \ge 2$ különböző egyenes, amelyek közül semelyik kettő sem párhuzamos, akkor mind átmennek egy ponton.</em></p>
+  <p>A „bizonyítás”: $n = 2$-re igaz, mert két nem párhuzamos egyenes metszi egymást. Tegyük fel, hogy $k$ ilyen egyenesre igaz, és vegyünk $k + 1$ egyenest: $e_1, \ldots, e_{k+1}$. A feltevés szerint $e_1, \ldots, e_k$ átmegy egy $P$ ponton, és $e_2, \ldots, e_{k+1}$ átmegy egy $Q$ ponton. Ha $P \ne Q$ volna, akkor az $e_2, \ldots, e_k$ egyenesek mind átmennének $P$-n és $Q$-n is, tehát mind a $PQ$ egyenessel egyeznének meg – de különböző egyenesekről van szó. Így $P = Q$, és mind a $k + 1$ egyenes átmegy $P$-n.</p>
+  <p>Hol a hiba?</p>
+  <ul class="mc">
+    <li>A kezdőlépés hamis: két nem párhuzamos egyenesnek nem mindig van közös pontja.</li>
+    <li data-correct>Az indukciós lépés $k = 2$-ről $k + 1 = 3$-ra nem működik.</li>
+    <li>Az indukciós lépés csak nagy $k$-ra hibás.</li>
+    <li>Nincs hiba, a „tétel” igaz.</li>
+  </ul>
+  <details class="solution">
+    <p>A kezdőlépés jó. Az indukciós lépésben az ellentmondáshoz <em>legalább két</em> közös egyenes kell: ha $e_2, \ldots, e_k$ között legalább kettő van, és mindegyik átmegy $P$-n és $Q$-n, akkor (mivel két ponton át egyetlen egyenes húzható) ezek egybeesnének, ami ellentmondás. Ez akkor teljesül, ha $k - 1 \ge 2$, azaz $k \ge 3$.</p>
+    <p>$k = 2$-re azonban a közös egyenesek „listája” csak az $e_2$: az $e_1, e_2$ metszéspontja $P$, az $e_2, e_3$ metszéspontja $Q$, mindkettő az $e_2$-n van, és semmi sem kényszeríti, hogy egybeessenek. Tehát az $A(2) \to A(3)$ implikáció hamis (három egyenes általában háromszöget alkot), és a lánc itt megszakad. Ugyanaz a hiba, mint a lovaknál: a két csoport átfedése túl kicsi a legelső lépésben.</p>
+  </details>
+</div>
+
+<h2>Összefoglalás</h2>
+<div class="box summary">
+  <ul>
+    <li><strong>A teljes indukció elve:</strong> ha $A(n_0)$ igaz (<strong>kezdőlépés</strong>), és minden $k \ge n_0$-ra $A(k) \to A(k+1)$ (<strong>indukciós lépés</strong>), akkor $A(n)$ minden $n \ge n_0$ egészre igaz. Az elv a jólrendezettségből (legkisebb ellenpélda) bizonyítható.</li>
+    <li>Az indukciós lépésben egy <strong>implikációt</strong> bizonyítunk: az $A(k)$ indukciós feltevésből levezetjük az $A(k+1)$ indukciós állítást. Mindkettőt írd ki konkrétan!</li>
+    <li><strong>Σ jelölés:</strong> $\sum_{i=1}^{n} a_i = a_1 + \dots + a_n$. Indukcióban a kulcs az utolsó tag leválasztása: $\sum_{i=1}^{k+1} a_i = \sum_{i=1}^{k} a_i + a_{k+1}$.</li>
+    <li><strong>Összegképletek:</strong> $\sum_{i=1}^{n} i = \frac{n(n+1)}{2}$, $\sum_{i=1}^{n} i^2 = \frac{n(n+1)(2n+1)}{6}$. Az indukció bizonyít, de a képletet előbb sejteni kell.</li>
+    <li><strong>Oszthatóság:</strong> a $k+1$-hez tartozó kifejezést úgy írjuk fel, hogy benne legyen a $k$-hoz tartozó, plusz egy nyilvánvalóan osztható rész (pl. $4^{k+1} - 1 = 4(4^k - 1) + 3$).</li>
+    <li><strong>Egyenlőtlenségek:</strong> becslésláncot építünk, amelynek egyik láncszeme a feltevés ($2^{k+1} = 2\cdot 2^k \gt 2k \ge k + 1$). A kezdőérték lehet más is: $2^n \gt n^2$ csak $n \ge 5$-re igaz.</li>
+    <li><strong>Mindkét rész kell.</strong> Kezdőlépés nélkül hamis állítás is „levezethető” ($n^2 + n$ páratlan); ha a lépés nem működik minden $k$-ra, a lánc megszakad (minden ló egyszínű: $k = 1 \to 2$).</li>
+  </ul>
+</div>
+
+</main>
+</body>
+</html>

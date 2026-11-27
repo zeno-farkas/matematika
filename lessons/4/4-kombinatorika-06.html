@@ -1,0 +1,583 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Invariánsok és monovariánsok: folyamatok, amelyek véget érnek</title>
+<link rel="stylesheet" href="../../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../vendor/jsxgraph/jsxgraph.css">
+<link rel="stylesheet" href="../../assets/css/main.css">
+<script defer src="../../vendor/katex/katex.min.js"></script>
+<script defer src="../../vendor/katex/contrib/auto-render.min.js"></script>
+<script defer src="../../vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../../curriculum/curriculum.js"></script>
+<script defer src="../../assets/js/app.js"></script>
+</head>
+<body data-lesson="4-kombinatorika-06">
+<main class="lesson">
+
+<h1>Invariánsok és monovariánsok: folyamatok, amelyek véget érnek</h1>
+<p class="lead">Egy lépésenként változó rendszerről kétféle kérdést szoktunk feltenni: elérhető-e egy adott állapot, és véget ér-e a folyamat. Az elsőre a <strong>változatlan</strong> mennyiségek (invariánsok) felelnek, a másodikra az <strong>egy irányban változók</strong> (monovariánsok). Ebben a leckében mindkettőt megtanuljuk használni, külön-külön és együtt is.</p>
+
+<h2>Miért érdekes?</h2>
+<p>Egy parlamentben mindenkinek legfeljebb három ellensége van a többi képviselő között (az ellenségesség kölcsönös). Az elnök két házba akarja osztani őket úgy, hogy senkinek ne legyen egynél több ellensége a saját házában. Egy egyszerű javaslat: osszuk szét őket valahogy, és ha valaki elégedetlen, mert a saját házában legalább két ellensége van, tegyük át a másik házba. Ismételjük ezt, amíg van elégedetlen.</p>
+<p>Az áthelyezett képviselő elégedett lesz, de közben a másik ház néhány tagja elégedetlenné válhat. Nem lehet, hogy a képviselőket örökké ide-oda tologatjuk? Kipróbálni nem tudjuk az összes lehetőséget: már $100$ képviselő esetén is $2^{100}$-féle szétosztás van, ez $31$ jegyű szám. Mégis be fogjuk bizonyítani egyetlen ügyes gondolattal, hogy a tologatás <em>mindig</em> véget ér, bármilyen sorrendben választjuk is ki az elégedetleneket.</p>
+<p>A gondolat: keressünk egy mennyiséget, amely minden lépésben <strong>csökken</strong>, és nem csökkenhet akármeddig. Ez a mennyiség a <em>monovariáns</em>. Mielőtt bevezetnénk, felidézzük a testvérét, az invariánst, és egy új eszközzel, a <a href="../4/4-szamelmelet-03.html">kongruenciával</a> élesítjük.</p>
+
+<h2>Ismétlés: invariánsok és a számjegyösszeg</h2>
+<p>Az <a href="../3/3-kombinatorika-04.html">invariánsokról szóló leckében</a> lépésenként változó rendszereket vizsgáltunk: adott a kezdőállapot és a megengedett lépések, és egy állapot elérhető, ha véges sok lépéssel eljuthatunk hozzá.</p>
+
+<div class="box def" data-title="invariáns (ismétlés)">
+  <p>Az állapotokhoz rendelt mennyiség <strong>invariáns</strong>, ha egyetlen megengedett lépés sem változtatja meg. Ha egy invariáns értéke a célállapotban más, mint a kezdőállapotban, akkor a célállapot <strong>nem érhető el</strong>. Fordítva nem: ha az invariáns nem tiltja a célt, attól az még nem biztosan érhető el.</p>
+</div>
+
+<p>Sokszor nem maga a mennyiség változatlan, hanem csak a maradéka valamilyen $m$-mel osztva. Kongruenciával ezt röviden így írjuk: az $f$ mennyiség maradéka invariáns, ha minden lépésben az új érték $f' \equiv f \pmod{m}$. Ez akkor teljesül, ha $f$ mindig $m$ többszörösével változik. A leggyakoribb ilyen helyzetet a számjegyösszeg okozza.</p>
+
+<div class="box thm" data-title="a számjegyösszeg és a $9$-es maradék">
+  <p>Jelölje $S(n)$ az $n$ pozitív egész számjegyeinek összegét. Ekkor
+  $$\begin{gathered} n \equiv S(n) \pmod{9}, \\ \text{és ezért} \quad n \equiv S(n) \pmod{3}. \end{gathered}$$
+  Ha $n'$ az $n$ számjegyeinek átrendezésével keletkezik, akkor $n \equiv n' \pmod 9$, vagyis $9 \mid n - n'$.</p>
+</div>
+
+<div class="box proof">
+  <p>Legyenek $n$ számjegyei hátulról $a_0, a_1, \dots, a_k$, vagyis
+  $$n = a_k \cdot 10^k + \dots + a_2 \cdot 10^2 + a_1 \cdot 10 + a_0.$$
+  Mivel $10 = 9 + 1$, ezért $10 \equiv 1 \pmod 9$, és a kongruenciák hatványozhatók: $10^j \equiv 1^j = 1 \pmod 9$ minden $j \ge 0$-ra. A kongruenciákat szorozhatjuk és összeadhatjuk, így
+  $$\begin{aligned} n &\equiv a_k \cdot 1 + \dots + a_1 \cdot 1 + a_0 \\ &= S(n) \pmod 9. \end{aligned}$$
+  Ha $9 \mid n - S(n)$, akkor $3 \mid n - S(n)$ is, ez a második állítás. Az átrendezés nem változtatja a számjegyösszeget: $S(n') = S(n)$, ezért $n \equiv S(n) = S(n') \equiv n' \pmod 9$.</p>
+</div>
+
+<div class="box example" data-title="a szám és az átrendezettje">
+  <p><strong>Feladat.</strong> Egy pozitív egész szám számjegyeit átrendezzük (az első helyre nem kerül $0$). Lehet-e az eredeti és az új szám különbsége $2026$?</p>
+  <p><strong>Megoldás.</strong> A tétel szerint a két szám különbsége mindig osztható $9$-cel. A $2026$ számjegyösszege $10$, ez $9$-cel osztva $1$ maradékot ad, így $2026 \equiv 1 \pmod 9$, nem osztható $9$-cel. Tehát <strong>nem lehet</strong>.</p>
+  <p><em>Hol az invariáns?</em> Tekintsük az „átrendezés” műveletet lépésnek: a $9$-es maradék egyetlen átrendezésben sem változik. Ezért bármilyen hosszú átrendezés-sorozat után is $9$-cel osztható a különbség.</p>
+</div>
+
+<div class="box example" data-title="melyik modulus kell?">
+  <p><strong>Feladat.</strong> Kezdetben az $1$ áll a táblán. Egy lépésben a táblán álló számhoz $12$-t adhatunk, vagy tetszőlegesen átrendezhetjük a számjegyeit (az első helyre nem kerülhet $0$). <strong>a)</strong> Elérhető-e a $2025$? <strong>b)</strong> Elérhető-e a $2026$?</p>
+  <p><strong>Az invariáns keresése.</strong> Az átrendezés megőrzi a $9$-es maradékot, de a $12$ hozzáadása nem: $12 \equiv 3 \pmod 9$. A $3$-as maradék viszont mindkét lépésben megmarad: az átrendezésnél a tétel szerint, a $12$ hozzáadásánál pedig azért, mert $12 \equiv 0 \pmod 3$. Tehát a szám <strong>$3$-as maradéka invariáns</strong>, kezdetben $1$.</p>
+  <p><strong>a)</strong> $2025 \equiv 2 + 0 + 2 + 5 = 9 \equiv 0 \pmod 3$. A maradék nem $1$, így a $2025$ <strong>nem érhető el</strong>.</p>
+  <p><strong>b)</strong> $2026 \equiv 10 \equiv 1 \pmod 3$: az invariáns nem tilt. Ez még nem bizonyítás, konstrukció kell. A $12$ hozzáadása a $12$-es maradékot nem változtatja, ezért olyan számot keresünk, amely $12$-vel osztva ugyanannyit ad maradékul, mint a $2026$, vagyis $10$-et. Próbálkozzunk:
+  $$1 \xrightarrow{+12} 13 \xrightarrow{\text{átrendezés}} 31 \xrightarrow{+12} 43 \xrightarrow{\text{átrendezés}} 34.$$
+  A $34 = 2 \cdot 12 + 10$ megfelel. Innen $166$-szor hozzáadva a $12$-t: $34 + 166 \cdot 12 = 2026$. Tehát a $2026$ <strong>elérhető</strong>.</p>
+  <p><em>Mire figyeljünk?</em> A modulust a lépésekhez kell igazítani: olyan $m$ kell, amelyre <em>minden</em> lépés megőrzi a maradékot. Itt a $9$ túl nagy volt, a $3$ éppen jó.</p>
+</div>
+
+<h2>Folyamatok, amelyek véget érnek</h2>
+<p>Az invariáns azt mondja meg, hová <em>nem</em> juthatunk el. Most egy másik kérdés jön: ha addig lépünk, amíg lehet, megáll-e a folyamat? Ehhez nem változatlan, hanem egy irányban változó mennyiség kell.</p>
+
+<div class="box def" data-title="monovariáns">
+  <p>Egy lépésenként változó rendszerben az állapotokhoz rendelt számértékű mennyiség <strong>monovariáns</strong> (monoton változó mennyiség), ha minden megengedett lépésben ugyanabba az irányba változik: vagy egyetlen lépésben sem nő, vagy egyetlen lépésben sem csökken.</p>
+  <p>Ha minden megengedett lépésben <strong>ténylegesen</strong> csökken (az új érték kisebb a réginél), <strong>szigorúan csökkenő</strong> monovariánsról beszélünk; hasonlóan értjük a szigorúan növekvőt.</p>
+</div>
+
+<p>A folyamat akkor <strong>ér véget</strong> (megáll), ha olyan állapotba jutunk, amelyből nincs megengedett lépés. Azt akarjuk bizonyítani, hogy <em>bármilyen</em> lépéssorozatot választunk, véges sok lépés után ilyen állapotba jutunk.</p>
+
+<div class="box thm" data-title="csökkenő egész értékű mennyiség">
+  <p>Tegyük fel, hogy egy mennyiség értéke minden állapotban <strong>nemnegatív egész</strong> szám, és minden megengedett lépésben <strong>szigorúan csökken</strong>. Ha kezdetben az értéke $N$, akkor <strong>legfeljebb $N$ lépés</strong> tehető, vagyis a folyamat legfeljebb $N$ lépés után megáll, bármilyen sorrendben lépünk is.</p>
+  <p>Ha a mennyiség értéke mindig <strong>pozitív egész</strong>, akkor legfeljebb $N - 1$ lépés tehető.</p>
+</div>
+
+<div class="box proof">
+  <p>Jelölje $f_0 = N$ a mennyiség kezdeti értékét, $f_1, f_2, \dots$ pedig az első, második, … lépés utáni értékét. Egész számok esetén a „szigorúan kisebb” legalább $1$-gyel kisebbet jelent: $f_{i+1} \le f_i - 1$. Ezt egymás után alkalmazva $k$ lépés után
+  $$\begin{aligned} f_k &\le f_{k-1} - 1 \le f_{k-2} - 2 \\ &\le \dots \le f_0 - k = N - k. \end{aligned}$$
+  Ha $k$ lépést meg tudtunk tenni, akkor $f_k \ge 0$, tehát $N - k \ge 0$, azaz $k \le N$. Így $N$-nél több lépés nem lehetséges: legkésőbb az $N$-edik lépés után olyan állapotba jutunk, amelyből nem lehet tovább lépni. Pozitív egész értékeknél $f_k \ge 1$, ebből $k \le N - 1$.</p>
+</div>
+
+<p>Néha a mennyiség nem egész, viszont az állapotok száma véges. Ekkor is működik a gondolat:</p>
+
+<div class="box cor" data-title="véges sok állapot">
+  <p>Ha a rendszernek csak <strong>véges sok</strong>, mondjuk $M$ állapota van, és egy mennyiség (amely bármilyen szám lehet, nem feltétlenül egész) minden megengedett lépésben szigorúan csökken, akkor a folyamat legfeljebb $M - 1$ lépés után megáll.</p>
+</div>
+
+<div class="box proof">
+  <p>A lépéssorozat során a mennyiség értékei $f_0 \gt f_1 \gt f_2 \gt \dots$, tehát mind különbözők. Egy állapothoz egyetlen érték tartozik, ezért a bejárt állapotok is mind különbözők: egyetlen állapotba sem térünk vissza. Ha $k$ lépést tettünk, akkor $k + 1$ különböző állapotot jártunk be, így $k + 1 \le M$, azaz $k \le M - 1$.</p>
+</div>
+
+<div class="box warn" data-title="mindkét feltétel kell">
+  <ul>
+    <li><strong>Nem elég, hogy csökken.</strong> Ha a táblán álló pozitív számot egy lépésben a felére cseréljük, a szám minden lépésben szigorúan csökken, a folyamat mégsem ér véget: $1, \frac12, \frac14, \frac18, \dots$ Itt az értékek nem egészek, és végtelen sok állapot van.</li>
+    <li><strong>Nem elég, hogy egész.</strong> Ha az egész számot egy lépésben $1$-gyel csökkentjük, az sem ér véget: $3, 2, 1, 0, -1, -2, \dots$ Itt nincs alsó korlát.</li>
+    <li><strong>Nem elég, hogy „nem nő”.</strong> Ha egy lépésben a mennyiség változatlan is maradhat, a folyamat örökké tarthat. A tételhez <em>szigorú</em> csökkenés kell.</li>
+  </ul>
+</div>
+
+<div class="box note" data-title="monovariáns és lehetetlenség">
+  <p>A monovariáns elérhetetlenséget is bizonyíthat. Ha egy mennyiség soha nem nő, akkor nem juthatunk el olyan állapotba, amelyben nagyobb, mint a kezdőállapotban. Az invariánsnál az érték egyezése volt a feltétel, itt csak egyirányú egyenlőtlenség – ezért a monovariáns gyakran ott is használható, ahol semmi sem marad változatlan.</p>
+</div>
+
+<h2>A parlament-feladat</h2>
+<p>Térjünk vissza a bevezető problémához! A képviselőket egy <a href="../3/3-kombinatorika-03.html">gráf</a> csúcsainak tekintjük, és két csúcsot éllel kötünk össze, ha a két képviselő ellenség. A feltétel szerint minden csúcs foka legfeljebb $3$.</p>
+
+<div class="box thm" data-title="a parlament szétosztása">
+  <p>Ha egy parlamentben mindenkinek legfeljebb $3$ ellensége van, akkor a képviselők szétoszthatók két házba úgy, hogy mindenkinek legfeljebb $1$ ellensége legyen a <strong>saját</strong> házában. Sőt, ilyen szétosztást kapunk, ha egy tetszőleges szétosztásból kiindulva mindig áttesszük a másik házba valamelyik elégedetlen képviselőt (akinek a saját házában legalább $2$ ellensége van), amíg van ilyen.</p>
+</div>
+
+<div class="box proof">
+  <p><strong>A monovariáns.</strong> Egy szétosztásnál jelölje $E$ azoknak az ellenséges pároknak a számát, amelyeknek mindkét tagja ugyanabban a házban ül (ezek az ábrán a piros élek). $E$ nemnegatív egész szám.</p>
+  <p><strong>Egy lépés hatása.</strong> Legyen $v$ elégedetlen képviselő: a saját házában $s \ge 2$ ellensége van. Összesen legfeljebb $3$ ellensége van, így a másik házban legfeljebb $3 - s \le 1$. Tegyük át $v$-t a másik házba! Azok az ellenséges párok, amelyekben $v$ nem szerepel, nem változnak: két ilyen képviselő ugyanott marad, ahol volt. A $v$-t tartalmazó párok közül a lépés előtt $s$ volt házon belüli, a lépés után a másik házbeli ellenségeivel alkotott párok lesznek házon belüliek, ezekből legfeljebb $3 - s$ van. Tehát
+  $$\begin{aligned} E_{\text{új}} &\le E - s + (3 - s) \\ &= E - (2s - 3) \le E - 1, \end{aligned}$$
+  hiszen $s \ge 2$ miatt $2s - 3 \ge 1$. Minden lépésben $E$ szigorúan csökken.</p>
+  <p><strong>A befejezés.</strong> A csökkenő egész értékű mennyiségről szóló tétel szerint a folyamat legfeljebb $E_0$ lépés után megáll, ahol $E_0$ a kezdeti érték. Akkor áll meg, amikor nincs elégedetlen képviselő – vagyis mindenkinek legfeljebb $1$ ellensége van a saját házában.</p>
+</div>
+
+<figure class="geo" style="max-width:470px" data-bbox="-3.3,3.75,3.3,-3.75" data-hint="Kattints egy képviselőre: átkerül a másik házba. Az „Egy lépés” gomb egy elégedetlen képviselőt helyez át.">
+  <script type="text/geo">
+    const W = b.canvasWidth, narrow = W < 450, fs = narrow ? 13 : 15;
+    const T = {fixed: true, highlight: false};
+    const P = [], R1 = 2.35, R2 = 1.1;
+    for (let k = 0; k < 5; k++) { const t = (90 + 72 * k) * Math.PI / 180; P[k] = [R1 * Math.cos(t), R1 * Math.sin(t)]; }
+    for (let k = 0; k < 5; k++) { const t = (90 + 72 * k) * Math.PI / 180; P[5 + k] = [R2 * Math.cos(t), R2 * Math.sin(t)]; }
+    const E = [];
+    for (let k = 0; k < 5; k++) { E.push([k, (k + 1) % 5]); E.push([5 + k, 5 + (k + 2) % 5]); E.push([k, 5 + k]); }
+    let side = Array(10).fill(0), moves = 0;
+    const seg = E.map(([u, v]) => b.create('segment', [P[u], P[v]], {...T, strokeWidth: 2}));
+    const own = (i) => E.filter(([u, v]) => (u === i || v === i) && side[u] === side[v]).length;
+    const pts = [], lab = [];
+    const toggle = (i) => { side[i] = 1 - side[i]; moves++; refresh(); };
+    for (let i = 0; i < 10; i++) {
+      pts[i] = b.create('point', P[i], {...T, name: '', size: narrow ? 11 : 13, strokeWidth: 3, showInfobox: false});
+      pts[i].on('down', () => toggle(i));
+      lab[i] = b.create('text', [P[i][0], P[i][1], 'A'], {...T, anchorX: 'middle', anchorY: 'middle', fontSize: narrow ? 12 : 14, strokeColor: C.bg, cssStyle: 'pointer-events:none;font-weight:600'});
+    }
+    const inner = () => E.filter(([u, v]) => side[u] === side[v]).length;
+    const unhappy = () => { const r = []; for (let i = 0; i < 10; i++) if (own(i) >= 2) r.push(i); return r; };
+    b.create('text', [-3.15, 3.4, () => 'Házon belüli ellenséges párok: E = ' + inner()], {...T, anchorY: 'middle', fontSize: fs});
+    const info = b.create('text', [-3.15, -2.6, ''], {...T, anchorY: 'middle', fontSize: fs});
+    const refresh = () => {
+      E.forEach(([u, v], j) => {
+        const same = side[u] === side[v];
+        seg[j].setAttribute({strokeColor: same ? C.red : C.muted, strokeWidth: same ? 3.5 : 1.5, dash: same ? 0 : 2});
+      });
+      const un = unhappy();
+      for (let i = 0; i < 10; i++) {
+        const col = side[i] ? C.orange : C.blue;
+        pts[i].setAttribute({fillColor: col, strokeColor: un.includes(i) ? C.red : col, strokeWidth: un.includes(i) ? 4 : 2});
+        lab[i].setText(side[i] ? 'B' : 'A');
+      }
+      if (un.length === 0) { info.setText('Kész! Nincs elégedetlen képviselő.'); info.setAttribute({strokeColor: C.green}); }
+      else { info.setText('Elégedetlen képviselők: ' + un.length + '   ·   áthelyezések: ' + moves); info.setAttribute({strokeColor: C.fg}); }
+      b.update();
+    };
+    const btn = (x, label, fn) => { const e = b.create('button', [x, -3.3, label, fn], {fixed: true, fontSize: fs - 1, anchorY: 'middle'}); e.rendNodeButton.className = 'btn'; };
+    btn(-3.15, 'Egy lépés', () => {
+      const un = unhappy(); if (!un.length) return;
+      let best = un[0]; for (const i of un) if (own(i) > own(best)) best = i;
+      toggle(best);
+    });
+    btn(narrow ? -0.6 : -0.9, 'Újrakezdés', () => { side = Array(10).fill(0); moves = 0; refresh(); });
+    refresh();
+  </script>
+  <figcaption>Tíz képviselő, mindegyiknek pontosan $3$ ellensége van. Kék: $A$ ház, narancs: $B$ ház. A piros élek a házon belüli ellenséges párok, a piros keretes képviselők elégedetlenek. Kezdetben mindenki az $A$ házban ül, $E = 15$. Akárhogyan helyezed át az elégedetleneket, $E$ minden áthelyezéssel csökken – figyeld meg!</figcaption>
+</figure>
+
+<div class="box note" data-title="hány lépés kell legfeljebb?">
+  <p>Ha $n$ képviselő van, akkor a fokszámok összege legfeljebb $3n$. A fokszámok összege az élek számának kétszerese, így legfeljebb $\frac{3n}{2}$ ellenséges pár van. Ezért $E_0 \le \frac{3n}{2}$, és a tologatás legfeljebb ennyi lépés után véget ér – $100$ képviselőnél legfeljebb $150$ áthelyezés után. Ez a $2^{100}$-féle szétosztáshoz képest elenyésző.</p>
+</div>
+
+<div class="box note" data-title="ugyanez extremális elvvel">
+  <p>A bizonyítás a <a href="../4/4-kombinatorika-05.html">szélsőséges eset</a> módszerével is elmondható. A szétosztások száma véges, ezért van köztük olyan, amelyben $E$ a lehető legkisebb. Ebben nincs elégedetlen képviselő, mert az áthelyezése $E$-t tovább csökkentené. A monovariánsos változat előnye, hogy <em>eljárást</em> is ad: megmondja, hogyan találjuk meg a jó szétosztást.</p>
+</div>
+
+<h2>Szomszédos cserék és az inverziók száma</h2>
+<p>Egy sorban különböző magasságú gyerekek állnak. A tanár azt kéri, hogy ha két szomszéd közül a bal oldali magasabb, cseréljenek helyet. Megáll-e a cserélgetés, és hány csere kell? Számokkal: adott egy különböző számokból álló sorozat, és egy lépésben két szomszédos elemet felcserélhetünk.</p>
+
+<div class="box def" data-title="inverzió">
+  <p>Legyen $a_1, a_2, \dots, a_n$ különböző számok sorozata. Két elem, $a_i$ és $a_j$, ahol $i \lt j$, <strong>inverziót</strong> alkot, ha rossz sorrendben állnak: $a_i \gt a_j$. Az inverziók száma azoknak az elempároknak a száma, amelyek inverziót alkotnak. Jelölése: $I$.</p>
+</div>
+
+<figure class="svg">
+  <svg viewBox="0 0 320 130" role="img" aria-label="A 3, 1, 4, 5, 2 sorozat; ívek kötik össze az inverziót alkotó párokat: 3 és 1, 3 és 2, 4 és 2, 5 és 2">
+    <path d="M40,88 Q70,54 100,88" fill="none" stroke="var(--red)" stroke-width="2"/>
+    <path d="M40,88 Q160,-48 280,88" fill="none" stroke="var(--red)" stroke-width="2"/>
+    <path d="M160,88 Q220,20 280,88" fill="none" stroke="var(--red)" stroke-width="2"/>
+    <path d="M220,88 Q250,54 280,88" fill="none" stroke="var(--red)" stroke-width="2"/>
+    <text x="40" y="112" text-anchor="middle" font-size="18" fill="currentColor">3</text>
+    <text x="100" y="112" text-anchor="middle" font-size="18" fill="currentColor">1</text>
+    <text x="160" y="112" text-anchor="middle" font-size="18" fill="currentColor">4</text>
+    <text x="220" y="112" text-anchor="middle" font-size="18" fill="currentColor">5</text>
+    <text x="280" y="112" text-anchor="middle" font-size="18" fill="currentColor">2</text>
+  </svg>
+  <figcaption>A $3, 1, 4, 5, 2$ sorozat inverziói: a rossz sorrendben álló párokat ív köti össze. Négy ív van, tehát $I = 4$.</figcaption>
+</figure>
+
+<p>Az inverziók számát úgy érdemes összeszámolni, hogy minden elemnél megszámoljuk, hány nála <em>kisebb</em> elem áll tőle <em>jobbra</em>, és ezeket összeadjuk. A $3, 1, 4, 5, 2$ sorozatban: a $3$-tól jobbra két kisebb van ($1$ és $2$), az $1$-től egy sem, a $4$-től egy ($2$), az $5$-től egy ($2$), a $2$-től egy sem. Összesen $2 + 0 + 1 + 1 + 0 = 4$.</p>
+
+<div class="box lemma" data-title="egy szomszédos csere hatása">
+  <p>Ha egy sorozatban két szomszédos elemet felcserélünk, az inverziók száma <strong>pontosan $1$-gyel</strong> változik: ha a két elem rossz sorrendben állt, $1$-gyel csökken, ha jó sorrendben, $1$-gyel nő.</p>
+</div>
+
+<div class="box proof">
+  <p>Cseréljük fel a $p$-edik és a $(p+1)$-edik helyen álló $x$ és $y$ elemet. Nézzük meg, mely elempárok sorrendje változhat meg.</p>
+  <ul>
+    <li>Ha a pár egyik tagja sem $x$ vagy $y$, a két elem a helyén marad, a párjuk nem változik.</li>
+    <li>Ha a pár $x$ (vagy $y$) és egy harmadik, $z$ elem, akkor $z$ a csere előtt és után is vagy mindkettőjük előtt, vagy mindkettőjük után áll – hiszen $x$ és $y$ egymás mellett van. Tehát $x$ és $z$ egymáshoz viszonyított sorrendje nem változik, és ugyanez igaz $y$-ra és $z$-re.</li>
+    <li>Egyedül az $\{x;\,y\}$ pár sorrendje fordul meg: ha inverzió volt, megszűnik, ha nem volt, azzá válik.</li>
+  </ul>
+</div>
+
+<div class="box thm" data-title="rendezés szomszédos cserékkel">
+  <p>Egy különböző számokból álló sorozatot, amelynek $I$ inverziója van:</p>
+  <ol>
+    <li>szomszédos cserékkel <strong>legalább $I$ lépésben</strong> lehet növekvő sorrendbe rendezni;</li>
+    <li>ha mindig olyan szomszédos párt cserélünk fel, amely rossz sorrendben áll, akkor a folyamat – bármelyik ilyen párt választjuk – <strong>pontosan $I$ lépés</strong> után ér véget, és a végén a sorozat növekvő.</li>
+  </ol>
+  <p>Az inverziók száma legfeljebb $\frac{n(n-1)}{2}$, és ez csak a csökkenő sorrendnél teljesül egyenlőséggel.</p>
+</div>
+
+<div class="box proof">
+  <p><strong>1.</strong> A növekvő sorozatban nincs inverzió. A segédtétel szerint egy csere az inverziók számát legfeljebb $1$-gyel csökkenti, ezért $I$-ről $0$-ra legalább $I$ csere kell.</p>
+  <p><strong>2.</strong> Itt $I$ szigorúan csökkenő, nemnegatív egész értékű monovariáns: minden lépésben pontosan $1$-gyel csökken. Ezért pontosan $I$ lépés után $0$ lesz, és ekkor meg kell állnunk, mert inverzió nélkül nincs rossz sorrendű szomszédos pár sem. Fordítva, ha a folyamat megáll, akkor minden szomszédos pár jó sorrendben áll: $a_1 \lt a_2 \lt \dots \lt a_n$, a sorozat növekvő, és $I = 0$. A folyamat tehát nem állhat meg korábban, csak pontosan $I$ lépés után.</p>
+  <p><strong>A felső korlát.</strong> $n$ elemből $\frac{n(n-1)}{2}$ elempár képezhető, ennél több inverzió nem lehet. Mind a $\frac{n(n-1)}{2}$ pár pontosan akkor inverzió, ha minden elem nagyobb minden tőle jobbra állónál, vagyis ha a sorozat csökkenő.</p>
+</div>
+
+<div class="box example" data-title="a $3, 1, 4, 5, 2$ rendezése">
+  <p>$I = 4$, tehát legalább $4$ csere kell, és rossz sorrendű szomszédok cserélésével pontosan $4$ elég is. Egy lehetséges lépéssor (aláhúzva a felcserélt pár):
+  $$\begin{aligned} &\underline{3, 1}, 4, 5, 2 \;\to\; 1, 3, 4, \underline{5, 2} \;\to\; 1, 3, \underline{4, 2}, 5 \\ \to\; &1, \underline{3, 2}, 4, 5 \;\to\; 1, 2, 3, 4, 5. \end{aligned}$$
+  Az inverziók száma lépésenként: $4, 3, 2, 1, 0$. Ha más sorrendben választjuk a párokat, a lépések mások lesznek, de a számuk megint pontosan $4$.</p>
+</div>
+
+<p>Próbáld ki nagyobb sorozaton! Az alábbi ábrán az oszlopok magassága a számmal arányos. A számok alatti <strong>⇄</strong> jelre kattintva felcseréled a két szomszédot; a piros jel rossz sorrendű szomszédokat mutat.</p>
+
+<figure class="geo" style="max-width:520px" data-bbox="0,7.3,9.9,-1.4" data-hint="Kattints a ⇄ jelekre a számok alatt! A „Keverés” új sorozatot ad.">
+  <script type="text/geo">
+    const W = b.canvasWidth, narrow = W < 450, fs = narrow ? 13 : 15;
+    const T = {fixed: true, highlight: false};
+    const N = 8, START = [4, 7, 1, 8, 3, 6, 2, 5];
+    let arr = START.slice(), steps = 0, last = -1, msg = '', I0 = 0;
+    const X = (i) => 0.75 + i * 1.2, Y0 = 1.0, H = 0.62;
+    const inv = () => { let c = 0; for (let i = 0; i < N; i++) for (let j = i + 1; j < N; j++) if (arr[i] > arr[j]) c++; return c; };
+    const bars = [], nums = [], gaps = [], hits = [];
+    for (let i = 0; i < N; i++) {
+      bars[i] = b.create('polygon', [[X(i) - 0.42, Y0], [X(i) + 0.42, Y0], [X(i) + 0.42, () => Y0 + H * arr[i]], [X(i) - 0.42, () => Y0 + H * arr[i]]],
+        {...T, fillOpacity: 0.35, vertices: {visible: false}, borders: {strokeWidth: 1.5, highlight: false}});
+      nums[i] = b.create('text', [X(i), 0.5, () => String(arr[i])], {...T, anchorX: 'middle', anchorY: 'middle', fontSize: fs + 1});
+    }
+    const swap = (i) => {
+      const bad = arr[i] > arr[i + 1];
+      [arr[i], arr[i + 1]] = [arr[i + 1], arr[i]];
+      steps++; last = i;
+      msg = bad ? 'Rossz sorrendű párt cseréltél: I eggyel csökkent.' : 'Jó sorrendű párt cseréltél: I eggyel nőtt.';
+      refresh();
+    };
+    for (let i = 0; i < N - 1; i++) {
+      gaps[i] = b.create('text', [X(i) + 0.6, -0.2, '⇄'], {...T, anchorX: 'middle', anchorY: 'middle', fontSize: fs + 3, cssStyle: 'pointer-events:none;font-weight:700'});
+      hits[i] = b.create('point', [X(i) + 0.6, -0.2], {...T, name: '', size: Math.max(10, Math.round(0.42 * W / 9.9)), fillOpacity: 0, strokeOpacity: 0, showInfobox: false});
+      hits[i].on('down', () => swap(i));
+    }
+    const status = b.create('text', [0.15, 6.9, () => 'Inverziók száma: I = ' + inv() + '   ·   cserék: ' + steps], {...T, anchorY: 'middle', fontSize: fs});
+    const note = b.create('text', [0.15, 6.35, () => msg], {...T, anchorY: 'middle', fontSize: fs - 1});
+    const refresh = () => {
+      for (let i = 0; i < N; i++) {
+        const hl = last >= 0 && (i === last || i === last + 1);
+        bars[i].setAttribute({fillColor: hl ? C.orange : C.blue});
+        bars[i].borders.forEach((e) => e.setAttribute({strokeColor: hl ? C.orange : C.blue}));
+      }
+      for (let i = 0; i < N - 1; i++) gaps[i].setAttribute({strokeColor: arr[i] > arr[i + 1] ? C.red : C.muted});
+      if (inv() === 0) { msg = 'Rendezve ' + steps + ' cserével (kezdetben ' + I0 + ' inverzió volt).'; note.setAttribute({strokeColor: C.green}); }
+      else note.setAttribute({strokeColor: C.fg});
+      b.update();
+    };
+    const reset = (a) => { arr = a; steps = 0; last = -1; I0 = inv(); msg = 'Kezdetben ' + I0 + ' inverzió van.'; refresh(); };
+    const shuffle = () => { const a = [1, 2, 3, 4, 5, 6, 7, 8]; for (let i = N - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+    const btn = (x, label, fn) => { const e = b.create('button', [x, -0.95, label, fn], {fixed: true, fontSize: fs - 1, anchorY: 'middle'}); e.rendNodeButton.className = 'btn'; };
+    btn(0.15, 'Keverés', () => reset(shuffle()));
+    btn(narrow ? 3.0 : 2.1, 'Eredeti sorozat', () => reset(START.slice()));
+    reset(START.slice());
+  </script>
+  <figcaption>Az eredeti sorozatban $15$ inverzió van. Ha mindig piros jelnél cserélsz, pontosan $15$ csere után kész leszel, akármelyik piros jelet választod. Egy szürke jelnél végzett csere egy fölösleges inverziót hoz létre, ami később egy újabb cserébe kerül.</figcaption>
+</figure>
+
+<div class="box cor" data-title="az inverziók paritása">
+  <p>Minden szomszédos csere megváltoztatja az inverziók számának paritását. Ezért ha egy sorozatból $k$ szomszédos cserével egy másikat kapunk, akkor $k$ párossága megegyezik a két sorozat inverziószámai különbségének párosságával. Itt a monovariáns mellé egy invariáns is társul: $I + k$ paritása nem változik.</p>
+</div>
+
+<div class="box note" data-title="buborékrendezés">
+  <p>A programozásban ezt az eljárást <strong>buborékrendezésnek</strong> hívják: a nagy elemek „buborékként” vándorolnak a sor vége felé. A tételünk szerint a buborékrendezés pontosan annyi cserét végez, ahány inverzió van, és szomszédos cserékkel ennél gyorsabb eljárás nem létezik.</p>
+</div>
+
+<h2>Számok a körön</h2>
+<p>Most a monovariáns mellett a végállapotra is rákérdezünk: ha a folyamat megáll, <em>milyen</em> állapotban áll meg?</p>
+
+<div class="box example" data-title="kivonás a körön: összeg mint monovariáns">
+  <p><strong>Feladat.</strong> Egy kör mentén pozitív egészek állnak. Egy lépésben kiválasztunk két szomszédos, különböző számot, és a nagyobbikat lecseréljük a kettő különbségére. Bizonyítsd be, hogy a folyamat véget ér, és határozd meg a végállapotot! Mi lesz a vége, ha a számok sorban $20, 12, 36, 28$?</p>
+  <figure class="svg">
+    <svg viewBox="0 0 420 190" role="img" aria-label="Négy szám egy körön: 20, 12, 36, 28. Egy lépés: a szomszédos 20 és 12 közül a 20 helyére 8 kerül.">
+      <circle cx="95" cy="95" r="60" fill="none" stroke="var(--fg-muted)" stroke-width="1.5"/>
+      <line x1="95" y1="35" x2="155" y2="95" stroke="var(--example)" stroke-width="3"/>
+      <circle cx="95" cy="35" r="19" fill="var(--bg-elev)" stroke="var(--example)" stroke-width="2.5"/>
+      <circle cx="155" cy="95" r="19" fill="var(--bg-elev)" stroke="var(--example)" stroke-width="2.5"/>
+      <circle cx="95" cy="155" r="19" fill="var(--bg-elev)" stroke="currentColor" stroke-width="1.5"/>
+      <circle cx="35" cy="95" r="19" fill="var(--bg-elev)" stroke="currentColor" stroke-width="1.5"/>
+      <text x="95" y="41" text-anchor="middle" font-size="16" fill="currentColor">20</text>
+      <text x="155" y="101" text-anchor="middle" font-size="16" fill="currentColor">12</text>
+      <text x="95" y="161" text-anchor="middle" font-size="16" fill="currentColor">36</text>
+      <text x="35" y="101" text-anchor="middle" font-size="16" fill="currentColor">28</text>
+      <line x1="186" y1="95" x2="232" y2="95" stroke="currentColor" stroke-width="2"/>
+      <path d="M232,89 L242,95 L232,101 z" fill="currentColor"/>
+      <text x="213" y="80" text-anchor="middle" font-size="14" fill="var(--example)">20 − 12</text>
+      <circle cx="330" cy="95" r="60" fill="none" stroke="var(--fg-muted)" stroke-width="1.5"/>
+      <circle cx="330" cy="35" r="19" fill="var(--example-soft)" stroke="var(--example)" stroke-width="2.5"/>
+      <circle cx="390" cy="95" r="19" fill="var(--bg-elev)" stroke="currentColor" stroke-width="1.5"/>
+      <circle cx="330" cy="155" r="19" fill="var(--bg-elev)" stroke="currentColor" stroke-width="1.5"/>
+      <circle cx="270" cy="95" r="19" fill="var(--bg-elev)" stroke="currentColor" stroke-width="1.5"/>
+      <text x="330" y="41" text-anchor="middle" font-size="16" fill="currentColor">8</text>
+      <text x="390" y="101" text-anchor="middle" font-size="16" fill="currentColor">12</text>
+      <text x="330" y="161" text-anchor="middle" font-size="16" fill="currentColor">36</text>
+      <text x="270" y="101" text-anchor="middle" font-size="16" fill="currentColor">28</text>
+    </svg>
+    <figcaption>Az első lépés: a szomszédos $20$ és $12$ közül a nagyobbik helyére a különbségük, $8$ kerül. Az összeg $96$-ról $84$-re csökken.</figcaption>
+  </figure>
+  <p><strong>A folyamat véget ér.</strong> Ha a nagyobbik szám $a$, a kisebbik $b$, akkor $a$ helyére $a - b$ kerül. Ez pozitív egész, hiszen $a \gt b$, tehát a körön mindig pozitív egészek állnak. A számok összege $b \ge 1$-gyel csökken. Az összeg pozitív egész értékű, szigorúan csökkenő monovariáns, így a tétel szerint a folyamat véget ér.</p>
+  <p><strong>A végállapot.</strong> A folyamat akkor áll meg, ha nincs két szomszédos különböző szám, vagyis bármely két szomszéd egyenlő. Körbehaladva ebből az következik, hogy <strong>minden szám egyenlő</strong>.</p>
+  <p><strong>Melyik ez a közös érték?</strong> Most egy invariáns kell. Nézzük azoknak a pozitív egészeknek a halmazát, amelyek a körön álló <em>összes</em> számnak osztói (közös osztók). Ha $d \mid a$ és $d \mid b$, akkor $d \mid a - b$; és ha $d \mid a - b$ és $d \mid b$, akkor $d \mid (a - b) + b = a$. A többi szám nem változik, ezért egy szám pontosan akkor közös osztó a lépés előtt, ha a lépés után is az. A közös osztók halmaza invariáns, így a legnagyobb közös osztó, az összes szám lnko-ja is. A végén minden szám $g$, ezek közös osztói $g$ osztói, a legnagyobb közülük $g$. Tehát a közös érték <strong>a kezdeti számok legnagyobb közös osztója</strong>.</p>
+  <p><strong>A konkrét eset.</strong> $\lnko(20, 12, 36, 28) = 4$, így a végén mind a négy szám $4$ lesz, bárhogyan lépünk. Egy lehetséges lefutás az összeggel együtt:</p>
+  <table>
+    <thead><tr><th>a körön álló számok</th><th>összeg</th></tr></thead>
+    <tbody>
+      <tr><td>$20, 12, 36, 28$</td><td>$96$</td></tr>
+      <tr><td>$8, 12, 36, 28$</td><td>$84$</td></tr>
+      <tr><td>$8, 12, 24, 28$</td><td>$72$</td></tr>
+      <tr><td>$8, 12, 24, 4$</td><td>$48$</td></tr>
+      <tr><td>$4, 12, 24, 4$</td><td>$44$</td></tr>
+      <tr><td>$4, 12, 12, 4$</td><td>$32$</td></tr>
+      <tr><td>$4, 8, 12, 4$</td><td>$28$</td></tr>
+      <tr><td>$4, 8, 4, 4$</td><td>$20$</td></tr>
+      <tr><td>$4, 4, 4, 4$</td><td>$16$</td></tr>
+    </tbody>
+  </table>
+  <p>(A $8, 12, 24, 4$ állapotból továbblépve az utolsó és az első szám alkotja a szomszédos párt: a $4$ és a $8$ közül a $8$ helyére $8 - 4 = 4$ került.)</p>
+</div>
+
+<p>Néha a kézenfekvő mennyiség, az összeg, éppen invariáns, így nem lehet monovariáns. Ilyenkor a <strong>négyzetösszeg</strong> segíthet: az jól méri, mennyire „egyenetlenek” a számok.</p>
+
+<div class="box example" data-title="kiegyenlítés: négyzetösszeg mint monovariáns">
+  <p><strong>Feladat.</strong> Öt gyereknél rendre $9, 1, 4, 7, 2$ szem cukor van. Ha valakinek legalább $2$-vel több cukra van, mint valaki másnak, adhat neki egyet. Bizonyítsd be, hogy az adogatás véget ér, és állapítsd meg, kinél mennyi lesz a végén!</p>
+  <p><strong>Az összeg nem segít.</strong> A cukrok száma összesen mindig $23$: ez invariáns.</p>
+  <p><strong>A négyzetösszeg.</strong> Legyen $Q$ a cukorszámok négyzeteinek összege. Ha $x \ge y + 2$, és az $x$ cukrú gyerek ad egyet az $y$ cukrúnak, akkor csak ez a két tag változik:
+  $$\begin{aligned}
+  Q_{\text{új}} - Q &= (x - 1)^2 - x^2 + (y + 1)^2 - y^2 \\
+  &= (-2x + 1) + (2y + 1) \\
+  &= -2(x - y - 1).
+  \end{aligned}$$
+  Mivel $x - y \ge 2$, ez legfeljebb $-2$: a $Q$ minden lépésben legalább $2$-vel csökken. $Q$ nemnegatív egész, ezért a folyamat véget ér. Kezdetben $Q = 81 + 1 + 16 + 49 + 4 = 151$.</p>
+  <p><strong>A végállapot.</strong> A folyamat akkor áll meg, ha bármely két gyerek cukorszáma legfeljebb $1$-gyel tér el. Legyen a legkisebb cukorszám $m$: ekkor mindenkinek $m$ vagy $m + 1$ cukra van. Ha $k$ gyereknek van $m + 1$, akkor $0 \le k \le 4$ (a legkisebb értéket valaki felveszi), és
+  $$23 = 5m + k.$$
+  A maradékos osztás egyértelműsége szerint $m$ a $23 : 5$ hányadosa, $k$ a maradéka: $m = 4$, $k = 3$. A végén <strong>három gyereknél $5$, kettőnél $4$ cukor</strong> lesz. Hogy pontosan kinél mennyi, az már a lépések sorrendjétől függ, de a $(5, 5, 5, 4, 4)$ megoszlás mindig ugyanaz.</p>
+  <p><em>Bónusz.</em> A végén $Q = 3 \cdot 25 + 2 \cdot 16 = 107$. Mivel $Q$ lépésenként legalább $2$-vel csökken, legfeljebb $\frac{151 - 107}{2} = 22$ lépés lehet.</p>
+</div>
+
+<div class="box note" data-title="miért éppen a négyzetösszeg?">
+  <p>Két szám összegét rögzítve a négyzetösszegük annál nagyobb, minél messzebb vannak egymástól: $x + y = s$ esetén $x^2 + y^2 = \frac{s^2 + (x - y)^2}{2}$ (a két oldal a <a href="../3/3-algebra-03.html">nevezetes azonosságokkal</a> ellenőrizhető). Ha a számokat közelebb toljuk egymáshoz, a négyzetösszeg csökken. Ezért jó jelölt a négyzetösszeg minden „kiegyenlítő” folyamatban.</p>
+</div>
+
+<h2>Invariáns és monovariáns együtt</h2>
+<p>A körös példában mindkét eszközre szükség volt, és ez a tipikus eset. Egy folyamatról általában három kérdést teszünk fel, és mindegyikhez más eszköz illik.</p>
+
+<div class="box method" data-title="három kérdés egy folyamatról">
+  <ol>
+    <li><strong>Véget ér-e?</strong> Keress szigorúan csökkenő, nemnegatív egész értékű mennyiséget (vagy véges sok állapot esetén bármilyen szigorúan monoton mennyiséget). Jó jelöltek: összeg, négyzetösszeg, „rossz” párok száma (ellenséges párok, inverziók), darabszám.</li>
+    <li><strong>Milyen a végállapot?</strong> A végállapot az, amelyből nincs megengedett lépés. Fogalmazd meg, mit jelent ez a számokra!</li>
+    <li><strong>Melyik végállapot?</strong> Ha több állapot is megfelel a 2. pontnak, keress <strong>invariánst</strong>, amely közülük kiválasztja az igazit (összeg, maradék, lnko, …).</li>
+  </ol>
+</div>
+
+<div class="box example" data-title="ismételt számjegyösszeg">
+  <p><strong>Feladat.</strong> Felírjuk a $2^{2025}$ számot. Egy lépésben a táblán álló számot letöröljük, és helyette felírjuk a számjegyeinek összegét. Ezt addig ismételjük, amíg egyjegyű szám marad. Véget ér-e a folyamat, és melyik szám marad a végén?</p>
+  <p><strong>1. Véget ér.</strong> Ha $n \ge 10$, akkor $S(n) \lt n$. Valóban, a tétel bizonyításában szereplő jelölésekkel
+  $$\begin{aligned} n - S(n) &= a_1 \cdot 9 + a_2 \cdot 99 + \dots \\ &\quad + a_k \cdot (10^k - 1), \end{aligned}$$
+  és $n \ge 10$ esetén az $a_1, \dots, a_k$ jegyek közül valamelyik nem $0$, így a különbség pozitív. A táblán álló szám tehát pozitív egész értékű, szigorúan csökkenő monovariáns, amíg legalább kétjegyű – a folyamat véget ér.</p>
+  <p><strong>2. A végállapot</strong> egy egyjegyű pozitív szám: $1, 2, \dots, 9$ valamelyike.</p>
+  <p><strong>3. Melyik?</strong> A számjegyösszeg tétele szerint a $9$-es maradék invariáns. Az egyjegyű pozitív számok $9$-es maradékai mind különbözők ($9$-nél $0$), így a maradék egyértelműen meghatározza a végeredményt. Számoljuk ki: $2^6 = 64 = 7 \cdot 9 + 1$, azaz $2^6 \equiv 1 \pmod 9$. Mivel $2025 = 6 \cdot 337 + 3$,
+  $$2^{2025} = \left(2^6\right)^{337} \cdot 2^3 \equiv 1^{337} \cdot 8 = 8 \pmod 9.$$
+  A végén tehát a <strong>$8$</strong> marad.</p>
+  <p><em>Érdekesség.</em> A $2^{2025}$ egy $610$ jegyű szám, számjegyeinek összege $2600$, ennek pedig $8$. A folyamat két lépés alatt véget ér – de ezt kiszámolni számítógép kell, a végeredményt viszont fejben is megkaptuk.</p>
+</div>
+
+<details class="more"><summary>Kitekintés: amikor egyszerű mennyiség nem elég</summary>
+  <p>Vannak folyamatok, amelyekben sem az összeg, sem a négyzetösszeg, sem egy egyszerű darabszám nem változik egy irányban. Ilyenkor ügyesen választott <em>súlyokkal</em> összeállított mennyiséget szokás keresni – például úgy, hogy egy mező vagy szám annál többet „ér”, minél messzebb van egy kitüntetett helytől. Az ilyen súlyozott invariánsokról és az úgynevezett potenciálfüggvényekről a versenymatematikai szinten (6. szint) lesz szó. A gondolat ugyanaz, mint itt: egy mennyiség, amely nem változik, vagy csak egy irányba változik.</p>
+</details>
+
+<h2>Gyakori hibák</h2>
+
+<div class="box warn" data-title="„néhány lépésben csökken”">
+  <p>A monovariánsnak <em>minden</em> megengedett lépésben csökkennie kell, nem csak azokban, amelyeket kipróbáltunk. A parlament-feladatban ha egy olyan képviselőt is áttehetnénk, akinek a saját házában csak $1$ ellensége van, akkor $E$ nőhetne is (a másik házban akár $2$ ellensége is lehet), és a bizonyítás összeomlana. Mindig az összes lehetséges lépésre ellenőrizd!</p>
+</div>
+
+<div class="box warn" data-title="a véget érés nem jelenti, hogy tudjuk, hol ér véget">
+  <p>A monovariáns csak azt garantálja, hogy a folyamat megáll. A végállapot leírásához meg kell fogalmazni, mikor nincs több lépés, és gyakran egy invariáns is kell. Előfordulhat az is, hogy a végállapot a lépések sorrendjétől függ (lásd a $11.$ feladatot).</p>
+</div>
+
+<div class="box warn" data-title="rossz modulus">
+  <p>A „$9$-es maradék invariáns” csak akkor igaz, ha <em>minden</em> lépés $9$ többszörösével változtat. Ha egy lépés például $12$-t ad hozzá, a $9$-es maradék változik, de a $3$-as nem. Mielőtt maradékkal érvelsz, ellenőrizd a lépéseket!</p>
+</div>
+
+<h2>Feladatok</h2>
+
+<div class="exercise" data-difficulty="1">
+  <p>Egy pozitív egész szám számjegyeit átrendezzük (az első helyre nem kerül $0$), és az eredeti számból kivonjuk az újat. Az alábbiak közül melyik lehet a különbség? (Több jó válasz is lehet.)</p>
+  <ul class="mc">
+    <li>$2026$</li>
+    <li data-correct>$1998$</li>
+    <li>$3000$</li>
+    <li data-correct>$4005$</li>
+    <li>$1234$</li>
+  </ul>
+  <details class="hint"><p>A különbség mindig osztható $9$-cel. De ha osztható, mutatni is kell egy példát!</p></details>
+  <details class="solution"><p>A különbség mindig osztható $9$-cel. A számjegyösszegek: $2026 \to 10$, $1998 \to 27$, $3000 \to 3$, $4005 \to 9$, $1234 \to 10$. Tehát a $2026$, a $3000$ és az $1234$ nem lehet különbség. A másik kettőre konstrukció kell (az invariáns csak tiltani tud): $3001 - 1003 = 1998$ és $5010 - 1005 = 4005$, ahol $1003$ a $3001$, $1005$ pedig az $5010$ jegyeinek átrendezése. Tehát az $1998$ és a $4005$ lehet a különbség.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="1">
+  <p>Egy bábu a koordináta-rendszer egész koordinátájú pontjain lépked. Egy lépésben az $(x;\,y)$ pontból az $(x + 2;\,y + 1)$, az $(x - 1;\,y + 1)$ vagy az $(x - 1;\,y - 2)$ pontba léphet. Az origóból indul. Mely pontokba juthat el? (Több jó válasz is lehet.)</p>
+  <ul class="mc">
+    <li>$(5;\,5)$</li>
+    <li data-correct>$(4;\,5)$</li>
+    <li>$(7;\,0)$</li>
+    <li data-correct>$(-3;\,0)$</li>
+  </ul>
+  <details class="hint"><p>Hogyan változik egy lépésben az $x + y$ összeg?</p></details>
+  <details class="solution">
+    <p><strong>Invariáns.</strong> Az $x + y$ összeg a három lépésben rendre $3$-mal nő, nem változik, illetve $3$-mal csökken. Ezért $x + y$ $3$-as maradéka invariáns; kezdetben $0 + 0 = 0$. Az $(5;\,5)$-nél $x + y = 10 \equiv 1$, a $(7;\,0)$-nál $7 \equiv 1 \pmod 3$, ezekbe nem juthat el.</p>
+    <p><strong>Konstrukció.</strong> A $(4;\,5)$-nél $x + y = 9$, a $(-3;\,0)$-nál $-3$, mindkettő osztható $3$-mal – de ez még nem elég, lépéssor kell. A $(4;\,5)$: háromszor $(+2;\,+1)$ és kétszer $(-1;\,+1)$, összesen $(6 - 2;\,3 + 2) = (4;\,5)$. A $(-3;\,0)$: kétszer $(-1;\,+1)$ és egyszer $(-1;\,-2)$, összesen $(-3;\,2 - 2) = (-3;\,0)$. (A lépések sorrendje nem számít, csak a darabszámuk.)</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="1">
+  <p>Legkevesebb hány szomszédos cserével rendezhető növekvő sorrendbe az $5, 2, 7, 1, 6, 3, 4$ sorozat?</p>
+  <div class="check" data-answer="11" data-unit="csere"></div>
+  <details class="hint"><p>Számold meg az inverziókat: minden elemnél azt, hány nála kisebb áll tőle jobbra!</p></details>
+  <details class="solution"><p>Az egyes elemektől jobbra álló kisebb elemek: az $5$-től $2, 1, 3, 4$ (négy), a $2$-től $1$ (egy), a $7$-től $1, 6, 3, 4$ (négy), az $1$-től egy sem, a $6$-tól $3, 4$ (kettő), a $3$-tól és a $4$-től egy sem. Összesen $I = 4 + 1 + 4 + 0 + 2 + 0 + 0 = 11$. A tétel szerint legalább $11$ csere kell, és ha mindig rossz sorrendű szomszédokat cserélünk, pontosan $11$ elég. A válasz: $11$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="1">
+  <p>Legkevesebb hány szomszédos cserével lehet a $10, 9, 8, \dots, 2, 1$ sorozatot növekvő sorrendbe rendezni?</p>
+  <div class="check" data-answer="45" data-unit="csere"></div>
+  <details class="solution"><p>A csökkenő sorozatban minden elempár inverzió, ezek száma $\frac{10 \cdot 9}{2} = 45$. A tétel szerint pontosan ennyi a szükséges cserék legkisebb száma: $45$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>A táblára felírjuk a $2^{100}$ számot. Egy lépésben a táblán álló számot a számjegyeinek összegére cseréljük, amíg egyjegyű nem lesz. Melyik szám marad a végén?</p>
+  <div class="check" data-answer="7"></div>
+  <details class="hint"><p>$2^6 \equiv 1 \pmod 9$.</p></details>
+  <details class="solution"><p>A kidolgozott példa szerint a folyamat véget ér (a szám $10$ felett minden lépésben csökken), a végén egyjegyű pozitív szám áll, és a $9$-es maradék invariáns. Mivel $2^6 = 64 \equiv 1 \pmod 9$ és $100 = 6 \cdot 16 + 4$,
+  $$2^{100} = \left(2^6\right)^{16} \cdot 2^4 \equiv 1 \cdot 16 \equiv 7 \pmod 9.$$
+  Az egyetlen egyjegyű pozitív szám, amely $9$-cel osztva $7$-et ad, a $7$. A válasz: $7$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Lehet-e egy négyzetszám számjegyeinek összege $2027$? (Írd be: <em>igen</em> vagy <em>nem</em>.)</p>
+  <div class="check" data-type="text" data-answer="nem"></div>
+  <details class="hint"><p>Milyen maradékot adhat egy négyzetszám $9$-cel osztva?</p></details>
+  <details class="solution"><p>Ha $n \equiv r \pmod 9$, akkor $n^2 \equiv r^2 \pmod 9$. Az $r = 0, 1, \dots, 8$ esetekben $r^2 = 0, 1, 4, 9, 16, 25, 36, 49, 64$, ezek $9$-es maradékai $0, 1, 4, 0, 7, 7, 0, 4, 1$. Tehát egy négyzetszám $9$-es maradéka csak $0$, $1$, $4$ vagy $7$ lehet. A számjegyösszeg $9$-es maradéka ugyanaz, mint a számé. Mivel $2027 = 225 \cdot 9 + 2$, a $2027 \equiv 2 \pmod 9$, ilyen számjegyösszeg nem lehet. A válasz: <strong>nem</strong>.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Egy sorban $5$ fiú és $7$ lány áll valamilyen sorrendben. Ha valahol egy fiú közvetlenül egy lánytól balra áll, helyet cserélhetnek. <strong>a)</strong> Bizonyítsd be, hogy a cserék előbb-utóbb véget érnek! <strong>b)</strong> Legfeljebb hány csere történhet? (A b) részre írd be a számot.)</p>
+  <div class="check" data-answer="35" data-unit="csere"></div>
+  <details class="hint"><p>Számold meg azokat a (fiú, lány) párokat, amelyekben a fiú áll balra!</p></details>
+  <details class="solution">
+    <p><strong>a)</strong> Legyen $F$ azoknak a (fiú, lány) pároknak a száma, amelyekben a fiú valahol a lánytól balra áll (nem feltétlenül közvetlenül). Egy csere ugyanúgy hat, mint a szomszédos csere az inverziókra: csak a két cserélő gyerek egymáshoz viszonyított helyzete változik, a többi párban minden marad. A cserélő fiú–lány pár eddig számított $F$-be, a csere után nem, tehát $F$ pontosan $1$-gyel csökken. $F$ nemnegatív egész, így a folyamat véget ér.</p>
+    <p><strong>b)</strong> Legfeljebb $5 \cdot 7 = 35$ fiú–lány pár van, ezért $F \le 35$, és mivel minden csere $1$-gyel csökkenti, legfeljebb $35$ csere lehet. Ennyi el is érhető: ha kezdetben mind az $5$ fiú balra, a $7$ lány jobbra áll, akkor $F = 35$. A folyamat csak akkor áll meg, amikor egyetlen fiú sem áll közvetlenül lány előtt, vagyis minden lány minden fiú előtt áll, ekkor $F = 0$. Mivel $F$ lépésenként pontosan $1$-gyel csökken, ebből az állásból pontosan $35$ csere történik. A válasz: $35$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="szöveges">
+  <p>Hét gyereknél összesen $30$ szem cukor van. Ha valakinek legalább $2$-vel több cukra van, mint valaki másnak, adhat neki egyet. Az adogatás véget ér (miért?). Hány gyereknél lesz a végén $5$ szem cukor?</p>
+  <div class="check" data-answer="2" data-unit="gyereknél"></div>
+  <details class="solution"><p>A cukorszámok négyzetösszege a kidolgozott példa szerint minden lépésben legalább $2$-vel csökken, és nemnegatív egész, ezért a folyamat véget ér. A végén bármely két gyerek cukorszáma legfeljebb $1$-gyel tér el, így mindenkinek $m$ vagy $m + 1$ szeme van (ahol $m$ a legkisebb), és ha $k$ gyereknek van $m + 1$, akkor $0 \le k \le 6$ és $30 = 7m + k$. A maradékos osztás egyértelműsége miatt $m = 4$, $k = 2$ (hiszen $30 = 7 \cdot 4 + 2$). A végén két gyereknél $5$, ötnél $4$ szem cukor lesz. A válasz: $2$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Egy kör mentén az $18, 30, 42, 66, 54$ számok állnak. Egy lépésben két szomszédos, különböző szám közül a nagyobbikat a kettő különbségére cseréljük. A folyamat véget ér, és a végén minden szám egyenlő. Melyik ez a szám?</p>
+  <div class="check" data-answer="6"></div>
+  <details class="solution"><p>A kidolgozott példa szerint a végső közös érték a kezdeti számok legnagyobb közös osztója. Prímtényezős felbontással $18 = 2 \cdot 3^2$, $30 = 2 \cdot 3 \cdot 5$, $42 = 2 \cdot 3 \cdot 7$, $66 = 2 \cdot 3 \cdot 11$, $54 = 2 \cdot 3^3$; a közös prímtényezők a $2$ és a $3$, egyszeres kitevővel. Tehát $\lnko = 6$, és a végén minden szám $6$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Az $1, 2, \dots, 10$ sorozatból indulunk. Megkaphatjuk-e a $10, 9, \dots, 1$ sorozatot <strong>pontosan $100$</strong> szomszédos cserével? (Írd be: <em>igen</em> vagy <em>nem</em>.)</p>
+  <div class="check" data-type="text" data-answer="nem"></div>
+  <details class="hint"><p>Minden csere megváltoztatja az inverziók számának paritását.</p></details>
+  <details class="solution"><p>Kezdetben $0$ inverzió van, a célsorozatban $\frac{10 \cdot 9}{2} = 45$. Minden szomszédos csere $1$-gyel változtatja az inverziók számát, tehát a paritását is megváltoztatja. $100$ csere után a paritás $100$-szor változott, vagyis ugyanaz, mint kezdetben: páros. A $45$ viszont páratlan. A válasz: <strong>nem</strong>. (Ugyanígy $101$ cserével lehetséges: $45$ cserével rendezünk, majd $28$-szor felcserélünk és visszacserélünk egy szomszédos párt, ez $45 + 56 = 101$ csere.)</p></details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="bizonyítás">
+  <p>Egy kör mentén egészek állnak. Egy lépésben kiválasztunk két szomszédos számot, amelyek legalább $2$-vel eltérnek, és a nagyobbikat $1$-gyel csökkentjük, a kisebbiket $1$-gyel növeljük. <strong>a)</strong> Bizonyítsd be, hogy a folyamat véget ér! <strong>b)</strong> Mutasd meg, hogy a $0, 0, 4, 0$ kezdőállapotból (ebben a sorrendben körben) két különböző végállapot is elérhető!</p>
+  <details class="hint"><p>a) Ugyanaz a számolás, mint a kiegyenlítésnél. b) Kezdd mindkétszer a $0, 1, 3, 0$ állapottal!</p></details>
+  <details class="solution">
+    <p><strong>a)</strong> Legyen $Q$ a számok négyzetösszege. Ha $x \ge y + 2$, és $x$-ből $x - 1$, $y$-ból $y + 1$ lesz, akkor $Q$ a kiegyenlítős példa szerint $2(x - y - 1) \ge 2$-vel csökken. $Q$ nemnegatív egész (a számok egészek, a négyzetük nemnegatív), így a folyamat véget ér. (A számok összege invariáns, a végén pedig bármely két szomszéd legfeljebb $1$-gyel tér el.)</p>
+    <p><strong>b)</strong> Első lefutás: $0, 0, 4, 0 \to 0, 1, 3, 0 \to 0, 1, 2, 1$. Itt a szomszédos párok $(0, 1), (1, 2), (2, 1), (1, 0)$ – mindegyik eltérése $1$, nincs több lépés.</p>
+    <p>Második lefutás: $0, 0, 4, 0 \to 0, 1, 3, 0 \to 0, 2, 2, 0 \to 1, 1, 2, 0 \to 1, 1, 1, 1$. (A harmadik lépésben az első $0$ és a $2$ szomszéd, a negyedikben a $2$ és az utolsó $0$.) Itt minden szám egyenlő, ez is végállapot.</p>
+    <p>A két végállapot különböző: az elsőben a négyzetösszeg $6$, a másodikban $4$. A tanulság: a monovariáns biztosítja, hogy a folyamat véget ér, de a végállapotot nem határozza meg – ehhez itt nincs is elég invariáns.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="bizonyítás">
+  <p>Egy klubban mindenkinek legfeljebb $5$ ellensége van (az ellenségesség kölcsönös). Bizonyítsd be, hogy a tagok két csoportba oszthatók úgy, hogy mindenkinek legfeljebb $2$ ellensége legyen a saját csoportjában! Hogyan általánosítható az állítás?</p>
+  <details class="hint"><p>Kövesd a parlament-feladat bizonyítását! Kit érdemes áttenni?</p></details>
+  <details class="solution">
+    <p>Induljunk ki tetszőleges szétosztásból, és jelölje $E$ a csoporton belüli ellenséges párok számát. Ha valakinek, $v$-nek a saját csoportjában $s \ge 3$ ellensége van, akkor a másikban legfeljebb $5 - s \le 2$. Tegyük át $v$-t! A $v$-t nem tartalmazó párok nem változnak, a $v$-t tartalmazó csoporton belüli párok száma $s$-ről legfeljebb $5 - s$-re változik, így
+    $$\begin{aligned} E_{\text{új}} &\le E - s + (5 - s) \\ &= E - (2s - 5) \le E - 1, \end{aligned}$$
+    hiszen $s \ge 3$ miatt $2s - 5 \ge 1$. $E$ nemnegatív egész, szigorúan csökken, ezért véges sok áthelyezés után nincs olyan tag, akinek $3$ vagy több ellensége van a saját csoportjában. Ez a kívánt szétosztás.</p>
+    <p><strong>Általánosítás.</strong> Ha mindenkinek legfeljebb $2k + 1$ ellensége van ($k$ nemnegatív egész), akkor van olyan szétosztás, amelyben mindenkinek legfeljebb $k$ ellensége van a saját csoportjában. Ugyanígy: ha valakinek $s \ge k + 1$ ellensége van a saját csoportjában, az áttétele $E$-t legalább $s - (2k + 1 - s) = 2s - 2k - 1 \ge 1$-gyel csökkenti. A parlament-feladat a $k = 1$ eset.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="bizonyítás">
+  <p>Egy téglalap alakú táblázat minden mezőjébe egy szám van írva (nem feltétlenül egész). Egy lépésben kiválaszthatunk egy sort vagy oszlopot, amelyben a számok összege negatív, és a benne álló összes szám előjelét megváltoztatjuk. Bizonyítsd be, hogy véges sok lépés után minden sorban és minden oszlopban nemnegatív lesz a számok összege!</p>
+  <details class="hint"><p>Hogyan változik a táblázat összes számának összege egy lépésben? Hány különböző táblázat állhat elő?</p></details>
+  <details class="solution">
+    <p><strong>A monovariáns.</strong> Legyen $T$ a táblázat összes számának összege. Ha egy sor (vagy oszlop) összege $s \lt 0$, és megváltoztatjuk a benne álló számok előjelét, akkor ennek a sornak az összege $-s$ lesz, a többi mező nem változik. Így
+    $$T_{\text{új}} = T - s + (-s) = T - 2s \gt T,$$
+    mert $-2s \gt 0$. A $T$ minden lépésben szigorúan nő.</p>
+    <p><strong>Véges sok állapot.</strong> Minden mezőben mindig vagy az eredeti szám, vagy annak ellentettje áll. Ha a táblázatnak $N$ mezője van, akkor legfeljebb $2^N$ különböző táblázat fordulhat elő. A véges sok állapotról szóló következmény (növekvő mennyiségre ugyanígy) szerint a folyamat legfeljebb $2^N - 1$ lépés után megáll.</p>
+    <p><strong>A végállapot.</strong> Akkor áll meg, ha nincs negatív összegű sor vagy oszlop – éppen ezt kellett bizonyítani.</p>
+    <p><em>Megjegyzés.</em> Itt a $T$ nem feltétlenül egész, ezért a „csökkenő egész” tétel nem használható közvetlenül. A véges állapottér pótolja az egészséget.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="bizonyítás">
+  <p>A síkon $n$ piros és $n$ kék pont van, és semelyik három nincs egy egyenesen. Bizonyítsd be, hogy a pontokat össze lehet kötni $n$ szakasszal úgy, hogy minden szakasz egy piros és egy kék pontot kössön össze, minden pont pontosan egy szakasz végpontja legyen, és semelyik két szakasz ne messe egymást!</p>
+  <details class="hint"><p>Kezdj tetszőleges párosítással! Ha két szakasz metszi egymást, cseréld át a párokat. Mi csökken? Használd a háromszög-egyenlőtlenséget!</p></details>
+  <details class="solution">
+    <figure class="svg small">
+      <svg viewBox="0 0 260 160" role="img" aria-label="Két metsző szakasz, P1K1 és P2K2, O metszésponttal; szaggatottan az átcserélt P1K2 és P2K1 szakaszok">
+        <line x1="30" y1="30" x2="220" y2="130" stroke="currentColor" stroke-width="2"/>
+        <line x1="40" y1="130" x2="210" y2="25" stroke="currentColor" stroke-width="2"/>
+        <line x1="30" y1="30" x2="210" y2="25" stroke="var(--example)" stroke-width="2" stroke-dasharray="6 4"/>
+        <line x1="40" y1="130" x2="220" y2="130" stroke="var(--example)" stroke-width="2" stroke-dasharray="6 4"/>
+        <circle cx="30" cy="30" r="5" fill="var(--red)"/>
+        <circle cx="40" cy="130" r="5" fill="var(--red)"/>
+        <circle cx="220" cy="130" r="5" fill="var(--blue)"/>
+        <circle cx="210" cy="25" r="5" fill="var(--blue)"/>
+        <circle cx="122.8" cy="78.8" r="3" fill="currentColor"/>
+        <text x="4" y="22" font-size="15" fill="currentColor" font-style="italic">P<tspan font-size="11" dy="4">1</tspan></text>
+        <text x="20" y="150" font-size="15" fill="currentColor" font-style="italic">P<tspan font-size="11" dy="4">2</tspan></text>
+        <text x="226" y="150" font-size="15" fill="currentColor" font-style="italic">K<tspan font-size="11" dy="4">1</tspan></text>
+        <text x="218" y="22" font-size="15" fill="currentColor" font-style="italic">K<tspan font-size="11" dy="4">2</tspan></text>
+        <text x="122" y="102" text-anchor="middle" font-size="15" fill="currentColor" font-style="italic">O</text>
+      </svg>
+      <figcaption>Ha $P_1K_1$ és $P_2K_2$ metszi egymást, a szaggatott $P_1K_2$ és $P_2K_1$ együtt rövidebb.</figcaption>
+    </figure>
+    <p><strong>Az eljárás.</strong> Párosítsuk össze a pontokat tetszőlegesen (piros–kék párokba). Amíg van két metsző szakasz, mondjuk $P_1K_1$ és $P_2K_2$ (a $P$-k pirosak, a $K$-k kékek), cseréljük le őket a $P_1K_2$ és $P_2K_1$ szakaszokra. Ez megint megengedett párosítás.</p>
+    <p><strong>A monovariáns: a szakaszok hosszának összege, $L$.</strong> Legyen $O$ a két szakasz metszéspontja. Mivel semelyik három pont nincs egy egyenesen, $O$ egyik végponttal sem esik egybe, és mindkét szakasz belsejében van. A $P_1OK_2$ háromszögben a háromszög-egyenlőtlenség szerint $P_1K_2 \lt P_1O + OK_2$. (Ez valódi háromszög: ha $P_1$, $O$, $K_2$ egy egyenesen lenne, akkor a $P_1O$ egyenes, vagyis a $P_1K_1$ egyenes tartalmazná $K_2$-t, és $P_1$, $K_1$, $K_2$ egy egyenesre esne.) Ugyanígy $P_2K_1 \lt P_2O + OK_1$. Összeadva:
+    $$\begin{aligned} &P_1K_2 + P_2K_1 \\ \lt\; &(P_1O + OK_1) + (P_2O + OK_2) \\ =\; &P_1K_1 + P_2K_2. \end{aligned}$$
+    A többi szakasz nem változik, ezért $L$ minden lépésben szigorúan csökken. (Az sem baj, ha az új szakaszok más szakaszokat metszenek: $L$ akkor is csökken.)</p>
+    <p><strong>Véges sok állapot.</strong> Piros–kék párosításból $n!$ darab van (az $1.$ piroshoz $n$-féle, a $2.$-hoz $n - 1$-féle kéket választhatunk, …). Az $L$ nem feltétlenül egész, de a véges sok állapotról szóló következmény szerint a folyamat legfeljebb $n! - 1$ lépés után megáll. Akkor áll meg, ha nincs két metsző szakasz – ez a kívánt párosítás.</p>
+  </details>
+</div>
+
+<div class="box summary">
+  <ul>
+    <li><strong>Invariáns:</strong> egyik lépésben sem változó mennyiség; ha a célállapotban más az értéke, a cél elérhetetlen. Elérhetőséghez konstrukció kell.</li>
+    <li><strong>Számjegyösszeg:</strong> $n \equiv S(n) \pmod 9$ és $\pmod 3$, mert $10 \equiv 1 \pmod 9$. Átrendezésnél a $9$-es maradék invariáns; a modulust úgy válaszd, hogy <em>minden</em> lépés megőrizze a maradékot.</li>
+    <li><strong>Monovariáns:</strong> minden lépésben egy irányba változó mennyiség. Ha nemnegatív egész és szigorúan csökken, a folyamat legfeljebb a kezdeti értéknyi lépés után megáll. Véges sok állapotnál bármilyen szigorúan monoton mennyiség elég.</li>
+    <li><strong>Parlament:</strong> legfeljebb $3$ ellenség esetén az elégedetlenek áthelyezése csökkenti a házon belüli ellenséges párok számát, így a folyamat jó szétosztáshoz vezet.</li>
+    <li><strong>Inverziók:</strong> egy szomszédos csere pontosan $1$-gyel változtatja az inverziók számát; a rendezéshez szükséges szomszédos cserék legkisebb száma az inverziók száma, legfeljebb $\frac{n(n-1)}{2}$.</li>
+    <li><strong>Jó monovariáns-jelöltek:</strong> összeg, négyzetösszeg (kiegyenlítő folyamatoknál), „rossz” párok száma, hosszösszeg.</li>
+    <li><strong>Együtt:</strong> a monovariáns a véget érést, a „nincs több lépés” feltétel a végállapot alakját, az invariáns a konkrét végállapotot adja (pl. a körön az lnko, a számjegyösszegnél a $9$-es maradék).</li>
+  </ul>
+</div>
+
+</main>
+</body>
+</html>

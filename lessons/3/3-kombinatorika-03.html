@@ -1,0 +1,740 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gráfok első lépései</title>
+<link rel="stylesheet" href="../../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../vendor/jsxgraph/jsxgraph.css">
+<link rel="stylesheet" href="../../assets/css/main.css">
+<script defer src="../../vendor/katex/katex.min.js"></script>
+<script defer src="../../vendor/katex/contrib/auto-render.min.js"></script>
+<script defer src="../../vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../../curriculum/curriculum.js"></script>
+<script defer src="../../assets/js/app.js"></script>
+</head>
+<body data-lesson="3-kombinatorika-03">
+<main class="lesson">
+
+<h1>Gráfok első lépései</h1>
+<p class="lead">Ismeretségek egy osztályban, utak falvak között, mérkőzések egy bajnokságban – ezekben a helyzetekben csak az számít, hogy mi mivel van összekötve. Ebben a leckében megismered a gráfokat, a csúcsok fokszámát, és bebizonyítod a gráfelmélet első tételét: a fokszámok összege mindig az élek számának kétszerese. Ebből sok mindenről kiderül, hogy lehetetlen. Megszámoljuk a teljes gráf éleit, végül kísérletezünk: mikor rajzolható meg egy ábra egy vonallal?</p>
+
+<h2>Miért érdekes?</h2>
+<p>Nézzünk meg három kérdést, amelyek első ránézésre semmiben sem hasonlítanak egymásra.</p>
+<ul>
+  <li><strong>Ismeretségek.</strong> Egy hétfős baráti társaságban lehetséges-e, hogy mindenki pontosan három másikat ismer a társaságból? (Az ismeretség kölcsönös: ha Anna ismeri Bencét, akkor Bence is ismeri Annát.)</li>
+  <li><strong>Mérkőzések.</strong> Egy focibajnokságban $8$ csapat vesz részt, és bármely két csapat pontosan egyszer játszik egymással. Hány mérkőzést kell megszervezni?</li>
+  <li><strong>Rajzolás.</strong> Meg lehet-e rajzolni az alábbi házikót egy vonallal, vagyis úgy, hogy a ceruzát nem emeljük fel, és egyik vonalat sem húzzuk meg kétszer? És a mellette lévő, két átlóval ellátott négyzetet?</li>
+</ul>
+
+<figure class="svg small">
+  <svg viewBox="0 0 300 170" role="img" aria-label="Bal oldalt egy házikó: négyzet két átlóval és tetővel. Jobb oldalt egy négyzet két átlóval, tető nélkül.">
+    <g stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round">
+      <polygon points="30,150 120,150 120,75 30,75"/>
+      <line x1="30" y1="150" x2="120" y2="75"/><line x1="120" y1="150" x2="30" y2="75"/>
+      <polyline points="30,75 75,25 120,75"/>
+      <polygon points="180,150 270,150 270,60 180,60"/>
+      <line x1="180" y1="150" x2="270" y2="60"/><line x1="270" y1="150" x2="180" y2="60"/>
+    </g>
+    <g fill="currentColor">
+      <circle cx="30" cy="150" r="4"/><circle cx="120" cy="150" r="4"/><circle cx="120" cy="75" r="4"/><circle cx="30" cy="75" r="4"/><circle cx="75" cy="25" r="4"/>
+      <circle cx="180" cy="150" r="4"/><circle cx="270" cy="150" r="4"/><circle cx="270" cy="60" r="4"/><circle cx="180" cy="60" r="4"/>
+    </g>
+  </svg>
+  <figcaption>Melyik rajzolható meg egy vonallal? Próbáld ki egy papíron!</figcaption>
+</figure>
+
+<p>Mindhárom kérdésben vannak <em>dolgok</em> (emberek, csapatok, a rajz sarokpontjai) és közöttük <em>kapcsolatok</em> (ismeretség, mérkőzés, vonal). Hogy a dolgok hol vannak, mekkorák, milyen színűek, az teljesen mindegy – csak az számít, <strong>mi mivel van összekötve</strong>. Az ilyen helyzetek leírására találták ki a matematikusok a <strong>gráfot</strong>. A lecke végére mindhárom kérdésre válaszolni tudsz, sőt az elsőre egy olyan rövid indoklást is adsz, amely egyetlen próbálgatást sem igényel.</p>
+
+<h2>Mi a gráf?</h2>
+
+<div class="box def" data-title="gráf, csúcs, él">
+  <p>Egy <strong>gráf</strong> véges sok pontból és bizonyos pontpárokat összekötő vonalakból áll. A pontok a gráf <strong>csúcsai</strong>, az összekötő vonalak a gráf <strong>élei</strong>. Megállapodunk abban, hogy</p>
+  <ul>
+    <li>minden él két <em>különböző</em> csúcsot köt össze (nincs olyan él, amely egy csúcsból önmagába tér vissza),</li>
+    <li>két csúcs között <em>legfeljebb egy</em> él fut.</li>
+  </ul>
+  <p>Ha két csúcsot él köt össze, a két csúcs <strong>szomszédos</strong> (egymás szomszédai). Az $A$ és $B$ csúcsot összekötő élt $AB$-vel jelöljük; $AB$ és $BA$ ugyanazt az élt jelenti. Az $A$ és a $B$ csúcs az $AB$ él két <strong>végpontja</strong>.</p>
+</div>
+
+<p>Egy gráfot általában lerajzolunk: a csúcsokat pöttyökkel jelöljük, az éleket vonalakkal. De vigyázat: a gráf nem maga a rajz! A gráfot az határozza meg, hogy <strong>melyek a csúcsai, és melyik csúcspárok vannak összekötve</strong>. Ugyanazt a gráfot sokféleképpen lerajzolhatjuk: a csúcsokat bárhová tehetjük, az élek lehetnek egyenesek vagy görbék, rövidek vagy hosszúak.</p>
+
+<div class="box example" data-title="falvak és utak">
+  <p>Egy vidéken öt falu van: Almás ($A$), Bükkös ($B$), Cserfás ($C$), Diós ($D$) és Egres ($E$). Kanyargós földutak kötnek össze néhány falut, az utak sehol sem ágaznak el. A térképen ez így néz ki:</p>
+  <figure class="svg">
+    <svg viewBox="0 0 470 196" role="img" aria-label="Bal oldalt térkép öt faluval, kanyargós utakkal és egy tóval; jobb oldalt ugyanez gráfként, egyenes élekkel.">
+      <ellipse cx="88" cy="96" rx="30" ry="19" fill="var(--blue)" fill-opacity="0.25" stroke="var(--blue)" stroke-width="1.5"/>
+      <text x="88" y="102" text-anchor="middle" font-size="17" fill="var(--blue)">tó</text>
+      <g fill="none" stroke="var(--brown)" stroke-width="3" stroke-linecap="round">
+        <path d="M30,40 C60,10 95,45 125,28"/>
+        <path d="M30,40 C10,90 40,120 62,155"/>
+        <path d="M125,28 C140,70 90,130 62,155"/>
+        <path d="M125,28 C165,60 140,110 172,145"/>
+        <path d="M62,155 C100,185 140,130 172,145"/>
+        <path d="M172,145 C210,130 175,85 205,60"/>
+      </g>
+      <g fill="var(--fg-muted)" stroke="currentColor" stroke-width="1.2">
+        <rect x="23" y="33" width="14" height="14"/><rect x="118" y="21" width="14" height="14"/><rect x="55" y="148" width="14" height="14"/><rect x="165" y="138" width="14" height="14"/><rect x="198" y="53" width="14" height="14"/>
+      </g>
+      <g font-size="22" fill="currentColor" font-style="italic" text-anchor="middle">
+        <text x="13" y="30">A</text><text x="142" y="19">B</text><text x="44" y="187">C</text><text x="190" y="176">D</text><text x="219" y="46">E</text>
+      </g>
+      <path d="M232,105 L254,105" stroke="var(--fg-muted)" stroke-width="2.5" fill="none"/>
+      <path d="M248,99 L256,105 L248,111" stroke="var(--fg-muted)" stroke-width="2.5" fill="none"/>
+      <g stroke="currentColor" stroke-width="2.5">
+        <line x1="290" y1="40" x2="380" y2="40"/><line x1="290" y1="40" x2="290" y2="150"/><line x1="380" y1="40" x2="290" y2="150"/>
+        <line x1="380" y1="40" x2="380" y2="150"/><line x1="290" y1="150" x2="380" y2="150"/><line x1="380" y1="150" x2="450" y2="95"/>
+      </g>
+      <g fill="var(--accent)">
+        <circle cx="290" cy="40" r="6"/><circle cx="380" cy="40" r="6"/><circle cx="290" cy="150" r="6"/><circle cx="380" cy="150" r="6"/><circle cx="450" cy="95" r="6"/>
+      </g>
+      <g font-size="22" fill="currentColor" font-style="italic" text-anchor="middle">
+        <text x="274" y="34">A</text><text x="396" y="34">B</text><text x="274" y="176">C</text><text x="396" y="176">D</text><text x="458" y="80">E</text>
+      </g>
+    </svg>
+    <figcaption>A térkép és a belőle készült gráf. A gráfból eltűnt a tó, az utak hossza és kanyarulata – csak az maradt meg, melyik falu melyikkel van összekötve.</figcaption>
+  </figure>
+  <p>A gráf csúcsai a falvak, élei az utak: $AB$, $AC$, $BC$, $BD$, $CD$, $DE$. Ez hat él. Ha azt kérdezzük, hogy el lehet-e jutni Almásról Egresre, vagy hogy melyik faluból indul a legtöbb út, a gráf ugyanúgy megadja a választ, mint a térkép – csak sokkal áttekinthetőbben.</p>
+</div>
+
+<p>A gráf nagyon sokféle helyzet <strong>modellje</strong> lehet. Néhány példa:</p>
+<table>
+  <thead><tr><th>helyzet</th><th>csúcsok</th><th>élek</th></tr></thead>
+  <tbody>
+    <tr><td>ismeretségek</td><td>emberek</td><td>két ember ismeri egymást</td></tr>
+    <tr><td>úthálózat</td><td>települések</td><td>közvetlen út köztük</td></tr>
+    <tr><td>bajnokság</td><td>csapatok</td><td>már lejátszott mérkőzés</td></tr>
+    <tr><td>kézfogások</td><td>emberek</td><td>kezet fogtak</td></tr>
+    <tr><td>sokszög</td><td>csúcsok</td><td>oldalak (és ha akarjuk, átlók)</td></tr>
+  </tbody>
+</table>
+<p>A <a href="../2/2-kombinatorika-03.html">Paritási érvek</a> leckében a kézfogásos zsúron már találkoztál egy gráffal, csak még nem neveztük így: az emberek voltak a csúcsok, a kézfogások az élek.</p>
+
+<h3>Ugyanaz a gráf – más rajz</h3>
+<p>Az alábbi ábrán a bevezető házikójának gráfja látható: öt csúcs, $A$, $B$, $C$, $D$, $E$, és nyolc él: $AB$, $BC$, $CD$, $DA$, $AC$, $BD$, $EA$, $EB$. A rajzon az $AC$ és a $BD$ él keresztezi egymást. Húzd el a csúcsokat! Az élek követik a csúcsokat, a gráf tehát ugyanaz marad, csak a rajza változik.</p>
+
+<figure class="geo" data-bbox="-4.5,4.4,4.5,-3.8" data-hint="Húzd el a kék csúcsokat! Sikerül-e úgy elrendezni őket, hogy egyetlen élkeresztezés se maradjon?">
+  <script type="text/geo">
+    const W = b.canvasWidth, narrow = W < 480, fs = narrow ? 13 : 15;
+    const start = {A: [-2, 1.3], B: [2, 1.3], C: [2, -2.3], D: [-2, -2.3], E: [0, 3.2]};
+    const off = {A: [-22, 14], B: [10, 14], C: [10, -12], D: [-22, -12], E: [10, 12]};
+    const P = {};
+    for (const k in start) {
+      P[k] = b.create('point', start[k], {name: k, size: narrow ? 6 : 7, showInfobox: false,
+        label: {offset: off[k], fontSize: fs + 2, cssStyle: 'font-style:italic'}});
+      P[k].on('drag', () => {
+        const x = Math.max(-4.2, Math.min(4.2, P[k].X())), y = Math.max(-2.7, Math.min(4.1, P[k].Y()));
+        if (x !== P[k].X() || y !== P[k].Y()) P[k].moveTo([x, y]);
+      });
+    }
+    const edges = [['A','B'], ['B','C'], ['C','D'], ['D','A'], ['A','C'], ['B','D'], ['E','A'], ['E','B']];
+    for (const [u, v] of edges) b.create('segment', [P[u], P[v]], {strokeColor: C.fg, strokeWidth: 2.5, fixed: true, highlight: false});
+    // két él valódi keresztezése (közös végpont nem számít)
+    const cr = (p, q, r, s) => {
+      const d = (a, c, e) => (c.X() - a.X()) * (e.Y() - a.Y()) - (c.Y() - a.Y()) * (e.X() - a.X());
+      const d1 = d(p, q, r), d2 = d(p, q, s), d3 = d(r, s, p), d4 = d(r, s, q);
+      return d1 * d2 < 0 && d3 * d4 < 0;
+    };
+    const crossings = () => {
+      let c = 0;
+      for (let i = 0; i < edges.length; i++) for (let j = i + 1; j < edges.length; j++) {
+        const [a, bb] = edges[i], [c2, d2] = edges[j];
+        if (a === c2 || a === d2 || bb === c2 || bb === d2) continue;
+        if (cr(P[a], P[bb], P[c2], P[d2])) c++;
+      }
+      return c;
+    };
+    b.create('text', [-4.3, -3.35, () => {
+      const c = crossings();
+      return c ? 'Élkeresztezések a rajzon: ' + c : 'Nincs élkeresztezés!';
+    }], {fixed: true, highlight: false, anchorY: 'middle', fontSize: fs, strokeColor: () => (crossings() ? C.fg : C.green)});
+  </script>
+  <figcaption>A házikó gráfja. Bármerre húzod a csúcsokat, mindig ugyanaz a nyolc csúcspár marad összekötve.</figcaption>
+</figure>
+
+<div class="box warn" data-title="a keresztezés nem csúcs">
+  <p>Ha a rajzon két él keresztezi egymást, a keresztezési pont <strong>nem</strong> csúcs. A házikó két átlója a rajz közepén metszi egymást, mégsem lesz ott új csúcs: a gráfnak továbbra is öt csúcsa van. (Az ábrán ki is próbálhatod: ha a $D$ csúcsot az $A$, $B$, $C$ csúcsok alkotta háromszög belsejébe húzod, a keresztezés eltűnik – a gráf mégis ugyanaz.)</p>
+</div>
+
+<h2>Fokszám és fokszámsorozat</h2>
+<p>Egy úthálózatban fontos kérdés, hogy egy településből hány út indul; egy társaságban, hogy valaki hány embert ismer. Ezt a számot a gráfban külön névvel illetjük.</p>
+
+<div class="box def" data-title="fokszám">
+  <p>Egy gráf $A$ csúcsának <strong>fokszáma</strong> az $A$-ból kiinduló élek száma, vagyis azoknak az éleknek a száma, amelyeknek $A$ az egyik végpontja. Jele: $d(A)$. Mivel két csúcs között legfeljebb egy él fut, $d(A)$ egyúttal az $A$ szomszédainak száma is.</p>
+  <p>A $0$ fokszámú csúcsot, amelyből egyetlen él sem indul, <strong>izolált</strong> csúcsnak nevezzük. Egy csúcs <strong>páros fokú</strong>, ha a fokszáma páros, és <strong>páratlan fokú</strong>, ha páratlan.</p>
+</div>
+
+<div class="box def" data-title="fokszámsorozat">
+  <p>Egy gráf <strong>fokszámsorozata</strong> a csúcsai fokszámainak listája, általában csökkenő sorrendben. A fokszámsorozatnak annyi tagja van, ahány csúcsa van a gráfnak.</p>
+</div>
+
+<p>A falvak gráfjában: $d(A) = 2$ (szomszédai $B$ és $C$), $d(B) = 3$ ($A$, $C$, $D$), $d(C) = 3$ ($A$, $B$, $D$), $d(D) = 3$ ($B$, $C$, $E$) és $d(E) = 1$ (csak $D$). A fokszámsorozat tehát $(3, 3, 3, 2, 1)$. A házikó gráfjában $d(A) = d(B) = 4$, $d(C) = d(D) = 3$ és $d(E) = 2$, a fokszámsorozat $(4, 4, 3, 3, 2)$.</p>
+
+<div class="box note">
+  <p>Egy $n$ csúcsú gráfban minden csúcs foka legalább $0$ és legfeljebb $n - 1$: egy csúcs legfeljebb az összes <em>többi</em> csúccsal lehet szomszédos, és azokból $n-1$ van. Egy $5$ csúcsú gráfban tehát nem lehet $5$-öd fokú csúcs.</p>
+</div>
+
+<div class="box example" data-title="ismeretségek a táblázatból">
+  <p><strong>Feladat.</strong> Öt barát – Anna, Bálint, Cili, Dénes és Emese – közül Anna ismeri Bálintot, Cilit és Emesét; Bálint ismeri Cilit; Dénes ismeri Cilit és Emesét. Más ismeretség nincs. Rajzold le a gráfot, és add meg a fokszámsorozatát!</p>
+  <p><strong>Megoldás.</strong> A csúcsok a barátok kezdőbetűi, az élek: $AB$, $AC$, $AE$, $BC$, $DC$, $DE$, összesen $6$ él. Most minden barátnál meg kell számolni, hány élnek végpontja – <em>vigyázat</em>, nem csak azokat az ismeretségeket kell figyelni, amelyek az ő neve után szerepelnek a szövegben! Bálint ismerősei például Anna és Cili, pedig a szövegben „Bálint ismeri…” után csak Cili áll.</p>
+  <table>
+    <thead><tr><th>csúcs</th><th>szomszédai</th><th>fokszáma</th></tr></thead>
+    <tbody>
+      <tr><td>$A$ (Anna)</td><td>$B, C, E$</td><td>$3$</td></tr>
+      <tr><td>$B$ (Bálint)</td><td>$A, C$</td><td>$2$</td></tr>
+      <tr><td>$C$ (Cili)</td><td>$A, B, D$</td><td>$3$</td></tr>
+      <tr><td>$D$ (Dénes)</td><td>$C, E$</td><td>$2$</td></tr>
+      <tr><td>$E$ (Emese)</td><td>$A, D$</td><td>$2$</td></tr>
+    </tbody>
+  </table>
+  <p>A fokszámsorozat $(3, 3, 2, 2, 2)$. Figyeld meg: a fokszámok összege $3 + 2 + 3 + 2 + 2 = 12$, az élek száma $6$. Véletlen, hogy az összeg éppen az élek számának kétszerese?</p>
+</div>
+
+<h2>A kézfogás-lemma</h2>
+<p>Vizsgáljuk meg az eddigi gráfokat! A falvak gráfjában a fokszámok összege $3 + 3 + 3 + 2 + 1 = 12$, és $6$ él van. A házikóban $4 + 4 + 3 + 3 + 2 = 16$, és $8$ él van. Az öt barát gráfjában $12$ és $6$. Mindig a fokszámok összege az élek számának kétszerese. Kísérletezz te is: rajzolj éleket az alábbi ábrán, és figyeld a számokat!</p>
+
+<figure class="geo" data-bbox="-4.6,4.5,4.6,-5.5" data-hint="Kattints egymás után két csúcsra: összekötöd őket, vagy törlöd a köztük futó élt. A csúszkával a csúcsok számát állíthatod.">
+  <script type="text/geo">
+    const W = b.canvasWidth, narrow = W < 480, fs = narrow ? 13 : 15;
+    const T = {fixed: true, highlight: false};
+    const NMAX = 8, R = 2.25, cy = 0.45;
+    const names = 'ABCDEFGH'.split('');
+    const s = b.create('slider', [[narrow ? -3.2 : -2.0, -3.25], [narrow ? 0.6 : 2.4, -3.25], [2, 6, NMAX]], {name: 'csúcsok', snapWidth: 1, digits: 0,
+      label: {fontSize: fs}});
+    const n = () => Math.round(s.Value());
+    const E = Array.from({length: NMAX}, () => Array(NMAX).fill(false));
+    const ang = (i) => Math.PI / 2 - 2 * Math.PI * i / n();
+    const px = (i, r = R) => r * Math.cos(ang(i)), py = (i, r = R) => cy + r * Math.sin(ang(i));
+    const deg = (i) => { let d = 0; for (let j = 0; j < n(); j++) if (j !== i && E[i][j]) d++; return d; };
+    const P = [], seg = [];
+    for (let i = 0; i < NMAX; i++) {
+      seg[i] = [];
+      P[i] = b.create('point', [() => px(i), () => py(i)], {...T, name: '', size: narrow ? 9 : 11, showInfobox: false});
+    }
+    for (let i = 0; i < NMAX; i++) for (let j = i + 1; j < NMAX; j++)
+      seg[i][j] = b.create('segment', [P[i], P[j]], {...T, strokeColor: C.fg, strokeWidth: 2.5, visible: false});
+    const L = [];
+    for (let i = 0; i < NMAX; i++) {
+      L[i] = b.create('text', [() => px(i, R + 0.62), () => py(i, R + 0.62), () => names[i] + ': ' + deg(i)],
+        {...T, anchorX: 'middle', anchorY: 'middle', fontSize: fs, cssStyle: 'font-weight:600',
+         strokeColor: () => (deg(i) % 2 ? C.red : C.blue)});
+    }
+    let sel = -1;
+    const edgesCount = () => { let m = 0; for (let i = 0; i < n(); i++) for (let j = i + 1; j < n(); j++) if (E[i][j]) m++; return m; };
+    const refresh = () => {
+      for (let i = 0; i < NMAX; i++) for (let j = 0; j < NMAX; j++) if (i >= n() || j >= n()) E[i][j] = false;
+      if (sel >= n()) sel = -1;
+      for (let i = 0; i < NMAX; i++) {
+        for (let j = i + 1; j < NMAX; j++) seg[i][j].setAttribute({visible: E[i][j]});
+        const c = deg(i) % 2 ? C.red : C.blue;
+        P[i].setAttribute({visible: i < n(), fillColor: c, strokeColor: i === sel ? C.orange : c, strokeWidth: i === sel ? 5 : 1});
+        L[i].setAttribute({visible: i < n()});
+      }
+      b.update();
+    };
+    for (let i = 0; i < NMAX; i++) P[i].on('down', () => {
+      if (i >= n()) return;
+      if (sel === -1) sel = i;
+      else if (sel === i) sel = -1;
+      else { E[sel][i] = E[i][sel] = !E[sel][i]; sel = -1; }
+      refresh();
+    });
+    s.on('drag', refresh); s.on('up', refresh);
+    const setAll = (v) => { for (let i = 0; i < NMAX; i++) for (let j = 0; j < NMAX; j++) E[i][j] = v && i !== j; sel = -1; refresh(); };
+    const btn = (x, label, fn) => { const e = b.create('button', [x, 4.0, label, fn], {fixed: true, fontSize: fs - 1, anchorY: 'middle'}); e.rendNodeButton.className = 'btn'; };
+    btn(-4.45, 'Törlés', () => setAll(false));
+    btn(narrow ? 1.25 : 2.2, 'Teljes gráf', () => setAll(true));
+    const sum = () => { let t = 0; for (let i = 0; i < n(); i++) t += deg(i); return t; };
+    const odd = () => { let k = 0; for (let i = 0; i < n(); i++) if (deg(i) % 2) k++; return k; };
+    b.create('text', [-4.45, -3.95, () => 'Élek száma: ' + edgesCount()], {...T, anchorY: 'middle', fontSize: fs});
+    b.create('text', [-4.45, -4.5, () => 'Fokszámok összege: ' + sum() + ' = 2 · ' + edgesCount()], {...T, anchorY: 'middle', fontSize: fs});
+    b.create('text', [-4.45, -5.05, () => 'Páratlan fokú csúcsok: ' + odd()], {...T, anchorY: 'middle', fontSize: fs, strokeColor: C.red});
+    for (const [i, j] of [[0, 1], [1, 2], [2, 0], [2, 3], [3, 4]]) E[i][j] = E[j][i] = true;
+    refresh();
+  </script>
+  <figcaption>Gráfrajzoló. A csúcsok mellett a fokszámuk áll: <span style="color:var(--blue)">kék</span> a páros, <span style="color:var(--red)">piros</span> a páratlan fokú csúcs. A „Teljes gráf” gomb minden csúcsot minden másikkal összeköt, a „Törlés” minden élt töröl.</figcaption>
+</figure>
+
+<p>Akárhogy rajzolod az éleket, a második sor mindig igaz egyenlőséget mutat. Ezt most be is bizonyítjuk – nem elég, hogy sok példában igaz, tudni akarjuk, hogy <em>minden</em> gráfban igaz.</p>
+
+<div class="box thm" data-title="kézfogás-lemma">
+  <p>Bármely gráfban a csúcsok fokszámainak összege az élek számának kétszerese. Ha a gráf csúcsai $A_1, A_2, \ldots, A_n$, és $e$ éle van, akkor
+  $$d(A_1) + d(A_2) + \ldots + d(A_n) = 2e.$$
+  Következésképpen a fokszámok összege mindig <strong>páros</strong>.</p>
+</div>
+
+<p>A bizonyítás ötlete: számoljunk meg valamit <em>kétféleképpen</em>! Ha ugyanazt a dolgot kétféle módon, de hibátlanul számoljuk össze, a két eredménynek egyeznie kell. Ezt az elvet sokszor használjuk: egy táblázat összes számának összegét kiszámolhatjuk soronként és oszloponként is, mindkettőből ugyanaz jön ki.</p>
+<p>Mit számoljunk? Minden élnek két vége van. Tegyünk egy kis jelet minden él mindkét végére, közvetlenül a csúcs mellé. Ezeket a jeleket hívjuk <strong>élvégeknek</strong>.</p>
+
+<figure class="svg small">
+  <svg viewBox="0 0 300 195" role="img" aria-label="Négy csúcsú, öt élű gráf; minden él mindkét végén egy kis pötty jelzi az élvéget.">
+    <g stroke="currentColor" stroke-width="2.5">
+      <line x1="60" y1="45" x2="240" y2="45"/><line x1="60" y1="45" x2="90" y2="160"/><line x1="240" y1="45" x2="90" y2="160"/>
+      <line x1="240" y1="45" x2="250" y2="160"/><line x1="90" y1="160" x2="250" y2="160"/>
+    </g>
+    <g fill="var(--fg-muted)">
+      <circle cx="60" cy="45" r="7"/><circle cx="240" cy="45" r="7"/><circle cx="90" cy="160" r="7"/><circle cx="250" cy="160" r="7"/>
+    </g>
+    <g fill="var(--red)">
+      <circle cx="84" cy="45" r="4.5"/><circle cx="216" cy="45" r="4.5"/><circle cx="66.1" cy="68.2" r="4.5"/><circle cx="83.9" cy="136.8" r="4.5"/><circle cx="221" cy="59.6" r="4.5"/><circle cx="109" cy="145.4" r="4.5"/><circle cx="242.1" cy="68.9" r="4.5"/><circle cx="247.9" cy="136.1" r="4.5"/><circle cx="114" cy="160" r="4.5"/><circle cx="226" cy="160" r="4.5"/>
+    </g>
+    <g font-size="16" fill="currentColor" font-style="italic" text-anchor="middle">
+      <text x="44" y="38">A</text><text x="258" y="38">B</text><text x="74" y="182">C</text><text x="268" y="182">D</text>
+    </g>
+  </svg>
+  <figcaption>Minden élnek két élvége van (<span style="color:var(--red)">piros</span> pöttyök). Egy csúcs mellett annyi élvég van, amennyi a fokszáma.</figcaption>
+</figure>
+
+<p>Az ábra gráfjában (élei $AB$, $AC$, $BC$, $BD$, $CD$) az élvégeket egy táblázatba is felírhatjuk: a sorok a csúcsok, az oszlopok az élek, és ✓ jelet teszünk oda, ahol a csúcs az élnek végpontja – vagyis ahol egy élvég van.</p>
+<table>
+  <thead><tr><th></th><th>$AB$</th><th>$AC$</th><th>$BC$</th><th>$BD$</th><th>$CD$</th><th>össz.</th></tr></thead>
+  <tbody>
+    <tr><th>$A$</th><td>✓</td><td>✓</td><td></td><td></td><td></td><td>$2$</td></tr>
+    <tr><th>$B$</th><td>✓</td><td></td><td>✓</td><td>✓</td><td></td><td>$3$</td></tr>
+    <tr><th>$C$</th><td></td><td>✓</td><td>✓</td><td></td><td>✓</td><td>$3$</td></tr>
+    <tr><th>$D$</th><td></td><td></td><td></td><td>✓</td><td>✓</td><td>$2$</td></tr>
+    <tr><th>össz.</th><td>$2$</td><td>$2$</td><td>$2$</td><td>$2$</td><td>$2$</td><td>$10$</td></tr>
+  </tbody>
+</table>
+<p>Az utolsó oszlopban (soronkénti összegek) éppen a fokszámok állnak: $d(A) = 2$, $d(B) = 3$, $d(C) = 3$, $d(D) = 2$. Ezeket összeadva $2 + 3 + 3 + 2 = 10$. Oszloponként összeadva minden oszlopban $2$ áll, mert minden élnek két végpontja van: $5 \cdot 2 = 10$. A két összeg ugyanannak a táblázatnak az összes pipáját számolja, ezért egyenlő.</p>
+
+<div class="box proof">
+  <p>Legyen adott egy tetszőleges gráf $A_1, A_2, \ldots, A_n$ csúcsokkal és $e$ éllel. Számoljuk meg az összes élvéget kétféleképpen!</p>
+  <p><strong>1. Csúcsonként.</strong> Az $A_1$ csúcs mellett annyi élvég van, ahány él indul ki belőle, vagyis $d(A_1)$. Ugyanígy az $A_2$ mellett $d(A_2)$, …, az $A_n$ mellett $d(A_n)$ élvég van. Minden élvég pontosan egy csúcs mellett van (annál a végpontnál, amelyikhez tartozik), tehát így minden élvéget pontosan egyszer számoltunk. Az élvégek száma:
+  $$d(A_1) + d(A_2) + \ldots + d(A_n).$$</p>
+  <p><strong>2. Élenként.</strong> Minden élnek pontosan két vége van – ez abból következik, hogy minden él két <em>különböző</em> csúcsot köt össze. Az $e$ darab élnek tehát összesen $2 \cdot e$ élvége van, és így is minden élvéget pontosan egyszer számoltunk.</p>
+  <p><strong>3. Összevetés.</strong> Ugyanazt a mennyiséget, az élvégek számát számoltuk meg kétféleképpen, ezért a két eredmény egyenlő:
+  $$d(A_1) + d(A_2) + \ldots + d(A_n) = 2e.$$
+  A jobb oldal egy egész szám kétszerese, tehát páros. Így a fokszámok összege is páros.</p>
+</div>
+
+<div class="box note">
+  <p>A tétel neve onnan ered, hogy kézfogásokkal is el lehet mondani: <em>ha egy társaságban mindenki megmondja, hány emberrel fogott kezet, és ezeket a számokat összeadjuk, a kézfogások számának kétszeresét kapjuk</em> – hiszen minden kézfogásban két ember vesz részt, és mindkettő beszámolja. A „lemma” szó segédtételt jelent: egy olyan egyszerű állítást, amelyet sok más bizonyításban felhasználunk.</p>
+  <p>Egy másik bizonyítás, a paritásos lecke gondolatmenetével: rajzoljuk be az éleket egyenként. Kezdetben, élek nélkül, minden fokszám $0$, az összegük $0 = 2 \cdot 0$. Minden új él két csúcs fokszámát növeli $1$-gyel, így a fokszámok összegét $2$-vel – miközben az élek száma $1$-gyel nő. Az egyenlőség tehát minden lépés után igaz marad.</p>
+</div>
+
+<div class="box example" data-title="élek száma a fokszámokból">
+  <p><strong>Feladat.</strong> Egy gráf fokszámsorozata $(4, 3, 3, 2, 2, 1, 1)$. Hány éle van?</p>
+  <p><strong>Megoldás.</strong> A fokszámok összege $4 + 3 + 3 + 2 + 2 + 1 + 1 = 16$. A kézfogás-lemma szerint ez az élek számának kétszerese: $2e = 16$, tehát $e = 8$.</p>
+  <p><strong>Miért jó ez?</strong> A gráfot le sem kellett rajzolnunk – sőt, azt sem tudjuk, pontosan hogyan néz ki. Az élek száma mégis biztosan $8$, bármelyik ilyen fokszámsorozatú gráfról van is szó.</p>
+</div>
+
+<h2>A páratlan fokú csúcsok száma páros</h2>
+<p>A gráfrajzolóban a harmadik sorban is feltűnhetett valami: a páratlan fokú (piros) csúcsok száma mindig $0$, $2$, $4$, $6$ vagy $8$, soha nem páratlan. A <a href="../2/2-kombinatorika-03.html">Paritási érvek</a> leckében ezt kézfogásokkal már bebizonyítottuk. Most a kézfogás-lemmából egy rövidebb bizonyítást kapunk.</p>
+
+<div class="box cor" data-title="páratlan fokú csúcsok">
+  <p>Bármely gráfban a páratlan fokú csúcsok száma páros.</p>
+</div>
+
+<div class="box proof">
+  <p>Osszuk két csoportba a csúcsokat: a páros fokúakra és a páratlan fokúakra. Jelölje $P$ a páros fokú csúcsok fokszámainak összegét, $Q$ a páratlan fokúakét. Ekkor az összes fokszám összege $P + Q$.</p>
+  <ul>
+    <li>$P$ páros, mert páros számok összege páros.</li>
+    <li>$P + Q$ páros a kézfogás-lemma szerint.</li>
+    <li>Ezért $Q$ is páros. Ha ugyanis $Q$ páratlan volna, akkor $P + Q$ egy páros és egy páratlan szám összege lenne, ami páratlan – ellentmondás.</li>
+  </ul>
+  <p>Tehát $Q$, a páratlan fokszámok összege páros. A paritásos leckéből tudjuk: ha páratlan sok páratlan számot adunk össze, az összeg páratlan. Mivel $Q$ páros, nem lehet páratlan sok tagja. Vagyis a páratlan fokú csúcsok száma páros.</p>
+</div>
+
+<div class="box example" data-title="hét barát, három ismerős">
+  <p><strong>Kérdés.</strong> Lehetséges-e, hogy egy hétfős társaságban mindenki pontosan három másikat ismer?</p>
+  <p><strong>Megoldás.</strong> Készítsük el az ismeretségi gráfot: $7$ csúcs, és két csúcs akkor szomszédos, ha a két ember ismeri egymást. Ha mindenki pontosan hármat ismerne, minden csúcs foka $3$ lenne, vagyis mind a $7$ csúcs páratlan fokú. A $7$ páratlan szám, a következmény szerint viszont a páratlan fokú csúcsok száma páros. Ez ellentmondás, tehát <strong>nem lehetséges</strong>.</p>
+  <p><strong>Másképp, a lemmával:</strong> a fokszámok összege $7 \cdot 3 = 21$ volna, ami páratlan. Az ismeretségek száma $21 : 2 = 10{,}5$ lenne – de fél ismeretség nincs.</p>
+  <p><strong>Mire figyeljünk?</strong> Egyetlen elrendezést sem kellett kipróbálnunk. A gondolatmenet <em>minden</em> elképzelhető ismeretségi hálót egyszerre kizár. Próbálgatással ezt sosem tudtuk volna biztosan eldönteni: egy hétcsúcsú gráfban $21$ csúcspár van, és ezek bármelyike lehet összekötve vagy sem – ez a szorzási szabály szerint $2^{21} = 2\,097\,152$ lehetőség.</p>
+</div>
+
+<div class="box note">
+  <p>Ha a társaság <em>hat</em> fős, a paritás nem tiltja, hogy mindenki hármat ismerjen ($6 \cdot 3 = 18$ páros), és tényleg meg is valósítható: üljenek körben, és mindenki ismerje a két szomszédját és a vele szemben ülőt. Ilyenkor $18 : 2 = 9$ ismeretség van. Próbáld ki a gráfrajzolóban!</p>
+</div>
+
+<div class="box warn" data-title="a páros összeg nem elég">
+  <p>A tétel <em>szükséges</em> feltételt ad: ha a fokszámok összege páratlan, ilyen gráf biztosan nincs. De ha az összeg páros, az még nem jelenti, hogy van ilyen gráf! Például a $(3, 3, 1, 1)$ sorozat összege $8$, páros. Mégsem létezik ilyen gráf: négy csúcs esetén a két harmadfokú csúcs mindegyike az összes többi csúccsal szomszédos, így a két „elsőfokú” csúcs mindegyike mindkét harmadfokúval szomszédos lenne – vagyis a fokuk legalább $2$ volna, nem $1$.</p>
+</div>
+
+<div class="box example" data-title="rajzoljunk gráfot adott fokszámokkal">
+  <p><strong>Feladat.</strong> Van-e olyan gráf, amelynek fokszámsorozata $(3, 3, 2, 2, 2)$? Ha van, hány éle van?</p>
+  <p><strong>Megoldás.</strong> A fokszámok összege $12$, páros, tehát a paritás nem zárja ki. Ha van ilyen gráf, annak $12 : 2 = 6$ éle van. Próbáljuk megszerkeszteni! Legyenek a csúcsok $A$, $B$ (ezek harmadfokúak) és $C$, $D$, $E$ (ezek másodfokúak).</p>
+  <ul>
+    <li>Kössük össze a két „nagy” csúcsot: $AB$. Mindkettőnek kell még két él.</li>
+    <li>$A$-t kössük $C$-vel és $D$-vel, $B$-t $C$-vel és $E$-vel: $AC$, $AD$, $BC$, $BE$. Most $d(A) = d(B) = 3$ és $d(C) = 2$ kész.</li>
+    <li>$D$-nek és $E$-nek még egy-egy él kell: kössük össze őket, $DE$.</li>
+  </ul>
+  <p>Az élek: $AB$, $AC$, $AD$, $BC$, $BE$, $DE$ – valóban $6$ él, és a fokszámok $3, 3, 2, 2, 2$. <strong>Ellenőrzés</strong> csúcsonként: $A$: $B, C, D$; $B$: $A, C, E$; $C$: $A, B$; $D$: $A, E$; $E$: $B, D$. ✓ (Ez épp az öt barát gráfjának egy másik rajza lehetne.)</p>
+</div>
+
+<h2>A teljes gráf</h2>
+<p>Egy bajnokságban, ahol mindenki mindenkivel játszik – ezt <strong>körmérkőzésnek</strong> nevezzük –, a mérkőzések gráfjában bármely két csúcs szomszédos. Az ilyen gráfnak külön neve van.</p>
+
+<div class="box def" data-title="teljes gráf">
+  <p>Az $n$ csúcsú <strong>teljes gráfban</strong> bármely két (különböző) csúcsot él köt össze. Jele: $K_n$.</p>
+</div>
+
+<figure class="svg">
+  <svg viewBox="0 0 420 140" role="img" aria-label="A 3, 4, 5 és 6 csúcsú teljes gráf rajza 3, 6, 10 és 15 éllel.">
+    <g stroke="currentColor" stroke-width="1.6"><line x1="52.5" y1="20" x2="85.4" y2="77"/><line x1="52.5" y1="20" x2="19.6" y2="77"/><line x1="85.4" y1="77" x2="19.6" y2="77"/></g>
+    <g fill="var(--accent)"><circle cx="52.5" cy="20" r="4.5"/><circle cx="85.4" cy="77" r="4.5"/><circle cx="19.6" cy="77" r="4.5"/></g>
+    <g stroke="currentColor" stroke-width="1.6"><line x1="184.4" y1="31.1" x2="184.4" y2="84.9"/><line x1="184.4" y1="31.1" x2="130.6" y2="84.9"/><line x1="184.4" y1="31.1" x2="130.6" y2="31.1"/><line x1="184.4" y1="84.9" x2="130.6" y2="84.9"/><line x1="184.4" y1="84.9" x2="130.6" y2="31.1"/><line x1="130.6" y1="84.9" x2="130.6" y2="31.1"/></g>
+    <g fill="var(--accent)"><circle cx="184.4" cy="31.1" r="4.5"/><circle cx="184.4" cy="84.9" r="4.5"/><circle cx="130.6" cy="84.9" r="4.5"/><circle cx="130.6" cy="31.1" r="4.5"/></g>
+    <g stroke="currentColor" stroke-width="1.6"><line x1="262.5" y1="20" x2="298.6" y2="46.3"/><line x1="262.5" y1="20" x2="284.8" y2="88.7"/><line x1="262.5" y1="20" x2="240.2" y2="88.7"/><line x1="262.5" y1="20" x2="226.4" y2="46.3"/><line x1="298.6" y1="46.3" x2="284.8" y2="88.7"/><line x1="298.6" y1="46.3" x2="240.2" y2="88.7"/><line x1="298.6" y1="46.3" x2="226.4" y2="46.3"/><line x1="284.8" y1="88.7" x2="240.2" y2="88.7"/><line x1="284.8" y1="88.7" x2="226.4" y2="46.3"/><line x1="240.2" y1="88.7" x2="226.4" y2="46.3"/></g>
+    <g fill="var(--accent)"><circle cx="262.5" cy="20" r="4.5"/><circle cx="298.6" cy="46.3" r="4.5"/><circle cx="284.8" cy="88.7" r="4.5"/><circle cx="240.2" cy="88.7" r="4.5"/><circle cx="226.4" cy="46.3" r="4.5"/></g>
+    <g stroke="currentColor" stroke-width="1.6"><line x1="367.5" y1="20" x2="400.4" y2="39"/><line x1="367.5" y1="20" x2="400.4" y2="77"/><line x1="367.5" y1="20" x2="367.5" y2="96"/><line x1="367.5" y1="20" x2="334.6" y2="77"/><line x1="367.5" y1="20" x2="334.6" y2="39"/><line x1="400.4" y1="39" x2="400.4" y2="77"/><line x1="400.4" y1="39" x2="367.5" y2="96"/><line x1="400.4" y1="39" x2="334.6" y2="77"/><line x1="400.4" y1="39" x2="334.6" y2="39"/><line x1="400.4" y1="77" x2="367.5" y2="96"/><line x1="400.4" y1="77" x2="334.6" y2="77"/><line x1="400.4" y1="77" x2="334.6" y2="39"/><line x1="367.5" y1="96" x2="334.6" y2="77"/><line x1="367.5" y1="96" x2="334.6" y2="39"/><line x1="334.6" y1="77" x2="334.6" y2="39"/></g>
+    <g fill="var(--accent)"><circle cx="367.5" cy="20" r="4.5"/><circle cx="400.4" cy="39" r="4.5"/><circle cx="400.4" cy="77" r="4.5"/><circle cx="367.5" cy="96" r="4.5"/><circle cx="334.6" cy="77" r="4.5"/><circle cx="334.6" cy="39" r="4.5"/></g>
+    <g font-size="15" fill="currentColor" text-anchor="middle">
+      <text x="52.5" y="126"><tspan font-style="italic">K</tspan>₃: 3 él</text>
+      <text x="157.5" y="126"><tspan font-style="italic">K</tspan>₄: 6 él</text>
+      <text x="262.5" y="126"><tspan font-style="italic">K</tspan>₅: 10 él</text>
+      <text x="367.5" y="126"><tspan font-style="italic">K</tspan>₆: 15 él</text>
+    </g>
+  </svg>
+  <figcaption>Teljes gráfok. Ha a csúcsokat egy szabályos sokszög csúcsaiba tesszük, az élek a sokszög oldalai és átlói.</figcaption>
+</figure>
+
+<div class="box thm" data-title="a teljes gráf élszáma">
+  <p>Az $n$ csúcsú teljes gráfnak
+  $$\frac{n(n-1)}{2}$$
+  éle van.</p>
+</div>
+
+<div class="box proof">
+  <p><strong>Első bizonyítás (a kézfogás-lemmával).</strong> A $K_n$-ben minden csúcs az összes többi, ${n - 1}$ csúccsal szomszédos, tehát minden csúcs foka $n - 1$. A fokszámok összege így $n$ darab $(n-1)$, azaz $n(n-1)$. A kézfogás-lemma szerint ez az élek számának kétszerese: $2e = n(n-1)$, vagyis $e = \dfrac{n(n-1)}{2}$.</p>
+  <p><strong>Második bizonyítás (párok számlálásával).</strong> A $K_n$ élei pontosan a csúcspárok: minden csúcspárhoz egy él tartozik, és minden él egy csúcspárt köt össze. Az <a href="3-kombinatorika-02.html">Kiválasztások</a> leckében láttuk, hogy $n$ elemből $\frac{n(n-1)}{2}$-féleképpen választhatunk ki kettőt: az elsőt $n$-féleképpen, a másodikat $(n-1)$-féleképpen választhatjuk, de így minden párt kétszer kaptunk meg ($AB$-t és $BA$-t is), ezért osztunk $2$-vel.</p>
+</div>
+
+<div class="box note">
+  <p>A két bizonyítás valójában ugyanazt a „kétszer számolást” használja: az $n(n-1)$ szorzatban minden él kétszer szerepel, egyszer az egyik, egyszer a másik végpontjánál. Mellesleg ebből az is látszik, hogy $n(n-1)$ mindig páros. (Közvetlenül is: két szomszédos egész szám közül az egyik mindig páros.)</p>
+  <p>A <a href="3-geometria-02.html">Sokszögek szögei és átlói</a> leckében kiszámoltuk, hogy egy konvex $n$-szögnek $\frac{n(n-3)}{2}$ átlója van. Ha a $K_n$ csúcsait egy konvex $n$-szög csúcsaiba tesszük, az élek a sokszög $n$ oldala és az átlói. Valóban:
+  $$n + \frac{n(n-3)}{2} = \frac{2n + n^2 - 3n}{2} = \frac{n(n-1)}{2}.$$</p>
+</div>
+
+<div class="box cor" data-title="legfeljebb hány él?">
+  <p>Bármely $n$ csúcsú gráfnak legfeljebb $\frac{n(n-1)}{2}$ éle van, és pontosan ennyi éle csak a teljes gráfnak van.</p>
+</div>
+<div class="box proof">
+  <p>Két csúcs között legfeljebb egy él fut, ezért egy $n$ csúcsú gráf minden éléhez tartozik egy-egy különböző csúcspár. Csúcspárból $\frac{n(n-1)}{2}$ van, így élből sem lehet több. Ha pontosan ennyi él van, akkor minden csúcspár össze van kötve – ez éppen a teljes gráf.</p>
+</div>
+
+<div class="box example" data-title="körmérkőzés">
+  <p><strong>Feladat.</strong> A bevezetőben szereplő bajnokságban $8$ csapat vesz részt, mindenki mindenkivel egyszer játszik. a) Hány mérkőzés lesz? b) Hány mérkőzést játszik egy csapat?</p>
+  <p><strong>Megoldás.</strong> A mérkőzések gráfja a $K_8$: a csúcsok a csapatok, az élek a mérkőzések.</p>
+  <p>a) Az élek száma $\dfrac{8 \cdot 7}{2} = 28$, tehát $28$ mérkőzést kell megszervezni.</p>
+  <p>b) Egy csapat a többi $7$ csapattal játszik: a $K_8$ minden csúcsának foka $7$. Ellenőrzés a lemmával: $8 \cdot 7 = 56 = 2 \cdot 28$. ✓</p>
+  <p><strong>Gyakori hiba:</strong> „$8$ csapat, mindegyik $7$ meccset játszik, az $8 \cdot 7 = 56$ meccs.” Itt minden mérkőzést kétszer számoltunk: egyszer az egyik, egyszer a másik csapatnál.</p>
+</div>
+
+<h2>Egy vonallal rajzolható ábrák</h2>
+<p>Térjünk vissza a bevezető rajzaihoz. Egy ábrát akkor rajzolhatunk meg <strong>egy vonallal</strong>, ha a ceruzát egyszer letéve, onnan fel nem emelve végig tudunk haladni az ábra minden vonalán úgy, hogy <strong>minden vonalon pontosan egyszer</strong> megyünk végig. A csúcsokon (a vonalak találkozási pontjain) eközben akárhányszor áthaladhatunk. A gráfok nyelvén: a gráf minden élét pontosan egyszer kell bejárni úgy, hogy egy élen végighaladva mindig annak a csúcsnak egy még be nem járt élén folytatjuk, ahová éppen megérkeztünk.</p>
+<p>Kísérletezz! Válassz egy ábrát, kattints egy csúcsra (ott kezdesz), majd mindig egy olyan szomszédos csúcsra, amelyhez még be nem járt él vezet. A bejárt élek kékre színeződnek, és megkapják a sorszámukat.</p>
+
+<figure class="geo" data-bbox="-4.4,4.9,4.4,-4.7" data-hint="Kattints egy csúcsra a kezdéshez, aztán mindig egy szomszédos csúcsra. Felül választhatsz ábrát.">
+  <script type="text/geo">
+    const W = b.canvasWidth, narrow = W < 480, fs = narrow ? 13 : 15;
+    const T = {fixed: true, highlight: false};
+    const xmin = -4.4, u = 8.8 / W;
+    const pent = [0, 1, 2, 3, 4].map((i) => [2.55 * Math.cos(Math.PI / 2 + 2 * Math.PI * i / 5), 0.25 + 2.55 * Math.sin(Math.PI / 2 + 2 * Math.PI * i / 5)]);
+    const K5 = []; for (let i = 0; i < 5; i++) for (let j = i + 1; j < 5; j++) K5.push([i, j]);
+    const shapes = [
+      {label: 'Ház', N: 'ABCDE', V: [[-1.8, 1.2], [1.8, 1.2], [1.8, -2.3], [-1.8, -2.3], [0, 3.1]],
+       E: [[0, 1], [1, 2], [2, 3], [3, 0], [0, 2], [1, 3], [4, 0], [4, 1]]},
+      {label: 'Négyzet', N: 'ABCD', V: [[-2, 1.9], [2, 1.9], [2, -2.1], [-2, -2.1]],
+       E: [[0, 1], [1, 2], [2, 3], [3, 0], [0, 2], [1, 3]]},
+      {label: 'Csillag', N: 'ABCDE', V: pent, E: K5},
+      {label: 'Ablak', N: 'ABCDEFGHI', V: [[-2, 2.1], [0, 2.1], [2, 2.1], [-2, 0], [0, 0], [2, 0], [-2, -2.1], [0, -2.1], [2, -2.1]],
+       E: [[0, 1], [1, 2], [3, 4], [4, 5], [6, 7], [7, 8], [0, 3], [3, 6], [1, 4], [4, 7], [2, 5], [5, 8]]},
+    ];
+    let sh = shapes[0], used = [], dir = [], order = [], cur = -1, first = -1, showDeg = false, msg = '';
+    let objs = [];
+    const deg = (i) => sh.E.filter(([p, q]) => p === i || q === i).length;
+    const free = (i) => sh.E.some(([p, q], k) => !used[k] && (p === i || q === i));
+    const VP = () => objs.filter((o) => o.elType === 'point');
+    const paint = () => {
+      sh._seg.forEach((sg, k) => sg.setAttribute({strokeColor: used[k] ? C.blue : C.gray, strokeWidth: used[k] ? 4.5 : 2.5, dash: used[k] ? 0 : 2}));
+      sh._pt.forEach((p, i) => p.setAttribute({fillColor: i === cur ? C.orange : C.fg, strokeColor: i === cur ? C.orange : C.fg, size: i === cur ? (narrow ? 9 : 10) : (narrow ? 6 : 7)}));
+      b.update();
+    };
+    const click = (i) => {
+      if (order.length === sh.E.length) return;
+      if (cur === -1) { cur = first = i; msg = 'Haladj: kattints egy szomszédra!'; paint(); return; }
+      const k = sh.E.findIndex(([p, q], k2) => !used[k2] && ((p === cur && q === i) || (q === cur && p === i)));
+      if (k < 0) { msg = 'Oda nem vezet szabad él.'; b.update(); return; }
+      used[k] = true; dir[k] = cur; order.push(k); cur = i;
+      if (order.length === sh.E.length) msg = 'Kész! Egy vonallal sikerült.';
+      else if (!free(cur)) msg = 'Elakadtál. Kezdd újra!';
+      else msg = 'Haladj: kattints egy szomszédra!';
+      paint();
+    };
+    const build = (s) => {
+      for (const o of objs.slice().reverse()) b.removeObject(o);
+      objs = []; sh = s; used = s.E.map(() => false); dir = s.E.map(() => -1); order = []; cur = first = -1;
+      msg = 'Kattints egy csúcsra: ott kezdesz.';
+      sh._pt = s.V.map((v, i) => b.create('point', v, {...T, name: '', size: narrow ? 6 : 7, showInfobox: false, fillColor: C.fg, strokeColor: C.fg}));
+      sh._seg = s.E.map(([p, q]) => b.create('segment', [sh._pt[p], sh._pt[q]], {...T, strokeColor: C.gray, strokeWidth: 2.5, dash: 2}));
+      objs.push(...sh._pt, ...sh._seg);
+      s.E.forEach(([p, q], k) => {
+        const pos = (t) => { const a = dir[k] === q ? q : p, c = a === p ? q : p; return s.V[a][t] + 0.36 * (s.V[c][t] - s.V[a][t]); };
+        const dx = s.V[q][0] - s.V[p][0], dy = s.V[q][1] - s.V[p][1], len = Math.hypot(dx, dy), ox = -dy / len * 0.28, oy = dx / len * 0.28;
+        objs.push(b.create('text', [() => pos(0) + ox, () => pos(1) + oy, () => (used[k] ? String(order.indexOf(k) + 1) : '')],
+          {...T, anchorX: 'middle', anchorY: 'middle', fontSize: fs - 1, strokeColor: C.blue, cssStyle: 'font-weight:700;pointer-events:none'}));
+      });
+      const cx = s.V.reduce((a, v) => a + v[0], 0) / s.V.length, cy = s.V.reduce((a, v) => a + v[1], 0) / s.V.length;
+      s.V.forEach((v, i) => {
+        let lx = v[0] - cx, ly = v[1] - cy, l = Math.hypot(lx, ly);
+        if (l < 0.01) { lx = 0.7; ly = 0.7; l = 1; }
+        const ux = lx / l, uy = ly / l, side = ux > 0.3 ? 'left' : (ux < -0.3 ? 'right' : 'middle');
+        objs.push(b.create('text', [v[0] + ux * 0.38, v[1] + uy * 0.42, () => s.N[i] + (showDeg ? ' (' + deg(i) + ')' : '')],
+          {...T, anchorX: side, anchorY: 'middle', fontSize: fs, cssStyle: 'font-style:italic;pointer-events:none',
+           strokeColor: () => (showDeg && deg(i) % 2 ? C.red : C.fg)}));
+      });
+      sh._pt.forEach((p, i) => p.on('down', () => click(i)));
+      paint();
+    };
+    let x = xmin + 0.12;
+    const mk = (label, fn, y) => {
+      const e = b.create('button', [x, y, label, fn], {fixed: true, fontSize: fs - 1, anchorY: 'middle'});
+      e.rendNodeButton.className = 'btn';
+      x += ((e.rendNodeButton.offsetWidth || label.length * 9 + 26) + 8) * u;
+      return e;
+    };
+    shapes.forEach((s) => mk(s.label, () => build(s), 4.45));
+    x = xmin + 0.12;
+    mk('Újra', () => build(sh), -3.3);
+    mk('Fokszámok', () => { showDeg = !showDeg; b.update(); }, -3.3);
+    b.create('text', [xmin + 0.15, -3.95, () => msg], {...T, anchorY: 'middle', fontSize: fs,
+      strokeColor: () => (order.length === sh.E.length ? C.green : msg.startsWith('Elakadtál') || msg.startsWith('Oda') ? C.red : C.fg)});
+    b.create('text', [xmin + 0.15, -4.45, () => 'Bejárt élek: ' + order.length + ' / ' + sh.E.length +
+      (order.length === sh.E.length ? '  (' + sh.N[first] + ' → ' + sh.N[cur] + ')' : '')], {...T, anchorY: 'middle', fontSize: fs, strokeColor: C.muted});
+    build(shapes[0]);
+  </script>
+  <figcaption>Egy vonallal rajzolás. A „Fokszámok” gomb a csúcsok mellé kiírja a fokszámot (a páratlanokat pirossal), az „Újra” gomb elölről kezdi az aktuális ábrát.</figcaption>
+</figure>
+
+<p>Ha eleget kísérleteztél, kapcsold be a fokszámokat, és töltsd ki magadban az alábbi táblázatot. Ezt kapjuk:</p>
+<table>
+  <thead><tr><th>ábra</th><th>páratlan fokú csúcsok</th><th>egy vonallal?</th></tr></thead>
+  <tbody>
+    <tr><td>Ház</td><td>$2$ (a két alsó sarok: $C$, $D$)</td><td>igen, de csak $C$-ből vagy $D$-ből indulva</td></tr>
+    <tr><td>Négyzet két átlóval</td><td>$4$ (mind a négy csúcs)</td><td>nem sikerül</td></tr>
+    <tr><td>Csillag (ötszög átlókkal)</td><td>$0$</td><td>igen, bárhonnan, és oda is érkezünk vissza</td></tr>
+    <tr><td>Ablak</td><td>$4$ (az oldalfelező pontok)</td><td>nem sikerül</td></tr>
+  </tbody>
+</table>
+
+<p>Úgy tűnik, a páratlan fokú csúcsok száma dönt. Hogy miért, azt szemléletesen meg is érthetjük.</p>
+
+<div class="box method" data-title="miért számít a páratlan fokú csúcs?">
+  <p>Képzeljük el, hogy sikerült egy vonallal megrajzolni az ábrát. Nézzünk egy olyan csúcsot, amely <em>nem</em> a kezdőpont és <em>nem</em> a végpont. Valahányszor a ceruza ide megérkezik egy élen, egy másik élen rögtön el is hagyja (hiszen nem itt fejeződik be a rajz). Így ennek a csúcsnak az élei párokba állnak: „be – ki”, „be – ki”, … Mivel minden élt pontosan egyszer járunk be, a csúcs összes éle ilyen párokba kerül, tehát a <strong>fokszáma páros</strong>.</p>
+  <p>Páratlan fokú csúcs tehát csak a kezdő- vagy a végpont lehet. Ebből két dolog következik:</p>
+  <ul>
+    <li>Ha egy ábrán <strong>kettőnél több</strong> páratlan fokú csúcs van, akkor <strong>nem</strong> rajzolható meg egy vonallal.</li>
+    <li>Ha <strong>pontosan két</strong> páratlan fokú csúcs van, és sikerül egy vonallal megrajzolni, akkor mindkettő csak kezdő- vagy végpont lehet: az egyikből kell indulni, és a másikban érkezünk meg.</li>
+  </ul>
+  <p>Pontosan egy (vagy három) páratlan fokú csúcs pedig nem is fordulhat elő: ezt a páratlan fokú csúcsokról szóló következmény tiltja.</p>
+</div>
+
+<div class="box example" data-title="a házikó egy vonallal">
+  <p>A ház gráfjában $C$ és $D$ a két páratlan fokú csúcs, tehát az egyikből kell indulnunk. Egy jó sorrend:
+  $$\begin{gathered} C \to D \to A \to B \to C \\ \to A \to E \to B \to D. \end{gathered}$$
+  Ellenőrizzük: a bejárt élek $CD$, $DA$, $AB$, $BC$, $CA$, $AE$, $EB$, $BD$ – ez mind a $8$ él, és mindegyik pontosan egyszer szerepel. ✓ Ha viszont például az $A$ csúcsból indulnánk, biztosan elakadnánk: az $A$ foka páros, így a páratlan fokú $C$ és $D$ közül legalább az egyik se nem kezdőpont, se nem végpont lenne.</p>
+  <p>Érdekesség: a $C$ csúcsból indulva pontosan $44$ különböző módon lehet a házat megrajzolni, és a $D$-ből indulva is $44$ módon.</p>
+</div>
+
+<div class="box warn">
+  <p>A fenti gondolatmenet csak azt mutatja meg, mikor <strong>nem</strong> lehet egy vonallal rajzolni. Hogy a többi esetben – ha az ábra egy darabból áll, és legfeljebb két páratlan fokú csúcsa van – <em>mindig</em> sikerül, az egy nehezebb tétel, amelyet csak később bizonyítunk be. Addig, ha azt állítod, hogy egy ábra megrajzolható, adj meg egy konkrét sorrendet!</p>
+</div>
+
+<div class="box history">
+  <p>A gráfelmélet születését egy sétához kötik. A poroszországi Königsberg (ma Kalinyingrád) városát a Pregel folyó négy részre osztotta, ezeket hét híd kötötte össze. A város lakói azon törték a fejüket, hogy lehet-e olyan sétát tenni, amely minden hídon pontosan egyszer halad át. 1736-ban Leonhard Euler svájci matematikus megmutatta, hogy nem lehet. Ha a városrészeket csúcsoknak, a hidakat éleknek tekintjük (itt két csúcs között több él is futhat, mert két városrészt több híd is összekötött), akkor a négy városrészből $5$, $3$, $3$ és $3$ híd indult – mind a négy páratlan. Euler érvelése lényegében ugyanaz volt, mint a fenti: négy páratlan fokú csúcs esetén a séta lehetetlen.</p>
+</div>
+
+<h2>Gyakori hibák</h2>
+<div class="box warn">
+  <ul>
+    <li><strong>Élkeresztezés mint csúcs.</strong> A rajzon két él keresztezési pontja nem csúcs, és nem is lesz az, csak mert ott metszik egymást a vonalak.</li>
+    <li><strong>A kettes szorzó elfelejtése.</strong> A fokszámok összege nem az élek száma, hanem annak a <em>kétszerese</em>. Ha $10$ embernél mindenki $3$ kézfogásról számol be, az $10 \cdot 3 : 2 = 15$ kézfogás, nem $30$.</li>
+    <li><strong>A páros összeg nem bizonyít létezést.</strong> A paritás csak kizárni tud; ha létezést állítasz, rajzolj (vagy írj le) egy konkrét gráfot.</li>
+    <li><strong>Teljes gráf: nem $n(n-1)$, és nem $n(n-3)/2$.</strong> Az $n(n-1)$ minden élt kétszer számol; az $\frac{n(n-3)}{2}$ csak a sokszög átlóinak száma, az oldalak nélkül.</li>
+    <li><strong>Egy vonallal rajzolás: rossz kezdőpont.</strong> Ha egy ábrának két páratlan fokú csúcsa van, és egy páros fokúból indulva elakadsz, az még nem jelenti, hogy az ábra megrajzolhatatlan – indulj a páratlan fokú csúcsok egyikéből!</li>
+  </ul>
+</div>
+
+<h2>Feladatok</h2>
+
+<div class="exercise" data-difficulty="1">
+  <p>Az alábbi gráfnak $7$ csúcsa van. a) Mennyi a $D$ csúcs fokszáma? b) Mennyi a fokszámok összege? c) Hány éle van a gráfnak?</p>
+  <figure class="svg small">
+    <svg viewBox="0 0 330 200" role="img" aria-label="Hét csúcsú gráf, A-tól G-ig; G izolált csúcs, az AD és BC él keresztezi egymást.">
+      <g stroke="currentColor" stroke-width="2.2">
+        <line x1="40" y1="40" x2="160" y2="30"/><line x1="40" y1="40" x2="100" y2="120"/><line x1="40" y1="40" x2="220" y2="130"/>
+        <line x1="160" y1="30" x2="100" y2="120"/><line x1="160" y1="30" x2="220" y2="130"/><line x1="160" y1="30" x2="290" y2="60"/>
+        <line x1="100" y1="120" x2="220" y2="130"/><line x1="100" y1="120" x2="160" y2="180"/>
+        <line x1="220" y1="130" x2="290" y2="60"/><line x1="220" y1="130" x2="160" y2="180"/>
+      </g>
+      <g fill="var(--accent)">
+        <circle cx="40" cy="40" r="6"/><circle cx="160" cy="30" r="6"/><circle cx="100" cy="120" r="6"/><circle cx="220" cy="130" r="6"/><circle cx="290" cy="60" r="6"/><circle cx="160" cy="180" r="6"/><circle cx="290" cy="165" r="6"/>
+      </g>
+      <g font-size="16" fill="currentColor" font-style="italic" text-anchor="middle">
+        <text x="24" y="36">A</text><text x="164" y="18">B</text><text x="82" y="130">C</text><text x="238" y="146">D</text><text x="306" y="56">E</text><text x="140" y="190">F</text><text x="306" y="171">G</text>
+      </g>
+    </svg>
+  </figure>
+  <div class="check" data-answer="5" data-label="a) $d(D) =$"></div>
+  <div class="check" data-answer="20" data-label="b)"></div>
+  <div class="check" data-answer="10" data-label="c)" data-unit="él"></div>
+  <details class="hint"><p>A $D$-nél nézd meg, hány vonal indul ki belőle! Az $AD$ és a $BC$ él keresztezési pontja nem csúcs.</p></details>
+  <details class="solution"><p>a) $D$ szomszédai: $A$, $B$, $C$, $E$, $F$, tehát $d(D) = 5$.</p>
+  <p>b) A fokszámok: <span class="nowrap">$d(A) = 3$ ($B, C, D$),</span> <span class="nowrap">$d(B) = 4$ ($A, C, D, E$),</span> <span class="nowrap">$d(C) = 4$ ($A, B, D, F$),</span> <span class="nowrap">$d(D) = 5$,</span> <span class="nowrap">$d(E) = 2$ ($B, D$),</span> <span class="nowrap">$d(F) = 2$ ($C, D$),</span> <span class="nowrap">$d(G) = 0$</span> ($G$ izolált csúcs). Összegük $3 + 4 + 4 + 5 + 2 + 2 + 0 = 20$. A fokszámsorozat $(5, 4, 4, 3, 2, 2, 0)$.</p>
+  <p>c) A kézfogás-lemma szerint $2e = 20$, így $e = 10$. Leszámolva is ennyi: $AB$, $AC$, $AD$, $BC$, $BD$, $BE$, $CD$, $CF$, $DE$, $DF$. (A rajz közepén lévő keresztezést nem számoljuk csúcsnak.)</p></details>
+</div>
+
+<div class="exercise" data-difficulty="1">
+  <p>Egy gráf fokszámsorozata $(5, 4, 4, 3, 2, 2)$. Hány éle van?</p>
+  <div class="check" data-answer="10" data-unit="él"></div>
+  <details class="solution"><p>A fokszámok összege $5 + 4 + 4 + 3 + 2 + 2 = 20$. A kézfogás-lemma szerint ez az élek számának kétszerese, tehát a gráfnak $20 : 2 = 10$ éle van.</p>
+  <p>(Ilyen gráf létezik is, például: $A$ legyen mindenkivel szomszédos ($AB$, $AC$, $AD$, $AE$, $AF$), továbbá $BC$, $BD$, $BE$, $CD$, $CF$. Ellenőrizd a fokszámokat!)</p></details>
+</div>
+
+<div class="exercise" data-difficulty="1">
+  <p>a) Egy körmérkőzéses bajnokságban $12$ csapat vesz részt. Hány mérkőzést játszanak összesen? b) Hány átlója van egy konvex $12$-szögnek?</p>
+  <div class="check" data-answer="66" data-label="a)" data-unit="mérkőzés"></div>
+  <div class="check" data-answer="54" data-label="b)" data-unit="átló"></div>
+  <details class="solution"><p>a) A mérkőzések gráfja a $K_{12}$, élszáma $\dfrac{12 \cdot 11}{2} = 66$.</p>
+  <p>b) Ha a $K_{12}$-t egy konvex $12$-szög csúcsaira rajzoljuk, az élek a $12$ oldal és az átlók. Az átlók száma tehát $66 - 12 = 54$. (A képlettel is: $\frac{12 \cdot 9}{2} = 54$.)</p></details>
+</div>
+
+<div class="exercise" data-difficulty="1">
+  <p>Melyik sorozat <strong>nem</strong> lehet egy gráf fokszámsorozata? (Több helyes válasz is lehet.)</p>
+  <ul class="mc">
+    <li>$(2, 2, 2)$</li>
+    <li data-correct>$(3, 3, 2, 1)$</li>
+    <li>$(4, 1, 1, 1, 1)$</li>
+    <li data-correct>$(4, 4, 4, 4)$</li>
+    <li>$(5, 3, 3, 2, 2, 1)$</li>
+  </ul>
+  <details class="solution"><p>$(3, 3, 2, 1)$: a fokszámok összege $9$, páratlan – a kézfogás-lemma szerint lehetetlen.</p>
+  <p>$(4, 4, 4, 4)$: az összeg $16$, páros, de a gráfnak csak $4$ csúcsa van, így egy csúcs foka legfeljebb $3$ lehet. Lehetetlen.</p>
+  <p>A többi megvalósítható: $(2, 2, 2)$ egy háromszög ($K_3$); $(4, 1, 1, 1, 1)$ egy „csillag”: egy középső csúcs, amely a másik néggyel szomszédos; $(5, 3, 3, 2, 2, 1)$ például az $AB$, $AC$, $AD$, $AE$, $AF$, $BC$, $BD$, $CE$ élekkel: $d(A) = 5$, $d(B) = 3$, $d(C) = 3$, $d(D) = 2$, $d(E) = 2$, $d(F) = 1$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="szöveges">
+  <p>Egy szigetországban $15$ város van. a) Mindegyik városból pontosan $4$ út indul, és minden út két várost köt össze (az utak nem ágaznak el, két várost legfeljebb egy út köt össze). Hány út van az országban? b) Lehetséges-e, hogy mindegyik városból pontosan $3$ út induljon? (Írd be: igen vagy nem.)</p>
+  <div class="check" data-answer="30" data-label="a)" data-unit="út"></div>
+  <div class="check" data-type="text" data-answer="nem" data-label="b)"></div>
+  <details class="solution"><p>a) Gráf: csúcsok a városok, élek az utak. A fokszámok összege $15 \cdot 4 = 60$, ez az élek számának kétszerese, tehát $60 : 2 = 30$ út van.</p>
+  <p>b) Nem. Ekkor mind a $15$ csúcs páratlan fokú lenne, a páratlan fokú csúcsok száma viszont mindig páros, a $15$ pedig páratlan. (Másképp: a fokszámok összege $15 \cdot 3 = 45$ lenne, ami páratlan.)</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Egy körmérkőzéses sakkversenyen összesen $45$ játszmát játszottak le (bármely két versenyző pontosan egyszer játszott egymással). Hányan indultak a versenyen?</p>
+  <div class="check" data-answer="10" data-unit="versenyző"></div>
+  <details class="hint"><p>Keresd meg, melyik $n$-re lesz $\frac{n(n-1)}{2} = 45$, vagyis $n(n-1) = 90$!</p></details>
+  <details class="solution"><p>Ha $n$ versenyző indult, a játszmák gráfja a $K_n$, élszáma $\frac{n(n-1)}{2}$. Tehát $n(n-1) = 90$ kell: két szomszédos egész szám szorzata $90$. Próbálgassunk: $9 \cdot 8 = 72$, $10 \cdot 9 = 90$ ✓, $11 \cdot 10 = 110$. Mivel $n$ növelésével az $n(n-1)$ szorzat mindig nő, más megoldás nincs. Tehát $10$ versenyző indult.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="bizonyítás">
+  <p>Egy $25$ fős osztályban mindenki elmondta, hány barátja van az osztályban (a barátság kölcsönös). Lehetséges-e, hogy mindenki $1$, $3$ vagy $5$ barátról számolt be? (Írd be: igen vagy nem.)</p>
+  <div class="check" data-type="text" data-answer="nem"></div>
+  <details class="solution"><p>Nem lehetséges. Készítsük el a barátsági gráfot: a csúcsok a tanulók, két csúcs szomszédos, ha a két tanuló barát. Ha mindenki $1$, $3$ vagy $5$ barátról számolt be, akkor minden csúcs foka páratlan, vagyis mind a $25$ csúcs páratlan fokú. A páratlan fokú csúcsok száma viszont páros, a $25$ pedig páratlan – ellentmondás.</p>
+  <p>Figyeld meg: nem kellett tudnunk, ki hány barátot mondott, csak azt, hogy mindenki páratlan számot.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Melyik ábra rajzolható meg egy vonallal? (Több helyes válasz is lehet.)</p>
+  <figure class="svg">
+    <svg viewBox="0 0 480 160" role="img" aria-label="Négy ábra: a) háromszög egy belső ponttal, amely a csúcsokkal össze van kötve; b) két háromszög egy közös csúccsal; c) négyzet egy átlóval; d) kocka vonalas rajza.">
+      <g stroke="currentColor" stroke-width="2.2" fill="none" stroke-linejoin="round">
+        <polygon points="60,18 15,120 105,120"/><line x1="60" y1="85" x2="60" y2="18"/><line x1="60" y1="85" x2="15" y2="120"/><line x1="60" y1="85" x2="105" y2="120"/>
+        <polygon points="180,70 135,25 135,115"/><polygon points="180,70 225,25 225,115"/>
+        <polygon points="265,25 345,25 345,115 265,115"/><line x1="265" y1="25" x2="345" y2="115"/>
+        <polygon points="390,50 450,50 450,120 390,120"/><polygon points="410,25 470,25 470,95 410,95"/>
+        <line x1="390" y1="50" x2="410" y2="25"/><line x1="450" y1="50" x2="470" y2="25"/><line x1="450" y1="120" x2="470" y2="95"/><line x1="390" y1="120" x2="410" y2="95"/>
+      </g>
+      <g fill="currentColor">
+        <circle cx="60" cy="18" r="3.5"/><circle cx="15" cy="120" r="3.5"/><circle cx="105" cy="120" r="3.5"/><circle cx="60" cy="85" r="3.5"/>
+        <circle cx="180" cy="70" r="3.5"/><circle cx="135" cy="25" r="3.5"/><circle cx="135" cy="115" r="3.5"/><circle cx="225" cy="25" r="3.5"/><circle cx="225" cy="115" r="3.5"/>
+        <circle cx="265" cy="25" r="3.5"/><circle cx="345" cy="25" r="3.5"/><circle cx="345" cy="115" r="3.5"/><circle cx="265" cy="115" r="3.5"/>
+        <circle cx="390" cy="50" r="3.5"/><circle cx="450" cy="50" r="3.5"/><circle cx="450" cy="120" r="3.5"/><circle cx="390" cy="120" r="3.5"/>
+        <circle cx="410" cy="25" r="3.5"/><circle cx="470" cy="25" r="3.5"/><circle cx="470" cy="95" r="3.5"/><circle cx="410" cy="95" r="3.5"/>
+      </g>
+      <g font-size="21" fill="currentColor" text-anchor="middle">
+        <text x="60" y="152">a)</text><text x="180" y="152">b)</text><text x="305" y="152">c)</text><text x="430" y="152">d)</text>
+      </g>
+    </svg>
+  </figure>
+  <ul class="mc">
+    <li>a)</li>
+    <li data-correct>b)</li>
+    <li data-correct>c)</li>
+    <li>d)</li>
+  </ul>
+  <details class="hint"><p>Számold meg mindegyik ábrán a páratlan fokú csúcsokat! Ha egy ábra megrajzolható, adj meg egy sorrendet is.</p></details>
+  <details class="solution"><p>a) Mind a négy csúcs harmadfokú (ez a $K_4$, csak másképp lerajzolva). Négy páratlan fokú csúcs van, tehát <strong>nem</strong> rajzolható meg egy vonallal.</p>
+  <p>b) A középső csúcs foka $4$, a többié $2$: nincs páratlan fokú csúcs. Megrajzolható: a középről indulva körbejárjuk a bal háromszöget, visszaérünk a közepére, majd körbejárjuk a jobb háromszöget.</p>
+  <p>c) A bal felső és a jobb alsó csúcs foka $3$, a másik kettőé $2$: két páratlan fokú csúcs. Megrajzolható, ha a bal felsőből indulunk: bal felső → jobb felső → jobb alsó → bal alsó → bal felső → (átló) → jobb alsó.</p>
+  <p>d) A kocka rajzán mind a $8$ csúcs harmadfokú, tehát $8$ páratlan fokú csúcs van – <strong>nem</strong> rajzolható meg egy vonallal.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Egy gráfnak $10$ éle van, és minden csúcsának a foka $4$. Hány csúcsa van? Milyen ismert gráf ez?</p>
+  <div class="check" data-answer="5" data-unit="csúcs"></div>
+  <details class="solution"><p>Ha $n$ csúcs van, a fokszámok összege $4n$, ami a lemma szerint $2 \cdot 10 = 20$. Tehát $4n = 20$, $n = 5$.</p>
+  <p>Egy $5$ csúcsú gráfban a $4$ a lehető legnagyobb fokszám: minden csúcs az összes többivel szomszédos. Ez tehát a teljes gráf, a $K_5$ (valóban $\frac{5 \cdot 4}{2} = 10$ éle van).</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Lehetséges-e, hogy egy hétfős társaságban mindenki pontosan $4$ másikat ismer? Ha igen, hány ismeretség van a társaságban?</p>
+  <div class="check" data-answer="14" data-unit="ismeretség"></div>
+  <details class="hint"><p>Ültesd le a hét embert egy kerek asztal köré! Kiket ismerjen mindenki?</p></details>
+  <details class="solution"><p>A paritás most nem tilt semmit: a fokszámok összege $7 \cdot 4 = 28$, páros. De ez még nem bizonyítja, hogy lehetséges – adjunk meg egy konkrét ismeretségi hálót!</p>
+  <p>Üljön a hét ember egy kerek asztal körül, és mindenki ismerje a két jobb oldali és a két bal oldali legközelebbi szomszédját. Ekkor mindenki pontosan $4$ embert ismer. (Ez kölcsönös: ha $X$ az $Y$-tól jobbra az első vagy második, akkor $Y$ az $X$-től balra az első vagy második. Mind a négy ismerős különböző ember, mert $7$ ember ül az asztalnál, és $X$-en kívül $6$ hely van.) Tehát <strong>lehetséges</strong>.</p>
+  <p>Az ismeretségek száma a lemma szerint $28 : 2 = 14$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="3">
+  <p>Egy $8$ csapatos körmérkőzéses bajnokságban eddig $20$ mérkőzést játszottak le. Legalább hány mérkőzést játszott ezen a ponton a <em>legtöbbet</em> játszó csapat? (Vagyis mi az a legnagyobb szám, amelyről biztosan tudhatjuk, hogy valamelyik csapat legalább ennyi meccset játszott?)</p>
+  <div class="check" data-answer="5" data-unit="mérkőzés"></div>
+  <details class="hint"><p>A fokszámok összege $40$. Mi lenne, ha minden csapat legfeljebb $4$ mérkőzést játszott volna? És tudsz-e olyan helyzetet mutatni, ahol senki sem játszott $5$-nél többet?</p></details>
+  <details class="solution"><p><strong>Legalább 5.</strong> A lejátszott mérkőzések gráfjában a csúcsok a csapatok, az élek a lejátszott meccsek; $20$ él van, tehát a fokszámok összege $40$. Ha minden csapat legfeljebb $4$ meccset játszott volna, a fokszámok összege legfeljebb $8 \cdot 4 = 32$ lenne, ami kevesebb $40$-nél. Tehát van olyan csapat, amelyik legalább $5$ mérkőzést játszott.</p>
+  <p><strong>Ennél több nem biztos.</strong> Mutatunk egy lehetséges állást, ahol mindenki pontosan $5$ meccset játszott. Képzeljük a $8$ csapatot egy kör mentén elhelyezve, és mindenki játsszon mindenkivel, <em>kivéve</em> a két szomszédját. Így mindenki $7 - 2 = 5$ ellenféllel játszott, a mérkőzések száma pedig $\frac{8 \cdot 5}{2} = 20$. ✓ Ebben az állásban senki sem játszott $6$ meccset, tehát a válasz pontosan $5$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="3">
+  <p>Legkevesebb hány vonallal rajzolható meg a két átlójával együtt megrajzolt négyzet? (Egy „vonal” egy ceruzafelemelés nélküli rajzolás; minden szakaszt pontosan egyszer kell meghúzni, és a vonalak csúcsokban kezdődnek és végződnek.)</p>
+  <div class="check" data-answer="2" data-unit="vonal"></div>
+  <details class="hint"><p>Egy vonal legfeljebb hány páratlan fokú csúcsot „tud elintézni”? Ha megvan a becslés, adj meg egy jó rajzolást is!</p></details>
+  <details class="solution"><p>Legyenek a négyzet csúcsai $A$ (bal felső), $B$ (jobb felső), $C$ (jobb alsó), $D$ (bal alsó); az élek $AB$, $BC$, $CD$, $DA$, $AC$, $BD$, mind a négy csúcs harmadfokú.</p>
+  <p><strong>Egy vonal nem elég.</strong> Négy páratlan fokú csúcs van, egy vonallal rajzolható ábrának viszont legfeljebb kettő lehet (a kezdő- és a végpont).</p>
+  <p><strong>Két vonal elég.</strong> Első vonal: $A \to B \to C \to D \to A \to C$ (élek: $AB$, $BC$, $CD$, $DA$, $AC$). Második vonal: $B \to D$. Így mind a $6$ élt pontosan egyszer húztuk meg. Tehát a legkevesebb $2$ vonal kell.</p>
+  <p>Megjegyzés: ugyanez a gondolat általában is működik. Minden vonalnál csak a kezdő- és a végpont lehet olyan csúcs, ahol a vonal páratlan sok élt használ, ezért egy vonal legfeljebb két páratlan fokú csúcsot „intéz el”. Ha egy ábrának $2k$ páratlan fokú csúcsa van, legalább $k$ vonal kell.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="bizonyítás">
+  <p>Egy $6$ csúcsú gráfnak $13$ éle van. Bizonyítsd be, hogy minden csúcsának a foka legalább $3$!</p>
+  <details class="hint"><p>A $6$ csúcsú teljes gráfnak hány éle van? Hány csúcspár <em>nincs</em> összekötve?</p></details>
+  <details class="solution"><p>Hat csúcs között $\frac{6 \cdot 5}{2} = 15$ csúcspár van. Mivel $13$ él van, és minden élhez egy-egy különböző csúcspár tartozik, pontosan $15 - 13 = 2$ csúcspár nincs összekötve.</p>
+  <p>Nézzünk egy tetszőleges $A$ csúcsot! Ha minden más csúccsal össze volna kötve, a foka $5$ lenne. Minden olyan csúcspár, amely tartalmazza $A$-t, de nincs összekötve, $1$-gyel csökkenti ezt. Ilyen pár legfeljebb $2$ van (hiszen összesen is csak $2$ nem összekötött pár van). Tehát $d(A) \ge 5 - 2 = 3$.</p>
+  <p>Ez a becslés nem javítható: ha a két hiányzó él például $AB$ és $AC$, akkor $d(A)$ pontosan $3$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="bizonyítás">
+  <p>Bizonyítsd be, hogy minden legalább $2$ csúcsú gráfban van két olyan (különböző) csúcs, amelyeknek egyenlő a fokszáma! (Társasági nyelven: bármely legalább kétfős társaságban van két ember, aki ugyanannyi embert ismer a társaságból.)</p>
+  <details class="hint"><p>Egy $n$ csúcsú gráfban milyen értékeket vehet fel a fokszám? Lehet-e egyszerre $0$-adfokú és $(n-1)$-edfokú csúcs?</p></details>
+  <details class="solution"><p>Legyen a gráfnak $n \ge 2$ csúcsa. Tegyük fel, hogy mégis mind az $n$ csúcs fokszáma különböző, és mutassuk meg, hogy ez ellentmondáshoz vezet.</p>
+  <p><strong>1. lépés.</strong> Minden fokszám a $0, 1, 2, \ldots, n-1$ számok egyike – ez $n$ lehetséges érték. Ha az $n$ csúcsnak $n$ különböző fokszáma van, és csak $n$ érték jöhet szóba, akkor mindegyik értéket pontosan egy csúcs veszi fel. Van tehát egy $0$-adfokú csúcs (nevezzük $X$-nek) és egy $(n-1)$-edfokú csúcs (nevezzük $Y$-nak). Ezek különbözők, mert $n - 1 \ne 0$.</p>
+  <p><strong>2. lépés.</strong> $Y$ foka $n - 1$, tehát $Y$ az összes többi csúccsal szomszédos – így $X$-szel is. Akkor viszont $X$ foka legalább $1$, nem $0$. Ellentmondás.</p>
+  <p>Tehát nem lehet minden fokszám különböző: van két egyenlő fokú csúcs.</p></details>
+</div>
+
+<h2>Összefoglalás</h2>
+<div class="box summary">
+  <ul>
+    <li><strong>Gráf:</strong> csúcsok és őket páronként összekötő élek; egy él két különböző csúcsot köt össze, két csúcs között legfeljebb egy él fut. Csak az számít, mi mivel van összekötve – a rajz formája nem, és az élkeresztezés nem csúcs.</li>
+    <li><strong>Fokszám:</strong> $d(A)$ = az $A$-ból induló élek száma (= szomszédainak száma). $n$ csúcsú gráfban $0 \le d(A) \le n-1$. A fokszámsorozat a fokszámok csökkenő listája.</li>
+    <li><strong>Kézfogás-lemma:</strong> a fokszámok összege az élek számának kétszerese, mert minden él két végét számoljuk (kétféle összeszámlálás). Ezért a fokszámok összege páros.</li>
+    <li><strong>Következmény:</strong> a páratlan fokú csúcsok száma páros. Így nem lehet $7$ embernek mindegyike $3$ másikkal ismerős. De a páros összeg még nem garantálja, hogy a gráf létezik.</li>
+    <li><strong>Teljes gráf:</strong> $K_n$-ben bármely két csúcs szomszédos, élszáma $\frac{n(n-1)}{2}$ (körmérkőzés mérkőzései, sokszög oldalai és átlói együtt). Ennél több éle egy $n$ csúcsú gráfnak sem lehet.</li>
+    <li><strong>Egy vonallal rajzolás:</strong> a kezdő- és végponton kívül minden csúcs páros fokú, mert ott a vonal „be–ki” párokban halad. Kettőnél több páratlan fokú csúcs esetén nem megy; két páratlan fokú csúcsnál azok egyikéből kell indulni. (Hogy a többi esetben mindig sikerül, az egy későbbi tétel.)</li>
+  </ul>
+</div>
+
+</main>
+</body>
+</html>

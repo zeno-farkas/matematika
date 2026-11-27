@@ -1,0 +1,606 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Invariánsok és színezések</title>
+<link rel="stylesheet" href="../../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../vendor/jsxgraph/jsxgraph.css">
+<link rel="stylesheet" href="../../assets/css/main.css">
+<script defer src="../../vendor/katex/katex.min.js"></script>
+<script defer src="../../vendor/katex/contrib/auto-render.min.js"></script>
+<script defer src="../../vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../../curriculum/curriculum.js"></script>
+<script defer src="../../assets/js/app.js"></script>
+</head>
+<body data-lesson="3-kombinatorika-04">
+<main class="lesson">
+
+<h1>Invariánsok és színezések</h1>
+<p class="lead">Hogyan lehet bebizonyítani egy játékról vagy egy folyamatról, hogy valami <em>soha</em> nem következik be, ha a lépéseket végtelen sokféleképpen választhatjuk? A trükk: keress valamit, ami egyetlen lépésben sem változik! Ebben a leckében ezt a módszert, az invariánsok módszerét tanuljuk meg táblára írt számokon, maradékokon, színezett táblákon és egy szigetnyi kaméleonon.</p>
+
+<h2>Miért érdekes?</h2>
+<p>Egy bűvésztrükk. Írd fel a táblára az $1, 2, 3, \dots, 10$ számokat. Válassz ki közülük kettőt, amelyiket akarod, töröld le őket, és írd fel helyettük az összegüket. Most $9$ szám van a táblán. Ismételd ezt, ahogy kedved tartja, amíg egyetlen szám marad. A bűvész a szomszéd szobából, anélkül hogy látná, mit csináltál, bekiabálja: <strong>„$55$ maradt!”</strong> És igaza van – akárhogyan választottál.</p>
+<p>Egy másik kérdés. Egy szigeten $13$ piros, $15$ zöld és $17$ kék kaméleon él. Ha két különböző színű kaméleon találkozik, ijedtükben mindketten a harmadik színre váltanak. Lehetséges-e, hogy egyszer mind a $45$ kaméleon ugyanolyan színű lesz?</p>
+<p>Ha a második kérdésre a válasz „nem”, akkor ezt nem tudjuk úgy bebizonyítani, hogy kipróbálunk minden lehetőséget: a találkozások sorrendje végtelen sokféle lehet. Ilyenkor egy ügyes gondolat segít: keressünk valamit, ami <strong>egyik lépésben sem változik</strong>. Ennek a neve <strong>invariáns</strong>. A <a href="../2/2-kombinatorika-03.html">paritási érvek</a> leckében már találkoztál vele, csak még nem így hívtuk: a kártyák forgatásánál a felfordított lapok számának paritása sosem változott. Most ezt a gondolatot általánosítjuk.</p>
+
+<h2>Lépésenként változó rendszerek</h2>
+<p>Az összes példánk közös vázát egyszer pontosan leírjuk, hogy később ne kelljen minden alkalommal újra.</p>
+
+<div class="box def" data-title="lépésenként változó rendszer">
+  <p>Egy <strong>lépésenként változó rendszert</strong> a következők adnak meg:</p>
+  <ul>
+    <li>az <strong>állapotok</strong>: a rendszer lehetséges helyzetei (például: milyen számok állnak a táblán);</li>
+    <li>a <strong>kezdőállapot</strong>: ahonnan indulunk;</li>
+    <li>a <strong>megengedett lépések</strong>: egy szabály, amely megmondja, hogy egy állapotból egyetlen lépéssel milyen állapotokba juthatunk.</li>
+  </ul>
+  <p>Egy állapot <strong>elérhető</strong>, ha a kezdőállapotból véges sok (akár $0$) megengedett lépéssel eljuthatunk hozzá.</p>
+</div>
+
+<table>
+  <thead><tr><th>rendszer</th><th>állapot</th><th>egy lépés</th></tr></thead>
+  <tbody>
+    <tr><td>számok a táblán</td><td>a táblán álló számok</td><td>két szám helyére az összegük kerül</td></tr>
+    <tr><td>kártyák</td><td>melyik lap van színével felfelé</td><td>pontosan két lap megfordítása</td></tr>
+    <tr><td>kaméleonok</td><td>hány piros, zöld, kék van</td><td>két különböző színű találkozik</td></tr>
+    <tr><td>tábla lefedése</td><td>mely mezők vannak már letakarva</td><td>egy újabb lap lerakása</td></tr>
+  </tbody>
+</table>
+
+<p>A kérdés mindig ugyanaz: <em>elérhető-e egy adott célállapot?</em> A két lehetséges válasz bizonyítása nagyon különböző:</p>
+<ul>
+  <li>Ha <strong>igen</strong>, elég megmutatni egy konkrét lépéssorozatot, amely odavezet. Ezt <strong>konstrukciónak</strong> hívjuk.</li>
+  <li>Ha <strong>nem</strong>, akkor arról kell állítanunk valamit, hogy <em>semelyik</em> lépéssorozat nem vezet oda. Ehhez kell az invariáns.</li>
+</ul>
+
+<h2>Az invariáns</h2>
+
+<div class="box def" data-title="invariáns">
+  <p>Egy lépésenként változó rendszerben az állapotokhoz rendelt mennyiség vagy tulajdonság <strong>invariáns</strong> (változatlan), ha <strong>egyetlen megengedett lépés sem változtatja meg</strong>: bármelyik állapotból bármelyik megengedett lépést tesszük is, a lépés után ugyanaz az értéke, mint előtte volt.</p>
+</div>
+
+<p>Az invariáns sokféle lehet: egy szám (például a táblán álló számok összege), egy maradék (például valaminek a $3$-as maradéka), vagy egy igen-nem tulajdonság (például „a szám páros”, „a szám nem osztható $3$-mal”). A lényeg, hogy <em>minden</em> megengedett lépésre igaz legyen, hogy nem változik – nem elég néhány lépésen kipróbálni.</p>
+
+<div class="box thm" data-title="az invariánsok alapelve">
+  <p>Ha egy invariáns értéke a célállapotban <strong>más</strong>, mint a kezdőállapotban, akkor a célállapot <strong>nem érhető el</strong>.</p>
+</div>
+
+<div class="box proof">
+  <p>Vegyünk egy tetszőleges lépéssorozatot. Jelöljük a kezdőállapotot $A_0$-lal, az első lépés utáni állapotot $A_1$-gyel, a második lépés utánit $A_2$-vel, és így tovább: $A_0 \to A_1 \to A_2 \to \dots \to A_n$.</p>
+  <p>Az $A_0 \to A_1$ egy megengedett lépés, ezért az invariáns értéke $A_1$-ben ugyanaz, mint $A_0$-ban. Az $A_1 \to A_2$ is megengedett lépés, ezért $A_2$-ben ugyanaz, mint $A_1$-ben, vagyis ugyanaz, mint $A_0$-ban. Lépésről lépésre haladva az invariáns értéke az összes $A_1, A_2, \dots, A_n$ állapotban ugyanaz, mint a kezdőállapotban.</p>
+  <p>A célállapotban viszont más az értéke. Ezért a célállapot nem lehet egyik $A_i$ sem – vagyis ez a lépéssorozat nem vezet el hozzá. Mivel a lépéssorozatot tetszőlegesen választottuk, <em>egyik</em> sem vezet el hozzá.</p>
+</div>
+
+<div class="box warn">
+  <p>A tétel megfordítása <strong>nem</strong> igaz! Ha az invariáns értéke a célállapotban ugyanaz, mint a kezdetben, attól a célállapot még nem biztosan érhető el. Ilyenkor vagy konstrukciót kell mutatni, vagy egy másik invariánst kell keresni. Az invariáns csak <strong>tiltani</strong> tud, engedélyezni nem.</p>
+</div>
+
+<h2>Táblára írt számok</h2>
+<p>Térjünk vissza a bűvésztrükkhöz!</p>
+
+<div class="box example" data-title="két szám helyére az összegük">
+  <p><strong>Feladat.</strong> A táblán az $1, 2, \dots, 10$ számok állnak. Egy lépésben két számot letörlünk, és helyettük felírjuk az összegüket. Melyik szám marad a végén?</p>
+  <p><strong>Megoldás.</strong> Legyen $S$ a táblán álló <em>összes</em> szám összege. Tegyük fel, hogy egy lépésben az $a$-t és a $b$-t töröljük le, és jelöljük $M$-mel a többi szám összegét. A lépés előtt $S = a + b + M$. A lépés után a táblán az $a + b$ és a többi szám áll, összegük $(a + b) + M$, ami ugyanannyi. Tehát $S$ <strong>invariáns</strong>.</p>
+  <p>Kezdetben $S = 1 + 2 + \dots + 10 = 55$. Minden lépésben eggyel kevesebb szám lesz a táblán, ezért $9$ lépés után pontosan egy szám marad. Ekkor $S$ maga ez az egy szám – és mivel $S$ sosem változott, ez a szám $55$.</p>
+  <p><em>Mire figyeljünk?</em> Két dolog kellett. Az egyik az invariáns (az összeg). A másik az, hogy a folyamat végén az invariáns <em>meghatározza</em> az eredményt: ha egy szám marad, az összeg maga a szám.</p>
+</div>
+
+<p>Próbáld ki az alábbi ábrán, kisebb számokkal! Kattints két számra: letörlöd őket, és a helyükre a kiválasztott szabály szerinti szám kerül. Figyeld, melyik mennyiség nem változik.</p>
+
+<figure class="geo" data-bbox="0,6.1,10,0" data-hint="Kattints két számra! A gombokkal szabályt válthatsz vagy újrakezdheted.">
+  <script type="text/geo">
+    const W = b.canvasWidth, narrow = W < 480, fs = narrow ? 13 : 15;
+    const T = {fixed: true, highlight: false};
+    const N = 6;
+    let mode = 0, nums = [], sel = [], steps = 0;
+    const xs = (i) => 0.85 + i * 1.66;
+    const circ = [], lab = [], hit = [];
+    const fmt = (v) => String(v).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+    const click = (i) => {
+      if (i >= nums.length || nums.length < 2) return;
+      sel[i] = !sel[i];
+      const idx = [];
+      for (let j = 0; j < nums.length; j++) if (sel[j]) idx.push(j);
+      if (idx.length === 2) {
+        const [j, k] = idx, x = nums[j], y = nums[k];
+        const v = mode ? x + y + x * y : x + y;
+        nums.splice(k, 1);
+        nums[j] = v;
+        sel = Array(N).fill(false);
+        steps++;
+      }
+      refresh();
+    };
+    for (let i = 0; i < N; i++) {
+      circ[i] = b.create('circle', [[xs(i), 3.0], 0.7], {...T, strokeWidth: 2, strokeColor: C.blue, fillColor: C.blue, fillOpacity: 0.12});
+      lab[i] = b.create('text', [xs(i), 3.0, ''], {...T, anchorX: 'middle', anchorY: 'middle', fontSize: fs + 1, cssStyle: 'pointer-events:none'});
+      hit[i] = b.create('point', [xs(i), 3.0], {...T, name: '', size: Math.max(12, Math.round(0.65 * W / 10)), fillOpacity: 0, strokeOpacity: 0, showInfobox: false});
+      hit[i].on('down', () => click(i));
+    }
+    const sum = () => nums.reduce((s, v) => s + v, 0);
+    const prod = () => nums.reduce((s, v) => s * (v + 1), 1);
+    const refresh = () => {
+      for (let i = 0; i < N; i++) {
+        const on = i < nums.length;
+        circ[i].setAttribute({visible: on, strokeColor: sel[i] ? C.orange : C.blue, strokeWidth: sel[i] ? 5 : 2});
+        lab[i].setAttribute({visible: on});
+        hit[i].setAttribute({visible: on});
+        if (on) lab[i].setText(fmt(nums[i]));
+      }
+      b.update();
+    };
+    const reset = (m) => { mode = m; nums = [1, 2, 3, 4, 5, 6]; sel = Array(N).fill(false); steps = 0; refresh(); };
+    b.create('text', [0.2, 5.6, () => 'Szabály: a két szám helyére ' + (mode ? 'a + b + ab' : 'a + b') + ' kerül.'], {...T, anchorY: 'middle', fontSize: fs});
+    const btn = (x, label, fn) => { const e = b.create('button', [x, 4.75, label, fn], {fixed: true, fontSize: fs - 1, anchorY: 'middle'}); e.rendNodeButton.className = 'btn'; };
+    btn(0.2, 'a + b', () => reset(0));
+    btn(narrow ? 2.0 : 1.45, 'a + b + ab', () => reset(1));
+    btn(narrow ? 5.0 : 3.35, 'Újrakezdés', () => reset(mode));
+    b.create('text', [0.2, 1.6, () => 'Lépések: ' + steps + '   ·   a számok összege: ' + fmt(sum())], {...T, anchorY: 'middle', fontSize: fs});
+    b.create('text', [0.2, 1.0, () => 'a (szám + 1)-ek szorzata: ' + fmt(prod())], {...T, anchorY: 'middle', fontSize: fs});
+    b.create('text', [0.2, 0.4, () => (nums.length === 1 ? 'Egy szám maradt: ' + fmt(nums[0]) + '.' : '')], {...T, anchorY: 'middle', fontSize: fs, strokeColor: C.green});
+    reset(0);
+  </script>
+  <figcaption>A táblán az $1, 2, \dots, 6$ számok állnak. Az „$a + b$” szabálynál az összeg nem változik, ezért a végén mindig $21$ marad. Válts át az „$a + b + ab$” szabályra: most melyik szám marad, és melyik mennyiség nem változik?</figcaption>
+</figure>
+
+<p>Az összeget könnyű volt észrevenni. Ha a szabály bonyolultabb, az invariánst gyakran kísérletezéssel kell megsejteni, aztán be kell bizonyítani.</p>
+
+<div class="box example" data-title="két szám helyére $a + b + ab$">
+  <p><strong>Feladat.</strong> A táblán az $1, 2, 3, 4, 5$ számok állnak. Egy lépésben két számot, $a$-t és $b$-t letörlünk, és helyettük felírjuk az $a + b + ab$ számot. Melyik szám marad a végén?</p>
+  <p><strong>Kísérlet.</strong> Próbáljunk ki két különböző sorrendet!</p>
+  <ul>
+    <li>$1$ és $2$ helyére $1 + 2 + 2 = 5$; aztán $5$ és $3$ helyére $5 + 3 + 15 = 23$; aztán $23$ és $4$ helyére $23 + 4 + 92 = 119$; végül $119$ és $5$ helyére $119 + 5 + 595 = 719$.</li>
+    <li>$4$ és $5$ helyére $4 + 5 + 20 = 29$; aztán $1$ és $2$ helyére $5$; aztán $5$ és $3$ helyére $23$; végül $23$ és $29$ helyére $23 + 29 + 667 = 719$.</li>
+  </ul>
+  <p>Mindkétszer $719$ jött ki. Az összeg most nem invariáns: az első lépésben $15$-ről $3 + 4 + 5 + 5 = 17$-re nőtt. Mi lehet a titok? Vegyük észre, hogy $719 + 1 = 720 = 2 \cdot 3 \cdot 4 \cdot 5 \cdot 6$, vagyis éppen az eredeti számok <em>eggyel megnövelt</em> értékeinek szorzata!</p>
+  <p><strong>Az ötlet.</strong> Adjunk az új számhoz $1$-et, és alakítsuk szorzattá (minden tagot minden taggal szorozva ellenőrizhető):
+  $$a + b + ab + 1 = (a + 1)(b + 1).$$
+  <strong>Az invariáns.</strong> Legyen $P$ a táblán álló minden $x$ számra az $x + 1$ értékek szorzata. Egy lépésben a $P$ szorzatból eltűnik az $(a+1)$ és a $(b+1)$ tényező, és helyükre bekerül az $(a + b + ab) + 1$ tényező. Ez éppen $(a+1)(b+1)$, ezért $P$ nem változik: $P$ invariáns.</p>
+  <p><strong>A válasz.</strong> Kezdetben $P = 2 \cdot 3 \cdot 4 \cdot 5 \cdot 6 = 720$. A végén egy szám, $x$ marad, és ekkor $P = x + 1$. Mivel $P$ nem változott, $x + 1 = 720$, tehát $x = 719$ – bármilyen sorrendben dolgozunk.</p>
+  <p><em>Miért jó ez az ötlet?</em> Az eredeti szabályban nem látszott semmi változatlan. Az „$+1$” trükk után a bonyolult $a + b + ab$ egyszerű szorzattá vált, és a szorzásnál már ugyanúgy működött a gondolat, mint az összeadásnál.</p>
+</div>
+
+<h2>Paritás és maradék mint invariáns</h2>
+<p>A <a href="../2/2-kombinatorika-03.html">kártyák forgatásánál</a> a felfordított lapok száma változott: $2$-vel nőhetett, $2$-vel csökkenhetett, vagy maradhatott. A <em>paritása</em> viszont sosem változott, mert mindig $2$ többszörösével változott. Ugyanez a gondolat működik bármelyik osztóval, ha a <a href="3-szamelmelet-01.html">maradékok számtanából</a> felidézzük: egy számhoz az $m$ egy többszörösét hozzáadva vagy belőle elvéve a maradéka $m$-mel osztva nem változik.</p>
+
+<div class="box thm" data-title="maradék mint invariáns">
+  <p>Legyen $m$ pozitív egész. Ha egy rendszerben egy egész szám minden megengedett lépésben $m$ valamelyik többszörösével nő vagy csökken, akkor ennek a számnak az <strong>$m$-mel való osztási maradéka invariáns</strong>.</p>
+</div>
+
+<div class="box proof">
+  <p>Legyen a szám egy lépés előtt $n$, és legyen $n = q \cdot m + r$, ahol $0 \le r \lt m$, vagyis $r$ az $n$ maradéka. A lépés után a szám $n + k \cdot m$ valamilyen $k$ egészre (ha a szám csökken, $k$ negatív). Ekkor
+  $$n + k m = q m + k m + r = (q + k)\, m + r.$$
+  Itt $q + k$ egész és $0 \le r \lt m$, így a felírás próbája szerint az új szám maradéka is $r$. A maradék tehát egyetlen lépésben sem változik.</p>
+</div>
+
+<div class="box example" data-title="hatot hozzá, kilencet el">
+  <p><strong>Feladat.</strong> Egy számmal kezdünk, amely kezdetben $5$. Egy lépésben a számhoz $6$-ot hozzáadhatunk, vagy belőle $9$-et elvehetünk. <strong>a)</strong> Elérhető-e a $100$? <strong>b)</strong> Elérhető-e a $2$?</p>
+  <p><strong>Megoldás.</strong> Melyik osztót válasszuk? A $6$ és a $9$ is a $3$ többszöröse, ezért a szám minden lépésben $3$ többszörösével változik. A tétel szerint a szám <strong>$3$-as maradéka invariáns</strong>. Kezdetben $5 = 1 \cdot 3 + 2$, a maradék $2$.</p>
+  <p><strong>a)</strong> $100 = 33 \cdot 3 + 1$, a maradéka $1$, nem $2$. Az invariánsok alapelve szerint a $100$ <strong>nem érhető el</strong>.</p>
+  <p><strong>b)</strong> $2 = 0 \cdot 3 + 2$, a maradéka $2$. Az invariáns ezt nem tiltja – de ez még nem bizonyítja, hogy elérhető! Mutassunk lépéssorozatot: $5 \to 11 \to 2$ ($6$-ot hozzá, aztán $9$-et el). Tehát a $2$ <strong>elérhető</strong>.</p>
+  <p><em>Mire figyeljünk?</em> A paritás itt nem invariáns: a $+6$ nem változtat rajta, de a $-9$ igen. Olyan osztót kell keresni, amelynek <em>minden</em> lehetséges változás többszöröse. A $6$ és a $9$ közös osztói az $1$ és a $3$; az $1$-gyel osztva minden maradék $0$, az semmit sem mond, ezért a legnagyobb, a $3$ a hasznos.</p>
+</div>
+
+<p>Nem mindig maga a maradék változatlan. Néha csak egy <em>tulajdonság</em> marad meg, például az, hogy a maradék nem $0$.</p>
+
+<div class="box example" data-title="kétszerezés és hat hozzáadása">
+  <p><strong>Feladat.</strong> Kezdetben az $1$ szám áll a táblán. Egy lépésben a számot megszorozhatjuk $2$-vel, vagy hozzáadhatunk $6$-ot. Elérhető-e a $2025$?</p>
+  <p><strong>Kísérlet.</strong> Nézzük a $3$-as maradékot! Például $1 \to 2 \to 4 \to 10 \to 20$: a maradékok $1, 2, 1, 1, 2$. A maradék tehát változik, nem invariáns. De a $0$ maradék egyszer sem jött elő.</p>
+  <p><strong>Az invariáns.</strong> Megmutatjuk, hogy a „<em>a szám nem osztható $3$-mal</em>” tulajdonság invariáns. Tegyük fel, hogy a szám nem osztható $3$-mal, vagyis a maradéka $1$ vagy $2$.</p>
+  <ul>
+    <li>A $6$ hozzáadása a maradékot nem változtatja, hiszen $6$ a $3$ többszöröse.</li>
+    <li>A $2$-vel szorzásnál a szorzat maradéka ugyanaz, mint a maradékok szorzatáé: ha a maradék $1$ volt, az új maradék a $2 \cdot 1 = 2$ maradéka, azaz $2$; ha $2$ volt, akkor a $2 \cdot 2 = 4$ maradéka, azaz $1$. A $0$ egyik esetben sem jön ki.</li>
+  </ul>
+  <p>A tulajdonság tehát egyik lépésben sem vész el. Kezdetben teljesül (az $1$ nem osztható $3$-mal), ezért mindig teljesül. A $2025$ viszont osztható $3$-mal (számjegyösszege $9$), tehát <strong>nem érhető el</strong>.</p>
+</div>
+
+<h2>Színezések</h2>
+<p>A <a href="../2/2-kombinatorika-03.html">dominós feladatokban</a> a sakktábla-színezés segített: minden dominó egy sötét és egy világos mezőt takar. Most hosszabb lapokkal dolgozunk, és ehhez új színezést kell kitalálnunk.</p>
+
+<div class="box def" data-title="$1 \times 3$-as lap, lefedés">
+  <p>Az <strong>$1 \times 3$-as lap</strong> pontosan három, egy sorban vagy egy oszlopban egymás után következő mezőt takar le; vízszintesen és függőlegesen is letehető. Egy tábla <strong>lefedése</strong> ilyen lapokkal azt jelenti, hogy minden (meglévő) mezőt pontosan egy lap takar: a lapok nem fedik egymást, nem lógnak ki a tábláról, és nem kerülnek a kivágott mezőkre.</p>
+</div>
+
+<p>A sakktábla $64$ mezője nem fedhető le $1 \times 3$-as lapokkal, hiszen minden lap $3$ mezőt takar, a $64$ pedig nem osztható $3$-mal. Vágjuk ki az <strong>$a1$ sarokmezőt</strong>! Marad $63 = 21 \cdot 3$ mező, a mezők száma tehát már nem tilt semmit. Lefedhető-e a maradék $21$ lappal?</p>
+<p>A sakktábla-színezés itt nem segít: egy $1 \times 3$-as lap két sötét és egy világos, vagy egy sötét és két világos mezőt takar, ezért a lapokból semmi egyenlőség nem következik. Olyan színezés kell, amelyhez <em>a lap alakja illeszkedik</em>: amelyben minden lap minden színből ugyanannyit takar.</p>
+
+<h3>Háromszínű átlós színezés</h3>
+<p>Számozzuk meg az oszlopokat: az $a$ oszlop az $1.$, a $b$ a $2.$, …, a $h$ a $8.$ Minden mezőhöz rendeljük hozzá az <strong>oszlopszámának és a sorszámának összegét</strong> (például a $c5$ mezőhöz $3 + 5 = 8$ tartozik), és színezzük a mezőt ennek az összegnek a $3$-as maradéka szerint:</p>
+<ul>
+  <li>ha a maradék $2$: <strong>piros</strong> (az ábrán $1$-es),</li>
+  <li>ha a maradék $0$: <strong>sárga</strong> (az ábrán $2$-es),</li>
+  <li>ha a maradék $1$: <strong>kék</strong> (az ábrán $3$-as).</li>
+</ul>
+<p>Az $a1$ mezőhöz az $1 + 1 = 2$ tartozik, tehát az $a1$ piros. Ha egy mezőről eggyel jobbra vagy eggyel feljebb lépünk, az összeg $1$-gyel nő, és a szín a <em>piros → sárga → kék → piros → …</em> körben a következőre vált. Az azonos színű mezők így ferde csíkokba rendeződnek.</p>
+
+<figure class="geo" style="max-width:440px" data-bbox="-1.3,8.95,7.6,-2.75" data-hint="Húzd a lap bal alsó mezőjében lévő pontot! A „Forgatás” gombbal függőlegesre állíthatod.">
+  <script type="text/geo">
+    const W = b.canvasWidth, narrow = W < 400, fs = narrow ? 12 : 14;
+    const T = {fixed: true, highlight: false};
+    const COL = [C.red, C.yellow, C.blue], NAME = ['piros', 'sárga', 'kék'], OPA = [0.45, 0.55, 0.4];
+    const L = 'abcdefgh';
+    for (let c = 0; c < 8; c++) {
+      for (let r = 0; r < 8; r++) {
+        const k = (c + r) % 3;
+        b.create('polygon', [[c - 0.5, r - 0.5], [c + 0.5, r - 0.5], [c + 0.5, r + 0.5], [c - 0.5, r + 0.5]],
+          {...T, fillColor: COL[k], fillOpacity: OPA[k], vertices: {visible: false}, borders: {strokeColor: C.muted, strokeWidth: 0.5, highlight: false}});
+        b.create('text', [c, r, String(k + 1)], {...T, anchorX: 'middle', anchorY: 'middle', fontSize: fs - 1, strokeColor: C.fg, cssStyle: 'pointer-events:none'});
+      }
+      b.create('text', [c, -0.95, L[c]], {...T, anchorX: 'middle', anchorY: 'middle', fontSize: fs, strokeColor: C.muted});
+      b.create('text', [-0.95, c, String(c + 1)], {...T, anchorX: 'middle', anchorY: 'middle', fontSize: fs, strokeColor: C.muted});
+    }
+    let vert = false;
+    const P = b.create('point', [2, 2], {name: '', size: narrow ? 7 : 8, snapToGrid: true, snapSizeX: 1, snapSizeY: 1,
+      fillColor: C.fg, strokeColor: C.fg, showInfobox: false});
+    const clamp = () => {
+      let x = Math.round(P.X()), y = Math.round(P.Y());
+      x = Math.max(0, Math.min(vert ? 7 : 5, x));
+      y = Math.max(0, Math.min(vert ? 5 : 7, y));
+      if (x !== P.X() || y !== P.Y()) P.setPositionDirectly(JXG.COORDS_BY_USER, [x, y]);
+    };
+    P.on('drag', clamp);
+    const H = {visible: false, withLabel: false};
+    const q1 = b.create('point', [() => P.X() - 0.5, () => P.Y() - 0.5], H);
+    const q2 = b.create('point', [() => P.X() + (vert ? 0.5 : 2.5), () => P.Y() - 0.5], H);
+    const q3 = b.create('point', [() => P.X() + (vert ? 0.5 : 2.5), () => P.Y() + (vert ? 2.5 : 0.5)], H);
+    const q4 = b.create('point', [() => P.X() - 0.5, () => P.Y() + (vert ? 2.5 : 0.5)], H);
+    b.create('polygon', [q1, q2, q3, q4], {...T, fillColor: C.fg, fillOpacity: 0.1, vertices: {visible: false},
+      borders: {strokeColor: C.fg, strokeWidth: 4, highlight: false}});
+    const cells = () => {
+      const x = Math.round(P.X()), y = Math.round(P.Y()), out = [];
+      for (let t = 0; t < 3; t++) out.push(vert ? [x, y + t] : [x + t, y]);
+      return out;
+    };
+    const btn = b.create('button', [-1.15, 8.3, 'Forgatás', () => { vert = !vert; clamp(); b.update(); }], {fixed: true, fontSize: fs, anchorY: 'middle'});
+    btn.rendNodeButton.className = 'btn';
+    b.create('text', [-1.15, -1.6, () => 'A lap mezői: ' + cells().map(([c, r]) => L[c] + (r + 1)).join(', ')], {...T, anchorY: 'middle', fontSize: fs});
+    b.create('text', [-1.15, -2.2, () => {
+      const n = [0, 0, 0];
+      for (const [c, r] of cells()) n[(c + r) % 3]++;
+      return 'Letakar: ' + n.map((v, i) => v + ' ' + NAME[i]).join(', ') + ' mezőt';
+    }], {...T, anchorY: 'middle', fontSize: fs});
+  </script>
+  <figcaption>A háromszínű átlós színezés: az $1$-es mezők pirosak, a $2$-esek sárgák, a $3$-asok kékek. Bárhová teszed a lapot, vízszintesen vagy függőlegesen, mindig egy piros, egy sárga és egy kék mezőt takar.</figcaption>
+</figure>
+
+<div class="box lemma" data-title="a lap minden színből egyet takar">
+  <p>A háromszínű átlós színezésben minden $1 \times 3$-as lap pontosan egy piros, egy sárga és egy kék mezőt takar le.</p>
+</div>
+
+<div class="box proof">
+  <p>Ha a lap vízszintes, a három mező ugyanabban a sorban, egymás melletti oszlopokban van; ha függőleges, ugyanabban az oszlopban, egymás feletti sorokban. A mezőkhöz tartozó összegek mindkét esetben három egymást követő egész szám: $s$, $s + 1$ és $s + 2$.</p>
+  <p>Három egymást követő egész szám $3$-as maradékai mindig különbözők. Ha ugyanis $s$ maradéka $0$, akkor a három maradék $0, 1, 2$; ha $1$, akkor $1, 2, 0$; ha $2$, akkor $2, 0, 1$ (hiszen $2 + 1 = 3$ maradéka $0$, $2 + 2 = 4$ maradéka $1$). Mindhárom esetben minden maradék pontosan egyszer fordul elő, így a három mező három különböző színű.</p>
+</div>
+
+<p>Számoljuk meg a színeket a teljes táblán! Az azonos összegű mezők egy ferde csíkban, a bal felső–jobb alsó irányú átlók mentén vannak. Az összeg $2$-től $16$-ig terjedhet, és a csíkok hossza $1, 2, 3, \dots, 8, 7, \dots, 2, 1$ mező:</p>
+<ul>
+  <li><strong>piros</strong> (maradék $2$): összegek $2, 5, 8, 11, 14$; mezők száma $1 + 4 + 7 + 6 + 3 = 21$;</li>
+  <li><strong>sárga</strong> (maradék $0$): összegek $3, 6, 9, 12, 15$; mezők száma $2 + 5 + 8 + 5 + 2 = 22$;</li>
+  <li><strong>kék</strong> (maradék $1$): összegek $4, 7, 10, 13, 16$; mezők száma $3 + 6 + 7 + 4 + 1 = 21$.</li>
+</ul>
+<p>Ellenőrzés: $21 + 22 + 21 = 64$. ✓</p>
+
+<div class="box thm" data-title="a sarkától megfosztott sakktábla">
+  <p>Ha a sakktábláról levágjuk az $a1$ sarokmezőt, a maradék $63$ mező <strong>nem</strong> fedhető le $21$ darab $1 \times 3$-as lappal.</p>
+</div>
+
+<div class="box proof">
+  <p>Az $a1$ mező piros, ezért a csonka táblán $20$ piros, $22$ sárga és $21$ kék mező marad. Tegyük fel, hogy valahogyan lefedtük a csonka táblát. A lefedéshez $63 : 3 = 21$ lap kell. A segédtétel szerint minden lap pontosan egy piros mezőt takar, és két lap nem takarhatja ugyanazt a mezőt, így a $21$ lap $21$ különböző piros mezőt takarna. Csak $20$ piros mező van – ez lehetetlen.</p>
+  <p>Mint a dominóknál, az érvelés itt sem egy-egy próbálkozásról szólt, hanem <em>bármelyik</em> elképzelhető lerakásról.</p>
+</div>
+
+<p>Hogyan kapcsolódik ez az invariánsokhoz? Rakjuk le a lapokat egyenként! Kezdetben minden színből $0$ mező van letakarva, és minden lerakott lap minden színből pontosan eggyel növeli a letakart mezők számát. Ezért a letakart piros és a letakart sárga mezők száma mindig egyenlő – ez az invariáns. Egy teljes lefedésben viszont $20$ piros és $22$ sárga mező volna letakarva.</p>
+
+<div class="box note" data-title="és ha egy másik sarkot vágunk le?">
+  <p>Az $a8$ mezőhöz $1 + 8 = 9$ tartozik, ez sárga. Ha az $a8$-at vágjuk le, $21$ piros, $21$ sárga és $21$ kék mező marad: <strong>ez a színezés most semmit sem tilt</strong>. Mégsem fedhető le a tábla! Tükrözzük ugyanis a színezést a tábla vízszintes középvonalára. A tükrözött színezésben a lapok ugyanúgy minden színből egyet takarnak, a színek darabszáma ugyanúgy $21$, $22$, $21$, az $a8$ pedig az $a1$ tükörképe, így most <em>piros</em>. Levágása után $20$ piros mező marad, ami az előbbi érvvel ellentmondás.</p>
+  <p>A tanulság: ha egy színezés nem tilt, érdemes egy másikat is kipróbálni.</p>
+</div>
+
+<h3>Egy kisebb tábla</h3>
+<div class="box example" data-title="az $5 \times 5$-ös tábla">
+  <p><strong>Feladat.</strong> Az $5 \times 5$-ös táblából kivágunk egy mezőt, a maradék $24$ mezőt pedig $8$ darab $1 \times 3$-as lappal szeretnénk lefedni. <strong>a)</strong> Lehetséges-e ez, ha a bal alsó sarokmezőt vágjuk ki? <strong>b)</strong> És ha a középső mezőt?</p>
+  <figure class="svg">
+    <svg viewBox="0 0 360 186" role="img" aria-label="Két 5-ször 5-ös tábla háromszínű átlós színezéssel. A bal oldaliból a bal alsó sarok hiányzik: 7 piros, 9 sárga, 8 kék mező marad. A jobb oldaliból a középső mező hiányzik: 8-8-8 mező marad, és nyolc 1-szer 3-as lap lefedi."><rect x="15" y="130" width="30" height="30" fill="none" stroke="var(--fg-muted)" stroke-width="1" stroke-dasharray="3 3"/><path d="M22,137 L38,153 M38,137 L22,153" stroke="var(--fg-muted)" stroke-width="2"/><rect x="45" y="130" width="30" height="30" fill="var(--yellow)" fill-opacity="0.5" stroke="var(--fg-muted)" stroke-width="0.6"/><text x="60" y="149.5" text-anchor="middle" font-size="13" fill="currentColor">2</text><rect x="75" y="130" width="30" height="30" fill="var(--blue)" fill-opacity="0.38" stroke="var(--fg-muted)" stroke-width="0.6"/><text x="90" y="149.5" text-anchor="middle" font-size="13" fill="currentColor">3</text><rect x="105" y="130" width="30" height="30" fill="var(--red)" fill-opacity="0.42" stroke="var(--fg-muted)" stroke-width="0.6"/><text x="120" y="149.5" text-anchor="middle" font-size="13" fill="currentColor">1</text><rect x="135" y="130" width="30" height="30" fill="var(--yellow)" fill-opacity="0.5" stroke="var(--fg-muted)" stroke-width="0.6"/><text x="150" y="149.5" text-anchor="middle" font-size="13" fill="currentColor">2</text><rect x="15" y="100" width="30" height="30" fill="var(--yellow)" fill-opacity="0.5" stroke="var(--fg-muted)" stroke-width="0.6"/><text x="30" y="119.5" text-anchor="middle" font-size="13" fill="currentColor">2</text><rect x="45" y="100" width="30" height="30" fill="var(--blue)" fill-opacity="0.38" stroke="var(--fg-muted)" stroke-width="0.6"/><text x="60" y="119.5" text-anchor="middle" font-size="13" fill="currentColor">3</text><rect x="75" y="100" width="30" height="30" fill="var(--red)" fill-opacity="0.42" stroke="var(--fg-muted)" stroke-width="0.6"/><text x="90" y="119.5" text-anchor="middle" font-size="13" fill="currentColor">1</text><rect x="105" y="100" width="30" height="30" fill="var(--yellow)" fill-opacity="0.5" stroke="var(--fg-muted)" stroke-width="0.6"/><text x="120" y="119.5" text-anchor="middle" font-size="13" fill="currentColor">2</text><rect x="135" y="100" width="30" height="30" fill="var(--blue)" fill-opacity="0.38" stroke="var(--fg-muted)" stroke-width="0.6"/><text x="150" y="119.5" text-anchor="middle" font-size="13" fill="currentColor">3</text><rect x="15" y="70" width="30" height="30" fill="var(--blue)" fill-opacity="0.38" stroke="var(--fg-muted)" stroke-width="0.6"/><text x="30" y="89.5" text-anchor="middle" font-size="13" fill="currentColor">3</text><rect x="45" y="70" width="30" height="30" fill="var(--red)" fill-opacity="0.42" stroke="var(--fg-muted)" stroke-width="0.6"/><text x="60" y="89.5" text-anchor="middle" font-size="13" fill="currentColor">1</text><rect x="75" y="70" width="30" height="30" fill="var(--yellow)" fill-opacity="0.5" stroke="var(--fg-muted)" stroke-width="0.6"/><text x="90" y="89.5" text-anchor="middle" font-size="13" fill="currentColor">2</text><rect x="105" y="70" width="30" height="30" fill="var(--blue)" fill-opacity="0.38" stroke="var(--fg-muted)" stroke-width="0.6"/><text x="120" y="89.5" text-anchor="middle" font-size="13" fill="currentColor">3</text><rect x="135" y="70" width="30" height="30" fill="var(--red)" fill-opacity="0.42" stroke="var(--fg-muted)" stroke-width="0.6"/><text x="150" y="89.5" text-anchor="middle" font-size="13" fill="currentColor">1</text><rect x="15" y="40" width="30" height="30" fill="var(--red)" fill-opacity="0.42" stroke="var(--fg-muted)" stroke-width="0.6"/><text x="30" y="59.5" text-anchor="middle" font-size="13" fill="currentColor">1</text><rect x="45" y="40" width="30" height="30" fill="var(--yellow)" fill-opacity="0.5" stroke="var(--fg-muted)" stroke-width="0.6"/><text x="60" y="59.5" text-anchor="middle" font-size="13" fill="currentColor">2</text><rect x="75" y="40" width="30" height="30" fill="var(--blue)" fill-opacity="0.38" stroke="var(--fg-muted)" stroke-width="0.6"/><text x="90" y="59.5" text-anchor="middle" font-size="13" fill="currentColor">3</text><rect x="105" y="40" width="30" height="30" fill="var(--red)" fill-opacity="0.42" stroke="var(--fg-muted)" stroke-width="0.6"/><text x="120" y="59.5" text-anchor="middle" font-size="13" fill="currentColor">1</text><rect x="135" y="40" width="30" height="30" fill="var(--yellow)" fill-opacity="0.5" stroke="var(--fg-muted)" stroke-width="0.6"/><text x="150" y="59.5" text-anchor="middle" font-size="13" fill="currentColor">2</text><rect x="15" y="10" width="30" height="30" fill="var(--yellow)" fill-opacity="0.5" stroke="var(--fg-muted)" stroke-width="0.6"/><text x="30" y="29.5" text-anchor="middle" font-size="13" fill="currentColor">2</text><rect x="45" y="10" width="30" height="30" fill="var(--blue)" fill-opacity="0.38" stroke="var(--fg-muted)" stroke-width="0.6"/><text x="60" y="29.5" text-anchor="middle" font-size="13" fill="currentColor">3</text><rect x="75" y="10" width="30" height="30" fill="var(--red)" fill-opacity="0.42" stroke="var(--fg-muted)" stroke-width="0.6"/><text x="90" y="29.5" text-anchor="middle" font-size="13" fill="currentColor">1</text><rect x="105" y="10" width="30" height="30" fill="var(--yellow)" fill-opacity="0.5" stroke="var(--fg-muted)" stroke-width="0.6"/><text x="120" y="29.5" text-anchor="middle" font-size="13" fill="currentColor">2</text><rect x="135" y="10" width="30" height="30" fill="var(--blue)" fill-opacity="0.38" stroke="var(--fg-muted)" stroke-width="0.6"/><text x="150" y="29.5" text-anchor="middle" font-size="13" fill="currentColor">3</text><rect x="195" y="130" width="30" height="30" fill="var(--red)" fill-opacity="0.42" stroke="var(--fg-muted)" stroke-width="0.6"/><text x="210" y="149.5" text-anchor="middle" font-size="13" fill="currentColor">1</text><rect x="225" y="130" width="30" height="30" fill="var(--yellow)" fill-opacity="0.5" stroke="var(--fg-muted)" stroke-width="0.6"/><text x="240" y="149.5" text-anchor="middle" font-size="13" fill="currentColor">2</text><rect x="255" y="130" width="30" height="30" fill="var(--blue)" fill-opacity="0.38" stroke="var(--fg-muted)" stroke-width="0.6"/><text x="270" y="149.5" text-anchor="middle" font-size="13" fill="currentColor">3</text><rect x="285" y="130" width="30" height="30" fill="var(--red)" fill-opacity="0.42" stroke="var(--fg-muted)" stroke-width="0.6"/><text x="300" y="149.5" text-anchor="middle" font-size="13" fill="currentColor">1</text><rect x="315" y="130" width="30" height="30" fill="var(--yellow)" fill-opacity="0.5" stroke="var(--fg-muted)" stroke-width="0.6"/><text x="330" y="149.5" text-anchor="middle" font-size="13" fill="currentColor">2</text><rect x="195" y="100" width="30" height="30" fill="var(--yellow)" fill-opacity="0.5" stroke="var(--fg-muted)" stroke-width="0.6"/><text x="210" y="119.5" text-anchor="middle" font-size="13" fill="currentColor">2</text><rect x="225" y="100" width="30" height="30" fill="var(--blue)" fill-opacity="0.38" stroke="var(--fg-muted)" stroke-width="0.6"/><text x="240" y="119.5" text-anchor="middle" font-size="13" fill="currentColor">3</text><rect x="255" y="100" width="30" height="30" fill="var(--red)" fill-opacity="0.42" stroke="var(--fg-muted)" stroke-width="0.6"/><text x="270" y="119.5" text-anchor="middle" font-size="13" fill="currentColor">1</text><rect x="285" y="100" width="30" height="30" fill="var(--yellow)" fill-opacity="0.5" stroke="var(--fg-muted)" stroke-width="0.6"/><text x="300" y="119.5" text-anchor="middle" font-size="13" fill="currentColor">2</text><rect x="315" y="100" width="30" height="30" fill="var(--blue)" fill-opacity="0.38" stroke="var(--fg-muted)" stroke-width="0.6"/><text x="330" y="119.5" text-anchor="middle" font-size="13" fill="currentColor">3</text><rect x="195" y="70" width="30" height="30" fill="var(--blue)" fill-opacity="0.38" stroke="var(--fg-muted)" stroke-width="0.6"/><text x="210" y="89.5" text-anchor="middle" font-size="13" fill="currentColor">3</text><rect x="225" y="70" width="30" height="30" fill="var(--red)" fill-opacity="0.42" stroke="var(--fg-muted)" stroke-width="0.6"/><text x="240" y="89.5" text-anchor="middle" font-size="13" fill="currentColor">1</text><rect x="255" y="70" width="30" height="30" fill="none" stroke="var(--fg-muted)" stroke-width="1" stroke-dasharray="3 3"/><path d="M262,77 L278,93 M278,77 L262,93" stroke="var(--fg-muted)" stroke-width="2"/><rect x="285" y="70" width="30" height="30" fill="var(--blue)" fill-opacity="0.38" stroke="var(--fg-muted)" stroke-width="0.6"/><text x="300" y="89.5" text-anchor="middle" font-size="13" fill="currentColor">3</text><rect x="315" y="70" width="30" height="30" fill="var(--red)" fill-opacity="0.42" stroke="var(--fg-muted)" stroke-width="0.6"/><text x="330" y="89.5" text-anchor="middle" font-size="13" fill="currentColor">1</text><rect x="195" y="40" width="30" height="30" fill="var(--red)" fill-opacity="0.42" stroke="var(--fg-muted)" stroke-width="0.6"/><text x="210" y="59.5" text-anchor="middle" font-size="13" fill="currentColor">1</text><rect x="225" y="40" width="30" height="30" fill="var(--yellow)" fill-opacity="0.5" stroke="var(--fg-muted)" stroke-width="0.6"/><text x="240" y="59.5" text-anchor="middle" font-size="13" fill="currentColor">2</text><rect x="255" y="40" width="30" height="30" fill="var(--blue)" fill-opacity="0.38" stroke="var(--fg-muted)" stroke-width="0.6"/><text x="270" y="59.5" text-anchor="middle" font-size="13" fill="currentColor">3</text><rect x="285" y="40" width="30" height="30" fill="var(--red)" fill-opacity="0.42" stroke="var(--fg-muted)" stroke-width="0.6"/><text x="300" y="59.5" text-anchor="middle" font-size="13" fill="currentColor">1</text><rect x="315" y="40" width="30" height="30" fill="var(--yellow)" fill-opacity="0.5" stroke="var(--fg-muted)" stroke-width="0.6"/><text x="330" y="59.5" text-anchor="middle" font-size="13" fill="currentColor">2</text><rect x="195" y="10" width="30" height="30" fill="var(--yellow)" fill-opacity="0.5" stroke="var(--fg-muted)" stroke-width="0.6"/><text x="210" y="29.5" text-anchor="middle" font-size="13" fill="currentColor">2</text><rect x="225" y="10" width="30" height="30" fill="var(--blue)" fill-opacity="0.38" stroke="var(--fg-muted)" stroke-width="0.6"/><text x="240" y="29.5" text-anchor="middle" font-size="13" fill="currentColor">3</text><rect x="255" y="10" width="30" height="30" fill="var(--red)" fill-opacity="0.42" stroke="var(--fg-muted)" stroke-width="0.6"/><text x="270" y="29.5" text-anchor="middle" font-size="13" fill="currentColor">1</text><rect x="285" y="10" width="30" height="30" fill="var(--yellow)" fill-opacity="0.5" stroke="var(--fg-muted)" stroke-width="0.6"/><text x="300" y="29.5" text-anchor="middle" font-size="13" fill="currentColor">2</text><rect x="315" y="10" width="30" height="30" fill="var(--blue)" fill-opacity="0.38" stroke="var(--fg-muted)" stroke-width="0.6"/><text x="330" y="29.5" text-anchor="middle" font-size="13" fill="currentColor">3</text><rect x="198" y="133" width="84" height="24" rx="5" fill="none" stroke="currentColor" stroke-width="2.6"/><rect x="288" y="73" width="24" height="84" rx="5" fill="none" stroke="currentColor" stroke-width="2.6"/><rect x="318" y="73" width="24" height="84" rx="5" fill="none" stroke="currentColor" stroke-width="2.6"/><rect x="198" y="103" width="84" height="24" rx="5" fill="none" stroke="currentColor" stroke-width="2.6"/><rect x="198" y="13" width="24" height="84" rx="5" fill="none" stroke="currentColor" stroke-width="2.6"/><rect x="228" y="13" width="24" height="84" rx="5" fill="none" stroke="currentColor" stroke-width="2.6"/><rect x="258" y="43" width="84" height="24" rx="5" fill="none" stroke="currentColor" stroke-width="2.6"/><rect x="258" y="13" width="84" height="24" rx="5" fill="none" stroke="currentColor" stroke-width="2.6"/><text x="90" y="180" text-anchor="middle" font-size="14" fill="currentColor">a) sarok nélkül</text><text x="270" y="180" text-anchor="middle" font-size="14" fill="currentColor">b) közép nélkül</text></svg>
+    <figcaption>Az $5 \times 5$-ös tábla ugyanazzal a háromszínű átlós színezéssel ($1$ = piros, $2$ = sárga, $3$ = kék). A jobb oldali táblán a vastag keretek egy lefedést mutatnak.</figcaption>
+  </figure>
+  <p><strong>Megoldás.</strong> A teljes $5 \times 5$-ös táblán a csíkok hossza $1, 2, 3, 4, 5, 4, 3, 2, 1$; a piros csíkoké $1 + 4 + 3 = 8$, a sárgáké $2 + 5 + 2 = 9$, a kékeké $3 + 4 + 1 = 8$ mező.</p>
+  <p><strong>a)</strong> A sarokmező piros, így $7$ piros, $9$ sárga és $8$ kék mező marad. A $8$ lap $8$ különböző piros mezőt takarna, de csak $7$ van. A lefedés <strong>lehetetlen</strong>.</p>
+  <p><strong>b)</strong> A középső mezőhöz $3 + 3 = 6$ tartozik, ez sárga, így $8$ piros, $8$ sárga és $8$ kék mező marad. A színezés nem tilt – ez azonban még nem bizonyítás! Konstrukció kell: az ábra jobb oldalán a középső mező körül négy „szélmalomlapát” forog, mindegyik két $1 \times 3$-as lapból áll. A lefedés tehát <strong>lehetséges</strong>.</p>
+</div>
+
+<div class="box history">
+  <p>A dominók és az $1 \times 3$-as lapok a <em>poliominók</em> (egybevágó négyzetekből oldalaik mentén összerakott alakzatok) családjába tartoznak. A poliominókat Solomon W. Golomb amerikai matematikus tette ismertté az $1950$-es években; az ilyen színezéses lefedési érvek közül sok az ő írásaiból vált közismertté.</p>
+</div>
+
+<h2>A kaméleonok</h2>
+<p>Most már a bevezető második kérdésére is válaszolhatunk. Emlékeztetőül: $13$ piros, $15$ zöld és $17$ kék kaméleon él a szigeten; ha két különböző színű találkozik, mindkettő a harmadik színre vált (két egyforma színű találkozásakor nem történik semmi). Az állapotot a három darabszám írja le, jelöljük őket $P$-vel, $Z$-vel és $K$-val. Próbálkozz az ábrán!</p>
+
+<figure class="geo" data-bbox="0,10.3,10,-0.85" data-hint="A gombokkal két különböző színű kaméleon találkozhat; a felső gombokkal újrakezdheted.">
+  <script type="text/geo">
+    const W = b.canvasWidth, narrow = W < 480, fs = narrow ? 13 : 15;
+    const T = {fixed: true, highlight: false};
+    const COL = [C.red, C.green, C.blue], NAME = ['piros', 'zöld', 'kék'], NAMEK = ['piros', 'zöld', 'kék'];
+    let v = [13, 15, 17], n = 0, total = 45;
+    const xc = [1.7, 5, 8.3], base = 2.7, hmax = 4.0;
+    const neg = (x) => (x < 0 ? '−' + (-x) : String(x));
+    for (let i = 0; i < 3; i++) {
+      const h = () => v[i] / total * hmax;
+      const p = [[xc[i] - 1, base], [xc[i] + 1, base], [xc[i] + 1, () => base + h()], [xc[i] - 1, () => base + h()]]
+        .map((q) => b.create('point', q, {visible: false, withLabel: false}));
+      b.create('polygon', p, {...T, fillColor: COL[i], fillOpacity: 0.55, vertices: {visible: false}, borders: {strokeColor: COL[i], strokeWidth: 2, highlight: false}});
+      b.create('text', [xc[i], () => base + h() + 0.4, () => String(v[i])], {...T, anchorX: 'middle', anchorY: 'middle', fontSize: fs + 3});
+      b.create('text', [xc[i], base - 0.4, NAME[i]], {...T, anchorX: 'middle', anchorY: 'middle', fontSize: fs, strokeColor: COL[i]});
+    }
+    const meet = (i, j) => {
+      const k = 3 - i - j;
+      if (v[i] > 0 && v[j] > 0) { v[i]--; v[j]--; v[k] += 2; n++; }
+      b.update();
+    };
+    const start = (a) => { v = a.slice(); total = a[0] + a[1] + a[2]; n = 0; b.update(); };
+    const btn = (x, y, label, fn) => { const e = b.create('button', [x, y, label, fn], {fixed: true, fontSize: fs - 1, anchorY: 'middle'}); e.rendNodeButton.className = 'btn'; };
+    btn(0.1, 9.7, 'Kezdés: 13, 15, 17', () => start([13, 15, 17]));
+    btn(narrow ? 5.3 : 4.0, 9.7, 'Kezdés: 4, 7, 10', () => start([4, 7, 10]));
+    btn(0.1, narrow ? 8.4 : 8.7, 'piros + zöld', () => meet(0, 1));
+    btn(narrow ? 3.45 : 2.75, narrow ? 8.4 : 8.7, 'piros + kék', () => meet(0, 2));
+    btn(narrow ? 6.65 : 5.3, narrow ? 8.4 : 8.7, 'zöld + kék', () => meet(1, 2));
+    b.create('text', [0.1, 1.6, () => 'Találkozások: ' + n + '   ·   3-as maradékok: ' + v.map((x) => x % 3).join(', ')], {...T, anchorY: 'middle', fontSize: fs});
+    b.create('text', [0.1, 0.95, () => 'P − Z = ' + neg(v[0] - v[1]) + ',   Z − K = ' + neg(v[1] - v[2]) + ',   P − K = ' + neg(v[0] - v[2])], {...T, anchorY: 'middle', fontSize: fs});
+    b.create('text', [0.1, 0.3, () => {
+      const d = [v[0] - v[1], v[1] - v[2], v[0] - v[2]].filter((x) => x % 3 === 0).length;
+      return 'Ezek közül 3-mal osztható: ' + d + ' darab';
+    }], {...T, anchorY: 'middle', fontSize: fs, strokeColor: C.orange});
+    b.create('text', [0.1, -0.35, () => {
+      const z = v.filter((x) => x === 0).length;
+      if (z === 2) return 'Mind a ' + total + ' kaméleon ' + NAMEK[v.findIndex((x) => x > 0)] + '!';
+      return '';
+    }], {...T, anchorY: 'middle', fontSize: fs, strokeColor: C.green});
+  </script>
+  <figcaption>A kaméleonok száma színenként ($P$ piros, $Z$ zöld, $K$ kék). A $13, 15, 17$ kezdésnél figyeld a három különbséget: egyik sem osztható $3$-mal, és ez nem is változik meg. A $4, 7, 10$ kezdésnél próbáld meg elérni, hogy mind kék legyen!</figcaption>
+</figure>
+
+<p>Mi változik egy találkozáskor? Ha például egy piros és egy zöld találkozik, akkor $P$ és $Z$ $1$-gyel csökken, $K$ pedig $2$-vel nő: $(P, Z, K) \to (P - 1,\ Z - 1,\ K + 2)$. Az összeg, $P + Z + K = 45$ nem változik, de ez az invariáns semmit sem tilt, hiszen a célállapotban is $45$ kaméleon van. Nézzük inkább a <strong>különbségeket</strong>! Kövessük például a $P - Z$ különbséget! A táblázat azt mutatja, mennyivel változik egy-egy találkozáskor $P$, $Z$ és $P - Z$:</p>
+<table>
+  <thead><tr><th>ki találkozik</th><th>$P$</th><th>$Z$</th><th>$P - Z$</th></tr></thead>
+  <tbody>
+    <tr><td>piros és zöld</td><td>$-1$</td><td>$-1$</td><td>$0$</td></tr>
+    <tr><td>piros és kék</td><td>$-1$</td><td>$+2$</td><td>$-3$</td></tr>
+    <tr><td>zöld és kék</td><td>$+2$</td><td>$-1$</td><td>$+3$</td></tr>
+  </tbody>
+</table>
+<p>A $P - Z$ különbség tehát minden lépésben a $3$ valamelyik többszörösével változik ($0$, $-3$ vagy $+3$). A maradékos tétel szerint a $3$-as maradéka invariáns, és így az is, hogy <strong>osztható-e $3$-mal</strong>. Ugyanez igaz (a színek szerepét felcserélve) a $Z - K$ és a $P - K$ különbségre is.</p>
+
+<div class="box thm" data-title="a kaméleonok">
+  <p>Ha kezdetben $13$ piros, $15$ zöld és $17$ kék kaméleon van, akkor soha nem lesz mind a $45$ kaméleon ugyanolyan színű.</p>
+</div>
+
+<div class="box proof">
+  <p>Kezdetben a különbségek: $P - Z = -2$, $Z - K = -2$, $P - K = -4$. <strong>Egyik sem osztható $3$-mal.</strong> Az előbb láttuk, hogy mindhárom különbségnél invariáns, osztható-e $3$-mal, ezért egyik különbség sem lesz soha osztható $3$-mal.</p>
+  <p>Ha viszont egyszer minden kaméleon ugyanolyan színű volna, akkor a másik két szín darabszáma $0$ lenne, és e két szám különbsége $0 - 0 = 0$, ami osztható $3$-mal. Ez az invariánsok alapelve szerint nem érhető el.</p>
+</div>
+
+<div class="box note" data-title="ugyanez maradékokkal">
+  <p>Más szemmel is nézhetjük. Egy találkozáskor minden darabszám vagy $1$-gyel csökken, vagy $2$-vel nő. Ez a kettő a $3$-as maradékra ugyanúgy hat, mert $+2 = -1 + 3$. Ezért egy lépésben <em>mindhárom</em> maradék ugyanúgy „lép egyet”. Kezdetben a maradékok $1, 0, 2$: három különböző szám. Ha mind ugyanúgy változik, különbözők is maradnak. A célállapotban, például $(45, 0, 0)$-ban viszont két maradék is $0$ volna.</p>
+</div>
+
+<div class="box example" data-title="ha az invariáns nem tilt">
+  <p><strong>Feladat.</strong> Ha kezdetben $4$ piros, $7$ zöld és $10$ kék kaméleon van, lehet-e mind kék?</p>
+  <p><strong>Megoldás.</strong> Most $P - Z = -3$, osztható $3$-mal, így az invariáns nem tiltja, hogy a végén $P = Z = 0$ legyen. Keressünk konstrukciót! Előbb négyszer egy piros és egy zöld találkozik:
+  $$\begin{aligned}
+  (4, 7, 10) &\to (3, 6, 12) \to (2, 5, 14)\\
+  &\to (1, 4, 16) \to (0, 3, 18).
+  \end{aligned}$$
+  Elfogytak a pirosak, de maradt $3$ zöld. Egy zöld és egy kék találkozása két új pirosat ad: $(0, 3, 18) \to (2, 2, 17)$. Végül kétszer egy piros és egy zöld találkozik: $(2, 2, 17) \to (1, 1, 19) \to (0, 0, 21)$. Mind a $21$ kaméleon kék, $7$ találkozás után.</p>
+  <p><em>Mire figyeljünk?</em> A „nem” válaszhoz invariáns kellett, az „igen” válaszhoz konstrukció. A kettő együtt adja a teljes megoldást.</p>
+</div>
+
+<h2>A módszer</h2>
+
+<div class="box method" data-title="lehetetlenség bizonyítása invariánssal">
+  <ol>
+    <li><strong>Írd le pontosan a rendszert:</strong> mi az állapot, mi a kezdőállapot, melyek a megengedett lépések, és mi a cél?</li>
+    <li><strong>Keress invariánst.</strong> Kísérletezz kis esetekkel, és figyeld, mi nem változik! Gyakori jelöltek: összeg vagy szorzat; paritás; a $3$-mal (vagy más számmal) való osztás maradéka – ilyenkor olyan osztót válassz, amelynek minden változás többszöröse; különbségek; színezés, amelyhez a lépések illeszkednek.</li>
+    <li><strong>Bizonyítsd be, hogy tényleg invariáns:</strong> <em>minden</em> megengedett lépésre, betűkkel, nem csak néhány példán.</li>
+    <li><strong>Hasonlítsd össze a kezdő- és a célállapotot.</strong> Ha az invariáns értéke különbözik, a cél elérhetetlen. Ha megegyezik, keress lépéssorozatot (konstrukciót), vagy egy másik invariánst.</li>
+  </ol>
+</div>
+
+<h2>Gyakori hibák</h2>
+<div class="box warn" data-title="az invariáns nem engedélyez">
+  <p>„Az invariáns a kezdetben és a célban is ugyanannyi, tehát a cél elérhető.” – Ez hibás következtetés. Például a kaméleonoknál az összeg ($45$) mindig ugyanannyi, a $13, 15, 17$ kezdésből mégsem lesz mind egyszínű. Egyezés esetén konstrukció kell.</p>
+</div>
+<div class="box warn" data-title="néhány lépés nem bizonyít">
+  <p>Ha három-négy lépés után egy mennyiség nem változott, az csak sejtés. A kétszerezéses példában aki csak a $+6$ lépéseket próbálja ki, azt hiheti, hogy a $3$-as maradék invariáns – pedig a $2$-vel szorzás megváltoztatja. Az invariánst minden lehetséges lépésre be kell bizonyítani.</p>
+</div>
+<div class="box warn" data-title="nem maga a szám, hanem a maradéka">
+  <p>A kaméleonoknál a $P - Z$ különbség <em>változik</em> ($3$-mal nőhet vagy csökkenhet), tehát ő maga nem invariáns – csak a $3$-as maradéka. Ha valaki azt írja, hogy „a különbség mindig $-2$”, az nem igaz.</p>
+</div>
+<div class="box warn" data-title="rossz színezés">
+  <p>Színezésnél ellenőrizd, hogy a lap <strong>minden helyzetében</strong> (vízszintesen és függőlegesen is, a tábla bármely részén) ugyanannyi mezőt takar-e minden színből. A sakktábla-színezés az $1 \times 3$-as lapokra nem jó, mert a lap hol két sötétet, hol két világosat takar.</p>
+</div>
+
+<h2>Feladatok</h2>
+
+<div class="exercise" data-difficulty="1">
+  <p>Egy asztalon $20$ kavics van egyetlen kupacban. Egy lépésben kiválasztunk egy legalább $2$ kavicsból álló kupacot, és két kisebb kupacra osztjuk. Az alábbiak közül melyik invariáns?</p>
+  <ul class="mc">
+    <li>a kupacok száma</li>
+    <li data-correct>a kavicsok száma összesen</li>
+    <li>a legnagyobb kupac mérete</li>
+    <li>az, hogy van-e páros sok kavicsból álló kupac</li>
+  </ul>
+  <details class="solution"><p>A kettéosztásnál egyetlen kavics sem tűnik el és nem keletkezik, ezért a <strong>kavicsok száma összesen</strong> mindig $20$: ez invariáns. A kupacok száma minden lépésben $1$-gyel nő, tehát nem invariáns. A legnagyobb kupac mérete csökkenhet (a $20$-as kupacot $10 + 10$-re osztva $20$-ról $10$-re). Az utolsó tulajdonság is változhat: kezdetben van páros ($20$ kavicsos) kupac, de ha a $20$-at $9 + 11$-re osztjuk, akkor egyik kupac sem páros.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="1">
+  <p>A táblán az $1, 2, 3, \dots, 20$ számok állnak. Egy lépésben két számot letörlünk, és helyettük felírjuk az összegüket. <strong>a)</strong> Melyik szám marad a végén? <strong>b)</strong> Hány lépés után marad egyetlen szám?</p>
+  <div class="check" data-answer="210" data-label="a)"></div>
+  <div class="check" data-answer="19" data-label="b)" data-unit="lépés"></div>
+  <details class="hint"><p>Mi történik a táblán álló számok összegével egy lépésben? És a számok darabszámával?</p></details>
+  <details class="solution"><p><strong>a)</strong> A táblán álló számok összege invariáns: ha $a$-t és $b$-t töröljük, és a többi szám összege $M$, akkor előtte $a + b + M$, utána $(a + b) + M$ az összeg. Kezdetben az összeg $1 + 2 + \dots + 20$. Párosítsuk a tagokat: $1 + 20 = 2 + 19 = \dots = 10 + 11 = 21$, ez $10$ pár, tehát az összeg $10 \cdot 21 = 210$. A végén egy szám marad, ez maga az összeg: $210$.</p>
+  <p><strong>b)</strong> Minden lépésben $1$-gyel csökken a számok darabszáma, $20$-ról $1$-re tehát $19$ lépés vezet.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="1">
+  <p>Egy szám kezdetben $10$. Egy lépésben hozzáadhatunk $6$-ot, vagy elvehetünk belőle $15$-öt. Az alábbi számok közül melyek érhetők el? (Több jó válasz is lehet.)</p>
+  <ul class="mc">
+    <li data-correct>$1$</li>
+    <li data-correct>$100$</li>
+    <li>$2027$</li>
+    <li>$51$</li>
+  </ul>
+  <details class="hint"><p>A $6$-nak és a $15$-nek melyik közös osztója hasznos?</p></details>
+  <details class="solution"><p>A $6$ és a $15$ is osztható $3$-mal, így a szám minden lépésben $3$ többszörösével változik, a $3$-as maradéka invariáns. Kezdetben $10 = 3 \cdot 3 + 1$, a maradék $1$.</p>
+  <ul>
+    <li>$2027 = 675 \cdot 3 + 2$, a maradéka $2$: nem érhető el.</li>
+    <li>$51 = 17 \cdot 3$, a maradéka $0$: nem érhető el.</li>
+    <li>Az $1$ maradéka $1$, és elérhető: $10 \to 16 \to 1$ ($6$-ot hozzá, $15$-öt el).</li>
+    <li>A $100 = 33 \cdot 3 + 1$ maradéka $1$, és elérhető: $15$-ször $6$-ot hozzáadva $10 + 90 = 100$.</li>
+  </ul>
+  <p>Az invariáns csak a $2027$-et és az $51$-et tiltotta ki; a másik kettőnél konstrukcióval mutattuk meg, hogy elérhetők.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="1">
+  <p>Van egy papírlapunk. Egy lépésben kiválasztjuk az egyik darabot, és ollóval $4$ darabra vágjuk. Az alábbiak közül hány darab papírunk lehet valamikor? (Több jó válasz is lehet.)</p>
+  <ul class="mc">
+    <li data-correct>$100$</li>
+    <li data-correct>$2026$</li>
+    <li>$2027$</li>
+    <li>$300$</li>
+  </ul>
+  <p>Hány lépés után lesz pontosan $2026$ darab papírunk?</p>
+  <div class="check" data-answer="675" data-unit="lépés"></div>
+  <details class="solution"><p>Egy lépésben egy darabból $4$ lesz, tehát a darabok száma $3$-mal nő. A darabszám $3$-as maradéka invariáns; kezdetben $1$ darab van, a maradék $1$. A $2027$ maradéka $2$, a $300$-é $0$, ezek nem fordulhatnak elő. A $100 = 33 \cdot 3 + 1$ és a $2026 = 675 \cdot 3 + 1$ maradéka $1$; ezek elő is fordulnak, hiszen minden lépés pontosan $3$-mal növeli a darabszámot: $33$ lépés után $1 + 99 = 100$, $675$ lépés után $1 + 2025 = 2026$ darab lesz. A második kérdésre a válasz: $675$ lépés.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>A táblán az $1, 2, 3, 4, 5, 6$ számok állnak. Egy lépésben két számot, $a$-t és $b$-t letörlünk, és helyettük felírjuk az $a + b + ab$ számot. Melyik szám marad a végén?</p>
+  <div class="check" data-answer="5039"></div>
+  <details class="hint"><p>Mennyi $(a + 1)(b + 1)$? Kövesd a táblán álló számok $1$-gyel megnövelt értékeinek szorzatát!</p></details>
+  <details class="solution"><p>Mivel $(a + 1)(b + 1) = ab + a + b + 1$, az új szám $1$-gyel megnövelve éppen $(a+1)(b+1)$. Ezért ha $P$ a táblán álló minden $x$ számra az $x + 1$ értékek szorzata, akkor egy lépésben a $P$-ből eltűnő két tényező, $(a+1)$ és $(b+1)$ helyére a szorzatuk kerül, és $P$ nem változik. Kezdetben $P = 2 \cdot 3 \cdot 4 \cdot 5 \cdot 6 \cdot 7 = 5040$. A végén egyetlen $x$ szám marad, és $x + 1 = 5040$, tehát $x = 5039$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>A táblán az $1, 2, \dots, 9$ számok állnak. Egy lépésben két számot letörlünk, és helyettük az összegüknél $1$-gyel nagyobb számot írjuk fel. Melyik szám marad a végén?</p>
+  <div class="check" data-answer="53"></div>
+  <details class="hint"><p>Az összeg most nem invariáns: minden lépésben $1$-gyel nő. Mi az, ami ugyanilyen ütemben csökken?</p></details>
+  <details class="solution"><p>Legyen $S$ a táblán álló számok összege és $N$ a darabszámuk. Egy lépésben $a$ és $b$ helyére $a + b + 1$ kerül, tehát $S$ $1$-gyel nő, $N$ pedig $1$-gyel csökken. Így az $S + N$ összeg nem változik: <strong>invariáns</strong>. Kezdetben $S = 45$ és $N = 9$, tehát $S + N = 54$. A végén $N = 1$, így $S = 54 - 1 = 53$, és ez az egyetlen megmaradt szám. (Ellenőrzés más úton: $8$ lépés van, mindegyik $1$-gyel növeli az összeget, $45 + 8 = 53$.)</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Egy kört $6$ egyforma körcikkre osztunk, és mindegyik körcikkbe teszünk egy érmét. Egy lépésben kiválasztunk két érmét, és mindkettőt átrakjuk egy-egy szomszédos körcikkbe (a kettőt akár ellenkező irányba is). Elérhető-e, hogy mind a $6$ érme ugyanabban a körcikkben legyen?</p>
+  <figure class="svg small" style="max-width:220px">
+    <svg viewBox="0 0 200 200" role="img" aria-label="Hat körcikkre osztott kör, felváltva sötét és világos cikkekkel; minden cikkben egy érme."><path d="M100,100 L100.0,12.0 A88,88 0 0 1 176.2,56.0 Z" fill="var(--accent)" fill-opacity="0.3" stroke="currentColor" stroke-width="1.5"/><circle cx="127.5" cy="52.4" r="11" fill="var(--yellow)" fill-opacity="0.8" stroke="currentColor" stroke-width="1.2"/><path d="M100,100 L176.2,56.0 A88,88 0 0 1 176.2,144.0 Z" fill="none" fill-opacity="0.3" stroke="currentColor" stroke-width="1.5"/><circle cx="155.0" cy="100.0" r="11" fill="var(--yellow)" fill-opacity="0.8" stroke="currentColor" stroke-width="1.2"/><path d="M100,100 L176.2,144.0 A88,88 0 0 1 100.0,188.0 Z" fill="var(--accent)" fill-opacity="0.3" stroke="currentColor" stroke-width="1.5"/><circle cx="127.5" cy="147.6" r="11" fill="var(--yellow)" fill-opacity="0.8" stroke="currentColor" stroke-width="1.2"/><path d="M100,100 L100.0,188.0 A88,88 0 0 1 23.8,144.0 Z" fill="none" fill-opacity="0.3" stroke="currentColor" stroke-width="1.5"/><circle cx="72.5" cy="147.6" r="11" fill="var(--yellow)" fill-opacity="0.8" stroke="currentColor" stroke-width="1.2"/><path d="M100,100 L23.8,144.0 A88,88 0 0 1 23.8,56.0 Z" fill="var(--accent)" fill-opacity="0.3" stroke="currentColor" stroke-width="1.5"/><circle cx="45.0" cy="100.0" r="11" fill="var(--yellow)" fill-opacity="0.8" stroke="currentColor" stroke-width="1.2"/><path d="M100,100 L23.8,56.0 A88,88 0 0 1 100.0,12.0 Z" fill="none" fill-opacity="0.3" stroke="currentColor" stroke-width="1.5"/><circle cx="72.5" cy="52.4" r="11" fill="var(--yellow)" fill-opacity="0.8" stroke="currentColor" stroke-width="1.2"/></svg>
+    <figcaption>A körcikkeket felváltva színezzük.</figcaption>
+  </figure>
+  <ul class="mc">
+    <li>igen</li>
+    <li data-correct>nem</li>
+  </ul>
+  <details class="hint"><p>Színezd a körcikkeket felváltva sötétre és világosra. Hogyan változik a sötét cikkekben lévő érmék száma egy lépésben?</p></details>
+  <details class="solution"><p>Színezzük a körcikkeket felváltva sötétre és világosra; így $3$ sötét és $3$ világos cikk van, és két szomszédos cikk mindig különböző színű. Kövessük a <strong>sötét cikkekben lévő érmék számát</strong>. Egy érme átrakásakor színt vált, ezért ez a szám $1$-gyel nő vagy $1$-gyel csökken. Egy lépésben két érmét rakunk át, így a szám $2$-vel nő, $2$-vel csökken vagy nem változik: a <strong>paritása invariáns</strong>.</p>
+  <p>Kezdetben $3$ érme van sötét cikkben, ez páratlan. Ha mind a $6$ érme egy cikkben volna, a sötét cikkekben $0$ vagy $6$ érme lenne, ez páros. Tehát a cél <strong>nem érhető el</strong>.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Egy másik szigeten $5$ piros, $7$ zöld és $9$ kék kaméleon él, ugyanazokkal a szabályokkal, mint a leckében. Lehet-e egyszer mind a $21$ kaméleon ugyanolyan színű?</p>
+  <ul class="mc">
+    <li>igen, mind piros lehet</li>
+    <li>igen, mind kék lehet</li>
+    <li data-correct>nem, sohasem</li>
+  </ul>
+  <details class="solution"><p>A leckében láttuk, hogy bármely két szín darabszámának különbségénél invariáns, osztható-e $3$-mal (mert egy lépésben a különbség $0$-val, $3$-mal vagy $-3$-mal változik). Kezdetben $P - Z = -2$, $Z - K = -2$, $P - K = -4$: egyik sem osztható $3$-mal. Ha mind egyszínűek volnának, a másik két szín darabszáma $0$ volna, a különbségük $0$, ami osztható $3$-mal. Ezért ez <strong>sohasem</strong> következik be.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Egy $7 \times 7$-es táblából kivágjuk a $b1$ mezőt (az alsó sorban a bal sarok melletti mezőt). Lefedhető-e a maradék $48$ mező $16$ darab $1 \times 3$-as lappal?</p>
+  <ul class="mc">
+    <li>igen</li>
+    <li data-correct>nem</li>
+  </ul>
+  <details class="hint"><p>Használd a háromszínű átlós színezést, és számold meg a színeket a csíkok hosszából!</p></details>
+  <details class="solution"><p>Színezzük a táblát a leckében tanult háromszínű átlós színezéssel (az oszlopszám és a sorszám összegének $3$-as maradéka szerint). A $7 \times 7$-es táblán az összeg $2$-től $14$-ig terjed, a csíkok hossza $1, 2, 3, 4, 5, 6, 7, 6, 5, 4, 3, 2, 1$.</p>
+  <ul>
+    <li>piros (összeg $2, 5, 8, 11, 14$): $1 + 4 + 7 + 4 + 1 = 17$ mező,</li>
+    <li>sárga (összeg $3, 6, 9, 12$): $2 + 5 + 6 + 3 = 16$ mező,</li>
+    <li>kék (összeg $4, 7, 10, 13$): $3 + 6 + 5 + 2 = 16$ mező.</li>
+  </ul>
+  <p>A $b1$ mezőhöz $2 + 1 = 3$ tartozik, ez sárga. Kivágása után $17$ piros, $15$ sárga és $16$ kék mező marad. A $16$ lap mindegyike pontosan egy sárga mezőt takarna, összesen $16$ különbözőt, de csak $15$ sárga mező van. Tehát a lefedés <strong>lehetetlen</strong>.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="3">
+  <p>Egy szigeten $2$ piros, $5$ zöld és $8$ kék kaméleon él (a szabályok a leckében leírtak). Legalább hány találkozás után lehet mind a $15$ kaméleon piros?</p>
+  <div class="check" data-answer="8" data-unit="találkozás"></div>
+  <details class="hint"><p>Egy találkozásnál a pirosak száma vagy $2$-vel nő, vagy $1$-gyel csökken. Legyen $k$ az első, $l$ a második fajta találkozások száma. Milyen egyenletet kapsz?</p></details>
+  <details class="solution"><p><strong>Alsó becslés.</strong> Ha egy zöld és egy kék találkozik, a pirosak száma $2$-vel nő; ha egy piros találkozik valakivel, $1$-gyel csökken. Legyen az első fajta találkozások száma $k$, a másodiké $l$. A pirosak száma $2$-ről $15$-re nő, ezért
+  $$2 + 2k - l = 15, \quad\text{azaz}\quad 2k - l = 13.$$
+  Mivel $2k$ páros és $13$ páratlan, $l$ páratlan, így $l \ge 1$. Ekkor $2k = 13 + l \ge 14$, tehát $k \ge 7$. A találkozások száma $k + l \ge 7 + 1 = 8$.</p>
+  <p><strong>$8$ találkozás elég.</strong> Az állapotokat (piros, zöld, kék) alakban írva: ötször egy zöld és egy kék találkozik:
+  $$\begin{aligned}
+  (2, 5, 8) &\to (4, 4, 7) \to (6, 3, 6) \to (8, 2, 5)\\
+  &\to (10, 1, 4) \to (12, 0, 3);
+  \end{aligned}$$
+  aztán egy piros és egy kék: $(12, 0, 3) \to (11, 2, 2)$; végül kétszer egy zöld és egy kék: $(11, 2, 2) \to (13, 1, 1) \to (15, 0, 0)$. Ez $5 + 1 + 2 = 8$ találkozás. A válasz: $8$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="3">
+  <p>Lefedhető-e egy $10 \times 10$-es tábla $25$ darab $1 \times 4$-es lappal (egy ilyen lap egy sorban vagy egy oszlopban négy egymást követő mezőt takar)?</p>
+  <ul class="mc">
+    <li>igen</li>
+    <li data-correct>nem</li>
+  </ul>
+  <details class="hint"><p>Színezz négy színnel: a mező színét az oszlopszám és a sorszám összegének $4$-es maradéka döntse el!</p></details>
+  <details class="solution"><p>Színezzük a mezőket négy színnel az oszlopszám és a sorszám összegének $4$-es maradéka szerint. Egy $1 \times 4$-es lap négy mezőjéhez négy egymást követő egész szám tartozik, $s, s+1, s+2, s+3$; ezek $4$-es maradékai mind különbözők (a maradék lépésenként $1$-gyel nő, és a $3$ után a $0$ következik). Tehát <strong>minden lap mind a négy színből pontosan egyet takar</strong>, és egy lefedésben a $25$ lap minden színből pontosan $25$ mezőt takarna.</p>
+  <p>Számoljuk meg a színeket! Az összeg $2$-től $20$-ig terjed, a csíkok hossza $1, 2, \dots, 10, 9, \dots, 1$. A $4$-es maradék szerint:</p>
+  <ul>
+    <li>maradék $0$ (összeg $4, 8, 12, 16, 20$): $3 + 7 + 9 + 5 + 1 = 25$,</li>
+    <li>maradék $1$ (összeg $5, 9, 13, 17$): $4 + 8 + 8 + 4 = 24$,</li>
+    <li>maradék $2$ (összeg $2, 6, 10, 14, 18$): $1 + 5 + 9 + 7 + 3 = 25$,</li>
+    <li>maradék $3$ (összeg $3, 7, 11, 15, 19$): $2 + 6 + 10 + 6 + 2 = 26$.</li>
+  </ul>
+  <p>Ellenőrzés: $25 + 24 + 25 + 26 = 100$. Mivel nem minden szín $25$-ször fordul elő (az egyik csak $24$-szer), a lefedés <strong>lehetetlen</strong>.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="3">
+  <p>Egy $3 \times 3$-as táblázat minden mezőjében kezdetben $0$ áll. Egy lépésben kiválasztjuk a táblázat négy $2 \times 2$-es négyzetének egyikét, és a benne álló négy szám mindegyikét $1$-gyel növeljük.</p>
+  <figure class="svg small">
+    <svg viewBox="0 0 280 112" role="img" aria-label="Egy lépés: a csupa nulla 3-szor 3-as táblázat bal felső 2-szer 2-es négyzetében minden szám 1-gyel nő."><rect x="10" y="4" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.2"/><text x="27" y="26.5" text-anchor="middle" font-size="16" fill="currentColor">0</text><rect x="44" y="4" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.2"/><text x="61" y="26.5" text-anchor="middle" font-size="16" fill="currentColor">0</text><rect x="78" y="4" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.2"/><text x="95" y="26.5" text-anchor="middle" font-size="16" fill="currentColor">0</text><rect x="10" y="38" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.2"/><text x="27" y="60.5" text-anchor="middle" font-size="16" fill="currentColor">0</text><rect x="44" y="38" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.2"/><text x="61" y="60.5" text-anchor="middle" font-size="16" fill="currentColor">0</text><rect x="78" y="38" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.2"/><text x="95" y="60.5" text-anchor="middle" font-size="16" fill="currentColor">0</text><rect x="10" y="72" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.2"/><text x="27" y="94.5" text-anchor="middle" font-size="16" fill="currentColor">0</text><rect x="44" y="72" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.2"/><text x="61" y="94.5" text-anchor="middle" font-size="16" fill="currentColor">0</text><rect x="78" y="72" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.2"/><text x="95" y="94.5" text-anchor="middle" font-size="16" fill="currentColor">0</text><path d="M124,55 L152,55" stroke="currentColor" stroke-width="2"/><path d="M146,49 L154,55 L146,61" fill="none" stroke="currentColor" stroke-width="2"/><rect x="166" y="4" width="68" height="68" fill="var(--def-soft)"/><rect x="166" y="4" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.2"/><text x="183" y="26.5" text-anchor="middle" font-size="16" fill="currentColor">1</text><rect x="200" y="4" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.2"/><text x="217" y="26.5" text-anchor="middle" font-size="16" fill="currentColor">1</text><rect x="234" y="4" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.2"/><text x="251" y="26.5" text-anchor="middle" font-size="16" fill="currentColor">0</text><rect x="166" y="38" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.2"/><text x="183" y="60.5" text-anchor="middle" font-size="16" fill="currentColor">1</text><rect x="200" y="38" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.2"/><text x="217" y="60.5" text-anchor="middle" font-size="16" fill="currentColor">1</text><rect x="234" y="38" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.2"/><text x="251" y="60.5" text-anchor="middle" font-size="16" fill="currentColor">0</text><rect x="166" y="72" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.2"/><text x="183" y="94.5" text-anchor="middle" font-size="16" fill="currentColor">0</text><rect x="200" y="72" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.2"/><text x="217" y="94.5" text-anchor="middle" font-size="16" fill="currentColor">0</text><rect x="234" y="72" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.2"/><text x="251" y="94.5" text-anchor="middle" font-size="16" fill="currentColor">0</text><rect x="166" y="4" width="68" height="68" fill="none" stroke="var(--def)" stroke-width="3"/></svg>
+    <figcaption>Egy lépés: a bal felső $2 \times 2$-es négyzet számai nőnek.</figcaption>
+  </figure>
+  <p><strong>a)</strong> Elérhető-e, hogy mind a kilenc mezőben ugyanaz a pozitív egész szám álljon?</p>
+  <ul class="mc">
+    <li>igen</li>
+    <li data-correct>nem</li>
+  </ul>
+  <p><strong>b)</strong> Elérhető-e az alábbi táblázat? Ha igen, hány lépésben?</p>
+  $$\begin{array}{|c|c|c|} \hline 1 & 3 & 2 \\ \hline 3 & 7 & 4 \\ \hline 2 & 4 & 2 \\ \hline \end{array}$$
+  <div class="check" data-answer="7" data-unit="lépés"></div>
+  <details class="hint"><p>Mindegyik $2 \times 2$-es négyzetben hány sarokmező, hány oldalsó mező és hány középső mező van?</p></details>
+  <details class="solution"><p><strong>a)</strong> Mind a négy $2 \times 2$-es négyzet pontosan egy sarokmezőt, két oldalsó (nem sarok, nem közép) mezőt és a középső mezőt tartalmazza. Egy lépésben tehát a négy sarokmezőben álló számok összege $1$-gyel nő, és a középső szám is $1$-gyel nő. Ezért a <strong>(sarokszámok összege) $-$ (középső szám)</strong> különbség invariáns, és kezdetben $0$. Ha minden mezőben ugyanaz az $n \gt 0$ szám állna, ez a különbség $4n - n = 3n$ volna, ami nem $0$. Tehát <strong>nem érhető el</strong>.</p>
+  <p><strong>b)</strong> A bal felső sarokmező csak a bal felső $2 \times 2$-es négyzetben van benne, ezért ezt a négyzetet pontosan annyiszor kell választani, amennyi a bal felső szám: $1$-szer. Ugyanígy a jobb felső négyzetet $2$-szer, a bal alsót $2$-szer, a jobb alsót $2$-szer. Ellenőrizzük, hogy ez valóban a megadott táblázatot adja: a felső középső mező a két felső négyzetben van, $1 + 2 = 3$ ✓; a bal középső a két bal oldaliban, $1 + 2 = 3$ ✓; a jobb középső $2 + 2 = 4$ ✓; az alsó középső $2 + 2 = 4$ ✓; a középső mindegyikben, $1 + 2 + 2 + 2 = 7$ ✓. Tehát elérhető, és a lépések száma $1 + 2 + 2 + 2 = 7$. (Másképp is látszik: minden lépés $4$-gyel növeli a számok összegét, és a táblázatban az összeg $28 = 7 \cdot 4$, így más lépésszám nem is jöhet szóba.)</p></details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="bizonyítás">
+  <p>A sakktábláról egyetlen mezőt vágunk ki, és a maradék $63$ mezőt sikerült lefedni $21$ darab $1 \times 3$-as lappal. Bizonyítsd be, hogy a kivágott mező csak a $c3$, $c6$, $f3$ vagy $f6$ lehetett! Hány ilyen mező van?</p>
+  <div class="check" data-answer="4" data-unit="mező"></div>
+  <details class="hint"><p>Használd a leckében látott színezést és a vízszintes középvonalra tükrözött párját is! Melyik mezőt kell kivágni ahhoz, hogy mindkét színezésben mindhárom szín $21$-szer forduljon elő?</p></details>
+  <details class="solution"><p><strong>Első színezés.</strong> A háromszínű átlós színezésben $21$ piros, $22$ sárga és $21$ kék mező van. A $21$ lap minden színből pontosan $21$ mezőt takar, ezért a kivágás után minden színből $21$ mezőnek kell maradnia. Ez csak akkor lehet, ha a kivágott mező <strong>sárga</strong>, vagyis az oszlopszámának és a sorszámának összege osztható $3$-mal.</p>
+  <p><strong>Második színezés.</strong> Tükrözzük a színezést a tábla vízszintes középvonalára: a tükrözés az $r$-edik sort a $(9 - r)$-edikbe viszi. A tükrözött színezésben is minden lap minden színből egyet takar, és a színek darabszáma ugyanúgy $21$, $22$, $21$, a sárga a $22$-es. Ugyanazzal az érvvel a kivágott mezőnek ebben a színezésben is sárgának kell lennie. Az $r$-edik sorban, $o$-adik oszlopban álló mező a tükrözött színezésben olyan színű, mint az eredetiben az $o$-adik oszlop $(9 - r)$-edik mezője, tehát akkor sárga, ha $o + 9 - r$ osztható $3$-mal. Mivel a $9$ osztható $3$-mal, ez ugyanazt jelenti, mint hogy $o - r$ osztható $3$-mal.</p>
+  <p><strong>A két feltétel együtt.</strong> Tehát $o + r$ és $o - r$ is osztható $3$-mal. Ekkor az összegük, $2o$ is osztható $3$-mal. Ebből következik, hogy $o$ is osztható $3$-mal: ha $o$ maradéka $1$ volna, $2o$ maradéka a $2 \cdot 1 = 2$ maradéka, azaz $2$ lenne; ha $o$ maradéka $2$ volna, $2o$ maradéka a $2 \cdot 2 = 4$ maradéka, azaz $1$ lenne. Hasonlóan a különbségük, $2r$ is osztható $3$-mal, így $r$ is. Az $1, 2, \dots, 8$ számok közül a $3$-mal oszthatók a $3$ és a $6$, tehát $o \in \{3, 6\}$ és $r \in \{3, 6\}$: a $3.$ oszlop a $c$, a $6.$ az $f$. A kivágott mező tehát csak $c3$, $c6$, $f3$ vagy $f6$ lehet – ez $4$ mező. (Megfordítva is igaz, hogy ezek bármelyikének kivágása után a tábla lefedhető; ezt egy konkrét lerakással lehet megmutatni.)</p></details>
+</div>
+
+<h2>Összefoglalás</h2>
+<div class="box summary">
+  <ul>
+    <li>Egy <strong>lépésenként változó rendszert</strong> az állapotok, a kezdőállapot és a megengedett lépések adnak meg. Egy állapot elérhető, ha véges sok lépéssel eljutunk hozzá.</li>
+    <li>Az <strong>invariáns</strong> olyan mennyiség vagy tulajdonság, amelyet egyetlen megengedett lépés sem változtat meg. Ha az értéke a célállapotban más, mint a kezdetben, a cél <strong>elérhetetlen</strong> – ez minden lépéssorozatra egyszerre bizonyít.</li>
+    <li>Az invariáns csak <strong>tiltani</strong> tud. Ha nem tilt, a lehetőséget konstrukcióval kell megmutatni.</li>
+    <li>Táblára írt számoknál gyakori invariáns az <strong>összeg</strong> vagy egy ügyes <strong>szorzat</strong> (például az $a + b + ab$ szabálynál az $x + 1$ értékek szorzata).</li>
+    <li><strong>Maradék mint invariáns:</strong> ha egy szám minden lépésben $m$ többszörösével változik, a maradéka $m$-mel osztva nem változik. A paritás ennek $m = 2$ esete. Néha csak egy tulajdonság marad meg (például: „nem osztható $3$-mal”).</li>
+    <li><strong>Színezéses érvelés:</strong> olyan színezést keresünk, amelyben minden lap minden színből ugyanannyit takar; ha a színek száma nem egyezik, a lefedés lehetetlen. Az $1 \times 3$-as lapokhoz a háromszínű átlós színezés illik.</li>
+    <li><strong>Kaméleonok:</strong> két darabszám különbsége mindig $3$ többszörösével változik, ezért invariáns, hogy osztható-e $3$-mal.</li>
+  </ul>
+</div>
+
+</main>
+</body>
+</html>

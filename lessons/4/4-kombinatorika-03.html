@@ -1,0 +1,711 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rekurzió az összeszámlálásban</title>
+<link rel="stylesheet" href="../../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../vendor/jsxgraph/jsxgraph.css">
+<link rel="stylesheet" href="../../assets/css/main.css">
+<script defer src="../../vendor/katex/katex.min.js"></script>
+<script defer src="../../vendor/katex/contrib/auto-render.min.js"></script>
+<script defer src="../../vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../../curriculum/curriculum.js"></script>
+<script defer src="../../assets/js/app.js"></script>
+</head>
+<body data-lesson="4-kombinatorika-03">
+<main class="lesson">
+
+<h1>Rekurzió az összeszámlálásban</h1>
+<p class="lead">Vannak összeszámlálási feladatok, amelyekre nincs kéznél kész képlet, és a lehetőségek felsorolása is reménytelenül hosszú. Ilyenkor gyakran az segít, ha a feladatot <em>kisebb, ugyanilyen</em> feladatokra vezetjük vissza: az $n$-es eset eredményét a kisebb esetek eredményeiből építjük fel. Ebben a leckében így számoljuk össze a lépcsőzéseket, a dominós lefedéseket, a Hanoi tornyai lépéseit és a sík egyenesekkel kapott részeit – a kapott képleteket pedig teljes indukcióval bizonyítjuk.</p>
+
+<h2>Miért érdekes?</h2>
+<p>Egy $10$ fokú lépcsőn megyünk fel. Minden lépéssel vagy $1$, vagy $2$ lépcsőfokot lépünk feljebb. Hányféleképpen juthatunk fel a tetejére? (Két feljutás különböző, ha a lépések sorozata különböző: az $1, 2, 2, \ldots$ és a $2, 1, 2, \ldots$ más-más feljutás.)</p>
+<p>Az első ötlet a felsorolás – de már $5$ lépcsőfoknál is $8$ feljutás van, $10$-nél pedig annyi, hogy könnyen kihagyunk vagy kétszer számolunk egyet. Kész képletünk sincs: a lépések száma sem rögzített (lehet $5$ és $10$ is), így a sorbarendezések és kiválasztások képletei nem alkalmazhatók közvetlenül.</p>
+<p>A megoldás kulcsa egy egyszerű kérdés: <strong>mi az első lépés?</strong> Ha $1$ fokot lépünk, akkor utána egy $9$ fokú lépcső marad; ha $2$-t, akkor egy $8$ fokú. A $10$ fokú lépcső feladatát tehát visszavezettük két <em>kisebb, ugyanilyen</em> feladatra. Ez a <strong>rekurzív összeszámlálás</strong> ötlete – és a lecke végére azt is látni fogjuk, hogy ennek a gondolatnak a „bizonyítási párja” éppen a teljes indukció.</p>
+
+<h2>Lépcsőzés: az első lépés szerint</h2>
+<p>Jelölje $a_n$ azt, hogy hányféleképpen lehet feljutni egy $n$ fokú lépcsőn, ha minden lépés $1$ vagy $2$ fokos. A feljutást a lépések sorozatával írjuk le; például az $1, 2, 1$ azt jelenti, hogy előbb $1$, aztán $2$, végül ismét $1$ fokot lépünk – ez egy $4$ fokú lépcső egyik feljutása. Kis $n$-ekre felsorolhatjuk az összeset:</p>
+<table>
+  <thead><tr><th>$n$</th><th>a feljutások</th><th>$a_n$</th></tr></thead>
+  <tbody>
+    <tr><td>$1$</td><td>$1$</td><td>$1$</td></tr>
+    <tr><td>$2$</td><td>$1,1$ &nbsp;·&nbsp; $2$</td><td>$2$</td></tr>
+    <tr><td>$3$</td><td>$1,1,1$ &nbsp;·&nbsp; $1,2$ &nbsp;·&nbsp; $2,1$</td><td>$3$</td></tr>
+    <tr><td>$4$</td><td>$1,1,1,1$ &nbsp;·&nbsp; $1,1,2$ &nbsp;·&nbsp; $1,2,1$ &nbsp;·&nbsp; $2,1,1$ &nbsp;·&nbsp; $2,2$</td><td>$5$</td></tr>
+  </tbody>
+</table>
+<p>Figyeld meg a $4$-es sort! Az első három feljutás $1$-gyel kezdődik, és ha az első lépést elhagyjuk, éppen a $3$ fokú lépcső három feljutását kapjuk ($1,1,1$; $1,2$; $2,1$). Az utolsó kettő $2$-vel kezdődik, és az első lépés nélkül a $2$ fokú lépcső két feljutása marad ($1,1$; $2$). Így $a_4 = a_3 + a_2 = 3 + 2$.</p>
+
+<figure class="svg">
+  <svg viewBox="0 0 300 206" role="img" aria-label="Lépcső hat fokkal. A földről két ív indul: egy kék az első fokra (1-es lépés), egy narancs a második fokra (2-es lépés).">
+    <path d="M10,180 H50 V155 H90 V130 H130 V105 H170 V80 H210 V55 H250 V30 H290 V202 H10 Z" fill="var(--def-soft)" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+    <g font-size="12" fill="var(--fg-muted)" text-anchor="middle">
+      <text x="30" y="194">0</text><text x="70" y="171">1</text><text x="110" y="146">2</text><text x="150" y="121">3</text><text x="190" y="96">4</text><text x="230" y="71">5</text><text x="270" y="46">6</text>
+    </g>
+    <circle cx="30" cy="176" r="4" fill="currentColor"/>
+    <path d="M32,172 Q48,130 68,150" fill="none" stroke="var(--blue)" stroke-width="2.5"/>
+    <polygon points="70,152 62,149 67,143" fill="var(--blue)"/>
+    <path d="M30,171 Q66,90 108,125" fill="none" stroke="var(--orange)" stroke-width="2.5"/>
+    <polygon points="110,127 101,126 105,119" fill="var(--orange)"/>
+    <text x="22" y="150" font-size="15" fill="var(--blue)" font-weight="bold">1</text>
+    <text x="62" y="104" font-size="15" fill="var(--orange)" font-weight="bold">2</text>
+    <text x="10" y="22" font-size="13" fill="var(--blue)">1-es első lépés: utána <tspan font-style="italic">n</tspan> − 1 fok marad</text>
+    <text x="10" y="42" font-size="13" fill="var(--orange)">2-es első lépés: utána <tspan font-style="italic">n</tspan> − 2 fok marad</text>
+  </svg>
+  <figcaption>Minden feljutás pontosan egyféle első lépéssel kezdődik. A kék esetben a $2$-es lépcsőfoktól kezdve egy $n-1$ fokú, a narancs esetben a $2$-estől kezdve egy $n-2$ fokú lépcsőn kell feljutnunk.</figcaption>
+</figure>
+
+<div class="box thm" data-title="a lépcsőzés rekurziója">
+  <p>Az $1$ vagy $2$ fokos lépésekkel történő feljutások számára $a_1 = 1$, $a_2 = 2$, és minden $n \ge 3$ egészre
+  $$a_n = a_{n-1} + a_{n-2}.$$</p>
+</div>
+<div class="box proof">
+  <p>Az $a_1 = 1$ és $a_2 = 2$ értéket a táblázatban felsorolással kaptuk. Legyen $n \ge 3$, és osszuk két csoportba az $n$ fokú lépcső feljutásait az első lépés szerint.</p>
+  <p><em>1. csoport: az első lépés $1$ fokos.</em> Ha egy ilyen feljutásból elhagyjuk az első lépést, a megmaradó lépések az $1$. foktól az $n$-edikig visznek, tehát egy $n-1$ fokú lépcső feljutását adják. Megfordítva: egy $n-1$ fokú lépcső bármely feljutása elé egy $1$-est írva az $n$ fokú lépcső egy $1$-gyel kezdődő feljutását kapjuk. Ez a megfeleltetés kölcsönösen egyértelmű (az elhagyás és az elé írás egymás fordítottjai), ezért az 1. csoportban pontosan $a_{n-1}$ feljutás van.</p>
+  <p><em>2. csoport: az első lépés $2$ fokos.</em> Ugyanígy, az első lépést elhagyva egy $n-2$ fokú lépcső feljutását kapjuk, és ez is kölcsönösen egyértelmű megfeleltetés; itt $n - 2 \ge 1$, ezért van értelme. A 2. csoportban tehát $a_{n-2}$ feljutás van.</p>
+  <p>Minden feljutás pontosan az egyik csoportba tartozik (az első lépés vagy $1$, vagy $2$, de nem mindkettő), így az összeadási szabály szerint $a_n = a_{n-1} + a_{n-2}$.</p>
+</div>
+
+<p>A rekurzió birtokában már semmit sem kell felsorolni, csak összeadni. Minden új szám az előző kettő összege:</p>
+<table>
+  <thead><tr><th>$n$</th><td>$1$</td><td>$2$</td><td>$3$</td><td>$4$</td><td>$5$</td><td>$6$</td><td>$7$</td><td>$8$</td><td>$9$</td><td>$10$</td></tr></thead>
+  <tbody><tr><th>$a_n$</th><td>$1$</td><td>$2$</td><td>$3$</td><td>$5$</td><td>$8$</td><td>$13$</td><td>$21$</td><td>$34$</td><td>$55$</td><td>$89$</td></tr></tbody>
+</table>
+<p>A bevezető kérdésre tehát a válasz: a $10$ fokú lépcsőn $89$-féleképpen juthatunk fel.</p>
+
+<div class="box def" data-title="rekurzív összeszámlálás">
+  <p>Egy $n$-től függő összeszámlálási feladatot <strong>rekurzívan</strong> oldunk meg, ha az $n$-es eset lehetőségeit (általában az első vagy az utolsó lépés, darab, elem szerint) olyan esetekre bontjuk, amelyek mindegyike egy <em>kisebb</em> méretű, ugyanilyen feladat. Így egy <strong>rekurziót</strong> kapunk: egy összefüggést, amely az $n$-hez tartozó számot a kisebb indexekhez tartozókból fejezi ki. A rekurzió a <strong>kezdőértékekkel</strong> együtt (amelyeket közvetlenül számolunk ki) minden tagot egyértelműen meghatároz.</p>
+</div>
+
+<div class="box note" data-title="hány kezdőérték kell?">
+  <p>Annyi, ahány előző tagra a rekurzió támaszkodik. Az $a_n = a_{n-1} + a_{n-2}$ szabály két előző tagot használ, ezért két kezdőérték kell: $a_1$ és $a_2$. Ha csak $a_1 = 1$-et ismernénk, az $a_2$-t a szabály nem tudná megadni (az „$a_0$” még nincs értelmezve).</p>
+  <p>Kényelmes megállapodás az $a_0 = 1$: egy $0$ fokú lépcsőn egyféleképpen „jutunk fel” – úgy, hogy nem lépünk semmit. Ezzel $a_2 = a_1 + a_0 = 2$ is a szabályból jön. Ez megállapodás, nem következmény; a lényeg, hogy összhangban van a rekurzióval.</p>
+</div>
+
+<h2>A Fibonacci-sorozat</h2>
+<p>Az $1, 2, 3, 5, 8, 13, \ldots$ számok ismerősek lehetnek a sorozatokról tanultakból: ez – egy tag eltolással – a híres Fibonacci-sorozat.</p>
+
+<div class="box def" data-title="Fibonacci-sorozat">
+  <p>A <strong>Fibonacci-sorozat</strong> tagjai $F_1 = 1$, $F_2 = 1$, és minden $n \ge 1$ egészre
+  $$F_{n+2} = F_{n+1} + F_n.$$</p>
+</div>
+<p>(A sorozatoknál kis $f$-fel jelöltük; most a szokásos nagy $F$-et írjuk, hogy ne keverjük a függvények $f$ jelölésével.) Az első tagok:</p>
+<table>
+  <thead><tr><th>$n$</th><td>$1$</td><td>$2$</td><td>$3$</td><td>$4$</td><td>$5$</td><td>$6$</td><td>$7$</td><td>$8$</td><td>$9$</td><td>$10$</td><td>$11$</td><td>$12$</td></tr></thead>
+  <tbody><tr><th>$F_n$</th><td>$1$</td><td>$1$</td><td>$2$</td><td>$3$</td><td>$5$</td><td>$8$</td><td>$13$</td><td>$21$</td><td>$34$</td><td>$55$</td><td>$89$</td><td>$144$</td></tr></tbody>
+</table>
+<p>A táblázatokat összevetve úgy tűnik, hogy $a_n = F_{n+1}$. Ezt bizonyítani kell – és a bizonyításban egy fontos fogást is megismerünk.</p>
+
+<div class="box thm" data-title="a lépcsőzés és a Fibonacci-számok">
+  <p>Minden pozitív egész $n$-re $a_n = F_{n+1}$.</p>
+</div>
+<div class="box proof">
+  <p>Az egyszerű „$A(n)$: $a_n = F_{n+1}$” állítással az indukciós lépés elakadna: $a_{k+1}$ kiszámításához <em>két</em> előző tag kell ($a_k$ és $a_{k-1}$), a feltevés viszont csak egyről szól. Ezért az állításba két szomszédos tagot teszünk bele:</p>
+  <p>$A(n)$: $a_n = F_{n+1}$ <strong>és</strong> $a_{n+1} = F_{n+2}$.</p>
+  <p><strong>Kezdőlépés.</strong> $n = 1$: $a_1 = 1 = F_2$ és $a_2 = 2 = F_3$. Igaz.</p>
+  <p><strong>Indukciós feltevés.</strong> Valamely $k \ge 1$-re $a_k = F_{k+1}$ és $a_{k+1} = F_{k+2}$.</p>
+  <p><strong>Indukciós állítás.</strong> $a_{k+1} = F_{k+2}$ és $a_{k+2} = F_{k+3}$.</p>
+  <p><strong>Lépés.</strong> Az első egyenlőség a feltevés része. A másodikhoz a lépcsőzés rekurzióját ($k + 2 \ge 3$), a feltevést és a Fibonacci-sorozat szabályát használjuk:
+  $$\begin{aligned}a_{k+2} &= a_{k+1} + a_k\\ &= F_{k+2} + F_{k+1} = F_{k+3}.\end{aligned}$$</p>
+  <p>Az indukció elve szerint $A(n)$ minden $n \ge 1$-re igaz, így speciálisan $a_n = F_{n+1}$ minden pozitív egész $n$-re.</p>
+</div>
+
+<div class="box note" data-title="a „páros” indukció">
+  <p>A fenti fogás általános: ha egy sorozatot két előző tagjából számolunk, akkor az indukciós állításba két egymást követő tagot veszünk fel. A dominók nyelvén: most nem egyetlen dominó dönti fel a következőt, hanem mindig két szomszédos dominó együtt a harmadikat – ezért kezdetben is kettőt kell meglökni (két kezdőérték!).</p>
+  <p>A bizonyítás lényege valójában ennyi: <strong>két sorozat, amely ugyanazzal a két kezdőértékkel indul, és ugyanazt a „két előző tag összege” szabályt követi, tagról tagra megegyezik.</strong> Ezt a későbbiekben röviden így mondjuk: „a két sorozat kezdőértékei és rekurziója azonos”.</p>
+</div>
+
+<div class="box history">
+  <p>A sorozat Leonardo Pisano (közismert nevén Fibonacci) olasz matematikusról kapta a nevét, aki $1202$-ben megjelent <em>Liber Abaci</em> című könyvében egy nyúlpopulációval kapcsolatos feladatban írta le: minden nyúlpár a második hónapjától kezdve havonta egy új párt hoz világra – hány pár lesz egy év múlva? A „Fibonacci-sorozat” elnevezést csak a $19.$ században adta Édouard Lucas francia matematikus – ugyanaz, aki a lecke egy későbbi részében szereplő Hanoi tornyai játékot is kitalálta. Hasonló összeszámlálásokra (rövid és hosszú szótagokból álló versritmusok száma) már jóval korábban, indiai tudósok is eljutottak.</p>
+</div>
+
+<h2>Dominók a 2 × <em>n</em>-es táblán</h2>
+<p>Egy $2 \times n$-es táblát (két sor, $n$ oszlop) $1 \times 2$-es dominókkal fedünk le hézag és átfedés nélkül. Jelölje $d_n$ a lefedések számát. Egy dominó vagy <em>függőlegesen</em> áll (egy oszlop két mezőjét takarja), vagy <em>vízszintesen</em> (egy sor két szomszédos mezőjét). Kis esetek: $d_1 = 1$ (egy függőleges dominó), $d_2 = 2$ (két függőleges vagy két vízszintes), $d_3 = 3$.</p>
+
+<figure class="svg">
+  <svg viewBox="0 0 380 172" role="img" aria-label="A 2×4-es tábla öt lefedése két csoportban: három, amelyben az első oszlop függőleges dominó, és kettő, amelyben a bal oldalon két vízszintes dominó áll egymás alatt.">
+    <text x="10" y="20" font-size="13" fill="currentColor">bal felső mező függőleges dominón:</text>
+    <text x="10" y="110" font-size="13" fill="currentColor">bal felső mező vízszintes dominón (alatta is az):</text>
+    <rect x="10" y="30" width="80" height="40" fill="none" stroke="var(--fg-muted)" stroke-width="1" stroke-dasharray="2 2"/><rect x="12" y="32" width="16" height="36" rx="3" fill="var(--def-soft)" stroke="var(--def)" stroke-width="2"/><rect x="32" y="32" width="16" height="36" rx="3" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="52" y="32" width="16" height="36" rx="3" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="72" y="32" width="16" height="36" rx="3" fill="none" stroke="currentColor" stroke-width="1.5"/>
+    <rect x="110" y="30" width="80" height="40" fill="none" stroke="var(--fg-muted)" stroke-width="1" stroke-dasharray="2 2"/><rect x="112" y="32" width="16" height="36" rx="3" fill="var(--def-soft)" stroke="var(--def)" stroke-width="2"/><rect x="132" y="32" width="16" height="36" rx="3" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="152" y="32" width="36" height="16" rx="3" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="152" y="52" width="36" height="16" rx="3" fill="none" stroke="currentColor" stroke-width="1.5"/>
+    <rect x="210" y="30" width="80" height="40" fill="none" stroke="var(--fg-muted)" stroke-width="1" stroke-dasharray="2 2"/><rect x="212" y="32" width="16" height="36" rx="3" fill="var(--def-soft)" stroke="var(--def)" stroke-width="2"/><rect x="232" y="32" width="36" height="16" rx="3" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="232" y="52" width="36" height="16" rx="3" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="272" y="32" width="16" height="36" rx="3" fill="none" stroke="currentColor" stroke-width="1.5"/>
+    <rect x="10" y="120" width="80" height="40" fill="none" stroke="var(--fg-muted)" stroke-width="1" stroke-dasharray="2 2"/><rect x="12" y="122" width="36" height="16" rx="3" fill="var(--def-soft)" stroke="var(--def)" stroke-width="2"/><rect x="12" y="142" width="36" height="16" rx="3" fill="var(--def-soft)" stroke="var(--def)" stroke-width="2"/><rect x="52" y="122" width="16" height="36" rx="3" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="72" y="122" width="16" height="36" rx="3" fill="none" stroke="currentColor" stroke-width="1.5"/>
+    <rect x="110" y="120" width="80" height="40" fill="none" stroke="var(--fg-muted)" stroke-width="1" stroke-dasharray="2 2"/><rect x="112" y="122" width="36" height="16" rx="3" fill="var(--def-soft)" stroke="var(--def)" stroke-width="2"/><rect x="112" y="142" width="36" height="16" rx="3" fill="var(--def-soft)" stroke="var(--def)" stroke-width="2"/><rect x="152" y="122" width="36" height="16" rx="3" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="152" y="142" width="36" height="16" rx="3" fill="none" stroke="currentColor" stroke-width="1.5"/>
+    <text x="305" y="55" font-size="14" fill="var(--def)">→ <tspan font-style="italic">d</tspan><tspan font-size="10" dy="3">3</tspan><tspan dy="-3"> = 3</tspan></text>
+    <text x="205" y="145" font-size="14" fill="var(--def)">→ <tspan font-style="italic">d</tspan><tspan font-size="10" dy="3">2</tspan><tspan dy="-3"> = 2</tspan></text>
+  </svg>
+  <figcaption>A $2\times 4$-es tábla mind az $5$ lefedése. A kiemelt dominók a bal oldali „első döntést” mutatják; a maradék rész egy $2 \times 3$-as, illetve egy $2 \times 2$-es tábla tetszőleges lefedése. Így $d_4 = d_3 + d_2 = 3 + 2$.</figcaption>
+</figure>
+
+<div class="box thm" data-title="dominólefedések rekurziója">
+  <p>A $2 \times n$-es tábla dominólefedéseinek számára $d_1 = 1$, $d_2 = 2$, és minden $n \ge 3$ egészre
+  $$d_n = d_{n-1} + d_{n-2}.$$
+  Következésképpen $d_n = F_{n+1}$ minden pozitív egész $n$-re.</p>
+</div>
+<div class="box proof">
+  <p>Legyen $n \ge 3$, és nézzük a tábla <em>bal felső</em> mezőjét! Ezt minden lefedésben pontosan egy dominó takarja, és ez kétféle lehet.</p>
+  <p><em>1. eset: függőleges dominó takarja.</em> Ez az első oszlop mindkét mezőjét lefedi. A maradék tábla egy $2 \times (n-1)$-es tábla, és ennek bármely lefedése az első oszlop függőleges dominójával együtt az eredeti tábla lefedését adja, és csak így kaphatók meg az ilyen lefedések. Ebben az esetben tehát $d_{n-1}$ lefedés van.</p>
+  <p><em>2. eset: vízszintes dominó takarja</em> (az első sor $1.$ és $2.$ mezőjét). Mit tehetünk a <em>bal alsó</em> mezőre? Függőleges dominó nem fedheti, mert a fölötte levő mező már foglalt; így csak az a vízszintes dominó fedheti, amely a második sor $1.$ és $2.$ mezőjén fekszik. Ebben az esetben tehát az első két oszlopot két vízszintes dominó fedi le, a maradék egy $2 \times (n-2)$-es tábla, amelyet $d_{n-2}$-féleképpen fedhetünk le.</p>
+  <p>A két eset kizárja egymást, és minden lefedés valamelyikbe tartozik; az összeadási szabály szerint $d_n = d_{n-1} + d_{n-2}$.</p>
+  <p>A $(d_n)$ sorozat kezdőértékei ($d_1 = 1 = F_2$, $d_2 = 2 = F_3$) és rekurziója ugyanazok, mint az $(a_n)$ sorozaté, ezért az előző tétel bizonyítása szóról szóra megismételhető: $d_n = F_{n+1}$.</p>
+</div>
+
+<div class="box note" data-title="ugyanaz a feladat, más ruhában">
+  <p>A lépcsőzés és a dominózás között közvetlen, kölcsönösen egyértelmű megfeleltetés is van. Olvassuk a lefedést balról jobbra: egy függőleges dominó feleljen meg egy $1$-es lépésnek, egy egymás alatti vízszintes dominópár egy $2$-es lépésnek. Például a $2 \times 4$-es tábla fenti öt lefedése rendre az $1,1,1,1$; $1,1,2$; $1,2,1$; $2,1,1$; $2,2$ feljutásnak felel meg. Ez magyarázza, miért ugyanazok a számok: a két feladat „ugyanaz”, csak másképp öltöztetve.</p>
+</div>
+
+<h2>Kidolgozott példák</h2>
+
+<div class="box example" data-title="törött lépcsőfok">
+  <p>Egy $10$ fokú lépcső $5.$ foka törött, arra nem léphetünk. Hányféleképpen juthatunk fel, ha minden lépés $1$ vagy $2$ fokos?</p>
+  <p><strong>1. megoldás (szorzási szabállyal).</strong> Az $5.$ fokot csak úgy kerülhetjük el, hogy a $4.$ fokról egy $2$-es lépéssel a $6.$-ra lépünk – máshonnan nem ugorhatnánk át. Minden jó feljutás tehát három részből áll: feljutás a $4.$ fokra ($a_4 = 5$ féleképpen), a $4 \to 6$ lépés (egyféleképpen), majd feljutás a $6.$ fokról a $10.$-re, ami egy $4$ fokú lépcső ($a_4 = 5$ féleképpen). A szorzási szabály szerint $5 \cdot 1 \cdot 5 = 25$ feljutás van.</p>
+  <p><strong>2. megoldás (kiegészítéssel).</strong> Az összes feljutás $a_{10} = 89$. Ezek közül az $5.$ fokra lépők: feljutás az $5.$ fokra ($a_5 = 8$), majd az $5.$-ről a $10.$-re ($a_5 = 8$), összesen $8 \cdot 8 = 64$. A jók száma $89 - 64 = 25$.</p>
+  <p><strong>Mire figyeljünk?</strong> A két különböző út ugyanazt adta – ez jó ellenőrzés. A rekurzióval kapott számok (itt $a_4$, $a_5$, $a_{10}$) „építőkövekként” más összeszámlálási szabályokkal is kombinálhatók.</p>
+</div>
+
+<div class="box example" data-title="részhalmazok szomszédos elemek nélkül">
+  <p>Az $\{1, 2, \ldots, 10\}$ halmaznak hány olyan részhalmaza van (az üres halmazt is beleértve), amelyben nincs két szomszédos szám (azaz nincs benne egyszerre $i$ és $i+1$ semmilyen $i$-re)?</p>
+  <p><strong>Megoldás.</strong> Általánosítsunk: jelölje $s_n$ az $\{1, 2, \ldots, n\}$ halmaz ilyen „jó” részhalmazainak számát. Most a <em>legnagyobb</em> elem, az $n$ szerint bontunk esetekre ($n \ge 3$).</p>
+  <ul>
+    <li><em>Az $n$ nincs a részhalmazban.</em> Ekkor a részhalmaz az $\{1, \ldots, n-1\}$ egy jó részhalmaza, és minden ilyen meg is felel: $s_{n-1}$ lehetőség.</li>
+    <li><em>Az $n$ benne van.</em> Ekkor $n-1$ nem lehet benne, a többi elem pedig az $\{1, \ldots, n-2\}$ egy jó részhalmazát alkotja; és ha egy ilyenhez hozzávesszük $n$-et, jó részhalmazt kapunk (hiszen $n-1$ hiányzik). Ez $s_{n-2}$ lehetőség.</li>
+  </ul>
+  <p>Tehát $s_n = s_{n-1} + s_{n-2}$. Kezdőértékek: $s_1 = 2$ ($\emptyset$, $\{1\}$), $s_2 = 3$ ($\emptyset$, $\{1\}$, $\{2\}$). Ez ismét a Fibonacci-szabály, most $s_1 = 2 = F_3$ és $s_2 = 3 = F_4$ kezdőértékkel, így $s_n = F_{n+2}$. A kérdésre a válasz: $s_{10} = F_{12} = 144$.</p>
+  <p><strong>Miért jó ez az ötlet?</strong> A „$10$” konkrét szám helyett általános $n$-nel dolgoztunk – csak így lehetett a feladatot kisebb, ugyanilyen feladatokra visszavezetni. Az esetszétválasztáshoz itt az utolsó elemet választottuk; az első elem ($1$) szerint bontva ugyanezt a rekurziót kaptuk volna.</p>
+</div>
+
+<h2>Hanoi tornyai</h2>
+<p>Három függőleges rúd áll egy deszkán: $A$, $B$ és $C$. Az $A$ rúdon $n$ darab, különböző méretű, középen lyukas korong van nagyság szerint, a legnagyobb alul. A cél: az összes korongot átrakni a $C$ rúdra a következő szabályok szerint.</p>
+<ul>
+  <li>Egy lépésben egy korongot mozgatunk: valamelyik rúd <em>legfelső</em> korongját áttesszük egy másik rúdra.</li>
+  <li>Nagyobb korong sosem kerülhet kisebbre.</li>
+</ul>
+<p>Jelölje $h_n$ a feladat megoldásához szükséges lépések <strong>legkisebb</strong> számát $n$ korong esetén. Könnyen látszik, hogy $h_1 = 1$ és $h_2 = 3$ (a kicsi $B$-re, a nagy $C$-re, a kicsi $C$-re). Három koronggal már érdemes kipróbálni az alábbi ábrán.</p>
+
+<figure class="geo wide" data-bbox="-0.2,5.5,13.6,-2.65" data-hint="Állítsd be a korongok számát a csúszkával, és lépkedj a gombokkal (‹ ›), vagy indítsd el a lejátszást!">
+  <script type="text/geo">
+    const PX = [2.3, 6.8, 11.3], DH = 0.46, MAXN = 6;
+    const halfW = (i) => 0.42 + 0.3 * i;
+    const cols = [C.blue, C.orange, C.green, C.purple, C.red, C.teal];
+    const names = ['A', 'B', 'C'];
+    const fixedOpt = {fixed: true, highlight: false};
+    // a deszka és a rudak
+    b.create('polygon', [[0.1, -0.22], [13.3, -0.22], [13.3, 0], [0.1, 0]], {...fixedOpt, fillColor: C.gray, fillOpacity: 0.6,
+      vertices: {visible: false}, borders: {strokeColor: C.gray, strokeWidth: 1, highlight: false}});
+    for (let k = 0; k < 3; k++) {
+      b.create('segment', [[PX[k], 0], [PX[k], 3.25]], {...fixedOpt, strokeColor: C.gray, strokeWidth: 5});
+      b.create('text', [PX[k], -0.55, names[k]], {...fixedOpt, anchorX: 'middle', anchorY: 'middle', fontSize: 16});
+    }
+    const sl = b.create('slider', [[0.5, 4.95], [4.3, 4.95], [1, 3, MAXN]], {name: 'n', snapWidth: 1, precision: 0,
+      label: {fontSize: 15, strokeColor: C.fg}});
+    // a rekurzív megoldás lépései
+    const cache = {};
+    const movesFor = (n) => {
+      if (cache[n]) return cache[n];
+      const list = [];
+      const go = (m, from, to, via) => {
+        if (m === 0) return;
+        go(m - 1, from, via, to);
+        list.push([m, from, to]);
+        go(m - 1, via, to, from);
+      };
+      go(n, 0, 2, 1);
+      return (cache[n] = list);
+    };
+    let n = 3, t = 0, key = '', pos = [];
+    let timer = null, playBtn = null;
+    const stop = () => { if (timer) { clearInterval(timer); timer = null; if (playBtn) playBtn.rendNodeButton.textContent = 'lejátszás'; } };
+    const N = () => Math.round(sl.Value());
+    const total = () => Math.pow(2, n) - 1;
+    const sync = () => {
+      if (N() !== n) { n = N(); t = 0; stop(); }
+      const k = n + ':' + t;
+      if (k === key) return;
+      key = k;
+      const pegs = [[], [], []];
+      for (let i = n; i >= 1; i--) pegs[0].push(i);
+      const mv = movesFor(n);
+      for (let s = 0; s < t; s++) { const m = mv[s]; pegs[m[1]].pop(); pegs[m[2]].push(m[0]); }
+      pos = [];
+      pegs.forEach((st, p) => st.forEach((d, h) => { pos[d] = [PX[p], h]; }));
+    };
+    const cx = (i) => { sync(); return pos[i] ? pos[i][0] : -50; };
+    const cy = (i) => { sync(); return pos[i] ? pos[i][1] * DH : -50; };
+    for (let i = 1; i <= MAXN; i++) {
+      const P = [[-1, 0], [1, 0], [1, 1], [-1, 1]].map(([u, v]) =>
+        b.create('point', [() => cx(i) + u * halfW(i), () => cy(i) + v * (DH - 0.04)], {visible: false, withLabel: false}));
+      b.create('polygon', P, {...fixedOpt, fillColor: cols[i - 1], fillOpacity: 0.8,
+        vertices: {visible: false}, borders: {strokeColor: C.fg, strokeWidth: 1, highlight: false}});
+    }
+    b.create('text', [13.3, 4.95, () => { sync(); return 'lépés: ' + t + ' / ' + total(); }],
+      {...fixedOpt, anchorX: 'right', anchorY: 'middle', fontSize: 15});
+    b.create('text', [0.15, 4.2, () => {
+      sync();
+      const half = Math.pow(2, n - 1) - 1;
+      if (t === 0) return 'Kezdőállás: mind az ' + n + ' korong az A rúdon.';
+      if (t === total()) return 'Kész! ' + total() + ' lépés, mind a C rúdon.';
+      if (n >= 2 && t === half) return 'A felső ' + (n - 1) + ' korong a B-n: jön a legnagyobb!';
+      if (n >= 2 && t === half + 1) return 'A legnagyobb korong egy lépéssel C-re került.';
+      const m = movesFor(n)[t - 1];
+      return t + '. lépés: a ' + m[0] + '. korong ' + names[m[1]] + ' → ' + names[m[2]];
+    }], {...fixedOpt, anchorY: 'middle', fontSize: 15});
+    const go = (d) => { sync(); stop(); t = Math.max(0, Math.min(total(), t + d)); b.update(); };
+    const mk = (x, label, f) => { const bt = b.create('button', [x, -1.75, label, f], {fixed: true, fontSize: 15}); bt.rendNodeButton.className = 'btn'; return bt; };
+    mk(0.15, '«', () => go(-1000));
+    mk(1.75, '‹', () => go(-1));
+    mk(3.35, '›', () => go(1));
+    mk(4.95, '»', () => go(1000));
+    playBtn = mk(6.7, 'lejátszás', () => {
+      sync();
+      if (timer) { stop(); return; }
+      if (t === total()) t = 0;
+      playBtn.rendNodeButton.textContent = 'szünet';
+      timer = setInterval(() => { sync(); if (t >= total()) { stop(); b.update(); return; } t++; b.update(); }, 500);
+    });
+  </script>
+  <figcaption>A rekurzív megoldás lépésről lépésre. Figyeld meg a $2^{n-1}-1$-edik lépést: ekkor a felső $n-1$ korong éppen a $B$ rúdon van, a legnagyobb egyedül az $A$-n – és csak ekkor léphet.</figcaption>
+</figure>
+
+<p>Az ábrán használt megoldás rekurzív gondolatmeneten alapul. Ahhoz, hogy a legnagyobb korong egyáltalán elmozdulhasson az $A$-ról a $C$-re, a fölötte levő összes korongnak el kell tűnnie róla – és a $C$-n sem lehet semmi, mert a legnagyobb korong csak üres rúdra kerülhet. Tehát a többi $n-1$ korongnak a $B$-n kell lennie. Ebből a stratégia: <em>(1)</em> a felső $n-1$ korongot átrakjuk $B$-re, <em>(2)</em> a legnagyobbat átrakjuk $C$-re, <em>(3)</em> az $n-1$ korongot $B$-ről átrakjuk $C$-re, a legnagyobb tetejére.</p>
+
+<div class="box thm" data-title="Hanoi tornyai: a rekurzió">
+  <p>$h_1 = 1$, és minden $n \ge 2$ egészre
+  $$h_n = 2h_{n-1} + 1.$$</p>
+</div>
+<div class="box proof">
+  <p>Két dolgot kell belátni: hogy $2h_{n-1} + 1$ lépés <em>elég</em>, és hogy ennél kevesebb <em>nem elég</em>. Előtte egy megfigyelés: ha $m$ korongot egyik rúdról egy másikra kell átrakni, ehhez is legalább $h_m$ lépés kell, és $h_m$ lépés elég – mindegy, melyik rúdról melyikre, hiszen a rudak csak elnevezésükben különböznek.</p>
+  <p><strong>Elég $2h_{n-1} + 1$ lépés.</strong> Kövessük a fenti stratégiát. Az (1) részben a legnagyobb korong nem zavar: mivel ő a legnagyobb, bármelyik korong rátehető, így úgy viselkedik, mintha ott sem volna. A felső $n-1$ korong $A$-ról $B$-re vitele tehát $h_{n-1}$ lépésben elvégezhető. A (2) rész $1$ lépés, a (3) rész – ugyanezért – ismét $h_{n-1}$ lépés. Összesen $2h_{n-1} + 1$ lépés, tehát $h_n \le 2h_{n-1} + 1$.</p>
+  <p><strong>Kevesebb nem elég.</strong> Vegyünk egy tetszőleges megoldást. A legnagyobb korongnak legalább egyszer lépnie kell. Amikor <em>először</em> lép, az $A$ rúdon csak ő van (ő a legfelső), és a célrúd üres (kisebbre nem kerülhet) – a többi $n-1$ korong tehát mind a harmadik rúdon van. Addig csak a kisebb korongok mozogtak, és mind az $n-1$ eljutott az $A$-ról egy másik rúdra: ehhez legalább $h_{n-1}$ lépés kellett. Amikor a legnagyobb korong <em>utoljára</em> lép (a $C$-re), ugyanezért a többi $n-1$ korong mind a harmadik rúdon van, és onnan még mindnek át kell kerülnie a $C$-re: ez legalább további $h_{n-1}$ lépés. Az első előtti és az utolsó utáni lépések különbözők, és közéjük esik a legnagyobb korong legalább egy lépése. Így minden megoldás legalább $h_{n-1} + 1 + h_{n-1}$ lépésből áll: $h_n \ge 2h_{n-1} + 1$.</p>
+  <p>A két egyenlőtlenségből $h_n = 2h_{n-1} + 1$.</p>
+</div>
+
+<p>Számoljunk! $h_1 = 1$, $h_2 = 2\cdot 1 + 1 = 3$, $h_3 = 7$, $h_4 = 15$, $h_5 = 31$, $h_6 = 63$. Ezek mind eggyel kisebbek egy kettőhatványnál: $2, 4, 8, 16, 32, 64$. A sejtés: $h_n = 2^n - 1$. Néhány példa nem bizonyítás – de az indukció az.</p>
+
+<div class="box thm" data-title="Hanoi tornyai: a zárt képlet">
+  <p>Minden pozitív egész $n$-re $h_n = 2^n - 1$.</p>
+</div>
+<div class="box proof">
+  <p><strong>Kezdőlépés.</strong> $n = 1$: $h_1 = 1 = 2^1 - 1$.</p>
+  <p><strong>Indukciós feltevés.</strong> Valamely $k \ge 1$-re $h_k = 2^k - 1$.</p>
+  <p><strong>Lépés.</strong> A rekurzió szerint ($k + 1 \ge 2$)
+  $$\begin{aligned}h_{k+1} &= 2h_k + 1 = 2\left(2^k - 1\right) + 1\\ &= 2^{k+1} - 2 + 1 = 2^{k+1} - 1.\end{aligned}$$
+  Ez az indukciós állítás, így az indukció elve szerint $h_n = 2^n - 1$ minden $n \ge 1$-re.</p>
+</div>
+
+<div class="box note" data-title="egy ügyes átírás">
+  <p>A képletet ki is lehet „találni”, nem csak megsejteni. Adjunk a rekurzió mindkét oldalához $1$-et:
+  $$h_n + 1 = 2h_{n-1} + 2 = 2\,(h_{n-1} + 1).$$
+  A $h_n + 1$ sorozat tehát minden lépésben duplázódik, és $h_1 + 1 = 2$-ről indul: értékei $2, 4, 8, \ldots$, azaz $h_n + 1 = 2^n$.</p>
+</div>
+
+<div class="box history">
+  <p>A játékot Édouard Lucas francia matematikus hozta forgalomba $1883$-ban, egy kitalált legendával együtt: egy távoli templomban a szerzetesek $64$ aranykorongot raknak át három gyémántrúd között, és amikor végeznek, vége a világnak. Ha a szerzetesek másodpercenként egy korongot mozgatnak, és hibátlanul, a lehető legkevesebb lépéssel dolgoznak, akkor $2^{64} - 1 \approx 1{,}8 \cdot 10^{19}$ másodpercre van szükségük – ez nagyjából $585$ milliárd év, a Világegyetem eddigi koránál is sokkal több.</p>
+</div>
+
+<h2>A sík felosztása egyenesekkel</h2>
+<p>Hány részre osztja a síkot $n$ egyenes? A válasz attól függ, hogyan helyezkednek el: két párhuzamos egyenes $3$ részre vágja a síkot, két metsző $4$-re. A „legtöbb rész” esetét vizsgáljuk.</p>
+
+<div class="box def" data-title="általános helyzetű egyenesek">
+  <p>Néhány egyenes <strong>általános helyzetű</strong>, ha semelyik kettő nem párhuzamos (így bármely kettő metszi egymást), és semelyik három nem megy át egy ponton.</p>
+</div>
+
+<p>Jelölje $s_n$ azt, hány részre osztja a síkot $n$ általános helyzetű egyenes. Egyenes nélkül a sík egyetlen rész: $s_0 = 1$. Továbbá $s_1 = 2$, $s_2 = 4$, $s_3 = 7$ (rajzold le!). Vigyázat: $1, 2, 4$ után nem $8$ jön – a sejtések kellő óvatosságot kívánnak. A rekurzióhoz azt kell megértenünk, mi történik, amikor egy újabb egyenest behúzunk.</p>
+
+<div class="box lemma" data-title="egy új egyenes">
+  <p>Ha a síkon már adott néhány egyenes, és behúzunk egy újabbat, amely egyikkel sem esik egybe, és amelyet a korábbi egyenesek összesen $k$ különböző pontban metszenek, akkor a sík részeinek száma pontosan $k + 1$-gyel nő.</p>
+</div>
+<div class="box proof">
+  <p>A $k$ metszéspont az új egyenest $k + 1$ darabra vágja (két félegyenesre és $k - 1$ szakaszra; ha $k = 0$, akkor a darab maga az egész egyenes). Egy darab belsejében nincs metszéspont, így a darab egyetlen korábbi egyenest sem keresztez: teljes egészében a sík egyetlen korábbi részében halad, annak egyik határától a másikig (vagy a végtelenig). Ezért ezt a részt két részre vágja.</p>
+  <p>Különböző darabok különböző részekben haladnak. A korábbi részek ugyanis <em>konvexek</em>: bármely két pontjukkal együtt az őket összekötő szakaszt is tartalmazzák. (Egy rész azokból a pontokból áll, amelyek minden korábbi egyenesnek egy-egy rögzített oldalán vannak; egy egyenes egyik oldalán fekvő két pont közötti szakasz is azon az oldalon van.) Ha két darab ugyanabban a részben haladna, akkor a köztük levő szakasz is abban a részben volna – pedig köztük van egy metszéspont, amely egy korábbi egyenesen, tehát a rész határán fekszik. Ellentmondás.</p>
+  <p>Tehát pontosan $k + 1$ korábbi rész vágódik ketté, a többi változatlan: a részek száma $k + 1$-gyel nő.</p>
+</div>
+
+<div class="box thm" data-title="a sík felosztása">
+  <p>$n$ általános helyzetű egyenes a síkot
+  $$s_n = \frac{n(n+1)}{2} + 1$$
+  részre osztja. Ez abból következik, hogy $s_0 = 1$, és minden $n \ge 1$-re $s_n = s_{n-1} + n$.</p>
+</div>
+<div class="box proof">
+  <p><strong>A rekurzió.</strong> Húzzuk be az egyeneseket egymás után! Az $n$-edik egyenes a korábbi $n-1$ egyenes mindegyikét metszi (nincsenek párhuzamosak), és ez az $n-1$ metszéspont különböző (semelyik három egyenes nem megy át egy ponton). A segédtétel szerint ($k = n-1$) a részek száma $n$-nel nő: $s_n = s_{n-1} + n$.</p>
+  <p><strong>A zárt képlet indukcióval.</strong> $n = 0$-ra $\frac{0 \cdot 1}{2} + 1 = 1 = s_0$. Ha valamely $k \ge 0$-ra $s_k = \frac{k(k+1)}{2} + 1$, akkor
+  $$\begin{aligned}s_{k+1} &= s_k + (k+1)\\ &= \frac{k(k+1)}{2} + (k+1) + 1\\ &= \frac{(k+1)(k+2)}{2} + 1,\end{aligned}$$
+  ami a képlet $n = k+1$-re. Az indukció elve szerint a képlet minden $n \ge 0$-ra igaz.</p>
+  <p>(Indukció nélkül is eljuthatunk ide: a rekurziót egymás után alkalmazva $s_n = 1 + 1 + 2 + \dots + n$, és Gauss összegképletével $1 + 2 + \dots + n = \frac{n(n+1)}{2}$.)</p>
+</div>
+
+<p>Például $s_3 = 7$, $s_4 = 11$, $s_{10} = 56$. Az alábbi ábrán az egyeneseket magad is mozgathatod. A segédtétel nemcsak általános helyzetben működik: az ábra minden egyenesnél megszámolja, hány <em>különböző</em> pontban metszik a korábbiak, és ebből adja a részek számát.</p>
+
+<figure class="geo" data-bbox="-5.4,4.4,5.4,-5.4" data-hint="Húzd a pontokat (fél egységenként ugranak, így párhuzamost és közös ponton átmenő egyeneseket is kirakhatsz), és állítsd az egyenesek számát a csúszkával!">
+  <script type="text/geo">
+    const X0 = -5, X1 = 5, Y0 = -3, Y1 = 4, MAXN = 5;
+    const start = [[[-3.5, 0.5], [3.5, 1]], [[-1.5, 2.5], [1.5, -2.5]], [[1, 0.5], [-3.5, 3.5]], [[-4, 1.5], [1.5, -0.5]], [[3, 1.5], [-2, -2.5]]];
+    b.create('polygon', [[X0, Y0], [X1, Y0], [X1, Y1], [X0, Y1]], {fixed: true, highlight: false, fillColor: C.yellow, fillOpacity: C.fill * 0.6,
+      vertices: {visible: false}, borders: {strokeColor: C.gray, strokeWidth: 1, highlight: false}});
+    const sl = b.create('slider', [[-3.6, -3.8], [1.6, -3.8], [1, 4, MAXN]], {name: 'n', snapWidth: 1, precision: 0,
+      label: {fontSize: 15, strokeColor: C.fg}});
+    const N = () => Math.round(sl.Value());
+    const pts = start.map((pq, i) => pq.map((c) => b.create('point', c, {name: '', size: 4, snapToGrid: true, snapSizeX: 0.5, snapSizeY: 0.5,
+      visible: () => i < N(), strokeColor: () => (i === N() - 1 ? C.red : C.blue), fillColor: () => (i === N() - 1 ? C.red : C.blue)})));
+    const P = (i) => pts[i].map((p) => [p.X(), p.Y()]);
+    const clip = (p, q) => {
+      const dx = q[0] - p[0], dy = q[1] - p[1];
+      let t0 = -1e9, t1 = 1e9;
+      for (const [pp, qq] of [[-dx, p[0] - X0], [dx, X1 - p[0]], [-dy, p[1] - Y0], [dy, Y1 - p[1]]]) {
+        if (Math.abs(pp) < 1e-12) { if (qq < 0) return null; }
+        else { const t = qq / pp; if (pp < 0) t0 = Math.max(t0, t); else t1 = Math.min(t1, t); }
+      }
+      if (t0 > t1) return null;
+      return [[p[0] + t0 * dx, p[1] + t0 * dy], [p[0] + t1 * dx, p[1] + t1 * dy]];
+    };
+    const same = (i) => { const [p, q] = P(i); return Math.hypot(q[0] - p[0], q[1] - p[1]) < 1e-9; };
+    // két egyenes metszéspontja; 'par' = párhuzamos, 'eq' = egybeesik
+    const meet = (i, j) => {
+      const [p, q] = P(i), [r, s] = P(j);
+      const d1 = [q[0] - p[0], q[1] - p[1]], d2 = [s[0] - r[0], s[1] - r[1]];
+      const det = d1[0] * d2[1] - d1[1] * d2[0];
+      const w = [r[0] - p[0], r[1] - p[1]];
+      if (Math.abs(det) < 1e-9) return Math.abs(w[0] * d1[1] - w[1] * d1[0]) < 1e-9 ? 'eq' : 'par';
+      const t = (w[0] * d2[1] - w[1] * d2[0]) / det;
+      return [p[0] + t * d1[0], p[1] + t * d1[1]];
+    };
+    // az i-edik egyenes különböző metszéspontjai a korábbiakkal
+    const cuts = (i) => {
+      const list = [];
+      for (let j = 0; j < i; j++) {
+        const m = meet(i, j);
+        if (m === 'eq') return 'eq';
+        if (m === 'par') continue;
+        if (!list.some((u) => Math.hypot(u[0] - m[0], u[1] - m[1]) < 1e-6)) list.push(m);
+      }
+      return list;
+    };
+    for (let i = 0; i < MAXN; i++) {
+      const end = (e) => b.create('point', [
+        () => { const c = clip(...P(i)); return c && i < N() ? c[e][0] : -60; },
+        () => { const c = clip(...P(i)); return c && i < N() ? c[e][1] : -60; }], {visible: false, withLabel: false});
+      b.create('segment', [end(0), end(1)], {fixed: true, highlight: false,
+        strokeColor: () => (i === N() - 1 ? C.red : C.fg), strokeWidth: () => (i === N() - 1 ? 3 : 2)});
+    }
+    for (let j = 0; j < MAXN - 1; j++) {
+      const c = (e) => () => { const L = cuts(N() - 1); return L !== 'eq' && L[j] ? L[j][e] : -60; };
+      b.create('point', [c(0), c(1)], {name: '', fixed: true, size: 5, face: 'o', fillColor: C.bg, strokeColor: C.red, strokeWidth: 2.5, highlight: false});
+    }
+    const bad = () => { for (let i = 0; i < N(); i++) { if (same(i) || cuts(i) === 'eq') return true; } return false; };
+    b.create('text', [-5.0, -4.45, () => {
+      if (bad()) return 'Két egyenes egybeesik – húzd szét őket!';
+      const terms = [];
+      for (let i = 0; i < N(); i++) terms.push(cuts(i).length + 1);
+      return 'részek száma: 1 + ' + terms.join(' + ') + ' = ' + (1 + terms.reduce((x, y) => x + y, 0));
+    }], {fixed: true, highlight: false, anchorY: 'middle', fontSize: 15});
+    b.create('text', [-5.0, -5.05, () => {
+      if (bad()) return '';
+      const k = cuts(N() - 1).length;
+      return 'piros: ' + k + ' metszéspont, ' + (k + 1) + ' darab, +' + (k + 1) + ' rész';
+    }], {fixed: true, highlight: false, anchorY: 'middle', fontSize: 15, strokeColor: C.red});
+  </script>
+  <figcaption>A piros a legutóbb behúzott egyenes, a körök a korábbiakkal alkotott metszéspontjai. Az összegben az $i$-edik tag $k_i + 1$, ahol $k_i$ az $i$-edik egyenes különböző metszéspontjainak száma a korábbiakkal. Próbáld ki: ha két egyenes párhuzamos, vagy három egy ponton megy át, kevesebb rész lesz. (A sárga téglalap csak egy „ablak” a síkra: az egyenesek a határán túl is folytatódnak, és metszéspont az ablakon kívül is lehet.)</figcaption>
+</figure>
+
+<div class="box example" data-title="ha nem általános a helyzet">
+  <p>Három egyenes egy közös ponton megy át, egy negyedik egyenes pedig egyiket sem párhuzamos velük, és nem megy át a közös ponton. Hány részre osztják a síkot?</p>
+  <p><strong>Megoldás.</strong> Húzzuk be őket egymás után, és alkalmazzuk a segédtételt. Az első egyenes $0$ metszésponttal $+1$ részt ad: $2$ rész. A második $1$ ponttal $+2$: $4$ rész. A harmadikat a korábbi kettő ugyanabban az egy pontban metszi: $k = 1$, $+2$ rész, összesen $6$. A negyediket a korábbi három $3$ különböző pontban metszi: $+4$, tehát összesen $10$ rész. (Általános helyzetben $s_4 = 11$ lenne – a közös pont egy részt „elvett”.)</p>
+</div>
+
+<details class="more"><summary>Kitekintés: a kör felosztása húrokkal</summary>
+  <p>A sorozatoknál láttuk: ha egy körvonalon $n$ pontot veszünk fel, és mindet összekötjük mindegyikkel, akkor (ha semelyik három húr nem megy át egy belső ponton) a kör $1, 2, 4, 8, 16$, majd $n = 6$-nál $31$ részre esik. A pontos képlet a kiválasztások számával írható fel:
+  $$1 + \binom{n}{2} + \binom{n}{4},$$
+  például $n = 6$-ra $1 + 15 + 15 = 31$. A bizonyítás ugyanazon a gondolaton múlik, mint a segédtételünk: minden új húr annyival több részt ad, ahány darabra a korábbi húrok vágják. Ennek végiggondolását egy későbbi, versenyszintű leckére hagyjuk.</p>
+</details>
+
+<h2>Fibonacci-azonosságok indukcióval</h2>
+<p>A Fibonacci-számok között meglepően sok szép összefüggés van. Ezeket általában táblázatból sejtjük meg, és teljes indukcióval bizonyítjuk; az indukciós lépésben pedig mindig a $F_{n+2} = F_{n+1} + F_n$ szabályt használjuk.</p>
+
+<div class="box thm" data-title="az első $n$ Fibonacci-szám összege">
+  <p>Minden pozitív egész $n$-re
+  $$F_1 + F_2 + \dots + F_n = F_{n+2} - 1.$$</p>
+</div>
+<p>Ellenőrzés: $1 + 1 + 2 + 3 + 5 = 12 = 13 - 1 = F_7 - 1$.</p>
+<div class="box proof">
+  <p><strong>Kezdőlépés.</strong> $n = 1$: a bal oldal $F_1 = 1$, a jobb oldal $F_3 - 1 = 2 - 1 = 1$.</p>
+  <p><strong>Indukciós lépés.</strong> Tegyük fel, hogy valamely $k \ge 1$-re $F_1 + \dots + F_k = F_{k+2} - 1$. Leválasztjuk az utolsó tagot:
+  $$\begin{aligned}F_1 + \dots + F_k + F_{k+1} &= \left(F_{k+2} - 1\right) + F_{k+1}\\ &= F_{k+3} - 1,\end{aligned}$$
+  mert $F_{k+2} + F_{k+1} = F_{k+3}$. Ez az állítás $n = k + 1$-re, így az indukció elve szerint minden $n \ge 1$-re igaz.</p>
+</div>
+
+<div class="box thm" data-title="a négyzetek összege">
+  <p>Minden pozitív egész $n$-re
+  $$F_1^2 + F_2^2 + \dots + F_n^2 = F_n \cdot F_{n+1}.$$</p>
+</div>
+
+<figure class="svg">
+  <svg viewBox="0 0 310 206" role="img" aria-label="Egy 13 × 8-as téglalap felbontása 1, 1, 2, 3, 5 és 8 oldalú négyzetekre.">
+    <rect x="8" y="8" width="21" height="21" fill="var(--blue)" fill-opacity="0.25" stroke="currentColor" stroke-width="1.5"/>
+    <text x="18.5" y="22.7" text-anchor="middle" font-size="12" fill="currentColor">1</text>
+    <rect x="29" y="8" width="21" height="21" fill="var(--orange)" fill-opacity="0.25" stroke="currentColor" stroke-width="1.5"/>
+    <text x="39.5" y="22.7" text-anchor="middle" font-size="12" fill="currentColor">1</text>
+    <rect x="8" y="29" width="42" height="42" fill="var(--green)" fill-opacity="0.25" stroke="currentColor" stroke-width="1.5"/>
+    <text x="29" y="55.25" text-anchor="middle" font-size="15" fill="currentColor">2²</text>
+    <rect x="50" y="8" width="63" height="63" fill="var(--purple)" fill-opacity="0.25" stroke="currentColor" stroke-width="1.5"/>
+    <text x="81.5" y="45.8" text-anchor="middle" font-size="18" fill="currentColor">3²</text>
+    <rect x="8" y="71" width="105" height="105" fill="var(--red)" fill-opacity="0.25" stroke="currentColor" stroke-width="1.5"/>
+    <text x="60.5" y="129.8" text-anchor="middle" font-size="18" fill="currentColor">5²</text>
+    <rect x="113" y="8" width="168" height="168" fill="var(--yellow)" fill-opacity="0.25" stroke="currentColor" stroke-width="1.5"/>
+    <text x="197" y="98.3" text-anchor="middle" font-size="18" fill="currentColor">8²</text>
+    <text x="144.5" y="196" text-anchor="middle" font-size="14" fill="currentColor">5 + 8 = 13</text>
+    <text x="296" y="97" text-anchor="middle" font-size="14" fill="currentColor">8</text>
+  </svg>
+  <figcaption>Az $1, 1, 2, 3, 5, 8$ oldalú négyzetek hézag nélkül kiadnak egy $8 \times 13$-as téglalapot: $1^2 + 1^2 + 2^2 + 3^2 + 5^2 + 8^2 = 104 = 8 \cdot 13$. Minden új négyzetet az addigi téglalap hosszabbik oldalára illesztünk.</figcaption>
+</figure>
+
+<div class="box proof">
+  <p>Az ábra az indukciós lépést mutatja: ha az első $k$ négyzet kirak egy $F_k \times F_{k+1}$-es téglalapot, akkor a hosszabbik, $F_{k+1}$ hosszú oldalára illesztett $F_{k+1}$ oldalú négyzettel egy $F_{k+1} \times (F_k + F_{k+1}) = F_{k+1} \times F_{k+2}$ méretű téglalap lesz. Számolással:</p>
+  <p><strong>Kezdőlépés.</strong> $n = 1$: $F_1^2 = 1 = F_1 \cdot F_2$.</p>
+  <p><strong>Indukciós lépés.</strong> Tegyük fel, hogy valamely $k \ge 1$-re $F_1^2 + \dots + F_k^2 = F_k F_{k+1}$. Ekkor
+  $$\begin{aligned}F_1^2 + \dots + F_k^2 + F_{k+1}^2 &= F_k F_{k+1} + F_{k+1}^2\\ &= F_{k+1}\left(F_k + F_{k+1}\right)\\ &= F_{k+1} F_{k+2}.\end{aligned}$$
+  Ez az állítás $n = k + 1$-re; az indukció elve szerint minden $n \ge 1$-re igaz.</p>
+</div>
+
+<p>A harmadik azonosság egy szorzatkülönbségről szól. Nézzük meg, mennyi $F_{n+1} F_{n-1} - F_n^2$: $n = 2$-re $2 \cdot 1 - 1 = 1$, $n = 3$-ra $3 \cdot 1 - 4 = -1$, $n = 4$-re $5 \cdot 2 - 9 = 1$, $n = 5$-re $8 \cdot 3 - 25 = -1$. Felváltva $1$ és $-1$!</p>
+
+<div class="box thm" data-title="Cassini-azonosság">
+  <p>Minden $n \ge 2$ egészre
+  $$F_{n+1} F_{n-1} - F_n^2 = (-1)^n.$$</p>
+</div>
+<div class="box proof">
+  <p><strong>Kezdőlépés.</strong> $n = 2$: $F_3 F_1 - F_2^2 = 2 - 1 = 1 = (-1)^2$.</p>
+  <p><strong>Indukciós feltevés.</strong> Valamely $k \ge 2$-re $F_{k+1} F_{k-1} - F_k^2 = (-1)^k$.</p>
+  <p><strong>Indukciós állítás.</strong> $F_{k+2} F_k - F_{k+1}^2 = (-1)^{k+1}$.</p>
+  <p><strong>Lépés.</strong> Az $F_{k+2}$ helyére $F_{k+1} + F_k$-t írunk, majd az $F_{k+1}$-et tartalmazó tagokat összevonjuk, és felhasználjuk, hogy $F_{k+1} - F_k = F_{k-1}$ (ez is a szabály, átrendezve):
+  $$\begin{aligned}F_{k+2} F_k - F_{k+1}^2 &= \left(F_{k+1} + F_k\right) F_k - F_{k+1}^2\\
+  &= F_k^2 + F_{k+1} F_k - F_{k+1}^2\\
+  &= F_k^2 - F_{k+1}\left(F_{k+1} - F_k\right)\\
+  &= F_k^2 - F_{k+1} F_{k-1}\\
+  &= -(-1)^k = (-1)^{k+1}.\end{aligned}$$
+  Az utolsó előtti lépésben a feltevést használtuk (a kifejezés éppen a feltevésbeli különbség ellentettje). Az indukció elve szerint az azonosság minden $n \ge 2$-re igaz.</p>
+</div>
+
+<details class="more"><summary>Kitekintés: hová tűnt egy négyzet?</summary>
+  <p>Egy $8 \times 8$-as négyzetet ($64$ egységnyi terület) négy darabra vágunk, és a darabokból látszólag egy $5 \times 13$-as téglalapot ($65$ egységnyi terület) rakunk ki. A trükk: a darabok a téglalapban valójában nem illeszkednek pontosan, az átló mentén egy alig látható, keskeny rés marad – éppen $1$ egységnyi területű. A számok nem véletlenek: $5$, $8$, $13$ szomszédos Fibonacci-számok, és a Cassini-azonosság szerint $F_5 F_7 - F_6^2 = 5 \cdot 13 - 64 = 1$. Nagyobb Fibonacci-számokkal ($13 \times 13$ és $8 \times 21$) a rés még vékonyabb, a hiba még kevésbé látszik.</p>
+</details>
+
+<h2>Rekurzió és indukció</h2>
+<p>A lecke minden feladatában ugyanaz a kettősség jelent meg. A <strong>rekurzió</strong> egy összeszámlálási gondolatmenet: a nagy esetet visszavezeti kisebb esetekre („ha tudom, mennyi $a_{n-1}$ és $a_{n-2}$, akkor tudom $a_n$-et is”). A <strong>teljes indukció</strong> egy bizonyítási módszer: egy állítás a kisebb esetekről „öröklődik” a nagyobbakra („ha igaz $k$-ra, akkor igaz $k+1$-re is”). A kettő ugyanannak a gondolatnak két oldala:</p>
+<ul>
+  <li>A rekurzióval felépített sorozatról szóló állítást (zárt képlet, azonosság) szinte mindig indukcióval bizonyítjuk, és <strong>az indukciós lépés maga a rekurzió</strong>: a Hanoi-képletnél a $h_{k+1} = 2h_k + 1$, a síkfelosztásnál az $s_{k+1} = s_k + k + 1$, a Fibonacci-azonosságoknál az $F_{k+2} = F_{k+1} + F_k$ összefüggés vitte át az állítást $k$-ról $k+1$-re.</li>
+  <li>A <strong>kezdőérték</strong> a rekurzióban és a <strong>kezdőlépés</strong> az indukcióban egymásnak felelnek meg: ahány kezdőérték kell a rekurzióhoz, annyi esetet kell az indukció elején ellenőrizni (a „páros” indukciónál kettőt).</li>
+  <li>Maga a rekurziós összefüggés is egy tétel, amelyet bizonyítani kell – ezt nem indukcióval, hanem összeszámlálási érveléssel tesszük: esetszétválasztással és kölcsönösen egyértelmű megfeleltetéssel (lépcső, dominó), illetve egy felső és egy alsó becsléssel (Hanoi).</li>
+</ul>
+
+<div class="box method" data-title="rekurzív összeszámlálás lépésről lépésre">
+  <ol>
+    <li><strong>Nevezd el!</strong> Vezess be egy sorozatot az általános esetre: „$a_n$ = az $n$ méretű feladat megoldásainak száma”. Konkrét szám (pl. $10$) helyett általános $n$-nel dolgozz.</li>
+    <li><strong>Kis esetek.</strong> Számold ki kézzel $a_1$-et, $a_2$-t, esetleg $a_3$-at és $a_4$-et is. Ezek adják a kezdőértékeket és később az ellenőrzést.</li>
+    <li><strong>Bontsd esetekre</strong> az első (vagy utolsó) lépés, darab, elem szerint! Ellenőrizd, hogy az esetek kizárják egymást, és együtt minden lehetőséget lefednek.</li>
+    <li><strong>Ismerd fel a kisebb feladatot</strong> minden esetben: ami „megmarad”, az egy ugyanilyen, de kisebb feladat. Így kapod a rekurziót.</li>
+    <li><strong>Számolj táblázattal</strong>, vagy sejts zárt képletet, és bizonyítsd indukcióval.</li>
+    <li><strong>Ellenőrizz:</strong> a rekurzió adja-e vissza a kézzel kiszámolt kis eseteket?</li>
+  </ol>
+</div>
+
+<details class="more"><summary>Kitekintés: van-e zárt képlet a Fibonacci-számokra?</summary>
+  <p>Van, és meglepő módon irracionális számok szerepelnek benne, pedig minden $F_n$ egész:
+  $$F_n = \frac{1}{\sqrt5}\left[\left(\frac{1+\sqrt5}{2}\right)^{\!n} - \left(\frac{1-\sqrt5}{2}\right)^{\!n}\,\right].$$
+  Ez Binet képlete. Az $\frac{1+\sqrt5}{2} \approx 1{,}618$ szám az aranymetszés aránya; a szomszédos Fibonacci-számok hányadosa ($\frac{13}{8} = 1{,}625$, $\frac{21}{13} \approx 1{,}615$, $\frac{34}{21} \approx 1{,}619$) egyre jobban megközelíti. A képlet megtalálásának módszerét (a lineáris rekurziók elméletét) a versenyszintű algebra tárgyalja; az ellenőrzése viszont már most elvégezhető „páros” indukcióval.</p>
+</details>
+
+<h2>Gyakori hibák</h2>
+
+<div class="box warn" data-title="átfedő vagy hiányos esetek">
+  <p>A rekurzió csak akkor helyes, ha az esetek <em>kizárják egymást</em> és <em>együtt minden lehetőséget lefednek</em>. Rossz esetszétválasztás a $2 \times n$-es táblán: „az első két oszlopot vagy két függőleges, vagy két vízszintes dominó fedi”. Ez kihagyja például azt a lefedést, amelyben az első oszlop függőleges, a $2.$ és $3.$ oszlopot pedig két vízszintes dominó fedi. Ezért érdemes egyetlen mezőt (a bal felsőt) vagy egyetlen lépést (az elsőt) vizsgálni: arra mindig pontosan egy válasz van.</p>
+</div>
+
+<div class="box warn" data-title="kezdőértékek és indexek">
+  <ul>
+    <li>A kezdőértéket mindig ki kell számolni, nem kitalálni: a lépcsőnél $a_2 = 2$, nem $1$. Rossz kezdőértékkel a helyes rekurzió is rossz számokat ad.</li>
+    <li>Figyelj az index eltolására: $a_n = F_{n+1}$, nem $F_n$. A $10$ fokú lépcsőre a válasz $F_{11} = 89$, nem $F_{10} = 55$.</li>
+    <li>A „páros” indukciónál a kezdőlépésben két tagot kell ellenőrizni; az indukciós feltevés is két tagról szól.</li>
+  </ul>
+</div>
+
+<div class="box warn" data-title="egy stratégia még nem minimum">
+  <p>Ha találtunk egy $2^n - 1$ lépéses megoldást a Hanoi tornyaira, abból csak annyi következik, hogy $h_n \le 2^n - 1$. Hogy kevesebb lépés nem elég, azt külön be kell bizonyítani (a legnagyobb korong első és utolsó lépésével). Minden „legkevesebb hány?” kérdésnél két rész kell: egy példa, amely ennyivel megoldja, és egy bizonyítás, hogy kevesebbel nem lehet.</p>
+</div>
+
+<div class="box warn" data-title="minta helyett ok">
+  <p>Az $s_0, s_1, s_2 = 1, 2, 4$ kezdet alapján könnyű „kettőhatványokat” sejteni – pedig $s_3 = 7$. A sorozat szabályát ne az első néhány tagból találgassuk, hanem a rekurziót <em>vezessük le</em> a feladat szerkezetéből; a sejtést pedig indukcióval bizonyítsuk.</p>
+</div>
+
+<h2>Feladatok</h2>
+
+<div class="exercise" data-difficulty="1">
+  <p>Hányféleképpen juthatunk fel egy $11$ fokú lépcsőn, ha minden lépés $1$ vagy $2$ fokos?</p>
+  <div class="check" data-answer="144"></div>
+  <details class="hint"><p>Folytasd a lecke táblázatát: $a_{10} = 89$, $a_9 = 55$.</p></details>
+  <details class="solution"><p>A rekurzió szerint $a_{11} = a_{10} + a_9 = 89 + 55 = 144$. (A képlettel: $a_{11} = F_{12} = 144$.)</p></details>
+</div>
+
+<div class="exercise" data-difficulty="1">
+  <p>Hányféleképpen fedhető le egy $2 \times 8$-as tábla $1 \times 2$-es dominókkal?</p>
+  <div class="check" data-answer="34"></div>
+  <details class="solution"><p>$d_n = d_{n-1} + d_{n-2}$, $d_1 = 1$, $d_2 = 2$, így a sorozat $1, 2, 3, 5, 8, 13, 21, 34$. Tehát $d_8 = 34$ $(= F_9)$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="1">
+  <p>Legalább hány lépésben rakható át a Hanoi tornyai játékban $7$ korong az egyik rúdról egy másikra?</p>
+  <div class="check" data-answer="127" data-unit="lépés"></div>
+  <details class="solution"><p>A lecke tétele szerint $h_7 = 2^7 - 1 = 127$. A rekurzióval is: $h_6 = 63$, így $h_7 = 2 \cdot 63 + 1 = 127$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="1">
+  <p>Hány részre osztja a síkot $5$ általános helyzetű egyenes?</p>
+  <ul class="mc">
+    <li>$32$</li>
+    <li>$15$</li>
+    <li data-correct>$16$</li>
+    <li>$11$</li>
+  </ul>
+  <details class="solution"><p>$s_4 = 11$, és az ötödik egyenest a korábbi négy $4$ különböző pontban metszi, ezért $5$ darabra vágják, és $5$ új rész keletkezik: $s_5 = 11 + 5 = 16$. A képlettel: $\frac{5 \cdot 6}{2} + 1 = 16$. A $32 = 2^5$ a „kettőhatvány-sejtés” csapdája, a $11$ a négy egyenes esete, a $15$ pedig az $s_n = s_{n-1} + n$ rekurzió $s_0 = 0$ hibás kezdőértékkel számolva.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Egy $10$ fokú lépcsőn úgy megyünk fel, hogy minden lépés $1$, $2$ vagy $3$ fokos. Hányféleképpen juthatunk fel?</p>
+  <div class="check" data-answer="274"></div>
+  <details class="hint"><p>Bonts az első lépés szerint! Hány kezdőérték kell most?</p></details>
+  <details class="solution">
+    <p>Jelölje $t_n$ a feljutások számát. Az első lépés $1$, $2$ vagy $3$ fokos; elhagyva egy $n-1$, $n-2$, illetve $n-3$ fokú lépcső feljutását kapjuk (kölcsönösen egyértelmű megfeleltetéssel). Így $n \ge 4$-re
+    $$t_n = t_{n-1} + t_{n-2} + t_{n-3}.$$
+    A rekurzió három előző tagot használ, ezért három kezdőérték kell: $t_1 = 1$; $t_2 = 2$ ($1,1$ és $2$); $t_3 = 4$ ($1,1,1$; $1,2$; $2,1$; $3$).</p>
+    <p>A tagok: $1, 2, 4, 7, 13, 24, 44, 81, 149, 274$. Például $t_4 = 4 + 2 + 1 = 7$, $t_{10} = 149 + 81 + 44 = 274$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>A Hanoi tornyai rekurzív megoldásában (amelyet az ábra is mutat) hányszor mozdul meg a legkisebb korong, ha $6$ korong van? Mutasd meg, hogy általában $n$ korong esetén $2^{n-1}$-szer!</p>
+  <div class="check" data-answer="32"></div>
+  <details class="solution">
+    <p>Jelölje $m_n$, hányszor lép a legkisebb korong az $n$ korongos rekurzív megoldásban. Ha $n = 1$, a legkisebb korong maga az egyetlen korong: $m_1 = 1$. Ha $n \ge 2$, a megoldás három része: az $n-1$ korong átrakása (rekurzív megoldással), a legnagyobb korong egy lépése, majd ismét az $n-1$ korong átrakása. A középső lépésben nem a legkisebb mozog, a két szélső részben pedig az $n - 1$ korongos rekurzív megoldás fut, amelyben a legkisebb korong $m_{n-1}$-szer lép. Tehát $m_n = 2m_{n-1}$.</p>
+    <p>Ebből $m_1 = 1$, $m_2 = 2$, $m_3 = 4$, … ; indukcióval: $m_1 = 2^0$, és ha $m_k = 2^{k-1}$, akkor $m_{k+1} = 2 \cdot 2^{k-1} = 2^k$. Így $m_n = 2^{n-1}$, és $n = 6$-ra $m_6 = 32$. A $63$ lépésből tehát $32$-ben a legkisebb korong mozog – valójában minden második lépésben ő lép (az ábrán ellenőrizheted).</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Egy $1 \times 6$-os csíkot (hat mezőt egy sorban) piros és kék $1 \times 1$-es lapokkal, valamint fehér $1 \times 2$-es lapokkal rakunk ki hézag és átfedés nélkül. Hányféle kirakás van? (Az egyforma színű lapok nem különböztethetők meg.)</p>
+  <div class="check" data-answer="169"></div>
+  <details class="hint"><p>Mi lehet a bal szélső lap? Három lehetőség van, és ezek nem egyforma méretűek.</p></details>
+  <details class="solution">
+    <p>Jelölje $c_n$ az $1 \times n$-es csík kirakásainak számát. A bal szélső lap piros vagy kék $1 \times 1$-es (utána egy $1 \times (n-1)$-es csík marad), vagy fehér $1 \times 2$-es (utána $1 \times (n-2)$-es). Így $n \ge 3$-ra
+    $$c_n = 2c_{n-1} + c_{n-2}.$$
+    Kezdőértékek: $c_1 = 2$ (P vagy K), $c_2 = 5$ (PP, PK, KP, KK és egy fehér lap). A tagok: $2, 5, 12, 29, 70, 169$; például $c_3 = 2 \cdot 5 + 2 = 12$. Tehát $c_6 = 169$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Hány olyan $6$ betűből álló „szó” készíthető az $a$, $b$, $c$ betűkből (a betűk ismétlődhetnek, értelmes szó nem kell), amelyben nincs két szomszédos $a$ betű?</p>
+  <div class="check" data-answer="448"></div>
+  <details class="hint"><p>Bonts az <em>utolsó</em> betű szerint! Ha az utolsó betű $a$, mi lehet az előtte álló?</p></details>
+  <details class="solution">
+    <p>Jelölje $x_n$ a jó $n$ betűs szavak számát. Az utolsó betű szerint ($n \ge 3$):</p>
+    <ul>
+      <li>ha $b$ vagy $c$, akkor előtte egy tetszőleges jó $n-1$ betűs szó áll: $2x_{n-1}$ lehetőség;</li>
+      <li>ha $a$, akkor az utolsó előtti betű $b$ vagy $c$, és előtte egy tetszőleges jó $n-2$ betűs szó áll: $2x_{n-2}$ lehetőség.</li>
+    </ul>
+    <p>Mindkét esetben a kapott szó valóban jó, és minden jó szó pontosan egy esetbe tartozik. Tehát $x_n = 2x_{n-1} + 2x_{n-2}$. Kezdőértékek: $x_1 = 3$, $x_2 = 3^2 - 1 = 8$ (csak az $aa$ rossz). A tagok: $3, 8, 22, 60, 164, 448$; például $x_3 = 2\cdot 8 + 2 \cdot 3 = 22$. Tehát $x_6 = 448$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="bizonyítás">
+  <p>Bizonyítsd be teljes indukcióval, hogy minden pozitív egész $n$-re
+  $$F_1 + F_3 + F_5 + \dots + F_{2n-1} = F_{2n}.$$</p>
+  <details class="hint"><p>Az $n = k+1$ esetben az összeg utolsó tagja $F_{2k+1}$.</p></details>
+  <details class="solution">
+    <p><strong>Kezdőlépés.</strong> $n = 1$: a bal oldal $F_1 = 1$, a jobb oldal $F_2 = 1$.</p>
+    <p><strong>Indukciós lépés.</strong> Tegyük fel, hogy valamely $k \ge 1$-re $F_1 + F_3 + \dots + F_{2k-1} = F_{2k}$. Az $n = k+1$ esetben az összeghez még az $F_{2(k+1)-1} = F_{2k+1}$ tag jön:
+    $$\begin{aligned}F_1 + \dots + F_{2k-1} + F_{2k+1} &= F_{2k} + F_{2k+1}\\ &= F_{2k+2},\end{aligned}$$
+    a Fibonacci-szabály szerint. Ez az állítás $n = k+1$-re, hiszen $2(k+1) = 2k+2$. Az indukció elve szerint az azonosság minden $n \ge 1$-re igaz.</p>
+    <p>Ellenőrzés: $1 + 2 + 5 + 13 = 21 = F_8$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>A síkon $10$ egyenes van. Közülük $4$ egymással párhuzamos, a többi $6$ között nincs két párhuzamos, és ezek a $4$ párhuzamossal sem párhuzamosak. Semelyik három egyenes nem megy át egy ponton. Hány részre osztják a síkot?</p>
+  <div class="check" data-answer="50"></div>
+  <details class="hint"><p>Húzd be előbb a $6$ általános helyzetű egyenest, aztán egyenként a párhuzamosakat, és használd a segédtételt!</p></details>
+  <details class="solution">
+    <p>A $6$ nem párhuzamos egyenes általános helyzetű, így a síkot $s_6 = \frac{6 \cdot 7}{2} + 1 = 22$ részre osztja. Ezután egyenként behúzzuk a $4$ párhuzamos egyenest. Mindegyiket a $6$ egyenes $6$ különböző pontban metszi (semelyik három egyenes nem megy át egy ponton), a többi párhuzamost pedig nem metszi. A segédtétel szerint mindegyik $6 + 1 = 7$ új részt ad. Összesen $22 + 4 \cdot 7 = 50$ rész.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="3">
+  <p>A síkon $n$ kör van; bármely kettő két pontban metszi egymást, és semelyik három nem megy át egy ponton. Hány részre osztják a síkot? Add meg a választ $n = 10$-re, és bizonyítsd be az általános képletet! (Fogadd el – az egyenesekre vonatkozó segédtételhez hasonlóan –, hogy ha az új kört a korábbiak $m \ge 1$ különböző pontban metszik, akkor a részek száma $m$-mel nő.)</p>
+  <div class="check" data-answer="92"></div>
+  <details class="hint"><p>Hány pontban metszi az $n$-edik kört a korábbi $n - 1$? Hány ívre vágják ezek a pontok?</p></details>
+  <details class="solution">
+    <p>Jelölje $c_n$ a részek számát. Egy kör a síkot $2$ részre osztja (belső és külső): $c_1 = 2$. Ha $n \ge 2$, az $n$-edik kört a korábbi $n-1$ kör mindegyike $2$ pontban metszi, és ezek a $2(n-1)$ pontok különbözők (semelyik három kör nem megy át egy ponton). Ezek a pontok a kört $2(n-1)$ ívre vágják, és mindegyik ív egy-egy részt kettévág. Így
+    $$c_n = c_{n-1} + 2(n-1) \qquad (n \ge 2).$$
+    Egymás után alkalmazva:
+    $$\begin{aligned}c_n &= 2 + 2\bigl(1 + 2 + \dots + (n-1)\bigr)\\ &= 2 + n(n-1) = n^2 - n + 2.\end{aligned}$$
+    <strong>Indukcióval:</strong> $n = 1$-re $1 - 1 + 2 = 2 = c_1$. Ha $c_k = k^2 - k + 2$, akkor
+    $$\begin{aligned}c_{k+1} &= k^2 - k + 2 + 2k = k^2 + k + 2\\ &= (k+1)^2 - (k+1) + 2,\end{aligned}$$
+    mert $(k+1)^2 - (k+1) = k^2 + 2k + 1 - k - 1 = k^2 + k$. Így $c_{10} = 100 - 10 + 2 = 92$.</p>
+    <p>Megjegyzés: a tagok $2, 4, 8, 14, 22, \ldots$ – a kettőhatvány-sejtés itt is az első három tag után dől meg.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="3">
+  <p>A Hanoi tornyai egy változatában a rudak sorban állnak: $A$, $B$, $C$, és csak <em>szomszédos</em> rudak között szabad korongot mozgatni ($A \leftrightarrow B$ és $B \leftrightarrow C$; közvetlenül $A$-ról $C$-re nem). Jelölje $g_n$, legalább hány lépésben vihető át $n$ korong az $A$-ról a $C$-re. Bizonyítsd be, hogy $g_n = 3g_{n-1} + 2$ ($n \ge 2$) és $g_n = 3^n - 1$! Mennyi $g_4$?</p>
+  <div class="check" data-answer="80"></div>
+  <details class="hint"><p>A legnagyobb korongnak legalább kétszer kell lépnie ($A \to B$, majd $B \to C$). Hol vannak ilyenkor a többiek?</p></details>
+  <details class="solution">
+    <p>Az $n = 1$ eset: a korongnak $A \to B \to C$ utat kell bejárnia, $g_1 = 2$. Figyeljük meg, hogy $A$-ról $C$-re és $C$-ről $A$-ra ugyanannyi lépés kell (tükrözzük a sort).</p>
+    <p><strong>Elég $3g_{n-1} + 2$ lépés.</strong> A felső $n-1$ korongot átvisszük $A$-ról $C$-re ($g_{n-1}$ lépés; a legnagyobb korong nem zavar); a legnagyobbat $A$-ról $B$-re tesszük ($1$); az $n - 1$ korongot $C$-ről vissza $A$-ra visszük ($g_{n-1}$); a legnagyobbat $B$-ről $C$-re tesszük ($1$); végül az $n - 1$ korongot $A$-ról $C$-re visszük ($g_{n-1}$). Összesen $3g_{n-1} + 2$.</p>
+    <p><strong>Kevesebb nem elég.</strong> A legnagyobb korong csak a $B$-n keresztül juthat a $C$-re, így legalább egyszer $A \to B$ és legalább egyszer $B \to C$ irányban lép. Amikor először lép $A \to B$, a többi $n-1$ korong (a Hanoi-szabály miatt) sem az $A$-n, sem a $B$-n nincs, tehát mind a $C$-n van: addig legalább $g_{n-1}$ lépés kellett. Amikor először lép $B \to C$, a többiek mind az $A$-n vannak; az előző pillanatban még mind a $C$-n voltak, tehát a két időpont között $C$-ről $A$-ra kerültek: legalább $g_{n-1}$ lépés. Végül ezután még mind az $n-1$ korongnak $A$-ról $C$-re kell jutnia: legalább $g_{n-1}$ lépés. A három szakasz lépései különbözők, és a legnagyobb korong legalább két lépése is ezeken kívül esik. Tehát $g_n \ge 3g_{n-1} + 2$, és így $g_n = 3g_{n-1} + 2$.</p>
+    <p><strong>A képlet indukcióval.</strong> $g_1 = 2 = 3^1 - 1$. Ha $g_k = 3^k - 1$, akkor $g_{k+1} = 3(3^k - 1) + 2 = 3^{k+1} - 1$. Tehát $g_n = 3^n - 1$, és $g_4 = 81 - 1 = 80$.</p>
+    <p>(Ügyes átírással: $g_n + 1 = 3(g_{n-1} + 1)$, a $g_n + 1$ sorozat minden lépésben háromszorozódik.)</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="bizonyítás">
+  <p>Bizonyítsd be, hogy $F_n$ pontosan akkor páros, ha $n$ osztható $3$-mal! Ennek alapján hány páros szám van az $F_1, F_2, \ldots, F_{100}$ számok között?</p>
+  <div class="check" data-answer="33"></div>
+  <details class="hint"><p>Írd fel a paritásokat: páratlan, páratlan, páros, páratlan, páratlan, páros, … Az indukciós állításba egyszerre három szomszédos tagot tegyél!</p></details>
+  <details class="solution">
+    <p>Bizonyítsuk be indukcióval minden pozitív egész $k$-ra a következő $A(k)$ állítást: $F_{3k-2}$ és $F_{3k-1}$ páratlan, $F_{3k}$ páros.</p>
+    <p><strong>Kezdőlépés.</strong> $k = 1$: $F_1 = 1$, $F_2 = 1$ páratlan, $F_3 = 2$ páros.</p>
+    <p><strong>Indukciós lépés.</strong> Tegyük fel $A(k)$-t. Ekkor</p>
+    <ul>
+      <li>$F_{3k+1} = F_{3k} + F_{3k-1}$ = páros + páratlan, tehát páratlan;</li>
+      <li>$F_{3k+2} = F_{3k+1} + F_{3k}$ = páratlan + páros, tehát páratlan;</li>
+      <li>$F_{3k+3} = F_{3k+2} + F_{3k+1}$ = páratlan + páratlan, tehát páros.</li>
+    </ul>
+    <p>Mivel $3k + 1 = 3(k+1) - 2$, $3k + 2 = 3(k+1) - 1$ és $3k + 3 = 3(k+1)$, ez éppen $A(k+1)$. Az indukció elve szerint $A(k)$ minden $k \ge 1$-re igaz.</p>
+    <p>Minden pozitív egész $n$ felírható $3k-2$, $3k-1$ vagy $3k$ alakban; az első két esetben $F_n$ páratlan, a harmadikban (pontosan akkor, ha $3 \mid n$) páros. Az $1, 2, \ldots, 100$ számok közül a $3$-mal oszthatók $3, 6, \ldots, 99$, ezek száma $33$. Tehát $33$ páros Fibonacci-szám van az első $100$ között.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="bizonyítás">
+  <p>Bizonyítsd be, hogy két szomszédos Fibonacci-szám mindig relatív prím, azaz minden pozitív egész $n$-re $\lnko(F_n, F_{n+1}) = 1$!</p>
+  <details class="hint"><p>Ha $d$ osztója $F_{k+1}$-nek és $F_{k+2}$-nek, akkor osztója a különbségüknek is.</p></details>
+  <details class="solution">
+    <p>Teljes indukcióval bizonyítunk.</p>
+    <p><strong>Kezdőlépés.</strong> $n = 1$: $\lnko(F_1, F_2) = \lnko(1, 1) = 1$.</p>
+    <p><strong>Indukciós lépés.</strong> Tegyük fel, hogy valamely $k \ge 1$-re $\lnko(F_k, F_{k+1}) = 1$, és legyen $d$ az $F_{k+1}$ és az $F_{k+2}$ egy tetszőleges pozitív közös osztója. Ekkor $d$ osztja a különbségüket is: $F_{k+2} - F_{k+1} = F_k$. Így $d$ az $F_k$-nak és az $F_{k+1}$-nek is közös osztója, ezért a feltevés szerint $d = 1$. Az $F_{k+1}$ és $F_{k+2}$ egyetlen pozitív közös osztója tehát az $1$, vagyis $\lnko(F_{k+1}, F_{k+2}) = 1$.</p>
+    <p>Az indukció elve szerint az állítás minden $n \ge 1$-re igaz.</p>
+    <p>(Indirekt is mondhatjuk: ha volna olyan $n$, amelyre $\lnko(F_n, F_{n+1}) \gt 1$, akkor a legkisebb ilyen $n$-re $n \ge 2$, és egy közös $d \gt 1$ osztó az $F_{n-1} = F_{n+1} - F_n$ számot is osztaná – tehát $n - 1$ kisebb ellenpélda volna.)</p>
+  </details>
+</div>
+
+<div class="box summary">
+  <ul>
+    <li><strong>Rekurzív összeszámlálás:</strong> az $n$-es eset lehetőségeit (az első vagy utolsó lépés, darab, elem szerint) kizáró és lefedő esetekre bontjuk, amelyek mindegyike egy kisebb, ugyanilyen feladat. Így rekurziót kapunk, amely a kezdőértékekkel minden tagot meghatároz.</li>
+    <li><strong>Lépcsőzés</strong> $1$-es és $2$-es lépésekkel: $a_n = a_{n-1} + a_{n-2}$, $a_1 = 1$, $a_2 = 2$. <strong>A $2 \times n$-es tábla dominólefedései:</strong> ugyanez, $d_n = a_n = F_{n+1}$.</li>
+    <li><strong>Fibonacci-sorozat:</strong> $F_1 = F_2 = 1$, $F_{n+2} = F_{n+1} + F_n$. Azonosságok: $\sum_{i=1}^n F_i = F_{n+2} - 1$, $\sum_{i=1}^n F_i^2 = F_n F_{n+1}$, $F_{n+1}F_{n-1} - F_n^2 = (-1)^n$.</li>
+    <li><strong>Hanoi tornyai:</strong> $h_n = 2h_{n-1} + 1$ (felső és alsó becsléssel bizonyítva), így $h_n = 2^n - 1$.</li>
+    <li><strong>A sík felosztása:</strong> egy új egyenes, amelyet a korábbiak $k$ különböző pontban metszenek, $k + 1$ új részt ad. $n$ általános helyzetű egyenesre $s_n = s_{n-1} + n$, $s_n = \frac{n(n+1)}{2} + 1$.</li>
+    <li><strong>Rekurzió és indukció:</strong> a rekurziós összefüggést összeszámlálással bizonyítjuk, a belőle következő képleteket indukcióval; az indukciós lépés maga a rekurzió. Ha a rekurzió két előző tagot használ, az indukciós állításba két szomszédos tagot veszünk fel.</li>
+  </ul>
+</div>
+
+</main>
+</body>
+</html>

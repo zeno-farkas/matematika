@@ -1,0 +1,678 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Számrendszerek</title>
+<link rel="stylesheet" href="../../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../vendor/jsxgraph/jsxgraph.css">
+<link rel="stylesheet" href="../../assets/css/main.css">
+<script defer src="../../vendor/katex/katex.min.js"></script>
+<script defer src="../../vendor/katex/contrib/auto-render.min.js"></script>
+<script defer src="../../vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../../curriculum/curriculum.js"></script>
+<script defer src="../../assets/js/app.js"></script>
+</head>
+<body data-lesson="3-szamelmelet-02">
+<main class="lesson">
+
+<h1>Számrendszerek</h1>
+<p class="lead">A számokat tízes csoportokban írjuk le – de ez csak megszokás, nem matematikai szükségszerűség. Ebben a leckében megnézzük, hogyan írhatók fel a számok kettes, hármas vagy akár tizenhatos csoportosítással. Megtanuljuk az átváltást oda és vissza, bebizonyítjuk, hogy a módszer mindig működik, és kettes számrendszerben össze is adunk, kivonunk, szorzunk.</p>
+
+<h2>Miért érdekes?</h2>
+<p>Egy számítógép legkisebb részei csak két állapotot ismernek: „van feszültség” vagy „nincs feszültség”. Ezt a két állapotot $1$-gyel és $0$-val szokás jelölni. Hogyan tárolhat egy ilyen gép olyan számokat, mint a $77$ vagy a $2026$, ha csak két jele van?</p>
+<p>Egy másik példa: az óra $60$ percből, a perc $60$ másodpercből áll. Ha azt mondjuk, „$2$ óra $5$ perc $30$ másodperc”, akkor valójában a <em>hatvanas</em> csoportosítást használjuk: $60$ másodperc helyett $1$ percet, $60$ perc helyett $1$ órát mondunk. A tojásokat régen tucatjával, vagyis <em>tizenkettesével</em> árulták.</p>
+<p>És egy fejtörő, amelyre a lecke végén visszatérünk: van egy kétkarú mérlegünk, és egy-egy darab $1$, $2$, $4$ és $8$ grammos súlyunk. A súlyokat mindig a mérleg egyik serpenyőjébe tesszük, az árut a másikba. Kimérhető-e így <em>minden</em> egész grammnyi tömeg $1$ grammtól $15$ grammig? És miért éppen ezek a súlyok a jók?</p>
+
+<h2>Mit jelent valójában a 3507?</h2>
+<p>Amikor leírjuk a $3507$ számot, minden számjegy jelentése attól függ, <strong>hol áll</strong>. A $3$ itt három ezrest jelent, az $5$ öt százast, a $0$ azt, hogy tízes nincs, a $7$ hét egyest:
+$$3507 = 3\cdot 1000 + 5\cdot 100 + 0\cdot 10 + 7\cdot 1.$$
+A helyiértékek a $10$ hatványai. A hatványozásnál tanultuk, hogy $10^1 = 10$ és $10^0 = 1$, így ugyanez hatványokkal:
+$$3507 = 3\cdot 10^3 + 5\cdot 10^2 + 0\cdot 10^1 + 7\cdot 10^0.$$</p>
+
+<div class="box def" data-title="alaki érték, helyiérték, valódi érték">
+  <p>Egy számjegynek a leírt számban háromféle értékéről beszélünk:</p>
+  <ul>
+    <li>az <strong>alaki érték</strong> maga a számjegy (a $3507$-ben az $5$ alaki értéke $5$);</li>
+    <li>a <strong>helyiérték</strong> az, amit a hely jelent, ahol a jegy áll (az $5$ helyiértéke $100$);</li>
+    <li>a <strong>valódi érték</strong> a kettő szorzata (az $5$ valódi értéke $5\cdot 100 = 500$).</li>
+  </ul>
+  <p>A szám a számjegyek valódi értékeinek összege.</p>
+</div>
+
+<p>Mi teszi a tízes számrendszert működővé? Két egyszerű szabály:</p>
+<ol>
+  <li>Pontosan <strong>tíz</strong> számjegyünk van: $0, 1, 2, \ldots, 9$.</li>
+  <li><strong>Tíz</strong> egységből mindig egy eggyel nagyobb egység lesz: tíz egyes egy tízes, tíz tízes egy százas, és így tovább. Ezért egy helyen sosem kell $9$-nél nagyobb jegy: ha tíz összegyűlik, „becseréljük” egy nagyobbra.</li>
+</ol>
+<p>Hogy éppen a <em>tíz</em> lett a csoportosítás alapja, annak valószínűleg az az oka, hogy tíz ujjunk van. Matematikailag semmi különleges nincs benne: ugyanez a két szabály bármely más számmal is működik.</p>
+
+<div class="box note" data-title="nem minden írásmód helyiértékes">
+  <p>A római számokban az $\mathrm{X}$ mindig tízet jelent, akárhol áll: az $\mathrm{XXX}$ értéke $10 + 10 + 10 = 30$. Ott a jel helye legfeljebb azt dönti el, hogy hozzáadjuk vagy levonjuk ($\mathrm{IV}$, $\mathrm{IX}$). A római számokkal ezért nagyon nehéz írásban szorozni vagy osztani. A helyiértékes írás nagy előnye, hogy az írásbeli műveletek egyszerű, helyiértékenként végzett lépésekből állnak.</p>
+</div>
+
+<h2>Csoportosítás ötösével</h2>
+<p>Képzeljünk el egy kisgyereket, aki csak az egyik kezén számol, így neki az <em>öt</em> a „kerek” szám. Van $38$ korongja. Rakja ötösével csomagokba!</p>
+<ul>
+  <li>$38$ korongból $7$ ötös csomag lesz, és marad $3$ korong (mert $7\cdot 5 = 35$ és $38 - 35 = 3$).</li>
+  <li>$7$ csomag túl sok: ötöt közülük összefog egy „nagy csomagba”, amelyben $5\cdot 5 = 25$ korong van. Marad $2$ kis csomag.</li>
+  <li>Összesen: $1$ nagy csomag ($25$ korong), $2$ kis csomag ($5$-ös) és $3$ korong.</li>
+</ul>
+<p>Ezt a gyerek a saját rendszerében így írhatja: $123$. Hogy ne tévesszük össze a tízes számrendszerbeli százhuszonhárommal, az alapot kis alsó indexben odaírjuk:
+$$123_5 = 1\cdot 25 + 2\cdot 5 + 3\cdot 1 = 38.$$
+Ez az <strong>ötös számrendszer</strong>. Itt csak az $0, 1, 2, 3, 4$ számjegyek kellenek: ha öt összegyűlne egy helyen, azt rögtön egy nagyobb csomagra cserélnénk.</p>
+
+<h2>Számírás tetszőleges alapban</h2>
+<div class="box def" data-title="számrendszer, alapszám">
+  <p>Legyen $b \ge 2$ egész szám. A <strong>$b$ alapú számrendszerben</strong> $b$ darab számjegyet használunk: $0, 1, 2, \ldots, b-1$. Egy számjegysorozat jelentése:
+  $$\begin{gathered}\overline{a_k a_{k-1} \ldots a_1 a_0}_{\,b} =\\ a_k\cdot b^k + a_{k-1}\cdot b^{k-1} + \dots + a_1\cdot b + a_0.\end{gathered}$$
+  A helyiértékek jobbról balra haladva $b^0 = 1$, $b^1 = b$, $b^2$, $b^3$, …, vagyis az alap hatványai. Az első (bal szélső) jegy, $a_k$, nem lehet $0$.</p>
+</div>
+
+<p>Néhány tudnivaló a jelölésről:</p>
+<ul>
+  <li>A felülvonás azt jelzi, hogy a betűk <em>számjegyek</em>, egymás mellé írva – nem szorzatot jelentenek. Konkrét számjegyeknél nem kell felülvonás: $1011_2$, $2102_3$.</li>
+  <li>Az alsó indexet (az alapot) mindig tízes számrendszerben írjuk. A tízes számrendszert nem jelöljük külön: a $38$ azt jelenti, hogy $38_{10}$. Egyes könyvekben zárójellel írják az alapot: $1011_{(2)}$.</li>
+  <li>A $101_2$-t nem „százegy”-nek olvassuk, hanem így: „egy-nulla-egy, kettes számrendszerben”.</li>
+  <li>A számrendszereket alapjukról nevezzük el: <strong>kettes</strong> (más néven bináris), <strong>hármas</strong>, <strong>ötös</strong>, <strong>nyolcas</strong>, <strong>tizenhatos</strong> (hexadecimális) számrendszer.</li>
+</ul>
+
+<p>A helyiértékek néhány alapban:</p>
+<table>
+  <thead><tr><th>alap</th><th>$b^0$</th><th>$b^1$</th><th>$b^2$</th><th>$b^3$</th><th>$b^4$</th></tr></thead>
+  <tbody>
+    <tr><th>$2$</th><td>$1$</td><td>$2$</td><td>$4$</td><td>$8$</td><td>$16$</td></tr>
+    <tr><th>$3$</th><td>$1$</td><td>$3$</td><td>$9$</td><td>$27$</td><td>$81$</td></tr>
+    <tr><th>$5$</th><td>$1$</td><td>$5$</td><td>$25$</td><td>$125$</td><td>$625$</td></tr>
+    <tr><th>$10$</th><td>$1$</td><td>$10$</td><td>$100$</td><td>$1000$</td><td>$10\,000$</td></tr>
+    <tr><th>$16$</th><td>$1$</td><td>$16$</td><td>$256$</td><td>$4096$</td><td>$65\,536$</td></tr>
+  </tbody>
+</table>
+
+<div class="box note" data-title="miért kell, hogy b ≥ 2 legyen, és miért csak b − 1-ig mennek a jegyek?">
+  <p>Az $1$ nem lehet alap: minden hatványa $1$, így minden helyiérték ugyanannyit érne, és a jegyek helye semmit nem jelentene. Ha pedig megengednénk a $b$-vel egyenlő számjegyet is, ugyanaz a szám többféleképpen is leírható lenne: kettes számrendszerben például a „$2$” és a „$10$” is kettőt jelentene. A megállapodás – <em>legfeljebb $b-1$ egy helyen</em> – éppen azt biztosítja, hogy minden számnak egyetlen alakja legyen. Ezt hamarosan be is bizonyítjuk.</p>
+</div>
+
+<h2>Átváltás tízes számrendszerbe</h2>
+<p>Ez a könnyebbik irány: egyszerűen kiszámoljuk a definícióban szereplő összeget. Minden jegyet megszorzunk a helyiértékével, és a valódi értékeket összeadjuk.</p>
+
+<figure class="svg wide">
+  <svg viewBox="0 0 440 196" role="img" aria-label="Tizenegy korong kettes csoportosításban: egy nyolcas csomag, üres négyes hely, egy kettes csomag és egy egyes korong; alattuk a számjegyek 1, 0, 1, 1">
+    <g font-size="15" fill="var(--fg-muted)" text-anchor="middle">
+      <text x="55" y="24">nyolcas</text><text x="165" y="24">négyes</text><text x="275" y="24">kettes</text><text x="385" y="24">egyes</text>
+    </g>
+    <rect x="10" y="34" width="90" height="76" rx="8" fill="var(--def-soft)" stroke="var(--def)" stroke-width="2"/>
+    <rect x="120" y="34" width="90" height="76" rx="8" fill="none" stroke="var(--fg-muted)" stroke-width="1.5" stroke-dasharray="5 4"/>
+    <rect x="230" y="34" width="90" height="76" rx="8" fill="var(--def-soft)" stroke="var(--def)" stroke-width="2"/>
+    <rect x="340" y="34" width="90" height="76" rx="8" fill="var(--def-soft)" stroke="var(--def)" stroke-width="2"/>
+    <g fill="var(--def)">
+      <circle cx="28" cy="59" r="7"/><circle cx="46" cy="59" r="7"/><circle cx="64" cy="59" r="7"/><circle cx="82" cy="59" r="7"/>
+      <circle cx="28" cy="85" r="7"/><circle cx="46" cy="85" r="7"/><circle cx="64" cy="85" r="7"/><circle cx="82" cy="85" r="7"/>
+      <circle cx="265" cy="72" r="7"/><circle cx="285" cy="72" r="7"/>
+      <circle cx="385" cy="72" r="7"/>
+    </g>
+    <text x="165" y="77" text-anchor="middle" font-size="14" fill="var(--fg-muted)">nincs</text>
+    <g font-size="30" font-weight="bold" text-anchor="middle" fill="currentColor">
+      <text x="55" y="150">1</text><text x="165" y="150" fill="var(--fg-muted)">0</text><text x="275" y="150">1</text><text x="385" y="150">1</text>
+    </g>
+    <text x="220" y="184" text-anchor="middle" font-size="16" fill="currentColor">1·8 + 0·4 + 1·2 + 1·1 = 11</text>
+  </svg>
+  <figcaption>Tizenegy korong kettes csoportosításban. Kettesével párba rakjuk őket, a párokat újra párba (négyesek), azokat is (nyolcasok)… Egy nyolcas, nulla négyes, egy kettes és egy egyes: $11 = 1011_2$.</figcaption>
+</figure>
+
+<div class="box example" data-title="$1011_2$ tízes számrendszerben">
+  <p>A jegyek jobbról balra: $1$ (egyesek), $1$ (kettesek), $0$ (négyesek), $1$ (nyolcasok). Tehát
+  $$\begin{aligned}1011_2 &= 1\cdot 2^3 + 0\cdot 2^2 + 1\cdot 2^1 + 1\cdot 2^0\\ &= 1\cdot 8 + 0\cdot 4 + 1\cdot 2 + 1 = 11.\end{aligned}$$
+  <strong>Mire figyeljünk?</strong> A helyiértékeket mindig <em>jobbról</em> kezdjük számolni, és a jobb szélső hely az egyeseké ($b^0 = 1$), nem a $b$-é.</p>
+</div>
+
+<div class="box example" data-title="$2102_3$ tízes számrendszerben">
+  <p>Hármas számrendszerben a helyiértékek jobbról: $1, 3, 9, 27$. Tehát
+  $$\begin{aligned}2102_3 &= 2\cdot 27 + 1\cdot 9 + 0\cdot 3 + 2\cdot 1\\ &= 54 + 9 + 0 + 2 = 65.\end{aligned}$$</p>
+</div>
+
+<div class="box method" data-title="ügyes számolás balról jobbra">
+  <p>Hosszabb számoknál kényelmesebb balról haladni: <em>vedd az első jegyet; ezután minden lépésben szorozd meg az eddigi eredményt az alappal, és add hozzá a következő jegyet.</em> A $2102_3$-nál az első jegy $2$, utána:
+  $$\begin{aligned}2\cdot 3 + 1 &= 7,\\ 7\cdot 3 + 0 &= 21,\\ 21\cdot 3 + 2 &= 65.\end{aligned}$$
+  Miért ugyanaz? Mert $\big((2\cdot 3 + 1)\cdot 3 + 0\big)\cdot 3 + 2$-t a széttagolással kibontva $2\cdot 27 + 1\cdot 9 + 0\cdot 3 + 2$ lesz: az első jegyet háromszor, a másodikat kétszer, a harmadikat egyszer szoroztuk meg $3$-mal. Ennél a módszernél nem kell előre kiszámolni a nagy hatványokat.</p>
+</div>
+
+<p>Az alábbi ábrán bármelyik számot bármelyik alapban megnézheted. Figyeld meg, hogyan változik ugyanannak a számnak az alakja, ha az alapot változtatod!</p>
+
+<figure class="geo wide" data-bbox="-0.2,7.9,10.4,0.15" data-hint="Állítsd be a csúszkákkal a számot (n) és az alapot!">
+  <script type="text/geo">
+    const narrow = b.canvasWidth < 480;
+    const fs = narrow ? 12 : 15, fl = narrow ? 11 : 14, fd = narrow ? 18 : 24;
+    const sl = (y, rng, name) => b.create('slider', [[0.4, y], [narrow ? 6.9 : 7.6, y], rng], {
+      name, snapWidth: 1, precision: 0, digits: 0, label: {fontSize: fs, strokeColor: C.fg}});
+    const N = sl(7.35, [1, 77, 255], 'n');
+    const B = sl(6.55, [2, 2, 16], 'alap');
+    const nv = () => Math.round(N.Value()), bv = () => Math.round(B.Value());
+    const D = '0123456789ABCDEF', SUB = '₀₁₂₃₄₅₆₇₈₉', SUP = '⁰¹²³⁴⁵⁶⁷⁸⁹';
+    const sub = (k) => String(k).split('').map((c) => SUB[+c]).join('');
+    const sup = (k) => String(k).split('').map((c) => SUP[+c]).join('');
+    const digs = () => { let n = nv(); const base = bv(), d = []; while (n > 0) { d.push(n % base); n = Math.floor(n / base); } return d; };
+    const X = (i) => 9.9 - i * 0.98;
+    const T = {fixed: true, highlight: false, anchorX: 'middle', anchorY: 'middle'};
+    const L = {fixed: true, highlight: false, anchorY: 'middle', fontSize: fl};
+    b.create('text', [0, 5.55, 'hatvány'], {...L, strokeColor: C.muted});
+    b.create('text', [0, 4.75, 'helyiérték'], {...L, strokeColor: C.fg});
+    b.create('text', [0, 3.7, 'számjegy'], {...L, strokeColor: C.blue});
+    b.create('text', [0, 2.7, 'valódi érték'], {...L, strokeColor: C.green});
+    for (let i = 0; i < 8; i++) {
+      const on = () => i < digs().length;
+      const x = X(i);
+      b.create('polygon', [[x - 0.42, 3.25], [x + 0.42, 3.25], [x + 0.42, 4.15], [x - 0.42, 4.15]], {
+        fillColor: C.blue, fillOpacity: () => (on() ? 0.18 : 0.03), fixed: true, highlight: false,
+        vertices: {visible: false}, borders: {strokeColor: C.muted, strokeWidth: 1, highlight: false}});
+      b.create('text', [x, 5.55, () => (on() ? bv() + sup(i) : '')], {...T, fontSize: fl, strokeColor: C.muted});
+      b.create('text', [x, 4.75, () => (on() ? String(bv() ** i) : '')], {...T, fontSize: fl, strokeColor: C.fg});
+      b.create('text', [x, 3.7, () => (on() ? D[digs()[i]] : '')], {...T, fontSize: fd, strokeColor: C.blue, cssStyle: 'font-weight:bold'});
+      b.create('text', [x, 2.7, () => (on() ? String(digs()[i] * bv() ** i) : '')], {...T, fontSize: fl, strokeColor: C.green});
+    }
+    b.create('text', [0, 1.65, () => nv() + ' = ' + digs().slice().reverse().map((d) => D[d]).join('') + sub(bv())],
+      {fixed: true, highlight: false, anchorY: 'middle', fontSize: narrow ? 17 : 21});
+    b.create('text', [0, 0.75, () => digs().map((d, i) => d * bv() ** i).filter((v) => v > 0).reverse().join(' + ') + ' = ' + nv()],
+      {fixed: true, highlight: false, anchorY: 'middle', fontSize: narrow ? 12 : 15, strokeColor: C.green});
+  </script>
+  <figcaption>Felül a helyiértékek (az alap hatványai), középen a számjegyek, alatta a valódi értékek (jegy · helyiérték). A valódi értékek összege mindig $n$. A tizenhatos számrendszer jegyei közül az $\mathrm{A}, \ldots, \mathrm{F}$ betűk a $10, \ldots, 15$ értékeket jelentik (lásd lent).</figcaption>
+</figure>
+
+<h2>Átváltás tízesből más alapba</h2>
+<p>Most a fordított feladat: a $77$-et szeretnénk kettes számrendszerben felírni. Két módszert mutatunk.</p>
+
+<h3>1. módszer: a legnagyobb helyiértéktől lefelé</h3>
+<p>Úgy dolgozunk, mint amikor egy összeget a lehető legkevesebb bankjeggyel fizetünk ki: mindig a legnagyobb helyiértéket vesszük, amelyik még „belefér”. A kettes számrendszer helyiértékei: $1, 2, 4, 8, 16, 32, 64, 128, \ldots$</p>
+<ul>
+  <li>A legnagyobb, amelyik nem nagyobb $77$-nél: $64$. Marad $77 - 64 = 13$.</li>
+  <li>$32$ és $16$ nagyobb $13$-nál: ezeken a helyeken $0$ áll.</li>
+  <li>$8 \le 13$: marad $13 - 8 = 5$. Utána $4 \le 5$: marad $1$. A $2$ nagyobb $1$-nél: $0$. Végül $1$: marad $0$.</li>
+</ul>
+<p>Tehát $77 = 64 + 8 + 4 + 1$, vagyis a $64, 32, 16, 8, 4, 2, 1$ helyiértékű helyeken rendre $1, 0, 0, 1, 1, 0, 1$ áll: $77 = 1001101_2$.</p>
+<p>Ez a módszer kettes számrendszerben kényelmes, mert ott minden jegy $0$ vagy $1$. Más alapban azt is meg kell nézni, <em>hányszor</em> fér bele a helyiérték – ilyenkor a második módszer gyorsabb.</p>
+
+<h3>2. módszer: ismételt maradékos osztás az alappal</h3>
+<div class="box method" data-title="átváltás ismételt osztással">
+  <ol>
+    <li>Oszd el a számot maradékosan az alappal. Jegyezd fel a maradékot!</li>
+    <li>A hányadost oszd el ismét az alappal, és jegyezd fel a maradékot. Ismételd, amíg a hányados $0$ nem lesz.</li>
+    <li>A maradékokat <strong>alulról felfelé</strong> (az utolsótól az elsőig) olvasva kapod a szám jegyeit balról jobbra.</li>
+  </ol>
+</div>
+
+<figure class="svg">
+  <svg viewBox="0 0 320 262" role="img" aria-label="A 77 ismételt osztása kettővel: a maradékok 1, 0, 1, 1, 0, 0, 1; alulról felfelé olvasva 1001101">
+    <g font-size="14" fill="var(--fg-muted)">
+      <text x="70" y="22" text-anchor="end">szám</text>
+      <text x="170" y="22" text-anchor="end">hányados</text>
+      <text x="228" y="22" text-anchor="middle">maradék</text>
+    </g>
+    <g font-size="17" fill="currentColor">
+      <text x="70" y="52" text-anchor="end">77</text><text x="80" y="52">: 2 =</text><text x="170" y="52" text-anchor="end">38</text>
+      <text x="70" y="78" text-anchor="end">38</text><text x="80" y="78">: 2 =</text><text x="170" y="78" text-anchor="end">19</text>
+      <text x="70" y="104" text-anchor="end">19</text><text x="80" y="104">: 2 =</text><text x="170" y="104" text-anchor="end">9</text>
+      <text x="70" y="130" text-anchor="end">9</text><text x="80" y="130">: 2 =</text><text x="170" y="130" text-anchor="end">4</text>
+      <text x="70" y="156" text-anchor="end">4</text><text x="80" y="156">: 2 =</text><text x="170" y="156" text-anchor="end">2</text>
+      <text x="70" y="182" text-anchor="end">2</text><text x="80" y="182">: 2 =</text><text x="170" y="182" text-anchor="end">1</text>
+      <text x="70" y="208" text-anchor="end">1</text><text x="80" y="208">: 2 =</text><text x="170" y="208" text-anchor="end">0</text>
+    </g>
+    <g font-size="14" fill="var(--fg-muted)">
+      <text x="184" y="52">m.</text><text x="184" y="78">m.</text><text x="184" y="104">m.</text><text x="184" y="130">m.</text><text x="184" y="156">m.</text><text x="184" y="182">m.</text><text x="184" y="208">m.</text>
+    </g>
+    <g font-size="19" font-weight="bold" fill="var(--thm)" text-anchor="middle">
+      <text x="228" y="52">1</text><text x="228" y="78">0</text><text x="228" y="104">1</text><text x="228" y="130">1</text><text x="228" y="156">0</text><text x="228" y="182">0</text><text x="228" y="208">1</text>
+    </g>
+    <line x1="262" y1="212" x2="262" y2="46" stroke="var(--thm)" stroke-width="2.5"/>
+    <polygon points="262,34 255,48 269,48" fill="var(--thm)"/>
+    <text x="284" y="125" font-size="14" fill="var(--thm)" text-anchor="middle" transform="rotate(-90 284 125)">olvasd alulról felfelé</text>
+    <text x="160" y="248" font-size="18" fill="currentColor" text-anchor="middle">77 = 1001101<tspan font-size="12" dy="5">2</tspan></text>
+  </svg>
+  <figcaption>A $77$ átváltása kettes számrendszerbe. Minden sorban az előző sor hányadosát osztjuk tovább; a maradékok (m.) adják a jegyeket. Az <em>első</em> maradék lesz az <em>utolsó</em> jegy.</figcaption>
+</figure>
+
+<p>Ugyanazt kaptuk, mint az első módszerrel. Ellenőrzés visszafelé: $1001101_2 = 64 + 8 + 4 + 1 = 77$. ✓</p>
+
+<p>Miért működik ez? Miért éppen a maradékok a jegyek, és miért fordított sorrendben? Ehhez egyetlen megfigyelés kell. Tízes számrendszerben jól ismered: $3507 : 10 = 350$, a maradék $7$. A $10$-zel való osztás maradéka az utolsó jegy, a hányados pedig az a szám, amelyet az utolsó jegy „levágásával” kapunk. Ugyanez igaz bármely alapban.</p>
+
+<p>Emlékeztetőül: a maradékos osztás eredményét így ellenőriztük: <em>hányados · osztó + maradék = osztandó</em>, és a maradék mindig kisebb az osztónál. Ez meg is fordítható: ha egy $n$ számot sikerült
+$$n = q\cdot b + r \quad\text{alakba írni, ahol}\quad 0 \le r \lt b,$$
+akkor $q$ éppen az $n : b$ hányadosa, $r$ pedig a maradéka. Valóban: $q\cdot b \le n$, de $(q+1)\cdot b = q\cdot b + b \gt n$, mert $r \lt b$. A $b$ tehát pontosan $q$-szor van meg $n$-ben.</p>
+
+<div class="box lemma" data-title="az utolsó jegy">
+  <p>Ha $n = \overline{a_k a_{k-1} \ldots a_1 a_0}_{\,b}$, akkor $n$-et $b$-vel maradékosan osztva
+  <br>a <strong>maradék</strong> az utolsó jegy, $a_0$;
+  <br>a <strong>hányados</strong> az utolsó jegy elhagyásával kapott szám, $\overline{a_k \ldots a_1}_{\,b}$.</p>
+</div>
+
+<div class="box proof">
+  <p>A definíció szerint
+  $$n = a_k\cdot b^k + \dots + a_2\cdot b^2 + a_1\cdot b + a_0.$$
+  Az utolsó tagon kívül minden tagban van legalább egy $b$ tényező, mert $b^k = b^{k-1}\cdot b$. A széttagolást fordított irányban használva ezt a $b$-t „kiemelhetjük”:
+  $$n = \big(a_k\cdot b^{k-1} + \dots + a_2\cdot b + a_1\big)\cdot b + a_0.$$
+  A zárójelben álló szám éppen $q = \overline{a_k \ldots a_2 a_1}_{\,b}$, hiszen ugyanazok a jegyek állnak benne, csak mindegyik egy hellyel jobbra csúszott. Mivel $a_0$ számjegy, $0 \le a_0 \le b - 1$, tehát $a_0 \lt b$. Így $n = q\cdot b + a_0$ és $0 \le a_0 \lt b$, vagyis a fenti megjegyzés szerint $q$ a hányados és $a_0$ a maradék.</p>
+</div>
+
+<p>Most már érthető az ismételt osztás: az első osztás maradéka az utolsó jegy, a hányados a „levágott” szám. Ezt újra osztva a maradék a levágott szám utolsó jegye, vagyis az eredeti szám jobbról második jegye – és így tovább. A jegyeket tehát jobbról balra kapjuk meg, ezért kell a maradékokat alulról felfelé olvasni.</p>
+
+<div class="box thm" data-title="a felírás létezése és egyértelműsége">
+  <p>Legyen $b \ge 2$ egész. Minden pozitív egész szám felírható $b$ alapú számrendszerben, és ez a felírás <strong>egyértelmű</strong>: a számnak pontosan egy $b$ alapú alakja van.</p>
+</div>
+
+<div class="box proof">
+  <p><strong>1. A felírás létezik.</strong> Végezzük el az ismételt osztást! Minden hányados kisebb, mint az osztandó (ha egy pozitív számot legalább $2$-vel osztunk, a hányados legfeljebb a fele). A hányadosok tehát egyre csökkenő nemnegatív egészek, így véges sok lépés után a hányados $0$ lesz, és az eljárás véget ér. Visszahelyettesítéssel látjuk, hogy a maradékokból valóban a szám áll össze. Például a $13$-nál, kettes alapban:
+  $$\begin{aligned}13 &= 6\cdot 2 + 1,\\ 6 &= 3\cdot 2 + 0,\\ 3 &= 1\cdot 2 + 1,\\ 1 &= 0\cdot 2 + 1.\end{aligned}$$
+  Ezeket alulról felfelé egymásba helyettesítve (a $6$ helyére $3\cdot 2 + 0$-t írunk, a $3$ helyére $1\cdot 2 + 1$-et):
+  $$\begin{aligned}13 &= (3\cdot 2 + 0)\cdot 2 + 1\\ &= \big((1\cdot 2 + 1)\cdot 2 + 0\big)\cdot 2 + 1\\ &= 1\cdot 2^3 + 1\cdot 2^2 + 0\cdot 2 + 1\\ &= 1101_2.\end{aligned}$$
+  Ugyanez a gondolatmenet bármely számra és bármely alapra működik. Minden maradék $0$ és $b-1$ közé esik, tehát valóban számjegy; az utolsó maradék pedig nem $0$, mert az utolsó osztásban egy pozitív, $b$-nél kisebb számot osztunk (ezért kaptunk $0$ hányadost), és ilyenkor a maradék maga ez a szám.</p>
+  <p><strong>2. A felírás egyértelmű.</strong> Tegyük fel, hogy ugyanannak az $n$ számnak két $b$ alapú alakja is van. Az előző segédtétel szerint mindkét alak utolsó jegye az $n : b$ osztás maradéka – ez egyetlen szám, tehát a két utolsó jegy egyenlő. Az utolsó jegyet elhagyva mindkét alakból az $n : b$ hányadosa marad, ez is ugyanaz a szám. Erre ismét alkalmazhatjuk ugyanezt: a jobbról második jegyek is egyenlők. Így haladva jegyről jegyre kiderül, hogy a két alak minden jegye megegyezik. (Egyik alak sem érhet véget hamarabb a másiknál: ha az egyik alakból már elfogytak a jegyek, a maradék hányados $0$, a másik alak megmaradt része viszont nem $0$ jeggyel kezdődik, tehát pozitív szám volna.)</p>
+</div>
+
+<div class="box example" data-title="$200$ hármas számrendszerben">
+  <p>Ismételt osztás $3$-mal:</p>
+  <p>$$\begin{aligned}200 : 3 &= 66, &&\text{maradék } 2\\ 66 : 3 &= 22, &&\text{maradék } 0\\ 22 : 3 &= 7, &&\text{maradék } 1\\ 7 : 3 &= 2, &&\text{maradék } 1\\ 2 : 3 &= 0, &&\text{maradék } 2\end{aligned}$$</p>
+  <p>A maradékok alulról felfelé: $2, 1, 1, 0, 2$, tehát $200 = 21102_3$.</p>
+  <p><strong>Ellenőrzés:</strong>
+  $$\begin{aligned}21102_3 &= 2\cdot 81 + 1\cdot 27 + 1\cdot 9 + 0\cdot 3 + 2\\ &= 162 + 27 + 9 + 2 = 200. \;✓\end{aligned}$$</p>
+  <p><strong>Mire figyeljünk?</strong> Az utolsó sorban a $2$-t is el kell osztani! Ha a $2 : 3$ sort elhagynánk, a bal szélső $2$-es jegy lemaradna. Az eljárás csak akkor ér véget, amikor a hányados $0$.</p>
+</div>
+
+<h2>A kettes számrendszer</h2>
+<p>A kettes számrendszerben csak két számjegy van: $0$ és $1$. Egy ilyen jegyet a számítástechnikában <strong>bitnek</strong> neveznek. A helyiértékek a $2$ hatványai:</p>
+<table>
+  <thead><tr><th>$k$</th><td>$0$</td><td>$1$</td><td>$2$</td><td>$3$</td><td>$4$</td><td>$5$</td><td>$6$</td><td>$7$</td></tr></thead>
+  <tbody><tr><th>$2^k$</th><td>$1$</td><td>$2$</td><td>$4$</td><td>$8$</td><td>$16$</td><td>$32$</td><td>$64$</td><td>$128$</td></tr></tbody>
+</table>
+<p>és tovább: $2^8 = 256$, $2^9 = 512$, $2^{10} = 1024$. Mindegyik az előző kétszerese. Mivel minden jegy $0$ vagy $1$, egy kettes számrendszerbeli szám értéke egyszerűen azoknak a helyiértékeknek az összege, ahol $1$-es áll: $110010_2 = 32 + 16 + 2 = 50$.</p>
+
+<p>A kettes számrendszerbeli alak hosszabb, mint a tízes: a $77$ tízesben kétjegyű, kettesben hétjegyű. Cserébe a műveletekhez szükséges „egyszeregy” nagyon rövid – erről lesz szó a következő részben.</p>
+
+<div class="box thm" data-title="két egyszerű tulajdonság">
+  <ol>
+    <li>Egy szám pontosan akkor <strong>páros</strong>, ha kettes számrendszerbeli alakja $0$-ra végződik, és pontosan akkor páratlan, ha $1$-re.</li>
+    <li>Ha egy kettes számrendszerbeli szám végére egy $0$-t írunk, a szám <strong>kétszeresére</strong> nő.</li>
+  </ol>
+</div>
+<div class="box proof">
+  <p><strong>1.</strong> A segédtétel szerint a $2$-vel való osztás maradéka az utolsó jegy. A páros számok azok, amelyek $2$-vel osztva $0$ maradékot adnak, a páratlanok azok, amelyek $1$-et.</p>
+  <p><strong>2.</strong> A $0$ hozzáírásával minden jegy egy hellyel balra csúszik, így a helyiértéke $2^i$-ről $2^{i+1} = 2\cdot 2^i$-re, vagyis a kétszeresére változik. Minden valódi érték kétszeresére nő, tehát az összegük, a szám is. (Az új $0$ jegy valódi értéke $0$.)</p>
+</div>
+<p>Ez pontosan az, amit tízes számrendszerből ismersz: ha egy szám végére $0$-t írunk, tízszeresére nő. Általában: $b$ alapban egy $0$ hozzáírása $b$-vel szoroz. Például $1011_2 = 11$ és $10110_2 = 22$.</p>
+
+<div class="box history">
+  <p>A kettes számrendszert Gottfried Wilhelm Leibniz német matematikus írta le részletesen 1703-ban; őt az érdekelte, hogy mindössze két jellel minden szám kifejezhető. Gyakorlati haszna a 20. században lett: a számítógépek a kettes számrendszerben dolgoznak. Az elektronikus számítógép tervezésében fontos szerepet játszott a magyar származású Neumann János is, aki 1945-ben írt tervezetében a kettes számrendszer használata mellett érvelt.</p>
+</div>
+
+<h2>Hármas, tizenhatos és más számrendszerek</h2>
+<p>A <strong>hármas számrendszer</strong> jegyei $0, 1, 2$, helyiértékei $1, 3, 9, 27, 81, 243, \ldots$ Láttuk: $2102_3 = 65$ és $200 = 21102_3$.</p>
+
+<p>Ha az alap $10$-nél nagyobb, a $0, \ldots, 9$ jegyek nem elegendők, új jeleket kell bevezetni. A <strong>tizenhatos (hexadecimális) számrendszerben</strong> a $10, \ldots, 15$ értékű jegyeket betűk jelölik:</p>
+<table>
+  <thead><tr><th>jegy</th><td>$\mathrm{A}$</td><td>$\mathrm{B}$</td><td>$\mathrm{C}$</td><td>$\mathrm{D}$</td><td>$\mathrm{E}$</td><td>$\mathrm{F}$</td></tr></thead>
+  <tbody><tr><th>érték</th><td>$10$</td><td>$11$</td><td>$12$</td><td>$13$</td><td>$14$</td><td>$15$</td></tr></tbody>
+</table>
+<p>Fontos, hogy például az $\mathrm{A}$ <em>egyetlen</em> számjegy: ha $10$-et írnánk helyette, az két jegy lenne, és a $\mathrm{3A}_{16}$ és a $310_{16}$ összekeveredne.</p>
+
+<div class="box example" data-title="tizenhatos számrendszer oda és vissza">
+  <p><strong>a)</strong> $\mathrm{3C}_{16} = 3\cdot 16 + 12 = 60$, és $\mathrm{FF}_{16} = 15\cdot 16 + 15 = 255$.</p>
+  <p><strong>b)</strong> Írjuk fel az $500$-at tizenhatos számrendszerben! Ismételt osztás $16$-tal:
+  $$\begin{aligned}500 : 16 &= 31, &&\text{maradék } 4\\ 31 : 16 &= 1, &&\text{maradék } 15 = \mathrm{F}\\ 1 : 16 &= 0, &&\text{maradék } 1\end{aligned}$$
+  Alulról felfelé: $500 = \mathrm{1F4}_{16}$. Ellenőrzés:
+  $$\begin{aligned}\mathrm{1F4}_{16} &= 1\cdot 256 + 15\cdot 16 + 4\\ &= 256 + 240 + 4 = 500. \;✓\end{aligned}$$</p>
+  <p><strong>Mire figyeljünk?</strong> A $15$-ös maradékot nem írhatjuk „$15$”-nek, mert az két jegy lenne: egyetlen jegy, az $\mathrm{F}$ kell.</p>
+</div>
+
+<h3>Kettesből tizenhatosba – négyesével</h3>
+<p>A kettes és a tizenhatos számrendszer között van egy nagyon gyors átváltás, mert $16 = 2^4$. A kettes számrendszerbeli jegyeket <strong>jobbról kezdve négyesével csoportosítjuk</strong>, és minden csoportot egyetlen tizenhatos jeggyé alakítunk (egy négyjegyű csoport értéke $0$ és $1111_2 = 15$ közé esik, tehát valóban egy jegy).</p>
+
+<div class="box example" data-title="$10110110_2$ tizenhatos számrendszerben">
+  <p>Csoportok jobbról: $1011\,|\,0110$. Itt $1011_2 = 11 = \mathrm{B}$ és $0110_2 = 6$. Tehát $10110110_2 = \mathrm{B6}_{16}$.</p>
+  <p><strong>Miért szabad ezt?</strong> A bal oldali csoport helyiértékei $128, 64, 32, 16$, ezek éppen $16$-szor akkorák, mint a jobb oldali csoport helyiértékei ($8, 4, 2, 1$):
+  $$\begin{aligned}10110110_2 &= (128 + 32 + 16) + (4 + 2)\\ &= 16\cdot(8 + 2 + 1) + 6\\ &= 16\cdot 11 + 6 = \mathrm{B6}_{16}.\end{aligned}$$
+  Mindkét úton $182$ adódik: $11\cdot 16 + 6 = 182$.</p>
+</div>
+
+<div class="box history">
+  <p>A babiloniak (kb. 4000 éve) <strong>hatvanas</strong> számrendszert használtak; ennek emléke az óra $60$ perce, a perc $60$ másodperce és a teljes kör $360$ foka. A közép-amerikai maják <strong>húszas</strong> számrendszerben számoltak (talán a kéz- és lábujjak alapján). A franciában a $80$ neve ma is „quatre-vingts”, vagyis „négy húsz”. A tizenhatos számrendszert a számítógépes programozók használják, mert rövid és gyorsan átváltható kettesbe; a képernyőn látható színeket is gyakran hat tizenhatos jeggyel adják meg.</p>
+</div>
+
+<h2>Összeadás kettes számrendszerben</h2>
+<p>Az írásbeli összeadás tízes számrendszerben így működik: helyiértékenként összeadunk, és ha egy helyen tíz vagy több gyűlik össze, tízet egy nagyobb egységre cserélünk (ez az átvitel, a „maradék”). Kettes számrendszerben ugyanez a teendő, csak itt már <strong>kettő</strong> egységből lesz egy nagyobb egység. Az egész „összeadótábla” ennyi:</p>
+<p>$$\begin{gathered}0 + 0 = 0, \qquad 0 + 1 = 1 + 0 = 1,\\ 1 + 1 = 10_2, \qquad 1 + 1 + 1 = 11_2.\end{gathered}$$</p>
+<p>Az $1 + 1 = 10_2$ jelentése: kettő egyes = egy kettes és nulla egyes. Ilyenkor $0$-t írunk le, és $1$-et viszünk tovább a következő helyre. Az $1 + 1 + 1$ akkor fordul elő, ha két $1$-es jegyhez még egy átvitel is jön: ekkor $1$-et írunk le, és $1$-et viszünk tovább.</p>
+
+<div class="box example" data-title="$1011_2 + 110_2$">
+  <p>Írjuk egymás alá a számokat helyiérték szerint (jobbra igazítva), és jobbról haladjunk! A kis számok felül az átvitelek.</p>
+  <p>$$\begin{array}{cccccc}
+   & {\scriptstyle 1} & {\scriptstyle 1} & {\scriptstyle 1} & & \\
+   & & 1 & 0 & 1 & 1 \\
+  + & & & 1 & 1 & 0 \\ \hline
+   & 1 & 0 & 0 & 0 & 1
+  \end{array}$$</p>
+  <ul>
+    <li>egyesek: $1 + 0 = 1$, leírjuk az $1$-et;</li>
+    <li>kettesek: $1 + 1 = 10_2$, leírjuk a $0$-t, $1$ az átvitel;</li>
+    <li>négyesek: $0 + 1 + 1$ (átvitel) $= 10_2$, leírjuk a $0$-t, $1$ az átvitel;</li>
+    <li>nyolcasok: $1 + 1$ (átvitel) $= 10_2$, leírjuk a $0$-t, $1$ az átvitel;</li>
+    <li>tizenhatosok: csak az átvitel, $1$.</li>
+  </ul>
+  <p>Az eredmény $10001_2$. <strong>Ellenőrzés tízesben:</strong> $1011_2 = 11$, $110_2 = 6$, és $10001_2 = 16 + 1 = 17 = 11 + 6$. ✓</p>
+</div>
+
+<div class="box example" data-title="$1011_2 + 1110_2$ – itt $1 + 1 + 1$ is előfordul">
+  <p>$$\begin{array}{cccccc}
+   & {\scriptstyle 1} & {\scriptstyle 1} & {\scriptstyle 1} & & \\
+   & & 1 & 0 & 1 & 1 \\
+  + & & 1 & 1 & 1 & 0 \\ \hline
+   & 1 & 1 & 0 & 0 & 1
+  \end{array}$$</p>
+  <p>Egyesek: $1 + 0 = 1$. Kettesek: $1 + 1 = 10_2$, írunk $0$-t, viszünk $1$-et. Négyesek: $0 + 1 + 1 = 10_2$, írunk $0$-t, viszünk $1$-et. Nyolcasok: $1 + 1 + 1 = 11_2$, írunk $1$-et, viszünk $1$-et. Tizenhatosok: az átvitel, $1$. Eredmény: $11001_2$.</p>
+  <p><strong>Ellenőrzés:</strong> $11 + 14 = 25$, és $11001_2 = 16 + 8 + 1 = 25$. ✓</p>
+</div>
+
+<div class="box note" data-title="miért helyes az eljárás?">
+  <p>Mindkét összeadandó a valódi értékek összege. Az összeadás sorrendje és csoportosítása szabadon megváltoztatható, ezért az azonos helyiértékű tagokat összegyűjthetjük: az egyeseket az egyesekkel, a ketteseket a kettesekkel stb. Ha egy helyen kettő (vagy három) egység gyűlik össze, kettőt kicserélünk egy eggyel nagyobb helyiértékű egységre – ettől az összeg nem változik, mert $2\cdot 2^i = 2^{i+1}$. Pontosan ugyanez az oka annak is, hogy a tízes számrendszerbeli írásbeli összeadás helyes.</p>
+</div>
+
+<h3>Kivonás és szorzás</h3>
+<p>A többi írásbeli művelet is ugyanúgy megy, mint tízes számrendszerben, csak a „kettő egy nagyobb egység” szabállyal.</p>
+
+<div class="box example" data-title="kivonás: $10010_2 - 111_2$">
+  <p>A pótlásos módszerrel jobbról haladunk: „a kivonandó jegyéhez (és az átvitelhez) mennyit kell adni, hogy a kisebbítendő jegyét kapjuk?” Ha ez nem megy, a kisebbítendő jegyét $2$-vel nagyobbnak vesszük, és $1$-et átviszünk.</p>
+  <p>$$\begin{array}{cccccc}
+   & 1 & 0 & 0 & 1 & 0 \\
+  - & & & 1 & 1 & 1 \\ \hline
+   & & 1 & 0 & 1 & 1
+  \end{array}$$</p>
+  <ul>
+    <li>egyesek: $1 + {?} = 0$ nem megy; $1 + 1 = 10_2$: leírjuk az $1$-et, $1$ az átvitel;</li>
+    <li>kettesek: $1 + 1 = 2$ (átvitellel); $2 + {?} = 1$ nem megy, $2 + 1 = 3 = 11_2$: leírjuk az $1$-et, $1$ az átvitel;</li>
+    <li>négyesek: $1 + 1 = 2$; $2 + 0 = 10_2$: leírjuk a $0$-t, $1$ az átvitel;</li>
+    <li>nyolcasok: $0 + 1 = 1$; $1 + 1 = 10_2$: leírjuk az $1$-et, $1$ az átvitel;</li>
+    <li>tizenhatosok: $0 + 1 = 1$, és $1 + 0 = 1$: leírjuk a $0$-t (ezt az elején nem írjuk ki).</li>
+  </ul>
+  <p>Eredmény: $1011_2$. A biztos ellenőrzés az összeadás: $1011_2 + 111_2 = 10010_2$. Tízesben: $18 - 7 = 11$. ✓</p>
+</div>
+
+<div class="box example" data-title="szorzás: $1011_2 \cdot 101_2$">
+  <p>Kettes számrendszerben a szorzás különösen egyszerű, mert a szorzó minden jegye $0$ vagy $1$: a részszorzat vagy maga a szorzandó, vagy $0$. Ahogy tízesben, a részszorzatokat helyiérték szerint eltolva írjuk egymás alá:</p>
+  <p>$$\begin{array}{ccccccc}
+   & & & 1 & 0 & 1 & 1 \\
+   & & & \cdot & 1 & 0 & 1 \\ \hline
+   & & & 1 & 0 & 1 & 1 \\
+   & & 0 & 0 & 0 & 0 & \\
+  + & 1 & 0 & 1 & 1 & & \\ \hline
+   & 1 & 1 & 0 & 1 & 1 & 1
+  \end{array}$$</p>
+  <p>A részszorzatok összege $110111_2$. <strong>Ellenőrzés:</strong> $11\cdot 5 = 55$ és $110111_2 = 32 + 16 + 4 + 2 + 1 = 55$. ✓</p>
+  <p>Valójában csak annyit csináltunk, hogy $1011_2\cdot 101_2 = 1011_2\cdot(100_2 + 1)$: a szorzandót egyszer kétszer eltolva (vagyis $4$-gyel szorozva), egyszer eltolás nélkül vettük, és összeadtuk.</p>
+</div>
+
+<h3>A legnagyobb $k$-jegyű szám</h3>
+<p>Tízes számrendszerben a legnagyobb háromjegyű szám a $999$, és $999 + 1 = 1000 = 10^3$. Ez minden alapban így van.</p>
+<div class="box thm" data-title="a legnagyobb és a legkisebb $k$-jegyű szám">
+  <p>$b$ alapú számrendszerben a legkisebb $k$-jegyű szám $\overline{10\ldots0}_{\,b} = b^{k-1}$, a legnagyobb $k$-jegyű szám pedig az, amelynek mind a $k$ jegye $b-1$, és ennek értéke $b^k - 1$. Így egy $n$ pozitív egész szám pontosan akkor $k$-jegyű $b$ alapban, ha
+  $$b^{k-1} \le n \lt b^k.$$</p>
+</div>
+<div class="box proof">
+  <p>A legkisebb $k$-jegyű szám első jegye a legkisebb megengedett, $1$, a többi jegye $0$: értéke $1\cdot b^{k-1} = b^{k-1}$.</p>
+  <p>A legnagyobb $k$-jegyű számnak minden jegye a lehető legnagyobb, $b - 1$. Adjunk hozzá $1$-et írásban! Az egyesek helyén $(b-1) + 1 = b = 10_b$: leírunk $0$-t, és $1$-et átviszünk. A következő helyen ismét $(b-1) + 1 = 10_b$, és így tovább: minden helyen $0$ lesz, és az átvitel végül egy új, $(k+1)$-edik helyre kerül. Az eredmény $\overline{10\ldots0}_{\,b}$, $k$ darab nullával, vagyis $b^k$. Tehát a legnagyobb $k$-jegyű szám $b^k - 1$.</p>
+  <p>A $k$-jegyű számok tehát a $b^{k-1}$-től $b^k - 1$-ig terjedő egészek, ami ugyanaz, mint $b^{k-1} \le n \lt b^k$.</p>
+</div>
+<p>Kettes számrendszerben például $1111_2 = 2^4 - 1 = 15$ (ellenőrizd: $8 + 4 + 2 + 1 = 15$), és a hétjegyű kettes számrendszerbeli számok $2^6 = 64$-től $2^7 - 1 = 127$-ig tartanak – a $77$ valóban ilyen.</p>
+
+<h2>Fejtörő: a súlyok</h2>
+<p>Térjünk vissza a bevezető kérdéshez! Egy-egy darab $1$, $2$, $4$ és $8$ grammos súlyunk van; a súlyokat a mérleg egyik serpenyőjébe tesszük, az árut a másikba. Melyik tömegek mérhetők ki?</p>
+<p>Minden súlyról kétféleképpen dönthetünk: a serpenyőbe tesszük, vagy nem. Írjunk $1$-et, ha betesszük, és $0$-t, ha nem, a súlyok sorrendjében ($8, 4, 2, 1$)! Ez egy négyjegyű kettes számrendszerbeli „szám”, és a serpenyőben lévő tömeg éppen ennek az értéke. Például ha a $8$, a $4$ és az $1$ grammos súly van a serpenyőben, akkor a tömeg $8 + 4 + 1 = 13$ gramm, és $13 = 1101_2$.</p>
+
+<div class="box thm" data-title="a kettes súlysor">
+  <p>Egy-egy darab $1, 2, 4, \ldots, 2^{k-1}$ grammos súllyal (egyserpenyős méréssel) $1$-től $2^k - 1$ grammig minden egész grammnyi tömeg kimérhető, mégpedig mindegyik pontosan egyféleképpen.</p>
+</div>
+<div class="box proof">
+  <p>Legyen $m$ egész, $1 \le m \le 2^k - 1$. Az előző tétel szerint $m \lt 2^k$ miatt $m$ kettes számrendszerbeli alakja legfeljebb $k$ jegyű; ha kevesebb, írjunk elé $0$-kat, hogy pontosan $k$ jegy legyen. A jegyek jobbról balra a $2^0 = 1, 2, 4, \ldots, 2^{k-1}$ helyiértékekhez tartoznak. Tegyük a serpenyőbe azokat a súlyokat, amelyek helyén $1$ áll! A serpenyőben lévő tömeg az $1$-es jegyek helyiértékeinek összege, vagyis éppen $m$. Más választás nem adhat $m$ grammot, mert minden választás egy kettes számrendszerbeli felírást ad, és a felírás egyértelmű.</p>
+  <p>Több nem mérhető ki: ha minden súlyt betesszük, a tömeg $\overline{11\ldots1}_{\,2} = 2^k - 1$ gramm.</p>
+</div>
+<p>A négy súllyal tehát $1$-től $15$ grammig minden tömeg kimérhető, öt súllyal ($16$ grammos is) $31$-ig, hattal ($32$ grammos is) $63$-ig. Próbáld ki!</p>
+
+<figure class="geo wide" data-bbox="-0.2,6.1,10.4,-1.95" data-hint="Állítsd be a csúszkával a kimérendő tömeget (m grammban)!">
+  <script type="text/geo">
+    const narrow = b.canvasWidth < 480;
+    const fs = narrow ? 12 : 15;
+    const M = b.create('slider', [[0.4, 5.55], [narrow ? 7.4 : 7.9, 5.55], [1, 45, 63]], {
+      name: 'm', snapWidth: 1, precision: 0, digits: 0, label: {fontSize: fs, strokeColor: C.fg}});
+    const mv = () => Math.round(M.Value());
+    const W = [32, 16, 8, 4, 2, 1];
+    const S = {fixed: true, highlight: false};
+    b.create('segment', [[2.0, 3.2], [10.3, 3.2]], {...S, strokeColor: C.muted, strokeWidth: 3});
+    b.create('segment', [[2.0, 1.0], [10.3, 1.0]], {...S, strokeColor: C.fg, strokeWidth: 4});
+    b.create('text', [0, 3.45, 'polc'], {...S, anchorY: 'middle', fontSize: narrow ? 11 : 14, strokeColor: C.muted});
+    b.create('text', [0, 1.25, 'serpenyő'], {...S, anchorY: 'middle', fontSize: narrow ? 11 : 14, strokeColor: C.fg});
+    b.create('text', [0, 0.35, 'jegy'], {...S, anchorY: 'middle', fontSize: narrow ? 11 : 14, strokeColor: C.muted});
+    W.forEach((w, k) => {
+      const x = 2.7 + k * 1.42;
+      const used = () => (mv() & w) > 0;
+      const h = 0.62 + 0.11 * Math.log2(w);
+      const y0 = () => (used() ? 1.0 : 3.2);
+      const P = [[-0.42, 0], [0.42, 0], [0.32, h], [-0.32, h]].map(([dx, dy]) =>
+        b.create('point', [x + dx, () => y0() + dy], {visible: false, withLabel: false}));
+      b.create('polygon', P, {fillColor: C.orange, fillOpacity: () => (used() ? 0.6 : 0.15), highlight: false,
+        vertices: {visible: false}, borders: {strokeColor: C.orange, strokeWidth: 1.5, highlight: false}});
+      b.create('text', [x, () => y0() + h / 2, String(w)], {...S, anchorX: 'middle', anchorY: 'middle', fontSize: narrow ? 12 : 15});
+      b.create('text', [x, 0.35, () => (used() ? '1' : '0')], {...S, anchorX: 'middle', anchorY: 'middle',
+        fontSize: narrow ? 17 : 21, strokeColor: () => (used() ? C.orange : C.muted), cssStyle: 'font-weight:bold'});
+    });
+    b.create('text', [0, -0.6, () => mv() + ' g = ' + W.filter((w) => mv() & w).join(' + ') + ' g'],
+      {...S, anchorY: 'middle', fontSize: narrow ? 13 : 16});
+    b.create('text', [0, -1.45, () => mv() + ' = ' + mv().toString(2) + '₂'],
+      {...S, anchorY: 'middle', fontSize: narrow ? 15 : 19, strokeColor: C.orange});
+  </script>
+  <figcaption>A $32, 16, 8, 4, 2, 1$ grammos súlyok közül azok kerülnek a serpenyőbe, amelyek helyén a tömeg kettes számrendszerbeli alakjában $1$ áll. (A „jegy” sorban kis tömegeknél az elején $0$-k is állnak; ezeket a szám leírásakor elhagyjuk.)</figcaption>
+</figure>
+
+<details class="more"><summary>Kitekintés: ha a súlyokat mindkét serpenyőbe tehetjük</summary>
+  <p>Ha a súlyok az áru mellé, a másik serpenyőbe is kerülhetnek, akkor egy súly háromféle lehet: az áruval szemben, az áru mellett, vagy sehol. Ilyenkor az $1, 3, 9, 27$ grammos súlyokkal $1$-től $40$ grammig minden tömeg kimérhető! Például $5 = 9 - 3 - 1$: a $9$ grammos súly az egyik serpenyőben, az áru mellett a $3$ és az $1$ grammos. Ez a hármas számrendszer egy olyan változatához kapcsolódik, amelyben a jegyek $-1$, $0$ és $1$. Ezzel és más mérlegeléses fejtörőkkel a versenyfeladatok között találkozhatsz majd; ebben a leckében nem használjuk.</p>
+</details>
+
+<div class="box history">
+  <p>Egy régi legenda szerint a sakk feltalálója azt kérte jutalmul a királytól, hogy a sakktábla első mezőjére tegyenek $1$ búzaszemet, a másodikra $2$-t, a harmadikra $4$-et, és így tovább, minden mezőre az előző kétszeresét. A király kevésnek gondolta. Pedig a $64$ mező együtt $\overline{11\ldots1}_{\,2}$ ($64$ darab egyes) $= 2^{64} - 1$ szemet jelent, ami több mint $18 \cdot 10^{18}$, azaz $18$ trillió – ennyi búza a Földön soha nem termett.</p>
+</div>
+
+<h2>Gyakori hibák</h2>
+<div class="box warn">
+  <ul>
+    <li><strong>Az alapnál nem kisebb számjegy.</strong> Az $1021_2$ jelsorozat értelmetlen, mert kettes számrendszerben nincs $2$-es jegy; a $3$ hármas számrendszerben nem számjegy, a három ott $10_3$. Mindig ellenőrizd: minden jegy legfeljebb $b - 1$?</li>
+    <li><strong>A maradékok rossz sorrendben.</strong> A $77$-nél a maradékok felülről lefelé $1, 0, 1, 1, 0, 0, 1$. Ha így olvasnánk, $1011001_2 = 89$ jönne ki. Az első maradék az <em>utolsó</em> jegy!</li>
+    <li><strong>Az osztás túl korán abbamarad.</strong> Addig osztunk, amíg a hányados $0$; az utolsó (a $b$-nél kisebb) számot is elosztjuk, különben a bal szélső jegy lemarad.</li>
+    <li><strong>Elcsúszott helyiértékek.</strong> A jobb szélső jegy helyiértéke $1$, nem $b$. Az $1011_2$ nem $16 + 4 + 2 = 22$, hanem $8 + 2 + 1 = 11$.</li>
+    <li><strong>„Tíz” kiolvasása.</strong> A $10_2$ nem tíz, hanem kettő; a $10_b$ mindig magát az alapot jelenti.</li>
+    <li><strong>Kettes összeadásban „2”-t írni.</strong> Az $1 + 1$ eredménye $10_2$: $0$-t írunk, és $1$-et viszünk tovább.</li>
+    <li><strong>Kétjegyű „jegy” tizenhatos alapban.</strong> A $15$-ös maradék az $\mathrm{F}$ jegy, a $12$-es a $\mathrm{C}$ – nem „$15$”, „$12$”.</li>
+  </ul>
+</div>
+
+<h2>Feladatok</h2>
+
+<div class="exercise" data-difficulty="1">
+  <p>Írd fel tízes számrendszerben: $110101_2$!</p>
+  <div class="check" data-answer="53"></div>
+  <details class="hint"><p>A helyiértékek jobbról: $1, 2, 4, 8, 16, 32$. Add össze azokat, ahol $1$-es áll!</p></details>
+  <details class="solution"><p>A jegyek jobbról balra: $1, 0, 1, 0, 1, 1$, a helyiértékek $1, 2, 4, 8, 16, 32$. Az $1$-esek helyén álló helyiértékek összege:
+  $$110101_2 = 32 + 16 + 4 + 1 = 53.$$</p></details>
+</div>
+
+<div class="exercise" data-difficulty="1">
+  <p>Írd fel tízes számrendszerben: $2012_3$!</p>
+  <div class="check" data-answer="59"></div>
+  <details class="solution"><p>A helyiértékek jobbról: $1, 3, 9, 27$.
+  $$\begin{aligned}2012_3 &= 2\cdot 27 + 0\cdot 9 + 1\cdot 3 + 2\cdot 1\\ &= 54 + 3 + 2 = 59.\end{aligned}$$
+  Balról jobbra számolva: az első jegy $2$, utána
+  $$\begin{aligned}2\cdot 3 + 0 &= 6,\\ 6\cdot 3 + 1 &= 19,\\ 19\cdot 3 + 2 &= 59.\end{aligned}$$</p></details>
+</div>
+
+<div class="exercise" data-difficulty="1">
+  <p>Melyik jelsorozat jelöl értelmes számot a megadott alapú számrendszerben? (Több helyes válasz is lehet.)</p>
+  <ul class="mc">
+    <li data-correct>$1201_3$</li>
+    <li>$1021_2$</li>
+    <li>$508_8$</li>
+    <li data-correct>$\mathrm{4A}_{16}$</li>
+    <li>$777_7$</li>
+    <li data-correct>$10_2$</li>
+  </ul>
+  <details class="solution"><p>$b$ alapban csak a $0, 1, \ldots, b-1$ jegyek használhatók.</p>
+  <ul>
+    <li>$1201_3$: a jegyek $0, 1, 2$ – rendben, értéke $27 + 18 + 1 = 46$.</li>
+    <li>$1021_2$: a $2$ kettes számrendszerben nem jegy.</li>
+    <li>$508_8$: nyolcas számrendszerben a jegyek $0, \ldots, 7$, a $8$ nem jegy.</li>
+    <li>$\mathrm{4A}_{16}$: rendben, az $\mathrm{A}$ a $10$ értékű jegy; értéke $4\cdot 16 + 10 = 74$.</li>
+    <li>$777_7$: hetes számrendszerben a jegyek $0, \ldots, 6$, a $7$ nem jegy (a hét ott $10_7$).</li>
+    <li>$10_2$: rendben, ez a kettő.</li>
+  </ul></details>
+</div>
+
+<div class="exercise" data-difficulty="1">
+  <p>Írd fel a $45$-öt kettes számrendszerben!</p>
+  <div class="check" data-answer="101101" data-unit="$_2$" data-placeholder="pl. 1101"></div>
+  <details class="solution"><p>Ismételt osztás $2$-vel:
+  $$\begin{aligned}45 : 2 &= 22, &&\text{maradék } 1\\ 22 : 2 &= 11, &&\text{maradék } 0\\ 11 : 2 &= 5, &&\text{maradék } 1\\ 5 : 2 &= 2, &&\text{maradék } 1\\ 2 : 2 &= 1, &&\text{maradék } 0\\ 1 : 2 &= 0, &&\text{maradék } 1\end{aligned}$$
+  Alulról felfelé: $45 = 101101_2$. Ellenőrzés: $32 + 8 + 4 + 1 = 45$. ✓</p></details>
+</div>
+
+<div class="exercise" data-difficulty="1">
+  <p>Írd fel a $100$-at hármas számrendszerben!</p>
+  <div class="check" data-answer="10201" data-unit="$_3$" data-placeholder="pl. 2101"></div>
+  <details class="solution"><p>Ismételt osztás $3$-mal:
+  $$\begin{aligned}100 : 3 &= 33, &&\text{maradék } 1\\ 33 : 3 &= 11, &&\text{maradék } 0\\ 11 : 3 &= 3, &&\text{maradék } 2\\ 3 : 3 &= 1, &&\text{maradék } 0\\ 1 : 3 &= 0, &&\text{maradék } 1\end{aligned}$$
+  Alulról felfelé: $100 = 10201_3$. Ellenőrzés: $81 + 2\cdot 9 + 1 = 100$. ✓</p></details>
+</div>
+
+<div class="exercise" data-difficulty="1">
+  <p>Az $1011_2$ szám végére három $0$-t írunk: $1011000_2$. Hányszorosára nőtt a szám?</p>
+  <div class="check" data-answer="8"></div>
+  <details class="solution"><p>Minden $0$ hozzáírása kétszeresére növeli a számot (minden jegy egy hellyel balra kerül, helyiértéke a kétszeresére nő). Három $0$ után a szám $2\cdot 2\cdot 2 = 8$-szorosára nő. Ellenőrzés: $1011_2 = 11$, $1011000_2 = 64 + 16 + 8 = 88 = 8\cdot 11$. ✓</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Írd fel tízes számrendszerben: $\mathrm{2AF}_{16}$!</p>
+  <div class="check" data-answer="687"></div>
+  <details class="hint"><p>$\mathrm{A} = 10$, $\mathrm{F} = 15$; a helyiértékek $1, 16, 256$.</p></details>
+  <details class="solution"><p>$$\begin{aligned}\mathrm{2AF}_{16} &= 2\cdot 256 + 10\cdot 16 + 15\\ &= 512 + 160 + 15 = 687.\end{aligned}$$</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Írd fel tizenhatos számrendszerben: $11010111_2$! (A betűs jegyeket nagy- vagy kisbetűvel is beírhatod.)</p>
+  <div class="check" data-type="text" data-answer="d7" data-unit="$_{16}$" data-placeholder="pl. 3C"></div>
+  <details class="hint"><p>Csoportosítsd a jegyeket jobbról négyesével!</p></details>
+  <details class="solution"><p>Négyes csoportok jobbról: $1101\,|\,0111$. Itt $1101_2 = 8 + 4 + 1 = 13 = \mathrm{D}$ és $0111_2 = 4 + 2 + 1 = 7$. Tehát $11010111_2 = \mathrm{D7}_{16}$.</p>
+  <p>Ellenőrzés tízesben:
+  $$\begin{aligned}11010111_2 &= 128 + 64 + 16 + 4 + 2 + 1\\ &= 215,\\ \mathrm{D7}_{16} &= 13\cdot 16 + 7 = 215. \;✓\end{aligned}$$</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Végezd el kettes számrendszerben az összeadást: $10111_2 + 1101_2$! Az eredményt kettes számrendszerben add meg.</p>
+  <div class="check" data-answer="100100" data-unit="$_2$"></div>
+  <details class="solution"><p>$$\begin{array}{ccccccc}
+   & {\scriptstyle 1} & {\scriptstyle 1} & {\scriptstyle 1} & {\scriptstyle 1} & {\scriptstyle 1} & \\
+   & & 1 & 0 & 1 & 1 & 1 \\
+  + & & & 1 & 1 & 0 & 1 \\ \hline
+   & 1 & 0 & 0 & 1 & 0 & 0
+  \end{array}$$
+  Jobbról: $1 + 1 = 10_2$ (írunk $0$-t, viszünk $1$-et); $1 + 0 + 1 = 10_2$ ($0$, viszünk $1$-et); $1 + 1 + 1 = 11_2$ ($1$, viszünk $1$-et); $0 + 1 + 1 = 10_2$ ($0$, viszünk $1$-et); $1 + 1 = 10_2$ ($0$, viszünk $1$-et); végül az átvitel, $1$. Eredmény: $100100_2$.</p>
+  <p>Ellenőrzés: $10111_2 = 23$, $1101_2 = 13$, $23 + 13 = 36$, és $100100_2 = 32 + 4 = 36$. ✓</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Végezd el kettes számrendszerben a szorzást: $1101_2 \cdot 101_2$! Az eredményt kettes számrendszerben add meg.</p>
+  <div class="check" data-answer="1000001" data-unit="$_2$"></div>
+  <details class="solution"><p>A szorzó jegyei jobbról: $1, 0, 1$. A részszorzatok: $1101$, $0$ (egy hellyel eltolva), $1101$ (két hellyel eltolva, vagyis $110100_2$). Ezek összege:
+  $$\begin{array}{cccccccc}
+   & & & & 1 & 1 & 0 & 1 \\
+  + & & 1 & 1 & 0 & 1 & 0 & 0 \\ \hline
+   & 1 & 0 & 0 & 0 & 0 & 0 & 1
+  \end{array}$$
+</p>
+  <p>Helyről helyre: egyesek $1 + 0 = 1$; kettesek $0 + 0 = 0$; négyesek $1 + 1 = 10_2$: $0$, átvitel $1$; nyolcasok $1 + 0 + 1 = 10_2$: $0$, átvitel $1$; tizenhatosok $0 + 1 + 1 = 10_2$: $0$, átvitel $1$; harminckettesek $1 + 1 = 10_2$: $0$, átvitel $1$; hatvannégyesek: az átvitel, $1$. Eredmény: $1000001_2$.</p>
+  <p>Ellenőrzés: $13\cdot 5 = 65 = 64 + 1 = 1000001_2$. ✓</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Melyik $b$ alapú számrendszerben igaz, hogy $23_b = 17$?</p>
+  <div class="check" data-answer="7" data-label="$b=$"></div>
+  <details class="solution"><p>A definíció szerint $23_b = 2\cdot b + 3$. Az egyenlet: $2b + 3 = 17$, innen $2b = 14$, $b = 7$. Ellenőrizni kell azt is, hogy a $2$ és a $3$ számjegy-e hetes alapban: igen, mert mindkettő kisebb $7$-nél. Ellenőrzés: $23_7 = 2\cdot 7 + 3 = 17$. ✓</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="szöveges">
+  <p>Egy-egy darab $1, 2, 4, 8, 16$ és $32$ grammos súlyunk van. Mely súlyokat tegyük a serpenyőbe, ha $50$ gramm lisztet akarunk kimérni? Add meg a súlyokat (grammban) pontosvesszővel elválasztva!</p>
+  <div class="check" data-type="set" data-answer="32;16;2" data-placeholder="pl. 8; 4"></div>
+  <details class="solution"><p>Írjuk fel az $50$-et kettes számrendszerben! A legnagyobb helyiértékű súlytól lefelé: $32 \le 50$, marad $18$; $16 \le 18$, marad $2$; a $8$ és a $4$ nagyobb $2$-nél; $2 \le 2$, marad $0$; az $1$ nem kell. Tehát $50 = 32 + 16 + 2 = 110010_2$, a serpenyőbe a $32$, a $16$ és a $2$ grammos súly kerül. A tétel szerint más megoldás nincs.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="szöveges">
+  <p>Egy bűvész öt kártyát mutat. Mindegyiken $1$ és $31$ közötti számok vannak: az első kártyán azok, amelyeknek kettes számrendszerbeli alakjában az <em>egyesek</em> helyén $1$ áll; a másodikon azok, amelyekben a <em>kettesek</em> helyén; a harmadikon, amelyekben a <em>négyesek</em> helyén; a negyediken a <em>nyolcasok</em>, az ötödiken a <em>tizenhatosok</em> helyén. Minden kártya sarkába a rajta lévő legkisebb számot írta: $1$, $2$, $4$, $8$, $16$. Megkér, hogy gondolj egy számra, és mondd meg, mely kártyákon szerepel. Ezután összeadja ezeknek a kártyáknak a sarokszámát, és megmondja, mire gondoltál.</p>
+  <p><strong>a)</strong> Mely kártyákon szerepel a $22$? Add meg a sarokszámaikat pontosvesszővel elválasztva!</p>
+  <div class="check" data-type="set" data-answer="2;4;16" data-placeholder="pl. 1; 8"></div>
+  <p><strong>b)</strong> Miért működik mindig a trükk?</p>
+  <details class="hint"><p>Melyik kártyára kerül egy szám, ha kettes számrendszerbeli alakjában az $1$-esek a $2^i$ helyiértékeken állnak? Mi az adott kártya sarokszáma?</p></details>
+  <details class="solution"><p><strong>a)</strong> $22 = 16 + 4 + 2 = 10110_2$. Az $1$-esek a kettesek, a négyesek és a tizenhatosok helyén állnak, ezért a $22$ a $2$, a $4$ és a $16$ sarokszámú kártyán szerepel.</p>
+  <p><strong>b)</strong> Először nézzük a sarokszámokat. Az a kártya, amelyre a $2^i$ helyiértéken $1$-es jegyű számok kerülnek, tartalmazza a $2^i$-t (amelynek alakja $10\ldots0_2$), és ennél kisebb szám nem lehet rajta, mert egy $2^i$-nél kisebb szám kettes alakja legfeljebb $i$ jegyű, így a $2^i$ helyén nincs jegye. Tehát a kártyák sarokszámai valóban $1, 2, 4, 8, 16$, és mindegyik kártya sarokszáma éppen az a helyiérték, amelyről a kártya „szól”.</p>
+  <p>Ha a gondolt szám $n \le 31 = 11111_2$, akkor legfeljebb ötjegyű kettes számrendszerben, és $n$ a helyiértékek összege azokon a helyeken, ahol $1$-es áll. A válaszod pontosan ezeket a helyeket árulja el, és a bűvész ezeknek a helyiértékeknek, vagyis a sarokszámoknak az összegét számolja ki – ez $n$. A felírás egyértelműsége miatt két különböző számhoz sosem tartozik ugyanaz a kártyakészlet.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="3">
+  <p>Melyik az a legkisebb és melyik a legnagyobb $b$ alap, amelyben az $1000$ (tízes számrendszerbeli ezer) <em>háromjegyű</em>? Add meg a két alapot pontosvesszővel elválasztva!</p>
+  <div class="check" data-type="set" data-answer="11;31" data-placeholder="pl. 5; 9"></div>
+  <details class="hint"><p>A tétel szerint $n$ pontosan akkor háromjegyű $b$ alapban, ha $b^2 \le n \lt b^3$.</p></details>
+  <details class="solution"><p>A legnagyobb és legkisebb $k$-jegyű számról szóló tétel szerint az $1000$ pontosan akkor háromjegyű $b$ alapban, ha
+  $$b^2 \le 1000 \lt b^3.$$
+  <em>A jobb oldali feltétel:</em> $10^3 = 1000$ nem nagyobb $1000$-nél, de $11^3 = 1331 \gt 1000$; és ha $b$ nő, $b^3$ is nő. Tehát $b \ge 11$ kell.</p>
+  <p><em>A bal oldali feltétel:</em> $31^2 = 961 \le 1000$, de $32^2 = 1024 \gt 1000$; tehát $b \le 31$ kell.</p>
+  <p>Az $1000$ tehát a $11, 12, \ldots, 31$ alapokban háromjegyű; a legkisebb ilyen alap a $11$, a legnagyobb a $31$. (Például $1000 = 1\cdot 31^2 + 1\cdot 31 + 8$, azaz háromjegyű $31$-es alapban; tízes alapban viszont már négyjegyű.)</p></details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="bizonyítás">
+  <p>A kettes számrendszer segítségével bizonyítsd be a következő állítást: minden $k$ pozitív egészre
+  $$1 + 2 + 4 + \dots + 2^{k-1} = 2^k - 1.$$
+  Mennyi $1 + 2 + 4 + \dots + 512$?</p>
+  <div class="check" data-answer="1023" data-label="$1 + 2 + \dots + 512 =$"></div>
+  <details class="hint"><p>Milyen szám áll a bal oldalon kettes számrendszerben felírva?</p></details>
+  <details class="solution"><p>A bal oldal tagjai a $2^0, 2^1, \ldots, 2^{k-1}$ helyiértékek, mindegyik egyszer. Ez éppen annak a $k$-jegyű kettes számrendszerbeli számnak az értéke, amelynek minden jegye $1$:
+  $$1 + 2 + 4 + \dots + 2^{k-1} = \overline{11\ldots1}_{\,2},$$
+  ahol a jobb oldalon $k$ darab $1$-es áll.
+  Ez a legnagyobb $k$-jegyű szám kettes alapban (minden jegye $b - 1 = 1$), és a tétel szerint értéke $2^k - 1$. Közvetlenül is látható: ha hozzáadunk $1$-et, minden helyen $1 + 1 = 10_2$ adódik, a $0$-k megmaradnak, az átvitel végigfut, és $\overline{10\ldots0}_{\,2} = 2^k$ lesz az eredmény.</p>
+  <p>Mivel $512 = 2^9$, a második kérdésben $k = 10$: $1 + 2 + \dots + 512 = 2^{10} - 1 = 1023$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="bizonyítás">
+  <p>Bizonyítsd be, hogy az $121_b$ szám minden $b \ge 3$ alapban négyzetszám! Miért kell a $b \ge 3$ feltétel?</p>
+  <details class="hint"><p>Írd fel $121_b$-t $b$ segítségével, és számold ki $(b+1)\cdot(b+1)$-et széttagolással!</p></details>
+  <details class="solution"><p>A $b \ge 3$ feltétel azért kell, hogy a $2$ számjegy legyen (kettes alapban nincs $2$-es jegy). A definíció szerint
+  $$121_b = 1\cdot b^2 + 2\cdot b + 1 = b^2 + 2b + 1.$$
+  Számoljuk ki $(b + 1)\cdot(b + 1)$-et a széttagolással (először a második tényező szerint, majd az első szerint):
+  $$\begin{aligned}&(b+1)\cdot(b+1)\\ &\quad= (b+1)\cdot b + (b+1)\cdot 1\\ &\quad= b\cdot b + 1\cdot b + b + 1\\ &\quad= b^2 + 2b + 1.\end{aligned}$$
+  Tehát $121_b = (b+1)^2$, és mivel $b + 1$ egész szám, $121_b$ négyzetszám. Például $121 = 11^2$, $121_3 = 9 + 6 + 1 = 16 = 4^2$, $121_5 = 25 + 10 + 1 = 36 = 6^2$.</p>
+  <p>Érdekes megfigyelés: $b + 1 = 11_b$, így az állítás $b$ alapban úgy szól, hogy $11_b \cdot 11_b = 121_b$ – ugyanúgy, ahogy tízesben $11\cdot 11 = 121$. Írásbeli szorzással ez közvetlenül is látszik, mert $b \ge 3$ esetén sehol nem lesz átvitel.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="bizonyítás">
+  <p>Bizonyítsd be, hogy <em>bármilyen</em> négy súllyal (mindegyikből egy darab, a súlyokat csak az egyik serpenyőbe téve) nem lehet $1$-től $31$ grammig minden egész grammnyi tömeget kimérni! Hány különböző tömeg mérhető ki négy súllyal legfeljebb?</p>
+  <div class="check" data-answer="15" data-label="legfeljebb" data-unit="különböző tömeg"></div>
+  <details class="hint"><p>Hányféleképpen választhatjuk ki, hogy mely súlyok kerüljenek a serpenyőbe? Kódold a választásokat $0$-kkal és $1$-esekkel!</p></details>
+  <details class="solution"><p>Rendezzük sorba a négy súlyt (például tömeg szerint), és minden kiválasztást kódoljunk egy négyjegyű $0$–$1$ sorozattal: az $i$-edik jegy $1$, ha az $i$-edik súly a serpenyőben van, és $0$, ha nincs. Különböző kiválasztásokhoz különböző sorozatok tartoznak, és minden sorozat egy kiválasztást ír le.</p>
+  <p>A négyjegyű $0$–$1$ sorozatok, kettes számrendszerbeli számként olvasva, a $0000_2 = 0$-tól az $1111_2 = 15$-ig tartó számok, mindegyik pontosan egyszer. Ilyen sorozat tehát $16$ van, és köztük egy, a $0000$, az üres serpenyőt jelenti. Így legfeljebb $15$ olyan kiválasztás van, amelyben van súly a serpenyőben, és ezek legfeljebb $15$ különböző tömeget adnak (kevesebbet is, ha két kiválasztás ugyanannyit nyom).</p>
+  <p>$1$-től $31$-ig viszont $31$ különböző tömeget kellene kimérni, és $31 \gt 15$. Tehát négy súly semmiképp sem elég. A legfeljebb $15$ el is érhető: az $1, 2, 4, 8$ grammos súlyokkal mind a $15$ tömeg kimérhető. Ugyanígy öt súllyal legfeljebb $31$ tömeg mérhető ki, tehát az $1, 2, 4, 8, 16$ grammos súlysor a lehető legjobb.</p></details>
+</div>
+
+<div class="box summary">
+  <ul>
+    <li><strong>$b$ alapú számrendszer</strong> ($b \ge 2$ egész): a jegyek $0, 1, \ldots, b-1$, a helyiértékek jobbról balra $1, b, b^2, b^3, \ldots$; $\overline{a_k \ldots a_1 a_0}_{\,b} = a_k b^k + \dots + a_1 b + a_0$. Például $1011_2 = 8 + 0 + 2 + 1 = 11$.</li>
+    <li><strong>Átváltás tízesbe:</strong> a jegyek valódi értékeinek (jegy · helyiérték) összege; vagy balról: „szorozz az alappal, add hozzá a következő jegyet”.</li>
+    <li><strong>Átváltás tízesből:</strong> ismételt maradékos osztás az alappal, amíg a hányados $0$; a maradékokat <em>alulról felfelé</em> olvassuk. Ok: a $b$-vel való osztás maradéka az utolsó jegy, a hányados a levágott szám.</li>
+    <li>Minden pozitív egész szám minden alapban <strong>pontosan egyféleképpen</strong> írható fel. $k$-jegyű $b$ alapban: $b^{k-1} \le n \lt b^k$; a legnagyobb $k$-jegyű szám $b^k - 1$.</li>
+    <li><strong>Kettes számrendszer:</strong> jegyei $0$ és $1$; páros szám $0$-ra végződik; $0$ hozzáírása kétszerez. <strong>Tizenhatos:</strong> jegyei $0, \ldots, 9$ és $\mathrm{A}, \ldots, \mathrm{F}$; kettesből négyes csoportokkal váltható át.</li>
+    <li><strong>Műveletek kettesben:</strong> mint tízesben, de $1 + 1 = 10_2$, $1 + 1 + 1 = 11_2$ (átvitel); a szorzás eltolt másolatok összeadása.</li>
+    <li><strong>Súlyok:</strong> $1, 2, 4, \ldots, 2^{k-1}$ grammal minden tömeg $1$-től $2^k - 1$ grammig kimérhető, egyféleképpen – ez maga a kettes számrendszer.</li>
+  </ul>
+</div>
+
+</main>
+</body>
+</html>

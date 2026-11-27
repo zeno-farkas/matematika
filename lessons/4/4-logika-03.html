@@ -1,0 +1,803 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bizonyítási módszerek a középiskolában</title>
+<link rel="stylesheet" href="../../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../vendor/jsxgraph/jsxgraph.css">
+<link rel="stylesheet" href="../../assets/css/main.css">
+<script defer src="../../vendor/katex/katex.min.js"></script>
+<script defer src="../../vendor/katex/contrib/auto-render.min.js"></script>
+<script defer src="../../vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../../curriculum/curriculum.js"></script>
+<script defer src="../../assets/js/app.js"></script>
+</head>
+<body data-lesson="4-logika-03">
+<main class="lesson">
+
+<h1>Bizonyítási módszerek a középiskolában</h1>
+<p class="lead">A korábban megismert bizonyítási módszereket most rendszerezzük és kiegészítjük. A direkt és az indirekt bizonyítás mellé odaáll a kontrapozíció, megtanuljuk az „akkor és csak akkor” tételek, a létezés és az egyértelműség bizonyítását, valamint a legkisebb ellenpélda módszerét. Közben bebizonyítjuk, hogy $\sqrt2$, $\sqrt3$ és $\sqrt6$ nem racionális szám, és megtanuljuk felismerni a hibás bizonyításokat.</p>
+
+<h2>Miért érdekes?</h2>
+<p>Nézzük meg a következő „bizonyítást”! Legyen $a$ és $b$ két egyenlő, nullától különböző szám. Ekkor:</p>
+$$\begin{aligned}
+a &= b && | \cdot a\\
+a^2 &= ab && | -b^2\\
+a^2 - b^2 &= ab - b^2 && \text{(szorzattá alakítás)}\\
+(a+b)(a-b) &= b\,(a-b) && | : (a-b)\\
+a + b &= b && (a = b \text{ miatt})\\
+2b &= b && | : b\\
+2 &= 1.
+\end{aligned}$$
+<p>Minden lépés ártatlannak látszik, a végeredmény mégis képtelenség. Valahol tehát hiba van. Ha most nem találod meg, ne aggódj: a lecke végén, a hibás bizonyítások elemzésénél visszatérünk rá.</p>
+<p>A példa azt mutatja, hogy egy bizonyítás csak akkor ér valamit, ha <em>minden</em> lépése helyes, és a lépések a jó logikai irányban követik egymást. A <a href="../3/3-logika-02.html">Bizonyítási módszerek</a> leckében már megismerted a direkt és az indirekt bizonyítást, az ellenpéldával való cáfolatot és az esetszétválasztást. A <a href="../4/4-logika-02.html">Matematikai logika</a> leckében pedig megtanultad az implikáció, az ekvivalencia és a kvantorok pontos jelentését. Most ezt a kettőt kapcsoljuk össze, és a következő kérdésekre keressük a választ:</p>
+<ul>
+  <li>Mi a különbség a „ha $n$ páratlan, akkor $n^2$ páratlan” és a „ha $n^2$ páros, akkor $n$ páros” állítás bizonyítása között – és miért ugyanaz mégis?</li>
+  <li>Lehet-e $\sqrt3$ vagy $\sqrt6$ egy tört? És hol bukna el a bizonyítás $\sqrt4$ esetén?</li>
+  <li>Mit kell bebizonyítani, ha egy tétel azt mondja, hogy valamiből „pontosan egy” van?</li>
+  <li>Hogyan segíthet egy állítás bizonyításában, ha elképzeljük a <em>legkisebb</em> ellenpéldáját?</li>
+</ul>
+
+<h2>Direkt, kontrapozíciós és indirekt bizonyítás</h2>
+<p>A tételek nagy része „Ha $A$, akkor $B$.” alakú implikáció, röviden $A \to B$. Itt $A$ a <strong>feltétel</strong>, $B$ a <strong>következmény</strong>. Emlékeztetőül: a <strong>direkt bizonyításban</strong> feltesszük, hogy $A$ igaz, és helyes lépésekkel eljutunk $B$-hez. Most két társát nézzük meg közelebbről.</p>
+
+<div class="box def" data-title="kontrapozíció">
+  <p>Az $A \to B$ implikáció <strong>kontrapozíciója</strong> a $\neg B \to \neg A$ implikáció: „Ha $B$ nem teljesül, akkor $A$ sem teljesül.”</p>
+</div>
+
+<p>Például a „Ha egy egész szám osztható $6$-tal, akkor páros.” állítás kontrapozíciója: „Ha egy egész szám nem páros (vagyis páratlan), akkor nem osztható $6$-tal.” Érezzük, hogy a kettő ugyanazt mondja. A <em>Matematikai logika</em> leckében igazságtáblázattal ezt pontosan is beláttuk; ismételjük át, mert erre épül az egész módszer.</p>
+
+<div class="box thm" data-title="az implikáció és a kontrapozíciója">
+  <p>Bármely $A$ és $B$ állításra az $A \to B$ és a $\neg B \to \neg A$ implikáció logikai értéke mindig megegyezik: a két állítás <strong>logikailag egyenértékű</strong>.</p>
+</div>
+
+<div class="box proof">
+  <p>Egy implikáció csak akkor hamis, ha az előtagja igaz és az utótagja hamis. Írjuk fel mind a négy esetet (i: igaz, h: hamis)! Az utolsó oszlopba a megfordítást ($B \to A$) is beírtuk az összehasonlítás kedvéért.</p>
+  <table>
+    <thead><tr><th>$A$</th><th>$B$</th><th>$A \to B$</th><th>$\neg B \to \neg A$</th><th>$B \to A$</th></tr></thead>
+    <tbody>
+      <tr><td>i</td><td>i</td><td><strong style="color:var(--ok)">i</strong></td><td><strong style="color:var(--ok)">i</strong></td><td><strong style="color:var(--ok)">i</strong></td></tr>
+      <tr><td>i</td><td>h</td><td><strong style="color:var(--bad)">h</strong></td><td><strong style="color:var(--bad)">h</strong></td><td><strong style="color:var(--ok)">i</strong></td></tr>
+      <tr><td>h</td><td>i</td><td><strong style="color:var(--ok)">i</strong></td><td><strong style="color:var(--ok)">i</strong></td><td><strong style="color:var(--bad)">h</strong></td></tr>
+      <tr><td>h</td><td>h</td><td><strong style="color:var(--ok)">i</strong></td><td><strong style="color:var(--ok)">i</strong></td><td><strong style="color:var(--ok)">i</strong></td></tr>
+    </tbody>
+  </table>
+  <p>A $\neg B \to \neg A$ akkor hamis, ha $\neg B$ igaz és $\neg A$ hamis, vagyis ha $B$ hamis és $A$ igaz – pontosan ugyanabban az egy esetben (2. sor), amikor $A \to B$ is hamis. A két oszlop tehát soronként megegyezik. A megfordítás oszlopa viszont eltér (2. és 3. sor): a megfordítás <em>nem</em> egyenértékű az eredeti állítással.</p>
+</div>
+
+<div class="box def" data-title="kontrapozíciós bizonyítás">
+  <p>Az $A \to B$ tétel <strong>kontrapozíciós bizonyításában</strong> a vele egyenértékű $\neg B \to \neg A$ állítást bizonyítjuk be, általában direkt módon: feltesszük, hogy $B$ <em>nem</em> teljesül, és ebből levezetjük, hogy $A$ sem teljesül.</p>
+</div>
+
+<p>Az <strong>indirekt bizonyítást</strong> már ismered: feltesszük, hogy a tétel nem igaz, és ebből ellentmondásra jutunk. Egy $A \to B$ implikáció tagadása: „$A$ teljesül, de $B$ nem”, vagyis $A \land \neg B$. Az indirekt bizonyításban tehát <em>mindkettőt</em> felhasználhatjuk: $A$-t is és $\neg B$-t is. A három módszer szerkezetét az ábra veti össze.</p>
+
+<figure class="svg">
+  <svg viewBox="0 0 396 262" role="img" aria-label="A direkt, a kontrapozíciós és az indirekt bizonyítás szerkezete: honnan indulunk és hová érkezünk">
+    <defs><marker id="nyilK" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
+    <text x="66" y="16" text-anchor="middle" font-size="14" font-weight="bold" fill="var(--def)">direkt</text>
+    <text x="198" y="16" text-anchor="middle" font-size="14" font-weight="bold" fill="var(--note)">kontrapozíciós</text>
+    <text x="330" y="16" text-anchor="middle" font-size="14" font-weight="bold" fill="var(--warn)">indirekt</text>
+    <rect x="6" y="28" width="120" height="50" rx="8" fill="var(--def-soft)" stroke="var(--def)" stroke-width="2"/>
+    <rect x="138" y="28" width="120" height="50" rx="8" fill="var(--note-soft)" stroke="var(--note)" stroke-width="2"/>
+    <rect x="270" y="28" width="120" height="50" rx="8" fill="var(--warn-soft)" stroke="var(--warn)" stroke-width="2"/>
+    <g font-size="12" fill="var(--fg-muted)" text-anchor="middle">
+      <text x="66" y="46">feltesszük:</text><text x="198" y="46">feltesszük:</text><text x="330" y="46">feltesszük:</text>
+    </g>
+    <g font-size="16" fill="currentColor" text-anchor="middle">
+      <text x="66" y="68" font-style="italic">A</text>
+      <text x="198" y="68">¬<tspan font-style="italic">B</tspan></text>
+      <text x="330" y="68"><tspan font-style="italic">A</tspan> és ¬<tspan font-style="italic">B</tspan></text>
+    </g>
+    <g fill="var(--bg-sunk)" stroke="var(--border)" stroke-width="1.5">
+      <rect x="6" y="104" width="120" height="44" rx="8"/><rect x="138" y="104" width="120" height="44" rx="8"/><rect x="270" y="104" width="120" height="44" rx="8"/>
+    </g>
+    <g font-size="13" fill="var(--fg-muted)" text-anchor="middle">
+      <text x="66" y="131">helyes lépések</text><text x="198" y="131">helyes lépések</text><text x="330" y="131">helyes lépések</text>
+    </g>
+    <rect x="6" y="174" width="120" height="50" rx="8" fill="var(--example-soft)" stroke="var(--example)" stroke-width="2"/>
+    <rect x="138" y="174" width="120" height="50" rx="8" fill="var(--example-soft)" stroke="var(--example)" stroke-width="2"/>
+    <rect x="270" y="174" width="120" height="50" rx="8" fill="var(--example-soft)" stroke="var(--example)" stroke-width="2"/>
+    <g font-size="12" fill="var(--fg-muted)" text-anchor="middle">
+      <text x="66" y="192">eljutunk:</text><text x="198" y="192">eljutunk:</text><text x="330" y="192">eljutunk:</text>
+    </g>
+    <g font-size="16" fill="currentColor" text-anchor="middle">
+      <text x="66" y="214" font-style="italic">B</text>
+      <text x="198" y="214">¬<tspan font-style="italic">A</tspan></text>
+      <text x="330" y="213" font-size="14">ellentmondás</text>
+    </g>
+    <g stroke="currentColor" stroke-width="1.8" marker-end="url(#nyilK)">
+      <line x1="66" y1="78" x2="66" y2="102"/><line x1="198" y1="78" x2="198" y2="102"/><line x1="330" y1="78" x2="330" y2="102"/>
+      <line x1="66" y1="148" x2="66" y2="172"/><line x1="198" y1="148" x2="198" y2="172"/><line x1="330" y1="148" x2="330" y2="172"/>
+    </g>
+    <text x="198" y="250" text-anchor="middle" font-size="13" fill="currentColor">mindhárom út az <tspan font-style="italic">A</tspan> → <tspan font-style="italic">B</tspan> tételt bizonyítja</text>
+  </svg>
+  <figcaption>A három módszer szerkezete. A kontrapozíciós bizonyítás végén kapott $\neg A$ ellentmond a feltételnek, ezért felfogható az indirekt bizonyítás egy különösen áttekinthető fajtájaként.</figcaption>
+</figure>
+
+<h3>Egy tétel, három bizonyítás</h3>
+<p>Nézzük meg ugyanazt a tételt mindhárom módszerrel! Így látszik, miben különböznek.</p>
+
+<div class="box thm" data-title="páratlanság a $5n+3$ paritásából">
+  <p>Ha $n$ egész szám, és $5n + 3$ páros, akkor $n$ páratlan.</p>
+</div>
+
+<div class="box proof">
+  <p><strong>1. Direkt bizonyítás.</strong> A feltétel szerint $5n + 3 = 2k$ valamilyen $k$ egészre. Ebből $n$-et kellene „kifejeznünk”. Vegyük észre, hogy $n = (5n+3) - 4n - 3$, így
+  $$n = 2k - 4n - 3 = 2\,(k - 2n - 2) + 1.$$
+  A $k - 2n - 2$ egész szám, tehát $n$ páratlan.</p>
+  <p><strong>2. Kontrapozíciós bizonyítás.</strong> A kontrapozíció: „Ha $n$ nem páratlan, vagyis páros, akkor $5n + 3$ nem páros, vagyis páratlan.” Legyen $n = 2m$. Ekkor
+  $$5n + 3 = 10m + 3 = 2\,(5m + 1) + 1,$$
+  ami páratlan. A kontrapozíció igaz, tehát az eredeti tétel is.</p>
+  <p><strong>3. Indirekt bizonyítás.</strong> Tegyük fel, hogy a tétel nem igaz: $5n + 3$ páros, de $n$ páros. Ekkor $n = 2m$, és mint az előbb, $5n + 3 = 2(5m+1) + 1$ páratlan. Így $5n+3$ páros is és páratlan is volna – ellentmondás. Tehát $n$ páratlan.</p>
+</div>
+
+<p>A direkt bizonyításhoz kellett egy ötlet (hogyan fejezzük ki $n$-et), a másik két bizonyítás viszont „magától” ment: $n$-ből könnyű kiszámolni $5n + 3$-at, fordítva nehezebb. A 3. bizonyítás lényegében ugyanaz, mint a 2., csak körülményesebben elmondva: a végén az ellentmondás éppen a <em>feltétellel</em> jött ki. Ilyenkor szebb a kontrapozíciós megfogalmazás.</p>
+
+<h3>Amikor a direkt út elakad</h3>
+<p>A <a href="../3/3-logika-02.html">Bizonyítási módszerek</a> leckében indirekt módon bebizonyítottuk, hogy ha $n^2$ páros, akkor $n$ is páros. Ennél a tételnél a direkt út tényleg elakad: az $n^2 = 2k$ egyenlőségből nem tudunk mit mondani $n$-ről. A kontrapozícióval viszont egy sorban kész vagyunk – és a tételt még sokszor fel fogjuk használni.</p>
+
+<div class="box lemma" data-title="ha a négyzet páros">
+  <p>Ha $n$ egész szám, és $n^2$ páros, akkor $n$ is páros.</p>
+</div>
+<div class="box proof">
+  <p>Kontrapozícióval: belátjuk, hogy ha $n$ páratlan, akkor $n^2$ is páratlan. Legyen $n = 2k + 1$. Ekkor
+  $$n^2 = 4k^2 + 4k + 1 = 2\,(2k^2 + 2k) + 1,$$
+  és $2k^2 + 2k$ egész, tehát $n^2$ páratlan.</p>
+</div>
+
+<div class="box example" data-title="kontrapozíció és a „vagy” tagadása">
+  <p><strong>Állítás.</strong> Ha két szám, $x$ és $y$ összege legalább $20$, akkor legalább az egyikük nem kisebb $10$-nél.</p>
+  <p><strong>Ötlet.</strong> A feltételből ($x + y \ge 20$) nehéz bármit mondani a két számról külön-külön. A következmény ($x \ge 10$ vagy $y \ge 10$) tagadása viszont nagyon „kézzelfogható”. A „vagy” tagadása „és” lesz: $x \lt 10$ <em>és</em> $y \lt 10$.</p>
+  <p><strong>Bizonyítás (kontrapozícióval).</strong> Tegyük fel, hogy $x \lt 10$ és $y \lt 10$. A két egyenlőtlenséget összeadva $x + y \lt 20$, vagyis nem teljesül, hogy $x + y \ge 20$. A kontrapozíció igaz, tehát az eredeti állítás is. $\blacksquare$</p>
+  <p><strong>Mire figyeljünk?</strong> A tagadást pontosan kell felírni. Ha a „vagy” tagadását rosszul „$x \lt 10$ vagy $y \lt 10$”-nek írnánk, abból semmit sem tudnánk kihozni.</p>
+</div>
+
+<div class="box method" data-title="melyik módszert válasszuk?">
+  <ul>
+    <li><strong>Direkt</strong>, ha a feltételből könnyű számolni: például a feltétel betűs alakot ad ($n = 2k + 1$, $b = a\cdot t$), és ebből egyenesen eljutunk a következményhez.</li>
+    <li><strong>Kontrapozíció</strong>, ha a következmény tagadásával könnyebb dolgozni, mint a feltétellel. Tipikus jel: a feltétel egy bonyolultabb kifejezésről szól ($n^2$, $5n+3$), a következmény az egyszerűbbről ($n$); vagy a következmény „nem …” alakú, és a tagadása egy pozitív, betűkkel felírható állítás.</li>
+    <li><strong>Indirekt</strong>, ha a tétel nem implikáció („nincs olyan…”, „végtelen sok … van”, „$\sqrt2$ nem racionális”), vagy ha a feltételt <em>és</em> a következmény tagadását is fel kell használnunk az ellentmondáshoz.</li>
+  </ul>
+</div>
+
+<div class="box warn" data-title="a megfordítás nem kontrapozíció">
+  <p>Az „Ha $n^2$ páros, akkor $n$ páros.” tételt <strong>nem</strong> bizonyítja az, ha megmutatjuk, hogy „Ha $n$ páros, akkor $n^2$ páros.” Ez a megfordítás, egy egészen más állítás (most éppen ez is igaz, de ez véletlen). A kontrapozícióban a feltétel és a következmény helyet cserél <em>és</em> mindkettő tagadást kap. Csak a helycsere: megfordítás; csak a tagadás: a megfordítás kontrapozíciója. Egyik sem egyenértékű az eredetivel.</p>
+</div>
+
+<h2>A $\sqrt2$ nem racionális szám</h2>
+<p>A <a href="../3/3-szam-04.html">négyzetgyökről</a> szóló leckében a $\sqrt2$-t úgy definiáltuk, mint azt a nemnegatív számot, amelynek a négyzete $2$. A tizedes alakja $1{,}414\,213\,562\ldots$, és a jegyekben nem látszik ismétlődés. A <a href="../3/3-logika-02.html">Bizonyítási módszerek</a> leckében be is bizonyítottuk, hogy nincs olyan racionális szám, amelynek a négyzete $2$. Most ezt a bizonyítást pontosan, lépésenként újra végigvesszük, mert ez lesz a minta a $\sqrt3$, a $\sqrt6$ és sok más szám vizsgálatához.</p>
+<p>Azokat a számokat, amelyek <em>nem</em> racionálisak, vagyis nem írhatók fel két egész szám hányadosaként, <strong>irracionális</strong> számoknak nevezzük. (Velük részletesen <em>A valós számok</em> leckében foglalkozunk; itt csak annyit kell tudni, hogy „irracionális” azt jelenti: „nem racionális”.)</p>
+
+<div class="box thm" data-title="a $\sqrt2$ irracionális">
+  <p>A $\sqrt2$ irracionális szám, azaz nem írható fel $\dfrac{p}{q}$ alakban, ahol $p$ és $q$ egész számok, $q \ne 0$.</p>
+</div>
+
+<div class="box proof">
+  <ol>
+    <li><strong>Feltevés.</strong> Tegyük fel, hogy az állítás nem igaz, vagyis $\sqrt2 = \dfrac{p}{q}$, ahol $p$ és $q$ egészek. Mivel $\sqrt2 \gt 0$, választhatjuk $p$-t és $q$-t pozitívnak. A törtet egyszerűsítsük, ameddig csak lehet: így feltehetjük, hogy $\lnko(p, q) = 1$, vagyis $p$ és $q$ relatív prímek.</li>
+    <li><strong>Egész számok közötti egyenlőség.</strong> Négyzetre emelve $2 = \dfrac{p^2}{q^2}$, és $q^2$-tel szorozva
+    $$p^2 = 2q^2.$$
+    Ez már csak egész számokról szól – ezzel sokkal könnyebb dolgozni, mint a gyökkel.</li>
+    <li><strong>Paritásvizsgálat.</strong> A jobb oldal páros, tehát $p^2$ páros. Az előző segédtétel szerint ekkor $p$ is páros: $p = 2r$ valamilyen pozitív egész $r$-re.</li>
+    <li>Visszahelyettesítve: $4r^2 = 2q^2$, és $2$-vel osztva $q^2 = 2r^2$. Tehát $q^2$ is páros, így – ugyanazon segédtétel szerint – $q$ is páros.</li>
+    <li><strong>Ellentmondás.</strong> $p$ és $q$ is páros, tehát a $2$ közös osztójuk. Ez ellentmond annak, hogy $\lnko(p, q) = 1$.</li>
+  </ol>
+  <p>A feltevés hamis volt: a $\sqrt2$ irracionális.</p>
+</div>
+
+<div class="box note" data-title="miért szabad egyszerűsített törtet választani?">
+  <p>Az 1. lépésben nem tettünk fel semmi „különlegeset”: <em>minden</em> racionális szám felírható tovább nem egyszerűsíthető tört alakban (a számlálót és a nevezőt az lnko-jukkal osztjuk). Ha tehát a $\sqrt2$ racionális volna, lenne ilyen alakja is. Erre a feltevésre a bizonyítás végén van szükség: e nélkül csak annyit kapnánk, hogy $p$ és $q$ páros, ami önmagában nem ellentmondás (pl. $\frac{4}{6}$). A legkisebb ellenpéldáról szóló részben látni fogjuk, hogyan lehet ezt a feltevést másképp is kiváltani.</p>
+</div>
+
+<p>Az alábbi ábrán „vadászhatsz” a $\sqrt2$-re: minden $q$ nevezőhöz a gép megkeresi azt a $p$ számlálót, amelyre $\frac{p}{q}$ a legközelebb van $\sqrt2$-höz. A tétel szerint a $p^2 = 2q^2$ egyenlőség sosem teljesülhet – figyeld meg, hogy a paritás mindig „útban van”.</p>
+
+<figure class="geo" data-bbox="0,8,12,0" data-hint="Húzd a csúszkát: válassz nevezőt, és nézd meg, mennyire közelíti a legjobb tört a √2-t!">
+  <script type="text/geo">
+    const narrow = b.canvasWidth < 420, fs = narrow ? 12 : 15;
+    const s = b.create('slider', [[4.4, 7.3], [11.4, 7.3], [1, 12, 100]], {snapWidth: 1, withLabel: false, withTicks: false,
+      size: narrow ? 6 : 8, showInfobox: false});
+    const q = () => Math.round(s.Value());
+    const p = () => Math.round(q() * Math.SQRT2);
+    const d = () => p() * p() - 2 * q() * q();
+    const dec = (x, k) => x.toFixed(k).replace('.', ',');
+    const t = (x, y, f, o) => b.create('text', [x, y, f], Object.assign({fontSize: fs, fixed: true, highlight: false, anchorY: 'middle'}, o || {}));
+    t(0.3, 7.3, () => 'nevező: q = ' + q());
+    t(0.3, 6.35, () => 'számláló: p = ' + p() + ',   p/q ≈ ' + dec(p() / q(), 6));
+    t(0.3, 5.45, () => 'p² = ' + p() * p() + ',   2q² = ' + 2 * q() * q());
+    t(0.3, 4.55, () => 'p² − 2q² = ' + (d() > 0 ? '+' : '') + d() + ', nem 0', {strokeColor: C.red, cssStyle: 'font-weight:700'});
+    t(0.3, 3.65, () => p() % 2 ? 'p páratlan, így p² is páratlan,' : (q() % 2 ? 'p páros, így p² osztható 4-gyel,' : 'p és q is páros:'), {strokeColor: C.muted});
+    t(0.3, 2.85, () => p() % 2 ? 'de 2q² páros: nem lehetnek egyenlők.' : (q() % 2 ? 'de q páratlan, így 2q² nem osztható 4-gyel.' : 'a tört egyszerűsíthető 2-vel.'), {strokeColor: C.muted});
+    // nagyított számegyenes 1,395 és 1,435 között
+    const lo = 1.395, hi = 1.435, X = (v) => 0.5 + (v - lo) / (hi - lo) * 11;
+    b.create('segment', [[0.5, 1.2], [11.5, 1.2]], {strokeColor: C.muted, strokeWidth: 1.5, fixed: true, highlight: false});
+    for (const v of [1.40, 1.41, 1.42, 1.43]) {
+      b.create('segment', [[X(v), 1.05], [X(v), 1.35]], {strokeColor: C.muted, strokeWidth: 1, fixed: true, highlight: false});
+      if (v === 1.40 || v === 1.43) t(X(v), 0.55, dec(v, 2), {anchorX: 'middle', strokeColor: C.muted, fontSize: fs - 2});
+    }
+    b.create('segment', [[X(Math.SQRT2), 0.9], [X(Math.SQRT2), 1.5]], {strokeColor: C.green, strokeWidth: 2.5, fixed: true, highlight: false});
+    t(X(Math.SQRT2), 0.55, '√2', {anchorX: 'middle', strokeColor: C.green, cssStyle: 'font-weight:700'});
+    const inR = () => p() / q() >= lo && p() / q() <= hi;
+    b.create('point', [() => inR() ? X(p() / q()) : 0.5, 1.2], {name: '', fixed: true, highlight: false, showInfobox: false, size: 4,
+      fillColor: C.orange, strokeColor: C.orange, fillOpacity: () => inR() ? 1 : 0, strokeOpacity: () => inR() ? 1 : 0});
+    t(() => inR() ? X(p() / q()) : 6, 1.9, () => inR() ? 'p/q' : 'p/q most kívül esik a nagyított részen',
+      {anchorX: 'middle', strokeColor: C.orange, fontSize: fs - 1});
+  </script>
+  <figcaption>A $p^2 - 2q^2$ egész szám, és a tétel szerint sosem $0$, ezért az abszolút értéke legalább $1$. Néhány nevezőnél ($q = 2, 5, 12, 29, 70$) éppen $\pm1$ – ezek a $\sqrt2$ különösen jó közelítései, például $\frac{17}{12}$ és $\frac{99}{70}$.</figcaption>
+</figure>
+
+<div class="box warn" data-title="a tizedesjegyek nem bizonyítanak">
+  <p>Két gyakori tévedés. (1) „A számológép szerint $\sqrt2 = 1{,}414\,213\,562$, ez véges tizedes tört, tehát racionális.” Nem: a kijelzőn csak egy <em>kerekített</em> érték látszik; $1{,}414\,213\,562^2 = 1{,}999\,999\,998\,944\ldots \ne 2$. (2) „A $\sqrt2$ tizedesjegyei nem ismétlődnek, tehát irracionális.” Akárhány jegyet nézünk meg, abból sosem derül ki, hogy később sem kezdődik ismétlődés. Az irracionalitást csak bizonyítással lehet eldönteni.</p>
+</div>
+
+<h3>A $\sqrt3$: amikor a paritás már nem elég</h3>
+<p>Próbáljuk meg ugyanígy! Ha $\sqrt3 = \frac{p}{q}$ (pozitív, relatív prím $p$, $q$), akkor $p^2 = 3q^2$. Most a paritás nem segít: ha $p$ és $q$ is páratlan, akkor mindkét oldal páratlan, ellentmondás nincs. A $2$ szerepét itt a $3$ veszi át, ehhez pedig a következő segédtétel kell.</p>
+
+<div class="box lemma" data-title="ha a négyzet osztható 3-mal">
+  <p>Ha $n$ egész szám, és $3 \mid n^2$, akkor $3 \mid n$.</p>
+</div>
+<div class="box proof">
+  <p>Kontrapozícióval: belátjuk, hogy ha $3 \nmid n$, akkor $3 \nmid n^2$. Ha $n$ nem osztható $3$-mal, akkor a maradéka $1$ vagy $2$, vagyis $n = 3k + 1$ vagy $n = 3k + 2$ valamilyen $k$ egészre:</p>
+  $$\begin{aligned}
+  (3k+1)^2 &= 9k^2 + 6k + 1\\ &= 3\,(3k^2 + 2k) + 1,\\[4pt]
+  (3k+2)^2 &= 9k^2 + 12k + 4\\ &= 3\,(3k^2 + 4k + 1) + 1.
+  \end{aligned}$$
+  <p>Mindkét esetben $n^2$ hármas maradéka $1$, tehát $3 \nmid n^2$. (Ez az <a href="../3/3-szamelmelet-03.html">Oszthatósági bizonyítások</a> leckében látott eredmény: négyzetszám hármas maradéka csak $0$ vagy $1$, és $0$ csak akkor, ha $3 \mid n$.)</p>
+</div>
+
+<div class="box thm" data-title="a $\sqrt3$ irracionális">
+  <p>A $\sqrt3$ irracionális szám.</p>
+</div>
+<div class="box proof">
+  <p>Indirekt módon: tegyük fel, hogy $\sqrt3 = \frac{p}{q}$, ahol $p, q$ pozitív egészek és $\lnko(p, q) = 1$. Négyzetre emelve és $q^2$-tel szorozva $p^2 = 3q^2$. Tehát $3 \mid p^2$, a segédtétel szerint $3 \mid p$, azaz $p = 3r$. Visszahelyettesítve $9r^2 = 3q^2$, vagyis $q^2 = 3r^2$. Így $3 \mid q^2$, tehát $3 \mid q$. A $3$ közös osztója $p$-nek és $q$-nak – ellentmondás.</p>
+</div>
+
+<div class="box warn" data-title="hol bukik el a bizonyítás a $\sqrt4$-nél?">
+  <p>Egy jó bizonyításnak el <em>kell</em> buknia, ha az állítás hamis. A $\sqrt4 = 2 = \frac{2}{1}$ racionális, tehát a fenti gondolatmenet nem működhet $4$-re. Hol a gond? A $p^2 = 4q^2$ egyenlőségből a „ha $4 \mid n^2$, akkor $4 \mid n$” segédtétellel folytatnánk – de ez <strong>hamis</strong>: $4 \mid 2^2$, de $4 \nmid 2$. Érdemes mindig megkeresni, melyik lépés használja ki a konkrét szám tulajdonságát: itt azt, hogy a $2$ és a $3$ prímszám.</p>
+</div>
+
+<h3>A $\sqrt6$</h3>
+<div class="box thm" data-title="a $\sqrt6$ irracionális">
+  <p>A $\sqrt6$ irracionális szám.</p>
+</div>
+<div class="box proof">
+  <p>Tegyük fel, hogy $\sqrt6 = \frac{p}{q}$, ahol $p, q$ pozitív egészek és $\lnko(p, q) = 1$. Ekkor $p^2 = 6q^2 = 2\cdot 3q^2$, tehát $p^2$ páros, így $p$ is páros: $p = 2r$. Visszahelyettesítve $4r^2 = 6q^2$, azaz
+  $$2r^2 = 3q^2.$$
+  A bal oldal páros, tehát $3q^2$ is páros. Ha $q$ páratlan volna, akkor $q^2$ is páratlan volna, és $3q^2$ két páratlan szám szorzataként páratlan – ez nem lehet. Tehát $q$ páros. A $2$ közös osztója $p$-nek és $q$-nak – ellentmondás.</p>
+</div>
+<p>(A bizonyítás a $3$-mal is elmondható: $p^2 = 3\cdot 2q^2$ miatt $3 \mid p$, és így tovább. Próbáld ki!)</p>
+
+<div class="box warn" data-title="hibás rövidítés">
+  <p>Csábító így érvelni: „$\sqrt6 = \sqrt2\cdot\sqrt3$, ez két irracionális szám szorzata, tehát irracionális.” Ez <strong>hibás</strong>, mert két irracionális szám szorzata lehet racionális: $\sqrt2\cdot\sqrt2 = 2$, vagy $\sqrt2 \cdot \sqrt8 = \sqrt{16} = 4$. A „két irracionális szám szorzata irracionális” állításnak tehát van ellenpéldája, nem hivatkozhatunk rá. A $\sqrt6$-ot külön kellett vizsgálni.</p>
+</div>
+
+<div class="box example" data-title="a $\sqrt2 + \sqrt3$ irracionális">
+  <p><strong>Állítás.</strong> A $\sqrt2 + \sqrt3$ irracionális.</p>
+  <p><strong>Ötlet.</strong> Az előző tételeket akarjuk felhasználni. Ha négyzetre emelünk, a két gyök szorzata, a $\sqrt6$ jelenik meg – és róla már tudjuk, hogy irracionális.</p>
+  <p><strong>Bizonyítás (indirekt).</strong> Tegyük fel, hogy $\sqrt2 + \sqrt3 = r$, ahol $r$ racionális. Négyzetre emelve
+  $$\begin{aligned} r^2 &= (\sqrt2)^2 + 2\sqrt2\sqrt3 + (\sqrt3)^2 \\ &= 5 + 2\sqrt6, \end{aligned}$$
+  ahonnan
+  $$\sqrt6 = \frac{r^2 - 5}{2}.$$
+  A jobb oldal racionális, mert racionális számok szorzata, különbsége és hányadosa racionális. Így a $\sqrt6$ racionális volna – ez ellentmond az előző tételnek. $\blacksquare$</p>
+  <p><strong>Mire figyeljünk?</strong> Itt nem kellett tört alakot felírni: egy már bebizonyított tétellel kerültünk ellentmondásba. Ez gyakori fogás – a nehéz munkát egyszer kell elvégezni.</p>
+</div>
+
+<details class="more"><summary>Kitekintés: mikor racionális a $\sqrt n$?</summary>
+  <p>Ha $n$ pozitív egész szám, akkor a $\sqrt n$ <strong>pontosan akkor</strong> racionális, ha $n$ négyzetszám. Az egyik irány nyilvánvaló: ha $n = m^2$, akkor $\sqrt n = m = \frac{m}{1}$. A másik irány bizonyításának vázlata a prímtényezős felbontással:</p>
+  <p>Ha $\sqrt n = \frac{p}{q}$, akkor $p^2 = n\cdot q^2$. Egy négyzetszám prímtényezős felbontásában minden prím <em>páros</em> kitevőn szerepel (ha $p = 2^a\cdot 3^b \cdots$, akkor $p^2 = 2^{2a}\cdot 3^{2b}\cdots$). Ha az $n$ felbontásában valamelyik prím kitevője páratlan volna, akkor a jobb oldalon ennek a prímnek a kitevője páratlan + páros = páratlan lenne, a bal oldalon viszont páros. Ez lehetetlen, <em>feltéve</em>, hogy egy szám prímtényezős felbontása egyértelmű – ezt most elfogadjuk, bizonyítása későbbi anyag. Tehát az $n$ felbontásában minden kitevő páros, és így $n$ négyzetszám.</p>
+  <p>A bizonyításunk a $\sqrt2$-re lényegében ugyanez volt: a $p^2$-ben a $2$-es tényezők száma páros, a $2q^2$-ben páratlan. Hasonló gondolatmenettel látható be például az is, hogy nincs olyan racionális szám, amelynek a köbe $2$ (lásd a feladatokat).</p>
+</details>
+
+<h2>„Akkor és csak akkor”: ekvivalencia bizonyítása</h2>
+<p>A <em>Matematikai logika</em> leckében láttuk: az $A \leftrightarrow B$ ekvivalencia („$A$ akkor és csak akkor, ha $B$”, „$A$ pontosan akkor, ha $B$”) azt jelenti, hogy $A \to B$ és $B \to A$ <strong>is</strong> igaz. Más szavakkal: $A$ elégséges és szükséges feltétele $B$-nek. Ezért egy ekvivalencia bizonyítása mindig <strong>két külön bizonyítás</strong>.</p>
+
+<figure class="svg small">
+  <svg viewBox="0 0 360 228" role="img" aria-label="Az ekvivalencia két iránya: az A-ból B-be mutató nyíl az elégségesség, a B-ből A-ba mutató nyíl a szükségesség">
+    <defs><marker id="nyilEg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--example)"/></marker><marker id="nyilEw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--warn)"/></marker></defs>
+    <rect x="10" y="85" width="110" height="60" rx="10" fill="var(--def-soft)" stroke="var(--def)" stroke-width="2"/>
+    <rect x="240" y="85" width="110" height="60" rx="10" fill="var(--def-soft)" stroke="var(--def)" stroke-width="2"/>
+    <text x="65" y="113" text-anchor="middle" font-size="18" font-style="italic" fill="currentColor">A</text>
+    <text x="65" y="134" text-anchor="middle" font-size="13" fill="var(--fg-muted)">pl. <tspan font-style="italic">n</tspan> páros</text>
+    <text x="295" y="113" text-anchor="middle" font-size="18" font-style="italic" fill="currentColor">B</text>
+    <text x="295" y="134" text-anchor="middle" font-size="13" fill="var(--fg-muted)">pl. <tspan font-style="italic">n</tspan>² páros</text>
+    <path d="M 70 83 C 120 43, 240 43, 290 81" fill="none" stroke="var(--example)" stroke-width="2.2" marker-end="url(#nyilEg)"/>
+    <path d="M 290 147 C 240 187, 120 187, 70 149" fill="none" stroke="var(--warn)" stroke-width="2.2" marker-end="url(#nyilEw)"/>
+    <text x="180" y="18" text-anchor="middle" font-size="13" fill="var(--example)" font-weight="bold">(→) irány: ha A, akkor B</text>
+    <text x="180" y="36" text-anchor="middle" font-size="12" fill="var(--fg-muted)">A elégséges feltétele B-nek</text>
+    <text x="180" y="200" text-anchor="middle" font-size="12" fill="var(--fg-muted)">A szükséges feltétele B-nek</text>
+    <text x="180" y="220" text-anchor="middle" font-size="13" fill="var(--warn)" font-weight="bold">(←) irány: ha B, akkor A</text>
+  </svg>
+  <figcaption>Az ekvivalencia két iránya. Mindkét nyilat külön be kell bizonyítani – akár különböző módszerrel.</figcaption>
+</figure>
+
+<div class="box method" data-title="ekvivalencia bizonyítása">
+  <ol>
+    <li><strong>($\to$) irány:</strong> feltesszük $A$-t, és belátjuk $B$-t.</li>
+    <li><strong>($\leftarrow$) irány:</strong> feltesszük $B$-t, és belátjuk $A$-t – <em>vagy</em> kontrapozícióval: feltesszük, hogy $A$ nem teljesül, és belátjuk, hogy $B$ sem.</li>
+  </ol>
+  <p>A két irányt érdemes a bizonyításban jól láthatóan elválasztani és megjelölni.</p>
+</div>
+
+<div class="box thm" data-title="páros szám és négyzete">
+  <p>Egy $n$ egész szám akkor és csak akkor páros, ha $n^2$ páros.</p>
+</div>
+<div class="box proof">
+  <p><strong>($\to$)</strong> Ha $n = 2k$, akkor $n^2 = 4k^2 = 2\cdot 2k^2$ páros.</p>
+  <p><strong>($\leftarrow$)</strong> Ha $n^2$ páros, akkor $n$ páros – ezt a fejezet elején kontrapozícióval már bebizonyítottuk.</p>
+</div>
+
+<div class="box thm" data-title="oszthatóság 6-tal">
+  <p>Egy $n$ egész szám akkor és csak akkor osztható $6$-tal, ha $2$-vel is és $3$-mal is osztható.</p>
+</div>
+<div class="box proof">
+  <p><strong>($\to$)</strong> Ha $n = 6m$, akkor $n = 2\cdot 3m$ és $n = 3\cdot 2m$, tehát $2 \mid n$ és $3 \mid n$.</p>
+  <p><strong>($\leftarrow$)</strong> Tegyük fel, hogy $2 \mid n$ és $3 \mid n$. Az utóbbi miatt $n = 3k$ valamilyen $k$ egészre. Ha $k$ páratlan volna, akkor $n = 3k$ két páratlan szám szorzataként páratlan volna, ami ellentmond annak, hogy $2 \mid n$. Tehát $k$ páros, $k = 2m$, és így $n = 3\cdot 2m = 6m$, vagyis $6 \mid n$.</p>
+</div>
+<p>Figyeld meg, hogy a két irány nehézsége nagyon különbözik: a ($\to$) irány egy sor, a ($\leftarrow$) irányhoz egy kis indirekt érvelés kellett.</p>
+
+<div class="box warn" data-title="tipikus hibák ekvivalenciánál">
+  <ul>
+    <li><strong>Csak az egyik irány.</strong> „Egy szám pontosan akkor osztható $4$-gyel, ha páros.” – A ($\to$) irány igaz, de a ($\leftarrow$) irány hamis: a $6$ páros, mégsem osztható $4$-gyel. Az ekvivalencia tehát hamis. Ha csak az egyik irányt nézzük meg, ezt nem vesszük észre.</li>
+    <li><strong>Ugyanaz az irány kétszer.</strong> Valaki bebizonyítja, hogy $A \to B$, majd „a másik irányként” azt, hogy $\neg B \to \neg A$. De ez a kontrapozíció, vagyis ugyanaz az irány! A másik irány a $B \to A$, vagy vele egyenértékűen a $\neg A \to \neg B$.</li>
+  </ul>
+</div>
+
+<div class="box example" data-title="ekvivalens átalakítások lánca">
+  <p><strong>Állítás.</strong> Bármely $a$ és $b$ számra $a^2 + b^2 \ge 2ab$, és egyenlőség pontosan akkor van, ha $a = b$.</p>
+  <p><strong>Hogyan jöhetünk rá?</strong> Vonjunk ki mindkét oldalból $2ab$-t:
+  $$\begin{aligned} a^2 + b^2 \ge 2ab \;&\leftrightarrow\; a^2 - 2ab + b^2 \ge 0\\ &\leftrightarrow\; (a - b)^2 \ge 0. \end{aligned}$$
+  Az utolsó állítás igaz, hiszen egy szám négyzete sosem negatív.</p>
+  <p><strong>Miért bizonyítás ez?</strong> Mindegyik lépés <em>megfordítható</em>: $2ab$ kivonása helyett $2ab$-t hozzá is adhatunk, a nevezetes azonosság pedig mindkét irányban érvényes. Ezért a lánc visszafelé, a biztosan igaz $(a-b)^2 \ge 0$ állításból kiindulva is végigjárható – és a bizonyításnak valójában ez a ($\leftarrow$) irány a lényege. Rendesen leírva: $(a-b)^2 \ge 0$, azaz $a^2 - 2ab + b^2 \ge 0$, és $2ab$-t hozzáadva $a^2 + b^2 \ge 2ab$.</p>
+  <p><strong>Az egyenlőség esete.</strong> Ugyanígy, megfordítható lépésekkel:
+  $$\begin{aligned} a^2 + b^2 = 2ab \;&\leftrightarrow\; (a-b)^2 = 0\\ &\leftrightarrow\; a - b = 0 \;\leftrightarrow\; a = b. \end{aligned}$$
+  (Egy szám négyzete pontosan akkor $0$, ha maga a szám $0$.) $\blacksquare$</p>
+  <p><strong>Mire figyeljünk?</strong> Ha a bizonyítandó állításból indulunk ki, és nem megfordítható lépéssel (például négyzetre emeléssel) jutunk egy igaz állításhoz, az <em>semmit sem bizonyít</em>. Erre a hibás bizonyításoknál mutatunk példát.</p>
+</div>
+
+<h2>Létezés és egyértelműség</h2>
+<p>Sok tétel azt mondja ki, hogy valamilyen tulajdonságú számból, alakzatból, megoldásból <strong>pontosan egy</strong> van. Ez valójában két állítás, és mindkettőt külön be kell bizonyítani.</p>
+
+<div class="box def" data-title="létezés és egyértelműség">
+  <p>„Pontosan egy olyan $x$ van, amelyre $P(x)$ teljesül” két állítás együtt:</p>
+  <ul>
+    <li><strong>létezés:</strong> legalább egy ilyen $x$ van, azaz $\exists x\; P(x)$;</li>
+    <li><strong>egyértelműség:</strong> legfeljebb egy ilyen $x$ van, azaz ha $P(x)$ és $P(y)$ is teljesül, akkor $x = y$.</li>
+  </ul>
+</div>
+
+<h3>Létezés bizonyítása konstrukcióval</h3>
+<p>A legmeggyőzőbb létezésbizonyítás az, ha <strong>megadunk</strong> (megkonstruálunk) egy megfelelő objektumot, és ellenőrizzük, hogy tényleg jó. Ezt <strong>konstruktív</strong> bizonyításnak nevezzük. Egy ellenpélda megadása is ilyen: annak bizonyítása, hogy <em>létezik</em> olyan eset, amelyre az állítás nem igaz.</p>
+
+<div class="box example" data-title="tíz egymást követő összetett szám">
+  <p><strong>Állítás.</strong> Van tíz egymást követő pozitív egész szám, amelyek mind összetettek.</p>
+  <p><strong>Ötlet.</strong> Olyan számokat keresünk, amelyekről „ránézésre” látszik egy osztójuk. Ha egy $N$ szám osztható $2$-vel, $3$-mal, …, $11$-gyel, akkor $N + 2$ osztható $2$-vel, $N + 3$ osztható $3$-mal, és így tovább.</p>
+  <p><strong>Konstrukció.</strong> Legyen
+  $$N = 2\cdot 3\cdot 4 \cdot \ldots \cdot 11 = 39\,916\,800.$$
+  Megmutatjuk, hogy az $N + 2, N + 3, \ldots, N + 11$ számok mind összetettek.</p>
+  <p><strong>Ellenőrzés.</strong> Legyen $2 \le k \le 11$. Mivel $k$ az $N$ szorzat egyik tényezője, $k \mid N$; és persze $k \mid k$. Így $k \mid N + k$. Az $N + k$ nagyobb $k$-nál, tehát van $1$-től és önmagától különböző osztója: összetett. $\blacksquare$</p>
+  <p><strong>Ráadás.</strong> Ugyanígy, a $2\cdot 3\cdot\ldots\cdot 1001$ szorzatból kiindulva ezer egymást követő összetett számot kapunk. A prímek között tehát akármilyen hosszú „sivatag” van. A konstrukciónak nem kell a legkisebb vagy a legszebb példát adnia: valójában már a $114, 115, \ldots, 123$ is tíz egymást követő összetett szám. A létezéshez egyetlen jó példa is elég.</p>
+</div>
+
+<div class="box example" data-title="két irracionális szám racionális összeggel">
+  <p><strong>Állítás.</strong> Van két irracionális szám, amelyek összege racionális.</p>
+  <p><strong>Konstrukció.</strong> $x = \sqrt2$ és $y = 2 - \sqrt2$. Összegük $x + y = 2$, racionális.</p>
+  <p><strong>Ellenőrzés.</strong> A $\sqrt2$ irracionális. Ha $2 - \sqrt2 = r$ racionális volna, akkor $\sqrt2 = 2 - r$ is racionális volna (két racionális szám különbsége) – ellentmondás. Tehát $y$ is irracionális. $\blacksquare$</p>
+</div>
+
+<div class="box note" data-title="nem konstruktív létezésbizonyítás">
+  <p>Nem minden létezésbizonyítás konstruktív. Eukleidész tételének bizonyításában (végtelen sok prím van) azt láttuk, hogy a $p_1 p_2\cdots p_k + 1$ számnak <em>van</em> a listán kívüli prímosztója – de hogy melyik, azt a bizonyítás nem mondja meg. Az indirekt létezésbizonyítás is ilyen: kiderül belőle, hogy „nem lehet, hogy nincs”, de példát nem kapunk.</p>
+</div>
+
+<h3>Egyértelműség bizonyítása</h3>
+<p>Az egyértelműséget általában így bizonyítjuk: <strong>feltesszük, hogy $x$ és $y$ is rendelkezik a tulajdonsággal, és megmutatjuk, hogy $x = y$.</strong> Indirekt formában: feltesszük, hogy két <em>különböző</em> ilyen van, és ellentmondásra jutunk. Egy harmadik gyakori út: megmutatjuk, hogy ha $x$ jó, akkor $x$ csak egy bizonyos érték lehet.</p>
+
+<div class="box example" data-title="egy egyenlet megoldása: létezés és egyértelműség">
+  <p><strong>Feladat.</strong> Oldjuk meg az $5x - 7 = 2x + 8$ egyenletet!</p>
+  <p><strong>Egyértelműség.</strong> Ha $x$ megoldás, akkor a mérlegelv szerint mindkét oldalból $2x$-et kivonva és $7$-et hozzáadva $3x = 15$, és $3$-mal osztva $x = 5$. Ez azt bizonyítja: <em>ha</em> van megoldás, az csak az $5$ lehet. Legfeljebb egy megoldás van.</p>
+  <p><strong>Létezés.</strong> Az $x = 5$ tényleg megoldás: $5\cdot 5 - 7 = 18$ és $2\cdot 5 + 8 = 18$.</p>
+  <p><strong>Tanulság.</strong> Az egyenletmegoldás „levezetés” része az egyértelműséget adja, az <strong>ellenőrzés</strong> pedig a létezést. Itt a lépések megfordíthatók voltak, ezért az ellenőrzés csak megerősítés. Ha viszont egy lépés nem fordítható meg, az ellenőrzés nélkülözhetetlen. A $\sqrt x = -3$ egyenletet négyzetre emelve $x = 9$ adódik – ez is csak annyit mond, hogy <em>ha</em> van megoldás, az a $9$. De $\sqrt9 = 3 \ne -3$, tehát az egyenletnek <strong>nincs</strong> megoldása: a létezés bukott el.</p>
+</div>
+
+<div class="box example" data-title="pontosan egy prímhármas">
+  <p><strong>Állítás.</strong> Pontosan egy olyan $n$ pozitív egész szám van, amelyre $n$, $n + 2$ és $n + 4$ mind prímszám.</p>
+  <p><strong>Létezés.</strong> $n = 3$ jó, hiszen $3$, $5$ és $7$ prím.</p>
+  <p><strong>Egyértelműség.</strong> A <a href="../3/3-logika-02.html">Bizonyítási módszerek</a> leckében beláttuk, hogy bármely $n$ egészre az $n$, $n + 2$, $n + 4$ közül pontosan egy osztható $3$-mal. Ha mindhárom prím, akkor a $3$-mal osztható közülük csak maga a $3$ lehet (egy prím egyetlen $1$-nél nagyobb osztója önmaga). Ha $n + 2 = 3$, akkor $n = 1$, ami nem prím; ha $n + 4 = 3$, akkor $n = -1$, ami nem pozitív. Marad az $n = 3$. $\blacksquare$</p>
+  <p><strong>Mire figyeljünk?</strong> Az egyértelműséghez nem elég „sokáig keresni, és nem találni mást” – ahhoz bizonyítás kell, amely <em>minden</em> $n$-re érvényes.</p>
+</div>
+
+<div class="box warn" data-title="az egyik nem pótolja a másikat">
+  <ul>
+    <li><strong>Létezés egyértelműség nélkül:</strong> az $x^2 = 4$ egyenletnek van megoldása, de nem egyértelmű: $x = 2$ és $x = -2$ is jó.</li>
+    <li><strong>Egyértelműség létezés nélkül:</strong> „a legkisebb pozitív racionális szám” – ha lenne ilyen, csak egy lenne (két legkisebb közül mindkettő kisebb vagy egyenlő a másiknál, tehát egyenlők). De <strong>nincs</strong> ilyen: ha $r$ pozitív racionális, akkor $\frac{r}{2}$ is az, és kisebb nála. Az egyértelműség bizonyítása tehát semmit sem mond a létezésről.</li>
+  </ul>
+</div>
+
+<h2>A legkisebb ellenpélda módszere</h2>
+<p>Az előbb láttuk, hogy a pozitív racionális számok között nincs legkisebb. A pozitív <em>egész</em> számokkal más a helyzet: ha egy halmazban van pozitív egész, akkor az $1, 2, 3, \ldots$ számokat sorra véve véges sok lépésben eljutunk az első olyanig, amely a halmazban van.</p>
+
+<div class="box def" data-title="jólrendezettség – a legkisebb elem elve">
+  <p>A pozitív egész számok bármely <strong>nem üres</strong> halmazának van <strong>legkisebb</strong> eleme.</p>
+  <p>Ugyanez igaz a nemnegatív egészekre, és bármely adott $n_0$-nál nem kisebb egészek halmazára is. Nem igaz viszont az összes egész számra ($-1, -2, -3, \ldots$ egyre kisebbek), sem a pozitív racionális számokra.</p>
+</div>
+
+<p>Ezt az elvet úgy használjuk fel, hogy egy „minden pozitív egészre igaz” állítás bizonyításakor elképzeljük a <strong>legkisebb ellenpéldát</strong>.</p>
+
+<div class="box method" data-title="a legkisebb ellenpélda módszere">
+  <ol>
+    <li>Tegyük fel, hogy az állítás nem igaz minden (pl. $n \ge 1$) egészre. Akkor az ellenpéldák halmaza nem üres, tehát van <strong>legkisebb ellenpélda</strong>; legyen ez $m$.</li>
+    <li>Az $m$-nél kisebb számok nem ellenpéldák: rájuk az állítás <strong>igaz</strong>. Ez a módszer ereje: ingyen kapunk egy csomó információt.</li>
+    <li>Ennek segítségével megmutatjuk, hogy $m$-re is igaz az állítás, vagy találunk egy $m$-nél kisebb ellenpéldát. Mindkettő ellentmondás.</li>
+  </ol>
+</div>
+
+<figure class="svg">
+  <svg viewBox="0 0 380 126" role="img" aria-label="Számegyenes: az m-nél kisebb számokra igaz az állítás, m a legkisebb ellenpélda, a nagyobbakról nem tudunk semmit">
+    <line x1="14" y1="86" x2="370" y2="86" stroke="var(--fg-muted)" stroke-width="1.5"/>
+    <path d="M 30 50 L 30 42 L 226 42 L 226 50" fill="none" stroke="var(--example)" stroke-width="1.8"/>
+    <text x="128" y="30" text-anchor="middle" font-size="13" fill="var(--example)" font-weight="bold">itt az állítás igaz</text>
+    <g fill="var(--example)" stroke="var(--example)">
+      <circle cx="30" cy="86" r="8"/><circle cx="72" cy="86" r="8"/><circle cx="114" cy="86" r="8"/><circle cx="226" cy="86" r="8"/>
+    </g>
+    <text x="170" y="91" text-anchor="middle" font-size="16" fill="var(--example)">…</text>
+    <g stroke="var(--bg)" stroke-width="2.2" fill="none">
+      <path d="M 26 86 l 3 3 l 5 -6"/><path d="M 68 86 l 3 3 l 5 -6"/><path d="M 110 86 l 3 3 l 5 -6"/><path d="M 222 86 l 3 3 l 5 -6"/>
+    </g>
+    <circle cx="278" cy="86" r="9" fill="var(--red)" stroke="var(--red)"/>
+    <path d="M 274 82 l 8 8 M 282 82 l -8 8" stroke="var(--bg)" stroke-width="2.2"/>
+    <text x="278" y="56" text-anchor="middle" font-size="13" fill="var(--red)" font-weight="bold">ellenpélda</text>
+    <text x="278" y="38" text-anchor="middle" font-size="13" fill="var(--red)" font-weight="bold">legkisebb</text>
+    <circle cx="330" cy="86" r="8" fill="none" stroke="var(--fg-muted)" stroke-width="1.5"/>
+    <text x="330" y="66" text-anchor="middle" font-size="15" fill="var(--fg-muted)">?</text>
+    <text x="362" y="91" text-anchor="middle" font-size="16" fill="var(--fg-muted)">…</text>
+    <g font-size="14" fill="currentColor" text-anchor="middle">
+      <text x="30" y="116">1</text><text x="72" y="116">2</text><text x="114" y="116">3</text>
+      <text x="226" y="116"><tspan font-style="italic">m</tspan> − 1</text>
+      <text x="278" y="116" font-style="italic" font-weight="bold">m</text>
+      <text x="330" y="116"><tspan font-style="italic">m</tspan> + 1</text>
+    </g>
+  </svg>
+  <figcaption>Ha $m$ a legkisebb ellenpélda, akkor tőle balra minden szám „jó”: a nála kisebbekre biztosan igaz az állítás. Ezt az információt használjuk fel az ellentmondáshoz.</figcaption>
+</figure>
+
+<div class="box thm" data-title="prímtényezős felbontás létezése">
+  <p>Minden $1$-nél nagyobb egész szám felírható prímszámok szorzataként. (Egy prímszám önmaga egytényezős „szorzat”.)</p>
+</div>
+<div class="box proof">
+  <p>Tegyük fel, hogy az állítás nem igaz. Akkor van olyan $1$-nél nagyobb egész, amely nem írható fel prímek szorzataként; a jólrendezettség miatt van ezek között legkisebb, legyen ez $m$.</p>
+  <p>Az $m$ nem prím, hiszen akkor önmaga egytényezős szorzat volna. Mivel $m \gt 1$, összetett: $m = a\cdot b$, ahol $1 \lt a \lt m$ és $1 \lt b \lt m$. Az $a$ és a $b$ kisebb $m$-nél, tehát nem ellenpéldák: mindkettő felírható prímek szorzataként. A két szorzatot összeszorozva $m$ is prímek szorzata – ellentmondás. $\blacksquare$</p>
+</div>
+<p>A prímtényezős felbontást eddig természetesnek vettük; most a <em>létezését</em> be is bizonyítottuk. (Az egyértelműsége – hogy a sorrendtől eltekintve csak egy felbontás van – nehezebb, az későbbi tananyag. Itt is látszik: létezés és egyértelműség két külön állítás!)</p>
+
+<div class="box example" data-title="bélyegek: 3 és 5 forintos">
+  <p><strong>Állítás.</strong> Ha csak $3$ Ft-os és $5$ Ft-os bélyegünk van (mindkettőből akármennyi), akkor bármely legalább $8$ Ft-os postaköltség pontosan kifizethető velük.</p>
+  <p><strong>Kezdő esetek.</strong> $8 = 3 + 5$, $9 = 3 + 3 + 3$, $10 = 5 + 5$.</p>
+  <p><strong>Bizonyítás (legkisebb ellenpéldával).</strong> Tegyük fel, hogy van $8$ Ft-nál nem kisebb, ki nem fizethető összeg; legyen a legkisebb ilyen $m$. A kezdő esetek miatt $m \ne 8, 9, 10$, tehát $m \ge 11$. Ekkor $m - 3 \ge 8$, és $m - 3 \lt m$, így $m - 3$ nem ellenpélda: kifizethető. Tegyünk hozzá még egy $3$ Ft-os bélyeget – így $m$ is kifizethető. Ellentmondás. $\blacksquare$</p>
+  <p><strong>Mire figyeljünk?</strong> Miért kellett <em>három</em> kezdő eset? Mert a lépés $3$-mal visszafelé ugrik: az $m - 3 \ge 8$ csak $m \ge 11$ esetén igaz. Ha csak a $8$-at ellenőriztük volna, a $9$ és a $10$ ellenpélda lehetne. A $8$ alatti összegek közül valóban nem fizethető ki az $1$, $2$, $4$ és $7$ Ft.</p>
+</div>
+
+<figure class="geo" data-bbox="0,6,12,0" data-hint="Húzd a csúszkát: hogyan épül fel az összeg egy 3 Ft-tal kisebb összegből?">
+  <script type="text/geo">
+    const narrow = b.canvasWidth < 420, fs = narrow ? 12 : 15;
+    const s = b.create('slider', [[4.6, 5.3], [11.4, 5.3], [1, 13, 25]], {snapWidth: 1, withLabel: false, withTicks: false,
+      size: narrow ? 6 : 8, showInfobox: false});
+    const n = () => Math.round(s.Value());
+    const base = {8: [3, 5], 9: [3, 3, 3], 10: [5, 5]};
+    const rep = (k) => k < 8 ? ({3: [3], 5: [5], 6: [3, 3]}[k] || null) : (k <= 10 ? base[k] : rep(k - 3).concat([3]));
+    const t = (x, y, f, o) => b.create('text', [x, y, f], Object.assign({fontSize: fs, fixed: true, highlight: false, anchorY: 'middle'}, o || {}));
+    t(0.3, 5.3, () => 'összeg: ' + n() + ' Ft');
+    for (let i = 0; i < 8; i++) {
+      const x = 0.9 + 1.35 * i;
+      const val = () => { const r = rep(n()); return r && i < r.length ? r[i] : 0; };
+      const last = () => { const r = rep(n()); return n() >= 11 && r && i === r.length - 1; };
+      const col = () => last() ? C.green : (val() === 5 ? C.orange : C.blue);
+      b.create('point', [x, 3.8], {name: '', face: 'o', size: narrow ? 13 : 18, fixed: true, highlight: false, showInfobox: false,
+        fillColor: col, strokeColor: col, strokeWidth: 2, fillOpacity: () => val() ? 0.2 : 0, strokeOpacity: () => val() ? 1 : 0});
+      t(x, 3.8, () => val() ? String(val()) : '', {anchorX: 'middle', strokeColor: col, cssStyle: 'font-weight:700', fontSize: narrow ? 13 : 17});
+    }
+    t(0.3, 2.3, () => { const r = rep(n()); return r ? n() + ' = ' + r.join(' + ') : n() + ' Ft nem fizethető ki.'; },
+      {fontSize: fs + 1, strokeColor: () => rep(n()) ? C.fg : C.red});
+    t(0.3, 1.3, () => n() < 8 ? '8 Ft alatt az 1, 2, 4 és 7 Ft nem fizethető ki.' :
+      (n() <= 10 ? 'Kezdő eset: közvetlenül kifizetjük.' : (n() - 3) + ' Ft kifizethető, ehhez jön egy 3 Ft-os.'),
+      {strokeColor: () => n() >= 11 ? C.green : C.muted});
+  </script>
+  <figcaption>A bizonyítás „működés közben”: $11$ Ft-tól kezdve minden összeget a $3$ Ft-tal kisebb összeg kifizetéséből kapunk, egy újabb $3$ Ft-os bélyeggel (zöld). A lánc mindig a $8$, $9$ vagy $10$ Ft-os kezdő esetek egyikéből indul.</figcaption>
+</figure>
+
+<div class="box example" data-title="a $\sqrt2$ még egyszer: a legkisebb nevező">
+  <p>A $\sqrt2$ irracionalitásának bizonyításában feltettük, hogy a tört nem egyszerűsíthető. A jólrendezettséggel ez a feltevés kiváltható.</p>
+  <p><strong>Bizonyítás.</strong> Tegyük fel, hogy $\sqrt2 = \frac{p}{q}$ felírható pozitív egészekkel. Akkor a lehetséges nevezők halmaza nem üres, tehát van <strong>legkisebb</strong> ilyen nevező; legyen $\sqrt2 = \frac{p}{q}$ éppen egy ilyen, a lehető legkisebb $q$-val. Mint korábban, $p^2 = 2q^2$, ezért $p$ páros, $p = 2r$, és $q^2 = 2r^2$. Ez azt jelenti, hogy
+  $$\sqrt2 = \frac{q}{r}$$
+  is igaz (hiszen $\left(\frac{q}{r}\right)^2 = 2$, és $\frac{q}{r} \gt 0$). Mivel $p^2 = 2q^2 \lt 4q^2 = (2q)^2$, ezért $p \lt 2q$, vagyis $r \lt q$. Találtunk egy $q$-nál kisebb nevezőt – ellentmondás. $\blacksquare$</p>
+  <p><strong>Miért jó ez?</strong> A bizonyítás minden felíráshoz egy kisebb nevezőjűt gyárt. A pozitív egészek között viszont nem lehet a végtelenségig lefelé lépkedni – egyszer el kell fogyniuk. Ezt a gondolatot <strong>végtelen leszállásnak</strong> is nevezik.</p>
+</div>
+
+<div class="box history">
+  <p>A végtelen leszállás módszerét Pierre de Fermat (1607–1665) francia jogász és matematikus használta tudatosan és előszeretettel, például annak bizonyítására, hogy két pozitív egész szám negyedik hatványának összege nem lehet négyzetszám. Fermat a módszert a saját legfontosabb eszközének tartotta. Az ötlet csírája azonban már az ókori görögöknél, az Eukleidész <em>Elemek</em> című művében is megtalálható: ott a „minden összetett számnak van prímosztója” állítást hasonló, a végtelen csökkenés lehetetlenségére épülő érveléssel indokolják.</p>
+</div>
+
+<h3>Szélsőséges elem választása</h3>
+<p>A legkisebb ellenpélda egy általánosabb ötlet különleges esete: <strong>válasszuk ki a legszélsőségesebb objektumot</strong> – a legnagyobbat, a legkisebbet, a legtöbb győzelmet aratót –, és nézzük meg, mit árul el ez a választás. Véges sok szám között mindig van legnagyobb és legkisebb, ezért ilyen választás mindig lehetséges, ha a vizsgált dolgok száma véges.</p>
+
+<div class="box example" data-title="számok egy kör mentén">
+  <p><strong>Állítás.</strong> Egy kör mentén néhány számot írtunk fel úgy, hogy mindegyik szám egyenlő a két szomszédja összegének felével. Ekkor az összes szám egyenlő.</p>
+  <p><strong>Ötlet.</strong> Nézzük a <em>legnagyobb</em> számot! Ha az egyenlő a szomszédjai „átlagával”, akkor a szomszédok nem lehetnek kisebbek nála.</p>
+  <p><strong>Bizonyítás.</strong> Véges sok szám van, legyen a legnagyobb $M$, és legyenek a szomszédai $x$ és $y$. A feltétel szerint $M = \frac{x + y}{2}$, azaz $x + y = 2M$. Mivel $x \le M$ és $y \le M$, és ha bármelyik kisebb volna $M$-nél, akkor $x + y \lt 2M$ lenne, ezért $x = y = M$. A legnagyobb szám szomszédai tehát szintén legnagyobbak. Rájuk ugyanezt alkalmazva az ő szomszédaik is $M$-ek, és így tovább: a kör mentén haladva lépésről lépésre minden számhoz eljutunk. Tehát minden szám $M$. $\blacksquare$</p>
+</div>
+
+<div class="box example" data-title="körmérkőzés: van „király”">
+  <p><strong>Állítás.</strong> Egy sakkversenyen mindenki mindenkivel egyszer játszott, és döntetlen nem volt. Ekkor van olyan $K$ játékos, akire igaz: minden más $X$ játékost vagy $K$ győzött le, vagy $K$ legyőzött valakit, aki legyőzte $X$-et.</p>
+  <p><strong>Ötlet.</strong> A „király” legyen az, akinek a <em>legtöbb</em> győzelme van. (Ha több ilyen van, bármelyik.)</p>
+  <p><strong>Bizonyítás (indirekt).</strong> Legyen $K$ a legtöbb, mondjuk $w$ győzelmet arató játékos. Tegyük fel, hogy van olyan $X$, akire az állítás nem teljesül: $K$ nem győzte le $X$-et, tehát $X$ győzte le $K$-t; és $K$ egyik legyőzöttje sem győzte le $X$-et, vagyis $X$ mind a $w$ legyőzöttjét megverte. Akkor $X$ legyőzte $K$ mind a $w$ áldozatát, és még $K$-t is: legalább $w + 1$ győzelme van. Ez ellentmond annak, hogy $K$-nak van a legtöbb győzelme. $\blacksquare$</p>
+</div>
+
+<figure class="svg small">
+  <svg viewBox="0 0 360 210" role="img" aria-label="A körmérkőzéses bizonyítás vázlata: K legyőzöttjei egy csoportban; X legyőzte K-t, de K valamelyik legyőzöttje legyőzi X-et">
+    <defs><marker id="nyilT" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker><marker id="nyilTw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--warn)"/></marker><marker id="nyilTg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--example)"/></marker></defs>
+    <ellipse cx="236" cy="62" rx="104" ry="34" fill="var(--note-soft)" stroke="var(--note)" stroke-width="1.8"/>
+    <text x="236" y="18" text-anchor="middle" font-size="13" fill="var(--note)" font-weight="bold">K legyőzöttjei (<tspan font-style="italic">w</tspan> játékos)</text>
+    <g fill="var(--note)"><circle cx="176" cy="64" r="7"/><circle cx="226" cy="64" r="7"/><circle cx="296" cy="64" r="7"/></g>
+    <text x="261" y="69" text-anchor="middle" font-size="15" fill="var(--note)">…</text>
+    <circle cx="48" cy="110" r="20" fill="var(--def-soft)" stroke="var(--def)" stroke-width="2"/>
+    <text x="48" y="116" text-anchor="middle" font-size="17" font-style="italic" fill="currentColor">K</text>
+    <circle cx="236" cy="176" r="18" fill="var(--warn-soft)" stroke="var(--warn)" stroke-width="2"/>
+    <text x="236" y="182" text-anchor="middle" font-size="17" font-style="italic" fill="currentColor">X</text>
+    <line x1="68" y1="102" x2="128" y2="78" stroke="currentColor" stroke-width="1.8" marker-end="url(#nyilT)"/>
+    <line x1="218" y1="170" x2="68" y2="118" stroke="var(--warn)" stroke-width="1.8" marker-end="url(#nyilTw)"/>
+    <line x1="292" y1="72" x2="248" y2="160" stroke="var(--example)" stroke-width="2" marker-end="url(#nyilTg)"/>
+    <text x="62" y="76" font-size="12" fill="currentColor">nyert</text>
+    <text x="120" y="164" text-anchor="middle" font-size="12" fill="var(--warn)">X legyőzte K-t</text>
+    <text x="282" y="128" font-size="12" fill="var(--example)">valaki</text>
+    <text x="282" y="143" font-size="12" fill="var(--example)">legyőzi X-et</text>
+  </svg>
+  <figcaption>A nyíl a győztestől a vesztes felé mutat. Ha $X$ legyőzte $K$-t, akkor a bizonyítás szerint $K$ valamelyik legyőzöttje legyőzte $X$-et (zöld nyíl) – különben $X$-nek több győzelme volna, mint $K$-nak.</figcaption>
+</figure>
+
+<h2>Hibás bizonyítások elemzése</h2>
+<p>A legveszélyesebb hibák ritkán számolási hibák. Sokkal alattomosabbak a <strong>logikai</strong> hibák: amikor minden sor „jól néz ki”, de a gondolatmenet mégsem bizonyít semmit. Nézzük meg a legjellemzőbbeket!</p>
+
+<div class="box example" data-title="a bevezető „2 = 1” bizonyítása">
+  <p><strong>Hol a hiba?</strong> A negyedik lépésben mindkét oldalt elosztottuk $(a - b)$-vel. De $a = b$, tehát $a - b = 0$: <strong>nullával osztottunk</strong>, ami nem megengedett. A $(a+b)\cdot 0 = b \cdot 0$ egyenlőség igaz (mindkét oldal $0$), de ebből nem következik, hogy $a + b = b$.</p>
+  <p><strong>Tanulság.</strong> Valahányszor egy kifejezéssel osztunk, meg kell győződnünk róla, hogy az nem nulla. Az egyenletmegoldásnál is ez a helyzet: az $x^2 = 3x$ egyenletet $x$-szel „egyszerűsítve” elveszítjük az $x = 0$ megoldást.</p>
+</div>
+
+<div class="box example" data-title="„−1 = 1”">
+  <p><strong>A „bizonyítás”.</strong> $1 = \sqrt1 = \sqrt{(-1)^2} = -1$.</p>
+  <p><strong>Hol a hiba?</strong> A harmadik egyenlőségjelnél a $\sqrt{a^2} = a$ „szabályt” használtuk, de ez csak nemnegatív $a$-ra igaz. Általában $\sqrt{a^2} = \abs{a}$, így $\sqrt{(-1)^2} = \abs{-1} = 1$. Egy szabályt csak akkor alkalmazhatunk, ha a <em>feltételei</em> teljesülnek.</p>
+</div>
+
+<div class="box example" data-title="a bizonyítandóból kiindulva">
+  <p><strong>A „bizonyítás”.</strong> Bizonyítsuk be, hogy $-2 = 2$! Emeljük négyzetre mindkét oldalt: $4 = 4$. Ez igaz, tehát $-2 = 2$.</p>
+  <p><strong>Hol a hiba?</strong> Azt mutattuk meg, hogy <em>ha</em> $-2 = 2$, akkor $4 = 4$. Ez az implikáció igaz – de egy igaz következményből nem következik, hogy a kiinduló állítás is igaz (egy hamis állításból is következhet igaz). A négyzetre emelés nem fordítható meg: $a^2 = b^2$-ből nem következik $a = b$. A helyes út: igaz állításból kiindulni, vagy csak megfordítható (ekvivalens) lépéseket használni, ahogy az $a^2 + b^2 \ge 2ab$ példában tettük.</p>
+</div>
+
+<div class="box warn" data-title="további gyakori logikai hibák">
+  <ul>
+    <li><strong>A megfordítás használata.</strong> „Ha egy szám osztható $4$-gyel, akkor páros. A $18$ páros, tehát osztható $4$-gyel.” – A tételt fordítva alkalmaztuk; a $18$ nem osztható $4$-gyel.</li>
+    <li><strong>Általánosítás néhány példából.</strong> A $2^n - 1$ szám $n = 2, 3, 5, 7$ esetén prím: $3$, $7$, $31$, $127$. Sejthetnénk, hogy prím $n$-re mindig prím – de $2^{11} - 1 = 2047 = 23 \cdot 89$. Példák nem bizonyítanak, egyetlen ellenpélda viszont cáfol.</li>
+    <li><strong>Körben forgó érvelés.</strong> „A $\sqrt2$ irracionális, mert a tizedes alakja végtelen és nem szakaszos.” – Ez éppen a bizonyítandó állítás egy másik megfogalmazása; ha nem bizonyítottuk, nem hivatkozhatunk rá.</li>
+    <li><strong>Rossz tagadás az indirekt bizonyításban.</strong> A „pontosan egy ilyen van” tagadása nem „nincs ilyen”, hanem „nincs ilyen, <em>vagy</em> legalább kettő van”. A „minden … ilyen” tagadása „van olyan …, amely nem ilyen”, nem pedig „egyik sem ilyen”.</li>
+    <li><strong>Konkrét szám általános helyett.</strong> „Legyen $n = 5$. Ekkor …” – ez csak az $5$-re bizonyít. Általános állításhoz általános (betűs) $n$ kell, és minden különböző számhoz külön betű.</li>
+    <li><strong>Hiányzó irány, hiányzó ellenőrzés.</strong> Ekvivalenciánál csak az egyik irány; „pontosan egy” állításnál csak a létezés vagy csak az egyértelműség; egyenletnél a nem megfordítható lépések utáni ellenőrzés elhagyása.</li>
+  </ul>
+</div>
+
+<h2>Feladatok</h2>
+
+<div class="exercise" data-difficulty="1">
+  <p>Melyik a kontrapozíciója a következő állításnak: „Ha egy egész szám osztható $4$-gyel, akkor páros.”?</p>
+  <ul class="mc">
+    <li>Ha egy egész szám páros, akkor osztható $4$-gyel.</li>
+    <li>Ha egy egész szám nem osztható $4$-gyel, akkor páratlan.</li>
+    <li data-correct>Ha egy egész szám páratlan, akkor nem osztható $4$-gyel.</li>
+    <li>Van olyan egész szám, amely osztható $4$-gyel, de páratlan.</li>
+  </ul>
+  <details class="solution">
+    <p>Az $A \to B$ kontrapozíciója $\neg B \to \neg A$: a következmény tagadásából („nem páros”, azaz páratlan) indulunk, és a feltétel tagadására („nem osztható $4$-gyel”) jutunk. Ez a 3. válasz, és – mint az eredeti – igaz.</p>
+    <p>Az 1. válasz a megfordítás, a 2. a megfordítás kontrapozíciója, azaz $\neg A \to \neg B$; mindkettő hamis, a $6$ ellenpélda. A 4. válasz az eredeti állítás tagadása, ez is hamis.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="1">
+  <p>Indirekt módon akarjuk bebizonyítani, hogy „Pontosan egy páros prímszám van.” Mit kell feltennünk a bizonyítás elején?</p>
+  <ul class="mc">
+    <li>Nincs páros prímszám.</li>
+    <li>Legalább két páros prímszám van.</li>
+    <li data-correct>Nincs páros prímszám, vagy legalább két páros prímszám van.</li>
+    <li>Minden prímszám páratlan.</li>
+  </ul>
+  <details class="solution">
+    <p>A „pontosan egy” azt jelenti: „legalább egy, és legfeljebb egy”. Ennek tagadása: „nincs egy sem, <em>vagy</em> több is van”. Ezért mindkét lehetőséget meg kell cáfolni.</p>
+    <p>A bizonyítás így folytatható. Az első lehetőség hamis, mert a $2$ páros prím (létezés). A második is hamis: ha $p$ egy $2$-től különböző páros szám, akkor $2 \mid p$ és $2 \ne p$, és $p \ne 1$, tehát $p$-nek van $1$-től és önmagától különböző osztója, így nem prím (egyértelműség). Az 1. és a 2. válasz csak az egyik felét tagadja a tételnek, a 4. válasz pedig az első lehetőség átfogalmazása.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="1" data-tag="bizonyítás">
+  <p>Bizonyítsd be kontrapozícióval: ha $a$ és $b$ egész számok, és $a\cdot b$ páratlan, akkor $a$ is és $b$ is páratlan.</p>
+  <details class="hint"><p>Mi az „$a$ is és $b$ is páratlan” tagadása? Az „és” tagadása „vagy” lesz.</p></details>
+  <details class="solution">
+    <p>A kontrapozíció: „Ha $a$ páros <em>vagy</em> $b$ páros, akkor $a\cdot b$ páros.” (A „mindkettő páratlan” tagadása: „legalább az egyik nem páratlan, azaz páros”.)</p>
+    <p>Ha $a$ páros, $a = 2k$, akkor $a\cdot b = 2\,(kb)$, és $kb$ egész, tehát $ab$ páros. Ha $b$ páros, $b = 2m$, akkor ugyanígy $ab = 2\,(am)$ páros. A kontrapozíció igaz, tehát az eredeti állítás is.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="bizonyítás">
+  <p>a) Bizonyítsd be, hogy ha $n$ egész szám és $5 \mid n^2$, akkor $5 \mid n$.<br>b) Bizonyítsd be, hogy a $\sqrt5$ irracionális.</p>
+  <details class="hint"><p>a) Kontrapozícióval, a maradék szerinti esetszétválasztással: $n = 5k + 1, 5k + 2, 5k + 3, 5k + 4$.</p></details>
+  <details class="solution">
+    <p><strong>a)</strong> Kontrapozícióval: ha $5 \nmid n$, akkor $5 \nmid n^2$. A négy lehetséges maradék:</p>
+    $$\begin{aligned}
+    (5k+1)^2 &= 5\,(5k^2 + 2k) + 1,\\
+    (5k+2)^2 &= 5\,(5k^2 + 4k) + 4,\\
+    (5k+3)^2 &= 5\,(5k^2 + 6k + 1) + 4,\\
+    (5k+4)^2 &= 5\,(5k^2 + 8k + 3) + 1.
+    \end{aligned}$$
+    <p>A maradék mindig $1$ vagy $4$, sosem $0$, tehát $5 \nmid n^2$.</p>
+    <p><strong>b)</strong> Tegyük fel, hogy $\sqrt5 = \frac{p}{q}$, ahol $p, q$ pozitív egészek és $\lnko(p, q) = 1$. Ekkor $p^2 = 5q^2$, tehát $5 \mid p^2$, és a) szerint $5 \mid p$, $p = 5r$. Visszaírva $25r^2 = 5q^2$, azaz $q^2 = 5r^2$, tehát $5 \mid q^2$, így $5 \mid q$. Az $5$ közös osztója $p$-nek és $q$-nak – ellentmondás. Tehát $\sqrt5$ irracionális.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Az alábbi „bizonyítás” szerint $2 = 1$. Melyik lépés hibás?</p>
+  <p>Legyen $x = 1$. (1) Mindkét oldalt $x$-szel szorozva: $x^2 = x$. (2) Mindkét oldalból $1$-et kivonva: $x^2 - 1 = x - 1$. (3) Szorzattá alakítva: $(x+1)(x-1) = x - 1$. (4) Mindkét oldalt $(x-1)$-gyel osztva: $x + 1 = 1$. (5) $x = 1$-et behelyettesítve: $2 = 1$.</p>
+  <ul class="mc">
+    <li>az (1) lépés</li>
+    <li>a (2) lépés</li>
+    <li>a (3) lépés</li>
+    <li data-correct>a (4) lépés</li>
+    <li>az (5) lépés</li>
+  </ul>
+  <details class="solution">
+    <p>Az (1)–(3) lépések helyesek: ugyanazzal a számmal szoroztunk, ugyanazt vontuk ki, és a nevezetes azonosságot használtuk. A (4) lépésben viszont $(x - 1)$-gyel osztottunk, és $x = 1$ miatt $x - 1 = 0$: <strong>nullával osztottunk</strong>. A (3) egyenlőség igaz ($2\cdot 0 = 0$), de nem következik belőle, hogy $x + 1 = 1$. Az (5) lépés önmagában helyes behelyettesítés, csak egy hamis egyenlőségbe.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Melyik állítás igaz? (Több helyes válasz is lehet.)</p>
+  <ul class="mc">
+    <li>Két irracionális szám összege mindig irracionális.</li>
+    <li>Két irracionális szám szorzata mindig irracionális.</li>
+    <li data-correct>Van két irracionális szám, amelyek szorzata racionális.</li>
+    <li data-correct>Ha $x$ irracionális, akkor $-x$ is irracionális.</li>
+  </ul>
+  <details class="solution">
+    <p><strong>1. hamis.</strong> Ellenpélda: $\sqrt2$ és $2 - \sqrt2$ is irracionális (a második irracionalitását a leckében beláttuk), az összegük $2$.</p>
+    <p><strong>2. hamis</strong>, és ebből adódik, hogy a <strong>3. igaz</strong>: $\sqrt2\cdot\sqrt2 = 2$ racionális. (Egy példa a létezést bizonyítja, és egyben ellenpélda a 2. állításra.)</p>
+    <p><strong>4. igaz</strong>, indirekt módon: ha $-x = r$ racionális volna, akkor $x = -r$ is racionális volna (racionális szám ellentettje racionális), ami ellentmond a feltételnek.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Hány olyan $p$ prímszám van, amelyre $p + 10$ és $p + 20$ is prímszám?</p>
+  <div class="check" data-answer="1" data-unit="db"></div>
+  <details class="hint"><p>Vizsgáld a $3$-mal való osztási maradékot! A $p$, a $p + 10$ és a $p + 20$ maradéka hogyan viszonyul egymáshoz?</p></details>
+  <details class="solution">
+    <p><strong>Létezés.</strong> $p = 3$ jó: $3$, $13$ és $23$ mind prím.</p>
+    <p><strong>Egyértelműség.</strong> Mivel $p + 10 = (p + 1) + 3\cdot 3$ és $p + 20 = (p + 2) + 3\cdot 6$, a $p + 10$ ugyanazt a hármas maradékot adja, mint $p + 1$, a $p + 20$ pedig ugyanazt, mint $p + 2$. A $p$, $p + 1$, $p + 2$ három egymást követő egész, ezért pontosan az egyikük osztható $3$-mal – így a $p$, $p + 10$, $p + 20$ közül is pontosan az egyik. Ha mindhárom prím, akkor ez az egy maga a $3$. A $p + 10 = 3$ és a $p + 20 = 3$ negatív $p$-t adna, tehát $p = 3$.</p>
+    <p>Egyetlen ilyen prím van: a $3$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Mi az a legkisebb $n$ pozitív egész szám, amelyre az $n, n + 1, \ldots, n + 6$ hét szám mind összetett? Adj meg egy szorzat segítségével is hét egymást követő összetett számot, és indokold, hogy mind összetett!</p>
+  <div class="check" data-answer="90" data-label="$n=$"></div>
+  <details class="hint"><p>Írd fel a prímeket $100$-ig, és nézd meg, hol van két egymást követő prím között legalább $8$ különbség!</p></details>
+  <details class="solution">
+    <p><strong>A legkisebb.</strong> A prímek $100$-ig: $2$, $3$, $5$, $7$, $11$, $13$, $17$, $19$, $23$, $29$, $31$, $37$, $41$, $43$, $47$, $53$, $59$, $61$, $67$, $71$, $73$, $79$, $83$, $89$, $97$. Hét egymást követő összetett szám akkor van, ha két szomszédos prím különbsége legalább $8$. A $89$-ig a legnagyobb különbség $6$ (pl. $23$ és $29$ között), a $89$ és a $97$ között viszont $8$. Így a $90, 91, \ldots, 96$ az első ilyen hetes: $90 = 2\cdot 45$, $91 = 7\cdot 13$, $92 = 2\cdot 46$, $93 = 3\cdot 31$, $94 = 2\cdot 47$, $95 = 5 \cdot 19$, $96 = 2\cdot 48$. A válasz: $n = 90$.</p>
+    <p><strong>Konstrukció szorzattal.</strong> Legyen $N = 2\cdot 3\cdot 4\cdot 5\cdot 6\cdot 7\cdot 8 = 40\,320$. Ekkor $N + 2, N + 3, \ldots, N + 8$, azaz $40\,322, \ldots, 40\,328$ hét egymást követő összetett szám: ha $2 \le k \le 8$, akkor $k \mid N$ és $k \mid k$, így $k \mid N + k$, és $N + k \gt k$. A konstrukció nem a legkisebb példát adja, de a létezést minden hosszra bizonyítja.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="bizonyítás">
+  <p>Bizonyítsd be: egy $n$ egész számra $n^2 - 1$ akkor és csak akkor osztható $8$-cal, ha $n$ páratlan.</p>
+  <details class="hint"><p>($\leftarrow$): $n^2 - 1 = (n-1)(n+1)$, és páratlan $n$ esetén ez két egymást követő páros szám szorzata. ($\to$): kontrapozícióval.</p></details>
+  <details class="solution">
+    <p><strong>($\leftarrow$)</strong> Legyen $n = 2k + 1$. Ekkor
+    $$n^2 - 1 = 4k^2 + 4k = 4\,k\,(k+1).$$
+    A $k(k+1)$ két egymást követő egész szorzata, tehát páros: $k(k+1) = 2t$. Így $n^2 - 1 = 8t$, osztható $8$-cal.</p>
+    <p><strong>($\to$)</strong> Kontrapozícióval: ha $n$ páros, akkor $n^2 - 1$ nem osztható $8$-cal. Ha $n = 2k$, akkor $n^2 - 1 = 4k^2 - 1 = 2\,(2k^2 - 1) + 1$ páratlan, így még $2$-vel sem osztható, $8$-cal pedig végképp nem (ha $8 \mid m$, akkor $m = 8s = 2\cdot 4s$ páros).</p>
+    <p>Mindkét irány igaz, tehát az ekvivalencia is.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="bizonyítás">
+  <p>a) Bizonyítsd be, hogy a $\sqrt{10}$ irracionális.<br>b) Ennek felhasználásával bizonyítsd be, hogy a $\sqrt2 + \sqrt5$ irracionális.</p>
+  <details class="hint"><p>a) Kövesd a $\sqrt6$ bizonyítását: a paritás itt is működik. b) Emeld négyzetre a $\sqrt2 + \sqrt5 = r$ egyenlőséget!</p></details>
+  <details class="solution">
+    <p><strong>a)</strong> Tegyük fel, hogy $\sqrt{10} = \frac{p}{q}$, ahol $p, q$ pozitív egészek és $\lnko(p, q) = 1$. Ekkor $p^2 = 10q^2 = 2\cdot 5q^2$ páros, tehát $p$ páros, $p = 2r$. Visszaírva $4r^2 = 10q^2$, azaz $2r^2 = 5q^2$. A bal oldal páros, tehát $5q^2$ is páros. Ha $q$ páratlan volna, $5q^2$ két páratlan szám szorzataként páratlan volna; tehát $q$ páros. A $2$ közös osztó – ellentmondás.</p>
+    <p><strong>b)</strong> Tegyük fel, hogy $\sqrt2 + \sqrt5 = r$ racionális. Négyzetre emelve
+    $$r^2 = 2 + 2\sqrt{10} + 5 = 7 + 2\sqrt{10},$$
+    (itt $\sqrt2\cdot\sqrt5 = \sqrt{10}$), ahonnan $\sqrt{10} = \dfrac{r^2 - 7}{2}$ racionális volna. Ez ellentmond az a) résznek, tehát $\sqrt2 + \sqrt5$ irracionális.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="szöveges">
+  <p>Csak $4$ Ft-os és $5$ Ft-os bélyegünk van (mindkettőből akármennyi). Mi a legnagyobb olyan összeg, amely <em>nem</em> fizethető ki pontosan? Bizonyítsd be, hogy minden nála nagyobb összeg kifizethető!</p>
+  <div class="check" data-answer="11" data-unit="Ft"></div>
+  <details class="hint"><p>Keresd meg, honnan kezdve fizethető ki négy egymást követő összeg! Utána használd a legkisebb ellenpélda módszerét, $4$ Ft-os visszalépéssel.</p></details>
+  <details class="solution">
+    <p><strong>A $11$ Ft nem fizethető ki.</strong> Ha $11 = 4a + 5b$ ($a, b \ge 0$ egészek), akkor $b \le 2$: $b = 0$ esetén $4a = 11$, $b = 1$ esetén $4a = 6$, $b = 2$ esetén $4a = 1$ – egyik sem lehetséges.</p>
+    <p><strong>Kezdő esetek.</strong> $12 = 4 + 4 + 4$, $13 = 4 + 4 + 5$, $14 = 4 + 5 + 5$, $15 = 5 + 5 + 5$.</p>
+    <p><strong>Minden $12$-nél nem kisebb összeg kifizethető.</strong> Tegyük fel, hogy nem; legyen $m$ a legkisebb ki nem fizethető összeg, amelyre $m \ge 12$. A kezdő esetek miatt $m \ge 16$. Ekkor $m - 4 \ge 12$ és $m - 4 \lt m$, tehát $m - 4$ kifizethető; egy újabb $4$ Ft-os bélyeggel $m$ is. Ellentmondás.</p>
+    <p>Így a legnagyobb ki nem fizethető összeg a $11$ Ft. (Négy kezdő eset kell, mert a visszalépés $4$ Ft-os.)</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="bizonyítás">
+  <p>Bizonyítsd be, hogy nincs olyan racionális szám, amelynek a köbe $2$.</p>
+  <details class="hint"><p>Ha $\left(\frac{p}{q}\right)^3 = 2$, akkor $p^3 = 2q^3$. Mutasd meg előbb, hogy páratlan szám köbe páratlan!</p></details>
+  <details class="solution">
+    <p><strong>Segédtétel:</strong> ha $p^3$ páros, akkor $p$ páros. Kontrapozícióval: ha $p$ páratlan, akkor $p^3 = p\cdot p\cdot p$ páratlan számok szorzata, tehát páratlan (két páratlan szám szorzata páratlan, és ezt kétszer alkalmazzuk).</p>
+    <p><strong>A tétel.</strong> Tegyük fel, hogy $\left(\frac{p}{q}\right)^3 = 2$, ahol $p, q$ egészek, $q \ne 0$ és $\lnko(p, q) = 1$. (A köb pozitív, ezért $\frac{p}{q} \gt 0$, és $p, q$ pozitívnak választható.) Ekkor $p^3 = 2q^3$, tehát $p^3$ páros, így $p$ páros: $p = 2r$. Visszaírva $8r^3 = 2q^3$, azaz $q^3 = 4r^3 = 2\cdot 2r^3$, tehát $q^3$ is páros, így $q$ is páros. A $2$ közös osztója $p$-nek és $q$-nak – ellentmondás. Tehát nincs ilyen racionális szám.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="bizonyítás">
+  <p>Legyen $a \lt b$ két racionális szám. Bizonyítsd be konstrukcióval, hogy van közöttük irracionális szám!</p>
+  <details class="hint"><p>Próbáld az $x = a + (b - a)\cdot\dfrac{\sqrt2}{2}$ számot! Miért van $a$ és $b$ között, és miért nem racionális?</p></details>
+  <details class="solution">
+    <p><strong>Konstrukció.</strong> Legyen $x = a + (b - a)\cdot\dfrac{\sqrt2}{2}$.</p>
+    <p><strong>$x$ az $a$ és $b$ között van.</strong> Mivel $1 \lt \sqrt2 \lt 2$ (hiszen $1^2 \lt 2 \lt 2^2$), ezért $0 \lt \frac{\sqrt2}{2} \lt 1$. A $b - a$ pozitív, így $0 \lt (b - a)\cdot \frac{\sqrt2}{2} \lt b - a$. Mindhárom részhez $a$-t adva $a \lt x \lt b$.</p>
+    <p><strong>$x$ irracionális.</strong> Tegyük fel, hogy $x$ racionális. Ekkor
+    $$\sqrt2 = \frac{2\,(x - a)}{b - a},$$
+    és a jobb oldalon racionális számokkal végzett műveletek állnak ($b - a \ne 0$), tehát $\sqrt2$ racionális volna – ellentmondás. Így $x$ a keresett irracionális szám.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="bizonyítás">
+  <p>Bizonyítsd be: egy $n$ pozitív egész szám akkor és csak akkor négyzetszám, ha páratlan sok pozitív osztója van.</p>
+  <details class="hint"><p>Párosítsd össze a $d$ osztót az $\frac{n}{d}$ osztóval! Mikor párosul egy osztó önmagával?</p></details>
+  <details class="solution">
+    <p>Ha $d$ pozitív osztója $n$-nek, akkor $\frac{n}{d}$ is az. Párosítsuk minden $d$ osztóhoz az $\frac{n}{d}$ osztót (így soroltuk fel az osztókat „párosával”). Egy osztó pontosan akkor párosul önmagával, ha $d = \frac{n}{d}$, azaz $d^2 = n$. Ilyen $d$ pozitív egész legfeljebb egy van (pozitív számok közül csak egynek a négyzete $n$).</p>
+    <p><strong>($\to$)</strong> Ha $n = m^2$, akkor az $m$ önmagával párosul, a többi osztó pedig két különböző elemű párokba rendeződik. Az osztók száma tehát (páros szám) $+\,1$, azaz páratlan.</p>
+    <p><strong>($\leftarrow$)</strong> Kontrapozícióval: ha $n$ nem négyzetszám, akkor egyetlen osztó sem párosul önmagával, minden osztó egy kételemű párban van, így az osztók száma páros.</p>
+    <p>Például a $36$ osztói: $1\cdot 36$, $2\cdot 18$, $3\cdot 12$, $4\cdot 9$ és a magányos $6$ – összesen $9$ darab. A $12$ osztói: $1\cdot 12$, $2\cdot 6$, $3 \cdot 4$ – $6$ darab.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="bizonyítás">
+  <p>Bizonyítsd be, hogy nincsenek olyan $x$, $y$, $z$ pozitív egész számok, amelyekre $x^2 + y^2 = 3z^2$.</p>
+  <details class="hint"><p>Egy négyzetszám hármas maradéka csak $0$ vagy $1$. Mit jelent ez $x^2 + y^2$-re, ha osztható $3$-mal? Utána válaszd a legkisebb $z$-vel rendelkező megoldást!</p></details>
+  <details class="hint"><p>Ha $x = 3a$, $y = 3b$, akkor mit kapsz $z$-re?</p></details>
+  <details class="solution">
+    <p>Tegyük fel, hogy van megoldás. A lehetséges $z$ értékek halmaza nem üres, ezért van olyan $(x, y, z)$ megoldás, amelyben $z$ a <strong>lehető legkisebb</strong>.</p>
+    <p><strong>$3 \mid x$ és $3 \mid y$.</strong> A jobb oldal osztható $3$-mal, tehát $x^2 + y^2$ is. Egy négyzetszám hármas maradéka $0$ vagy $1$, így a két maradék összege $0$, $1$ vagy $2$; ez csak akkor osztható $3$-mal, ha mindkét maradék $0$. Tehát $3 \mid x^2$ és $3 \mid y^2$, és a leckében bizonyított segédtétel szerint $3 \mid x$, $3 \mid y$: $x = 3a$, $y = 3b$, ahol $a, b$ pozitív egészek.</p>
+    <p><strong>$3 \mid z$.</strong> Behelyettesítve $9a^2 + 9b^2 = 3z^2$, azaz $z^2 = 3\,(a^2 + b^2)$. Tehát $3 \mid z^2$, így $3 \mid z$: $z = 3c$, ahol $c$ pozitív egész.</p>
+    <p><strong>Kisebb megoldás.</strong> Ekkor $9c^2 = 3(a^2 + b^2)$, azaz
+    $$a^2 + b^2 = 3c^2.$$
+    Az $(a, b, c)$ is megoldás, és $c = \frac{z}{3} \lt z$. Ez ellentmond $z$ minimalitásának. Tehát nincs megoldás.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="bizonyítás">
+  <p>Tegyük fel, hogy $\sqrt2 = \frac{p}{q}$, ahol $p, q$ pozitív egészek, és $q$ a lehető legkisebb ilyen nevező. Mutasd meg, hogy ekkor
+  $$\sqrt2 = \frac{2q - p}{p - q}$$
+  is teljesül, és hogy $0 \lt p - q \lt q$. Miért bizonyítja ez (paritásvizsgálat nélkül!), hogy $\sqrt2$ irracionális?</p>
+  <details class="hint"><p>A $p^2 = 2q^2$ egyenlőségből számold ki $(2q - p)^2$ és $2\,(p - q)^2$ értékét! A becsléshez használd, hogy $1 \lt \sqrt2 \lt 2$, azaz $q \lt p \lt 2q$.</p></details>
+  <details class="solution">
+    <p><strong>Becslés.</strong> Mivel $1 \lt \sqrt2 \lt 2$, ezért $1 \lt \frac{p}{q} \lt 2$, azaz $q \lt p \lt 2q$. Ebből $p - q \gt 0$, és $p - q \lt 2q - q = q$. Ugyanígy $2q - p \gt 0$.</p>
+    <p><strong>Az új tört négyzete.</strong> A $p^2 = 2q^2$ felhasználásával:
+    $$\begin{aligned}
+    (2q - p)^2 &= 4q^2 - 4pq + p^2\\ &= 4q^2 - 4pq + 2q^2\\ &= 6q^2 - 4pq,\\[4pt]
+    2\,(p - q)^2 &= 2p^2 - 4pq + 2q^2\\ &= 4q^2 - 4pq + 2q^2\\ &= 6q^2 - 4pq.
+    \end{aligned}$$
+    A kettő egyenlő, tehát $\left(\frac{2q - p}{p - q}\right)^2 = 2$, és mivel a tört pozitív, $\frac{2q-p}{p-q} = \sqrt2$.</p>
+    <p><strong>Ellentmondás.</strong> Felírtuk a $\sqrt2$-t két pozitív egész hányadosaként a $p - q$ nevezővel, amely kisebb $q$-nál. Ez ellentmond annak, hogy $q$ a legkisebb lehetséges nevező. Mivel a pozitív egészek bármely nem üres halmazának van legkisebb eleme, ha $\sqrt2$ racionális volna, lenne legkisebb nevező is – tehát $\sqrt2$ irracionális. Itt egyáltalán nem használtuk a páros és páratlan számok tulajdonságait.</p>
+  </details>
+</div>
+
+<h2>Összefoglalás</h2>
+<div class="box summary">
+  <ul>
+    <li>Az $A \to B$ implikáció egyenértékű a kontrapozíciójával, a $\neg B \to \neg A$ állítással – de <em>nem</em> egyenértékű a megfordításával ($B \to A$).</li>
+    <li><strong>Direkt</strong> bizonyítás: $A$-ból $B$-be. <strong>Kontrapozíciós</strong>: $\neg B$-ből $\neg A$-ba. <strong>Indirekt</strong>: $A$-ból és $\neg B$-ből ellentmondásba. Kontrapozíciót akkor választunk, ha a következmény tagadásával könnyebb számolni.</li>
+    <li>A $\sqrt2$, $\sqrt3$, $\sqrt6$ irracionális: $\sqrt2 = \frac{p}{q}$ (egyszerűsített tört) esetén $p^2 = 2q^2$, és a paritásvizsgálat szerint $p$ és $q$ is páros volna. A $\sqrt3$-nál a $3$-mal való oszthatóság veszi át a paritás szerepét. Pozitív egész $n$ esetén $\sqrt n$ csak akkor racionális, ha $n$ négyzetszám.</li>
+    <li>Az ekvivalenciát ($A \leftrightarrow B$) két irányban kell bizonyítani: $A \to B$ és $B \to A$ (vagy $\neg A \to \neg B$). A $\neg B \to \neg A$ nem a másik irány!</li>
+    <li>„Pontosan egy” = <strong>létezés</strong> (legalább egy; legjobb konstrukcióval: megadunk egy jó példát) + <strong>egyértelműség</strong> (legfeljebb egy: ha $x$ és $y$ is jó, akkor $x = y$). Egyenletnél a levezetés az egyértelműséget, az ellenőrzés a létezést adja.</li>
+    <li><strong>Jólrendezettség:</strong> a pozitív egészek minden nem üres halmazának van legkisebb eleme. Ezért ha volna ellenpélda, volna <strong>legkisebb ellenpélda</strong> is; a nála kisebbekre igaz az állítás, és ebből ellentmondást kapunk. Rokona a <strong>szélsőséges elem választása</strong> (legnagyobb szám, legtöbb győzelem).</li>
+    <li>Gyakori hibák: nullával osztás, szabály használata a feltételei nélkül (a $\sqrt{a^2} = a$ csak $a \ge 0$ esetén igaz), kiindulás a bizonyítandóból nem megfordítható lépésekkel, a megfordítás használata, általánosítás példákból, rossz tagadás, hiányzó irány vagy ellenőrzés.</li>
+  </ul>
+</div>
+
+</main>
+</body>
+</html>

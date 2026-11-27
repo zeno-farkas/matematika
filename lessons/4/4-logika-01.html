@@ -1,0 +1,878 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Halmazok és halmazműveletek</title>
+<link rel="stylesheet" href="../../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../vendor/jsxgraph/jsxgraph.css">
+<link rel="stylesheet" href="../../assets/css/main.css">
+<script defer src="../../vendor/katex/katex.min.js"></script>
+<script defer src="../../vendor/katex/contrib/auto-render.min.js"></script>
+<script defer src="../../vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../../curriculum/curriculum.js"></script>
+<script defer src="../../assets/js/app.js"></script>
+</head>
+<body data-lesson="4-logika-01">
+<main class="lesson">
+
+<h1>Halmazok és halmazműveletek</h1>
+<p class="lead">A halmazokat már ismered: elemük, részhalmazuk, metszetük és uniójuk van. Ebben a leckében pontos definíciókkal és bizonyításokkal építjük tovább ezt a tudást: megismerjük a különbséget és a komplementert, a műveletek azonosságait (köztük a De Morgan-azonosságokat), kiszámítjuk a részhalmazok számát, megtanuljuk a logikai szitát két és három halmazra, végül a rendezett párokból felépítjük a Descartes-szorzatot – a koordináta-rendszer halmazelméleti alapját.</p>
+
+<h2>Miért érdekes?</h2>
+<p>Hány olyan szám van $1$ és $1000$ között, amely osztható $2$-vel, $3$-mal vagy $5$-tel? Végig lehetne nézni mind az ezer számot – de ez fárasztó, és könnyű elszámolni. Azt is tudjuk, hogy az elemszámok egyszerű összeadása ($500 + 333 + 200$) <em>nem</em> jó, mert például a $30$-at háromszor számolnánk. A lecke végére ezt a kérdést néhány sorban, biztosan megválaszolod (az eredmény $734$).</p>
+<p>Egy másik kérdés: egy pizzára hatféle feltétből választhatunk, akár többet, akár egyet sem. Hányféle pizzát rendelhetünk? Minden rendelés a feltétek halmazának egy részhalmaza – így a kérdés valójában az, hogy hány részhalmaza van egy hatelemű halmaznak.</p>
+<p>Végül: a sakktábla mezőit egy betű és egy szám nevezi meg ($e4$, $g7$), a sík pontjait egy számpár ($A(2;\,3)$). Mindkét esetben két halmaz elemeiből képzett <em>párokról</em> van szó, ahol a sorrend is számít. Ezek a párok alkotják két halmaz Descartes-szorzatát.</p>
+<p>A halmazelmélet a matematika közös nyelve: a geometriában ponthalmazokról, az algebrában megoldáshalmazokról, a kombinatorikában és a valószínűségszámításban véges halmazok elemszámáról beszélünk. Ezért érdemes most ezt a nyelvet pontosan megtanulni.</p>
+
+<h2>Alapfogalmak: elem, egyenlőség, részhalmaz</h2>
+<p>Ismételjük át, amit a <a href="../2/2-logika-02.html">Halmazok</a> leckében tanultunk, és tegyük pontossá!</p>
+<div class="box def" data-title="halmaz, elem">
+  <p>A <strong>halmaz</strong> dolgok összessége, amelyről minden dologra egyértelműen eldönthető, hogy beletartozik-e. A halmazba tartozó dolgok a halmaz <strong>elemei</strong>. Ha $x$ eleme az $A$ halmaznak, azt így írjuk: $x \in A$; ha nem eleme: $x \notin A$.</p>
+</div>
+<p>A halmaz elemei bármik lehetnek: számok, pontok, emberek, sőt maguk is halmazok. Például a $\{1;\ \{1;\ 2\}\}$ halmaznak két eleme van: az $1$ szám és az $\{1;\ 2\}$ halmaz.</p>
+<p>Halmazt megadhatunk <strong>felsorolással</strong> – $\{2;\ 4;\ 6\}$ –, vagy egy <strong>tulajdonsággal</strong>. Ez utóbbira most egy rövid jelölést is bevezetünk:</p>
+<div class="box def" data-title="halmaz megadása tulajdonsággal">
+  <p>Ha $H$ egy halmaz és $T$ egy tulajdonság, akkor
+  $$\{x \in H \mid x \text{ rendelkezik a } T \text{ tulajdonsággal}\}$$
+  a $H$ azon elemeinek halmaza, amelyekre $T$ igaz. A függőleges vonal kiolvasva: „amelyekre”.</p>
+</div>
+<p>Például (a számhalmazok jele: $\N$ a természetes számok, vagyis a $0$, $1$, $2$, … számok halmaza, $\Z$ az egészeké, $\Q$ a racionális számoké):</p>
+<ul>
+  <li>$\{x \in \N \mid x \text{ páros és } x \lt 10\} = \{0;\ 2;\ 4;\ 6;\ 8\}$;</li>
+  <li>$\{x \in \N \mid 2x + 1 \lt 8\} = \{0;\ 1;\ 2;\ 3\}$, hiszen $2 \cdot 3 + 1 = 7 \lt 8$, de $2 \cdot 4 + 1 = 9$;</li>
+  <li>$\{x \in \Z \mid x^2 = 4\} = \{-2;\ 2\}$ – itt a negatív megoldás is számít, mert egészek között keresünk;</li>
+  <li>$\{x \in \N \mid x \lt 0\} = \emptyset$, az <strong>üres halmaz</strong>, amelynek egyetlen eleme sincs.</li>
+</ul>
+
+<h3>Mikor egyenlő két halmaz?</h3>
+<p>Egy halmazt kizárólag az elemei határoznak meg: nem számít, milyen sorrendben írjuk fel őket, hányszor írunk le egy elemet, vagy milyen tulajdonsággal adjuk meg.</p>
+<div class="box def" data-title="halmazok egyenlősége">
+  <p>Az $A$ és a $B$ halmaz <strong>egyenlő</strong>, ha pontosan ugyanazok az elemeik: $A$ minden eleme $B$-nek is eleme, és $B$ minden eleme $A$-nak is eleme. Jele: $A = B$.</p>
+</div>
+<p>Így például $\{1;\ 2;\ 3\} = \{3;\ 1;\ 2\} = \{1;\ 1;\ 2;\ 3\}$, és $\{x \in \N \mid x \text{ páros és } x \lt 10\} = \{0;\ 2;\ 4;\ 6;\ 8\}$. Két különböző tulajdonság is ugyanazt a halmazt adhatja: a „$0$-ra végződő természetes számok” és a „$10$-zel osztható természetes számok” halmaza egyenlő, mert az oszthatósági szabály szerint pontosan ugyanazok a számok tartoznak beléjük.</p>
+
+<h3>Részhalmaz</h3>
+<div class="box def" data-title="részhalmaz">
+  <p>Az $A$ halmaz <strong>részhalmaza</strong> a $B$ halmaznak, ha $A$ minden eleme $B$-nek is eleme. Jele: $A \subseteq B$. Ha $A \subseteq B$, de $A \ne B$, akkor $A$ a $B$ <strong>valódi részhalmaza</strong>.</p>
+  <p>Ha $A$ nem részhalmaza $B$-nek, azt így írjuk: $A \not\subseteq B$. Ez pontosan akkor teljesül, ha van $A$-nak olyan eleme, amely nem eleme $B$-nek.</p>
+</div>
+<p>Az utolsó mondat a „minden” tagadása: „nem minden eleme van benne” ugyanazt jelenti, mint „van olyan eleme, amely nincs benne”. Egyetlen ilyen elem – egy <strong>ellenpélda</strong> – elég ahhoz, hogy $A \not\subseteq B$ legyen.</p>
+
+<div class="box thm" data-title="a részhalmaz tulajdonságai">
+  <p>Bármely $A$, $B$, $C$ halmazra:</p>
+  <ol>
+    <li>$A \subseteq A$;</li>
+    <li>$\emptyset \subseteq A$;</li>
+    <li>ha $A \subseteq B$ és $B \subseteq C$, akkor $A \subseteq C$;</li>
+    <li>$A = B$ pontosan akkor teljesül, ha $A \subseteq B$ és $B \subseteq A$ is igaz.</li>
+  </ol>
+</div>
+<div class="box proof">
+  <p><strong>1.</strong> $A$ minden eleme nyilván $A$-nak is eleme.</p>
+  <p><strong>2.</strong> Ha $\emptyset \not\subseteq A$ volna, akkor létezne az $\emptyset$-nak olyan eleme, amely nincs $A$-ban. Az üres halmaznak azonban egyáltalán nincs eleme, így ilyen ellenpélda sem létezik. Tehát $\emptyset \subseteq A$.</p>
+  <p><strong>3.</strong> Legyen $x$ az $A$ egy tetszőleges eleme. Mivel $A \subseteq B$, ezért $x \in B$. Mivel $B \subseteq C$, ezért $x \in C$. Az $x$ tetszőleges volt, tehát $A$ minden eleme $C$-nek is eleme: $A \subseteq C$.</p>
+  <p><strong>4.</strong> Az „$A \subseteq B$ és $B \subseteq A$” azt mondja, hogy $A$ minden eleme $B$-ben van, és $B$ minden eleme $A$-ban van. Ez szó szerint az egyenlőség definíciója.</p>
+</div>
+
+<div class="box method" data-title="halmazok egyenlőségének bizonyítása">
+  <p>A 4. tulajdonság a halmazelmélet legfontosabb bizonyítási módszere. Ha azt akarjuk megmutatni, hogy $X = Y$, akkor két dolgot bizonyítunk:</p>
+  <ul>
+    <li><strong>$X \subseteq Y$:</strong> vegyünk egy tetszőleges $x \in X$ elemet, és mutassuk meg, hogy $x \in Y$;</li>
+    <li><strong>$Y \subseteq X$:</strong> vegyünk egy tetszőleges $y \in Y$ elemet, és mutassuk meg, hogy $y \in X$.</li>
+  </ul>
+  <p>Ezt a <strong>kétirányú tartalmazás</strong> módszerének nevezzük. Ha a két halmaz nem egyenlő, akkor elég egyetlen elemet mutatni, amely az egyikben benne van, a másikban nincs.</p>
+</div>
+
+<div class="box example" data-title="osztók halmazai">
+  <p>Jelölje $O_n$ az $n$ pozitív osztóinak halmazát. Milyen viszonyban van egymással $O_6$, $O_{12}$ és $O_{18}$?</p>
+  <p><strong>Megoldás.</strong> Soroljuk fel az osztókat párosával:
+  $$\begin{aligned} O_6 &= \{1;\ 2;\ 3;\ 6\}, \\ O_{12} &= \{1;\ 2;\ 3;\ 4;\ 6;\ 12\}, \\ O_{18} &= \{1;\ 2;\ 3;\ 6;\ 9;\ 18\}. \end{aligned}$$
+  $O_6$ minden eleme szerepel $O_{12}$-ben és $O_{18}$-ban is, tehát $O_6 \subseteq O_{12}$ és $O_6 \subseteq O_{18}$, sőt mindkettő valódi részhalmaz. Viszont $O_{12} \not\subseteq O_{18}$, mert $4 \in O_{12}$, de $4 \notin O_{18}$; és $O_{18} \not\subseteq O_{12}$, mert $9 \in O_{18}$, de $9 \notin O_{12}$.</p>
+  <p><em>Miért nem véletlen az első eredmény?</em> Ha $d \mid 6$, akkor $d$ a $12$-nek is osztója, hiszen a $12$ a $6$ többszöröse – ez minden $d$-re működik, így $O_6 \subseteq O_{12}$ nemcsak a felsorolásból, hanem érveléssel is következik.</p>
+</div>
+
+<div class="box warn" data-title="eleme vagy részhalmaza?">
+  <p>Az $\in$ jel egy elem és egy halmaz között áll, a $\subseteq$ jel két halmaz között. Legyen $A = \{1;\ 2\}$:</p>
+  <ul>
+    <li>$1 \in A$ helyes, $\{1\} \subseteq A$ is helyes, de $1 \subseteq A$ hibás jelölés, és $\{1\} \in A$ hamis (az $A$ elemei számok, nem halmazok).</li>
+    <li>$\emptyset \subseteq A$ igaz, de $\emptyset \in A$ hamis.</li>
+    <li>$\emptyset$ és $\{\emptyset\}$ különböző: az első üres, a másodiknak egy eleme van (maga az üres halmaz). Ugyanígy $\{0\} \ne \emptyset$: a $\{0\}$ egyelemű.</li>
+  </ul>
+</div>
+
+<h2>Halmazműveletek</h2>
+<p>Ha több halmazzal dolgozunk, először rögzítjük az <strong>alaphalmazt</strong> (jelöljük $H$-val): azoknak a dolgoknak a halmazát, amelyekről egyáltalán szó lehet. Minden vizsgált halmaz $H$ részhalmaza. A Venn-diagramon $H$ a keret, a halmazok a benne lévő karikák.</p>
+
+<div class="box def" data-title="metszet, unió">
+  <p>Az $A$ és a $B$ halmaz <strong>metszete</strong> (közös része) azoknak az elemeknek a halmaza, amelyek $A$-nak <em>és</em> $B$-nek is elemei:
+  $$A \cap B = \{x \mid x \in A \text{ és } x \in B\}.$$</p>
+  <p>Az $A$ és a $B$ halmaz <strong>uniója</strong> (egyesítése) azoknak az elemeknek a halmaza, amelyek $A$-nak <em>vagy</em> $B$-nek elemei (a „vagy” megengedő):
+  $$A \cup B = \{x \mid x \in A \text{ vagy } x \in B\}.$$</p>
+  <p>Ha $A \cap B = \emptyset$, akkor a két halmazt <strong>diszjunktnak</strong> nevezzük.</p>
+</div>
+
+<div class="box def" data-title="különbség, komplementer">
+  <p>Az $A$ és a $B$ halmaz <strong>különbsége</strong> az $A$ azon elemeinek halmaza, amelyek nem elemei $B$-nek:
+  $$A \setminus B = \{x \mid x \in A \text{ és } x \notin B\}.$$
+  Kiolvasva: „$A$ mínusz $B$” vagy „$A$ különbség $B$”.</p>
+  <p>Az $A \subseteq H$ halmaz <strong>komplementere</strong> (kiegészítő halmaza) a $H$ azon elemeinek halmaza, amelyek nem elemei $A$-nak:
+  $$\overline{A} = H \setminus A = \{x \in H \mid x \notin A\}.$$</p>
+</div>
+
+<figure class="svg">
+  <svg viewBox="0 0 440 340" role="img" aria-label="Négy Venn-diagram: színezve az A metszet B, az A unió B, az A mínusz B és az A komplementere">
+    <defs>
+      <clipPath id="l4l1-cB1"><circle cx="132" cy="95" r="46"/></clipPath>
+      <mask id="l4l1-mAB" maskUnits="userSpaceOnUse" x="0" y="0" width="440" height="340">
+        <circle cx="88" cy="265" r="46" fill="white"/><circle cx="132" cy="265" r="46" fill="black"/>
+      </mask>
+      <mask id="l4l1-mA" maskUnits="userSpaceOnUse" x="0" y="0" width="440" height="340">
+        <rect x="230" y="200" width="200" height="130" rx="6" fill="white"/><circle cx="308" cy="265" r="46" fill="black"/>
+      </mask>
+    </defs>
+    <g font-size="16" font-weight="700" text-anchor="middle" fill="currentColor">
+      <text x="110" y="20">A ∩ B</text><text x="330" y="20">A ∪ B</text>
+      <text x="110" y="190">A \ B</text>
+      <text x="330" y="190"><tspan text-decoration="overline">A</tspan> = H \ A</text>
+    </g>
+    <circle cx="88" cy="95" r="46" fill="var(--blue)" fill-opacity=".4" clip-path="url(#l4l1-cB1)"/>
+    <g opacity=".4"><circle cx="308" cy="95" r="46" fill="var(--blue)"/><circle cx="352" cy="95" r="46" fill="var(--blue)"/></g>
+    <rect x="10" y="200" width="200" height="130" fill="var(--blue)" fill-opacity=".4" mask="url(#l4l1-mAB)"/>
+    <rect x="230" y="200" width="200" height="130" fill="var(--blue)" fill-opacity=".4" mask="url(#l4l1-mA)"/>
+    <g fill="none" stroke-width="2">
+      <g stroke="currentColor">
+        <rect x="10" y="30" width="200" height="130" rx="6"/><rect x="230" y="30" width="200" height="130" rx="6"/>
+        <rect x="10" y="200" width="200" height="130" rx="6"/><rect x="230" y="200" width="200" height="130" rx="6"/>
+      </g>
+      <g stroke="var(--thm)"><circle cx="88" cy="95" r="46"/><circle cx="308" cy="95" r="46"/><circle cx="88" cy="265" r="46"/><circle cx="308" cy="265" r="46"/></g>
+      <g stroke="var(--exercise)"><circle cx="132" cy="95" r="46"/><circle cx="352" cy="95" r="46"/><circle cx="132" cy="265" r="46"/><circle cx="352" cy="265" r="46"/></g>
+    </g>
+    <g font-size="17" font-style="italic" font-weight="700">
+      <text x="28" y="56" fill="var(--thm)">A</text><text x="180" y="56" fill="var(--exercise)">B</text>
+      <text x="248" y="56" fill="var(--thm)">A</text><text x="400" y="56" fill="var(--exercise)">B</text>
+      <text x="28" y="226" fill="var(--thm)">A</text><text x="180" y="226" fill="var(--exercise)">B</text>
+      <text x="248" y="226" fill="var(--thm)">A</text><text x="400" y="226" fill="var(--exercise)">B</text>
+      <text x="196" y="152" font-size="14" fill="var(--fg-muted)">H</text><text x="416" y="152" font-size="14" fill="var(--fg-muted)">H</text>
+      <text x="196" y="322" font-size="14" fill="var(--fg-muted)">H</text><text x="416" y="322" font-size="14" fill="var(--fg-muted)">H</text>
+    </g>
+  </svg>
+  <figcaption>A négy alapművelet a Venn-diagramon (színezve az eredmény). Az $A \setminus B$ az $A$ karikának a $B$-n kívüli része; az $\overline{A}$ a keret $A$-n kívüli része.</figcaption>
+</figure>
+
+<p>A műveletek mögött a logikai műveletek állnak, amelyeket a <a href="../3/3-logika-01.html">Logikai műveletek</a> leckében tanultunk: a metszet az „és”, az unió a „vagy”, a komplementer a „nem”, a különbség az „és nem” halmazbeli megfelelője. Ebből rögtön látszik egy hasznos összefüggés:
+$$A \setminus B = A \cap \overline{B},$$
+hiszen mindkét oldal azokból az elemekből áll, amelyek $A$-ban benne vannak, $B$-ben pedig nincsenek.</p>
+
+<div class="box warn" data-title="a komplementer az alaphalmazon múlik">
+  <p>Ha $A$ a páros számok halmaza, akkor $\overline{A}$ a $H = \N$ alaphalmazban a páratlan természetes számok halmaza, a $H = \{1;\ 2;\ \dots;\ 10\}$ alaphalmazban viszont $\{1;\ 3;\ 5;\ 7;\ 9\}$. Komplementerről csak akkor beszélhetünk, ha az alaphalmaz rögzített. A különbséghez ($A \setminus B$) nem kell alaphalmaz.</p>
+</div>
+
+<div class="box example" data-title="minden művelet egy példán">
+  <p>Legyen $H = \{1;\ 2;\ \dots;\ 12\}$, $A$ a páros, $B$ a $3$-mal osztható számok halmaza $H$-ban. Számítsuk ki a műveleteket!</p>
+  <p><strong>Megoldás.</strong> $A = \{2;\ 4;\ 6;\ 8;\ 10;\ 12\}$, $B = \{3;\ 6;\ 9;\ 12\}$. Ezekből:</p>
+  <ul>
+    <li>$A \cap B = \{6;\ 12\}$ – a páros és $3$-mal osztható számok, vagyis a $6$-tal oszthatók;</li>
+    <li>$A \cup B = \{2;\ 3;\ 4;\ 6;\ 8;\ 9;\ 10;\ 12\}$;</li>
+    <li>$A \setminus B = \{2;\ 4;\ 8;\ 10\}$ és $B \setminus A = \{3;\ 9\}$ – a különbség nem felcserélhető!</li>
+    <li>$\overline{A} = \{1;\ 3;\ 5;\ 7;\ 9;\ 11\}$ és $\overline{B} = \{1;\ 2;\ 4;\ 5;\ 7;\ 8;\ 10;\ 11\}$;</li>
+    <li>$\overline{A \cup B} = \{1;\ 5;\ 7;\ 11\}$ – azok a számok, amelyek se nem párosak, se nem oszthatók $3$-mal.</li>
+  </ul>
+  <p><em>Figyeljük meg:</em> $\overline{A} \cap \overline{B}$ közös elemei is éppen $1$, $5$, $7$, $11$, vagyis $\overline{A \cup B} = \overline{A} \cap \overline{B}$. Hamarosan bebizonyítjuk, hogy ez nem véletlen.</p>
+</div>
+
+<p>Néhány összefüggés közvetlenül a definíciókból adódik (minden $A, B \subseteq H$ halmazra). Gondold végig mindegyiket a Venn-diagramon is!</p>
+<table>
+  <thead><tr><th>az üres halmazzal és $H$-val</th><th>a komplementerrel</th><th>a különbséggel</th></tr></thead>
+  <tbody>
+    <tr><td>$A \cup \emptyset = A$, &nbsp; $A \cap \emptyset = \emptyset$</td><td>$A \cup \overline{A} = H$</td><td>$A \setminus A = \emptyset$</td></tr>
+    <tr><td>$A \cup H = H$, &nbsp; $A \cap H = A$</td><td>$A \cap \overline{A} = \emptyset$</td><td>$A \setminus \emptyset = A$</td></tr>
+    <tr><td>$A \cup A = A$, &nbsp; $A \cap A = A$</td><td>$\overline{\overline{A}} = A$</td><td>$A \setminus B \subseteq A$</td></tr>
+  </tbody>
+</table>
+
+<h2>Műveleti azonosságok</h2>
+<p>A számoknál megszoktuk, hogy $a + b = b + a$, vagy hogy $a \cdot (b + c) = a \cdot b + a \cdot c$. Ilyen szabályok a halmazműveletekre is érvényesek – és van köztük olyan is, amelynek a számoknál nincs megfelelője.</p>
+
+<div class="box thm" data-title="a metszet és az unió azonosságai">
+  <p>Bármely $A$, $B$, $C$ halmazra teljesülnek a következők.</p>
+  <ul>
+    <li><strong>Felcserélhetőség (kommutativitás):</strong> $A \cup B = B \cup A$ és $A \cap B = B \cap A$.</li>
+    <li><strong>Csoportosíthatóság (asszociativitás):</strong> $(A \cup B) \cup C = A \cup (B \cup C)$ és $(A \cap B) \cap C = A \cap (B \cap C)$.</li>
+    <li><strong>Disztributivitás (széttagolhatóság):</strong>
+    $$\begin{aligned} A \cap (B \cup C) &= (A \cap B) \cup (A \cap C), \\ A \cup (B \cap C) &= (A \cup B) \cap (A \cup C). \end{aligned}$$</li>
+  </ul>
+</div>
+<p>A felcserélhetőség és a csoportosíthatóság azon múlik, hogy az „és”, illetve a „vagy” jelentése nem függ a tagok sorrendjétől és csoportosításától: „$x \in A$ vagy $x \in B$” ugyanazt jelenti, mint „$x \in B$ vagy $x \in A$”. A csoportosíthatóság miatt három halmaz uniójánál és metszeténél a zárójel el is hagyható: $A \cup B \cup C$ és $A \cap B \cap C$ egyértelmű. Az első az, ami legalább az egyik halmazban benne van, a második az, ami mindháromban.</p>
+<p>A disztributivitás már nem ilyen magától értetődő. Kétféleképpen is bebizonyítjuk: először a kétirányú tartalmazással, aztán egy táblázattal.</p>
+
+<div class="box proof">
+  <p><strong>Az első disztributív szabály – kétirányú tartalmazással.</strong> Jelölje $X = A \cap (B \cup C)$ és $Y = (A \cap B) \cup (A \cap C)$.</p>
+  <p><em>$X \subseteq Y$:</em> legyen $x \in X$. Ekkor $x \in A$, és $x \in B \cup C$, vagyis $x \in B$ vagy $x \in C$. Két esetet vizsgálunk. Ha $x \in B$, akkor $x \in A$ és $x \in B$ miatt $x \in A \cap B$. Ha $x \in C$, akkor ugyanígy $x \in A \cap C$. Mindkét esetben $x$ eleme $(A \cap B) \cup (A \cap C)$-nek, tehát $x \in Y$.</p>
+  <p><em>$Y \subseteq X$:</em> legyen $y \in Y$. Ekkor $y \in A \cap B$ vagy $y \in A \cap C$. Az első esetben $y \in A$ és $y \in B$, a másodikban $y \in A$ és $y \in C$. Mindkét esetben $y \in A$, és $y$ a $B$ és a $C$ közül legalább az egyiknek eleme, vagyis $y \in B \cup C$. Tehát $y \in A \cap (B \cup C) = X$.</p>
+  <p>A két tartalmazásból $X = Y$.</p>
+</div>
+
+<p>A második bizonyítási módhoz figyeljük meg: három halmaz esetén minden $x \in H$ elemről három kérdést tehetünk fel – eleme-e $A$-nak, $B$-nek, $C$-nek? A válaszok $2 \cdot 2 \cdot 2 = 8$-féleképpen alakulhatnak, és ezek éppen a háromkarikás Venn-diagram $8$ részének felelnek meg. Egy műveletekből felépített halmazról pedig csak az dönti el, hogy $x$ beletartozik-e, hogy $x$ melyik részben van. Ezért elég mind a $8$ esetet végignézni.</p>
+<p>A táblázatban $1$ jelenti, hogy az elem benne van a fejlécben álló halmazban, $0$ azt, hogy nincs benne.</p>
+
+<div class="box proof">
+  <p><strong>A második disztributív szabály – táblázattal.</strong></p>
+  <table>
+    <thead><tr><th>$A$</th><th>$B$</th><th>$C$</th><th>$B \cap C$</th><th>$A \cup (B \cap C)$</th><th>$A \cup B$</th><th>$A \cup C$</th><th>$(A \cup B) \cap (A \cup C)$</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>1</td><td>1</td><td>1</td><td><strong>1</strong></td><td>1</td><td>1</td><td><strong>1</strong></td></tr>
+      <tr><td>1</td><td>1</td><td>0</td><td>0</td><td><strong>1</strong></td><td>1</td><td>1</td><td><strong>1</strong></td></tr>
+      <tr><td>1</td><td>0</td><td>1</td><td>0</td><td><strong>1</strong></td><td>1</td><td>1</td><td><strong>1</strong></td></tr>
+      <tr><td>1</td><td>0</td><td>0</td><td>0</td><td><strong>1</strong></td><td>1</td><td>1</td><td><strong>1</strong></td></tr>
+      <tr><td>0</td><td>1</td><td>1</td><td>1</td><td><strong>1</strong></td><td>1</td><td>1</td><td><strong>1</strong></td></tr>
+      <tr><td>0</td><td>1</td><td>0</td><td>0</td><td><strong>0</strong></td><td>1</td><td>0</td><td><strong>0</strong></td></tr>
+      <tr><td>0</td><td>0</td><td>1</td><td>0</td><td><strong>0</strong></td><td>0</td><td>1</td><td><strong>0</strong></td></tr>
+      <tr><td>0</td><td>0</td><td>0</td><td>0</td><td><strong>0</strong></td><td>0</td><td>0</td><td><strong>0</strong></td></tr>
+    </tbody>
+  </table>
+  <p>A negyedik oszlop ott $1$, ahol $B$ és $C$ is $1$; az ötödik ott, ahol az első vagy a negyedik oszlop $1$; a hatodik és a hetedik az unió szabálya szerint készül, a nyolcadik ott $1$, ahol a hatodik és a hetedik is $1$. Az ötödik és a nyolcadik oszlop mind a $8$ sorban megegyezik: minden elem pontosan akkor van benne a bal oldali halmazban, amikor a jobb oldaliban. Tehát a két halmaz egyenlő.</p>
+</div>
+
+<p>Az alábbi ábrán ugyanezt a Venn-diagramon is ellenőrizheted. A csúszkával nyolc halmazpár között válthatsz: mindegyiknél a bal és a jobb oldali kifejezés eredménye látszik színezve. Ha mind a $8$ rész színe egyezik, a két kifejezés minden halmazra ugyanazt adja; ha valahol eltér, azt piros szín jelzi.</p>
+
+<figure class="geo wide" data-bbox="-0.4,10.4,21.4,-2.6" data-hint="Húzd a csúszka kék pontját: nyolc kifejezéspár között válthatsz.">
+  <script type="text/geo">
+    const narrow = b.canvasWidth < 520, fs = narrow ? 12 : 16;
+    const fix = {fixed: true, highlight: false};
+    const hid = {fixed: true, highlight: false, strokeWidth: 0, strokeOpacity: 0, fillOpacity: 0};
+    const R = 2.45;
+    const P = [
+      ['A \\cap (B \\cup C)', '(A \\cap B) \\cup (A \\cap C)', (a, q, c) => a && (q || c), (a, q, c) => (a && q) || (a && c)],
+      ['A \\cup (B \\cap C)', '(A \\cup B) \\cap (A \\cup C)', (a, q, c) => a || (q && c), (a, q, c) => (a || q) && (a || c)],
+      ['\\overline{A \\cup B}', '\\overline{A} \\cap \\overline{B}', (a, q) => !(a || q), (a, q) => !a && !q],
+      ['\\overline{A \\cap B}', '\\overline{A} \\cup \\overline{B}', (a, q) => !(a && q), (a, q) => !a || !q],
+      ['A \\setminus (B \\cup C)', '(A \\setminus B) \\cap (A \\setminus C)', (a, q, c) => a && !(q || c), (a, q, c) => (a && !q) && (a && !c)],
+      ['A \\cup (B \\cap C)', '(A \\cup B) \\cap C', (a, q, c) => a || (q && c), (a, q, c) => (a || q) && c],
+      ['A \\setminus (B \\setminus C)', '(A \\setminus B) \\setminus C', (a, q, c) => a && !(q && !c), (a, q, c) => (a && !q) && !c],
+      ['\\overline{A \\cup B}', '\\overline{A} \\cup \\overline{B}', (a, q) => !(a || q), (a, q) => !a || !q],
+    ];
+    const s = b.create('slider', [[3.5, -0.85], [17.5, -0.85], [0, 0, P.length - 1]], {snapWidth: 1, withLabel: false, size: narrow ? 6 : 5, ticks: {visible: false}});
+    const k = () => Math.round(s.Value());
+    const all = [];
+    for (const a of [1, 0]) for (const q of [1, 0]) for (const c of [1, 0]) all.push([!!a, !!q, !!c]);
+    const differs = (m) => P[k()][2](...m) !== P[k()][3](...m);
+    const nDiff = () => all.filter(differs).length;
+    const venn = (ox, side) => {
+      const inS = (m) => P[k()][2 + side](...m);
+      const col = (m) => (differs(m) ? C.red : C.blue);
+      const op = (m) => (inS(m) ? 0.42 : 0);
+      const none = [false, false, false];
+      b.create('polygon', [[ox, 0], [ox + 10, 0], [ox + 10, 8.8], [ox, 8.8]], {...fix, hasInnerPoints: false,
+        fillColor: () => col(none), fillOpacity: () => op(none),
+        vertices: {visible: false, fixed: true}, borders: {strokeColor: C.muted, strokeWidth: 1.5, highlight: false}});
+      const cA = b.create('circle', [[ox + 3.6, 5.4], R], {...hid, center: {visible: false}});
+      const cB = b.create('circle', [[ox + 6.4, 5.4], R], {...hid, center: {visible: false}});
+      const cC = b.create('circle', [[ox + 5, 3.0], R], {...hid, center: {visible: false}});
+      b.create('curveunion', [b.create('curveunion', [cA, cB], hid), cC], {...fix, strokeWidth: 0, fillColor: C.bg, fillOpacity: 1});
+      const I = (p, r, at) => b.create('curveintersection', [p, r], at || hid);
+      const D = (p, r, at) => b.create('curvedifference', [p, r], at || hid);
+      const st = (m) => ({...fix, strokeWidth: 0, fillColor: () => col(m), fillOpacity: () => op(m)});
+      I(I(cA, cB), cC, st([true, true, true]));
+      D(I(cA, cB), cC, st([true, true, false]));
+      D(I(cA, cC), cB, st([true, false, true]));
+      D(I(cB, cC), cA, st([false, true, true]));
+      D(D(cA, cB), cC, st([true, false, false]));
+      D(D(cB, cA), cC, st([false, true, false]));
+      D(D(cC, cA), cB, st([false, false, true]));
+      b.create('circle', [[ox + 3.6, 5.4], R], {...fix, strokeColor: C.purple, strokeWidth: narrow ? 2 : 3, fillOpacity: 0, center: {visible: false}});
+      b.create('circle', [[ox + 6.4, 5.4], R], {...fix, strokeColor: C.teal, strokeWidth: narrow ? 2 : 3, fillOpacity: 0, center: {visible: false}});
+      b.create('circle', [[ox + 5, 3.0], R], {...fix, strokeColor: C.orange, strokeWidth: narrow ? 2 : 3, fillOpacity: 0, center: {visible: false}});
+      const lab = {...fix, anchorX: 'middle', anchorY: 'middle', fontSize: fs + 2, cssStyle: 'font-style:italic;font-weight:700'};
+      b.create('text', [ox + 0.75, 7.9, 'A'], {...lab, strokeColor: C.purple});
+      b.create('text', [ox + 9.25, 7.9, 'B'], {...lab, strokeColor: C.teal});
+      b.create('text', [ox + 1.6, 1.0, 'C'], {...lab, strokeColor: C.orange});
+      b.create('text', [ox + 5, 9.6, () => P[k()][side]], {...fix, anchorX: 'middle', anchorY: 'middle', useKatex: true, fontSize: fs + 1});
+    };
+    venn(0, 0);
+    venn(11, 1);
+    b.create('text', [10.5, 4.6, () => (nDiff() ? '≠' : '=')], {...fix, anchorX: 'middle', anchorY: 'middle', fontSize: narrow ? 20 : 30,
+      strokeColor: () => (nDiff() ? C.red : C.green), cssStyle: 'font-weight:700'});
+    b.create('text', [10.5, -1.85, () => (k() + 1) + '/8: ' + (nDiff()
+      ? 'nem azonosság – ' + nDiff() + ' részben eltér (piros)'
+      : 'azonosság – mind a 8 rész egyezik')], {...fix, anchorX: 'middle', anchorY: 'middle', fontSize: fs,
+      strokeColor: () => (nDiff() ? C.red : C.green)});
+  </script>
+  <figcaption>Azonosság-vizsgáló. Az első öt pár azonosság (az 1–2. a disztributivitás, a 3–4. a De Morgan-azonosságok, az 5. ezek következménye), az utolsó három nem: ezeknél a piros részek mutatják, hol tér el a két oldal. Egy ilyen részből ellenpéldát is készíthetünk.</figcaption>
+</figure>
+
+<div class="box note" data-title="a Venn-diagram mint bizonyítás">
+  <p>Egy Venn-diagram akkor bizonyító erejű, ha <em>részenként</em> vizsgáljuk: mind a $8$ részről eldöntjük, hogy beletartozik-e a két oldalba. Ez pontosan a táblázatos módszer, csak képben. Ha viszont csak néhány konkrét elemet írunk be a diagramba, és azokon ellenőrzünk, az – mint minden „próbálgatás” – nem bizonyítás.</p>
+</div>
+
+<div class="box warn" data-title="ami a számoknál nincs meg">
+  <p>Ha a metszetet a szorzáshoz, az uniót az összeadáshoz hasonlítjuk, az első disztributív szabály ismerős: $a \cdot (b + c) = a \cdot b + a \cdot c$. A második viszont a számoknál <strong>hamis</strong> volna: $a + b \cdot c$ általában nem egyenlő $(a + b) \cdot (a + c)$-vel (például $1 + 2 \cdot 3 = 7$, de $(1 + 2) \cdot (1 + 3) = 12$). A halmazoknál mindkét szabály érvényes, és a két művelet szerepe teljesen szimmetrikus.</p>
+  <p>Ugyanezért a halmazműveleteknél <strong>nincs megállapodás a műveletek sorrendjéről</strong>: az $A \cup B \cap C$ írásmód értelmetlen, mert $(A \cup B) \cap C$ és $A \cup (B \cap C)$ különböző halmazok lehetnek (lásd az ábra 6. párját). Mindig tegyük ki a zárójelet!</p>
+</div>
+
+<div class="box example" data-title="egy hamis „azonosság”">
+  <p>Igaz-e minden $A$, $B$ halmazra, hogy $(A \cup B) \setminus B = A$?</p>
+  <p><strong>Megoldás.</strong> Nem. Ellenpélda: $A = \{1;\ 2\}$, $B = \{2\}$. Ekkor $A \cup B = \{1;\ 2\}$, és $(A \cup B) \setminus B = \{1\} \ne A$.</p>
+  <p>Mi igaz helyette? Megmutatjuk, hogy $(A \cup B) \setminus B = A \setminus B$. Ha $x \in (A \cup B) \setminus B$, akkor $x \notin B$, és $x \in A$ vagy $x \in B$; a második lehetetlen, tehát $x \in A$, így $x \in A \setminus B$. Megfordítva, ha $x \in A \setminus B$, akkor $x \in A \subseteq A \cup B$ és $x \notin B$, tehát $x \in (A \cup B) \setminus B$.</p>
+  <p>Ebből az is kiderül, hogy az eredeti egyenlőség <em>mikor</em> teljesül: pontosan akkor, ha $A \setminus B = A$, vagyis ha $A$-nak egyetlen eleme sincs $B$-ben: $A \cap B = \emptyset$.</p>
+  <p><em>Mire figyeljünk?</em> Az ellenpéldában a „baj” a közös elem ($2$) volt. Egy hamis azonosság cáfolatához ilyen kis, konkrét halmazokat érdemes keresni – az azonosság-vizsgáló piros részei megmutatják, hová kell elemet tenni.</p>
+</div>
+
+<h2>A De Morgan-azonosságok</h2>
+<p>Az <a href="../2/2-logika-01.html">Állítások és tagadásuk</a> leckében láttuk, hogy „nem igaz, hogy esik az eső vagy fúj a szél” ugyanazt jelenti, mint „nem esik az eső, és nem fúj a szél”; a „vagy” tagadásából „és” lesz, az „és” tagadásából „vagy”. Halmazok nyelvén ez a következő tétel.</p>
+
+<div class="box thm" data-title="De Morgan-azonosságok">
+  <p>Bármely $A, B \subseteq H$ halmazra
+  $$\overline{A \cup B} = \overline{A} \cap \overline{B} \qquad \text{és} \qquad \overline{A \cap B} = \overline{A} \cup \overline{B}.$$
+  Szavakban: az unió komplementere a komplementerek metszete, a metszet komplementere a komplementerek uniója.</p>
+</div>
+<div class="box proof">
+  <p><strong>Az első azonosság.</strong> Legyen $x \in H$ tetszőleges. Ekkor
+  $x \in \overline{A \cup B}$ pontosan akkor, ha nem igaz, hogy „$x \in A$ vagy $x \in B$”. A „vagy” tagadása szerint ez pontosan akkor teljesül, ha „$x \notin A$ és $x \notin B$”, vagyis ha $x \in \overline{A}$ és $x \in \overline{B}$, azaz ha $x \in \overline{A} \cap \overline{B}$. A két halmaznak tehát pontosan ugyanazok az elemei.</p>
+  <p><strong>A második azonosság.</strong> Ugyanígy: $x \in \overline{A \cap B}$ pontosan akkor, ha nem igaz, hogy „$x \in A$ és $x \in B$”. Ez az „és” tagadása szerint azt jelenti, hogy „$x \notin A$ vagy $x \notin B$”, vagyis $x \in \overline{A} \cup \overline{B}$.</p>
+  <p>(A második azonosság az elsőből is levezethető: alkalmazzuk az elsőt $\overline{A}$-ra és $\overline{B}$-re! Ekkor $\overline{\overline{A} \cup \overline{B}} = \overline{\overline{A}} \cap \overline{\overline{B}} = A \cap B$, és mindkét oldal komplementerét véve $\overline{A} \cup \overline{B} = \overline{A \cap B}$.)</p>
+</div>
+
+<figure class="svg">
+  <svg viewBox="0 0 560 175" role="img" aria-label="Három Venn-diagram: az A komplementere vonalkázva, a B komplementere ellenkező irányban vonalkázva, és a kettő együtt: a kétszer vonalkázott rész a két karikán kívüli rész">
+    <defs>
+      <pattern id="l4l1-h1" patternUnits="userSpaceOnUse" width="8" height="8"><path d="M-2,2 L2,-2 M0,8 L8,0 M6,10 L10,6" stroke="var(--blue)" stroke-width="1.6"/></pattern>
+      <pattern id="l4l1-h2" patternUnits="userSpaceOnUse" width="8" height="8"><path d="M-2,6 L2,10 M0,0 L8,8 M6,-2 L10,2" stroke="var(--orange)" stroke-width="1.6"/></pattern>
+      <mask id="l4l1-m1" maskUnits="userSpaceOnUse" x="0" y="0" width="560" height="175"><rect x="10" y="35" width="170" height="125" fill="white"/><circle cx="75" cy="97" r="40" fill="black"/></mask>
+      <mask id="l4l1-m2" maskUnits="userSpaceOnUse" x="0" y="0" width="560" height="175"><rect x="195" y="35" width="170" height="125" fill="white"/><circle cx="300" cy="97" r="40" fill="black"/></mask>
+      <mask id="l4l1-m3a" maskUnits="userSpaceOnUse" x="0" y="0" width="560" height="175"><rect x="380" y="35" width="170" height="125" fill="white"/><circle cx="445" cy="97" r="40" fill="black"/></mask>
+      <mask id="l4l1-m3b" maskUnits="userSpaceOnUse" x="0" y="0" width="560" height="175"><rect x="380" y="35" width="170" height="125" fill="white"/><circle cx="485" cy="97" r="40" fill="black"/></mask>
+    </defs>
+    <rect x="10" y="35" width="170" height="125" fill="url(#l4l1-h1)" mask="url(#l4l1-m1)"/>
+    <rect x="195" y="35" width="170" height="125" fill="url(#l4l1-h2)" mask="url(#l4l1-m2)"/>
+    <rect x="380" y="35" width="170" height="125" fill="url(#l4l1-h1)" mask="url(#l4l1-m3a)"/>
+    <rect x="380" y="35" width="170" height="125" fill="url(#l4l1-h2)" mask="url(#l4l1-m3b)"/>
+    <g fill="none" stroke-width="2">
+      <g stroke="currentColor"><rect x="10" y="35" width="170" height="125" rx="5"/><rect x="195" y="35" width="170" height="125" rx="5"/><rect x="380" y="35" width="170" height="125" rx="5"/></g>
+      <g stroke="var(--thm)"><circle cx="75" cy="97" r="40"/><circle cx="260" cy="97" r="40"/><circle cx="445" cy="97" r="40"/></g>
+      <g stroke="var(--exercise)"><circle cx="115" cy="97" r="40"/><circle cx="300" cy="97" r="40"/><circle cx="485" cy="97" r="40"/></g>
+    </g>
+    <g font-size="19" font-weight="700" text-anchor="middle" fill="currentColor">
+      <text x="95" y="24"><tspan text-decoration="overline">A</tspan> (kék)</text>
+      <text x="280" y="24"><tspan text-decoration="overline">B</tspan> (narancs)</text>
+      <text x="465" y="24">a kettő együtt</text>
+    </g>
+    <g font-size="19" font-style="italic" font-weight="700" stroke="var(--bg)" stroke-width="5" paint-order="stroke" stroke-linejoin="round">
+      <text x="60" y="103" fill="var(--thm)">A</text><text x="122" y="103" fill="var(--exercise)">B</text>
+      <text x="245" y="103" fill="var(--thm)">A</text><text x="307" y="103" fill="var(--exercise)">B</text>
+      <text x="430" y="103" fill="var(--thm)">A</text><text x="492" y="103" fill="var(--exercise)">B</text>
+    </g>
+  </svg>
+  <figcaption>Az $\overline{A} \cap \overline{B}$ a jobb oldali ábra <em>kétszer</em> (kockásan) vonalkázott része: ez éppen a két karikán kívüli rész, vagyis $\overline{A \cup B}$. Az $\overline{A} \cup \overline{B}$ a legalább egyszer vonalkázott rész: minden, kivéve a két karika közös részét, vagyis $\overline{A \cap B}$.</figcaption>
+</figure>
+
+<p>Az azonosságok több halmazra is érvényesek. Például három halmazra a csoportosíthatóság és az első azonosság kétszeri alkalmazásával:
+$$\begin{aligned} \overline{A \cup B \cup C} &= \overline{(A \cup B) \cup C} = \overline{A \cup B} \cap \overline{C} \\ &= \overline{A} \cap \overline{B} \cap \overline{C}. \end{aligned}$$
+Szavakban: „egyik halmazban sincs benne” = „nincs $A$-ban, és nincs $B$-ben, és nincs $C$-ben”.</p>
+<p>Komplementer helyett különbséggel is kimondhatjuk őket. Ha az alaphalmaz szerepét egy tetszőleges $X$ halmaz veszi át, akkor ugyanazzal a bizonyítással
+$$\begin{aligned} X \setminus (A \cup B) &= (X \setminus A) \cap (X \setminus B), \\ X \setminus (A \cap B) &= (X \setminus A) \cup (X \setminus B). \end{aligned}$$</p>
+
+<div class="box example" data-title="tagadás halmazokkal">
+  <p>Egy osztály tanulóinak halmaza $H$. Legyen $F$ a fiúk, $S$ a szemüvegesek halmaza. Írjuk le halmazműveletekkel és szavakkal is: „Nem igaz, hogy a tanuló fiú vagy szemüveges.” Hány ilyen tanuló van, ha az osztály $30$ fős, $14$ fiú, $9$ szemüveges, és $5$ szemüveges fiú van?</p>
+  <p><strong>Megoldás.</strong> A mondat a $\overline{F \cup S}$ halmazt írja le. A De Morgan-azonosság szerint ez $\overline{F} \cap \overline{S}$: a nem fiúk és nem szemüvegesek, vagyis a <em>nem szemüveges lányok</em>. Az elemszámukhoz előbb az uniót számoljuk ki (a következő szakaszban bebizonyított képlettel, amelyet a Halmazok leckéből már ismersz): $|F \cup S| = 14 + 9 - 5 = 18$. Így $|\overline{F \cup S}| = 30 - 18 = 12$ nem szemüveges lány van.</p>
+</div>
+
+<div class="box history" data-title="Augustus De Morgan">
+  <p>Augustus De Morgan (1806–1871) angol matematikus Indiában született, és a londoni University College első matematikaprofesszora lett. Ő tette a logika alapjává ezeket az azonosságokat, és sokat tett azért, hogy a logikát algebrai módszerekkel, „számolással” lehessen művelni. Szavakban megfogalmazva azonban már a középkori logikusok is ismerték őket.</p>
+</div>
+
+<h2>Véges halmazok elemszáma</h2>
+<div class="box def" data-title="véges halmaz, elemszám">
+  <p>Egy halmaz <strong>véges</strong>, ha az elemei megszámlálhatók, vagyis van olyan $n$ természetes szám, hogy a halmaznak pontosan $n$ eleme van. Ekkor $n$ a halmaz <strong>elemszáma</strong>, jele $|A|$. Az üres halmaz véges, $|\emptyset| = 0$. Ha egy halmaz nem véges, akkor <strong>végtelen</strong>.</p>
+</div>
+<p>Végtelen halmaz például $\N$, $\Z$, a páros számok vagy a prímszámok halmaza. Ezeknek nincs elemszáma a fenti értelemben; az elemszámra vonatkozó képletek a továbbiakban mindig véges halmazokról szólnak.</p>
+
+<div class="box thm" data-title="elemszám és különbség">
+  <p>Legyenek $A$ és $B$ véges halmazok.</p>
+  <ol>
+    <li>Ha $A$ és $B$ diszjunkt, akkor $|A \cup B| = |A| + |B|$.</li>
+    <li>$|A \setminus B| = |A| - |A \cap B|$. Speciálisan, ha $B \subseteq A$, akkor $|A \setminus B| = |A| - |B|$.</li>
+    <li>Ha $A \subseteq H$ és $H$ véges, akkor $|\overline{A}| = |H| - |A|$.</li>
+  </ol>
+</div>
+<div class="box proof">
+  <p><strong>1.</strong> Ez a kombinatorikából ismert összeadási szabály: ha a két halmaznak nincs közös eleme, akkor $A \cup B$ elemeit úgy számolhatjuk meg, hogy előbb $A$ elemeit, aztán $B$ elemeit számoljuk; így minden elemet pontosan egyszer számolunk.</p>
+  <p><strong>2.</strong> Az $A$ halmaz két diszjunkt részre bomlik: azokra az elemeire, amelyek $B$-ben is benne vannak ($A \cap B$), és azokra, amelyek nem ($A \setminus B$). Minden eleme pontosan az egyik részbe tartozik, így az 1. pont szerint $|A| = |A \cap B| + |A \setminus B|$. Ebből átrendezéssel kapjuk az állítást. Ha $B \subseteq A$, akkor $A \cap B = B$.</p>
+  <p><strong>3.</strong> $\overline{A} = H \setminus A$, és $A \subseteq H$, tehát a 2. pont speciális esete.</p>
+</div>
+<p>A 3. pont a <a href="../2/2-kombinatorika-01.html">Összeszámlálás</a> leckében tanult „kiegészítés” módszer halmazos megfogalmazása: néha könnyebb a „rossz” eseteket megszámolni, és azokat levonni az összesből.</p>
+
+<h2>Logikai szita</h2>
+<p>Ha két halmaz nem diszjunkt, az elemszámaik összege többet ad az unió elemszámánál, mert a közös elemeket kétszer számoljuk. A javítás módszerét – először túl sokat számolunk, aztán levonjuk, ami kétszer szerepelt, és ha kell, visszaadjuk, amit túl sokszor vontunk le – <strong>logikai szitának</strong> (más néven szitaformulának) nevezzük.</p>
+
+<div class="box thm" data-title="logikai szita két halmazra">
+  <p>Bármely két véges $A$ és $B$ halmazra
+  $$|A \cup B| = |A| + |B| - |A \cap B|.$$</p>
+</div>
+<div class="box proof">
+  <p>Az $A \cup B$ két diszjunkt részre bontható: $A$-ra és $B \setminus A$-ra (ami $A \cup B$-ben van, de $A$-ban nincs, az csak $B$-ben lehet). Az előző tétel 1. és 2. pontja szerint
+  $$\begin{aligned} |A \cup B| &= |A| + |B \setminus A| \\ &= |A| + |B| - |B \cap A|, \end{aligned}$$
+  és $B \cap A = A \cap B$.</p>
+</div>
+
+<div class="box thm" data-title="logikai szita három halmazra">
+  <p>Bármely három véges $A$, $B$, $C$ halmazra
+  $$\begin{aligned} |A \cup B \cup C| = {} & |A| + |B| + |C| \\ & - |A \cap B| - |A \cap C| \\ & - |B \cap C| \\ & + |A \cap B \cap C|. \end{aligned}$$</p>
+</div>
+
+<p>Két bizonyítást is adunk. Az első azt mutatja meg, <em>miért</em> ilyen a képlet szerkezete, a második azt, hogyan vezethető vissza a két halmazra vonatkozó esetre.</p>
+
+<figure class="svg small">
+  <svg viewBox="0 0 400 330" role="img" aria-label="Három halmaz Venn-diagramja. Az egy halmazba tartozó részekben 1, a két halmazba tartozókban 2 − 1, a középső részben 3 − 3 + 1, kívül 0 áll.">
+    <rect x="8" y="8" width="384" height="314" rx="12" fill="var(--bg-sunk)" stroke="var(--fg-muted)" stroke-width="1.5"/>
+    <g fill-opacity=".6">
+      <circle cx="160" cy="130" r="88" fill="var(--thm-soft)"/>
+      <circle cx="240" cy="130" r="88" fill="var(--exercise-soft)"/>
+      <circle cx="200" cy="202" r="88" fill="var(--note-soft)"/>
+    </g>
+    <circle cx="160" cy="130" r="88" fill="none" stroke="var(--thm)" stroke-width="3"/>
+    <circle cx="240" cy="130" r="88" fill="none" stroke="var(--exercise)" stroke-width="3"/>
+    <circle cx="200" cy="202" r="88" fill="none" stroke="var(--note)" stroke-width="3"/>
+    <g font-size="20" font-style="italic" font-weight="700" text-anchor="middle">
+      <text x="52" y="44" fill="var(--thm)">A</text><text x="348" y="44" fill="var(--exercise)">B</text><text x="80" y="300" fill="var(--note)">C</text>
+    </g>
+    <g font-size="17" text-anchor="middle" fill="currentColor">
+      <text x="116" y="116">1</text><text x="284" y="116">1</text><text x="200" y="262">1</text>
+      <text x="200" y="98">2 − 1</text>
+      <text x="146" y="198">2 − 1</text>
+      <text x="254" y="198">2 − 1</text>
+      <text x="200" y="160" font-size="15">3 − 3 + 1</text>
+      <text x="352" y="250" fill="var(--fg-muted)">0</text>
+    </g>
+  </svg>
+  <figcaption>Hányszor számol meg a képlet egy elemet? Minden karikán belüli részben az eredmény $1$, kívül $0$.</figcaption>
+</figure>
+
+<div class="box proof">
+  <p><strong>Első bizonyítás: hányszor számolunk egy elemet?</strong> Vegyünk egy tetszőleges $x$ elemet, és nézzük meg, hányszor számolja meg a jobb oldal. Négy eset van aszerint, hogy $x$ hány halmaznak eleme.</p>
+  <ul>
+    <li><em>Egyiknek sem.</em> Ekkor egyik tagban sem szerepel: $0$-szor számoljuk – és nem is eleme az uniónak.</li>
+    <li><em>Pontosan egynek</em> (mondjuk $A$-nak). Az $|A|$-ban egyszer szerepel, a metszetekben egyszer sem: összesen $1$-szer.</li>
+    <li><em>Pontosan kettőnek</em> (mondjuk $A$-nak és $B$-nek). Az $|A| + |B| + |C|$ összegben kétszer szerepel, a kéttagú metszetek közül csak $A \cap B$-ben, a hármas metszetben nem: $2 - 1 = 1$-szer.</li>
+    <li><em>Mindháromnak.</em> Az első sorban háromszor, a második sor mindhárom metszetében egyszer-egyszer, a hármas metszetben egyszer: $3 - 3 + 1 = 1$-szer.</li>
+  </ul>
+  <p>Tehát a jobb oldal az unió minden elemét pontosan egyszer számolja, a többi elemet egyszer sem. Ez éppen $|A \cup B \cup C|$.</p>
+</div>
+
+<div class="box proof">
+  <p><strong>Második bizonyítás: visszavezetés két halmazra.</strong> Alkalmazzuk a két halmazra vonatkozó szitát az $A \cup B$ és a $C$ halmazra:
+  $$\begin{aligned} |A \cup B \cup C| = {} & |A \cup B| + |C| \\ & - |(A \cup B) \cap C|. \end{aligned}$$
+  Az első tagra ismét a két halmazra vonatkozó szitát használjuk: $|A \cup B| = |A| + |B| - |A \cap B|$. Az utolsó tagban a disztributivitás szerint $(A \cup B) \cap C = (A \cap C) \cup (B \cap C)$, így újra a két halmazra vonatkozó szitával
+  $$\begin{aligned} |(A \cup B) \cap C| = {} & |A \cap C| + |B \cap C| \\ & - |(A \cap C) \cap (B \cap C)|. \end{aligned}$$
+  Végül $(A \cap C) \cap (B \cap C) = A \cap B \cap C$ (a csoportosíthatóság és a felcserélhetőség miatt, és mert $C \cap C = C$). Mindent behelyettesítve éppen a tétel képletét kapjuk.</p>
+</div>
+
+<div class="box method" data-title="szitás feladatok megoldása">
+  <ol>
+    <li>Nevezd el a halmazokat ($A$, $B$, $C$), és írd fel, mi az alaphalmaz.</li>
+    <li>Határozd meg az egyes halmazok és a metszetek elemszámát. Figyelj: a „mindkettő” típusú adatokban a háromba tartozók is benne vannak!</li>
+    <li>Írd fel a szitaformulát, és helyettesíts be. Ha az egyik metszet az ismeretlen, a képlet egyenletet ad rá.</li>
+    <li>„Egyik sem” kérdésnél: $|\overline{A \cup B \cup C}| = |H| - |A \cup B \cup C|$ (De Morgan és a kiegészítés).</li>
+    <li>Ellenőrizd a Venn-diagram kitöltésével (belülről kifelé): egyik rész sem lehet negatív.</li>
+  </ol>
+</div>
+
+<div class="box example" data-title="oszthatóság 2-vel, 3-mal vagy 5-tel">
+  <p>Az $1, 2, \dots, 1000$ számok közül hány osztható $2$-vel, $3$-mal vagy $5$-tel? Hány nem osztható egyikkel sem?</p>
+  <p><strong>Megoldás.</strong> Az alaphalmaz $H = \{1;\ 2;\ \dots;\ 1000\}$. Legyen $A$, $B$, $C$ a $2$-vel, $3$-mal, illetve $5$-tel osztható számok halmaza $H$-ban.</p>
+  <p><em>Az egyes halmazok.</em> Egy $d$ szám többszörösei $1$ és $1000$ között: $d, 2d, 3d, \dots$; annyi van belőlük, ahányszor a $d$ megvan az $1000$-ben, vagyis az $1000 : d$ maradékos osztás hányadosa. Így $|A| = 500$, $|B| = 333$ ($1000 : 3 = 333$, maradék $1$), $|C| = 200$.</p>
+  <p><em>A metszetek.</em> Egy szám pontosan akkor osztható $2$-vel és $3$-mal is, ha osztható $\lkkt(2,3) = 6$-tal. Ugyanígy $A \cap C$ a $10$-zel, $B \cap C$ a $15$-tel, $A \cap B \cap C$ a $30$-cal osztható számok halmaza. Ezért
+  $$\begin{aligned} |A \cap B| &= 166, & |A \cap C| &= 100, \\ |B \cap C| &= 66, & |A \cap B \cap C| &= 33. \end{aligned}$$</p>
+  <p><em>A szita:</em>
+  $$\begin{aligned} |A \cup B \cup C| &= 500 + 333 + 200 \\ &\quad - 166 - 100 - 66 + 33 \\ &= 1033 - 332 + 33 = 734. \end{aligned}$$
+  Egyikkel sem osztható tehát $1000 - 734 = 266$ szám.</p>
+  <p><em>Mire figyeljünk?</em> A „$2$-vel és $3$-mal is osztható” halmaz azért a $6$-tal oszthatóké, mert a közös többszörösök éppen az lkkt többszörösei. Ha a két szám nem relatív prím, akkor nem a szorzatukkal kell osztani: a $4$-gyel és $6$-tal is osztható számok a $12$-vel (és nem a $24$-gyel) oszthatók.</p>
+</div>
+
+<div class="box example" data-title="szakkörök: az ismeretlen hármas metszet">
+  <p>Egy $40$ fős évfolyamon matematika-, fizika- és informatikaszakkör működik. Matekra $18$-an, fizikára $15$-en, informatikára $20$-an járnak. Matekra és fizikára is $7$-en, matekra és informatikára is $9$-en, fizikára és informatikára is $6$-an járnak. $5$ diák egyik szakkörre sem jár. Hányan járnak mindhárom szakkörre? Hányan járnak pontosan egy szakkörre?</p>
+  <p><strong>Megoldás.</strong> Legyen $M$, $F$, $I$ a három szakkör tagjainak halmaza, $x = |M \cap F \cap I|$. Legalább egy szakkörre $40 - 5 = 35$ diák jár, vagyis $|M \cup F \cup I| = 35$. A szita szerint
+  $$\begin{aligned} 35 &= 18 + 15 + 20 - 7 - 9 - 6 + x \\ &= 31 + x, \end{aligned}$$
+  tehát $x = 4$: négyen járnak mindhárom szakkörre.</p>
+  <p>Most belülről kifelé kitölthetjük a Venn-diagramot. Csak matekra és fizikára (informatikára nem): $7 - 4 = 3$; csak matekra és infóra: $9 - 4 = 5$; csak fizikára és infóra: $6 - 4 = 2$. Csak matekra: $18 - 3 - 5 - 4 = 6$; csak fizikára: $15 - 3 - 2 - 4 = 6$; csak infóra: $20 - 5 - 2 - 4 = 9$. Pontosan egy szakkörre tehát $6 + 6 + 9 = 21$ diák jár.</p>
+  <p><strong>Ellenőrzés:</strong> $4 + 3 + 5 + 2 + 6 + 6 + 9 = 35$, és $35 + 5 = 40$. ✓</p>
+</div>
+
+<details class="more"><summary>Kitekintés: szita több halmazra</summary>
+  <p>A képlet tetszőleges számú véges halmazra általánosítható: összeadjuk az egyes halmazok elemszámát, levonjuk az összes kéttagú metszet elemszámát, hozzáadjuk az összes háromtagú metszetét, levonjuk az összes négytagúét, és így tovább, váltakozó előjellel. Négy halmazra például
+  $$\begin{aligned} & |A_1 \cup A_2 \cup A_3 \cup A_4| \\ & = \textstyle\sum |A_i| - \sum |A_i \cap A_j| \\ & \quad + \textstyle\sum |A_i \cap A_j \cap A_k| \\ & \quad - |A_1 \cap A_2 \cap A_3 \cap A_4|, \end{aligned}$$
+  ahol az összegek az összes lehetséges indexválasztásra vonatkoznak ($i \lt j \lt k$). Az indoklás ugyanaz, mint az első bizonyításban: minden elemet pontosan egyszer számolunk. Ennek belátásához azonban már a kiválasztások számának ismerete kell, amelyről a kombinatorika későbbi leckéi szólnak.</p>
+</details>
+
+<h2>A részhalmazok száma</h2>
+<p>Hány részhalmaza van az $\{a;\ b;\ c\}$ halmaznak? Egy részhalmazt úgy készíthetünk el, hogy az elemekről egymás után döntünk: <em>beválasztjuk</em> vagy <em>kihagyjuk</em>.</p>
+
+<figure class="svg">
+  <svg viewBox="0 0 560 290" role="img" aria-label="Döntési fa: először az a-ról, majd a b-ről, végül a c-ről döntünk (benne van vagy nincs benne). A nyolc levél a nyolc részhalmaz.">
+    <g stroke="var(--fg-muted)" stroke-width="2" fill="none">
+      <path d="M280,20 L140,80 M280,20 L420,80"/>
+      <path d="M140,80 L70,150 M140,80 L210,150 M420,80 L350,150 M420,80 L490,150"/>
+      <path d="M70,150 L35,215 M70,150 L105,215 M210,150 L175,215 M210,150 L245,215 M350,150 L315,215 M350,150 L385,215 M490,150 L455,215 M490,150 L525,215"/>
+    </g>
+    <g fill="var(--bg-elev)" stroke="currentColor" stroke-width="1.5">
+      <circle cx="280" cy="20" r="6"/><circle cx="140" cy="80" r="6"/><circle cx="420" cy="80" r="6"/>
+      <circle cx="70" cy="150" r="6"/><circle cx="210" cy="150" r="6"/><circle cx="350" cy="150" r="6"/><circle cx="490" cy="150" r="6"/>
+    </g>
+    <g font-size="18" font-weight="700" text-anchor="middle">
+      <text x="185" y="40" fill="var(--ok)">+a</text><text x="375" y="40" fill="var(--bad)">−a</text>
+      <text x="85" y="112" fill="var(--ok)">+b</text><text x="196" y="112" fill="var(--bad)">−b</text>
+      <text x="365" y="112" fill="var(--ok)">+b</text><text x="476" y="112" fill="var(--bad)">−b</text>
+      <text x="30" y="186" fill="var(--ok)">+c</text><text x="110" y="186" fill="var(--bad)">−c</text>
+      <text x="170" y="186" fill="var(--ok)">+c</text><text x="250" y="186" fill="var(--bad)">−c</text>
+      <text x="310" y="186" fill="var(--ok)">+c</text><text x="390" y="186" fill="var(--bad)">−c</text>
+      <text x="450" y="186" fill="var(--ok)">+c</text><text x="530" y="186" fill="var(--bad)">−c</text>
+    </g>
+    <g font-size="19" text-anchor="middle" fill="currentColor" font-weight="700">
+      <text x="35" y="240">{a;b;c}</text><text x="105" y="270">{a;b}</text>
+      <text x="175" y="240">{a;c}</text><text x="245" y="270">{a}</text>
+      <text x="315" y="240">{b;c}</text><text x="385" y="270">{b}</text>
+      <text x="455" y="240">{c}</text><text x="525" y="270">∅</text>
+    </g>
+  </svg>
+  <figcaption>A $+$ jel azt jelenti, hogy az elemet beválasztjuk, a $-$ jel, hogy kihagyjuk. Három egymás utáni döntés, mindegyik kétféle: $2 \cdot 2 \cdot 2 = 8$ részhalmaz. A bal szélső levél maga az $\{a;\ b;\ c\}$, a jobb szélső az üres halmaz – mindkettő részhalmaz.</figcaption>
+</figure>
+
+<div class="box thm" data-title="a részhalmazok száma">
+  <p>Egy $n$ elemű halmaznak $2^n$ részhalmaza van.</p>
+</div>
+<div class="box proof">
+  <p><strong>Első bizonyítás (szorzási szabály).</strong> Legyenek a halmaz elemei $x_1, x_2, \dots, x_n$. Egy részhalmazt egyértelműen meghatároz, hogy az egyes elemeket beválasztjuk-e vagy sem. Ez $n$ egymás utáni döntés, mindegyiknél $2$ lehetőséggel, és különböző döntéssorozatok különböző részhalmazt adnak (valamelyik elemnél eltérnek), minden részhalmaz pedig előáll valamelyik döntéssorozatból. A szorzási szabály szerint a részhalmazok száma
+  $$\underbrace{2 \cdot 2 \cdot \ldots \cdot 2}_{n \text{ tényező}} = 2^n.$$</p>
+  <p><strong>Második érvelés (duplázás).</strong> Ha egy halmazhoz egy új elemet veszünk, a részhalmazok száma megduplázódik: a régi részhalmazok megmaradnak (ezek nem tartalmazzák az új elemet), és mindegyikből egy új is készül az új elem hozzávételével (ezek tartalmazzák). Az üres halmaznak $1$ részhalmaza van (önmaga), így az elemszámot egyesével növelve $1, 2, 4, 8, 16, \dots$ részhalmazt kapunk: az $n$ eleműnek $2^n$-t. (Az $n = 0$ eset is illeszkedik: $2^0 = 1$.)</p>
+</div>
+<p>A második érvelésből egy hasznos mellékeredmény is kiolvasható: egy $n$ elemű halmaz részhalmazainak pontosan a fele, $2^{n-1}$ tartalmaz egy kiszemelt elemet, és a másik fele nem tartalmazza. Hogy egy $n$ elemű halmaznak hány <em>adott elemszámú</em> részhalmaza van, azt a kombinatorika egy későbbi leckéjében számoljuk ki.</p>
+
+<div class="box example" data-title="pizzarendelés">
+  <p>Egy pizzériában hatféle feltét közül választhatunk (sonka, gomba, kukorica, hagyma, olívabogyó, paprika), akár többet is, akár egyet sem. Hányféle pizzát rendelhetünk? Hány olyan van, amelyen van legalább egy feltét? Hány olyan, amelyen van sonka, de nincs hagyma?</p>
+  <p><strong>Megoldás.</strong> Minden rendelés a hatelemű feltéthalmaz egy részhalmaza, ezért $2^6 = 64$-féle pizza van. Ebből egyetlen, az üres részhalmaz jelenti a feltét nélküli pizzát, így legalább egy feltét $64 - 1 = 63$ pizzán van (kiegészítés).</p>
+  <p>Az utolsó kérdésnél a sonkáról és a hagymáról már döntöttünk, csak a maradék négy feltétről kell egyenként dönteni: $2^4 = 16$ lehetőség.</p>
+  <p><em>Mire figyeljünk?</em> A „legalább egy” kérdésnél ne felejtsük: az üres halmaz is részhalmaz, ezért a $64$-ben benne van – le kell vonni.</p>
+</div>
+
+<h2>Rendezett pár és Descartes-szorzat</h2>
+<p>Egy halmazban az elemek sorrendje nem számít: $\{2;\ 3\} = \{3;\ 2\}$. A koordináta-rendszerben azonban a $(2;\,3)$ és a $(3;\,2)$ két különböző pont. Olyan objektumra van tehát szükségünk, amelyben két dolog <em>sorrendben</em> szerepel.</p>
+
+<div class="box def" data-title="rendezett pár">
+  <p>Az $a$ és $b$ elemből képzett <strong>rendezett pár</strong> jele $(a;\,b)$; $a$ a pár <strong>első</strong>, $b$ a <strong>második</strong> tagja (koordinátája). Két rendezett pár akkor egyenlő, ha első tagjaik is és második tagjaik is egyenlők:
+  $$\begin{gathered} (a;\,b) = (c;\,d) \\ \text{pontosan akkor, ha } a = c \text{ és } b = d. \end{gathered}$$</p>
+</div>
+<p>A különbség a kéttagú halmazhoz képest két dologban látszik: $(1;\,2) \ne (2;\,1)$, pedig $\{1;\ 2\} = \{2;\ 1\}$; és a $(3;\,3)$ értelmes rendezett pár, míg $\{3;\ 3\}$ csak a $\{3\}$ egyelemű halmaz.</p>
+
+<div class="box def" data-title="Descartes-szorzat">
+  <p>Az $A$ és a $B$ halmaz <strong>Descartes-szorzata</strong> az összes olyan rendezett pár halmaza, amelynek első tagja $A$-ból, második tagja $B$-ből való:
+  $$A \times B = \{(a;\,b) \mid a \in A \text{ és } b \in B\}.$$
+  Kiolvasva: „$A$ kereszt $B$”. Az $A \times A$ szorzatot röviden $A^2$-tel is jelöljük.</p>
+</div>
+
+<div class="box example" data-title="egy kis Descartes-szorzat">
+  <p>Legyen $A = \{1;\ 2;\ 3\}$ és $B = \{x;\ y\}$. Soroljuk fel $A \times B$ és $B \times A$ elemeit!</p>
+  <p><strong>Megoldás.</strong> Rendszeresen, táblázatba írva: a sorok az első, az oszlopok a második tagot adják.</p>
+  <table>
+    <thead><tr><th>$A \times B$</th><th>$x$</th><th>$y$</th></tr></thead>
+    <tbody>
+      <tr><th>$1$</th><td>$(1;\,x)$</td><td>$(1;\,y)$</td></tr>
+      <tr><th>$2$</th><td>$(2;\,x)$</td><td>$(2;\,y)$</td></tr>
+      <tr><th>$3$</th><td>$(3;\,x)$</td><td>$(3;\,y)$</td></tr>
+    </tbody>
+  </table>
+  <p>Tehát $|A \times B| = 6$. A $B \times A$ elemei: $(x;\,1)$, $(x;\,2)$, $(x;\,3)$, $(y;\,1)$, $(y;\,2)$, $(y;\,3)$ – szintén $6$ darab, de <em>egyik sem</em> eleme $A \times B$-nek, mert ott az első tag szám, itt betű. Tehát $A \times B \ne B \times A$: a Descartes-szorzás nem felcserélhető.</p>
+</div>
+
+<div class="box thm" data-title="a Descartes-szorzat elemszáma">
+  <p>Ha $A$ és $B$ véges halmazok, akkor $|A \times B| = |A| \cdot |B|$.</p>
+</div>
+<div class="box proof">
+  <p>Egy $(a;\,b)$ elem elkészítése két egymás utáni döntés: az első tagot $|A|$-féleképpen, a másodikat (az elsőtől függetlenül) $|B|$-féleképpen választhatjuk. A rendezett párok egyenlőségének definíciója szerint különböző választások különböző párokat adnak. A szorzási szabály szerint tehát $|A \times B| = |A| \cdot |B|$. (Ha valamelyik halmaz üres, akkor nincs egyetlen pár sem: $A \times \emptyset = \emptyset$, és valóban $|A| \cdot 0 = 0$.)</p>
+</div>
+
+<h3>Kapcsolat a koordináta-rendszerrel</h3>
+<p>A <a href="../2/2-fuggveny-01.html">koordináta-rendszerben</a> minden pontot egy számpár ír le: az első koordináta a vízszintes, a második a függőleges helyzetet adja meg. A pont koordinátái tehát éppen egy rendezett pár – ezért írjuk őket ugyanígy, $P(x;\,y)$ alakban. Az $A \times B$ szorzat elemei így pontként ábrázolhatók: azok a pontok, amelyeknek az első koordinátája $A$-ban, a második $B$-ben van. Speciálisan $\Z \times \Z$ a <strong>rácspontok</strong>, vagyis az egész koordinátájú pontok halmaza.</p>
+<p>Próbáld ki! Az alábbi ábrán az $A$ halmaz az $\{1;\ 2;\ \dots;\ 6\}$, a $B$ halmaz az $\{1;\ 2;\ 3;\ 4\}$ egy részhalmaza. A tengelyeken lévő számokra kattintva veheted fel vagy hagyhatod ki őket. Az $A \times B$ pontjai ott vannak, ahol egy $A$-beli számon átmenő függőleges és egy $B$-beli számon átmenő vízszintes vonal metszi egymást.</p>
+
+<figure class="geo" data-bbox="-1.3,5.7,7.7,-2.4" data-hint="Kattints (koppints) a tengelyeken lévő számozott körökre: így veheted fel vagy hagyhatod ki az adott számot.">
+  <script type="text/geo">
+    const narrow = b.canvasWidth < 480, fs = narrow ? 13 : 16;
+    const fix = {fixed: true, highlight: false};
+    const inA = [false, true, false, true, true, false, false];
+    const inB = [false, false, true, true, false];
+    const last = {t: 0};
+    b.create('arrow', [[-0.4, 0], [7.3, 0]], {...fix, strokeColor: C.muted, strokeWidth: 1.5});
+    b.create('arrow', [[0, -0.4], [0, 5.3]], {...fix, strokeColor: C.muted, strokeWidth: 1.5});
+    b.create('text', [7.35, -0.35, 'x'], {...fix, anchorX: 'middle', anchorY: 'middle', fontSize: fs, strokeColor: C.muted, cssStyle: 'font-style:italic'});
+    b.create('text', [-0.4, 5.3, 'y'], {...fix, anchorX: 'middle', anchorY: 'middle', fontSize: fs, strokeColor: C.muted, cssStyle: 'font-style:italic'});
+    b.create('text', [-0.45, -0.45, '0'], {...fix, anchorX: 'middle', anchorY: 'middle', fontSize: fs - 2, strokeColor: C.muted});
+    for (let i = 1; i <= 6; i++) {
+      b.create('segment', [[i, 0], [i, 4.7]], {...fix, strokeColor: C.purple, strokeWidth: 1.5, dash: 2, strokeOpacity: () => (inA[i] ? 0.7 : 0)});
+    }
+    for (let j = 1; j <= 4; j++) {
+      b.create('segment', [[0, j], [6.7, j]], {...fix, strokeColor: C.teal, strokeWidth: 1.5, dash: 2, strokeOpacity: () => (inB[j] ? 0.7 : 0)});
+    }
+    for (let i = 1; i <= 6; i++) for (let j = 1; j <= 4; j++) {
+      b.create('point', [i, j], {...fix, name: '', size: 1.5, strokeColor: C.faint, fillColor: C.faint, showInfobox: false});
+      b.create('point', [i, j], {...fix, name: '', size: narrow ? 4 : 6, strokeColor: C.orange, fillColor: C.orange, showInfobox: false,
+        fillOpacity: () => (inA[i] && inB[j] ? 1 : 0), strokeOpacity: () => (inA[i] && inB[j] ? 1 : 0)});
+    }
+    const tog = (x, y, arr, idx, col) => {
+      const p = b.create('point', [x, y], {...fix, name: '', size: narrow ? 9 : 12, face: 'o', strokeColor: col, strokeWidth: 2,
+        fillColor: () => (arr[idx] ? col : C.bg), highlightFillColor: () => (arr[idx] ? col : C.bg), highlightStrokeColor: col, showInfobox: false});
+      const t = b.create('text', [x, y, String(idx)], {...fix, anchorX: 'middle', anchorY: 'middle', fontSize: narrow ? 12 : 15,
+        strokeColor: () => (arr[idx] ? C.bg : C.fg), cssStyle: 'font-weight:700;pointer-events:none'});
+      const flip = () => { const n = Date.now(); if (n - last.t < 250) return; last.t = n; arr[idx] = !arr[idx]; b.update(); };
+      p.on('down', flip); t.on('down', flip);
+    };
+    for (let i = 1; i <= 6; i++) tog(i, 0, inA, i, C.purple);
+    for (let j = 1; j <= 4; j++) tog(0, j, inB, j, C.teal);
+    const list = (arr) => arr.map((v, i) => (v ? i : null)).filter((v) => v !== null);
+    const T = {...fix, anchorY: 'middle', fontSize: fs};
+    b.create('text', [-1.15, -1.15, () => '<span style="color:' + C.purple + '">A = {' + list(inA).join('; ') + '}</span>, &nbsp; <span style="color:' + C.teal + '">B = {' + list(inB).join('; ') + '}</span>'], T);
+    b.create('text', [-1.15, -1.95, () => { const a = list(inA).length, c = list(inB).length; return '|A × B| = |A| · |B| = ' + a + ' · ' + c + ' = <b>' + (a * c) + '</b>'; }], T);
+  </script>
+  <figcaption>A Descartes-szorzat mint ponthalmaz: a narancssárga pontok az $(a;\,b)$ párok, ahol $a \in A$ és $b \in B$. A pontok „téglalap alakú” elrendezése mutatja, miért $|A| \cdot |B|$ az elemszám: $|B|$ sor, soronként $|A|$ pont.</figcaption>
+</figure>
+
+<p>Ha $A$ és $B$ nem csak néhány egész számból áll, hanem például „az $1$ és $4$ közötti számok” halmaza, akkor $A \times B$ már nem néhány pont, hanem egy egész síkidom.</p>
+
+<figure class="svg small">
+  <svg viewBox="0 0 300 220" role="img" aria-label="Koordináta-rendszer: az x-tengelyen az 1 és 4 közötti szakasz az A halmaz, az y-tengelyen az 1 és 3 közötti szakasz a B halmaz, a kettő Descartes-szorzata a téglalap">
+    <g stroke="var(--border)" stroke-width="1">
+      <path d="M80,20 V180 M120,20 V180 M160,20 V180 M200,20 V180 M240,20 V180 M40,140 H280 M40,100 H280 M40,60 H280 M40,20 H280"/>
+    </g>
+    <rect x="80" y="60" width="120" height="80" fill="var(--blue)" fill-opacity=".3" stroke="var(--blue)" stroke-width="2"/>
+    <g stroke="var(--fg-muted)" stroke-width="1.5"><path d="M30,180 H285 M40,190 V12"/><path d="M285,180 l-7,-4 v8 z M40,12 l-4,7 h8 z" fill="var(--fg-muted)"/></g>
+    <path d="M80,180 H200" stroke="var(--purple)" stroke-width="5"/>
+    <path d="M40,140 V60" stroke="var(--green)" stroke-width="5"/>
+    <g font-size="13" fill="var(--fg-muted)" text-anchor="middle">
+      <text x="80" y="198">1</text><text x="120" y="198">2</text><text x="160" y="198">3</text><text x="200" y="198">4</text><text x="240" y="198">5</text>
+      <text x="28" y="144">1</text><text x="28" y="104">2</text><text x="28" y="64">3</text><text x="28" y="24">4</text>
+    </g>
+    <text x="140" y="214" text-anchor="middle" font-size="15" font-style="italic" font-weight="700" fill="var(--purple)">A</text>
+    <text x="60" y="105" text-anchor="middle" font-size="15" font-style="italic" font-weight="700" fill="var(--green)">B</text>
+    <text x="140" y="105" text-anchor="middle" font-size="16" font-weight="700" fill="var(--blue)">A × B</text>
+  </svg>
+  <figcaption>Ha $A$ az $1$ és $4$ közötti, $B$ az $1$ és $3$ közötti számok halmaza (a határokat is beleértve), akkor $A \times B$ a $(1;\,1)$, $(4;\,1)$, $(4;\,3)$, $(1;\,3)$ csúcsú téglalap (a határával együtt).</figcaption>
+</figure>
+
+<div class="box example" data-title="pontok a síknegyedekben">
+  <p>Legyen $A = \{-2;\ -1;\ 0;\ 1;\ 2\}$. Hány pontból áll az $A \times A$ ponthalmaz? Hány pontja van valamelyik koordinátatengelyen, és hány esik az első síknegyedbe (a tengelyeken kívül)?</p>
+  <p><strong>Megoldás.</strong> $|A \times A| = 5 \cdot 5 = 25$. Az $x$-tengelyen a második koordináta $0$: ezek az $A \times \{0\}$ pontjai, $5$ darab. Az $y$-tengelyen az első koordináta $0$: a $\{0\} \times A$ pontjai, szintén $5$ darab. A kettő közös része az origó, $(0;\,0)$. A két halmazra vonatkozó szita szerint valamelyik tengelyen $5 + 5 - 1 = 9$ pont van, így egyik tengelyen sincs $25 - 9 = 16$ pont.</p>
+  <p>Az első síknegyedben mindkét koordináta pozitív, így ezek a pontok a $\{1;\ 2\} \times \{1;\ 2\}$ szorzatot alkotják: $2 \cdot 2 = 4$ pont. (A szimmetria miatt mind a négy síknegyedben $4$ pont van, és valóban $4 \cdot 4 = 16$.)</p>
+  <p><em>Miért jó ez az ötlet?</em> A ponthalmazokat Descartes-szorzatként felírva az összeszámlálás szorzássá, a „vagy” kérdés szitává egyszerűsödik.</p>
+</div>
+
+<div class="box history" data-title="René Descartes">
+  <p>A szorzat a francia filozófus és matematikus, René Descartes (1596–1650) nevét viseli, aki a koordináta-módszer egyik megalkotója volt: megmutatta, hogy a geometriai alakzatok számpárokkal és egyenletekkel írhatók le. Latinos nevéből (Cartesius) ered a „derékszögű koordináta-rendszer” idegen neve, a <em>Cartesian</em> szó is.</p>
+</div>
+
+<details class="more"><summary>Kitekintés: egy halmaz, amely nem lehet halmaz</summary>
+  <p>Az elején azt mondtuk, hogy halmazt egy tulajdonsággal is megadhatunk. Bertrand Russell 1901-ben megmutatta, hogy ezzel óvatosan kell bánni. Nevezzünk egy halmazt „furcsának”, ha önmagának eleme. Tekintsük az összes <em>nem</em> furcsa halmaz $R$ halmazát! Eleme-e $R$ önmagának? Ha igen, akkor furcsa, tehát nem lehet $R$ eleme – ellentmondás. Ha nem, akkor nem furcsa, tehát $R$ eleme – megint ellentmondás. A megoldás az, hogy tulajdonsággal mindig csak egy már adott $H$ halmaz elemei közül válogatunk: $\{x \in H \mid \dots\}$. Ezért írtuk a definícióban is így.</p>
+</details>
+
+<h2>Gyakori hibák</h2>
+<div class="box warn" data-title="az unió elemszáma nem összeg">
+  <p>$|A \cup B| = |A| + |B|$ csak diszjunkt halmazokra igaz. Általában a közös részt le kell vonni: $|A \cup B| = |A| + |B| - |A \cap B|$.</p>
+</div>
+<div class="box warn" data-title="a hármas szita utolsó tagja">
+  <p>Három halmaznál a kéttagú metszetek levonásával a középső részt háromszor adtuk hozzá és háromszor vontuk le – tehát még egyszer hozzá kell adni: $+|A \cap B \cap C|$. Ennek elfelejtése a leggyakoribb hiba.</p>
+</div>
+<div class="box warn" data-title="„mindkettő” adat">
+  <p>Ha a feladat azt mondja, „$7$-en járnak matekra és fizikára is”, abban azok is benne vannak, akik ráadásul informatikára is járnak. A Venn-diagram „csak matek és fizika” részébe ezért $7 - |M \cap F \cap I|$ kerül.</p>
+</div>
+<div class="box warn" data-title="rossz De Morgan">
+  <p>$\overline{A \cup B} \ne \overline{A} \cup \overline{B}$ (általában)! A komplementer „megfordítja” a műveletet: unióból metszet, metszetből unió lesz. Ellenőrzés: ha $A = \{1\}$, $B = \{2\}$, $H = \{1;\ 2\}$, akkor $\overline{A \cup B} = \emptyset$, de $\overline{A} \cup \overline{B} = \{2\} \cup \{1\} = H$.</p>
+</div>
+<div class="box warn" data-title="különbség és Descartes-szorzat: a sorrend számít">
+  <p>$A \setminus B$ és $B \setminus A$ általában különböző (sőt diszjunkt) halmazok, és $A \times B \ne B \times A$ általában. Ugyanígy $(a;\,b) \ne (b;\,a)$, ha $a \ne b$, míg $\{a;\ b\} = \{b;\ a\}$.</p>
+</div>
+<div class="box warn" data-title="az üres és a teljes halmaz is részhalmaz">
+  <p>A részhalmazok számolásakor az $\emptyset$ és maga a halmaz is beleszámít: a $\{1;\ 2\}$ részhalmazai $\emptyset$, $\{1\}$, $\{2\}$, $\{1;\ 2\}$ – ez $4 = 2^2$, nem $2$.</p>
+</div>
+
+<h2>Feladatok</h2>
+
+<div class="exercise" data-difficulty="1">
+  <p>Legyen $H = \{1;\ 2;\ \dots;\ 10\}$, $A = \{1;\ 2;\ 3;\ 4;\ 5;\ 6\}$ és $B = \{2;\ 4;\ 6;\ 8;\ 10\}$. Add meg felsorolással az $A \setminus B$ és az $\overline{A \cup B}$ halmazt! (Az elemeket pontosvesszővel válaszd el.)</p>
+  <div class="check" data-type="set" data-answer="1;3;5" data-label="$A \setminus B =$"></div>
+  <div class="check" data-type="set" data-answer="7;9" data-label="$\overline{A \cup B} =$"></div>
+  <details class="solution"><p>$A \setminus B$: az $A$ elemei közül elhagyjuk azokat, amelyek $B$-ben is benne vannak ($2$, $4$, $6$), így $A \setminus B = \{1;\ 3;\ 5\}$.</p>
+  <p>$A \cup B = \{1;\ 2;\ 3;\ 4;\ 5;\ 6;\ 8;\ 10\}$, ennek komplementere $H$-ban $\overline{A \cup B} = \{7;\ 9\}$.</p>
+  <p>Ellenőrzés a De Morgan-azonossággal: $\overline{A} = \{7;\ 8;\ 9;\ 10\}$, $\overline{B} = \{1;\ 3;\ 5;\ 7;\ 9\}$, és $\overline{A} \cap \overline{B} = \{7;\ 9\}$. ✓</p></details>
+</div>
+
+<div class="exercise" data-difficulty="1">
+  <p>Melyik írás helyes jelölésű <em>és</em> igaz állítás? Több jó válasz is van!</p>
+  <ul class="mc">
+    <li data-correct>$\emptyset \subseteq \{1;\ 2\}$</li>
+    <li>$\emptyset \in \{1;\ 2\}$</li>
+    <li data-correct>$\{1\} \in \{1;\ \{1\}\}$</li>
+    <li data-correct>$\{1;\ 2\} = \{2;\ 1;\ 1\}$</li>
+    <li>$2 \subseteq \{1;\ 2\}$</li>
+    <li>$\{\emptyset\} = \emptyset$</li>
+  </ul>
+  <details class="solution"><ul>
+    <li>$\emptyset \subseteq \{1;\ 2\}$: igaz, az üres halmaz minden halmaznak részhalmaza.</li>
+    <li>$\emptyset \in \{1;\ 2\}$: hamis, a halmaz elemei az $1$ és a $2$ szám; az üres halmaz nincs köztük.</li>
+    <li>$\{1\} \in \{1;\ \{1\}\}$: igaz, a jobb oldali halmaz második eleme éppen az $\{1\}$ halmaz.</li>
+    <li>$\{1;\ 2\} = \{2;\ 1;\ 1\}$: igaz, mindkét halmaz elemei az $1$ és a $2$; a sorrend és az ismétlés nem számít.</li>
+    <li>$2 \subseteq \{1;\ 2\}$: hibás jelölés, a $\subseteq$ két halmaz között áll. Helyesen: $2 \in \{1;\ 2\}$ vagy $\{2\} \subseteq \{1;\ 2\}$.</li>
+    <li>$\{\emptyset\} = \emptyset$: hamis, a bal oldali halmaznak egy eleme van, a jobb oldalinak egy sem.</li>
+  </ul></details>
+</div>
+
+<div class="exercise" data-difficulty="1">
+  <p>Hány részhalmaza van egy $6$ elemű halmaznak? Ezek közül hány nem üres?</p>
+  <div class="check" data-answer="64" data-label="összesen:"></div>
+  <div class="check" data-answer="63" data-label="nem üres:"></div>
+  <details class="solution"><p>A tétel szerint $2^6 = 64$ részhalmaz van (mind a $6$ elemről kétféleképpen dönthetünk). Ezek közül pontosan egy üres, így $64 - 1 = 63$ nem üres részhalmaz van.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="1">
+  <p>Legyen $A = \{1;\ 2;\ 3;\ 4\}$ és $B = \{3;\ 4;\ 5\}$. Hány eleme van $A \times B$-nek? Az $(a;\,b) \in A \times B$ párok közül hányban kisebb az első tag a másodiknál?</p>
+  <div class="check" data-answer="12" data-label="$|A \times B| =$"></div>
+  <div class="check" data-answer="9" data-label="$a \lt b$:"></div>
+  <details class="solution"><p>$|A \times B| = |A| \cdot |B| = 4 \cdot 3 = 12$.</p>
+  <p>Az $a \lt b$ párokat az első tag szerint számoljuk: $a = 1$ és $a = 2$ esetén mindhárom $b \in \{3;\ 4;\ 5\}$ jó ($3 + 3$ pár); $a = 3$ esetén $b = 4$ vagy $5$ ($2$ pár); $a = 4$ esetén csak $b = 5$ ($1$ pár). Összesen $3 + 3 + 2 + 1 = 9$.</p>
+  <p>Ellenőrzés: az $a = b$ párok $(3;\,3)$ és $(4;\,4)$, az $a \gt b$ pár csak $(4;\,3)$, és $9 + 2 + 1 = 12$. ✓</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Az $1, 2, \dots, 500$ számok közül hány olyan van, amely sem $4$-gyel, sem $6$-tal nem osztható?</p>
+  <div class="check" data-answer="333"></div>
+  <details class="hint"><p>Melyik számmal oszthatók azok a számok, amelyek $4$-gyel és $6$-tal is oszthatók? Vigyázz, nem $24$-gyel!</p></details>
+  <details class="solution"><p>Legyen $A$ a $4$-gyel, $B$ a $6$-tal osztható számok halmaza. $500 : 4 = 125$, tehát $|A| = 125$; $500 : 6 = 83$, maradék $2$, tehát $|B| = 83$. Egy szám pontosan akkor osztható $4$-gyel és $6$-tal is, ha osztható $\lkkt(4,6) = 12$-vel: $500 : 12 = 41$, maradék $8$, így $|A \cap B| = 41$.</p>
+  <p>A szita szerint $|A \cup B| = 125 + 83 - 41 = 167$, és a De Morgan-azonosság szerint a „sem $4$-gyel, sem $6$-tal” halmaz $\overline{A} \cap \overline{B} = \overline{A \cup B}$, amelynek elemszáma $500 - 167 = 333$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Hány olyan szám van $1$ és $100$ között ($1$-et és $100$-at is beleértve), amely négyzetszám vagy köbszám?</p>
+  <div class="check" data-answer="12"></div>
+  <details class="solution"><p>Négyzetszámok: $1^2, 2^2, \dots, 10^2$, ez $10$ szám. Köbszámok: $1, 8, 27, 64$ (mert $5^3 = 125 \gt 100$), ez $4$ szám. A köbszámok közül négyzetszám az $1 = 1^2$ és a $64 = 8^2$, a $8$ és a $27$ nem (két szomszédos négyzetszám közé esnek). A közös rész tehát $2$ elemű, és a szita szerint $10 + 4 - 2 = 12$ ilyen szám van.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Melyik egyenlőség igaz <em>minden</em> $A$, $B$, $C$ halmazra? Több jó válasz is van!</p>
+  <ul class="mc">
+    <li data-correct>$(A \setminus B) \cup B = A \cup B$</li>
+    <li>$(A \cup B) \setminus B = A$</li>
+    <li data-correct>$A \setminus (A \setminus B) = A \cap B$</li>
+    <li data-correct>$(A \setminus B) \cup (B \setminus A) = (A \cup B) \setminus (A \cap B)$</li>
+    <li>$A \setminus (B \setminus C) = (A \setminus B) \setminus C$</li>
+    <li>$\overline{A \cap B} = \overline{A} \cap \overline{B}$</li>
+  </ul>
+  <details class="hint"><p>Vizsgáld meg a Venn-diagram részeit egyenként! A hamisakhoz keress kis ellenpéldát.</p></details>
+  <details class="solution"><ul>
+    <li><strong>Igaz.</strong> Ha $x \in (A \setminus B) \cup B$, akkor $x \in A$ vagy $x \in B$. Megfordítva, ha $x \in A \cup B$: ha $x \in B$, akkor benne van a jobb oldali tagban; ha $x \notin B$, akkor $x \in A$, tehát $x \in A \setminus B$.</li>
+    <li><strong>Hamis.</strong> $A = \{1;\ 2\}$, $B = \{2\}$: a bal oldal $\{1\}$ (lásd a kidolgozott példát).</li>
+    <li><strong>Igaz.</strong> $A \setminus B$ az $A$ azon elemei, amelyek nincsenek $B$-ben. Ha ezeket elvesszük $A$-ból, az $A$ azon elemei maradnak, amelyek $B$-ben vannak: $A \cap B$.</li>
+    <li><strong>Igaz.</strong> Mindkét oldal azokból az elemekből áll, amelyek a két halmaz közül pontosan az egyikben vannak (a Venn-diagram két „csak” része).</li>
+    <li><strong>Hamis.</strong> $A = B = C = \{1\}$: $B \setminus C = \emptyset$, így a bal oldal $\{1\}$; viszont $A \setminus B = \emptyset$, így a jobb oldal $\emptyset$.</li>
+    <li><strong>Hamis.</strong> A helyes De Morgan-azonosság $\overline{A \cap B} = \overline{A} \cup \overline{B}$. Ellenpélda: $H = \{1;\ 2\}$, $A = \{1\}$, $B = \{2\}$: a bal oldal $\overline{\emptyset} = H$, a jobb oldal $\{2\} \cap \{1\} = \emptyset$.</li>
+  </ul></details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="bizonyítás">
+  <p>Bizonyítsd be, hogy bármely $A$, $B$, $C$ halmazra
+  $$A \setminus (B \cap C) = (A \setminus B) \cup (A \setminus C).$$</p>
+  <details class="hint"><p>Írd át a különbségeket metszetté: $X \setminus Y = X \cap \overline{Y}$. Utána használd a De Morgan-azonosságot és a disztributivitást!</p></details>
+  <details class="solution"><p><strong>Első megoldás (azonosságokkal).</strong> Legyen az alaphalmaz $H = A \cup B \cup C$; ekkor minden szereplő halmaz részhalmaza $H$-nak, és $X \setminus Y = X \cap \overline{Y}$. Így
+  $$\begin{aligned} A \setminus (B \cap C) &= A \cap \overline{B \cap C} \\ &= A \cap (\overline{B} \cup \overline{C}) \\ &= (A \cap \overline{B}) \cup (A \cap \overline{C}) \\ &= (A \setminus B) \cup (A \setminus C). \end{aligned}$$
+  A második lépés a De Morgan-azonosság, a harmadik az első disztributív szabály.</p>
+  <p><strong>Második megoldás (elemenként).</strong> $x \in A \setminus (B \cap C)$ pontosan akkor, ha $x \in A$, és nem igaz, hogy „$x \in B$ és $x \in C$”, vagyis $x \in A$, és $x \notin B$ vagy $x \notin C$. Ez pontosan akkor teljesül, ha $x \in A \setminus B$ vagy $x \in A \setminus C$, azaz $x \in (A \setminus B) \cup (A \setminus C)$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="szöveges">
+  <p>Egy $30$ fős osztály minden tanulója beszél angolul, németül vagy franciául (legalább az egyiken). Angolul $20$-an, németül $12$-en, franciául $8$-an beszélnek. Angolul és németül is $6$-an, angolul és franciául is $4$-en, németül és franciául is $3$-an beszélnek. Hányan beszélik mindhárom nyelvet? Hányan beszélnek pontosan egy nyelvet?</p>
+  <div class="check" data-answer="3" data-label="mindhármat:"></div>
+  <div class="check" data-answer="23" data-label="pontosan egyet:"></div>
+  <details class="solution"><p>Legyen $x$ a mindhárom nyelvet beszélők száma. Mivel mindenki beszél legalább egy nyelvet, az unió elemszáma $30$. A szita szerint
+  $$\begin{aligned} 30 &= 20 + 12 + 8 - 6 - 4 - 3 + x \\ &= 27 + x, \end{aligned}$$
+  tehát $x = 3$.</p>
+  <p>A Venn-diagram belülről kifelé: csak angol–német $6 - 3 = 3$, csak angol–francia $4 - 3 = 1$, csak német–francia $3 - 3 = 0$. Csak angol: $20 - 3 - 1 - 3 = 13$; csak német: $12 - 3 - 0 - 3 = 6$; csak francia: $8 - 1 - 0 - 3 = 4$. Pontosan egy nyelvet $13 + 6 + 4 = 23$ tanuló beszél.</p>
+  <p>Ellenőrzés: $13 + 6 + 4 + 3 + 1 + 0 + 3 = 30$. ✓</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Legyen $A = \{-2;\ -1;\ 0;\ 1;\ 2\}$ és $B = \{0;\ 1;\ 2;\ 3\}$. Az $A \times B$ elemeit pontként ábrázoljuk a koordináta-rendszerben. Hány pont van az első síknegyedben (a tengelyeken kívül), és hány pont van valamelyik koordinátatengelyen?</p>
+  <div class="check" data-answer="6" data-label="első síknegyed:"></div>
+  <div class="check" data-answer="8" data-label="tengelyen:"></div>
+  <details class="solution"><p>Az első síknegyedben mindkét koordináta pozitív: a pontok a $\{1;\ 2\} \times \{1;\ 2;\ 3\}$ szorzat elemei, $2 \cdot 3 = 6$ darab.</p>
+  <p>Az $x$-tengelyen lévő pontok második koordinátája $0$: ez $A \times \{0\}$, $5$ pont. Az $y$-tengelyen lévők első koordinátája $0$: ez $\{0\} \times B$, $4$ pont. Közös elemük csak a $(0;\,0)$. A szita szerint $5 + 4 - 1 = 8$ pont van valamelyik tengelyen.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="3">
+  <p>Az $1, 2, \dots, 300$ számok közül hány osztható $2$-vel vagy $3$-mal, de nem osztható $5$-tel?</p>
+  <div class="check" data-answer="160"></div>
+  <details class="hint"><p>Ha $A$, $B$, $C$ a $2$-vel, $3$-mal, $5$-tel osztható számok halmaza, akkor a keresett halmaz $(A \cup B) \setminus C$. Az elemszám-tétel szerint $|(A \cup B) \setminus C| = |A \cup B| - |(A \cup B) \cap C|$. Az utolsó tagot alakítsd át a disztributivitással!</p></details>
+  <details class="solution"><p>Jelölje $A$, $B$, $C$ a $2$-vel, $3$-mal, illetve $5$-tel osztható számok halmazát. A keresett elemszám
+  $$\begin{aligned} |(A \cup B) \setminus C| = {} & |A \cup B| \\ & - |(A \cup B) \cap C|. \end{aligned}$$
+  Az első tag: $|A| = 150$, $|B| = 100$, $|A \cap B| = 50$ (a $6$-tal oszthatók), így $|A \cup B| = 150 + 100 - 50 = 200$.</p>
+  <p>A második tag: a disztributivitás szerint $(A \cup B) \cap C = (A \cap C) \cup (B \cap C)$. Itt $A \cap C$ a $10$-zel oszthatók ($30$ szám), $B \cap C$ a $15$-tel oszthatók ($20$ szám), a kettő metszete $A \cap B \cap C$, a $30$-cal oszthatók ($10$ szám). Tehát $|(A \cup B) \cap C| = 30 + 20 - 10 = 40$.</p>
+  <p>A válasz: $200 - 40 = 160$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="bizonyítás">
+  <p>Bizonyítsd be, hogy véges $A$, $B$, $C$ halmazokra azoknak az elemeknek a száma, amelyek a három halmaz közül <em>pontosan egynek</em> elemei:
+  $$\begin{aligned} & |A| + |B| + |C| \\ & - 2\,\bigl(|A \cap B| + |A \cap C| + |B \cap C|\bigr) \\ & + 3\,|A \cap B \cap C|. \end{aligned}$$
+  Ennek segítségével számítsd ki, hogy az $1, 2, \dots, 1000$ számok közül hány osztható a $2$, $3$, $5$ számok közül pontosan eggyel!</p>
+  <div class="check" data-answer="468"></div>
+  <details class="hint"><p>Mint a szita első bizonyításában: nézd meg, hányszor számolja a kifejezés azt az elemet, amely $0$, $1$, $2$, illetve $3$ halmaznak eleme!</p></details>
+  <details class="solution"><p>Vegyünk egy $x$ elemet, és számoljuk meg, hányszor szerepel a kifejezésben.</p>
+  <ul>
+    <li>Ha $x$ egyik halmaznak sem eleme: $0$-szor.</li>
+    <li>Ha pontosan egynek: az első sorban egyszer, a metszetekben egyszer sem: $1$.</li>
+    <li>Ha pontosan kettőnek: az első sorban kétszer, a kéttagú metszetek közül egyben szerepel: $2 - 2 \cdot 1 = 0$.</li>
+    <li>Ha mindháromnak: $3 - 2 \cdot 3 + 3 \cdot 1 = 0$.</li>
+  </ul>
+  <p>A kifejezés tehát pontosan azokat az elemeket számolja meg (mindegyiket egyszer), amelyek pontosan egy halmazba tartoznak.</p>
+  <p>A kidolgozott példa adataival ($|A| = 500$, $|B| = 333$, $|C| = 200$, a kéttagú metszetek $166$, $100$, $66$, a hármas $33$):
+  $$\begin{aligned} & 500 + 333 + 200 \\ & \quad - 2 \cdot (166 + 100 + 66) + 3 \cdot 33 \\ & = 1033 - 664 + 99 = 468. \end{aligned}$$</p></details>
+</div>
+
+<div class="exercise" data-difficulty="3">
+  <p>Hány olyan $(X;\,Y)$ rendezett pár van, amelyben $X$ és $Y$ az $\{1;\ 2;\ 3;\ 4;\ 5\}$ halmaz részhalmazai, és $X \subseteq Y$?</p>
+  <div class="check" data-answer="243"></div>
+  <details class="hint"><p>Ne a halmazokról, hanem az elemekről dönts! Egy elemre hányféle helyzet lehetséges, ha $X \subseteq Y$?</p></details>
+  <details class="solution"><p>Egy $(X;\,Y)$ párt egyértelműen meghatároz, hogy az egyes elemek benne vannak-e $X$-ben, illetve $Y$-ban. Ha $X \subseteq Y$, akkor egy elemre három lehetőség van: nincs $Y$-ban (és így $X$-ben sem); benne van $Y$-ban, de $X$-ben nem; benne van $X$-ben (és így $Y$-ban is). A negyedik eset – benne van $X$-ben, de $Y$-ban nem – a feltétel miatt kizárt.</p>
+  <p>Mind az öt elemről egymástól függetlenül háromféleképpen dönthetünk, így a szorzási szabály szerint $3^5 = 243$ ilyen pár van. (Általában $n$ elemű halmaznál $3^n$.)</p>
+  <p>Ellenőrzés kis esetre: az $\{1\}$ halmaznál a párok $(\emptyset;\,\emptyset)$, $(\emptyset;\,\{1\})$, $(\{1\};\,\{1\})$, vagyis $3 = 3^1$. ✓</p></details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="bizonyítás">
+  <p>a) Bizonyítsd be, hogy bármely $A$, $B$, $C$, $D$ halmazra
+  $$(A \times B) \cap (C \times D) = (A \cap C) \times (B \cap D).$$
+  b) Mutasd meg ellenpéldával, hogy a $(A \times B) \cup (C \times D) = (A \cup C) \times (B \cup D)$ egyenlőség nem mindig igaz! Mit jelent ez a koordináta-rendszerben?</p>
+  <details class="hint"><p>a) Mindkét oldal elemei rendezett párok. Mikor van egy $(x;\,y)$ pár a bal, illetve a jobb oldalon?</p></details>
+  <details class="solution"><p><strong>a)</strong> Mindkét oldal rendezett párokból áll. Egy $(x;\,y)$ pár pontosan akkor eleme a bal oldalnak, ha $(x;\,y) \in A \times B$ és $(x;\,y) \in C \times D$, vagyis ha $x \in A$, $y \in B$, $x \in C$ és $y \in D$. A jobb oldalnak pontosan akkor eleme, ha $x \in A \cap C$ és $y \in B \cap D$, vagyis ha $x \in A$, $x \in C$, $y \in B$ és $y \in D$. Ez ugyanaz a négy feltétel, tehát a két halmaznak ugyanazok az elemei.</p>
+  <p><strong>b)</strong> Legyen $A = B = \{1\}$ és $C = D = \{2\}$. Ekkor $(A \times B) \cup (C \times D) = \{(1;\,1);\ (2;\,2)\}$, két elem. A jobb oldal $\{1;\ 2\} \times \{1;\ 2\}$, amelynek négy eleme van: $(1;\,1)$, $(1;\,2)$, $(2;\,1)$, $(2;\,2)$. A két oldal különbözik.</p>
+  <p>Általában a bal oldal mindig része a jobb oldalnak, de lehet kisebb. A koordináta-rendszerben: két téglalap metszete mindig téglalap (ezt mondja az a) rész), két téglalap uniója viszont általában nem téglalap; az $(A \cup C) \times (B \cup D)$ ennél nagyobb, a „keresztbe” eső részeket is tartalmazza – a példában az $(1;\,2)$ és a $(2;\,1)$ pontot.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="bizonyítás">
+  <p>Bizonyítsd be, hogy ha $A$ és $B$ nem üres halmazok, és $A \times B = B \times A$, akkor $A = B$! Miért kell a nem üres feltétel?</p>
+  <details class="hint"><p>Indirekt módon: tegyük fel, hogy van $a \in A$, amely nincs $B$-ben. Készíts belőle egy olyan párt, amely $A \times B$-ben benne van, $B \times A$-ban nincs!</p></details>
+  <details class="solution"><p>Megmutatjuk, hogy $A \subseteq B$. Legyen $a \in A$ tetszőleges. Mivel $B$ nem üres, van egy $b \in B$ elem. Ekkor $(a;\,b) \in A \times B = B \times A$, tehát $(a;\,b) \in B \times A$. Ez azt jelenti, hogy a pár első tagja $B$-ből való: $a \in B$. Így $A$ minden eleme $B$-ben van: $A \subseteq B$.</p>
+  <p>Ugyanígy (az $A$ nem üres voltát használva) $B \subseteq A$: ha $b \in B$ és $a_0 \in A$, akkor $(b;\,a_0) \in B \times A = A \times B$, így $b \in A$. A kétirányú tartalmazásból $A = B$.</p>
+  <p>A feltétel nélkül az állítás hamis: ha $B = \emptyset$ és $A = \{1\}$, akkor $A \times B = \emptyset = B \times A$, pedig $A \ne B$. A bizonyításban éppen ott használtuk a feltételt, ahol egy $b \in B$ elemet választottunk.</p></details>
+</div>
+
+<h2>Összefoglalás</h2>
+<div class="box summary">
+  <ul>
+    <li><strong>Egyenlőség és részhalmaz:</strong> $A = B$, ha ugyanazok az elemeik; $A \subseteq B$, ha $A$ minden eleme $B$-ben van. $A = B$ pontosan akkor, ha $A \subseteq B$ és $B \subseteq A$ – ez a <em>kétirányú tartalmazás</em> módszere. Mindig $\emptyset \subseteq A$ és $A \subseteq A$.</li>
+    <li><strong>Műveletek:</strong> $A \cap B$ (és), $A \cup B$ (megengedő vagy), $A \setminus B$ (és nem), $\overline{A} = H \setminus A$ (nem; az alaphalmazon múlik). $A \setminus B = A \cap \overline{B}$.</li>
+    <li><strong>Azonosságok:</strong> az unió és a metszet felcserélhető és csoportosítható; mindkét irányban disztributív: $A \cap (B \cup C) = (A \cap B) \cup (A \cap C)$ és $A \cup (B \cap C) = (A \cup B) \cap (A \cup C)$. Bizonyítás: kétirányú tartalmazással vagy a $8$ rész végignézésével; cáfolat: ellenpéldával.</li>
+    <li><strong>De Morgan:</strong> $\overline{A \cup B} = \overline{A} \cap \overline{B}$ és $\overline{A \cap B} = \overline{A} \cup \overline{B}$.</li>
+    <li><strong>Elemszám:</strong> diszjunkt halmazokra $|A \cup B| = |A| + |B|$; $|A \setminus B| = |A| - |A \cap B|$; $|\overline{A}| = |H| - |A|$.</li>
+    <li><strong>Logikai szita:</strong> $|A \cup B| = |A| + |B| - |A \cap B|$, és $|A \cup B \cup C| = |A| + |B| + |C| - |A \cap B| - |A \cap C| - |B \cap C| + |A \cap B \cap C|$.</li>
+    <li><strong>Részhalmazok száma:</strong> egy $n$ elemű halmaznak $2^n$ részhalmaza van (minden elemről kétféleképpen döntünk).</li>
+    <li><strong>Descartes-szorzat:</strong> $A \times B = \{(a;\,b) \mid a \in A,\ b \in B\}$, ahol $(a;\,b) = (c;\,d)$ pontosan akkor, ha $a = c$ és $b = d$. $|A \times B| = |A| \cdot |B|$; általában $A \times B \ne B \times A$. A sík pontjai a koordinátáikkal rendezett párok.</li>
+  </ul>
+</div>
+
+</main>
+</body>
+</html>

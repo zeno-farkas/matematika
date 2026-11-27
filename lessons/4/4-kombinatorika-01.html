@@ -1,0 +1,611 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Permutációk, variációk, kombinációk</title>
+<link rel="stylesheet" href="../../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../vendor/jsxgraph/jsxgraph.css">
+<link rel="stylesheet" href="../../assets/css/main.css">
+<script defer src="../../vendor/katex/katex.min.js"></script>
+<script defer src="../../vendor/katex/contrib/auto-render.min.js"></script>
+<script defer src="../../vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../../curriculum/curriculum.js"></script>
+<script defer src="../../assets/js/app.js"></script>
+</head>
+<body data-lesson="4-kombinatorika-01">
+<main class="lesson">
+
+<h1>Permutációk, variációk, kombinációk</h1>
+<p class="lead">Az összeszámlálási feladatok többsége néhány alaptípusra vezethető vissza. Ebben a leckében két kérdéssel – <em>számít-e a sorrend?</em> és <em>lehet-e ismétlés?</em> – rendszerezzük őket, bebizonyítjuk a variációk képleteit, bevezetjük a binomiális együtthatót, és lottón, totón, kártyán próbáljuk ki az eszközöket.</p>
+
+<h2>Miért érdekes?</h2>
+<p>Egy biciklilakaton négy tárcsa van, mindegyiken a $0, 1, \ldots, 9$ számjegyek. Ugyanebből a tíz számjegyből négy különböző kérdést is feltehetünk:</p>
+<ol>
+  <li>Hányféle kód állítható be a lakaton?</li>
+  <li>Hányféle olyan kód van, amelyben a négy számjegy mind különböző?</li>
+  <li>Tíz kártyára felírjuk a tíz számjegyet, és kihúzunk közülük négyet. Hányféle lehet a kihúzott négy kártya, ha csak az számít, melyik négy?</li>
+  <li>Hányféle sorrendben rakhatjuk ki egymás mellé mind a tíz kártyát?</li>
+</ol>
+<p>A válaszok: $10\,000$, $5040$, $210$ és $3\,628\,800$. Mind a négy kérdés ugyanarról a tíz számjegyről szól, a válaszok mégis nagyon különböznek – mert a kérdések két apró, de döntő részletben különböznek egymástól. Ha ezt a két részletet mindig észrevesszük, akkor a feladatok jelentős része néhány képlettel megoldható. A lecke végén mind a négy választ indokolni tudod.</p>
+
+<h2>Ismétlés: amit már tudunk</h2>
+<ul>
+  <li><strong>Szorzási szabály.</strong> Ha egy választás egymás utáni lépésekből áll, és minden lépésben – bármit választottunk is korábban – ugyanannyi a lehetőség, akkor az összes lehetőség száma a lépések lehetőségszámainak szorzata.</li>
+  <li><strong>Permutáció.</strong> $n$ különböző elem egy sorba rendezése. Számuk $n! = n\cdot(n-1)\cdot\ldots\cdot 2\cdot 1$; megállapodás szerint $0! = 1$. Ha az elemek között egyformák is vannak (<em>ismétléses permutáció</em>), akkor az egyforma elemek felcserélése nem ad új sorrendet, ezért osztunk: például a MAMA szó betűiből $\frac{4!}{2!\cdot 2!} = 6$ „szó” rakható ki.</li>
+  <li><strong>Kiválasztások</strong> (<a href="../3/3-kombinatorika-02.html">Kiválasztások</a>). $n$ különböző elemből $k$-t sorrendben $n(n-1)\cdots(n-k+1)$-féleképpen választhatunk ki ($k$ tényező); sorrend nélkül ennek $k!$-ad részét kapjuk, mert minden $k$ elemű csoportot $k!$-szor számoltunk.</li>
+  <li><strong>Halmazok</strong> (<a href="4-logika-01.html">Halmazok és halmazműveletek</a>). Részhalmaz, komplementer, elemszám ($|A|$); egy $n$ elemű halmaznak $2^n$ részhalmaza van; a rendezett pár $(a;\,b)$, amelyben – a halmazzal ellentétben – számít a sorrend.</li>
+</ul>
+
+<h2>Két kérdés: sorrend és ismétlés</h2>
+<p>A kiválasztási feladatokban mindig van egy <strong>alaphalmaz</strong> ($n$ elem, amelyek közül választunk), és tudjuk, hány elemet választunk ($k$ darabot). A feladat típusát ezután két kérdés dönti el.</p>
+
+<div class="box def" data-title="sorrend, ismétlés">
+  <p><strong>Számít a sorrend</strong>, ha a kiválasztott elemek <em>helye vagy szerepe</em> különböző (első, második, …; elnök, titkár; a kód első, második tárcsája). Ilyenkor két kiválasztás akkor egyezik meg, ha ugyanazok az elemek ugyanabban a sorrendben szerepelnek bennük. <strong>Nem számít a sorrend</strong>, ha a kiválasztottak egyenrangúak; ekkor csak az számít, mely elemek kerültek be, vagyis egy kiválasztás az alaphalmaz egy részhalmaza.</p>
+  <p><strong>Lehet ismétlés</strong>, ha ugyanazt az elemet többször is kiválaszthatjuk (a kód két tárcsáján lehet ugyanaz a számjegy; a kihúzott golyót visszatesszük, mielőtt újra húzunk). <strong>Nincs ismétlés</strong>, ha minden elem legfeljebb egyszer kerülhet sorra (egy ember nem lehet egyszerre elnök és titkár; a kihúzott kártyát nem tesszük vissza).</p>
+</div>
+
+<p>A két kérdés négy esetet ad. Ezek közül hármat ebben a leckében tárgyalunk:</p>
+
+<table>
+  <thead><tr><th></th><th>számít a sorrend</th><th>nem számít a sorrend</th></tr></thead>
+  <tbody>
+    <tr><th>nincs ismétlés</th>
+      <td><strong>(ismétlés nélküli) variáció</strong><br>$\dfrac{n!}{(n-k)!}$<br><small>ha $k = n$: <strong>permutáció</strong>, $n!$</small></td>
+      <td><strong>(ismétlés nélküli) kombináció</strong><br>$\dbinom{n}{k}$<br>$\dfrac{n!}{k!\,(n-k)!}$</td></tr>
+    <tr><th>lehet ismétlés</th>
+      <td><strong>ismétléses variáció</strong><br>$n^k$</td>
+      <td><strong>ismétléses kombináció</strong><br><small>később tanuljuk</small></td></tr>
+  </tbody>
+</table>
+
+<div class="box method" data-title="a feladattípus felismerése">
+  <ol>
+    <li><strong>Miből választunk, és hányat?</strong> Állapítsd meg az alaphalmazt ($n$) és a kiválasztott elemek számát ($k$)!</li>
+    <li><strong>Cserepróba (sorrend).</strong> Cseréld fel két kiválasztott elem helyét vagy szerepét! Ha így más eredmény adódik (az $1234$ és a $2134$ más kód), akkor számít a sorrend; ha ugyanaz (a $\{1;\ 2;\ 3;\ 4\}$ és a $\{2;\ 1;\ 3;\ 4\}$ kártyanégyes ugyanaz), akkor nem.</li>
+    <li><strong>Ismétléspróba.</strong> Előfordulhat-e, hogy ugyanaz az elem kétszer szerepel? (A $1111$ jó kód; két egyforma kártyát viszont nem húzhatunk, mert csak egy van mindegyikből.)</li>
+    <li><strong>Ha a feladat összetett,</strong> bontsd lépésekre (szorzási szabály), esetekre (összeadási szabály), vagy számold meg a <em>rossz</em> eseteket, és vond le őket az összesből (kiegészítés).</li>
+  </ol>
+</div>
+
+<div class="box example" data-title="négy kérdés a tíz számjegyről">
+  <p>Oldjuk meg a bevezető négy kérdését! Az alaphalmaz mindig a tíz számjegy, $n = 10$.</p>
+  <ol>
+    <li><strong>Lakatkód.</strong> $k = 4$ tárcsa. A sorrend számít ($1234 \ne 2134$), és lehet ismétlés ($1111$ is kód): ismétléses variáció. Mind a négy tárcsán $10$ lehetőség, a szorzási szabály szerint $10\cdot 10\cdot 10\cdot 10 = 10^4 = 10\,000$.</li>
+    <li><strong>Különböző jegyű kód.</strong> A sorrend számít, ismétlés nincs: ismétlés nélküli variáció. $10\cdot 9\cdot 8\cdot 7 = 5040$.</li>
+    <li><strong>Négy kártya.</strong> A sorrend nem számít, ismétlés nincs: kombináció, vagyis a tízelemű halmaz négyelemű részhalmazai. $\dfrac{10\cdot 9\cdot 8\cdot 7}{4!} = \dfrac{5040}{24} = 210$.</li>
+    <li><strong>Mind a tíz kártya sorban.</strong> A sorrend számít, ismétlés nincs, és mind a $10$ elemet felhasználjuk ($k = n$): permutáció. $10! = 3\,628\,800$.</li>
+  </ol>
+  <p><em>Mire figyeljünk?</em> A 2. és a 3. kérdés aránya $5040 : 210 = 24 = 4!$: minden kártyanégyesből $4!$ különböző kód rakható ki.</p>
+</div>
+
+<details class="more"><summary>Kitekintés: a negyedik eset, az ismétléses kombináció</summary>
+  <p>A fagyizóban $5$-féle fagylalt van, és $3$ gombócot kérünk egy kehelybe. A gombócok sorrendje nem számít (egy kehelyben vannak), de ugyanabból az ízből többet is kérhetünk. Ez a táblázat negyedik mezője. Csábító volna a „sorrendes” $5^3 = 125$ lehetőséget $3!$-sal osztani, de $\frac{125}{6}$ nem is egész szám! Az ok: az osztás elve csak akkor működik, ha minden kelyhet <em>ugyanannyiszor</em> számoltunk. A csokoládé–vanília–eper kelyhet a sorrendes számolás $6$-szor tartalmazza, a három csokoládés kelyhet viszont csak egyszer. Az ilyen feladatokra egy későbbi szinten egy ügyes ötlettel kapunk képletet (itt a válasz $35$).</p>
+</details>
+
+<h2>Variációk</h2>
+
+<h3>Ismétlés nélküli variáció</h3>
+<div class="box def" data-title="ismétlés nélküli variáció">
+  <p>Legyen $n$ különböző elemünk és $0 \le k \le n$ egész szám. Ha közülük $k$ elemet sorrendben választunk ki úgy, hogy minden elemet legfeljebb egyszer választhatunk, akkor az $n$ elem egy <strong>$k$-adosztályú (ismétlés nélküli) variációját</strong> kapjuk. Ez éppen az, amit a <a href="../3/3-kombinatorika-02.html">Kiválasztások</a> leckében sorrendes kiválasztásnak neveztünk.</p>
+</div>
+
+<div class="box thm" data-title="az ismétlés nélküli variációk száma">
+  <p>$n$ különböző elem $k$-adosztályú ismétlés nélküli variációinak száma
+  $$n\cdot(n-1)\cdot\ldots\cdot(n-k+1) = \frac{n!}{(n-k)!}.$$</p>
+</div>
+<div class="box proof">
+  <p><strong>A szorzat alak.</strong> Az első elemet $n$-féleképpen választhatjuk, a másodikat – bármi volt is az első – $n-1$-féleképpen, …, a $k$-adikat $n-(k-1) = n-k+1$-féleképpen, mert addigra már $k-1$ elem foglalt. A szorzási szabály szerint a variációk száma a $k$ tényezős $n(n-1)\cdots(n-k+1)$ szorzat.</p>
+  <p><strong>A faktoriálisos alak.</strong> Az $n!$ szorzatot vágjuk ketté az $(n-k+1)$-es tényező után:
+  $$\begin{aligned} n! &= \underbrace{n(n-1)\cdots(n-k+1)}_{k \text{ tényező}} \\ &\quad\cdot \underbrace{(n-k)\cdots 2\cdot 1}_{(n-k)!}. \end{aligned}$$
+  Ha mindkét oldalt elosztjuk $(n-k)!$-sal (ami nem $0$), éppen a bizonyítandó egyenlőséget kapjuk. (Ha $k = n$, a második rész üres; ekkor is igaz marad az egyenlőség, mert $(n-n)! = 0! = 1$.)</p>
+</div>
+
+<div class="box note">
+  <p><strong>Két szélső eset.</strong> Ha $k = n$, akkor $\frac{n!}{0!} = n!$: az $n$-edosztályú variáció nem más, mint az $n$ elem egy <strong>permutációja</strong>. Ha $k = 0$, akkor $\frac{n!}{n!} = 1$: semmit sem választani pontosan egyféleképpen lehet. A $0! = 1$ megállapodás tehát itt is pont azt adja, amit kell.</p>
+  <p><strong>Melyik alakot használjuk?</strong> Számoláshoz a szorzat alak kényelmesebb ($\frac{20!}{17!}$ helyett egyszerűen $20\cdot 19 \cdot 18 = 6840$), elméleti átalakításokhoz a faktoriálisos. Egyes tankönyvek a variációk számát $V_n^k$-val jelölik.</p>
+</div>
+
+<h3>Ismétléses variáció</h3>
+<p>A lakatkódnál ugyanaz a számjegy több tárcsán is szerepelhet. A kód tehát négy számjegy <em>sorozata</em>, amelyben ismétlődés is lehet. A rendezett pár fogalmát ehhez kell kiterjesztenünk.</p>
+
+<div class="box def" data-title="rendezett $k$-as, ismétléses variáció">
+  <p>Ha $k \ge 1$, akkor $k$ elem rendezett listáját, amelyben számít a sorrend és ismétlődés is lehet, <strong>rendezett $k$-asnak</strong> nevezzük, jele $(a_1;\, a_2;\, \ldots;\, a_k)$. Két rendezett $k$-as akkor egyenlő, ha minden helyen ugyanaz az elem áll bennük. Egy $A$ halmaz elemeiből képzett összes rendezett $k$-as halmazát $A^k$-val jelöljük (így $A^2 = A \times A$, ahogy már ismerjük).</p>
+  <p>Ha $A$ egy $n$ elemű halmaz, akkor az $A^k$ elemeit az $n$ elem <strong>$k$-adosztályú ismétléses variációinak</strong> nevezzük.</p>
+</div>
+
+<div class="box thm" data-title="az ismétléses variációk száma">
+  <p>$n$ elem $k$-adosztályú ismétléses variációinak száma $n^k$, vagyis $|A^k| = |A|^k$.</p>
+</div>
+<div class="box proof">
+  <p>Egy $(a_1;\, a_2;\, \ldots;\, a_k)$ rendezett $k$-ast $k$ egymás utáni döntéssel készítünk el: $a_1$-et, aztán $a_2$-t, …, végül $a_k$-t választjuk ki. Mivel ismétlés megengedett, minden lépésben – bármit választottunk is korábban – mind az $n$ elem választható. A rendezett $k$-asok egyenlőségének definíciója szerint különböző döntéssorozatok különböző $k$-asokat adnak, és minden $k$-as előáll valamelyik döntéssorozatból. A szorzási szabály szerint a számuk
+  $$\underbrace{n \cdot n \cdot \ldots \cdot n}_{k \text{ tényező}} = n^k.$$</p>
+</div>
+
+<div class="box note">
+  <p>Ismétléses variációnál $k$ <em>nagyobb is lehet</em> $n$-nél: egy $10$ kérdéses igaz–hamis tesztet $2^{10} = 1024$-féleképpen lehet kitölteni ($n = 2$, $k = 10$). Ismétlés nélkül ez lehetetlen volna: $2$ elemből nem lehet $10$ különbözőt választani.</p>
+  <p>A <strong>visszatevéses húzás</strong> mindig ismétléses variáció: ha egy $n$ golyót tartalmazó dobozból $k$-szor húzunk, és minden húzás után visszatesszük a golyót, a húzások sorozata $n^k$-féle lehet. Visszatevés nélkül $\frac{n!}{(n-k)!}$-féle.</p>
+</div>
+
+<div class="box example" data-title="rendszámtáblák">
+  <p><strong>Feladat.</strong> Egy ország rendszámtábláin három betű, utána három számjegy áll (például ABC-123). Hány különböző rendszám készíthető, ha a betűk az angol ábécé $26$ betűjéből valók? Hány olyan van ezek közül, amelyben a három betű különböző, és a három számjegy is különböző?</p>
+  <p><strong>Gondolkodjunk!</strong> A rendszám hat egymás utáni döntés. A sorrend számít (ABC ≠ BAC). Az első kérdésben ismétlés is lehet (AAA-111).</p>
+  <p><strong>Számolás.</strong> A betűrész $26^3$-féle, a számrész $10^3$-féle, így
+  $$26^3 \cdot 10^3 = 17\,576 \cdot 1000 = 17\,576\,000.$$
+  Ha a betűk is, a számjegyek is különbözők (ismétlés nélküli variációk):
+  $$\begin{aligned} (26\cdot 25\cdot 24) \cdot (10\cdot 9\cdot 8) &= 15\,600 \cdot 720 \\ &= 11\,232\,000. \end{aligned}$$</p>
+  <p><em>Mire figyeljünk?</em> A betűrész és a számrész külön-külön variáció, a kettőt a szorzási szabály kapcsolja össze. Egy feladatban több típus is előfordulhat.</p>
+</div>
+
+<div class="box example" data-title="van-e ismétlődő számjegy?">
+  <p><strong>Feladat.</strong> A lakat négyjegyű kódjai közül hányban van legalább két egyforma számjegy?</p>
+  <p><strong>Gondolkodjunk!</strong> A „legalább két egyforma” sok esetet jelent (két egyforma, két pár, három egyforma, négy egyforma…). Az ellentéte viszont egyszerű: „mind a négy különböző”.</p>
+  <p><strong>Számolás (kiegészítéssel).</strong> Összes kód: $10^4 = 10\,000$. Ezek közül csupa különböző jegyű: $10\cdot 9\cdot 8\cdot 7 = 5040$. A többi kódban van ismétlődés:
+  $$10\,000 - 5040 = 4960.$$</p>
+  <p><em>Mire figyeljünk?</em> A két variációs képlet gyakran együtt jelenik meg: $n^k$ az összes, $\frac{n!}{(n-k)!}$ az ismétlés nélküli esetek száma, a különbségük az ismétlést tartalmazó esetek száma.</p>
+</div>
+
+<h2>Kombinációk és a binomiális együttható</h2>
+<p>Ha nem számít a sorrend, és nincs ismétlés, akkor egy kiválasztás nem más, mint az alaphalmaz egy részhalmaza. A részhalmazok számára ezért külön nevet és jelölést vezetünk be – ezek a matematika talán legfontosabb számai.</p>
+
+<div class="box def" data-title="kombináció, binomiális együttható">
+  <p>Legyen $n \ge 0$ és $0 \le k \le n$ egész. Egy $n$ elemű halmaz egy $k$ elemű részhalmazát az $n$ elem egy <strong>$k$-adosztályú (ismétlés nélküli) kombinációjának</strong> nevezzük.</p>
+  <p>Az $n$ elemű halmaz $k$ elemű részhalmazainak számát $\dbinom{n}{k}$-val jelöljük, és így olvassuk: „<strong>$n$ alatt a $k$</strong>”. Ezeket a számokat <strong>binomiális együtthatóknak</strong> nevezzük.</p>
+</div>
+
+<p>A $\binom{n}{k}$ szám nem függ attól, hogy <em>milyen</em> elemekből áll a halmaz, csak attól, hogy hány eleme van: ha két halmaznak ugyanannyi eleme van, az elemeket párba állíthatjuk, és ez a párosítás a részhalmazokat is párba állítja. Néhány érték azonnal leolvasható a definícióból:</p>
+<ul>
+  <li>$\binom{n}{0} = 1$: egyetlen $0$ elemű részhalmaz van, az üres halmaz.</li>
+  <li>$\binom{n}{n} = 1$: egyetlen $n$ elemű részhalmaz van, maga a halmaz.</li>
+  <li>$\binom{n}{1} = n$: az egyelemű részhalmazok az $\{x\}$ halmazok, minden elemhez egy.</li>
+  <li>$\binom{n}{2} = \frac{n(n-1)}{2}$: ez a párok száma, amelyet a kézfogásoknál már kiszámoltunk.</li>
+</ul>
+
+<p>Írjuk fel egy négyelemű halmaz, $\{a;\ b;\ c;\ d\}$ összes részhalmazát elemszám szerint csoportosítva!</p>
+
+<figure class="svg wide">
+  <svg viewBox="0 0 560 300" role="img" aria-label="Az a, b, c, d elemű halmaz részhalmazai öt oszlopban, elemszám szerint: 1, 4, 6, 4, 1 darab. Az egymás komplementereit alkotó halmazok azonos színűek.">
+    <g font-size="16" text-anchor="middle" fill="var(--fg-muted)">
+      <text x="56" y="24">0 elemű</text><text x="168" y="24">1 elemű</text><text x="280" y="24">2 elemű</text><text x="392" y="24">3 elemű</text><text x="504" y="24">4 elemű</text>
+    </g>
+    <g font-size="17" text-anchor="middle" fill="currentColor" font-weight="700">
+      <text x="56" y="48">1 db</text><text x="168" y="48">4 db</text><text x="280" y="48">6 db</text><text x="392" y="48">4 db</text><text x="504" y="48">1 db</text>
+    </g>
+    <line x1="10" y1="62" x2="550" y2="62" stroke="var(--fg-muted)" stroke-width="1"/>
+    <g font-size="19" text-anchor="middle">
+      <text x="56" y="92" fill="var(--fg-muted)">∅</text>
+      <text x="168" y="92" fill="var(--blue)">{a}</text>
+      <text x="168" y="130" fill="var(--green)">{b}</text>
+      <text x="168" y="168" fill="var(--orange)">{c}</text>
+      <text x="168" y="206" fill="var(--purple)">{d}</text>
+      <text x="280" y="92" fill="var(--red)">{a; b}</text>
+      <text x="280" y="130" fill="var(--pink)">{a; c}</text>
+      <text x="280" y="168" fill="var(--brown)">{a; d}</text>
+      <text x="280" y="206" fill="var(--brown)">{b; c}</text>
+      <text x="280" y="244" fill="var(--pink)">{b; d}</text>
+      <text x="280" y="282" fill="var(--red)">{c; d}</text>
+      <text x="392" y="92" fill="var(--blue)">{b; c; d}</text>
+      <text x="392" y="130" fill="var(--green)">{a; c; d}</text>
+      <text x="392" y="168" fill="var(--orange)">{a; b; d}</text>
+      <text x="392" y="206" fill="var(--purple)">{a; b; c}</text>
+      <text x="504" y="92" fill="var(--fg-muted)">{a; b; c; d}</text>
+    </g>
+  </svg>
+  <figcaption>A négyelemű halmaz részhalmazai elemszám szerint: $\binom{4}{0} = 1$, $\binom{4}{1} = 4$, $\binom{4}{2} = 6$, $\binom{4}{3} = 4$, $\binom{4}{4} = 1$ (és valóban mind a $2^4 = 16$ részhalmaz szerepel). Az <em>azonos színű</em> halmazok egymás komplementerei. Figyeld meg, hogy az oszlopok tükörképei egymásnak – ennek okát hamarosan látni fogjuk.</figcaption>
+</figure>
+
+<div class="box thm" data-title="a binomiális együttható képlete">
+  <p>Ha $0 \le k \le n$ egészek, akkor
+  $$\begin{aligned} \binom{n}{k} &= \frac{n(n-1)\cdots(n-k+1)}{k!} \\ &= \frac{n!}{k!\,(n-k)!}. \end{aligned}$$</p>
+</div>
+<div class="box proof">
+  <p>Számoljuk meg az $n$ elem $k$-adosztályú ismétlés nélküli variációit kétféleképpen!</p>
+  <p><strong>Egyrészt</strong> a variációs tétel szerint a számuk $\frac{n!}{(n-k)!}$.</p>
+  <p><strong>Másrészt</strong> minden variáció két lépésben is elkészíthető: először kiválasztjuk, <em>mely</em> $k$ elem szerepel benne ($\binom{n}{k}$ lehetőség), azután ezt a $k$ elemet sorba rendezzük ($k!$ lehetőség, akármelyik $k$ elemet választottuk is). Minden variáció pontosan egyféleképpen áll elő így: az elemei megadják a részhalmazt, a sorrendjük a sorba rendezést. A szorzási szabály szerint a variációk száma $\binom{n}{k}\cdot k!$.</p>
+  <p>Ugyanazt számoltuk meg kétféleképpen, tehát
+  $$\binom{n}{k}\cdot k! = \frac{n!}{(n-k)!},$$
+  és $k!$-sal osztva kapjuk a második alakot. Az első alak abból következik, hogy $\frac{n!}{(n-k)!} = n(n-1)\cdots(n-k+1)$.</p>
+</div>
+
+<div class="box note">
+  <p><strong>A szélső esetekben is működik.</strong> $k = 0$-ra a képlet $\frac{n!}{0!\, n!} = 1$-et, $k = n$-re $\frac{n!}{n!\, 0!} = 1$-et ad – egyezésben a definícióval. Itt is a $0! = 1$ megállapodás teszi a képletet érvényessé.</p>
+  <p><strong>Számolási tanács.</strong> Számolásnál az első alakot használd, és egyszerűsíts, mielőtt szoroznál:
+  $$\begin{aligned} \binom{12}{4} &= \frac{12\cdot 11\cdot 10\cdot 9}{4\cdot 3\cdot 2\cdot 1} \\ &= \frac{12}{4\cdot 3}\cdot\frac{10}{2}\cdot 11\cdot 9 \\ &= 1\cdot 5\cdot 99 = 495. \end{aligned}$$
+  Az eredmény mindig egész, hiszen darabszám. Ebből egy számelméleti érdekesség is következik: $k$ egymást követő pozitív egész szám szorzata mindig osztható $k!$-sal.</p>
+  <p>Egyes tankönyvek $\binom{n}{k}$ helyett a $C_n^k$ jelölést is használják.</p>
+</div>
+
+<div class="box history">
+  <p>A $\binom{n}{k}$ jelölést Andreas von Ettingshausen osztrák matematikus és fizikus vezette be 1826-ban. A „binomiális együttható” nevet onnan kapták ezek a számok, hogy egy kéttagú kifejezés (latinul <em>binomium</em>) hatványainak kifejtésében együtthatóként jelennek meg – erről szól a következő lecke.</p>
+</div>
+
+<h2>A szimmetria: $\binom{n}{k} = \binom{n}{n-k}$</h2>
+<p>A fenti ábrán az $1$ elemű és a $3$ elemű részhalmazok száma egyaránt $4$, és ez nem véletlen: egy csapat kiválasztása ugyanaz, mint annak kiválasztása, hogy <em>ki nem</em> kerül be a csapatba.</p>
+
+<div class="box thm" data-title="a binomiális együtthatók szimmetriája">
+  <p>Ha $0 \le k \le n$ egészek, akkor
+  $$\binom{n}{k} = \binom{n}{n-k}.$$</p>
+</div>
+<div class="box proof">
+  <p><strong>Első bizonyítás (komplementerrel).</strong> Legyen $H$ egy $n$ elemű halmaz. Rendeljük hozzá minden $k$ elemű $A \subseteq H$ részhalmazhoz a komplementerét, $\overline{A} = H \setminus A$-t. Ennek $|H| - |A| = n - k$ eleme van, tehát $(n-k)$ elemű részhalmaz. A hozzárendelés:</p>
+  <ul>
+    <li><em>különböző halmazokhoz különbözőt rendel:</em> ha $\overline{A} = \overline{B}$, akkor ezek komplementere is egyenlő, és mivel $\overline{\overline{A}} = A$, ebből $A = B$;</li>
+    <li><em>minden $(n-k)$ elemű részhalmazt elér:</em> ha $|B| = n-k$, akkor $\overline{B}$ egy $k$ elemű halmaz, és ennek a komplementere éppen $B$.</li>
+  </ul>
+  <p>A $k$ elemű és az $(n-k)$ elemű részhalmazok tehát kölcsönösen egyértelműen párba állíthatók, így ugyanannyian vannak.</p>
+  <p><strong>Második bizonyítás (a képlettel).</strong> A képletbe $k$ helyére $n-k$-t írva
+  $$\begin{aligned} \binom{n}{n-k} &= \frac{n!}{(n-k)!\,\big(n-(n-k)\big)!} \\ &= \frac{n!}{(n-k)!\,k!} = \binom{n}{k}, \end{aligned}$$
+  mert a nevezőben csak a két tényező sorrendje cserélődött fel.</p>
+</div>
+
+<p>Az első bizonyítás többet mond a másodiknál: nemcsak azt látjuk, <em>hogy</em> a két szám egyenlő, hanem azt is, <em>miért</em>. Próbáld ki az alábbi ábrán! Végiglépkedhetsz egy $n$ elemű halmaz összes $k$ elemű részhalmazán; minden kiválasztott (kék) halmazhoz ott van a kimaradt (narancs) elemek $(n-k)$ elemű halmaza.</p>
+
+<figure class="geo" data-bbox="-0.5,7.0,10.5,-1.0" data-hint="Az n és a k értékét a −/+ gombokkal állíthatod; az „előző” és a „következő” gombbal lépkedhetsz a részhalmazok között.">
+  <script type="text/geo">
+    const narrow = b.canvasWidth < 480, fs = narrow ? 13 : 16;
+    const T = {fixed: true, highlight: false};
+    const u = 11 / b.canvasWidth;            // ennyi egység egy képpont
+    let n = 5, k = 2, idx = 0, list = [];
+    const build = () => {
+      list = [];
+      const rec = (start, cur) => {
+        if (cur.length === k) { list.push(cur.slice()); return; }
+        for (let i = start; i <= n; i++) { cur.push(i); rec(i + 1, cur); cur.pop(); }
+      };
+      rec(1, []);
+      idx = 0;
+    };
+    build();
+    const isIn = (i) => list[idx].includes(i);
+    const comp = () => { const r = []; for (let i = 1; i <= n; i++) if (!isIn(i)) r.push(i); return r; };
+    const setStr = (a) => (a.length ? '{' + a.join('; ') + '}' : '∅');
+    const span = (c, t) => '<span style="color:' + c + '">' + t + '</span>';
+    const step = narrow ? 1.12 : 1.15;
+    const X = (i) => 5 + (i - (n + 1) / 2) * step;
+    const HIDE = -100;
+    const btn = (x, y, label, fn) => {
+      const e = b.create('button', [x, y, label, () => { fn(); b.update(); }], {fixed: true, fontSize: fs});
+      e.rendNodeButton.className = 'btn';
+      return e;
+    };
+    const x0 = -0.3, yTop = 6.3;
+    b.create('text', [x0, yTop, () => 'n = ' + n], {...T, anchorY: 'middle', fontSize: fs});
+    btn(x0 + 52 * u, yTop, '−', () => { if (n > 1) { n--; if (k > n) k = n; build(); } });
+    btn(x0 + 96 * u, yTop, '+', () => { if (n < 8) { n++; build(); } });
+    b.create('text', [x0 + 160 * u, yTop, () => 'k = ' + k], {...T, anchorY: 'middle', fontSize: fs});
+    btn(x0 + 212 * u, yTop, '−', () => { if (k > 0) { k--; build(); } });
+    btn(x0 + 256 * u, yTop, '+', () => { if (k < n) { k++; build(); } });
+
+    for (let i = 1; i <= 8; i++) {
+      b.create('point', [() => (i <= n ? X(i) : HIDE), 5.0], {...T, name: '', face: 'o', size: narrow ? 13 : 17,
+        fillColor: () => (isIn(i) ? C.blue : C.orange), fillOpacity: 0.3,
+        strokeColor: () => (isIn(i) ? C.blue : C.orange), strokeWidth: 2.5, showInfobox: false});
+      b.create('text', [() => (i <= n ? X(i) : HIDE), 5.0, '' + i], {...T, anchorX: 'middle', anchorY: 'middle', fontSize: fs, strokeColor: C.fg});
+      b.create('text', [() => (i <= n ? X(i) : HIDE), 3.85, () => (isIn(i) ? '1' : '0')],
+        {...T, anchorX: 'middle', anchorY: 'middle', fontSize: fs, strokeColor: () => (isIn(i) ? C.blue : C.orange)});
+    }
+    b.create('text', [x0, 3.85, 'kód:'], {...T, anchorY: 'middle', fontSize: narrow ? 12 : 14, strokeColor: C.muted});
+    b.create('text', [x0, 2.75, () => span(C.blue, 'kiválasztott (' + k + ' elem): ' + setStr(list[idx]))], {...T, anchorY: 'middle', fontSize: fs});
+    b.create('text', [x0, 2.05, () => span(C.orange, 'kimaradt (' + (n - k) + ' elem): ' + setStr(comp()))], {...T, anchorY: 'middle', fontSize: fs});
+    b.create('text', [x0, 1.2, () => 'A részhalmaz sorszáma: ' + (idx + 1) + ' / ' + list.length], {...T, anchorY: 'middle', fontSize: fs});
+    b.create('text', [x0, 0.5, () => '(' + n + ' alatt a ' + k + ') = (' + n + ' alatt a ' + (n - k) + ') = ' + list.length],
+      {...T, anchorY: 'middle', fontSize: fs, strokeColor: C.purple});
+    btn(x0, -0.45, '◀ előző', () => { idx = (idx + list.length - 1) % list.length; });
+    btn(x0 + 110 * u, -0.45, 'következő ▶', () => { idx = (idx + 1) % list.length; });
+  </script>
+  <figcaption>Minden kék (kiválasztott) halmazhoz egyetlen narancs (kimaradt) halmaz tartozik, és fordítva: a $k$ elemű és az $(n-k)$ elemű részhalmazok párba állnak. A „kód” sorban az $1$ a kiválasztott, a $0$ a kimaradt elemet jelöli – erről a következő szakasz szól.</figcaption>
+</figure>
+
+<div class="box example" data-title="nagy számok a szimmetriával">
+  <p><strong>Feladat.</strong> Számítsuk ki $\binom{100}{98}$ értékét!</p>
+  <p><strong>Megoldás.</strong> A képlet első alakjában $98$ tényezőt kellene felírni. A szimmetria szerint viszont
+  $$\binom{100}{98} = \binom{100}{2} = \frac{100\cdot 99}{2} = 4950.$$
+  Szavakkal: $100$ emberből $98$-at kiválasztani ugyanannyiféleképpen lehet, mint azt a $2$ embert kiválasztani, aki kimarad.</p>
+  <p><em>Mire figyeljünk?</em> Számolás előtt mindig érdemes megnézni, hogy $k$ vagy $n-k$ a kisebb, és azzal számolni.</p>
+</div>
+
+<h2>A részhalmazok száma és a 0–1 sorozatok</h2>
+<p>Hogy egy $n$ elemű halmaznak összesen $2^n$ részhalmaza van, azt a <a href="4-logika-01.html">Halmazok és halmazműveletek</a> leckében már beláttuk. Most ugyanezt a variációk nyelvén fogalmazzuk meg, és ebből a binomiális együtthatókra is új rálátást kapunk.</p>
+
+<p>Számozzuk meg a halmaz elemeit: $H = \{1;\ 2;\ \ldots;\ n\}$. Egy $A \subseteq H$ részhalmazhoz rendeljük hozzá azt az $n$ hosszú, $0$-kból és $1$-esekből álló sorozatot (rendezett $n$-est), amelynek $i$-edik tagja $1$, ha $i \in A$, és $0$, ha $i \notin A$. Ez a részhalmaz <strong>kódja</strong>. Például $n = 5$ esetén
+$$\{1;\ 3\} \;\longleftrightarrow\; 10100, \qquad \emptyset \;\longleftrightarrow\; 00000.$$
+Különböző részhalmazok kódja különböző (valamelyik elemnél eltérnek), és minden $0$–$1$ sorozat egy részhalmaz kódja (azoké az elemeké, amelyek helyén $1$ áll). A részhalmazok és az $n$ hosszú $0$–$1$ sorozatok tehát kölcsönösen egyértelműen megfeleltethetők egymásnak.</p>
+
+<div class="box thm" data-title="a részhalmazok száma">
+  <ol>
+    <li>Egy $n$ elemű halmaznak $2^n$ részhalmaza van.</li>
+    <li>Egy $n$ elemű halmaz $k$ elemű részhalmazainak száma megegyezik az olyan $n$ hosszú $0$–$1$ sorozatok számával, amelyekben pontosan $k$ darab $1$-es van.</li>
+  </ol>
+</div>
+<div class="box proof">
+  <p>1. Az $n$ hosszú $0$–$1$ sorozatok a $\{0;\ 1\}$ kételemű halmaz $n$-edosztályú ismétléses variációi, számuk tehát $2^n$. A kölcsönösen egyértelmű megfeleltetés miatt ugyanennyi részhalmaz van.</p>
+  <p>2. A $k$ elemű részhalmazok kódjában pontosan $k$ helyen áll $1$-es, és fordítva: a pontosan $k$ darab $1$-est tartalmazó sorozatok $k$ elemű részhalmazok kódjai. A megfeleltetés tehát ezt a két halmazt is párba állítja.</p>
+</div>
+
+<p>A 2. állítás egy <strong>második bizonyítást</strong> ad a binomiális együttható képletére. A pontosan $k$ darab $1$-est és $n-k$ darab $0$-t tartalmazó sorozatok ugyanis $n$ elem ismétléses permutációi, ahol két fajta elem van ($k$ egyforma $1$-es és $n-k$ egyforma $0$). Ezek számát már ismerjük:
+$$\binom{n}{k} = \frac{n!}{k!\,(n-k)!}.$$
+Ugyanez a kép a szimmetriát is megmutatja: ha a kódban minden $1$-est $0$-ra, minden $0$-t $1$-esre cserélünk, éppen a komplementer kódját kapjuk.</p>
+
+<div class="box example" data-title="pontosan hét jó válasz">
+  <p><strong>Feladat.</strong> Egy $10$ kérdéses igaz–hamis tesztet kitöltünk (minden kérdésre válaszolunk). Hányféle kitöltés van összesen? Hány olyan kitöltés van, amelyben pontosan $7$ válasz helyes?</p>
+  <p><strong>Megoldás.</strong> Minden kitöltés egy $10$ hosszú, I és H betűkből álló sorozat: $2^{10} = 1024$ kitöltés van. Egy kitöltésnél jelöljük $1$-gyel a helyes, $0$-val a hibás válaszokat; ez kölcsönösen egyértelmű megfeleltetés (minden kérdésnél a helyes válasz egyértelmű). Pontosan $7$ helyes válasz tehát annyi kitöltésben van, ahány $10$ hosszú $0$–$1$ sorozat pontosan $7$ darab $1$-essel:
+  $$\binom{10}{7} = \binom{10}{3} = \frac{10\cdot 9\cdot 8}{3\cdot 2\cdot 1} = 120.$$
+  Másképp: ki kell választani, melyik $7$ kérdésre válaszolunk helyesen – a sorrend nem számít.</p>
+</div>
+
+<h2>Lottó, totó, kártya</h2>
+<p>A szerencsejátékok kiváló gyakorlóterepet adnak: mindegyikben más-más típus jelenik meg, és gyakran több típust is össze kell kapcsolni.</p>
+
+<div class="box example" data-title="ötöslottó: hány szelvényen hány találat?">
+  <p><strong>Feladat.</strong> Az ötöslottóban $90$ számból húznak ki $5$-öt; a szelvényen mi is $5$ számot jelölünk meg. Hányféle szelvény lehet? A kihúzott számok ismeretében hány szelvényen lesz pontosan $3$ találat?</p>
+  <p><strong>Gondolkodjunk!</strong> A sorrend nem számít, ismétlés nincs: egy szelvény a $\{1;\ 2;\ \ldots;\ 90\}$ halmaz egy $5$ elemű részhalmaza. Összesen
+  $$\binom{90}{5} = \frac{90\cdot 89\cdot 88\cdot 87\cdot 86}{5\cdot 4\cdot 3\cdot 2\cdot 1} = 43\,949\,268$$
+  szelvény lehet.</p>
+  <p>Pontosan $3$ találatnál a megjelölt számok közül $3$ a kihúzott $5$ közül, $2$ pedig a ki nem húzott $85$ közül való. A két döntés független egymástól, ezért a szorzási szabály szerint
+  $$\binom{5}{3}\cdot\binom{85}{2} = 10\cdot 3570 = 35\,700.$$</p>
+  <p>Ugyanígy pontosan $k$ találat $\binom{5}{k}\binom{85}{5-k}$ szelvényen van:</p>
+  <table>
+    <thead><tr><th>találat</th><th>számolás</th><th>szelvények</th></tr></thead>
+    <tbody>
+      <tr><td>$5$</td><td>$\binom{5}{5}\binom{85}{0}$</td><td>$1$</td></tr>
+      <tr><td>$4$</td><td>$\binom{5}{4}\binom{85}{1}$</td><td>$425$</td></tr>
+      <tr><td>$3$</td><td>$\binom{5}{3}\binom{85}{2}$</td><td>$35\,700$</td></tr>
+      <tr><td>$2$</td><td>$\binom{5}{2}\binom{85}{3}$</td><td>$987\,700$</td></tr>
+      <tr><td>$1$</td><td>$\binom{5}{1}\binom{85}{4}$</td><td>$10\,123\,925$</td></tr>
+      <tr><td>$0$</td><td>$\binom{5}{0}\binom{85}{5}$</td><td>$32\,801\,517$</td></tr>
+    </tbody>
+  </table>
+  <p><em>Ellenőrzés:</em> a hat szám összege $43\,949\,268$, ahogy kell – minden szelvényen valamennyi találat van. Figyeld meg: a szelvények közel háromnegyedén egyetlen találat sincs.</p>
+</div>
+
+<div class="box example" data-title="totó: tippsorok és találatok">
+  <p><strong>Feladat.</strong> A totószelvényen $13$ mérkőzés eredményére tippelünk (a valódi szelvényen van egy pótmérkőzés is, ezt most hagyjuk ki). Minden mérkőzésre háromféle tipp adható: $1$ (hazai győzelem), $2$ (vendéggyőzelem), X (döntetlen). Hányféleképpen tölthető ki a szelvény? A végeredmények ismeretében hány kitöltés ér pontosan $10$ találatot?</p>
+  <p><strong>Gondolkodjunk!</strong> A sorrend számít (az első mérkőzésre adott tipp más, mint a másodikra adott), és ismétlés is van (minden mérkőzésre tippelhetünk $1$-est): ismétléses variáció, $n = 3$, $k = 13$. Összesen
+  $$3^{13} = 1\,594\,323$$
+  kitöltés van.</p>
+  <p>Pontosan $10$ találathoz két lépésben dönthetünk. Először kiválasztjuk, melyik $3$ mérkőzésen tévedünk: $\binom{13}{3} = 286$ lehetőség (sorrend nélkül – ez egy részhalmaz). Aztán a $3$ rossz mérkőzés mindegyikére a $2$ rossz tipp egyikét írjuk: $2^3 = 8$ lehetőség; a többi $10$ mérkőzésre a helyes tipp kerül. Összesen
+  $$\binom{13}{3}\cdot 2^3 = 286\cdot 8 = 2288.$$</p>
+  <p><em>Mire figyeljünk?</em> Egyetlen feladatban kombináció és ismétléses variáció is szerepel: melyik mérkőzésen tévedünk (részhalmaz), és mit tippelünk rosszul (sorozat).</p>
+</div>
+
+<div class="box example" data-title="kártyák">
+  <p>A <strong>francia kártya</strong> $52$ lapos: $4$ színben (treff ♣, káró ♦, kőr ♥, pikk ♠) $13$-féle figura van ($2, 3, \ldots, 10$, bubi, dáma, király, ász). A <strong>magyar kártya</strong> $32$ lapos: $4$ színben (piros, tök, zöld, makk) $8$-féle figura van (VII, VIII, IX, X, alsó, felső, király, ász). Egy leosztott kéz a lapok egy részhalmaza: a lapok sorrendje nem számít.</p>
+  <p><strong>a) Póker.</strong> Az $52$ lapból $\binom{52}{5} = 2\,598\,960$-féle ötlapos kéz kapható. Hányban van „póker”, vagyis egy figurából mind a négy szín?</p>
+  <p>Két lépés: melyik figurából van négy ($13$ lehetőség), és mi az ötödik lap (a maradék $48$ bármelyike). Összesen $13\cdot 48 = 624$ ilyen kéz van – nagyjából minden négyezredik.</p>
+  <p><strong>b) Ulti.</strong> A $32$ lapos magyar kártyából $10$ lapot kapunk. Hányféle kéz lehet? Hányban van mind a négy ász? Hányban van pontosan egy ász?</p>
+  <p>Összesen $\binom{32}{10} = 64\,512\,240$ kéz lehetséges. Ha mind a négy ász nálunk van, a további $6$ lapot a $28$ nem ász közül kapjuk: $\binom{28}{6} = 376\,740$. Pontosan egy ásznál az ászt $\binom{4}{1} = 4$-féleképpen, a többi $9$ lapot a $28$ nem ász közül $\binom{28}{9}$-féleképpen választhatjuk:
+  $$4\cdot\binom{28}{9} = 4\cdot 6\,906\,900 = 27\,627\,600.$$</p>
+  <p><em>Mire figyeljünk?</em> A kártyás feladatok szokásos módszere: <em>a lapokat fajtákra osztjuk</em> (ász – nem ász; kért figura – más figura), minden fajtából külön kombinációval választunk, és a lehetőségeket összeszorozzuk.</p>
+</div>
+
+<h2>További kidolgozott példák</h2>
+
+<div class="box example" data-title="ötjegyű számok">
+  <p><strong>Feladat.</strong> Hány ötjegyű szám van? Ezek közül hányban különbözők a számjegyek?</p>
+  <p><strong>Gondolkodjunk!</strong> A sorrend számít. A $0, 1, \ldots, 9$ jegyek közül választunk, de van egy megszorítás: ötjegyű szám nem kezdődhet $0$-val. Ezért nem egyetlen képletet alkalmazunk, hanem helyiértékenként haladunk a szorzási szabállyal – a megszorított helyen kezdve.</p>
+  <p><strong>Számolás.</strong> Ha ismétlés is lehet: az első jegy $9$-féle ($1$–$9$), a többi négy $10$-féle, így $9\cdot 10^4 = 90\,000$ ötjegyű szám van (a $10\,000$-től a $99\,999$-ig, valóban ennyi).</p>
+  <p>Különböző jegyekkel: az első jegy $9$-féle (nem $0$). A második bármi lehet, kivéve az elsőt – most már a $0$ is –, ez $9$-féle; a harmadik $8$-féle, a negyedik $7$-féle, az ötödik $6$-féle:
+  $$9\cdot 9\cdot 8\cdot 7\cdot 6 = 27\,216.$$</p>
+  <p><em>Mire figyeljünk?</em> A „$10\cdot 9\cdot 8\cdot 7\cdot 6$” a $0$-val kezdődő sorozatokat is tartalmazza. Ezek száma $9\cdot 8\cdot 7\cdot 6 = 3024$, és valóban $30\,240 - 3024 = 27\,216$.</p>
+</div>
+
+<div class="box example" data-title="legalább egy lány a csapatban">
+  <p><strong>Feladat.</strong> Egy szakkörbe $6$ fiú és $5$ lány jár. Hányféleképpen választhatunk közülük háromfős (egyenrangú tagokból álló) csapatot úgy, hogy legyen benne legalább egy lány?</p>
+  <p><strong>1. megoldás (kiegészítéssel).</strong> Az összes háromfős csapat: $\binom{11}{3} = 165$. A lány nélküli csapatok a $6$ fiú közül kerülnek ki: $\binom{6}{3} = 20$. A jó csapatok száma $165 - 20 = 145$.</p>
+  <p><strong>2. megoldás (esetszétválasztással).</strong> A lányok száma a csapatban $1$, $2$ vagy $3$:
+  $$\begin{aligned} &\binom{5}{1}\binom{6}{2} + \binom{5}{2}\binom{6}{1} + \binom{5}{3}\binom{6}{0} \\ &= 5\cdot 15 + 10\cdot 6 + 10\cdot 1 \\ &= 75 + 60 + 10 = 145. \end{aligned}$$</p>
+  <p><strong>Egy csábító, de hibás megoldás.</strong> „Először kiválasztunk egy lányt ($5$ lehetőség), aztán a maradék $10$ emberből a másik két tagot ($\binom{10}{2} = 45$): összesen $5\cdot 45 = 225$.” Ez túl sok! A hiba: egy csapat itt többféleképpen is előállhat. Az $\{\text{Anna};\ \text{Bori};\ \text{Csaba}\}$ csapatot egyszer úgy kapjuk, hogy Anna a „kiválasztott lány”, egyszer úgy, hogy Bori. Az egylányos csapatokat egyszer, a kétlányosokat kétszer, a háromlányosokat háromszor számoltuk: $75 + 2\cdot 60 + 3\cdot 10 = 225$. Itt az osztás elve sem segít, mert nem minden csapatot számoltunk ugyanannyiszor.</p>
+</div>
+
+<h2>Gyakori hibák</h2>
+
+<div class="box warn" data-title="ismétléses vagy ismétlés nélküli?">
+  <p>A $10$ számjegyből álló négyjegyű kód $10^4$-féle, nem $10\cdot 9\cdot 8\cdot 7$-féle – hacsak a feladat nem kéri, hogy a jegyek különbözők legyenek. Mindig kérdezd meg: <em>választhatom-e ugyanazt kétszer?</em> Egy embert nem lehet kétszer beválasztani egy csapatba, de egy számjegy kétszer is szerepelhet egy számban.</p>
+</div>
+
+<div class="box warn" data-title="variáció vagy kombináció?">
+  <ul>
+    <li>$\binom{n}{k} \ne \frac{n!}{(n-k)!}$: a kombinációk számához még $k!$-sal osztani is kell. Ha egy darabszám $k!$-szor nagyobbnak jön ki, valószínűleg sorrendet is számoltál.</li>
+    <li>Fordítva: ha a kiválasztottaknak különböző a szerepük (első, második, harmadik díj), akkor <em>nem</em> szabad osztani.</li>
+  </ul>
+</div>
+
+<div class="box warn" data-title="jelölési és számolási csapdák">
+  <ul>
+    <li>A $\binom{n}{k}$ nem tört: nincs benne törtvonal, és semmi köze az $\frac{n}{k}$ hányadoshoz. Például $\binom{6}{2} = 15$, míg $\frac{6}{2} = 3$.</li>
+    <li>A nevezőben szorzat áll: $\frac{n!}{k!\,(n-k)!}$, nem $\frac{n!}{k! + (n-k)!}$ és nem $\frac{n!}{(n-k)!}\cdot k!$.</li>
+    <li>Számjegyes feladatokban az első helyen nem állhat $0$. Ilyenkor a megszorított helyen kezdd a számolást!</li>
+    <li>A „kiválasztok egy jót, aztán bárkit” típusú számolás a „legalább egy” feladatoknál többszörös számláláshoz vezet (lásd az előző példát). Használj kiegészítést vagy esetszétválasztást!</li>
+  </ul>
+</div>
+
+<h2>Feladatok</h2>
+
+<div class="exercise" data-difficulty="1">
+  <p>Egy $8$ kérdéses teszt minden kérdésére „igaz” vagy „hamis” választ lehet adni. a) Hányféleképpen tölthető ki a teszt, ha minden kérdésre válaszolunk? b) Hányféleképpen, ha egy kérdést üresen is hagyhatunk?</p>
+  <div class="check" data-answer="256" data-label="a)"></div>
+  <div class="check" data-answer="6561" data-label="b)"></div>
+  <details class="solution"><p>a) A kitöltés $8$ egymás utáni döntés, mindegyik kétféle (I vagy H), és a válaszok ismétlődhetnek: ismétléses variáció, $2^8 = 256$.</p>
+  <p>b) Most minden kérdésnél háromféle lehetőség van (I, H, üres): $3^8 = 6561$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="1">
+  <p>Számítsd ki! a) $\dbinom{8}{3}$ &nbsp;&nbsp; b) $\dbinom{12}{10}$ &nbsp;&nbsp; c) $\dbinom{7}{0}$</p>
+  <div class="check" data-answer="56" data-label="a)"></div>
+  <div class="check" data-answer="66" data-label="b)"></div>
+  <div class="check" data-answer="1" data-label="c)"></div>
+  <details class="solution"><p>a) $\binom{8}{3} = \frac{8\cdot 7\cdot 6}{3\cdot 2\cdot 1} = \frac{336}{6} = 56$.</p>
+  <p>b) A szimmetria szerint $\binom{12}{10} = \binom{12}{2} = \frac{12\cdot 11}{2} = 66$.</p>
+  <p>c) Egy $7$ elemű halmaznak egyetlen $0$ elemű részhalmaza van, az üres halmaz: $\binom{7}{0} = 1$. (A képlettel: $\frac{7!}{0!\cdot 7!} = 1$.)</p></details>
+</div>
+
+<div class="exercise" data-difficulty="1">
+  <p>Egy $20$ fős osztályból háromfős küldöttséget választanak (a küldöttek egyenrangúak). Melyik kifejezés egyenlő a lehetőségek számával? (Több helyes válasz is lehet.)</p>
+  <ul class="mc">
+    <li data-correct>$\dbinom{20}{3}$</li>
+    <li>$\dfrac{20!}{17!}$</li>
+    <li data-correct>$\dbinom{20}{17}$</li>
+    <li>$20^3$</li>
+    <li data-correct>$\dfrac{20!}{3!\cdot 17!}$</li>
+  </ul>
+  <details class="solution"><p>A küldöttség a $20$ elemű osztály egy $3$ elemű részhalmaza, tehát a lehetőségek száma $\binom{20}{3} = \frac{20!}{3!\cdot 17!} = \frac{20\cdot 19\cdot 18}{6} = 1140$. A szimmetria miatt ez egyenlő $\binom{20}{17}$-tel is (a küldöttség kiválasztása ugyanaz, mint annak a $17$ diáknak a kiválasztása, aki otthon marad).</p>
+  <p>A $\frac{20!}{17!} = 20\cdot 19\cdot 18 = 6840$ a sorrendes kiválasztások száma (például elnök, titkár, pénztáros), ez $3! = 6$-szor több a kelleténél. A $20^3 = 8000$ azt is megengedné, hogy valakit többször válasszunk ki.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="1">
+  <p>Egy telefon négyjegyű PIN-kódját a $0, 1, \ldots, 9$ számjegyekből állítjuk össze (a kód kezdődhet $0$-val is). a) Hányféle PIN-kód van? b) Hány olyan, amelyben a számjegyek mind különbözők? c) Hány olyan, amelyben van legalább két egyforma számjegy?</p>
+  <div class="check" data-answer="10000" data-label="a)"></div>
+  <div class="check" data-answer="5040" data-label="b)"></div>
+  <div class="check" data-answer="4960" data-label="c)"></div>
+  <details class="solution"><p>a) Számít a sorrend, és lehet ismétlés: $10^4 = 10\,000$.</p>
+  <p>b) Ismétlés nélküli variáció: $10\cdot 9\cdot 8\cdot 7 = \frac{10!}{6!} = 5040$.</p>
+  <p>c) Kiegészítéssel: azok a kódok, amelyekben <em>nem</em> mind különbözők a jegyek: $10\,000 - 5040 = 4960$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="felismerés">
+  <p>Egy $6$ fős baráti társaságról négy kérdést teszünk fel. Döntsd el mindegyiknél, melyik típusról van szó, és számold ki a lehetőségek számát!</p>
+  <ol type="a">
+    <li>Hányféle sorrendben állhatnak sorba a mozipénztár előtt?</li>
+    <li>Egy versenyen első, második és harmadik díjat sorsolnak ki közöttük (egy ember legfeljebb egy díjat kaphat). Hányféle lehet a sorsolás eredménye?</li>
+    <li>Hányféleképpen választhatnak maguk közül három embert, akik bevásárolni mennek?</li>
+    <li>Mindegyikük kiválaszt magának egyet a mozi $3$ filmje közül. Hányféle lehet a választás (ki melyik filmet nézi)?</li>
+  </ol>
+  <div class="check" data-answer="720" data-label="a)"></div>
+  <div class="check" data-answer="120" data-label="b)"></div>
+  <div class="check" data-answer="20" data-label="c)"></div>
+  <div class="check" data-answer="729" data-label="d)"></div>
+  <details class="hint"><p>A d) részben gondold meg, mi az alaphalmaz! Nem az emberek közül választunk, hanem a filmek közül – mindenki egyszer.</p></details>
+  <details class="solution">
+  <p>a) Mind a $6$ embert sorba rendezzük: permutáció, $6! = 720$.</p>
+  <p>b) A díjak különbözők (számít a sorrend), egy ember nem kaphat kettőt (nincs ismétlés): ismétlés nélküli variáció, $6\cdot 5\cdot 4 = 120$.</p>
+  <p>c) A bevásárlók egyenrangúak: kombináció, $\binom{6}{3} = \frac{6\cdot 5\cdot 4}{6} = 20$.</p>
+  <p>d) Itt a $3$ film az alaphalmaz, és mind a $6$ ember választ egyet: a választás egy rendezett hatos (az első ember filmje, a második emberé, …). Számít a sorrend (ha Anna és Bence filmet cserél, az más választás), és lehet ismétlés (többen is nézhetik ugyanazt): ismétléses variáció, $n = 3$, $k = 6$, tehát $3^6 = 729$. (Vigyázat: nem $6^3$!)</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Hány olyan háromjegyű szám van, amelyben van legalább két egyforma számjegy?</p>
+  <div class="check" data-answer="252"></div>
+  <details class="hint"><p>Számold meg előbb az összes háromjegyű számot, aztán azokat, amelyekben mind a három jegy különböző! Ne feledd: az első jegy nem lehet $0$.</p></details>
+  <details class="solution"><p>Háromjegyű szám $9\cdot 10\cdot 10 = 900$ van (az első jegy $1$–$9$). Különböző jegyű: az első jegy $9$-féle, a második $9$-féle (a $0$ már lehet, csak az első jegy nem), a harmadik $8$-féle: $9\cdot 9\cdot 8 = 648$. A legalább két egyforma jegyet tartalmazók száma $900 - 648 = 252$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>A $0, 1, \ldots, 9$ számjegyekből ötjegyű, <strong>páros</strong>, különböző jegyű számokat írunk fel. Hány ilyen szám van?</p>
+  <div class="check" data-answer="13776"></div>
+  <details class="hint"><p>Két megszorított hely van: az első jegy nem $0$, az utolsó páros. Válaszd szét az eseteket aszerint, hogy az utolsó jegy $0$ vagy sem!</p></details>
+  <details class="solution"><p>Az utolsó jegy $0$, $2$, $4$, $6$ vagy $8$. A $0$ különleges, mert az első helyről is ki van zárva, ezért két esetet különböztetünk meg.</p>
+  <ul>
+    <li><strong>Az utolsó jegy $0$.</strong> Ekkor az első jegy a maradék $9$ (nem nulla) jegy bármelyike, a második $8$-féle, a harmadik $7$-féle, a negyedik $6$-féle: $9\cdot 8\cdot 7\cdot 6 = 3024$.</li>
+    <li><strong>Az utolsó jegy $2$, $4$, $6$ vagy $8$</strong> ($4$ lehetőség). Az első jegy nem lehet $0$ és nem lehet az utolsó jegy: $8$-féle. A középső három helyre a maradék $8$ jegyből (a $0$ már szerepelhet) ismétlés nélkül: $8\cdot 7\cdot 6$. Összesen $4\cdot 8\cdot 8\cdot 7\cdot 6 = 10\,752$.</li>
+  </ul>
+  <p>Az összeadási szabály szerint $3024 + 10\,752 = 13\,776$ ilyen szám van.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="totó">
+  <p>A totószelvényen $13$ mérkőzésre tippelünk ($1$, $2$ vagy X). A végeredmények ismeretében hány olyan kitöltés van, amely a) pontosan $12$; b) pontosan $11$ találatot ér?</p>
+  <div class="check" data-answer="26" data-label="a)"></div>
+  <div class="check" data-answer="312" data-label="b)"></div>
+  <details class="solution"><p>a) Kiválasztjuk azt az egy mérkőzést, amelyen tévedünk ($\binom{13}{1} = 13$ lehetőség), és arra a $2$ rossz tipp egyikét írjuk: $13\cdot 2 = 26$.</p>
+  <p>b) A két elrontott mérkőzést $\binom{13}{2} = 78$-féleképpen választhatjuk ki (sorrend nélkül), és mindkettőre $2$-féle rossz tippet írhatunk: $2^2 = 4$. Összesen $78\cdot 4 = 312$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="lottó">
+  <p>Az ötöslottóban ($90$ számból $5$) hány szelvényen van legalább egy találat?</p>
+  <div class="check" data-answer="11147751"></div>
+  <details class="solution"><p>Kiegészítéssel számolunk. Az összes szelvény $\binom{90}{5} = 43\,949\,268$. Találat nélküli az a szelvény, amelynek mind az $5$ száma a $85$ ki nem húzott szám közül való: $\binom{85}{5} = 32\,801\,517$. A legalább egy találatos szelvények száma
+  $$43\,949\,268 - 32\,801\,517 = 11\,147\,751.$$
+  (Ez a kidolgozott példa táblázatában az $1$–$5$ találatos sorok összege: $10\,123\,925 + 987\,700 + 35\,700 + 425 + 1$.)</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="kártya">
+  <p>Az $52$ lapos francia kártyából $5$ lapot húzunk (a lapok sorrendje nem számít). a) Hány olyan ötlapos kéz van, amelyben pontosan $2$ ász van? b) Hány olyan, amelyben legalább $1$ ász van?</p>
+  <div class="check" data-answer="103776" data-label="a)"></div>
+  <div class="check" data-answer="886656" data-label="b)"></div>
+  <details class="solution"><p>A lapokat két fajtára osztjuk: $4$ ász és $48$ nem ász.</p>
+  <p>a) A $4$ ászból $2$: $\binom{4}{2} = 6$; a $48$ nem ászból $3$: $\binom{48}{3} = \frac{48\cdot 47\cdot 46}{6} = 17\,296$. Összesen $6\cdot 17\,296 = 103\,776$.</p>
+  <p>b) Kiegészítéssel: az összes kéz $\binom{52}{5} = 2\,598\,960$, az ász nélküliek $\binom{48}{5} = 1\,712\,304$. A különbség $886\,656$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Legyen $H = \{1;\ 2;\ \ldots;\ 10\}$. a) Hány olyan részhalmaza van $H$-nak, amely tartalmazza az $1$-et, de nem tartalmazza a $2$-t? b) Hány olyan $3$ elemű részhalmaza van, amely tartalmazza az $1$-et? c) Hány $7$ elemű részhalmaza van?</p>
+  <div class="check" data-answer="256" data-label="a)"></div>
+  <div class="check" data-answer="36" data-label="b)"></div>
+  <div class="check" data-answer="120" data-label="c)"></div>
+  <details class="solution"><p>a) Az $1$-ről és a $2$-ről már döntöttünk; a többi $8$ elemről egyenként kétféleképpen dönthetünk (benne van vagy nincs): $2^8 = 256$.</p>
+  <p>b) Az $1$ benne van, a másik két elemet a maradék $9$ közül választjuk, sorrend nélkül: $\binom{9}{2} = 36$.</p>
+  <p>c) $\binom{10}{7} = \binom{10}{3} = \frac{10\cdot 9\cdot 8}{6} = 120$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="szimmetria">
+  <p>Hány olyan részhalmaza van egy $5$ elemű halmaznak, amelynek legalább $3$ eleme van? Válaszolj kétféleképpen: kiszámolással és a komplementer segítségével!</p>
+  <div class="check" data-answer="16"></div>
+  <details class="hint"><p>Ha egy részhalmaznak legalább $3$ eleme van, hány eleme van a komplementerének?</p></details>
+  <details class="solution"><p><strong>Kiszámolással:</strong> $\binom{5}{3} + \binom{5}{4} + \binom{5}{5} = 10 + 5 + 1 = 16$.</p>
+  <p><strong>Komplementerrel:</strong> egy $5$ elemű halmaz részhalmazának és komplementerének együtt $5$ eleme van, így pontosan az egyiküknek van legalább $3$ eleme (ha mindkettőnek legfeljebb $2$ volna, együtt legfeljebb $4$ elemük lenne; ha mindkettőnek legalább $3$, együtt legalább $6$). A komplementerképzés a „legalább $3$ elemű” és a „legfeljebb $2$ elemű” részhalmazokat kölcsönösen egyértelműen párba állítja, így ezekből ugyanannyi van. A kétféle együtt kiadja mind a $2^5 = 32$ részhalmazt, tehát mindkét fajtából $32 : 2 = 16$ van.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="3">
+  <p>Hány olyan hatjegyű szám van, amelynek a számjegyei balról jobbra haladva szigorúan növekednek (például $135\,789$)?</p>
+  <div class="check" data-answer="84"></div>
+  <details class="hint"><p>Lehet-e $0$ a számjegyek között? Ha tudod, mely hat számjegy szerepel, hányféle sorrendjük jó?</p></details>
+  <details class="solution"><p>A $0$ nem szerepelhet: ha szerepelne, a növekvő sorrend miatt az első helyen állna, de hatjegyű szám nem kezdődhet $0$-val. Tehát az $1, 2, \ldots, 9$ jegyek közül választunk hat <em>különbözőt</em> (szigorú növekedés mellett nincs ismétlés).</p>
+  <p>A kulcs: ha tudjuk, <em>mely</em> hat jegy szerepel, a szám már egyértelmű, hiszen csak egyféleképpen állíthatók növekvő sorrendbe. Fordítva, bármely hat különböző nem nulla jegyből pontosan egy jó szám készül. A jó számok és a $\{1;\ 2;\ \ldots;\ 9\}$ halmaz $6$ elemű részhalmazai között tehát kölcsönösen egyértelmű megfeleltetés van:
+  $$\binom{9}{6} = \binom{9}{3} = \frac{9\cdot 8\cdot 7}{6} = 84.$$</p>
+  <p><em>Tanulság:</em> bár a számokban számít a sorrend, itt a sorrendet a feltétel kikényszeríti, így a feladat valójában kombinációs.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="3">
+  <p>Hány olyan $10$ hosszú, $0$-kból és $1$-esekből álló sorozat van, amelyben pontosan $4$ darab $1$-es van, és semelyik két $1$-es nem áll egymás mellett?</p>
+  <div class="check" data-answer="35"></div>
+  <details class="hint"><p>Írd le először a $6$ darab $0$-t! Hová kerülhetnek az $1$-esek?</p></details>
+  <details class="solution"><p>A sorozatban $6$ darab $0$ van. Írjuk le őket egymás után, és jelöljük meg a „réseiket”: az első $0$ előtt, két szomszédos $0$ között, illetve az utolsó után:
+  $$\_\;0\;\_\;0\;\_\;0\;\_\;0\;\_\;0\;\_\;0\;\_$$
+  Ez $7$ rés. Egy jó sorozatban minden $1$-es valamelyik résben áll, és egy résbe legfeljebb egy $1$-es kerülhet (különben két $1$-es egymás mellé kerülne). Fordítva: ha a $7$ rés közül bármelyik $4$-be egy-egy $1$-est írunk, jó sorozatot kapunk, mert két különböző rés között mindig áll legalább egy $0$. A jó sorozatok tehát kölcsönösen egyértelműen megfelelnek a $7$ rés $4$ elemű részhalmazainak:
+  $$\binom{7}{4} = \binom{7}{3} = 35.$$
+  <em>Általában:</em> $n$ hosszú, $k$ darab nem szomszédos $1$-est tartalmazó sorozatból $\binom{n-k+1}{k}$ van.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="kártya">
+  <p>A pókerben „full” az az ötlapos kéz, amelyben egy figurából $3$, egy másik figurából $2$ lap van (például három király és két hetes). Hány full van az $52$ lapos francia kártyában?</p>
+  <div class="check" data-answer="3744"></div>
+  <details class="hint"><p>Négy lépés: melyik figurából van három, melyik három szín; melyik figurából van kettő, melyik két szín. Számít-e a két figura szerepe?</p></details>
+  <details class="solution"><p>A hármas figurát $13$-féleképpen választhatjuk, a négy színéből a hármat $\binom{4}{3} = 4$-féleképpen. A páros figura a maradék $12$ figura egyike, a színei $\binom{4}{2} = 6$-féleképpen választhatók. Összesen
+  $$13\cdot 4\cdot 12\cdot 6 = 3744.$$
+  <em>Mire figyeljünk?</em> A két figura szerepe különböző (a „három király, két hetes” más kéz, mint a „három hetes, két király”), ezért itt $13\cdot 12$ sorrendes választás kell, nem $\binom{13}{2}$. Ha $\binom{13}{2} = 78$-cal számolnánk, a keresett szám felét kapnánk.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="bizonyítás">
+  <p>Bizonyítsd be, hogy ha $1 \le k \le n$ egészek, akkor
+  $$k\cdot\binom{n}{k} = n\cdot\binom{n-1}{k-1}.$$
+  Adj kétféle bizonyítást: egyet a képlettel, egyet összeszámlálással!</p>
+  <details class="hint"><p>Összeszámlálás: egy $n$ fős osztályból $k$ fős bizottságot választunk, és a bizottság egyik tagját elnöknek jelöljük ki. Hányféleképpen tehetjük ezt meg, ha előbb a bizottságot választjuk? És ha előbb az elnököt?</p></details>
+  <details class="solution"><p><strong>Képlettel.</strong> A bal oldal
+  $$k\cdot\frac{n!}{k!\,(n-k)!} = \frac{n!}{(k-1)!\,(n-k)!},$$
+  mert $k! = k\cdot(k-1)!$. A jobb oldal, felhasználva, hogy $(n-1) - (k-1) = n-k$:
+  $$n\cdot\frac{(n-1)!}{(k-1)!\,(n-k)!} = \frac{n!}{(k-1)!\,(n-k)!},$$
+  mert $n\cdot(n-1)! = n!$. A két oldal egyenlő.</p>
+  <p><strong>Összeszámlálással.</strong> Számoljuk meg, hányféleképpen választhatunk egy $n$ fős osztályból egy $k$ fős bizottságot, és jelölhetjük ki annak egyik tagját elnöknek!</p>
+  <ul>
+    <li><em>Előbb a bizottság:</em> a bizottságot $\binom{n}{k}$-féleképpen választhatjuk, majd a tagjai közül az elnököt – akármelyik bizottságot választottuk is – $k$-féleképpen. Összesen $k\cdot\binom{n}{k}$.</li>
+    <li><em>Előbb az elnök:</em> az elnököt az osztály $n$ tagja közül választjuk, majd a bizottság többi $k-1$ tagját a maradék $n-1$ ember közül, sorrend nélkül: $\binom{n-1}{k-1}$ lehetőség. Összesen $n\cdot\binom{n-1}{k-1}$.</li>
+  </ul>
+  <p>Mindkét módon pontosan egyszer számoltunk minden (bizottság, elnök) párt – hiszen a bizottság és az elnöke egyértelműen meghatározza mindkét döntést –, így a két eredmény egyenlő.</p></details>
+</div>
+
+<div class="box summary">
+  <ul>
+    <li><strong>Feladattípus felismerése:</strong> mi az alaphalmaz ($n$), hány elemet választunk ($k$); <em>számít-e a sorrend</em> (cserepróba) és <em>lehet-e ismétlés</em>? Összetett feladatnál lépések (szorzás), esetek (összeadás) vagy kiegészítés.</li>
+    <li><strong>Ismétlés nélküli variáció</strong> (sorrend számít, nincs ismétlés): $n(n-1)\cdots(n-k+1) = \dfrac{n!}{(n-k)!}$. Ha $k = n$: <strong>permutáció</strong>, $n!$.</li>
+    <li><strong>Ismétléses variáció</strong> (sorrend számít, lehet ismétlés): $n^k$; ezek az $A^k$ rendezett $k$-asai, és itt $k \gt n$ is lehet.</li>
+    <li><strong>Kombináció</strong> (sorrend nem számít, nincs ismétlés): egy $k$ elemű részhalmaz. Számuk a <strong>binomiális együttható</strong>:
+    $\dbinom{n}{k} = \dfrac{n(n-1)\cdots(n-k+1)}{k!} = \dfrac{n!}{k!\,(n-k)!}$; $\binom{n}{0} = \binom{n}{n} = 1$.</li>
+    <li><strong>Szimmetria:</strong> $\binom{n}{k} = \binom{n}{n-k}$, mert a komplementer a $k$ elemű és az $(n-k)$ elemű részhalmazokat párba állítja.</li>
+    <li><strong>Részhalmazok:</strong> egy $n$ elemű halmaznak $2^n$ részhalmaza van (a $0$–$1$ kódok ismétléses variációk); a $k$ elemű részhalmazok a pontosan $k$ darab $1$-est tartalmazó kódoknak felelnek meg.</li>
+    <li><strong>Alkalmazások:</strong> lottó $\binom{90}{5}$, pontosan $k$ találat $\binom{5}{k}\binom{85}{5-k}$; totó $3^{13}$; kártyáknál a lapokat fajtákra osztjuk, és fajtánként kombinációval választunk.</li>
+  </ul>
+</div>
+
+</main>
+</body>
+</html>
