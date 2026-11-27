@@ -48,7 +48,7 @@ const MACROS = {
   "\\lnko": "\\operatorname{lnko}", "\\lkkt": "\\operatorname{lkkt}", "\\tg": "\\operatorname{tg}", "\\ctg": "\\operatorname{ctg}",
   "\\arctg": "\\operatorname{arc\\,tg}", "\\arcctg": "\\operatorname{arc\\,ctg}", "\\abs": "\\left|#1\\right|",
   "\\floor": "\\left\\lfloor #1\\right\\rfloor", "\\ceil": "\\left\\lceil #1\\right\\rceil", "\\vek": "\\overrightarrow{#1}",
-  "\\szakasz": "\\overline{#1}", "\\dd": "\\,\\mathrm{d}", "\\P": "\\operatorname{P}", "\\E": "\\operatorname{E}", "\\D": "\\operatorname{D}",
+  "\\szakasz": "\\overline{#1}", "\\dd": "\\,\\mathrm{d}", "\\intoo": "\\mathopen{]}#1;\\,#2\\mathclose{[}", "\\intcc": "\\mathopen{[}#1;\\,#2\\mathclose{]}", "\\intco": "\\mathopen{[}#1;\\,#2\\mathclose{[}", "\\intoc": "\\mathopen{]}#1;\\,#2\\mathclose{]}", "\\P": "\\operatorname{P}", "\\E": "\\operatorname{E}", "\\D": "\\operatorname{D}",
 };
 const decode = (s) => s.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&");
 
@@ -95,8 +95,9 @@ function checkLesson(path) {
   const h1 = (html.match(/<h1>/g) || []).length;
   if (h1 !== 1) E(f, `pontosan egy <h1> kell (${h1} van)`);
   // tagek egyensúlya (durva)
+  const markup = html.replace(/<script[\s\S]*?<\/script>/gi, "").replace(/<!--[\s\S]*?-->/g, ""); // a szkriptek stringjeiben lévő tageket nem számoljuk
   for (const t of ["div", "details", "figure", "section", "ul", "ol", "p", "table"]) {
-    const o = (html.match(new RegExp(`<${t}[\\s>]`, "g")) || []).length, c = (html.match(new RegExp(`</${t}>`, "g")) || []).length;
+    const o = (markup.match(new RegExp(`<${t}[\\s>]`, "g")) || []).length, c = (markup.match(new RegExp(`</${t}>`, "g")) || []).length;
     if (o !== c) E(f, `<${t}> nyitó/záró eltérés: ${o}/${c}`);
   }
   // feladatok

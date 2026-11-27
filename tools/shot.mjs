@@ -5,9 +5,9 @@
 // Kimenet (stdout, JSON): { file, errors, warnings, console, shots } – hosszú oldalnál több szelet (-1, -2, …)
 // A képernyőképek <prefix>-<szélesség>.png néven készülnek (alap: scratch/tmp könyvtár).
 import { spawn } from "node:child_process";
-import { mkdtempSync, writeFileSync, rmSync, readFileSync, existsSync } from "node:fs";
+import { mkdtempSync, mkdirSync, writeFileSync, rmSync, readFileSync, existsSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { resolve, join, basename } from "node:path";
+import { resolve, join, basename, dirname } from "node:path";
 import { pathToFileURL } from "node:url";
 
 const args = process.argv.slice(2);
@@ -16,6 +16,7 @@ const file = resolve(args[0]);
 const opt = (n, d) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : d; };
 const flag = (n) => args.includes(n);
 const outPrefix = opt("--out", join(process.env.SHOT_DIR || tmpdir(), basename(file, ".html")));
+try { mkdirSync(dirname(resolve(outPrefix)), { recursive: true }); } catch {}
 const widths = opt("--widths", "1280,390").split(",").map(Number);
 const full = flag("--full"), dark = flag("--dark"), openDetails = flag("--open-details"), noShots = flag("--no-shots");
 const CHROME = process.env.CHROME || "google-chrome";
@@ -83,13 +84,23 @@ try {
       wideEls: Array.from(document.querySelectorAll('main *')).filter(e => e.getBoundingClientRect().right > window.innerWidth + 1 && !e.closest('.katex-display, table, .geo-board')).slice(0,5).map(e => e.tagName + '.' + e.className),
       boards: document.querySelectorAll('.geo-board svg, .geo-board canvas').length,
       geoFigs: document.querySelectorAll('figure.geo').length,
-      wideMath: Array.from(document.querySelectorAll('.katex-display')).filter(e => e.scrollWidth > e.clientWidth + 1).slice(0, 8).map(e => (e.querySelector('annotation')?.textContent || '').slice(0, 70)),
+      wideMath: Array.from(document.querySelectorAll('.katex-display')).filter(e => e.scrollWidth > e.clientWidth + 1).map(e => (e.querySelector('annotation')?.textContent || '').slice(0, 70)),
+      // soron belüli képlet, amely kilóg a befoglaló blokkjából (pl. hosszú lánc, vagy írásjellel összeragasztva)
+      wideInline: Array.from(document.querySelectorAll('.katex')).filter(k => {
+        if (k.closest('.katex-display, table, .geo-board, .JXGtext, svg')) return false;
+        const r = k.getBoundingClientRect(); if (!r.width) return false;
+        let b = k.parentElement; while (b && getComputedStyle(b).display.startsWith('inline')) b = b.parentElement;
+        if (!b) return false;
+        const br = b.getBoundingClientRect(), cs = getComputedStyle(b);
+        return r.right > br.right - parseFloat(cs.paddingRight) - parseFloat(cs.borderRightWidth) + 2;
+      }).map(k => (k.querySelector('annotation')?.textContent || '').slice(0, 70)),
     }))()` });
     const v = ev.result.value;
     if (v.errors) for (const e of v.errors.split(" || ")) if (!result.errors.includes(e)) result.errors.push(e);
     if (v.overflowX) result.errors.push(`vízszintes túlcsordulás ${w}px szélességen: ${v.wideEls.join(", ")}`);
     if (v.geoFigs && v.boards < v.geoFigs) result.errors.push(`csak ${v.boards}/${v.geoFigs} JSXGraph-ábra jött létre (${w}px)`);
     for (const k of v.wideMath) result.warnings.push(`${w}px: kiemelt képlet szélesebb a helyénél (oldalra görgethető): «${k}»`);
+    for (const k of v.wideInline) result.warnings.push(`${w}px: soron belüli képlet kilóg a szövegdobozból: «${k}»`);
     if (!noShots) {
       // hosszú oldalt 7000 px-es szeletekben rögzítünk (-1, -2, ... utótaggal), hogy semmi ne maradjon le
       const TILE = 7000;

@@ -60,7 +60,7 @@ A számozást és a címkét („2. tétel”) a motor teszi ki; a `data-title` 
 
 - `data-difficulty`: 1 = gyakorló, 2 = haladó, 3 = kihívás. `data-tag` (opcionális): pl. „bizonyítás”, „szöveges”, „verseny”, „OKTV 2019” stb.
 - `.check` – egyetlen szám/kifejezés: `data-answer="12"`, `"5/6"`, `"sqrt(2)"`, `"2*pi"`; alternatívák `|`-vel: `"0.5|1/2"`.
-  - Tűrés: `data-tol="1e-3"` (relatív; alap 1e-6). A tanuló írhat tizedesvesszőt, törtet, `sqrt`, `pi`, `^` jelet.
+  - Tűrés: `data-tol="1e-3"` (ekkor |eltérés| ≤ tol·max(1,|válasz|), azaz 1 alatti válasznál abszolút!). Alapból relatív 1e-6 (+1e-9) – nagyon kicsi válaszoknál ne adj meg nagy `data-tol`-t, inkább a kitevőt kérdezd. A tanuló írhat tizedesvesszőt, törtet, `sqrt`, `pi`, `^` jelet.
   - Több érték (sorrend nélkül): `data-type="set" data-answer="2;-3"` – a tanuló `;`-vel választja el őket.
   - Szöveges válasz: `data-type="text" data-answer="igen|igaz"` (kis/nagybetű nem számít).
   - `data-label="$x=$"`, `data-unit="cm²"`, `data-placeholder` opcionális.
@@ -82,11 +82,15 @@ A számozást és a címkét („2. tétel”) a motor teszi ki; a `data-title` 
 - Saját makrók: `\N \Z \Q \R \C`, `\lnko{}`→`\lnko(a,b)`, `\lkkt`, `\tg`, `\ctg`, `\arctg`, `\abs{x}`, `\floor{x}`, `\ceil{x}`, `\vek{AB}`, `\szakasz{AB}`, `\dd x`, `\P(A)`, `\E(X)`, `\D(X)`.
 - Magyar jelölések:
   - tizedesvessző: `$3{,}14$` (a `{,}` kell, hogy ne legyen utána szóköz); ezres tagolás: `$12\,345$`;
-  - pont koordinátái: `$A(2;\,3)$`, intervallum: `$[a;\,b]$`, `$]a;\,b[$` (nyílt);
+  - pont koordinátái: `$A(2;\,3)$`; intervallum makróval: `$\intcc{a}{b}$` = [a; b], `$\intoo{a}{b}$` = ]a; b[, `$\intco{a}{b}$` = [a; b[, `$\intoc{a}{b}$` = ]a; b] – ezek helyes térközt adnak (`M = \intoo{-2}{3}`), a nyers `]-2;3[` írásmód rosszul szedődik;
+  - abszolútérték-jel vagy `]` utáni negatív előjel: `|{-}x|` (különben kivonásjelként tágan szedi), vagy `\abs{-x}`;
   - `\tg x`, `\ctg x`; lnko, lkkt; `$a \mid b$` (osztója); `$a \equiv b \pmod{m}$`;
   - szorzás alsóbb szinteken `\cdot`, osztás `:` is lehet; halmazok: `\cup`, `\cap`, `\setminus`, `\emptyset`.
 - Feladatszövegben a számok is képletben legyenek ($5$ cm), hogy egységes legyen a betűtípus.
-- A képlet és az utána közvetlenül következő írásjel vagy rag (`$5$-öt.`) sorvégi szétválását a motor automatikusan megakadályozza – ehhez nem kell kézzel `nowrap`-ot írni; a ragot sima kötőjellel (`-`) írd.
+- A képlet és az utána közvetlenül következő írásjel vagy rag (`$5$-öt.`), illetve az előtte álló nyitó zárójel vagy idézőjel (`($x$`, `„$3$`) sorvégi szétválását a motor automatikusan megakadályozza – ehhez nem kell kézzel `nowrap`-ot írni; a ragot sima kötőjellel (`-`) írd. A hosszú képlet belül (`=`, `+` után) ettől még törhet.
+- Hosszú, vesszővel elválasztott számsorban a KaTeX nem tör: írj `,\allowbreak\ ` elválasztót (`$1,\allowbreak\ 3,\allowbreak\ 5$`), vagy írd a számokat külön képletekbe.
+- Szövegközi `\dfrac` mobilon összeér a szomszédos sorokkal – magas törtet inkább kiemelt képletbe tegyél.
+- Mobilon (390 px) a hosszú soron belüli láncot (`… = … = …`) inkább bontsd kiemelt `aligned` blokkba; a `shot.mjs` jelzi, ha egy soron belüli képlet kilóg.
 - A `<summary>` címben is lehet képlet.
 
 ## 6. Ábrák
@@ -113,7 +117,10 @@ Minden geometria-lecke és a legtöbb függvény-lecke kapjon ábrát; ahol a mo
 - Dinamikus szöveg: `b.create('text', [x, y, () => '…'])`. Feliratban KaTeX: `{useKatex: true}` a szövegnél; egyszerű betűnevekhez nem kell.
 - Osztályok: `figure.geo.small` (keskeny), `figure.geo.wide` (teljes szélesség).
 - Hasznos elemek: `point, glider, segment, line, circle, polygon, angle, midpoint, perpendicular, parallel, intersection, functiongraph, curve, slider, text, arrow, integral, riemannsum, tangent, reflection, transform, inequality`.
-- Csúszka: `const s = b.create('slider', [[x1,y],[x2,y],[min, kezdő, max]], {name: 'a', snapWidth: 1});` majd `s.Value()`.
+- Csúszka: `const s = b.create('slider', [[x1,y],[x2,y],[min, kezdő, max]], {name: 'a', snapWidth: 1});` majd `s.Value()`. A felirat a csúszka végénél kezdődik – hagyj neki helyet a bbox-ban.
+- A tengely- és csúszkafeliratok automatikusan tizedesvesszővel jelennek meg (magyar `intl`). Saját dinamikus szövegben a számot magad alakítsd: `x.toFixed(2).replace('.', ',')`.
+- Rétegek: a `segment` alapból a `curve` fölött van; ha egy görbének takarnia kell, adj `layer`-t. Gomb (`button`) `y` koordinátája a függőleges közepe. JSXGraph-szövegben a többszörös szóköz összeesik.
+- A `≠` jel a tábla betűtípusában rosszul jelenhet meg – használj `{useKatex: true}` szöveget `\ne`-vel.
 
 ### Statikus SVG
 
@@ -148,4 +155,4 @@ SHOT_DIR=<saját, leckénkénti scratch-könyvtár> node tools/shot.mjs lessons/
                                                              # túlcsordulás 1280 és 390 px-en, képernyőképek
 ```
 
-Mindkettőnek hiba nélkül kell lefutnia. A képernyőképeket nézd meg (ábrák olvashatók, semmi nem lóg ki). Ezután a `curriculum.js`-ben a lecke `status` mezője `"ready"` lehet (ezt a koordinátor állítja).
+Mindkettőnek hiba nélkül kell lefutnia, és a `shot.mjs` figyelmeztetései (túl széles kiemelt vagy kilógó soron belüli képlet) is legyenek kijavítva. Minden ideiglenes fájlod (szkript, kép) a saját, leckénkénti scratch-alkönyvtáradba kerüljön – a párhuzamosan dolgozó szerzők felülírnák a közös nevű fájlokat. A képernyőképeket nézd meg (ábrák olvashatók, semmi nem lóg ki). Ezután a `curriculum.js`-ben a lecke `status` mezője `"ready"` lehet (ezt a koordinátor állítja).

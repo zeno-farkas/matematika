@@ -265,7 +265,12 @@
   }
   window.MatekEval = evaluate;
   const normText = (t) => String(t).trim().toLowerCase().replace(/\s+/g, " ").replace(/\s*([,;])\s*/g, "$1 ").replace(/\s*:\s*/g, ":").replace(/[.,;]\s*$/, "").trim();
-  function closeEnough(a, b, tol) { return Math.abs(a - b) <= tol * Math.max(1, Math.abs(b)); }
+  // data-tol megadva: |a−b| ≤ tol·max(1,|b|) (a régi viselkedés); alapból relatív 1e-6 + 1e-9 abszolút,
+  // hogy a nagyon kicsi válaszoknál (pl. 4,5·10⁻⁶) se fogadjunk el bármit
+  function closeEnough(a, b, tol) {
+    if (tol == null || isNaN(tol)) return Math.abs(a - b) <= 1e-9 + 1e-6 * Math.abs(b);
+    return Math.abs(a - b) <= tol * Math.max(1, Math.abs(b));
+  }
   function checkAnswer(spec, input) {
     const type = spec.type || "number";
     const alts = spec.answer.split("|");
@@ -302,7 +307,7 @@
 
       for (const c of $$(".check", ex)) {
         if (!c.dataset.answer) { reportError("check data-answer nélkül: " + ex.id); continue; }
-        const spec = { answer: c.dataset.answer, type: c.dataset.type, tol: parseFloat(c.dataset.tol || "1e-6") };
+        const spec = { answer: c.dataset.answer, type: c.dataset.type, tol: c.dataset.tol ? parseFloat(c.dataset.tol) : null };
         const inp = el("input", { type: "text", inputmode: spec.type === "text" ? "text" : "decimal", autocomplete: "off", spellcheck: "false",
           placeholder: c.dataset.placeholder || (spec.type === "set" ? "pl. 2; -3" : "válasz"), "aria-label": "Válasz" });
         const fb = el("span", { class: "feedback", "aria-live": "polite" });
@@ -344,6 +349,9 @@
     "\\tg": "\\operatorname{tg}", "\\ctg": "\\operatorname{ctg}", "\\arctg": "\\operatorname{arc\\,tg}", "\\arcctg": "\\operatorname{arc\\,ctg}",
     "\\abs": "\\left|#1\\right|", "\\floor": "\\left\\lfloor #1\\right\\rfloor", "\\ceil": "\\left\\lceil #1\\right\\rceil",
     "\\vek": "\\overrightarrow{#1}", "\\szakasz": "\\overline{#1}",
+    // intervallumok: \intoo{a}{b} = ]a; b[, \intcc = [a; b], \intco = [a; b[, \intoc = ]a; b] (helyes térköz, negatív végpont is)
+    "\\intoo": "\\mathopen{]}#1;\\,#2\\mathclose{[}", "\\intcc": "\\mathopen{[}#1;\\,#2\\mathclose{]}",
+    "\\intco": "\\mathopen{[}#1;\\,#2\\mathclose{[}", "\\intoc": "\\mathopen{]}#1;\\,#2\\mathclose{]}",
     "\\dd": "\\,\\mathrm{d}", "\\P": "\\operatorname{P}", "\\E": "\\operatorname{E}", "\\D": "\\operatorname{D}",
   };
   window.MATEK_MACROS = MACROS;
@@ -372,14 +380,16 @@
       let host = k;
       while (host.parentNode && host.parentNode.tagName === "SPAN" && !host.parentNode.className && host.parentNode.childNodes.length === 1) host = host.parentNode;
       if (host.parentNode && host.parentNode.classList && host.parentNode.classList.contains("nowrap")) continue;
-      const nx = host.nextSibling;
-      if (!nx || nx.nodeType !== 3) continue;
-      const m = /^(?:[-‑–][\p{L}]+)?[.,;:!?)\]…”"'’»]*/u.exec(nx.data);
-      if (!m || !m[0]) continue;
+      // előtte: nyitó zárójel / idézőjel („($x$", „„$3$-at"); utána: rag és írásjel
+      const pv = host.previousSibling, nx = host.nextSibling;
+      const mp = pv && pv.nodeType === 3 ? /[(\[„“"‘'«]+$/u.exec(pv.data) : null;
+      const mn = nx && nx.nodeType === 3 ? /^(?:[-‑–][\p{L}]+)?[.,;:!?)\]…”"'’»]*/u.exec(nx.data) : null;
+      if (!(mp && mp[0]) && !(mn && mn[0])) continue;
       const wrap = el("span", { class: "nowrap" });
       host.before(wrap);
-      wrap.append(host, document.createTextNode(m[0]));
-      nx.data = nx.data.slice(m[0].length);
+      if (mp && mp[0]) { wrap.append(document.createTextNode(mp[0])); pv.data = pv.data.slice(0, pv.data.length - mp[0].length); }
+      wrap.append(host);
+      if (mn && mn[0]) { wrap.append(document.createTextNode(mn[0])); nx.data = nx.data.slice(mn[0].length); }
     }
   }
 
@@ -417,6 +427,7 @@
       O.slider.baseline = { strokeColor: C.muted }; O.slider.highline = { strokeColor: C.blue };
       O.slider.ticks = { strokeColor: C.muted }; O.slider.fillColor = C.blue; O.slider.strokeColor = C.blue;
       O.slider.label = { strokeColor: C.fg };
+      O.board.intl = { enabled: true, locale: "hu-HU" }; // tizedesvessző a tengelyfeliratokon, csúszkákon
       O.board.showCopyright = false;
       O.board.showInfobox = false;
     },
