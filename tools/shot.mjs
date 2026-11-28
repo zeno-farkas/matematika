@@ -94,12 +94,23 @@ try {
         const br = b.getBoundingClientRect(), cs = getComputedStyle(b);
         return r.right > br.right - parseFloat(cs.paddingRight) - parseFloat(cs.borderRightWidth) + 2;
       }).map(k => (k.querySelector('annotation')?.textContent || '').slice(0, 70)),
+      // a képlethez ragasztott rag/írásjel mégis új sorba került (vagy a nyitó zárójel az előző sor végén maradt)
+      orphans: Array.from(document.querySelectorAll('.nowrap')).filter(n => {
+        const bs = n.querySelectorAll('.katex-html > .base, .katex-html > .kgrp > .base'); if (!bs.length) return false;
+        const lb = bs[bs.length - 1].getBoundingClientRect(), fb = bs[0].getBoundingClientRect(); if (!lb.width) return false;
+        const rect = (t, i) => { const r = document.createRange(); r.setStart(t, i); r.setEnd(t, i + 1); return r.getClientRects()[0]; };
+        const z = n.lastChild, a = n.firstChild;
+        if (z && z.nodeType === 3 && z.data.length) { const r = rect(z, 0); if (r && r.top > lb.bottom - 2) return true; }
+        if (a && a.nodeType === 3 && a.data.length) { const r = rect(a, a.data.length - 1); if (r && r.bottom < fb.top + 2) return true; }
+        return false;
+      }).map(n => n.textContent.slice(0, 50)),
     }))()` });
     const v = ev.result.value;
     if (v.errors) for (const e of v.errors.split(" || ")) if (!result.errors.includes(e)) result.errors.push(e);
     if (v.overflowX) result.errors.push(`vízszintes túlcsordulás ${w}px szélességen: ${v.wideEls.join(", ")}`);
     if (v.geoFigs && v.boards < v.geoFigs) result.errors.push(`csak ${v.boards}/${v.geoFigs} JSXGraph-ábra jött létre (${w}px)`);
     for (const k of v.wideMath) result.warnings.push(`${w}px: kiemelt képlet szélesebb a helyénél (oldalra görgethető): «${k}»`);
+    for (const k of v.orphans) result.warnings.push(`${w}px: a képlet utáni rag/írásjel (vagy előtte a zárójel) külön sorba tört: «${k}»`);
     for (const k of v.wideInline) result.warnings.push(`${w}px: soron belüli képlet kilóg a szövegdobozból: «${k}»`);
     if (!noShots) {
       // hosszú oldalt 7000 px-es szeletekben rögzítünk (-1, -2, ... utótaggal), hogy semmi ne maradjon le

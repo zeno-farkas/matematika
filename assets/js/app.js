@@ -383,13 +383,23 @@
       // előtte: nyitó zárójel / idézőjel („($x$", „„$3$-at"); utána: rag és írásjel
       const pv = host.previousSibling, nx = host.nextSibling;
       const mp = pv && pv.nodeType === 3 ? /[(\[„“"‘'«]+$/u.exec(pv.data) : null;
-      const mn = nx && nx.nodeType === 3 ? /^(?:[-‑–][\p{L}]+)?[.,;:!?)\]…”"'’»]*/u.exec(nx.data) : null;
+      const mn = nx && nx.nodeType === 3 ? /^(?:[-‑–][\p{L}]+)?(?:\u00a0[^\s\u00a0]+)?[.,;:!?)\]…”"'’»]*/u.exec(nx.data) : null;
       if (!(mp && mp[0]) && !(mn && mn[0])) continue;
       const wrap = el("span", { class: "nowrap" });
       host.before(wrap);
       if (mp && mp[0]) { wrap.append(document.createTextNode(mp[0])); pv.data = pv.data.slice(0, pv.data.length - mp[0].length); }
       wrap.append(host);
       if (mn && mn[0]) { wrap.append(document.createTextNode(mn[0])); nx.data = nx.data.slice(mn[0].length); }
+      // A .nowrap a képlet utolsó „atomját" (.base) ragasztja a szöveghez; a többi atomot egy törhető csoportba tesszük,
+      // így a hosszú képlet belül (=, + után) törhet, de a rag/írásjel nem szakad le (Chrome-ban az inline-block utáni
+      // törést a szülő white-space-e dönti el – ezért nem elég a .katex-re normal-t tenni).
+      const html = $(".katex-html", k);
+      const bases = html ? [...html.children].filter((e) => e.classList.contains("base")) : [];
+      if (bases.length > 1) {
+        const grp = el("span", { class: "kgrp" });
+        bases[0].before(grp);
+        for (const b of bases.slice(0, -1)) grp.append(b);
+      }
     }
   }
 
@@ -415,6 +425,10 @@
       O.text.fontSize = 15;
       O.point.strokeColor = C.blue; O.point.fillColor = C.blue; O.point.size = 3;
       O.point.label = { strokeColor: C.fg, fontSize: 15 };
+      O.label = O.label || {}; O.label.strokeColor = C.fg; // glider, metszéspont, felezőpont stb. felirata is témaszínű
+      for (const t of ["glider", "intersection", "midpoint", "mirrorelement", "reflection", "otherintersection", "orthogonalprojection", "parallelpoint", "perpendicularpoint"]) {
+        O[t] = O[t] || {}; O[t].label = Object.assign({}, O[t].label, { strokeColor: C.fg });
+      }
       O.line.strokeColor = C.fg; O.line.strokeWidth = 2;
       O.segment = O.segment || {}; O.segment.strokeColor = C.fg;
       O.circle.strokeColor = C.blue; O.circle.strokeWidth = 2;

@@ -79,16 +79,19 @@ A számozást és a címkét („2. tétel”) a motor teszi ki; a `data-title` 
 - Szövegközi: `$…$`, kiemelt: `$$…$$`. Csak KaTeX által támogatott parancsok.
 - **HTML-csapda:** képletben a `<` és `>` jel helyett `\lt` és `\gt` (vagy `&lt;`, `&gt;`) kell, különben a böngésző tagnak nézi. `\le`, `\ge`, `\ne` nyugodtan.
 - Szöveges `$` jel (pénz) ne legyen – Ft-ot használunk.
-- Saját makrók: `\N \Z \Q \R \C`, `\lnko{}`→`\lnko(a,b)`, `\lkkt`, `\tg`, `\ctg`, `\arctg`, `\abs{x}`, `\floor{x}`, `\ceil{x}`, `\vek{AB}`, `\szakasz{AB}`, `\dd x`, `\P(A)`, `\E(X)`, `\D(X)`.
+- Saját makrók: `\N \Z \Q \R \C`, `\lnko(a;\,b)` (pontosvesszővel, mint a koordinátáknál), `\lkkt`, `\tg`, `\ctg`, `\arctg`, `\abs{x}`, `\floor{x}`, `\ceil{x}`, `\vek{AB}`, `\szakasz{AB}`, `\dd x`, `\P(A)`, `\E(X)`, `\D(X)`.
 - Magyar jelölések:
   - tizedesvessző: `$3{,}14$` (a `{,}` kell, hogy ne legyen utána szóköz); ezres tagolás: `$12\,345$`;
   - pont koordinátái: `$A(2;\,3)$`; intervallum makróval: `$\intcc{a}{b}$` = [a; b], `$\intoo{a}{b}$` = ]a; b[, `$\intco{a}{b}$` = [a; b[, `$\intoc{a}{b}$` = ]a; b] – ezek helyes térközt adnak (`M = \intoo{-2}{3}`), a nyers `]-2;3[` írásmód rosszul szedődik;
+  - két intervallum uniójánál a `\cup` köré tegyél `\;`-t: `\intoo{-\infty}{4}\;\cup\;\intoo{4}{\infty}`;
   - abszolútérték-jel vagy `]` utáni negatív előjel: `|{-}x|` (különben kivonásjelként tágan szedi), vagy `\abs{-x}`;
   - `\tg x`, `\ctg x`; lnko, lkkt; `$a \mid b$` (osztója); `$a \equiv b \pmod{m}$`;
   - szorzás alsóbb szinteken `\cdot`, osztás `:` is lehet; halmazok: `\cup`, `\cap`, `\setminus`, `\emptyset`.
 - Feladatszövegben a számok is képletben legyenek ($5$ cm), hogy egységes legyen a betűtípus.
 - A képlet és az utána közvetlenül következő írásjel vagy rag (`$5$-öt.`), illetve az előtte álló nyitó zárójel vagy idézőjel (`($x$`, `„$3$`) sorvégi szétválását a motor automatikusan megakadályozza – ehhez nem kell kézzel `nowrap`-ot írni; a ragot sima kötőjellel (`-`) írd. A hosszú képlet belül (`=`, `+` után) ettől még törhet.
 - Hosszú, vesszővel elválasztott számsorban a KaTeX nem tör: írj `,\allowbreak\ ` elválasztót (`$1,\allowbreak\ 3,\allowbreak\ 5$`), vagy írd a számokat külön képletekbe.
+- Igazságtáblához, sok oszlopos kis táblázathoz: `<table class="truth">` (vagy `class="compact"`) – tömör, mobilon is elfér.
+- Szám és mértékegység közé `&nbsp;` (`$400$&nbsp;m²`) – a motor ezt is egyben tartja.
 - Szövegközi `\dfrac` mobilon összeér a szomszédos sorokkal – magas törtet inkább kiemelt képletbe tegyél.
 - Mobilon (390 px) a hosszú soron belüli láncot (`… = … = …`) inkább bontsd kiemelt `aligned` blokkba; a `shot.mjs` jelzi, ha egy soron belüli képlet kilóg.
 - A `<summary>` címben is lehet képlet.

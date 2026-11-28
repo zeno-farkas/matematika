@@ -78,6 +78,10 @@ Ha a zárójelet felbontjuk, $g(x) = ax^2 - 2au\,x + (au^2 + v)$, tehát ez val�
     const narrow = b.canvasWidth < 480;
     const fs = narrow ? 13 : 15;
     for (const ax of [b.defaultAxes.x, b.defaultAxes.y]) ax.defaultTicks.setAttribute({ticksDistance: 1, insertTicks: false, minorTicks: 0, drawZero: false});
+    // a csúszkasáv (y < −4,5) mellett ne legyenek y-tengely feliratok
+    const yt = b.defaultAxes.y.defaultTicks, gen = yt.generateLabelText;
+    yt.generateLabelText = function (t, z, v) { return this.getDistanceFromZero(z, t) < -4.5 ? '' : gen.call(this, t, z, v); };
+    b.fullUpdate();
     const num = (v) => { const r = Math.sign(v) * Math.round(Math.abs(v) * 100) / 100; return String(r === 0 ? 0 : r).replace('.', ',').replace('-', '−'); };
     const coef = (a) => (a === 1 ? '' : a === -1 ? '−' : num(a));
     const sq = (u) => (u === 0 ? 'x²' : u > 0 ? '(x − ' + num(u) + ')²' : '(x + ' + num(-u) + ')²');
@@ -92,7 +96,7 @@ Ha a zárójelet felbontjuk, $g(x) = ax^2 - 2au\,x + (au^2 + v)$, tehát ez val�
     b.create('functiongraph', [(x) => x * x, -6, 6], {...fx, strokeColor: C.gray, strokeWidth: 1.5, dash: 2});
     const sA = mk(-5.2, C.red, 'a'), sU = mk(-6.0, C.green, 'u'), sV = mk(-6.8, C.purple, 'v');
     const A = () => sA.Value(), U = () => sU.Value(), V = () => sV.Value();
-    b.create('line', [[() => U(), 0], [() => U(), 1]], {...fx, strokeColor: C.orange, strokeWidth: 1.5, dash: 3,
+    b.create('segment', [[() => U(), -4.7], [() => U(), 7.2]], {...fx, strokeColor: C.orange, strokeWidth: 1.5, dash: 3,
       visible: () => A() !== 0});
     b.create('functiongraph', [(x) => A() * (x - U()) ** 2 + V(), -6, 6], {...fx, strokeColor: C.blue, strokeWidth: 3});
     // lépés a csúcsból: 1 jobbra, a-val fel
@@ -142,8 +146,9 @@ Ha a zárójelet felbontjuk, $g(x) = ax^2 - 2au\,x + (au^2 + v)$, tehát ez val�
     <g font-size="15" fill="var(--green)">
       <text x="216" y="220">1</text><text x="256" y="178">3</text><text x="296" y="90">5</text>
     </g>
+    <line x1="210" y1="222" x2="210" y2="230" stroke="var(--fg-muted)" stroke-width="1.5"/>
     <g font-size="13" fill="var(--fg-muted)" text-anchor="middle">
-      <text x="190" y="242">1</text>
+      <text x="210" y="244">1</text>
     </g>
     <text x="180" y="20" font-size="15" fill="var(--def)" font-style="italic">y = x²</text>
   </svg>
@@ -169,8 +174,8 @@ Ha a zárójelet felbontjuk, $g(x) = ax^2 - 2au\,x + (au^2 + v)$, tehát ez val�
   <p>Legyen $f(x) = a(x - u)^2 + v$, ahol $a \ne 0$.</p>
   <ol>
     <li><strong>Szélsőérték.</strong> Ha $a \gt 0$, akkor $f$-nek minimuma van: a minimum helye $u$, értéke $v$. Ha $a \lt 0$, akkor maximuma van: a maximum helye $u$, értéke $v$. A szélsőértéket csak az $x = u$ helyen veszi fel.</li>
-    <li><strong>Értékkészlet.</strong> Ha $a \gt 0$, az értékkészlet $[v;\,\infty[$; ha $a \lt 0$, akkor $]-\infty;\,v]$.</li>
-    <li><strong>Monotonitás.</strong> Ha $a \gt 0$, akkor $f$ a $]-\infty;\,u]$ intervallumon szigorúan monoton csökkenő, az $[u;\,\infty[$ intervallumon szigorúan monoton növő. Ha $a \lt 0$, fordítva.</li>
+    <li><strong>Értékkészlet.</strong> Ha $a \gt 0$, az értékkészlet $\intco{v}{\infty}$; ha $a \lt 0$, akkor $\intoc{-\infty}{v}$.</li>
+    <li><strong>Monotonitás.</strong> Ha $a \gt 0$, akkor $f$ a $\intoc{-\infty}{u}$ intervallumon szigorúan monoton csökkenő, az $\intco{u}{\infty}$ intervallumon szigorúan monoton növő. Ha $a \lt 0$, fordítva.</li>
     <li><strong>Szimmetria.</strong> Minden $d$ valós számra $f(u + d) = f(u - d)$, vagyis a grafikon szimmetrikus az $x = u$ egyenesre.</li>
   </ol>
 </div>
@@ -183,7 +188,7 @@ Ha a zárójelet felbontjuk, $g(x) = ax^2 - 2au\,x + (au^2 + v)$, tehát ez val�
   <p><strong>4.</strong> $f(u + d) = a d^2 + v$ és $f(u - d) = a(-d)^2 + v = ad^2 + v$. Az $(u + d;\,y)$ és az $(u - d;\,y)$ pont egymás tükörképe az $x = u$ egyenesre, tehát a grafikon minden pontjának tükörképe is a grafikonon van.</p>
 </div>
 
-<p>A csúcspont tehát a parabola legalsó pontja, ha felfelé nyílik, és a legfelső, ha lefelé. A tétel következménye a korlátosságra is: felfelé nyíló parabola esetén a függvény alulról korlátos ($v$ alsó korlát), de felülről nem, mert az értékkészlet $[v;\,\infty[$ bármilyen nagy számot tartalmaz.</p>
+<p>A csúcspont tehát a parabola legalsó pontja, ha felfelé nyílik, és a legfelső, ha lefelé. A tétel következménye a korlátosságra is: felfelé nyíló parabola esetén a függvény alulról korlátos ($v$ alsó korlát), de felülről nem, mert az értékkészlet $\intco{v}{\infty}$ bármilyen nagy számot tartalmaz.</p>
 
 <div class="box cor" data-title="páros-e egy másodfokú függvény?">
   <p>Az $f(x) = ax^2 + bx + c$ függvény pontosan akkor páros, ha $b = 0$; páratlan sohasem.</p>
@@ -195,7 +200,7 @@ Ha a zárójelet felbontjuk, $g(x) = ax^2 - 2au\,x + (au^2 + v)$, tehát ez val�
 <h2>Teljes négyzetté kiegészítés</h2>
 <p>Eddig olyan függvényekkel dolgoztunk, amelyek teljes négyzetes alakban voltak megadva. De mit kezdjünk az $f(x) = x^2 - 6x + 5$ képlettel? A másodfokú egyenleteknél már használt fogást alkalmazzuk: az $x^2 - 6x$ részt egy kéttagú összeg négyzetének kezdeteként fogjuk fel. Mivel $(x - 3)^2 = x^2 - 6x + 9$, ezért $x^2 - 6x = (x - 3)^2 - 9$, és
 $$f(x) = (x - 3)^2 - 9 + 5 = (x - 3)^2 - 4.$$
-Ebből azonnal látszik: a csúcspont $T(3;\,-4)$, a minimum $-4$, az értékkészlet $[-4;\,\infty[$. Ez a módszer mindig működik:</p>
+Ebből azonnal látszik: a csúcspont $T(3;\,-4)$, a minimum $-4$, az értékkészlet $\intco{-4}{\infty}$. Ez a módszer mindig működik:</p>
 
 <div class="box thm" data-title="minden másodfokú függvény felírható teljes négyzetes alakban">
   <p>Ha $a \ne 0$, akkor minden valós $x$-re
@@ -236,7 +241,7 @@ Ebből azonnal látszik: a csúcspont $T(3;\,-4)$, a minimum $-4$, az értékké
   &= -2(x - 2)^2 + 8 - 3\\
   &= -2(x - 2)^2 + 5.
   \end{aligned}$$
-  A csúcspont $T(2;\,5)$; mivel $a = -2 \lt 0$, a parabola lefelé nyílik, a függvény maximuma $5$, ezt az $x = 2$ helyen veszi fel. Az értékkészlet $]-\infty;\,5]$.</p>
+  A csúcspont $T(2;\,5)$; mivel $a = -2 \lt 0$, a parabola lefelé nyílik, a függvény maximuma $5$, ezt az $x = 2$ helyen veszi fel. Az értékkészlet $\intoc{-\infty}{5}$.</p>
   <p><em>Ellenőrzés a képlettel:</em> $u = -\frac{8}{2\cdot(-2)} = 2$ és $g(2) = -8 + 16 - 3 = 5$. ✓</p>
 </div>
 
@@ -248,7 +253,7 @@ Ebből azonnal látszik: a csúcspont $T(3;\,-4)$, a minimum $-4$, az értékké
   &= \tfrac12\left[(x + 1)^2 - 1\right] + 3\\
   &= \tfrac12(x + 1)^2 + \tfrac52.
   \end{aligned}$$
-  A csúcspont $T\left(-1;\,\frac52\right)$, a parabola felfelé nyílik és szélesebb az $y = x^2$-nél. A minimum $\frac52$ az $x = -1$ helyen, az értékkészlet $\left[\frac52;\,\infty\right[$. Mivel a minimum pozitív, a grafikon sehol sem éri el az $x$-tengelyt: a függvénynek nincs zérushelye.</p>
+  A csúcspont $T\left(-1;\,\frac52\right)$, a parabola felfelé nyílik és szélesebb az $y = x^2$-nél. A minimum $\frac52$ az $x = -1$ helyen, az értékkészlet $\intco{\frac52}{\infty}$. Mivel a minimum pozitív, a grafikon sehol sem éri el az $x$-tengelyt: a függvénynek nincs zérushelye.</p>
 </div>
 
 <figure class="svg">
@@ -306,7 +311,10 @@ A grafikonon azonnal látszik, miért dönt a diszkrimináns előjele a gyökök
   <p>A $D \lt 0$ esetben $v = -\frac{D}{4a}$ előjele $a$ előjelével egyezik: $a \gt 0$ esetén $v \gt 0$, és a minimum pozitív, tehát $f(x) \ge v \gt 0$ minden $x$-re; $a \lt 0$ esetén $v \lt 0$ a maximum, tehát $f(x) \le v \lt 0$.</p>
 </div>
 
-<p>Ez a gondolatmenet a megoldóképlet egy új levezetése is: $u \pm \frac{\sqrt D}{2|a|} = -\frac{b}{2a} \pm \frac{\sqrt D}{2a}$, hiszen a $\pm$ miatt mindegy, hogy $|a|$-val vagy $a$-val osztunk. Egy hasznos következmény: <strong>két zérushely esetén a szimmetriatengely éppen a zérushelyek felezőpontján megy át</strong>, vagyis $u = \frac{x_1 + x_2}{2}$.</p>
+<p>Ez a gondolatmenet a megoldóképlet egy új levezetése is:
+$$u \pm \frac{\sqrt D}{2|a|} = -\frac{b}{2a} \pm \frac{\sqrt D}{2a},$$
+hiszen a $\pm$ miatt mindegy, hogy $|a|$-val vagy $a$-val osztunk. Egy hasznos következmény: <strong>két zérushely esetén a szimmetriatengely éppen a zérushelyek felezőpontján megy át</strong>, vagyis
+$$u = \frac{x_1 + x_2}{2}.$$</p>
 
 <figure class="svg wide">
   <svg viewBox="0 0 520 266" role="img" aria-label="Hat kis ábra: felfelé és lefelé nyíló parabolák két, egy és nulla zérushellyel">
@@ -349,6 +357,10 @@ A diszkrimináns tehát akkor pozitív, ha $a$ és $v$ ellentétes előjelű: a 
     const narrow = b.canvasWidth < 480;
     const fs = narrow ? 13 : 15;
     for (const ax of [b.defaultAxes.x, b.defaultAxes.y]) ax.defaultTicks.setAttribute({ticksDistance: 1, insertTicks: false, minorTicks: 0, drawZero: false});
+    // a csúszka (y = −5,6) mellett ne legyenek y-tengely feliratok
+    const yt = b.defaultAxes.y.defaultTicks, gen = yt.generateLabelText;
+    yt.generateLabelText = function (t, z, v) { return this.getDistanceFromZero(z, t) < -5.5 ? '' : gen.call(this, t, z, v); };
+    b.fullUpdate();
     const num = (v) => { const r = Math.sign(v) * Math.round(Math.abs(v) * 1000) / 1000; return String(r === 0 ? 0 : r).replace('.', ',').replace('-', '−'); };
     const approx = (v) => { const r = Math.round(v * 100) / 100; return (Math.abs(v - r) < 1e-9 ? '' : '≈ ') + num(r); };
     const coef = (a) => (a === 1 ? '' : a === -1 ? '−' : num(a));
@@ -399,7 +411,7 @@ A diszkrimináns tehát akkor pozitív, ha $a$ és $v$ ellentétes előjelű: a 
     <li><strong>Teljes négyzetes alak:</strong> $f(x) = a(x - u)^2 + v$; csúcspont $T(u;\,v)$, szimmetriatengely $x = u$.</li>
     <li><strong>Nyílásirány</strong> $a$ előjeléből, <strong>szélesség</strong> $|a|$-ból.</li>
     <li><strong>Szélsőérték:</strong> $a \gt 0$: minimum $v$, $a \lt 0$: maximum $v$, mindkettő helye $u$.</li>
-    <li><strong>Értékkészlet:</strong> $[v;\,\infty[$ vagy $]-\infty;\,v]$; ebből a korlátosság.</li>
+    <li><strong>Értékkészlet:</strong> $\intco{v}{\infty}$ vagy $\intoc{-\infty}{v}$; ebből a korlátosság.</li>
     <li><strong>Monotonitás:</strong> az $u$-nál „fordul”.</li>
     <li><strong>Zérushelyek:</strong> $D$ előjele dönt, majd megoldás. <strong>Tengelymetszet:</strong> $(0;\,c)$.</li>
     <li><strong>Paritás:</strong> páros, ha $b = 0$; egyébként se nem páros, se nem páratlan.</li>
@@ -412,8 +424,8 @@ A diszkrimináns tehát akkor pozitív, ha $a$ és $v$ ellentétes előjelű: a 
   $$\begin{aligned} f(x) &= -(x^2 - 2x) + 3\\ &= -\left[(x - 1)^2 - 1\right] + 3\\ &= -(x - 1)^2 + 4. \end{aligned}$$</p>
   <ul>
     <li>Csúcspont $T(1;\,4)$, szimmetriatengely $x = 1$; $a = -1$: lefelé nyílik, az $y = x^2$ tükörképével egybevágó.</li>
-    <li>Maximum: $4$, helye $x = 1$; minimuma nincs. Értékkészlet: $]-\infty;\,4]$; felülről korlátos, alulról nem.</li>
-    <li>Monotonitás: a $]-\infty;\,1]$ intervallumon szigorúan nő, az $[1;\,\infty[$ intervallumon szigorúan csökken.</li>
+    <li>Maximum: $4$, helye $x = 1$; minimuma nincs. Értékkészlet: $\intoc{-\infty}{4}$; felülről korlátos, alulról nem.</li>
+    <li>Monotonitás: a $\intoc{-\infty}{1}$ intervallumon szigorúan nő, az $\intco{1}{\infty}$ intervallumon szigorúan csökken.</li>
     <li>Zérushelyek: $(x - 1)^2 = 4$, $x - 1 = \pm 2$, tehát $x_1 = -1$, $x_2 = 3$. (Ellenőrzés: felezőpontjuk $1 = u$. ✓)</li>
     <li>Tengelymetszet: $(0;\,3)$, tükörképe a $(2;\,3)$ pont.</li>
     <li>Paritás: $b = 2 \ne 0$, tehát se nem páros, se nem páratlan; például $f(1) = 4$, de $f(-1) = 0$.</li>
@@ -509,12 +521,12 @@ A diszkrimináns tehát akkor pozitív, ha $a$ és $v$ ellentétes előjelű: a 
   Az első kettő különbségéből $-2b = 6$, tehát $b = -3$, és így $a + c = 3$. A harmadikból $4a + c = 3 + 6 = 9$. A kettőt kivonva $3a = 6$, tehát $a = 2$, $c = 1$:
   $$f(x) = 2x^2 - 3x + 1.$$
   Ellenőrzés: $f(-1) = 2 + 3 + 1 = 6$, $f(1) = 0$, $f(2) = 8 - 6 + 1 = 3$. ✓ (A tétel képletével: $s_1 = \frac{0 - 6}{2} = -3$, $s_2 = \frac{3 - 0}{1} = 3$, $a = \frac{3 - (-3)}{2 - (-1)} = 2$.)</p>
-  <p><em>Mire figyeljünk?</em> Mindig olyan egyenleteket vonjunk ki egymásból, hogy egy ismeretlen (itt először $c$, majd $b$) kiessen. A $(0;\,c)$ alakú pont különösen kényelmes, mert azonnal megadja $c$-t.</p>
+  <p><em>Mire figyeljünk?</em> Mindig olyan egyenleteket vonjunk ki egymásból, hogy ismeretlenek essenek ki (itt az első kettő különbségéből egyszerre $a$ és $c$, a végén pedig ismét $c$). A $(0;\,c)$ alakú pont különösen kényelmes, mert azonnal megadja $c$-t.</p>
 </div>
 
 <h2>Alkalmazás: a feldobott labda</h2>
 <div class="box example" data-title="a feldobott labda">
-  <p><strong>Feladat.</strong> Válaszoljunk a bevezető kérdéseire: $h(t) = -5t^2 + 20t + 1$. Mikor és milyen magasan van a labda a pálya csúcsán, és mikor ér földet?</p>
+  <p><strong>Feladat.</strong> Válaszoljunk a bevezető kérdéseire: $h(t) = -5t^2 + 20t + 1$. Mikor és milyen magasan van a labda a legmagasabb pontján, és mikor ér földet?</p>
   <p><strong>Megoldás.</strong> Teljes négyzetté kiegészítve
   $$\begin{aligned}
   h(t) &= -5\left(t^2 - 4t\right) + 1\\
@@ -523,11 +535,12 @@ A diszkrimináns tehát akkor pozitív, ha $a$ és $v$ ellentétes előjelű: a 
   \end{aligned}$$
   Mivel $-5(t - 2)^2 \le 0$, minden időpontban $h(t) \le 21$, és egyenlőség csak $t = 2$-nél van. Tehát a labda <strong>$2$ másodperc</strong> múlva jut a legmagasabbra, <strong>$21$ méterre</strong> – most már bizonyítottan, nem csak a táblázatból sejtve.</p>
   <p>A földet érés: $h(t) = 0$, azaz $(t - 2)^2 = \frac{21}{5} = 4{,}2$, $t = 2 \pm \sqrt{4{,}2}$. A negatív gyök ($t \approx -0{,}05$) az eldobás előtti időpont, a feladat szempontjából értelmetlen. A labda $t = 2 + \sqrt{4{,}2} \approx 4{,}05$ másodperc múlva ér földet.</p>
+  <p><em>Vigyázat:</em> a függőlegesen feldobott labda egyenes vonalban mozog fel, majd le. A parabola itt nem a labda pályája, hanem a magasság–idő grafikon.</p>
   <p><em>Mire figyeljünk?</em> A képlet csak addig írja le a mozgást, amíg a labda a levegőben van, vagyis $0 \le t \le 2 + \sqrt{4{,}2}$ esetén. A függvény itt is $t = 2$-ig nő, utána csökken – a labda felfelé, majd lefelé mozog. A szimmetria azt is megmutatja, hogy a labda ugyanannyi ideig emelkedik a csúcsig, mint amennyi idő alatt onnan visszaér az indulási magasságba ($t = 4$-nél ismét $1$ m magasan van).</p>
 </div>
 
 <div class="box history">
-  <p>Galileo Galilei a 17. század elején fedezte fel, hogy a légüres térben elhajított test pályája parabola. Ennek oka éppen az, hogy a magasság az idő másodfokú függvénye. A parabola mint geometriai alakzat (egy pont és egy egyenes közötti egyenlő távolságok helye) már az ókori görögöknél is ismert volt – ezzel a nézőponttal később, a koordinátageometriában foglalkozunk.</p>
+  <p>Galileo Galilei a 17. század elején fedezte fel, hogy a légüres térben elhajított test pályája parabola. Ennek oka az, hogy a vízszintes elmozdulás egyenletes (az idővel egyenesen arányos), a magasság pedig az idő másodfokú függvénye – így a magasság a vízszintes távolságnak is másodfokú függvénye. A parabola mint geometriai alakzat (egy pont és egy egyenes közötti egyenlő távolságok helye) már az ókori görögöknél is ismert volt – ezzel a nézőponttal később, a koordinátageometriában foglalkozunk.</p>
 </div>
 
 <h2>Gyakori hibák</h2>
@@ -591,7 +604,7 @@ A diszkrimináns tehát akkor pozitív, ha $a$ és $v$ ellentétes előjelű: a 
 <div class="exercise" data-difficulty="2">
   <p>Hozd teljes négyzetes alakra a $g(x) = 2x^2 - 12x + 13$ függvényt! Add meg az értékkészletét és a monotonitási intervallumait! Mennyi a legkisebb értéke?</p>
   <div class="check" data-answer="-5" data-label="minimum:"></div>
-  <details class="solution"><p>$$\begin{aligned} g(x) &= 2(x^2 - 6x) + 13\\ &= 2\left[(x - 3)^2 - 9\right] + 13\\ &= 2(x - 3)^2 - 5. \end{aligned}$$ A csúcs $T(3;\,-5)$, felfelé nyílik. A minimum $-5$ (az $x = 3$ helyen), az értékkészlet $[-5;\,\infty[$. A függvény a $]-\infty;\,3]$ intervallumon szigorúan csökken, a $[3;\,\infty[$ intervallumon szigorúan nő. Ellenőrzés: $g(3) = 18 - 36 + 13 = -5$. ✓</p></details>
+  <details class="solution"><p>$$\begin{aligned} g(x) &= 2(x^2 - 6x) + 13\\ &= 2\left[(x - 3)^2 - 9\right] + 13\\ &= 2(x - 3)^2 - 5. \end{aligned}$$ A csúcs $T(3;\,-5)$, felfelé nyílik. A minimum $-5$ (az $x = 3$ helyen), az értékkészlet $\intco{-5}{\infty}$. A függvény a $\intoc{-\infty}{3}$ intervallumon szigorúan csökken, a $\intco{3}{\infty}$ intervallumon szigorúan nő. Ellenőrzés: $g(3) = 18 - 36 + 13 = -5$. ✓</p></details>
 </div>
 
 <div class="exercise" data-difficulty="2">
@@ -614,8 +627,8 @@ A diszkrimináns tehát akkor pozitív, ha $a$ és $v$ ellentétes előjelű: a 
   \end{aligned}$$</p>
   <ul>
     <li>Csúcspont $T(3;\,2)$, tengely $x = 3$; $a = -\frac12$: lefelé nyílik, szélesebb az $y = x^2$-nél.</li>
-    <li>Maximum $2$ az $x = 3$ helyen; értékkészlet $]-\infty;\,2]$, felülről korlátos, alulról nem.</li>
-    <li>A $]-\infty;\,3]$ intervallumon szigorúan nő, a $[3;\,\infty[$ intervallumon szigorúan csökken.</li>
+    <li>Maximum $2$ az $x = 3$ helyen; értékkészlet $\intoc{-\infty}{2}$, felülről korlátos, alulról nem.</li>
+    <li>A $\intoc{-\infty}{3}$ intervallumon szigorúan nő, a $\intco{3}{\infty}$ intervallumon szigorúan csökken.</li>
     <li>Zérushelyek: $(x - 3)^2 = 4$, $x = 1$ vagy $x = 5$.</li>
     <li>Tengelymetszet: $\left(0;\,-\frac52\right)$, tükörképe $\left(6;\,-\frac52\right)$.</li>
     <li>$b = 3 \ne 0$, tehát se nem páros, se nem páratlan.</li>
@@ -658,7 +671,7 @@ A diszkrimináns tehát akkor pozitív, ha $a$ és $v$ ellentétes előjelű: a 
     </svg>
   </figure>
   <div class="check" data-answer="-1.5|-3/2" data-label="$f(0) =$"></div>
-  <details class="hint"><p>Olvasd le a csúcspontot, és lépj belőle egyet jobbra!</p></details>
+  <details class="hint"><p>Olvasd le a csúcspontot, és lépj belőle kettőt jobbra (az $x$-tengelyre érsz)! A lépésszabály szerint ez $a + 3a = 4a$ változás.</p></details>
   <details class="solution"><p>A csúcspont $T(1;\,-2)$, tehát $f(x) = a(x - 1)^2 - 2$. A grafikon átmegy a $(3;\,0)$ ponton: $a\cdot 2^2 - 2 = 0$, így $a = \frac12$. (A lépésszabállyal is: a csúcsból kettőt jobbra lépve $a + 3a = 4a = 2$-t emelkedik.) Tehát
   $$f(x) = \tfrac12(x - 1)^2 - 2 = \tfrac12 x^2 - x - \tfrac32,$$
   és $f(0) = -\frac32$. Ellenőrzés: a grafikon a bal felső sarokban átmegy a $(-3;\,6)$ ponton, és valóban $f(-3) = \frac12\cdot 16 - 2 = 6$. ✓</p></details>
@@ -709,8 +722,7 @@ A diszkrimináns tehát akkor pozitív, ha $a$ és $v$ ellentétes előjelű: a 
   <details class="hint"><p>Hol metszi a grafikon az $y$-tengelyt, és hogyan viszonyul ez a csúcsponthoz?</p></details>
   <details class="solution"><p><em>A bizonyítás.</em> Legyen $f(x) = ax^2 + bx + c = a(x - u)^2 + v$. Tegyük fel, hogy $a \gt 0$ és $c \lt 0$. A parabola felfelé nyílik, tehát $v$ a minimum, így $v \le f(0) = c \lt 0$: a csúcs az $x$-tengely alatt van. Ekkor a zérushelyek egyenlete $(x - u)^2 = -\frac{v}{a}$, ahol a jobb oldal pozitív, tehát két megoldás van: $x = u \pm \sqrt{-\frac{v}{a}}$. Ha $a \lt 0$ és $c \gt 0$, akkor $v$ a maximum, $v \ge f(0) = c \gt 0$, a lefelé nyíló parabola csúcsa a tengely fölött van, és $-\frac{v}{a} \gt 0$ miatt ismét két zérushely van.</p>
   <p><em>A megfordítás nem igaz:</em> az $x^2 - 6x + 5$ függvénynek két zérushelye van ($1$ és $5$), pedig $a = 1$ és $c = 5$ azonos előjelű.</p>
-  <p><em>Ha $c = 0$:</em> akkor $f(0) = 0$, tehát a $0$ mindig zérushely, és $f(x) = x(ax + b)$. Ha $b 
-e 0$, a másik zérushely $-\frac{b}{a}$, összesen kettő; ha $b = 0$, akkor $f(x) = ax^2$, és csak egy zérushely van (a csúcs az origóban).</p></details>
+  <p><em>Ha $c = 0$:</em> akkor $f(0) = 0$, tehát a $0$ mindig zérushely, és $f(x) = x(ax + b)$. Ha $b \ne 0$, a másik zérushely $-\frac{b}{a}$, összesen kettő; ha $b = 0$, akkor $f(x) = ax^2$, és csak egy zérushely van (a csúcs az origóban).</p></details>
 </div>
 
 <div class="exercise" data-difficulty="3" data-tag="bizonyítás">
@@ -727,10 +739,10 @@ e 0$, a másik zérushely $-\frac{b}{a}$, összesen kettő; ha $b = 0$, akkor $f
     <li>A <strong>másodfokú függvény</strong> $f(x) = ax^2 + bx + c$, $a \ne 0$; grafikonja <strong>parabola</strong>, amely az $(0;\,c)$ pontban metszi az $y$-tengelyt.</li>
     <li><strong>Teljes négyzetté kiegészítéssel</strong> mindig felírható $f(x) = a(x - u)^2 + v$ alakban, ahol $u = -\frac{b}{2a}$ és $v = f(u) = -\frac{D}{4a}$. A grafikon az $y = x^2$ parabola eltolt, $a$-szorosára nyújtott képe.</li>
     <li>A <strong>csúcspont</strong> (tengelypont) $T(u;\,v)$, a <strong>szimmetriatengely</strong> az $x = u$ egyenes. $a \gt 0$: felfelé nyílik, $a \lt 0$: lefelé; minél nagyobb $|a|$, annál keskenyebb.</li>
-    <li><strong>Szélsőérték:</strong> $a \gt 0$ esetén minimum, $a \lt 0$ esetén maximum, értéke $v$, helye $u$. Az <strong>értékkészlet</strong> $[v;\,\infty[$, illetve $]-\infty;\,v]$; a monotonitás az $u$ helyen vált.</li>
+    <li><strong>Szélsőérték:</strong> $a \gt 0$ esetén minimum, $a \lt 0$ esetén maximum, értéke $v$, helye $u$. Az <strong>értékkészlet</strong> $\intco{v}{\infty}$, illetve $\intoc{-\infty}{v}$; a monotonitás az $u$ helyen vált.</li>
     <li>A <strong>zérushelyek</strong> az $ax^2 + bx + c = 0$ egyenlet gyökei; számukat a $D = b^2 - 4ac$ <strong>diszkrimináns</strong> előjele adja meg ($2$, $1$, $0$). Két zérushely felezőpontja $u$.</li>
     <li>A <strong>képlet a grafikonból</strong>: csúcsból és egy pontból az $a(x - u)^2 + v$ alakkal; zérushelyekből a szimmetriatengely segítségével; három (nem egy egyenesen lévő, különböző első koordinátájú) pontból egyenletrendszerrel – ilyenkor pontosan egy parabola van.</li>
-    <li>Gyors rajzolás: a <strong>lépésszabály</strong> szerint a csúcsból egyesével lépve az érték $a$, $3a$, $5a$, … -val változik.</li>
+    <li>Gyors rajzolás: a <strong>lépésszabály</strong> szerint a csúcsból egyesével lépve az érték rendre $a$-val, $3a$-val, $5a$-val, … változik.</li>
   </ul>
 </div>
 

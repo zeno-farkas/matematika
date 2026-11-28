@@ -70,6 +70,8 @@ function checkMath(f, html) {
       // elveszett backslash gyanúja (pl. "5 gt 3", "frac12")
       const bare = /(^|[^\\a-zA-Z])(gt|lt|le|ge|ne|cdot|frac|sqrt|times|div|pm|infty|alpha|beta|pi)(?![a-zA-Z])/.exec(tex.replace(/\\text\{[^}]*\}/g, ""));
       if (bare && !/^(le|ne|ge|pi)$/.test(bare[2])) E(f, `backslash nélküli parancs gyanúja (${bare[2]}) ← «${tex.slice(0, 80)}»`);
+      // "\ne", "\neq", "\not", "\nu"... ahol a "\n" sortöréssé vált (pl. JS-stringből)
+      if (/\n(?:e|eq|eg|ot|otin|u|abla|i|ewline|mid|subseteq|exists|leq|geq|parallel)(?![a-zA-Z])/.test(tex)) E(f, `sortörés egy parancs helyén (elveszett \\n…?) ← «${tex.replace(/\n/g, "⏎").slice(0, 80)}»`);
     }
     rest = seg.replace(re, "");
     if (/(^|[^\\])\$/.test(rest)) E(f, `páratlan $ jel egy szövegrészben: «${seg.trim().slice(0, 100)}»`);

@@ -94,7 +94,7 @@
   <p>A lépéssorozat során a mennyiség értékei $f_0 \gt f_1 \gt f_2 \gt \dots$, tehát mind különbözők. Egy állapothoz egyetlen érték tartozik, ezért a bejárt állapotok is mind különbözők: egyetlen állapotba sem térünk vissza. Ha $k$ lépést tettünk, akkor $k + 1$ különböző állapotot jártunk be, így $k + 1 \le M$, azaz $k \le M - 1$.</p>
 </div>
 
-<div class="box warn" data-title="mindkét feltétel kell">
+<div class="box warn" data-title="mindhárom feltétel kell">
   <ul>
     <li><strong>Nem elég, hogy csökken.</strong> Ha a táblán álló pozitív számot egy lépésben a felére cseréljük, a szám minden lépésben szigorúan csökken, a folyamat mégsem ér véget: $1, \frac12, \frac14, \frac18, \dots$ Itt az értékek nem egészek, és végtelen sok állapot van.</li>
     <li><strong>Nem elég, hogy egész.</strong> Ha az egész számot egy lépésben $1$-gyel csökkentjük, az sem ér véget: $3, 2, 1, 0, -1, -2, \dots$ Itt nincs alsó korlát.</li>
@@ -121,7 +121,7 @@
   <p><strong>A befejezés.</strong> A csökkenő egész értékű mennyiségről szóló tétel szerint a folyamat legfeljebb $E_0$ lépés után megáll, ahol $E_0$ a kezdeti érték. Akkor áll meg, amikor nincs elégedetlen képviselő – vagyis mindenkinek legfeljebb $1$ ellensége van a saját házában.</p>
 </div>
 
-<figure class="geo" style="max-width:470px" data-bbox="-3.3,3.75,3.3,-3.75" data-hint="Kattints egy képviselőre: átkerül a másik házba. Az „Egy lépés” gomb egy elégedetlen képviselőt helyez át.">
+<figure class="geo" style="max-width:470px" data-bbox="-3.3,3.75,3.3,-3.75" data-hint="Kattints egy elégedetlen (piros keretes) képviselőre: átkerül a másik házba. Az „Egy lépés” gomb egy elégedetlen képviselőt helyez át.">
   <script type="text/geo">
     const W = b.canvasWidth, narrow = W < 450, fs = narrow ? 13 : 15;
     const T = {fixed: true, highlight: false};
@@ -137,7 +137,10 @@
     const toggle = (i) => { side[i] = 1 - side[i]; moves++; refresh(); };
     for (let i = 0; i < 10; i++) {
       pts[i] = b.create('point', P[i], {...T, name: '', size: narrow ? 11 : 13, strokeWidth: 3, showInfobox: false});
-      pts[i].on('down', () => toggle(i));
+      pts[i].on('down', () => {
+        if (own(i) >= 2) { toggle(i); return; }
+        info.setText('Ő nem elégedetlen – nem megengedett lépés!'); info.setAttribute({strokeColor: C.orange}); b.update();
+      });
       lab[i] = b.create('text', [P[i][0], P[i][1], 'A'], {...T, anchorX: 'middle', anchorY: 'middle', fontSize: narrow ? 12 : 14, strokeColor: C.bg, cssStyle: 'pointer-events:none;font-weight:600'});
     }
     const inner = () => E.filter(([u, v]) => side[u] === side[v]).length;
@@ -155,7 +158,7 @@
         pts[i].setAttribute({fillColor: col, strokeColor: un.includes(i) ? C.red : col, strokeWidth: un.includes(i) ? 4 : 2});
         lab[i].setText(side[i] ? 'B' : 'A');
       }
-      if (un.length === 0) { info.setText('Kész! Nincs elégedetlen képviselő.'); info.setAttribute({strokeColor: C.green}); }
+      if (un.length === 0) { info.setText('Kész! Nincs elégedetlen képviselő (' + moves + ' áthelyezés).'); info.setAttribute({strokeColor: C.green}); }
       else { info.setText('Elégedetlen képviselők: ' + un.length + '   ·   áthelyezések: ' + moves); info.setAttribute({strokeColor: C.fg}); }
       b.update();
     };
@@ -352,7 +355,7 @@
 <p>Néha a kézenfekvő mennyiség, az összeg, éppen invariáns, így nem lehet monovariáns. Ilyenkor a <strong>négyzetösszeg</strong> segíthet: az jól méri, mennyire „egyenetlenek” a számok.</p>
 
 <div class="box example" data-title="kiegyenlítés: négyzetösszeg mint monovariáns">
-  <p><strong>Feladat.</strong> Öt gyereknél rendre $9, 1, 4, 7, 2$ szem cukor van. Ha valakinek legalább $2$-vel több cukra van, mint valaki másnak, adhat neki egyet. Bizonyítsd be, hogy az adogatás véget ér, és állapítsd meg, kinél mennyi lesz a végén!</p>
+  <p><strong>Feladat.</strong> Öt gyereknél rendre $9, 1, 4, 7, 2$ szem cukor van. Ha valakinek legalább $2$-vel több cukra van, mint valaki másnak, adhat neki egyet; ezt addig folytatják, amíg lehet. Bizonyítsd be, hogy az adogatás véget ér, és állapítsd meg, milyen cukorszámok lesznek a végén (hány gyereknél mennyi)!</p>
   <p><strong>Az összeg nem segít.</strong> A cukrok száma összesen mindig $23$: ez invariáns.</p>
   <p><strong>A négyzetösszeg.</strong> Legyen $Q$ a cukorszámok négyzeteinek összege. Ha $x \ge y + 2$, és az $x$ cukrú gyerek ad egyet az $y$ cukrúnak, akkor csak ez a két tag változik:
   $$\begin{aligned}
@@ -391,7 +394,7 @@
   <p><strong>3. Melyik?</strong> A számjegyösszeg tétele szerint a $9$-es maradék invariáns. Az egyjegyű pozitív számok $9$-es maradékai mind különbözők ($9$-nél $0$), így a maradék egyértelműen meghatározza a végeredményt. Számoljuk ki: $2^6 = 64 = 7 \cdot 9 + 1$, azaz $2^6 \equiv 1 \pmod 9$. Mivel $2025 = 6 \cdot 337 + 3$,
   $$2^{2025} = \left(2^6\right)^{337} \cdot 2^3 \equiv 1^{337} \cdot 8 = 8 \pmod 9.$$
   A végén tehát a <strong>$8$</strong> marad.</p>
-  <p><em>Érdekesség.</em> A $2^{2025}$ egy $610$ jegyű szám, számjegyeinek összege $2600$, ennek pedig $8$. A folyamat két lépés alatt véget ér – de ezt kiszámolni számítógép kell, a végeredményt viszont fejben is megkaptuk.</p>
+  <p><em>Érdekesség.</em> A $2^{2025}$ egy $610$ jegyű szám, számjegyeinek összege $2600$, ennek pedig $8$. A folyamat két lépés alatt véget ér – de ennek kiszámolásához számítógép kell, a végeredményt viszont fejben is megkaptuk.</p>
 </div>
 
 <details class="more"><summary>Kitekintés: amikor egyszerű mennyiség nem elég</summary>
@@ -459,7 +462,7 @@
   <p>A táblára felírjuk a $2^{100}$ számot. Egy lépésben a táblán álló számot a számjegyeinek összegére cseréljük, amíg egyjegyű nem lesz. Melyik szám marad a végén?</p>
   <div class="check" data-answer="7"></div>
   <details class="hint"><p>$2^6 \equiv 1 \pmod 9$.</p></details>
-  <details class="solution"><p>A kidolgozott példa szerint a folyamat véget ér (a szám $10$ felett minden lépésben csökken), a végén egyjegyű pozitív szám áll, és a $9$-es maradék invariáns. Mivel $2^6 = 64 \equiv 1 \pmod 9$ és $100 = 6 \cdot 16 + 4$,
+  <details class="solution"><p>A kidolgozott példa szerint a folyamat véget ér (a szám, amíg legalább $10$, minden lépésben csökken), a végén egyjegyű pozitív szám áll, és a $9$-es maradék invariáns. Mivel $2^6 = 64 \equiv 1 \pmod 9$ és $100 = 6 \cdot 16 + 4$,
   $$2^{100} = \left(2^6\right)^{16} \cdot 2^4 \equiv 1 \cdot 16 \equiv 7 \pmod 9.$$
   Az egyetlen egyjegyű pozitív szám, amely $9$-cel osztva $7$-et ad, a $7$. A válasz: $7$.</p></details>
 </div>
@@ -482,7 +485,7 @@
 </div>
 
 <div class="exercise" data-difficulty="2" data-tag="szöveges">
-  <p>Hét gyereknél összesen $30$ szem cukor van. Ha valakinek legalább $2$-vel több cukra van, mint valaki másnak, adhat neki egyet. Az adogatás véget ér (miért?). Hány gyereknél lesz a végén $5$ szem cukor?</p>
+  <p>Hét gyereknél összesen $30$ szem cukor van. Ha valakinek legalább $2$-vel több cukra van, mint valaki másnak, adhat neki egyet; ezt addig folytatják, amíg lehet. Az adogatás véget ér (miért?). Hány gyereknél lesz a végén $5$ szem cukor?</p>
   <div class="check" data-answer="2" data-unit="gyereknél"></div>
   <details class="solution"><p>A cukorszámok négyzetösszege a kidolgozott példa szerint minden lépésben legalább $2$-vel csökken, és nemnegatív egész, ezért a folyamat véget ér. A végén bármely két gyerek cukorszáma legfeljebb $1$-gyel tér el, így mindenkinek $m$ vagy $m + 1$ szeme van (ahol $m$ a legkisebb), és ha $k$ gyereknek van $m + 1$, akkor $0 \le k \le 6$ és $30 = 7m + k$. A maradékos osztás egyértelműsége miatt $m = 4$, $k = 2$ (hiszen $30 = 7 \cdot 4 + 2$). A végén két gyereknél $5$, ötnél $4$ szem cukor lesz. A válasz: $2$.</p></details>
 </div>
@@ -531,7 +534,7 @@
     mert $-2s \gt 0$. A $T$ minden lépésben szigorúan nő.</p>
     <p><strong>Véges sok állapot.</strong> Minden mezőben mindig vagy az eredeti szám, vagy annak ellentettje áll. Ha a táblázatnak $N$ mezője van, akkor legfeljebb $2^N$ különböző táblázat fordulhat elő. A véges sok állapotról szóló következmény (növekvő mennyiségre ugyanígy) szerint a folyamat legfeljebb $2^N - 1$ lépés után megáll.</p>
     <p><strong>A végállapot.</strong> Akkor áll meg, ha nincs negatív összegű sor vagy oszlop – éppen ezt kellett bizonyítani.</p>
-    <p><em>Megjegyzés.</em> Itt a $T$ nem feltétlenül egész, ezért a „csökkenő egész” tétel nem használható közvetlenül. A véges állapottér pótolja az egészséget.</p>
+    <p><em>Megjegyzés.</em> Itt a $T$ nem feltétlenül egész, ezért a „csökkenő egész” tétel nem használható közvetlenül. A véges állapottér pótolja azt, hogy $T$ nem feltétlenül egész értékű.</p>
   </details>
 </div>
 

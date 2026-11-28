@@ -28,7 +28,7 @@
 <p>Mind prímszám! Folytathatjuk: $n = 10$-re $151$, $n = 20$-ra $461$, $n = 39$-re $1601$ – és valóban, $n = 0, 1, 2, \ldots, 39$ esetén mind a $40$ érték prím. Negyven egymás utáni eset után már erősen hinnénk, hogy a kifejezés <em>mindig</em> prímet ad. Pedig $n = 40$-re
 $$\begin{aligned}40^2 + 40 + 41 &= 40\cdot 40 + 40 + 40 + 1\\ &= 40 \cdot 42 + 1 = 41^2 = 1681,\end{aligned}$$
 ami nem prím. Negyven példa sem bizonyít semmit.</p>
-<p>A sorozatoknál is láttál már ilyet: a körbe rajzolt pontokat összekötő húrok $1, 2, 4, 8, 16$ részre osztják a kört, $6$ pontnál mégis $31$ rész lesz, nem $32$ (<a href="../3/3-fuggveny-05.html">Sorozatok: szabály és képlet</a>). Ugyanott azt is láttad, hogy egy képlet és egy rekurzió egyezését egy „láncreakciós” érveléssel lehet igazolni: ami az első tagra igaz, és mindig továbbadódik a következőre, az minden tagra igaz. Ebben a leckében ezt az érvelést tesszük pontossá – ez a <strong>teljes indukció</strong>.</p>
+<p>A sorozatoknál is láttál már ilyet: a körbe rajzolt pontokat összekötő húrok (ha semelyik három húr nem megy át egy ponton) $1, 2, 4, 8, 16$ részre osztják a kört, $6$ pontnál mégis $31$ rész lesz, nem $32$ (<a href="../3/3-fuggveny-05.html">Sorozatok: szabály és képlet</a>). Ugyanott azt is láttad, hogy egy képlet és egy rekurzió egyezését egy „láncreakciós” érveléssel lehet igazolni: ami az első tagra igaz, és mindig továbbadódik a következőre, az minden tagra igaz. Ebben a leckében ezt az érvelést tesszük pontossá – ez a <strong>teljes indukció</strong>.</p>
 
 <h2>A dominó-hasonlat</h2>
 <p>Képzelj el egy végtelen hosszú dominósort. Mikor lehetünk biztosak abban, hogy <em>minden</em> dominó eldől? Két dolog kell hozzá:</p>
@@ -38,7 +38,7 @@ ami nem prím. Negyven példa sem bizonyít semmit.</p>
 </ol>
 <p>Ha mindkettő teljesül, akkor az első feldönti a másodikat, a második a harmadikat, és így tovább: egyik dominó sem maradhat állva. Ha viszont bármelyik feltétel hiányzik, a lánc nem működik. Nem elég, ha a dominók jól állnak, de senki sem löki meg az elsőt; és nem elég meglökni az elsőt, ha valahol túl nagy a rés.</p>
 
-<figure class="geo wide" data-bbox="-0.3,6.1,13.7,-1.6" data-hint="Kapcsold ki és be a két feltételt, és mozgasd a rés helyét!">
+<figure class="geo wide" data-bbox="-0.3,6.1,13.7,-1.6" data-hint="Kapcsold ki és be a két feltételt! Kikapcsolt indukciós lépésnél mozgasd a rés helyét!">
   <script type="text/geo">
     const N = 10, w = 0.3, h = 2.2, GAP = 1.9, off = 100, rad = Math.PI / 180;
     const cbStart = b.create('checkbox', [0, 5.3, ' kezdőlépés'], {fixed: true, checked: true, fontSize: 15});
@@ -71,11 +71,20 @@ ami nem prím. Negyven példa sem bizonyít semmit.</p>
     b.create('text', [0, -1.1, () => {
       if (!start()) return 'Egy sem dől el: hiányzik a kezdőlépés.';
       if (step()) return 'Mind eldől, a végtelenségig.';
-      const a = (g() === 1 || g() === 5) ? 'az' : 'a';
-      return 'Csak az 1–' + g() + '. dől el: ' + a + ' ' + g() + '. után rés van.';
+      if (g() === 1) return 'Csak az 1. dominó dől el: utána rés van.';
+      const a = (g() === 5) ? 'az' : 'a';
+      return 'Csak az 1–' + g() + '. dominó dől el: ' + a + ' ' + g() + '. után rés van.';
     }], {fontSize: 15, fixed: true, highlight: false, strokeColor: C.fg});
+    // a csúszka csak kikapcsolt indukciós lépésnél látszik (különben nincs hatása)
+    const showSlider = () => {
+      const v = !step();
+      [s, s.baseline, s.highline, s.label, s.ticks].forEach((e) => { if (e) e.setAttribute({visible: v}); });
+      b.update();
+    };
+    cbStep.rendNodeCheckbox.addEventListener('change', showSlider);
+    showSlider();
   </script>
-  <figcaption>A zöld dominók eldőltek, a kékek állnak. Ha kikapcsolod az indukciós lépést, a csúszkával választott helyen rés keletkezik: onnan a lánc megszakad. Ha a kezdőlépést kapcsolod ki, semmi sem történik – hiába állnak jól a dominók.</figcaption>
+  <figcaption>A zöld dominók eldőltek, a kékek állnak. Ha kikapcsolod az indukciós lépést, megjelenik egy csúszka, és az általa választott helyen rés keletkezik: onnan a lánc megszakad. Ha a kezdőlépést kapcsolod ki, semmi sem történik – hiába állnak jól a dominók.</figcaption>
 </figure>
 
 <p>A matematikai fordítás: legyen minden pozitív egész $n$-re $A(n)$ egy állítás (például: „$1 + 2 + \dots + n = \frac{n(n+1)}{2}$”). Az $n$-edik dominó eldőlése annak felel meg, hogy <em>$A(n)$ igaz</em>.</p>
@@ -360,7 +369,7 @@ ami nem prím. Negyven példa sem bizonyít semmit.</p>
     b.create('text', [5.15, 66, '2ⁿ'], {fontSize: 17, strokeColor: C.blue, fixed: true, highlight: false});
     b.create('text', [7.25, 40, 'n²'], {fontSize: 17, strokeColor: C.orange, fixed: true, highlight: false});
   </script>
-  <figcaption>Kék körök: $2^n$, narancs négyzetek: $n^2$. Az $n = 2$ és $n = 4$ helyen a két érték egyenlő, közöttük $n^2$ a nagyobb; $n = 5$-től kezdve $2^n$ „elhúz”, és egyre gyorsabban nő.</figcaption>
+  <figcaption>Kék körök: $2^n$, narancs négyzetek: $n^2$. Az $n = 2$ és $n = 4$ helyen a két érték egyenlő, közöttük $n^2$ a nagyobb; $n = 5$-től kezdve $2^n$ „elhúz”, és egyre gyorsabban nő. ($2^7 = 128$ és $2^8 = 256$ már kilóg az ábráról.)</figcaption>
 </figure>
 
 <p>Úgy tűnik, $n \ge 5$-re mindig $2^n \gt n^2$. Ezt indukcióval bizonyítjuk, a kezdőérték $n_0 = 5$.</p>
@@ -374,7 +383,7 @@ ami nem prím. Negyven példa sem bizonyít semmit.</p>
   <p><strong>Indukciós állítás.</strong> $2^{k+1} \gt (k+1)^2$.</p>
   <p><strong>Lépés.</strong> A feltevést $2$-vel szorozva:
   $$2^{k+1} = 2 \cdot 2^k \gt 2k^2 = k^2 + k^2.$$
-  Elég tehát megmutatni, hogy $k^2 \ge 2k + 1$, mert akkor $k^2 + k^2 \ge k^2 + 2k + 1 = (k+1)^2$. Teljes négyzetté alakítva:
+  Elég tehát megmutatni, hogy $k^2 \ge 2k + 1$, mert akkor $k^2 + k^2 \ge k^2 + 2k + 1 = (k+1)^2$. Mivel $(k-1)^2 = k^2 - 2k + 1$ (nevezetes azonosság), ezért
   $$\begin{aligned}k^2 - 2k - 1 &= (k-1)^2 - 2\\ &\ge 4^2 - 2 = 14 \gt 0,\end{aligned}$$
   hiszen $k \ge 5$ miatt $k - 1 \ge 4$. Így $k^2 \gt 2k + 1$, és
   $$2^{k+1} \gt k^2 + k^2 \gt k^2 + 2k + 1 = (k+1)^2.$$
@@ -428,11 +437,12 @@ ami nem prím. Negyven példa sem bizonyít semmit.</p>
       <line x1="0" y1="68" x2="136" y2="68" stroke="currentColor" stroke-width="2.5"/>
       <rect x="18" y="14" width="12" height="12" fill="var(--fg-muted)"/>
       <g fill="var(--red)" fill-opacity="0.75" stroke="currentColor" stroke-width="1"><rect x="68" y="56" width="12" height="12"/><rect x="56" y="68" width="12" height="12"/><rect x="68" y="68" width="12" height="12"/></g>
-      <text x="34" y="50" text-anchor="middle" font-size="13" fill="currentColor">2<tspan dy="-6" font-size="10">k</tspan><tspan dy="6"> × 2</tspan><tspan dy="-6" font-size="10">k</tspan></text>
-      <text x="102" y="38" text-anchor="middle" font-size="13" fill="currentColor">2<tspan dy="-6" font-size="10">k</tspan><tspan dy="6"> × 2</tspan><tspan dy="-6" font-size="10">k</tspan></text>
-      <text x="34" y="112" text-anchor="middle" font-size="13" fill="currentColor">2<tspan dy="-6" font-size="10">k</tspan><tspan dy="6"> × 2</tspan><tspan dy="-6" font-size="10">k</tspan></text>
-      <text x="102" y="112" text-anchor="middle" font-size="13" fill="currentColor">2<tspan dy="-6" font-size="10">k</tspan><tspan dy="6"> × 2</tspan><tspan dy="-6" font-size="10">k</tspan></text>
-      <text x="152" y="72" text-anchor="start" font-size="14" fill="currentColor" font-style="italic">2<tspan dy="-6" font-size="10">k+1</tspan></text>
+      <text x="34" y="50" text-anchor="middle" font-size="13" fill="currentColor">2<tspan dy="-6" font-size="10" font-style="italic">k</tspan><tspan dy="6"> × 2</tspan><tspan dy="-6" font-size="10" font-style="italic">k</tspan></text>
+      <text x="102" y="38" text-anchor="middle" font-size="13" fill="currentColor">2<tspan dy="-6" font-size="10" font-style="italic">k</tspan><tspan dy="6"> × 2</tspan><tspan dy="-6" font-size="10" font-style="italic">k</tspan></text>
+      <text x="34" y="112" text-anchor="middle" font-size="13" fill="currentColor">2<tspan dy="-6" font-size="10" font-style="italic">k</tspan><tspan dy="6"> × 2</tspan><tspan dy="-6" font-size="10" font-style="italic">k</tspan></text>
+      <text x="102" y="112" text-anchor="middle" font-size="13" fill="currentColor">2<tspan dy="-6" font-size="10" font-style="italic">k</tspan><tspan dy="6"> × 2</tspan><tspan dy="-6" font-size="10" font-style="italic">k</tspan></text>
+      <path d="M142,0 H148 V136 H142" fill="none" stroke="currentColor" stroke-width="1.5"/>
+      <text x="153" y="73" text-anchor="start" font-size="14" fill="currentColor">2<tspan dy="-6" font-size="10" font-style="italic">k</tspan><tspan font-size="10">+1</tspan></text>
       <text x="68" y="160" text-anchor="middle" font-size="15" fill="currentColor">az indukciós lépés</text>
     </g>
   </svg>
@@ -558,14 +568,14 @@ ami nem prím. Negyven példa sem bizonyít semmit.</p>
   <div class="check" data-answer="99/100|0.99"></div>
   <details class="solution">
     <p><strong>Kezdőlépés.</strong> $n = 1$: a bal oldal $\frac{1}{2}$, a jobb oldal $\frac{1}{2}$.</p>
-    <p><strong>Indukciós lépés.</strong> Tegyük fel, hogy valamely $k \ge 1$-re az első $k$ tag összege $\frac{k}{k+1}$. Hozzáadva a következő tagot, $\frac{1}{(k+1)(k+2)}$-t:
+    <p><strong>Indukciós lépés.</strong> Tegyük fel, hogy valamely $k \ge 1$-re az első $k$ tag összege $\frac{k}{k+1}$. Hozzá kell adnunk a következő tagot, $\frac{1}{(k+1)(k+2)}$-t. Mivel $k$ pozitív egész, $k + 1$ és $(k+1)(k+2)$ is pozitív egészek, tehát $\frac{k}{k+1}$ és $\frac{1}{(k+1)(k+2)}$ közönséges törtek, a törtekről tanult szabályokkal számolhatunk velük. Az elsőt $(k+2)$-vel bővítjük, így a két tört nevezője ugyanaz lesz:
     $$\begin{aligned}
     &\frac{k}{k+1} + \frac{1}{(k+1)(k+2)}\\
-    &= \frac{k(k+2) + 1}{(k+1)(k+2)}\\
+    &= \frac{k(k+2)}{(k+1)(k+2)} + \frac{1}{(k+1)(k+2)}\\
     &= \frac{k^2 + 2k + 1}{(k+1)(k+2)}\\
-    &= \frac{(k+1)^2}{(k+1)(k+2)} = \frac{k+1}{k+2}.
+    &= \frac{(k+1)(k+1)}{(k+1)(k+2)}.
     \end{aligned}$$
-    Ez az állítás $n = k+1$-re. Az indukció elve szerint a képlet minden $n \ge 1$-re igaz.</p>
+    (A számlálóban a $(k+1)^2 = k^2 + 2k + 1$ nevezetes azonosságot használtuk.) Végül a számlálót és a nevezőt is elosztjuk a $k + 1$ pozitív egésszel (egyszerűsítés), és $\frac{k+1}{k+2}$-t kapjuk. Ez az állítás $n = k+1$-re. Az indukció elve szerint a képlet minden $n \ge 1$-re igaz.</p>
     <p>$n = 99$-re az összeg $\frac{99}{100} = 0{,}99$.</p>
   </details>
 </div>
