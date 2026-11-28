@@ -1,0 +1,722 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Skatulya-elv versenyszinten</title>
+<link rel="stylesheet" href="../../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../vendor/jsxgraph/jsxgraph.css">
+<link rel="stylesheet" href="../../assets/css/main.css">
+<script defer src="../../vendor/katex/katex.min.js"></script>
+<script defer src="../../vendor/katex/contrib/auto-render.min.js"></script>
+<script defer src="../../vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../../curriculum/curriculum.js"></script>
+<script defer src="../../assets/js/app.js"></script>
+</head>
+<body data-lesson="6-kombinatorika-03">
+<main class="lesson">
+
+<h1>Skatulya-elv versenyszinten</h1>
+<p class="lead">A skatulya-elv bizonyítása egy sor, a versenyfeladatoké viszont gyakran egy oldal – és a nehézség szinte mindig ugyanaz: <em>mik legyenek a tárgyak, és mik a skatulyák?</em> Ebben a leckében a skatulyák megtalálásának módszereit gyakoroljuk négy híres tételen keresztül (Erdős–Szekeres, Dirichlet, Erdős–Ginzburg–Ziv és az $1, 2, \ldots, 2n$ számok oszthatósági tétele), és megismerjük a skatulya-elv végtelen változatát is.</p>
+
+<h2>Miért érdekes?</h2>
+<p>Nézzük a következő három állítást. Első ránézésre semmi közük egymáshoz.</p>
+<ol>
+  <li>Ha $10$ különböző magasságú gyerek tetszőleges sorrendben áll egy sorban, akkor kiválasztható közülük $4$, akik balról jobbra haladva vagy egyre magasabbak, vagy egyre alacsonyabbak (a többiek kiléphetnek a sorból, de a kiválasztottak nem cserélhetnek helyet).</li>
+  <li>Van olyan $q \le 100$ pozitív egész, amelyre $q\sqrt2$ egy egész számtól $0{,}01$-nál kevésbé tér el.</li>
+  <li>Bármely $5$ egész szám közül kiválasztható $3$, amelyek összege osztható $3$-mal.</li>
+</ol>
+<p>Mindhárom a skatulya-elvből következik – de egyikben sem látszanak a skatulyák. Az elsőben a gyerekekhez egy ügyesen választott <em>számot</em> rendelünk, és az lesz a skatulya. A másodikban a tárgyak a $0, \sqrt2, 2\sqrt2, \ldots$ számok <em>törtrészei</em>, a skatulyák a $\intco{0}{1}$ intervallum kis darabjai. A harmadikban a $3$-mal vett maradékok a skatulyák, de egy kis esetszétválasztásra is szükség van. A lecke célja, hogy az ilyen konstrukciókat ne csak megértsd, hanem magad is rájuk tudj jönni.</p>
+
+<h2>Ismétlés és módszer: hogyan találjuk meg a skatulyákat?</h2>
+<p>A <a href="../4/4-kombinatorika-05.html">Skatulya-elv és szélsőséges eset versenyfeladatokban</a> leckében láttuk az elv általános alakját: ha $n$ skatulyába $k\cdot n + 1$ tárgyat teszünk, akkor valamelyikben legalább $k + 1$ tárgy van. Ott azt is láttuk, hogy a skatulyáknak két feltételt kell teljesíteniük: <em>minden tárgy pontosan egy skatulyába kerüljön</em>, és <em>két azonos skatulyabeli tárgyból következzen az állítás</em>. Ebből egy gondolkodási recept adódik.</p>
+
+<div class="box method" data-title="skatulyák konstrukciója">
+  <ol>
+    <li><strong>Induljunk a céltól visszafelé.</strong> Mit szeretnénk két (vagy $k+1$) tárgyról bebizonyítani? Keressünk egy olyan tulajdonságot (egy <em>címkét</em>), amelyre igaz: ha két tárgy címkéje megegyezik, akkor teljesül a kívánt állítás. A skatulyák a lehetséges címkék.</li>
+    <li><strong>A tárgyakat is mi választhatjuk.</strong> Gyakran nem az adott számok, pontok a tárgyak, hanem belőlük képzett mennyiségek: részletösszegek, törtrészek, különbségek, koordináta-paritások, részhalmazok összegei, színezési minták.</li>
+    <li><strong>Számoljunk.</strong> A tárgyak száma legyen több, mint a skatulyák száma (illetve több, mint $k$-szorosa). Ha nem az, finomítsuk a címkét, vagy válasszunk más tárgyakat.</li>
+    <li><strong>Élesség.</strong> Ha a feladat „legalább hány” jellegű, adjunk konstrukciót is: egy elrendezést eggyel kevesebb tárggyal, amelyben az állítás nem teljesül. Ez gyakran megmutatja, mik a „természetes” skatulyák.</li>
+  </ol>
+</div>
+
+<h3>Részletösszegek és eltolt másolatuk</h3>
+<p>A <a href="../4/4-kombinatorika-05.html">4. szintű skatulya-elv leckében</a> a részletösszegek maradékai voltak a tárgyak. Egy fontos továbbfejlesztés: ha két részletösszeg <em>adott különbségét</em> keressük, akkor a részletösszegek mellé tegyük be az eltoltjaikat is.</p>
+
+<div class="box example" data-title="a sakkozó edzésnaplója">
+  <p><strong>Feladat.</strong> Egy sakkozó $30$ napon át minden nap legalább egy edzőjátszmát játszik, de összesen legfeljebb $45$-öt. Bizonyítsuk be, hogy van néhány egymást követő nap, amelyeken összesen pontosan $14$ játszmát játszott!</p>
+  <p><strong>Hogyan jöhetünk rá?</strong> Az „egymást követő napok” összege két részletösszeg különbsége. Legyen $s_j$ az első $j$ nap játszmáinak száma ($j = 1, 2, \ldots, 30$). A feltétel szerint
+  $$1 \le s_1 \lt s_2 \lt \ldots \lt s_{30} \le 45.$$
+  Olyan $i \lt j$ indexeket keresünk, amelyekre $s_j - s_i = 14$, azaz $s_j = s_i + 14$. Vagyis azt kell megmutatni, hogy az $s$-ek és az $s + 14$-ek listájában van közös szám.</p>
+  <p><strong>Tárgyak és skatulyák.</strong> A tárgyak a következő $60$ szám:
+  $$\begin{gathered}s_1,\ s_2,\ \ldots,\ s_{30},\\ s_1 + 14,\ s_2 + 14,\ \ldots,\ s_{30} + 14.\end{gathered}$$
+  Mindegyik az $1, 2, \ldots, 59$ egészek egyike (a legnagyobb legfeljebb $45 + 14 = 59$). A skatulyák ezek az értékek: $59$ skatulya, $60$ tárgy, tehát két tárgy egyenlő.</p>
+  <p><strong>Következtetés.</strong> Az $s$-ek páronként különbözők (szigorúan nőnek), az $s + 14$-ek is. Ezért az egyenlő pár csak $s_j = s_i + 14$ alakú lehet. Ekkor $j \gt i$, és az $(i+1)$-edik naptól a $j$-edik napig pontosan $s_j - s_i = 14$ játszma volt. $\blacksquare$</p>
+  <p><strong>Mire figyeljünk?</strong> A szám pontosan kijött: $2 \cdot 30 = 60 \gt 59$. Ha a sakkozó $46$ játszmát is játszhatna, a tárgyak az $1, \ldots, 60$ közé esnének, és a bizonyítás nem működne. A skatulya-elves bizonyításoknál mindig ellenőrizzük ezt az egyenlőtlenséget!</p>
+</div>
+
+<h3>Rácspontok paritása</h3>
+<div class="box def" data-title="rácspont, paritásosztály">
+  <p>A koordináta-sík egy pontja <strong>rácspont</strong>, ha mindkét koordinátája egész szám. Egy $P(x;\,y)$ rácspont <strong>paritásosztálya</strong> az $x$ és az $y$ paritásából álló pár: $(\text{páros};\,\text{páros})$, $(\text{páros};\,\text{páratlan})$, $(\text{páratlan};\,\text{páros})$ vagy $(\text{páratlan};\,\text{páratlan})$. Négy paritásosztály van.</p>
+</div>
+
+<div class="box note" data-title="a felezőpont koordinátái">
+  <p>Az $A(x_1;\,y_1)$ és $B(x_2;\,y_2)$ pontot összekötő szakasz felezőpontja
+  $$F\left(\frac{x_1 + x_2}{2};\ \frac{y_1 + y_2}{2}\right).$$
+  Ugyanis az $F(u;\,v)$ pontra vonatkozó középpontos tükrözés az $(x;\,y)$ pontot a $(2u - x;\,2v - y)$ pontba viszi. Ha $u$ és $v$ a fenti két tört, akkor $A$ képe $(x_1 + x_2 - x_1;\ y_1 + y_2 - y_1) = (x_2;\,y_2)$, vagyis $B$. Az $F$ tehát az $AB$ szakasz felezőpontja.</p>
+</div>
+
+<div class="box thm" data-title="öt rácspont">
+  <p>Bármely $5$ rácspont között van kettő, amelyeket összekötő szakasz felezőpontja is rácspont.</p>
+</div>
+<div class="box proof">
+  <p><strong>A cél felől.</strong> A felezőpont koordinátái $\frac{x_1 + x_2}{2}$ és $\frac{y_1 + y_2}{2}$. Ezek akkor egészek, ha $x_1 + x_2$ és $y_1 + y_2$ is páros, azaz ha $x_1$ és $x_2$ azonos paritású, és $y_1$, $y_2$ is az. Ez pontosan azt jelenti, hogy a két pont paritásosztálya ugyanaz. A skatulyák tehát a paritásosztályok.</p>
+  <p><strong>Skatulya-elv.</strong> $5$ pont, $4$ paritásosztály: két pont azonos osztályba esik, és az összekötő szakaszuk felezőpontja rácspont.</p>
+</div>
+<p>Az állítás éles: a $(0;\,0)$, $(1;\,0)$, $(0;\,1)$, $(1;\,1)$ pontok négy különböző osztályba esnek, így közülük semelyik kettő felezőpontja nem rácspont. Az ötlet bármely dimenzióban működik – hány pont kell a térben? (1. feladat)</p>
+
+<figure class="geo" data-bbox="-0.8,6.3,6.8,-1.9" data-hint="A nagy pontok egérrel vagy ujjal mozgathatók (rácspontra ugranak).">
+  <script type="text/geo">
+    const narrow = b.canvasWidth < 420, fs = narrow ? 13 : 15;
+    const T = {fixed: true, highlight: false, showInfobox: false};
+    const col = [C.blue, C.orange, C.green, C.purple];
+    const cls = (x, y) => (((Math.round(x) % 2) + 2) % 2) * 2 + (((Math.round(y) % 2) + 2) % 2);
+    for (let x = 0; x <= 6; x++) for (let y = 0; y <= 5; y++) {
+      b.create('point', [x, y], Object.assign({name: '', size: 2, strokeColor: col[cls(x, y)], fillColor: col[cls(x, y)], strokeOpacity: 0.55, fillOpacity: 0.55}, T));
+    }
+    const init = [[1, 1], [4, 0], [2, 4], [5, 3], [6, 5]];
+    const P = init.map((c, i) => {
+      const p = b.create('point', c, {name: 'ABCDE'[i], size: narrow ? 5 : 6, snapToGrid: true, snapSizeX: 1, snapSizeY: 1,
+        showInfobox: false, label: {offset: [9, 10], fontSize: fs + 1}});
+      p.setAttribute({strokeColor: () => col[cls(p.X(), p.Y())], fillColor: () => col[cls(p.X(), p.Y())]});
+      p.on('drag', () => {
+        const x = Math.min(6, Math.max(0, Math.round(p.X()))), y = Math.min(5, Math.max(0, Math.round(p.Y())));
+        if (x !== p.X() || y !== p.Y()) p.moveTo([x, y]);
+      });
+      return p;
+    });
+    const pair = () => {
+      for (let i = 0; i < 5; i++) for (let j = i + 1; j < 5; j++)
+        if (cls(P[i].X(), P[i].Y()) === cls(P[j].X(), P[j].Y())) return [i, j];
+      return [0, 1];
+    };
+    const seg = b.create('curve', [[0], [0]], Object.assign({strokeColor: C.red, strokeWidth: 3, dash: 2}, T));
+    seg.updateDataArray = function () { const [i, j] = pair(); this.dataX = [P[i].X(), P[j].X()]; this.dataY = [P[i].Y(), P[j].Y()]; };
+    const M = b.create('point', [() => { const [i, j] = pair(); return (P[i].X() + P[j].X()) / 2; },
+      () => { const [i, j] = pair(); return (P[i].Y() + P[j].Y()) / 2; }],
+      Object.assign({name: 'F', face: 'x', size: narrow ? 5 : 6, strokeColor: C.red, strokeWidth: 3, label: {offset: [8, -12], fontSize: fs + 1, strokeColor: C.red}}, T));
+    const f = (v) => String(v).replace('.', ',');
+    b.create('text', [-0.5, -0.9, () => { const [i, j] = pair(); return 'azonos osztály: ' + 'ABCDE'[i] + ' és ' + 'ABCDE'[j]; }],
+      Object.assign({fontSize: fs, strokeColor: C.fg, anchorY: 'middle'}, T));
+    b.create('text', [-0.5, -1.5, () => 'felezőpont: F(' + f(M.X()) + '; ' + f(M.Y()) + ') – rácspont'],
+      Object.assign({fontSize: fs, strokeColor: C.red, anchorY: 'middle'}, T));
+  </script>
+  <figcaption>A halvány pontok színe a rácspont paritásosztályát jelzi (kék: páros–páros, narancssárga: páros–páratlan, zöld: páratlan–páros, lila: páratlan–páratlan). Húzd a nagy pontokat más rácspontokra: öt pont között mindig van két egyszínű, és a piros szakasz $F$ felezőpontja rácspont. Próbálj négy pontot négy különböző színre tenni – az ötödik már nem fér el.</figcaption>
+</figure>
+
+<h2>Az Erdős–Szekeres-tétel</h2>
+<p>Térjünk vissza a sorban álló gyerekekhez. Ha a magasságokat számsorozatnak tekintjük, akkor egy „kiválasztott, helyet nem cserélő” csoport a sorozat egy részsorozata.</p>
+
+<div class="box def" data-title="részsorozat, monoton részsorozat">
+  <p>Az $a_1, a_2, \ldots, a_m$ sorozat egy <strong>részsorozata</strong> a sorozat néhány tagja az eredeti sorrendben: $a_{i_1}, a_{i_2}, \ldots, a_{i_k}$, ahol $i_1 \lt i_2 \lt \ldots \lt i_k$. A $k$ szám a részsorozat <strong>hossza</strong>. A részsorozat <strong>szigorúan növekvő</strong>, ha $a_{i_1} \lt a_{i_2} \lt \ldots \lt a_{i_k}$, és <strong>szigorúan csökkenő</strong>, ha $a_{i_1} \gt a_{i_2} \gt \ldots \gt a_{i_k}$. Mindkettőt <strong>monoton</strong> részsorozatnak nevezzük.</p>
+</div>
+<p>Például a $6, 9, 2, 8, 5, 10, 1, 4, 7, 3$ sorozatban a $2, 5, 7$ egy $3$ hosszú szigorúan növekvő, a $9, 8, 5, 4, 3$ egy $5$ hosszú szigorúan csökkenő részsorozat. A részsorozat tagjainak <em>nem kell</em> szomszédosnak lenniük az eredeti sorozatban.</p>
+
+<div class="box thm" data-title="Erdős–Szekeres-tétel">
+  <p>Legyen $n$ pozitív egész. Bármely $n^2 + 1$ különböző valós számból álló sorozatnak van $n + 1$ hosszú szigorúan növekvő vagy $n + 1$ hosszú szigorúan csökkenő részsorozata.</p>
+</div>
+
+<p><strong>Hogyan jöhetünk rá?</strong> A tárgyak nyilván a sorozat tagjai. De mi legyen a címke? Ha nincs hosszú növekvő részsorozat, akkor minden tagra igaz, hogy „belőle indulva csak rövid növekvő részsorozat van”. Legyen tehát a címke ennek a hossza! Ha kevés a lehetséges címke, sok tag kap azonos címkét – és ki fog derülni, hogy ezek automatikusan csökkenő részsorozatot alkotnak.</p>
+
+<div class="box proof">
+  <p>Legyen a sorozat $a_1, a_2, \ldots, a_{n^2+1}$. Minden $i$ indexhez rendeljük hozzá az $L_i$ számot: az $a_i$-vel <em>kezdődő</em> leghosszabb szigorúan növekvő részsorozat hosszát. (Ilyen részsorozat mindig van, például az egyetlen $a_i$-ből álló, ezért $L_i \ge 1$.)</p>
+  <p>Ha valamelyik $L_i \ge n + 1$, akkor van $n + 1$ hosszú szigorúan növekvő részsorozat, és készen vagyunk. Tegyük fel tehát, hogy minden $i$-re $1 \le L_i \le n$.</p>
+  <p><strong>Skatulya-elv.</strong> A tárgyak a sorozat $n^2 + 1 = n\cdot n + 1$ tagja, a skatulyák az $L$ lehetséges értékei: $1, 2, \ldots, n$, tehát $n$ darab. Az általános alak szerint van olyan $\ell$ érték, amelyet legalább $n + 1$ tag kap: $L_{i_1} = L_{i_2} = \ldots = L_{i_{n+1}} = \ell$, ahol $i_1 \lt i_2 \lt \ldots \lt i_{n+1}$.</p>
+  <p><strong>Az azonos címkéjű tagok csökkenő sorozatot alkotnak.</strong> Legyen $s \lt t$ két index az előbbiek közül. Ha $a_{i_s} \lt a_{i_t}$ volna, akkor az $a_{i_t}$-vel kezdődő $\ell$ hosszú növekvő részsorozat elé odaírhatnánk $a_{i_s}$-t: egy $a_{i_s}$-vel kezdődő, $\ell + 1$ hosszú szigorúan növekvő részsorozatot kapnánk. Ez ellentmond annak, hogy $L_{i_s} = \ell$. Tehát $a_{i_s} \ge a_{i_t}$, és mivel a tagok különbözők, $a_{i_s} \gt a_{i_t}$. Így
+  $$a_{i_1} \gt a_{i_2} \gt \ldots \gt a_{i_{n+1}},$$
+  ami egy $n + 1$ hosszú szigorúan csökkenő részsorozat.</p>
+</div>
+
+<div class="box example" data-title="a tétel bizonyítása működés közben">
+  <p>Nézzük a $6, 9, 2, 8, 5, 10, 1, 4, 7, 3$ sorozatot ($10 = 3^2 + 1$ tag, $n = 3$). Kiszámoljuk minden tag $L$ címkéjét, hátulról előre haladva: egy tag címkéje $1$-gyel több, mint a mögötte álló <em>nagyobb</em> tagok címkéinek maximuma (ha nincs mögötte nagyobb, akkor $1$).</p>
+  <table class="compact">
+    <tr><th>$i$</th><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><td>7</td><td>8</td><td>9</td><td>10</td></tr>
+    <tr><th>$a_i$</th><td>6</td><td>9</td><td>2</td><td>8</td><td>5</td><td>10</td><td>1</td><td>4</td><td>7</td><td>3</td></tr>
+    <tr><th>$L_i$</th><td>3</td><td>2</td><td>3</td><td>2</td><td>2</td><td>1</td><td>3</td><td>2</td><td>1</td><td>1</td></tr>
+  </table>
+  <p>Például $a_9 = 7$ mögött csak a $3$ áll, ami kisebb, így $L_9 = 1$; $a_5 = 5$ mögött a nagyobbak a $10$ és a $7$, mindkettő címkéje $1$, így $L_5 = 2$; $a_1 = 6$-hoz pedig a $6, 8, 10$ részsorozat tartozik, $L_1 = 3$.</p>
+  <p>Minden címke legfeljebb $3$, tehát nincs $4$ hosszú növekvő részsorozat. A tétel szerint ekkor van $4$ azonos címkéjű tag – és valóban: a $2$-es címkét a $9, 8, 5, 4$ kapta, ez egy $4$ hosszú csökkenő részsorozat. A többi címkeosztály is csökkenő: $6, 2, 1$ (címke $3$) és $10, 7, 3$ (címke $1$).</p>
+</div>
+
+<figure class="geo" data-bbox="-0.2,12.2,11,-0.9" data-hint="A pontok függőlegesen mozgathatók.">
+  <script type="text/geo">
+    const narrow = b.canvasWidth < 420, fs = narrow ? 12 : 15;
+    const T = {fixed: true, highlight: false, showInfobox: false};
+    const pal = [C.blue, C.orange, C.purple, C.teal, C.yellow, C.gray];
+    const ys = [6, 9, 2, 8, 5, 10, 1, 4, 7, 3];
+    const N = ys.length;
+    b.create('curve', [[0.4, 10.6], [0, 0]], Object.assign({strokeColor: C.muted, strokeWidth: 1}, T));
+    const G = ys.map((y, i) => {
+      const s = b.create('segment', [[i + 1, 0.4], [i + 1, 10.4]], {visible: false, fixed: true});
+      return b.create('glider', [i + 1, y, s], {name: '', size: narrow ? 5 : 6, showInfobox: false});
+    });
+    const comp = () => {
+      const v = G.map((g) => g.Y());
+      const L = Array(N).fill(1);
+      for (let i = N - 1; i >= 0; i--) for (let j = i + 1; j < N; j++) if (v[j] > v[i]) L[i] = Math.max(L[i], L[j] + 1);
+      const best = (cmp) => {
+        const len = Array(N).fill(1), prev = Array(N).fill(-1);
+        for (let j = 0; j < N; j++) for (let i = 0; i < j; i++) if (cmp(v[i], v[j]) && len[i] + 1 > len[j]) { len[j] = len[i] + 1; prev[j] = i; }
+        let e = 0; for (let j = 1; j < N; j++) if (len[j] > len[e]) e = j;
+        const path = []; for (let k = e; k >= 0; k = prev[k]) path.unshift(k);
+        return path;
+      };
+      return {L, inc: best((a, c) => a < c), dec: best((a, c) => a > c)};
+    };
+    let st = comp();
+    b.on('update', () => { st = comp(); });
+    const pc = (path) => {
+      const cu = b.create('curve', [[0], [0]], Object.assign({strokeWidth: 3}, T));
+      cu.updateDataArray = function () { const p = path(); this.dataX = p.map((k) => k + 1); this.dataY = p.map((k) => G[k].Y()); };
+      return cu;
+    };
+    const ci = pc(() => st.inc); ci.setAttribute({strokeColor: C.green});
+    const cd = pc(() => st.dec); cd.setAttribute({strokeColor: C.red, dash: 2});
+    G.forEach((g, i) => {
+      g.setAttribute({strokeColor: () => pal[Math.min(st.L[i], 6) - 1], fillColor: () => pal[Math.min(st.L[i], 6) - 1], layer: 9});
+      b.create('text', [i + 1, () => g.Y() + 0.75, () => String(st.L[i])],
+        Object.assign({fontSize: fs, anchorX: 'middle', anchorY: 'middle', strokeColor: () => pal[Math.min(st.L[i], 6) - 1], cssStyle: 'font-weight:700'}, T));
+    });
+    b.create('text', [0.2, 11.6, () => 'leghosszabb növekvő: ' + st.inc.length], Object.assign({fontSize: fs, strokeColor: C.green, anchorY: 'middle'}, T));
+    b.create('text', [narrow ? 0.2 : 5.6, narrow ? 10.95 : 11.6, () => 'leghosszabb csökkenő: ' + st.dec.length], Object.assign({fontSize: fs, strokeColor: C.red, anchorY: 'middle'}, T));
+  </script>
+  <figcaption>A $10$ pont magassága a sorozat $10$ tagja (a kezdő állás a fenti példa). A pontok fölötti szám az $L_i$ címke; az $1$–$5$ címkéjű pontokat a színük is megkülönbözteti (a nagyobb címkéjűek mind szürkék). A zöld vonal egy leghosszabb növekvő, a piros szaggatott egy leghosszabb csökkenő részsorozatot mutat. Mozgasd a pontokat függőlegesen: az azonos címkéjű pontok mindig csökkenő sorozatot alkotnak (ha a magasságok különbözők), és a két leghosszabb részsorozat közül legalább az egyik mindig legalább $4$ hosszú.</figcaption>
+</figure>
+
+<p><strong>Éles-e a tétel?</strong> Igen: $n^2$ tag már nem elég. Írjunk le $n$ darab „blokkot”, mindegyikben $n$ csökkenő számot, a blokkokat pedig növekvő sorrendben. Például $n = 3$ esetén:
+$$3,\ 2,\ 1,\quad 6,\ 5,\ 4,\quad 9,\ 8,\ 7.$$
+Egy növekvő részsorozat minden blokkból legfeljebb egy tagot vehet (egy blokkon belül a tagok csökkennek), így legfeljebb $n$ hosszú. Egy csökkenő részsorozat nem léphet át egy későbbi blokkba (ott minden tag nagyobb), így egyetlen blokkon belül marad, és legfeljebb $n$ hosszú.</p>
+
+<figure class="svg small">
+  <svg viewBox="0 0 330 200" role="img" aria-label="A 3, 2, 1, 6, 5, 4, 9, 8, 7 sorozat pontjai három csökkenő blokkban">
+    <line x1="20" y1="180" x2="320" y2="180" stroke="var(--fg-muted)" stroke-width="1"/>
+    <rect x="34" y="112" width="96" height="58" rx="8" fill="var(--def-soft)" stroke="var(--fg-muted)" stroke-dasharray="4 3"/>
+    <rect x="130" y="64" width="96" height="58" rx="8" fill="var(--def-soft)" stroke="var(--fg-muted)" stroke-dasharray="4 3"/>
+    <rect x="226" y="16" width="96" height="58" rx="8" fill="var(--def-soft)" stroke="var(--fg-muted)" stroke-dasharray="4 3"/>
+    <polyline points="50,124 146,76 242,28" fill="none" stroke="var(--green)" stroke-width="2.5"/>
+    <g fill="var(--blue)">
+      <circle cx="50" cy="124" r="5"/><circle cx="82" cy="140" r="5"/><circle cx="114" cy="156" r="5"/>
+      <circle cx="146" cy="76" r="5"/><circle cx="178" cy="92" r="5"/><circle cx="210" cy="108" r="5"/>
+      <circle cx="242" cy="28" r="5"/><circle cx="274" cy="44" r="5"/><circle cx="306" cy="60" r="5"/>
+    </g>
+    <g font-size="14" fill="currentColor" text-anchor="middle">
+      <text x="50" y="196">3</text><text x="82" y="196">2</text><text x="114" y="196">1</text>
+      <text x="146" y="196">6</text><text x="178" y="196">5</text><text x="210" y="196">4</text>
+      <text x="242" y="196">9</text><text x="274" y="196">8</text><text x="306" y="196">7</text>
+    </g>
+  </svg>
+  <figcaption>Az $n = 3$ esetre adott éles példa: három csökkenő blokk növekvő sorrendben. A zöld vonal egy leghosszabb növekvő részsorozat (blokkonként egy tag), a csökkenők egy blokkon belül maradnak. Egyik sem hosszabb $3$-nál.</figcaption>
+</figure>
+
+<h3>Az általános alak és egy második bizonyítás</h3>
+<div class="box thm" data-title="Erdős–Szekeres-tétel, általános alak">
+  <p>Legyenek $r$ és $s$ pozitív egészek. Bármely $rs + 1$ különböző valós számból álló sorozatnak van $r + 1$ hosszú szigorúan növekvő vagy $s + 1$ hosszú szigorúan csökkenő részsorozata.</p>
+</div>
+<p>Ezt egy olyan érveléssel bizonyítjuk, amelyben <em>minden skatulyában legfeljebb egy tárgy</em> lehet – a skatulya-elv „megfordítva” dolgozik: ha minden tárgy más skatulyába kerül, a skatulyák száma legalább a tárgyak száma.</p>
+<div class="box proof">
+  <p>Minden $j$ indexhez rendeljünk egy számpárt: $(I_j;\,D_j)$, ahol $I_j$ az $a_j$-re <em>végződő</em> leghosszabb szigorúan növekvő, $D_j$ az $a_j$-re végződő leghosszabb szigorúan csökkenő részsorozat hossza.</p>
+  <p><strong>Két különböző indexhez különböző pár tartozik.</strong> Legyen $i \lt j$. Ha $a_i \lt a_j$, akkor az $a_i$-re végződő leghosszabb növekvő részsorozat után odaírhatjuk $a_j$-t, így $I_j \ge I_i + 1$. Ha $a_i \gt a_j$, akkor ugyanígy $D_j \ge D_i + 1$. Mindkét esetben $(I_i;\,D_i) \ne (I_j;\,D_j)$.</p>
+  <p><strong>Számolás.</strong> Ha nem volna $r + 1$ hosszú növekvő és $s + 1$ hosszú csökkenő részsorozat, akkor minden $j$-re $1 \le I_j \le r$ és $1 \le D_j \le s$, vagyis a párok legfeljebb $r\cdot s$-féle értéket vehetnének fel (szorzási szabály). De $rs + 1$ tag van, és mindegyiknek más a párja – ellentmondás.</p>
+</div>
+<p>A fenti példában a párok: $(1;\,1)$, $(2;\,1)$, $(1;\,2)$, $(2;\,2)$, $(2;\,3)$, $(3;\,1)$, $(1;\,4)$, $(2;\,4)$, $(3;\,3)$, $(2;\,5)$ – valóban mind különbözők. A $D_{10} = 5$ érték a $9, 8, 5, 4, 3$ csökkenő részsorozatot jelzi.</p>
+
+<div class="box note" data-title="ha a tagok nem különbözők">
+  <p>Ha a sorozatban egyenlő tagok is lehetnek, a tétel ugyanígy igaz, ha a „szigorúan növekvő” helyére <em>nem csökkenőt</em> ($\le$), a „szigorúan csökkenő” helyére <em>szigorúan csökkenőt</em> írunk. A második bizonyításban ugyanis $a_i \le a_j$ esetén $I_j \gt I_i$, $a_i \gt a_j$ esetén $D_j \gt D_i$ – a gondolatmenet változatlan.</p>
+</div>
+
+<div class="box history">
+  <p>A tételt <strong>Erdős Pál</strong> és <strong>Szekeres György</strong> 1935-ben közölte egy geometriai kérdés kapcsán. <strong>Klein Eszter</strong> vette észre, hogy a sík bármely $5$ pontja közül (ha semelyik három nincs egy egyenesen) kiválasztható egy konvex négyszög négy csúcsa, és megkérdezte, hány pont kell egy konvex $k$-szöghöz. A probléma vizsgálata közben Szekeres és Klein Eszter összeházasodott – ezért nevezte el Erdős a kérdést „happy ending problem”-nak (boldog befejezés). A kérdés $k \ge 7$ esetén ma is nyitott.</p>
+</div>
+
+<h2>A Dirichlet-féle közelítés</h2>
+<p>Egy irracionális szám, például $\sqrt2$, nem írható fel két egész hányadosaként – de tetszőlegesen jól megközelíthető törtekkel. A kérdés az, hogy <em>milyen</em> jól, ha a nevező nem lehet nagy. Egy $q$ nevezőjű törttel triviálisan $\frac{1}{2q}$-n belülre kerülhetünk (a $\frac{p}{q}$ alakú számok egymástól $\frac1q$ távolságra vannak). A skatulya-elv ennél sokkal többet ad.</p>
+<p>Emlékeztetőül: egy $x$ valós szám <em>egészrésze</em> $[x]$, a legnagyobb egész, amely nem nagyobb $x$-nél; <em>törtrésze</em> $\{x\} = x - [x]$, és mindig $0 \le \{x\} \lt 1$ (lásd az <a href="../4/4-fuggveny-06.html">Egészrész, törtrész és előjelfüggvény</a> leckét).</p>
+
+<div class="box thm" data-title="Dirichlet közelítési tétele">
+  <p>Legyen $\alpha$ valós szám és $N$ pozitív egész. Ekkor vannak olyan $p$ és $q$ egészek, amelyekre $1 \le q \le N$ és
+  $$\abs{q\alpha - p} \lt \frac1N.$$
+  Következésképpen
+  $$\left|\alpha - \frac pq\right| \lt \frac{1}{qN} \le \frac{1}{q^2}.$$</p>
+</div>
+
+<p><strong>Hogyan jöhetünk rá?</strong> Azt szeretnénk, hogy $q\alpha$ közel legyen egy egészhez, azaz hogy $\{q\alpha\}$ közel legyen $0$-hoz vagy $1$-hez. Ezt közvetlenül nem tudjuk elérni. De ha két törtrész, $\{a\alpha\}$ és $\{b\alpha\}$ közel van <em>egymáshoz</em>, akkor a különbségük, $(b - a)\alpha$ majdnem egész! Két közeli szám pedig a skatulya-elvből jön: sok szám a $\intco{0}{1}$ intervallumban, és az intervallum kevés kis darabra osztva.</p>
+
+<div class="box proof">
+  <p><strong>Tárgyak.</strong> Az $N + 1$ darab szám:
+  $$\{0\cdot\alpha\},\ \{1\cdot\alpha\},\ \{2\alpha\},\ \ldots,\ \{N\alpha\}.$$
+  Mindegyik a $\intco{0}{1}$ intervallumban van. (Az első $0$; ezt fontos betenni!)</p>
+  <p><strong>Skatulyák.</strong> Osszuk a $\intco{0}{1}$ intervallumot $N$ egyenlő hosszú, egymásba nem nyúló darabra:
+  $$\intco{0}{\tfrac1N},\ \intco{\tfrac1N}{\tfrac2N},\ \ldots,\ \intco{\tfrac{N-1}{N}}{1}.$$
+  Minden törtrész pontosan egy darabba esik.</p>
+  <p><strong>Skatulya-elv.</strong> $N + 1$ tárgy, $N$ skatulya: van két index, $0 \le a \lt b \le N$, amelyekre $\{a\alpha\}$ és $\{b\alpha\}$ ugyanabba a darabba esik. Egy $\frac1N$ hosszú, jobbról nyílt intervallum két pontjának távolsága kisebb $\frac1N$-nél:
+  $$\big|\{b\alpha\} - \{a\alpha\}\big| \lt \frac1N.$$</p>
+  <p><strong>Átírás.</strong> A törtrész definíciója szerint
+  $$\begin{aligned}\{b\alpha\} - \{a\alpha\} &= b\alpha - [b\alpha] - a\alpha + [a\alpha]\\ &= (b - a)\alpha - \big([b\alpha] - [a\alpha]\big).\end{aligned}$$
+  Legyen $q = b - a$ és $p = [b\alpha] - [a\alpha]$. Ezek egészek, $1 \le q \le N$, és $\abs{q\alpha - p} \lt \frac1N$.</p>
+  <p><strong>A következmény.</strong> $q$-val osztva: $\left|\alpha - \frac pq\right| \lt \frac{1}{qN}$, és mivel $q \le N$, ez legfeljebb $\frac{1}{q\cdot q}$.</p>
+</div>
+
+<div class="box example" data-title="$\sqrt2$ közelítése, $N = 5$">
+  <p>Számítsuk ki a $k\sqrt2$ számok törtrészét $k = 0, 1, \ldots, 5$ esetén, és nézzük meg, melyik ötödbe esnek (a $\intco{0}{1}$ intervallum öt darabja: $\intco{0}{0{,}2}$, $\intco{0{,}2}{0{,}4}$ stb., sorszámuk $0, 1, 2, 3, 4$).</p>
+  <table class="compact">
+    <tr><th>$k$</th><td>0</td><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td></tr>
+    <tr><th>$k\sqrt2 \approx$</th><td>$0$</td><td>$1{,}414$</td><td>$2{,}828$</td><td>$4{,}243$</td><td>$5{,}657$</td><td>$7{,}071$</td></tr>
+    <tr><th>$\{k\sqrt2\} \approx$</th><td>$0$</td><td>$0{,}414$</td><td>$0{,}828$</td><td>$0{,}243$</td><td>$0{,}657$</td><td>$0{,}071$</td></tr>
+    <tr><th>darab</th><td>0</td><td>2</td><td>4</td><td>1</td><td>3</td><td>0</td></tr>
+  </table>
+  <p>A $k = 0$ és a $k = 5$ ugyanabba a darabba esik. Így $q = 5 - 0 = 5$, $p = [5\sqrt2] - [0] = 7$, és valóban $\abs{5\sqrt2 - 7} \approx 0{,}071 \lt 0{,}2$. A tört:
+  $$\left|\sqrt2 - \frac75\right| \approx 0{,}0142 \lt \frac{1}{25} = 0{,}04.$$
+  Más $N$-ekkel további közelítéseket kapunk, például $\frac43$ ($N = 3$), $\frac{17}{12}$ ($N = 13$), $\frac{41}{29}$ ($N = 29$), $\frac{99}{70}$ ($N = 71$). Az utolsóra $\left|\sqrt2 - \frac{99}{70}\right| \approx 0{,}000072$, míg $\frac{1}{70^2} \approx 0{,}000204$.</p>
+</div>
+
+<figure class="geo" data-bbox="-0.8,4.1,10.8,-4.3" data-hint="A két csúszka egérrel vagy ujjal mozgatható.">
+  <script type="text/geo">
+    const narrow = b.canvasWidth < 420, fs = narrow ? 12 : 15;
+    const T = {fixed: true, highlight: false, showInfobox: false};
+    const AL = [Math.SQRT2, Math.sqrt(3), Math.sqrt(5), Math.sqrt(7), (1 + Math.sqrt(5)) / 2];
+    const AN = ['√2', '√3', '√5', '√7', '(1+√5)/2'];
+    const sN = b.create('slider', [[0.3, 3.6], [5.3, 3.6], [1, 5, 15]], {name: 'N', snapWidth: 1, precision: 0});
+    const sA = b.create('slider', [[0.3, 2.75], [5.3, 2.75], [0, 0, 4]], {withLabel: false, snapWidth: 1});
+    const A = () => AL[Math.round(sA.Value())];
+    const Nv = () => Math.round(sN.Value());
+    const fr = (x) => x - Math.floor(x);
+    b.create('text', [5.8, 2.75, () => 'α = ' + AN[Math.round(sA.Value())] + ' ≈ ' + A().toFixed(4).replace('.', ',')],
+      Object.assign({fontSize: fs, anchorY: 'middle'}, T));
+    const pair = () => {
+      const n = Nv(), al = A();
+      let best = null;
+      for (let a = 0; a <= n; a++) for (let c = a + 1; c <= n; c++) {
+        const ba = Math.min(n - 1, Math.floor(fr(a * al) * n)), bc = Math.min(n - 1, Math.floor(fr(c * al) * n));
+        if (ba === bc && (!best || c - a < best[1] - best[0])) best = [a, c, ba];
+      }
+      return best;
+    };
+    const box = b.create('curve', [[0], [0]], Object.assign({strokeWidth: 0, fillColor: C.orange, fillOpacity: 0.3}, T));
+    box.updateDataArray = function () { const n = Nv(), p = pair(), x0 = 10 * p[2] / n, x1 = 10 * (p[2] + 1) / n;
+      this.dataX = [x0, x1, x1, x0, x0]; this.dataY = [-0.45, -0.45, 0.45, 0.45, -0.45]; };
+    b.create('curve', [[0, 10], [0, 0]], Object.assign({strokeColor: C.fg, strokeWidth: 2}, T));
+    const ticks = b.create('curve', [[0], [0]], Object.assign({strokeColor: C.fg, strokeWidth: 1.5}, T));
+    ticks.updateDataArray = function () { const n = Nv(), X = [], Y = [];
+      for (let j = 0; j <= n; j++) { X.push(10 * j / n, 10 * j / n, NaN); Y.push(-0.45, 0.45, NaN); }
+      this.dataX = X; this.dataY = Y; };
+    b.create('text', [0, -0.85, '0'], Object.assign({fontSize: fs, anchorX: 'middle', anchorY: 'middle', strokeColor: C.muted}, T));
+    b.create('text', [10, -0.85, '1'], Object.assign({fontSize: fs, anchorX: 'middle', anchorY: 'middle', strokeColor: C.muted}, T));
+    const inPair = (k) => { const p = pair(); return k === p[0] || k === p[1]; };
+    for (let k = 0; k <= 15; k++) {
+      b.create('point', [() => 10 * fr(k * A()), 0], Object.assign({name: '', size: narrow ? 3 : 4,
+        visible: () => k <= Nv(), strokeColor: () => (inPair(k) ? C.red : C.blue), fillColor: () => (inPair(k) ? C.red : C.blue), layer: 9}, T));
+    }
+    b.create('text', [() => 10 * fr(pair()[0] * A()), 0.85, () => 'a = ' + pair()[0]],
+      Object.assign({fontSize: fs, anchorX: 'middle', anchorY: 'middle', strokeColor: C.red}, T));
+    b.create('text', [() => 10 * fr(pair()[1] * A()), 1.55, () => 'b = ' + pair()[1]],
+      Object.assign({fontSize: fs, anchorX: 'middle', anchorY: 'middle', strokeColor: C.red}, T));
+    const info = () => { const p = pair(), al = A(), q = p[1] - p[0], pp = Math.floor(p[1] * al) - Math.floor(p[0] * al); return [q, pp, Math.abs(al - pp / q)]; };
+    b.create('text', [-0.5, -1.8, () => { const [q, pp] = info(); return 'q = b − a = ' + q + ',  p = ' + pp + ',  p/q = ' + pp + '/' + q; }],
+      Object.assign({fontSize: fs, anchorY: 'middle'}, T));
+    b.create('text', [-0.5, -2.75, () => { const [q, , d] = info(); return '|α − p/q| ≈ ' + d.toFixed(5).replace('.', ',') + ' < 1/q² ≈ ' + (1 / q / q).toFixed(5).replace('.', ','); }],
+      Object.assign({fontSize: fs, anchorY: 'middle', strokeColor: C.green}, T));
+    b.create('text', [-0.5, -3.7, () => '|qα − p| ≈ ' + Math.abs(info()[0] * A() - info()[1]).toFixed(4).replace('.', ',') + ' < 1/N ≈ ' + (1 / Nv()).toFixed(4).replace('.', ',')],
+      Object.assign({fontSize: fs, anchorY: 'middle', strokeColor: C.muted}, T));
+  </script>
+  <figcaption>A felső csúszkával $N$-et, az alsóval az $\alpha$ számot választod ki. A vízszintes szakasz a $\intco{0}{1}$ intervallum $N$ egyenlő részre osztva, a pontok a $\{k\alpha\}$ törtrészek ($k = 0, 1, \ldots, N$). Az $N + 1$ pontból kettő mindig egy darabba esik (narancssárga); ebből a párból adódik a $\frac pq$ közelítés. Figyeld meg, hogy a hiba mindig kisebb $\frac{1}{q^2}$-nél.</figcaption>
+</figure>
+
+<div class="box cor" data-title="végtelen sok jó közelítés">
+  <p>Ha $\alpha$ irracionális, akkor végtelen sok olyan különböző $\frac pq$ tört van ($p$, $q$ egészek, $q \ge 1$), amelyre
+  $$\left|\alpha - \frac pq\right| \lt \frac{1}{q^2}.$$</p>
+</div>
+<div class="box proof">
+  <p>Indirekt: tegyük fel, hogy csak véges sok ilyen törtérték van, $r_1, r_2, \ldots, r_m$. Mivel $\alpha$ irracionális, egyik sem egyenlő vele, így a $\abs{\alpha - r_1}, \ldots, \abs{\alpha - r_m}$ távolságok mind pozitívak; legyen $\delta$ a legkisebb közülük. Válasszunk olyan $N$ pozitív egészt, amelyre $\frac1N \lt \delta$. A tétel ad egy $\frac pq$ törtet, amelyre
+  $$\begin{gathered}\left|\alpha - \frac pq\right| \lt \frac{1}{qN} \le \frac1N \lt \delta\\ \text{és}\quad \left|\alpha - \frac pq\right| \lt \frac{1}{q^2}.\end{gathered}$$
+  Ez a tört tehát jó közelítés, de közelebb van $\alpha$-hoz, mint bármelyik $r_i$, így egyik $r_i$-vel sem egyenlő. Ellentmondás.</p>
+</div>
+<p>Racionális $\alpha$ esetén ez nem igaz: ott csak véges sok ilyen tört van (11. feladat). <em>Végtelen sok</em> $\frac{1}{q^2}$-es közelítés létezése tehát az irracionalitás egy jellemzője.</p>
+
+<p>A Dirichlet-tétel egy fontos alkalmazása: az $\alpha, 2\alpha, 3\alpha, \ldots$ számok törtrészei „mindenhová eljutnak”.</p>
+
+<div class="box thm" data-title="a törtrészek sűrűsége">
+  <p>Ha $\alpha$ irracionális, és $0 \le c \lt d \le 1$, akkor van olyan $n$ pozitív egész, amelyre $c \lt \{n\alpha\} \lt d$.</p>
+</div>
+<div class="box proof">
+  <p><strong>Ötlet.</strong> Keressünk egy olyan $q$-t, amelyre $\{q\alpha\}$ nagyon közel van $0$-hoz (vagy $1$-hez). Ekkor a $q\alpha, 2q\alpha, 3q\alpha, \ldots$ számok törtrészei apró, egyenlő lépésekkel haladnak végig a $\intco{0}{1}$ intervallumon, és nem ugorhatják át a $\intoo{c}{d}$ intervallumot.</p>
+  <p>Válasszunk olyan $N$ pozitív egészt, amelyre $\frac1N \lt d - c$. Dirichlet tétele szerint van $1 \le q \le N$ és $p$ egész, amelyre $\abs{q\alpha - p} \lt \frac1N$. Mivel $\alpha$ irracionális, $q\alpha \ne p$. Legyen $\varepsilon = \abs{q\alpha - p}$, ekkor $0 \lt \varepsilon \lt d - c$.</p>
+  <p><em>1. eset: $q\alpha = p + \varepsilon$.</em> Ekkor minden $k$ pozitív egészre $kq\alpha = kp + k\varepsilon$. Amíg $k\varepsilon \lt 1$, addig $\{kq\alpha\} = k\varepsilon$. Legyen $k$ a legkisebb pozitív egész, amelyre $k\varepsilon \gt c$. Ha $k = 1$, akkor $c \lt \varepsilon \lt d - c \le d$. Ha $k \ge 2$, akkor $(k-1)\varepsilon \le c$, így
+  $$c \lt k\varepsilon \le c + \varepsilon \lt c + (d - c) = d.$$
+  Mindkét esetben $c \lt k\varepsilon \lt d \le 1$, tehát $\{kq\alpha\} = k\varepsilon \in \intoo{c}{d}$, és $n = kq$ megfelelő.</p>
+  <p><em>2. eset: $q\alpha = p - \varepsilon$.</em> Ekkor $kq\alpha = kp - k\varepsilon$, és amíg $k\varepsilon \lt 1$, addig $\{kq\alpha\} = 1 - k\varepsilon$: ezek a számok $1 - \varepsilon$-ból indulva $\varepsilon$-os lépésekkel csökkennek. Legyen $k$ a legkisebb pozitív egész, amelyre $1 - k\varepsilon \lt d$. Ha $k \ge 2$, akkor a minimalitás miatt $1 - (k-1)\varepsilon \ge d$, így $1 - k\varepsilon \ge d - \varepsilon \gt c \ge 0$; ha $k = 1$, akkor $1 - \varepsilon \gt 1 - (d - c) \ge c \ge 0$. Mindkét esetben $c \lt 1 - k\varepsilon \lt d$. Tehát $k\varepsilon \lt 1$, és $\{kq\alpha\} = 1 - k\varepsilon \in \intoo{c}{d}$.</p>
+</div>
+
+<div class="box warn">
+  <p><strong>A $k = 0$-t ne hagyd ki!</strong> A Dirichlet-tétel bizonyításában a $\{0\cdot\alpha\} = 0$ is tárgy. Nélküle csak $N$ tárgy és $N$ skatulya volna, és a skatulya-elv nem mondana semmit. Ha viszont $\{1\cdot\alpha\}, \ldots, \{N\alpha\}$ mellé a $0$-t betesszük, és a $q = b - a$ különbséggel dolgozunk, akkor a $q = b$ (azaz $a = 0$) esetet is lefedtük.</p>
+</div>
+
+<h2>Oszthatóság az $1, 2, \ldots, 2n$ számok között</h2>
+<p>A <a href="../4/4-kombinatorika-05.html">4. szintű skatulya-elv leckében</a> az $1, 2, \ldots, 100$ számokra láttuk a következő tételt; most általánosan mondjuk ki, és megnézzük, hogy ugyanahhoz a feltételhez („$n + 1$ szám az első $2n$ közül”) háromféle skatulyarendszer háromféle állítást ad.</p>
+
+<div class="box thm" data-title="egymás osztói">
+  <p>Ha az $1, 2, \ldots, 2n$ számok közül kiválasztunk $n + 1$-et, akkor a kiválasztottak között van kettő, amelyek közül az egyik osztója a másiknak. $n$ kiválasztott szám esetén ez már nem mindig igaz.</p>
+</div>
+<div class="box proof">
+  <p><strong>Címke: a páratlan rész.</strong> Minden pozitív egész egyértelműen felírható $2^k \cdot m$ alakban, ahol $k \ge 0$ egész és $m$ páratlan (a prímtényezős felbontásból a $2$-esek kiemelésével). Az $m$ a szám <em>páratlan része</em>. Az $1, \ldots, 2n$ számok páratlan része az $1, 3, 5, \ldots, 2n - 1$ számok egyike: ez $n$ skatulya.</p>
+  <p><strong>Skatulya-elv.</strong> $n + 1$ kiválasztott szám, $n$ skatulya: két kiválasztott számnak ugyanaz a páratlan része, mondjuk $2^k m$ és $2^l m$, ahol $k \lt l$. Ekkor a nagyobbik a kisebbik $2^{l-k}$-szorosa, tehát a kisebbik osztója a nagyobbiknak.</p>
+  <p><strong>Élesség.</strong> Az $n + 1, n + 2, \ldots, 2n$ számok ($n$ darab) között nincs ilyen pár: ha $a \lt b$ közülük két szám, akkor $a \lt b \le 2n \lt 2a$ (hiszen $a \ge n + 1$), így $b$ az $a$-nak sem $1$-szerese, sem $2$-szerese vagy annál több.</p>
+</div>
+
+<figure class="svg">
+  <svg viewBox="0 0 432 236" role="img" aria-label="Az 1-től 12-ig terjedő számok hat lánca a páratlan rész szerint">
+    <g font-size="15" fill="var(--fg-muted)" text-anchor="middle">
+      <text x="40" y="18">m = 1</text>
+      <text x="110" y="18">m = 3</text>
+      <text x="180" y="18">m = 5</text>
+      <text x="250" y="18">m = 7</text>
+      <text x="320" y="18">m = 9</text>
+      <text x="390" y="18">m = 11</text>
+    </g>
+    <g fill="var(--def-soft)" stroke="var(--fg-muted)" stroke-width="1.2">
+      <rect x="9" y="28" width="62" height="202" rx="10"/>
+      <rect x="79" y="28" width="62" height="202" rx="10"/>
+      <rect x="149" y="28" width="62" height="202" rx="10"/>
+      <rect x="219" y="28" width="62" height="202" rx="10"/>
+      <rect x="289" y="28" width="62" height="202" rx="10"/>
+      <rect x="359" y="28" width="62" height="202" rx="10"/>
+    </g>
+    <g stroke="var(--fg-muted)" stroke-width="1.6" fill="none">
+      <path d="M34 197 V173 M29 179 L34 173 L39 179"/>
+      <path d="M34 149 V125 M29 131 L34 125 L39 131"/>
+      <path d="M34 101 V77 M29 83 L34 77 L39 83"/>
+      <path d="M104 197 V173 M99 179 L104 173 L109 179"/>
+      <path d="M104 149 V125 M99 131 L104 125 L109 131"/>
+      <path d="M174 197 V173 M169 179 L174 173 L179 179"/>
+    </g>
+    <g font-size="14" fill="var(--fg-muted)" font-style="italic">
+      <text x="40" y="188">·2</text>
+      <text x="40" y="140">·2</text>
+      <text x="40" y="92">·2</text>
+      <text x="110" y="188">·2</text>
+      <text x="110" y="140">·2</text>
+      <text x="180" y="188">·2</text>
+    </g>
+    <g font-size="19" fill="currentColor" text-anchor="middle">
+      <text x="34" y="214">1</text>
+      <text x="34" y="166">2</text>
+      <text x="34" y="118">4</text>
+      <text x="104" y="214">3</text>
+      <text x="104" y="166">6</text>
+      <text x="174" y="214">5</text>
+    </g>
+    <g font-size="19" fill="var(--accent)" text-anchor="middle" font-weight="700">
+      <text x="34" y="70">8</text>
+      <text x="104" y="118">12</text>
+      <text x="174" y="166">10</text>
+      <text x="244" y="214">7</text>
+      <text x="314" y="214">9</text>
+      <text x="384" y="214">11</text>
+    </g>
+  </svg>
+  <figcaption>$n = 6$: az $1, \ldots, 12$ számok hat láncra (skatulyára) bomlanak a páratlan rész szerint. Egy láncon belül bármelyik szám osztója a fölötte állóknak. Hét számból kettő egy láncba esik. A kiemelt számok ($7, \ldots, 12$) minden láncból pontosan egyet tartalmaznak – ezért nincs köztük osztópár.</figcaption>
+</figure>
+
+<div class="box example" data-title="ugyanaz a feltétel, három skatulyarendszer">
+  <p>Legyen kiválasztva $n + 1$ szám az $1, 2, \ldots, 2n$ közül. A skatulyák megválasztásától függően három különböző állítást kapunk:</p>
+  <ul>
+    <li><strong>Szomszédos párok</strong> $\{1, 2\},\allowbreak\ \{3, 4\},\allowbreak\ \ldots,\allowbreak\ \{2n - 1, 2n\}$ ($n$ skatulya): van két egymást követő kiválasztott szám. Két egymást követő szám <em>relatív prím</em>, hiszen közös osztójuk a különbségüknek, $1$-nek is osztója.</li>
+    <li><strong>Kiegészítő párok</strong> $\{1, 2n\},\allowbreak\ \{2, 2n - 1\},\allowbreak\ \ldots,\allowbreak\ \{n, n + 1\}$ ($n$ skatulya): van két kiválasztott szám, amelyek összege $2n + 1$.</li>
+    <li><strong>Páratlan rész szerinti láncok</strong> ($n$ skatulya): van két kiválasztott szám, amelyek közül az egyik osztója a másiknak.</li>
+  </ul>
+  <p><strong>Tanulság.</strong> A tárgyak és a számok ugyanazok; az állítást a skatulyák <em>alakja</em> határozza meg. Mindhárom esetben a skatulyák olyanok, hogy egy skatulyán belül bármely két elem rendelkezik a kívánt tulajdonsággal. Ilyen skatulyarendszert keresünk – és a skatulyák száma legyen kevesebb a tárgyakénál.</p>
+</div>
+
+<div class="box history">
+  <p>Az első változatot Erdős Pál egy ebéd közben tette fel a még általános iskolás <strong>Pósa Lajosnak</strong>, aki néhány perc alatt megtalálta a szomszédos párok ötletét. Pósa később maga is kiváló matematikus és a magyar tehetséggondozás egyik legismertebb alakja lett; matematikai táborai ma is az ilyen „rájövős” feladatokra épülnek.</p>
+</div>
+
+<h2>A végtelen skatulya-elv</h2>
+<p>Eddig véges sok tárgyunk volt. Sok versenyfeladatban azonban végtelen sorozatokról vagy a sík összes pontjáról van szó.</p>
+
+<div class="box thm" data-title="végtelen skatulya-elv">
+  <p>Ha végtelen sok tárgyat véges sok skatulyába osztunk szét, akkor van olyan skatulya, amelyben végtelen sok tárgy van.</p>
+</div>
+<div class="box proof">
+  <p>Legyen $k$ skatulya. Ha mindegyikben csak véges sok tárgy volna, mondjuk $m_1, m_2, \ldots, m_k$ darab, akkor összesen $m_1 + m_2 + \ldots + m_k$ tárgy volna, ami véges szám. Ellentmondás.</p>
+</div>
+
+<div class="box warn">
+  <p>A skatulyák számának végesnek kell lennie. Ha végtelen sok skatulya van, a tétel hamis: tegyük az $1, 2, 3, \ldots$ számokat egy-egy külön skatulyába – végtelen sok tárgy, mégis minden skatulyában csak egy van.</p>
+</div>
+
+<p>Az egyszerű alkalmazás: <em>ha egy egész számokból álló végtelen sorozat korlátos</em> (minden tagja mondjuk $-M$ és $M$ közé esik), <em>akkor van végtelen sok egyenlő tagja</em> – a skatulyák a $-M, \ldots, M$ értékek, ez $2M + 1$ darab. Egy egész számokból álló végtelen sorozatnak végtelen sok azonos paritású tagja van; a $7$-tel vett maradékok közül is valamelyik végtelen sokszor fordul elő; és így tovább.</p>
+<p>Az elv igazi ereje akkor látszik, amikor <em>többször egymás után</em> alkalmazzuk: a végtelen sok tárgyat tartalmazó skatulyán belül újra skatulyákat készítünk, és így tovább. A véges skatulya-elv ezt nem engedné meg, mert minden lépésben elfogynának a tárgyak.</p>
+
+<div class="box example" data-title="ismételt végtelen skatulya-elv">
+  <p><strong>Feladat.</strong> Legyen $x_1, x_2, x_3, \ldots$ egész számok végtelen sorozata. Bizonyítsuk be, hogy van olyan $y_1, y_2, y_3, \ldots$ végtelen részsorozata, amelyben minden $i \lt j$ esetén $2^i \mid y_j - y_i$!</p>
+  <p><strong>1. lépés: egymásba skatulyázott végtelen halmazok.</strong> A tagok $2$-vel vett maradéka szerint két skatulya van; a végtelen skatulya-elv szerint van végtelen sok index, amelyre a tagok $2$-vel vett maradéka ugyanaz. Legyen ezek halmaza $H_1$. A $H_1$-beli indexekhez tartozó tagokat osszuk szét a $4$-gyel vett maradékuk szerint ($4$ skatulya): az egyik végtelen sok indexet tartalmaz, legyen ez $H_2 \subseteq H_1$. Így folytatva: ha a végtelen $H_k$ már megvan, a tagokat a $2^{k+1}$-nel vett maradékuk szerint osztjuk szét ($2^{k+1}$ skatulya), és egy végtelen részét $H_{k+1}$-nek nevezzük. Kapjuk:
+  $$H_1 \supseteq H_2 \supseteq H_3 \supseteq \ldots,$$
+  mindegyik végtelen, és a $H_k$-beli indexekhez tartozó tagok mind ugyanazt a maradékot adják $2^k$-nal osztva.</p>
+  <p><strong>2. lépés: „átlós” kiválasztás.</strong> Legyen $i_1$ a $H_1$ legkisebb eleme, $i_2$ a $H_2$ egy $i_1$-nél nagyobb eleme, $i_3$ a $H_3$ egy $i_2$-nél nagyobb eleme, és így tovább (ilyen mindig van, mert a halmazok végtelenek). Legyen $y_k = x_{i_k}$. Ez részsorozat, mert $i_1 \lt i_2 \lt \ldots$</p>
+  <p><strong>Ellenőrzés.</strong> Ha $k \lt l$, akkor $i_l \in H_l \subseteq H_k$ és $i_k \in H_k$, tehát $y_k$ és $y_l$ maradéka $2^k$-nal osztva ugyanaz, vagyis $2^k \mid y_l - y_k$. $\blacksquare$</p>
+  <p><strong>Miért nem elég a véges skatulya-elv?</strong> Végtelen sok feltételt kell egyszerre teljesítenünk. A véges skatulya-elv csak „sok” egyforma tagot ad, és a következő, finomabb szétosztásnál a sokból kevés lesz. A végtelen változatban a „végtelen sok” a szétosztás után is végtelen sok marad.</p>
+</div>
+
+<details class="more"><summary>Kitekintés: a felezgetés módszere</summary>
+  <p>Ha a $\intcc{0}{1}$ intervallumban végtelen sok pont van, felezzük meg az intervallumot: valamelyik fele végtelen sok pontot tartalmaz. Azt a felét ismét felezzük, és így tovább. Egymásba skatulyázott, egyre rövidebb intervallumokat kapunk, mindegyikben végtelen sok ponttal. A valós számok egy alaptulajdonsága (a teljesség) szerint ezeknek van közös pontjuk, és ennek bármilyen kis környezetében végtelen sok adott pont van. Ez a <em>Bolzano–Weierstrass-tétel</em>, az analízis egyik alapköve – a bizonyítása lényegében a végtelen skatulya-elv ismételt alkalmazása.</p>
+</details>
+
+<h2>Az Erdős–Ginzburg–Ziv-tétel</h2>
+<p>A <a href="../4/4-kombinatorika-05.html">4. szintű skatulya-elv leckéből</a> tudjuk: bármely $n$ egész közül kiválasztható <em>néhány</em> (legalább egy), amelyek összege osztható $n$-nel. Mi a helyzet, ha pontosan $n$ számot kell kiválasztanunk? Ehhez nyilván $n$-nél több szám kell.</p>
+
+<div class="box thm" data-title="Erdős–Ginzburg–Ziv-tétel">
+  <p>Bármely $n$ pozitív egész esetén igaz: tetszőleges $2n - 1$ egész szám közül kiválasztható pontosan $n$, amelyek összege osztható $n$-nel.</p>
+</div>
+<p>A $2n - 1$ nem csökkenthető: vegyünk $n - 1$ darab $0$-t és $n - 1$ darab $1$-est ($2n - 2$ szám). Bármely $n$ kiválasztott között legalább egy $1$-es van (csak $n - 1$ nulla van) és legalább egy $0$ (csak $n - 1$ egyes van), így az összeg az $1, 2, \ldots, n - 1$ számok egyike, és nem osztható $n$-nel.</p>
+<p>Az általános tétel bizonyítása nehéz; mi a két legkisebb esetet bizonyítjuk, majd megmutatjuk, hogyan lehet esetekből újabb eseteket „összerakni”.</p>
+
+<div class="box proof" data-title="$n = 2$">
+  <p>Három egész számból kettőnek ugyanaz a paritása (két skatulya: páros, páratlan). Két azonos paritású szám összege páros.</p>
+</div>
+
+<div class="box proof" data-title="$n = 3$">
+  <p>Öt egész számot osszunk szét a $3$-mal vett maradékuk ($0$, $1$, $2$) szerint.</p>
+  <p><em>1. eset: valamelyik maradék legalább háromszor fordul elő.</em> Válasszunk három ilyen számot; ha a közös maradék $r$, az összegük maradéka a $3r$ maradéka, ami $0$.</p>
+  <p><em>2. eset: minden maradék legfeljebb kétszer fordul elő.</em> Ha valamelyik maradék egyszer sem fordulna elő, akkor a számok legfeljebb $2 + 2 = 4$-en lehetnének – de öt van. Tehát mindhárom maradék előfordul; válasszunk mindegyikből egy számot. Az összegük maradéka a $0 + 1 + 2 = 3$ maradéka, azaz $0$.</p>
+</div>
+
+<p><strong>Mire figyeljünk?</strong> Itt a skatulya-elv általános alakja (öt tárgy, három skatulya: van legalább kettő egyben) <em>nem</em> volna elég. Azt használtuk ki, hogy ha egyetlen skatulyában sincs három tárgy, akkor a tárgyak „szétterülnek”, és mindegyik skatulyában van legalább egy. A két eset egymást kiegészíti: vagy sok tárgy van egy helyen, vagy minden helyen van tárgy.</p>
+
+<div class="box lemma" data-title="szorzatra öröklődés">
+  <p>Ha a tétel igaz $n = a$ és $n = b$ esetén, akkor $n = ab$ esetén is igaz.</p>
+</div>
+<div class="box proof">
+  <p>Legyen adott $2ab - 1$ egész szám.</p>
+  <p><strong>Csoportok kiemelése.</strong> Amíg legalább $2a - 1$ szám maradt, a tétel ($n = a$) szerint kiválaszthatunk közülük $a$ darabot, amelyek összege osztható $a$-val; ezt a csoportot tegyük félre. Ha már $k$ csoportot félretettünk, $2ab - 1 - ka$ szám maradt, és ez pontosan akkor legalább $2a - 1$, ha $ka \le 2ab - 2a$, azaz $k \le 2b - 2$. Így a $k = 0, 1, \ldots, 2b - 2$ esetekben mindig tudunk újabb csoportot félretenni: összesen $2b - 1$ csoportot kapunk, mindegyikben $a$ szám van.</p>
+  <p><strong>Csoportokból csoport.</strong> Az $i$-edik csoport összege $a\cdot c_i$ alakú, ahol $c_i$ egész ($i = 1, \ldots, 2b - 1$). A $2b - 1$ darab $c_i$ közül a tétel ($n = b$) szerint kiválasztható $b$ darab, amelyek összege osztható $b$-vel. A megfelelő $b$ csoport együtt $ab$ számot tartalmaz, és ezek összege
+  $$a\cdot(c_{j_1} + c_{j_2} + \ldots + c_{j_b}),$$
+  ahol a zárójelben álló összeg osztható $b$-vel. Az egész tehát osztható $ab$-vel.</p>
+</div>
+
+<div class="box cor">
+  <p>A tétel igaz minden $n = 2^x 3^y$ alakú számra ($x, y \ge 0$ egészek), például $n = 4, 6, 8, 9, 12, 16, 18, \ldots$ esetén.</p>
+</div>
+<div class="box proof">
+  <p>$n = 1$ esetén egy számból egyet választunk, az összeg osztható $1$-gyel. Tegyük fel, hogy van $2^x 3^y$ alakú ellenpélda, és legyen $n$ a legkisebb. Mivel $n \ne 1, 2, 3$, az $n$ felírható $2m$ vagy $3m$ alakban, ahol $1 \lt m \lt n$ és $m$ is $2^x 3^y$ alakú. A minimalitás miatt a tétel igaz $m$-re, és igaz $2$-re és $3$-ra is, így a segédtétel szerint igaz $n$-re. Ellentmondás.</p>
+</div>
+
+<div class="box example" data-title="$n = 4$ a segédtétel módszerével">
+  <p>Válasszunk ki az $1, 3, 4, 5, 9, 10, 12$ számok közül ($2\cdot 4 - 1 = 7$ szám) négyet, amelyek összege osztható $4$-gyel! Itt $a = b = 2$.</p>
+  <p><strong>Párok kiemelése.</strong> Azonos paritású párokat teszünk félre, amíg legalább $3$ szám van: $\{1, 3\}$ (összeg $4 = 2\cdot 2$), $\{5, 9\}$ (összeg $14 = 2 \cdot 7$), $\{4, 10\}$ (összeg $14 = 2\cdot 7$). Maradt a $12$, nem használjuk. A $c$ értékek: $2, 7, 7$.</p>
+  <p><strong>Párokból pár.</strong> A $2, 7, 7$ közül két azonos paritásút választunk: $7$ és $7$. A megfelelő két pár: $5, 9, 4, 10$, összegük $28 = 4\cdot 7$. Valóban osztható $4$-gyel.</p>
+</div>
+
+<details class="more"><summary>Kitekintés: a prímek esete és a síkbeli változat</summary>
+  <p>A segédtétel miatt elég a tételt prímszámokra bizonyítani; a prímek esete azonban már nem megy egyszerű esetszétválasztással – a szokásos bizonyítások a maradékok algebrájának mélyebb eszközeit (például a Cauchy–Davenport-tételt vagy a Chevalley–Warning-tételt) használják. A tételt Erdős Pál, Abraham Ginzburg és Abraham Ziv 1961-ben publikálta.</p>
+  <p>A síkbeli változat: bármely $4n - 3$ rácspont közül kiválasztható $n$, amelyek koordinátáinak átlaga (súlypontja) rácspont. Ezt <em>Kemnitz-sejtésnek</em> hívták, amíg Christian Reiher 2007-ben be nem bizonyította. Az $n = 2$ eset éppen a lecke elején látott „öt rácspont” tétel: $4\cdot 2 - 3 = 5$.</p>
+</details>
+
+<h2>Gyakori hibák</h2>
+<div class="box warn">
+  <ul>
+    <li><strong>A skatulyák nem diszjunktak vagy nem fednek le mindent.</strong> A Dirichlet-tételnél ezért kellenek a balról zárt, jobbról nyílt darabok: így minden törtrész pontosan egy darabba esik, és egy darab két pontjának távolsága valóban <em>kisebb</em> $\frac1N$-nél.</li>
+    <li><strong>Részsorozat és szomszédos tagok összekeverése.</strong> Az Erdős–Szekeres-tétel részsorozatot ad, nem egymás melletti tagokat. Egymás melletti tagokból álló monoton szakasz nem feltétlenül van: a $2, 1, 4, 3, 6, 5, \ldots$ sorozatban egyik sem hosszabb $2$-nél.</li>
+    <li><strong>Rossz címke az Erdős–Szekeres-bizonyításban.</strong> Ha a címke „az $a_i$-re <em>végződő</em> leghosszabb növekvő” hossza, akkor az azonos címkéjű tagok szintén csökkenő sorozatot alkotnak – ez is jó. De ez önmagában nem elég: a címkének kevés értéke is kell, hogy legyen. A „hány nála nagyobb tag van mögötte” címkénél például az azonos címkéjű tagok szintén csökkenő sorozatot alkotnak (gondold meg!), de ez a címke $0$-tól $n^2$-ig bármi lehet: $n^2 + 1$ skatulya $n^2 + 1$ tárgyhoz – a skatulya-elv semmit sem mond. Fordítva, az index paritásának csak két értéke van, de az egyenlőségéből semmi sem következik. A jó címke mindkettőt tudja: az egyenlőségből következik valami, <em>és</em> a lehetséges értékek száma elég kicsi (itt legfeljebb $n$).</li>
+    <li><strong>Végtelen sok skatulya.</strong> A végtelen skatulya-elv csak véges sok skatulyára igaz.</li>
+    <li><strong>EGZ: „néhány” helyett „pontosan $n$”.</strong> A 4. szintű skatulya-elv lecke részletösszeges tétele (bármely $n$ szám közül néhánynak az összege osztható $n$-nel) és az Erdős–Ginzburg–Ziv-tétel (bármely $2n-1$ közül pontosan $n$-nek) különböző állítások; az egyik nem helyettesíti a másikat.</li>
+    <li><strong>Csak a becslés.</strong> „Legalább hány” kérdésnél mindig kell az éles példa is (az $n^2$ hosszú blokkos sorozat, az $n + 1, \ldots, 2n$ számok, az $n-1$ nulla és $n-1$ egyes).</li>
+  </ul>
+</div>
+
+<h2>Feladatok</h2>
+
+<div class="exercise" data-difficulty="1">
+  <p>A térben egy pont rácspont, ha mindhárom koordinátája egész: $P(x;\,y;\,z)$. A két rácspontot összekötő szakasz felezőpontjának koordinátái a megfelelő koordináták átlagai. Legalább hány térbeli rácspontot kell megadni ahhoz, hogy biztosan legyen közöttük kettő, amelyek felezőpontja is rácspont?</p>
+  <div class="check" data-answer="9"></div>
+  <details class="hint"><p>Hány paritásosztály van a térben?</p></details>
+  <details class="solution">
+    <p><strong>Becslés.</strong> A felezőpont pontosan akkor rácspont, ha a két pont mindhárom koordinátája páronként azonos paritású. A paritásosztályok száma a szorzási szabály szerint $2\cdot 2\cdot 2 = 8$. Kilenc rácspontból kettő azonos osztályba esik, így $9$ pont elég.</p>
+    <p><strong>Konstrukció.</strong> Az egységkocka $8$ csúcsa, $(x;\,y;\,z)$ minden $x, y, z \in \{0, 1\}$ esetén, $8$ különböző osztályba esik: bármely kettő valamelyik koordinátájában eltér, ott a koordináták összege $1$, a felezőpont azon koordinátája $\frac12$. Tehát $8$ pont nem elég.</p>
+    <p><strong>Válasz:</strong> $9$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="1">
+  <p>Az $1, 2, \ldots, 100$ számok közül legfeljebb hányat választhatunk ki úgy, hogy semelyik két kiválasztott szám ne legyen relatív prím?</p>
+  <div class="check" data-answer="50"></div>
+  <details class="solution">
+    <p><strong>Becslés.</strong> Ha $51$ számot választunk, akkor a $\{1, 2\}, \{3, 4\}, \ldots, \{99, 100\}$ ($50$ skatulya) közül valamelyikből mindkét számot választottuk. Két egymást követő szám, $k$ és $k + 1$ relatív prím: egy közös osztójuk a különbségüknek, $1$-nek is osztója. Tehát $51$ szám esetén mindig van relatív prím pár.</p>
+    <p><strong>Konstrukció.</strong> Az $50$ páros szám, $2, 4, \ldots, 100$ közül bármely kettőnek közös osztója a $2$, tehát nem relatív prímek.</p>
+    <p><strong>Válasz:</strong> $50$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Legalább hány különböző valós számból álló sorozat kell ahhoz, hogy biztosan legyen benne $4$ hosszú szigorúan növekvő vagy $6$ hosszú szigorúan csökkenő részsorozat?</p>
+  <div class="check" data-answer="16"></div>
+  <details class="hint"><p>Az általános alakban $r + 1 = 4$ és $s + 1 = 6$. Az éles példához módosítsd a blokkos konstrukciót.</p></details>
+  <details class="solution">
+    <p><strong>Becslés.</strong> Az Erdős–Szekeres-tétel általános alakja $r = 3$, $s = 5$ értékkel: $3\cdot 5 + 1 = 16$ tag elég.</p>
+    <p><strong>Konstrukció.</strong> Legyen $3$ blokk, mindegyikben $5$ csökkenő szám, a blokkok növekvő sorrendben:
+    $$\begin{gathered}5, 4, 3, 2, 1,\quad 10, 9, 8, 7, 6,\\ 15, 14, 13, 12, 11.\end{gathered}$$
+    Egy növekvő részsorozat minden blokkból legfeljebb egy tagot vesz, így legfeljebb $3$ hosszú; egy csökkenő részsorozat egy blokkon belül marad, így legfeljebb $5$ hosszú. Ez $15$ tag, tehát $15$ nem elég.</p>
+    <p><strong>Válasz:</strong> $16$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="IMO 1972/1">
+  <p>Adott tíz különböző kétjegyű (pozitív) szám. Bizonyítsd be, hogy kiválasztható közülük két diszjunkt, nemüres részhalmaz, amelyekben a számok összege ugyanannyi!</p>
+  <details class="hint"><p>A tárgyak legyenek a részhalmazok, a skatulyák a lehetséges összegek. Hány részhalmaz van, és mekkora lehet az összeg?</p></details>
+  <details class="solution">
+    <p><strong>Tárgyak.</strong> A tíz szám nemüres részhalmazai. Minden szám benne van vagy nincs benne egy részhalmazban, így a szorzási szabály szerint $2^{10} = 1024$ részhalmaz van, ebből $1023$ nemüres.</p>
+    <p><strong>Skatulyák.</strong> Egy nemüres részhalmaz összege legalább $10$ (a legkisebb kétjegyű szám), és legfeljebb a tíz legnagyobb kétjegyű szám összege: $90 + 91 + \ldots + 99 = 945$. A lehetséges összegek száma tehát legfeljebb $945 - 10 + 1 = 936$.</p>
+    <p><strong>Skatulya-elv.</strong> $1023 \gt 936$, így van két különböző nemüres részhalmaz, $A$ és $B$, azonos összeggel.</p>
+    <p><strong>Diszjunktság.</strong> Hagyjuk el mindkettőből a közös elemeket: $A' = A \setminus B$, $B' = B \setminus A$. Mindkettőből ugyanazokat a számokat vettük el, így $A'$ és $B'$ összege is egyenlő, és diszjunktak. Nemüresek is: ha például $A'$ üres volna, akkor $A \subseteq B$, és $A \ne B$ miatt $B'$ nemüres volna; ekkor $B'$ összege pozitív volna, $A'$-é $0$ – ellentmondás. Ugyanígy $B'$ sem üres. $\blacksquare$</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="bizonyítás">
+  <p>Élesítsd a Dirichlet-tételt! Bizonyítsd be, hogy bármely $\alpha$ valós számhoz és $N$ pozitív egészhez vannak olyan $p$, $q$ egészek, amelyekre $1 \le q \le N$ és
+  $$\abs{q\alpha - p} \le \frac{1}{N + 1}.$$</p>
+  <details class="hint"><p>A $\{0\cdot\alpha\}, \ldots, \{N\alpha\}$ mellé vegyél fel még egy tárgyat: az $1$-et. Hány skatulya kell most?</p></details>
+  <details class="solution">
+    <p><strong>Tárgyak.</strong> Az $N + 2$ szám: $\{0\cdot\alpha\}, \{\alpha\}, \ldots, \{N\alpha\}$ és az $1$. Mind a $\intcc{0}{1}$ intervallumban van.</p>
+    <p><strong>Skatulyák.</strong> Osszuk a $\intcc{0}{1}$ intervallumot $N + 1$ darabra: $\intco{\frac{j}{N+1}}{\frac{j+1}{N+1}}$, $j = 0, 1, \ldots, N - 1$, és az utolsó, zárt darab: $\intcc{\frac{N}{N+1}}{1}$. Egy darab két pontjának távolsága legfeljebb $\frac{1}{N+1}$.</p>
+    <p><strong>Skatulya-elv.</strong> $N + 2$ tárgy, $N + 1$ skatulya: két tárgy egy darabba esik. Két eset van.</p>
+    <p><em>Két törtrész:</em> $\{a\alpha\}$ és $\{b\alpha\}$, $a \lt b$. Ugyanúgy, mint a tétel bizonyításában, $q = b - a$, $p = [b\alpha] - [a\alpha]$ megfelelő.</p>
+    <p><em>Egy törtrész és az $1$:</em> $1 - \{b\alpha\} \le \frac{1}{N+1}$. Itt $b \ne 0$, mert a $0$ az első darabban, az $1$ az utolsóban van, és ezek különbözők ($N + 1 \ge 2$). Legyen $q = b$ és $p = [b\alpha] + 1$. Ekkor
+    $$\begin{aligned}p - q\alpha &= [b\alpha] + 1 - b\alpha\\ &= 1 - \{b\alpha\} \le \frac{1}{N+1},\end{aligned}$$
+    és ez nemnegatív, tehát $\abs{q\alpha - p} \le \frac{1}{N+1}$. $\blacksquare$</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="bizonyítás">
+  <p>Bizonyítsd be, hogy van olyan $n$ pozitív egész, amelyre az $n\sqrt2$ szám tizedes tört alakjában a tizedesvessző után közvetlenül a $2026$ számjegyek állnak (azaz $n\sqrt2 = \ldots{,}2026\ldots$)!</p>
+  <details class="hint"><p>A tizedesvessző utáni jegyek a törtrész jegyei. Milyen intervallumba kell esnie $\{n\sqrt2\}$-nek?</p></details>
+  <details class="solution">
+    <p>A szám $n\sqrt2 = [n\sqrt2] + \{n\sqrt2\}$, és a tizedesvessző utáni jegyek a $\{n\sqrt2\}$ törtrész jegyei. Ezek pontosan akkor kezdődnek $2026$-tal, ha
+    $$0{,}2026 \le \{n\sqrt2\} \lt 0{,}2027.$$
+    Mivel $\sqrt2$ irracionális, a törtrészek sűrűségéről szóló tétel szerint ($c = 0{,}2026$, $d = 0{,}2027$) van olyan $n \ge 1$, amelyre $0{,}2026 \lt \{n\sqrt2\} \lt 0{,}2027$. Ez megfelelő. $\blacksquare$</p>
+    <p>(Számítógéppel kikereshető, hogy a legkisebb ilyen $n$ a $7289$: $7289\sqrt2 \approx 10\,308{,}20266$.)</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Legalább hány egész számot kell megadni ahhoz, hogy közülük biztosan kiválasztható legyen $9$, amelyek összege osztható $9$-cel?</p>
+  <div class="check" data-answer="17"></div>
+  <details class="solution">
+    <p><strong>Becslés.</strong> A tétel $n = 3$ esetén igaz, így a segédtétel szerint ($a = b = 3$) $n = 9$ esetén is: bármely $2\cdot 9 - 1 = 17$ egész közül kiválasztható $9$, amelyek összege osztható $9$-cel.</p>
+    <p><strong>Konstrukció.</strong> $8$ darab $0$ és $8$ darab $1$ ($16$ szám): bármely $9$ kiválasztott között van $1$-es és $0$ is, így az összeg $1$ és $8$ közé esik, nem osztható $9$-cel.</p>
+    <p><strong>Válasz:</strong> $17$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="KöMaL B. 4921">
+  <p>Legyenek $n$ és $k$ pozitív egészek. Bizonyítsd be, hogy $n + k$ egész szám közül mindig kiválasztható legalább $k + 1$, amelyek összege osztható $n$-nel!</p>
+  <details class="hint"><p>A <a href="../4/4-kombinatorika-05.html">4. szintű skatulya-elv leckéből</a> tudjuk: bármely $n$ egész közül kiválasztható néhány (legalább egy), amelyek összege osztható $n$-nel. Alkalmazd ezt többször egymás után, ahogy az Erdős–Ginzburg–Ziv-segédtételben a csoportokat emeltük ki!</p></details>
+  <details class="solution">
+    <p><strong>Csoportok kiemelése.</strong> Amíg legalább $n$ szám maradt, válasszunk ki közülük $n$ tetszőlegeset; ezek közül a részletösszeges tétel szerint kiválasztható néhány (legalább egy), amelyek összege osztható $n$-nel. Ezt a csoportot tegyük félre, és folytassuk a maradékkal. Minden lépésben legalább egy szám kerül félre, így az eljárás véget ér: akkor áll meg, amikor már legfeljebb $n - 1$ szám maradt.</p>
+    <p><strong>Számolás.</strong> Félretettünk tehát legalább $(n + k) - (n - 1) = k + 1$ számot. A félretett csoportok diszjunktak, és mindegyik összege osztható $n$-nel, így az összes félretett szám összege is (hiszen ez a csoportösszegek összege). $\blacksquare$</p>
+    <p><strong>Mire figyeljünk?</strong> Az első lépéshez kell, hogy kezdetben legalább $n$ szám legyen – ezért van a feladatban $n + k$ szám, és ez adja a „$+1$”-et is: a végén legfeljebb $n - 1$ szám marad ki. A gondolat ugyanaz, mint az Erdős–Ginzburg–Ziv-segédtételnél: egy „kicsi” tételt ismételten alkalmazva csoportokat gyűjtünk.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="klasszikus">
+  <p>Bizonyítsd be, hogy van olyan $n$ pozitív egész, amelyre a $3^n$ szám utolsó négy jegye $0001$!</p>
+  <details class="hint"><p>Tekintsd a $3^1, 3^2, \ldots, 3^{10\,001}$ számok $10\,000$-rel vett maradékát! Ha két hatvány maradéka egyenlő, mit mond a különbségük?</p></details>
+  <details class="solution">
+    <p><strong>Skatulya-elv.</strong> A $3^1, 3^2, \ldots, 3^{10\,001}$ számok ($10\,001$ tárgy) $10\,000$-rel vett maradéka $10\,000$-féle lehet. Így van két kitevő, $i \lt j$, amelyekre $3^i$ és $3^j$ maradéka ugyanaz, vagyis $10\,000 \mid 3^j - 3^i = 3^i\left(3^{j-i} - 1\right)$.</p>
+    <p><strong>Egyszerűsítés.</strong> $10\,000 = 2^4\cdot 5^4$, a $3^i$ prímtényezős felbontásában pedig csak $3$-as szerepel. A szorzat felbontásában a négy $2$-es és a négy $5$-ös tehát mind a $3^{j-i} - 1$ tényezőből származik, azaz $10\,000 \mid 3^{j-i} - 1$.</p>
+    <p><strong>Következtetés.</strong> Legyen $n = j - i \ge 1$. Ekkor $3^n - 1$ osztható $10\,000$-rel, tehát utolsó négy jegye $0000$, és $3^n$ utolsó négy jegye $0001$. $\blacksquare$</p>
+    <p>(A legkisebb ilyen kitevő egyébként $n = 500$.)</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="klasszikus">
+  <p>A sík minden rácspontját kiszíneztük piros, kék vagy zöld színnel. Bizonyítsd be, hogy van olyan téglalap, amelynek oldalai párhuzamosak a koordinátatengelyekkel, és mind a négy csúcsa azonos színű rácspont!</p>
+  <details class="hint"><p>Nézd az $x = 0, 1, 2, \ldots$ függőleges egyenesek $y = 0, 1, 2, 3$ magasságú rácspontjait! Egy-egy ilyen „oszlop” színezése egy minta. Hányféle minta van?</p></details>
+  <details class="solution">
+    <p><strong>Tárgyak és skatulyák.</strong> Minden $x \ge 0$ egészhez tartozik egy oszlop: a $(x;\,0)$, $(x;\,1)$, $(x;\,2)$, $(x;\,3)$ pontok. Az oszlop <em>mintája</em> a négy pont színe alulról felfelé. A szorzási szabály szerint $3^4 = 81$ minta van. Végtelen sok oszlop van, a végtelen skatulya-elv szerint végtelen sok – így biztosan legalább kettő – oszlopnak ugyanaz a mintája; legyenek ezek $x_1 \lt x_2$. (A véges skatulya-elv is elég: már $82$ oszlop között van két azonos mintájú.)</p>
+    <p><strong>Egy oszlopon belül.</strong> Egy oszlop $4$ pontja $3$ színű lehet, így két pont, $(x_1;\,y_1)$ és $(x_1;\,y_2)$, $y_1 \lt y_2$, azonos színű.</p>
+    <p><strong>Következtetés.</strong> Az $x_2$ oszlop mintája ugyanaz, tehát $(x_2;\,y_1)$ és $(x_2;\,y_2)$ is ilyen színű. Az $(x_1;\,y_1)$, $(x_2;\,y_1)$, $(x_2;\,y_2)$, $(x_1;\,y_2)$ pontok egy tengelyekkel párhuzamos oldalú téglalap egyszínű csúcsai. $\blacksquare$</p>
+    <p><strong>Megjegyzés.</strong> Ez a „skatulya a skatulyában” ötlet: először az oszlopok mintáját, aztán egy oszlop pontjainak színét skatulyáztuk.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="bizonyítás">
+  <p>Legyen $\alpha = \frac ab$ racionális szám ($a$, $b$ egészek, $b \ge 1$). Bizonyítsd be, hogy csak véges sok olyan különböző $\frac pq$ törtérték van ($p$, $q$ egészek, $q \ge 1$), amelyre $\left|\alpha - \frac pq\right| \lt \frac{1}{q^2}$!</p>
+  <details class="hint"><p>Ha $\frac pq \ne \frac ab$, akkor a két tört különbsége egy nem nulla egész osztva $bq$-val. Milyen alsó korlátot ad ez?</p></details>
+  <details class="solution">
+    <p>Az $\frac ab$ érték maga egy ilyen tört. Legyen $\frac pq \ne \frac ab$ egy másik, amelyre teljesül az egyenlőtlenség. Ekkor
+    $$\left|\frac ab - \frac pq\right| = \frac{\abs{aq - bp}}{bq} \ge \frac{1}{bq},$$
+    mert $aq - bp$ nem nulla egész, tehát az abszolút értéke legalább $1$. Az egyenlőtlenséggel összevetve
+    $$\frac{1}{bq} \lt \frac{1}{q^2}, \quad\text{azaz}\quad q \lt b.$$
+    A nevező tehát csak $1, 2, \ldots, b - 1$ lehet. Rögzített $q$ mellett $\abs{q\alpha - p} \lt \frac1q \le 1$, vagyis $p$ a $q\alpha$-tól $1$-nél kisebb távolságra lévő egész: legfeljebb két ilyen van. Így legfeljebb $2(b - 1)$ további törtérték jöhet szóba, tehát összesen véges sok. $\blacksquare$</p>
+    <p><strong>Tanulság.</strong> A Dirichlet-tétel következménye (végtelen sok közelítés) pontosan az irracionális számokra igaz. Ez az irracionalitás egy lehetséges bizonyítási módszere is: ha egy számot végtelen sok „túl jó” törttel lehet közelíteni, akkor irracionális.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="bizonyítás">
+  <p>Bizonyítsd be, hogy valós számok bármely végtelen $a_1, a_2, a_3, \ldots$ sorozatának van végtelen monoton részsorozata (azaz végtelen nem csökkenő vagy végtelen szigorúan csökkenő)!</p>
+  <details class="hint"><p>Nevezzük az $i$ indexet <em>kilátónak</em>, ha $a_i$ nagyobb minden mögötte álló tagnál. Két eset van: végtelen sok kilátó van, vagy csak véges sok.</p></details>
+  <details class="solution">
+    <p>Az $i$ index <strong>kilátó</strong>, ha minden $j \gt i$ esetén $a_i \gt a_j$ („a kilátóból a mögötte állók mind látszanak”).</p>
+    <p><em>1. eset: végtelen sok kilátó van,</em> $i_1 \lt i_2 \lt i_3 \lt \ldots$ Mivel $i_1$ kilátó és $i_2 \gt i_1$, $a_{i_1} \gt a_{i_2}$; ugyanígy $a_{i_2} \gt a_{i_3}$, és így tovább. Ez végtelen szigorúan csökkenő részsorozat.</p>
+    <p><em>2. eset: csak véges sok kilátó van.</em> Legyen $i_1$ nagyobb az összes kilátónál (ha nincs kilátó, $i_1 = 1$). Az $i_1$ nem kilátó, tehát van $i_2 \gt i_1$, amelyre $a_{i_2} \ge a_{i_1}$. Az $i_2$ sem kilátó (hiszen $i_2 \gt i_1$), tehát van $i_3 \gt i_2$, amelyre $a_{i_3} \ge a_{i_2}$. Így folytatva végtelen nem csökkenő részsorozatot kapunk: $a_{i_1} \le a_{i_2} \le a_{i_3} \le \ldots$ $\blacksquare$</p>
+    <p><strong>Megjegyzés.</strong> Ha a tagok különbözők, a második esetben szigorúan növekvő részsorozatot kapunk. Ez az Erdős–Szekeres-tétel „végtelen változata”; vesd össze azzal, hogy véges sorozatban csak kb. a hossz négyzetgyökének megfelelő hosszúságú monoton részsorozat garantált.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="IMO 1985/4">
+  <p>Adott $1985$ különböző pozitív egész szám, egyiknek sincs $23$-nál nagyobb prímosztója. Bizonyítsd be, hogy kiválasztható közülük négy különböző, amelyek szorzata egy egész szám negyedik hatványa!</p>
+  <details class="hint"><p>A $23$-nál nem nagyobb prímek: $2, 3, 5, 7, 11, 13, 17, 19, 23$. Egy szám négyzetszám, ha a felbontásában minden kitevő páros. Mi legyen a „paritásosztály”? Először négyzetszám szorzatú párokat gyűjts!</p></details>
+  <details class="solution">
+    <p><strong>Paritásvektor.</strong> A $23$-nál nem nagyobb prím $9$ darab: $2, 3, 5, 7, 11, 13, 17, 19, 23$. Minden adott szám $2^{e_1}3^{e_2}\cdots 23^{e_9}$ alakú. Rendeljük hozzá a kilenc kitevő paritását (páros vagy páratlan); ez $2^9 = 512$-féle lehet – ezek a skatulyák, a rácspontok paritásosztályainak kilencdimenziós megfelelői. Ha két szám azonos osztályba esik, a szorzatukban minden kitevő páros, tehát a szorzatuk egy egész szám négyzete.</p>
+    <p><strong>Párok gyűjtése.</strong> Amíg legalább $513$ szám maradt, van közöttük két azonos osztályú: ezt a párt tegyük félre. Ha már $k$ párt félretettünk, $1985 - 2k$ szám maradt, ami $k \le 736$ esetén legalább $513$. Így $737$ diszjunkt párt kapunk: $(u_1, v_1), \ldots, (u_{737}, v_{737})$, ahol $u_i v_i = w_i^2$, és $w_i$ pozitív egész.</p>
+    <p><strong>A $w_i$ számok.</strong> $w_i$ prímosztói is a fenti kilenc prím közül valók (a $w_i^2$ prímosztói ugyanazok, mint $w_i$-éi). A $737$ szám $w_i$ közül – mivel $737 \gt 512$ – kettő azonos paritásosztályba esik: $w_i$ és $w_j$, $i \ne j$. Ekkor $w_i w_j = t^2$ egy $t$ egésszel.</p>
+    <p><strong>Következtetés.</strong>
+    $$u_i v_i u_j v_j = w_i^2 w_j^2 = (w_i w_j)^2 = t^4.$$
+    Az $u_i, v_i, u_j, v_j$ négy különböző szám, mert a párok diszjunktak. $\blacksquare$</p>
+    <p><strong>Mire figyeljünk?</strong> Ha egyszerre próbálnánk négyet keresni, nehéz volna; a megoldás kétlépcsős: először négyzetszám szorzatú párok, aztán a párok „gyökeiből” egy újabb pár. Hasonló ez az Erdős–Ginzburg–Ziv-segédtétel csoportokból csoport ötletéhez.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="klasszikus">
+  <p>Egy sokszög <em>konvex</em>, ha bármely két pontját összekötő szakasz a sokszögben halad, és <em>rácssokszög</em>, ha minden csúcsa rácspont. Bizonyítsd be, hogy minden konvex rácsötszög belsejében van rácspont! (Az ötszög belső szögei mind kisebbek $180^\circ$-nál.)</p>
+  <details class="hint"><p>Két csúcs paritásosztálya azonos. Ha ezek nem szomszédos csúcsok, a felezőpont egy átló felezőpontja. Ha szomszédosak, vágj le egy háromszöget, és keress egy „kisebb” ellenpéldát! Mi legyen a „méret”?</p></details>
+  <details class="solution">
+    <p><strong>Indirekt feltevés és szélsőséges elem.</strong> Tegyük fel, hogy van olyan konvex rácsötszög, amelynek belsejében nincs rácspont. Minden ilyen ötszöghöz rendeljük hozzá a benne (a határát is beleértve) lévő rácspontok számát; ez pozitív egész (legalább $5$, a csúcsok). A pozitív egészek nemüres halmazában van legkisebb elem, ezért választhatunk egy olyan $ABCDE$ ellenpéldát, amelyben a rácspontok száma a lehető legkevesebb.</p>
+    <p><strong>Skatulya-elv.</strong> Az öt csúcs közül kettő azonos paritásosztályba esik, így az összekötő szakaszuk $F$ felezőpontja rácspont.</p>
+    <p><em>1. eset: a két csúcs nem szomszédos,</em> vagyis a szakasz egy átló. Egy konvex ötszög átlójának belső pontjai az ötszög belsejében vannak (az átló a sokszögön belül halad, és nem esik a határra, mert a szögek kisebbek $180^\circ$-nál). Így $F$ egy belső rácspont – ellentmondás.</p>
+    <p><em>2. eset: a két csúcs szomszédos,</em> mondjuk $A$ és $B$, és $F$ az $AB$ oldal felezőpontja. Vágjuk le az ötszögből az $AFE$ háromszöget az $FE$ egyenes mentén! A megmaradó $FBCDE$ ötszög:</p>
+    <ul>
+      <li>konvex, hiszen a konvex $ABCDE$-nek és egy félsíknak a közös része, és öt valódi csúcsa van ($F$-nél sem egyenesszög a szög, mert $E$ nincs az $AB$ egyenesen);</li>
+      <li>rácsötszög, mert $F$ is rácspont;</li>
+      <li>belsejében nincs rácspont, mert a belseje az $ABCDE$ belsejének része;</li>
+      <li>kevesebb rácspontot tartalmaz, mint $ABCDE$: minden pontja $ABCDE$-beli, az $A$ csúcs viszont nincs benne (az $FE$ egyenes $A$-t elválasztja a $B, C, D$ csúcsoktól).</li>
+    </ul>
+    <p>Ez ellentmond annak, hogy $ABCDE$-ben volt a legkevesebb rácspont. Mindkét eset ellentmondásra vezet, tehát minden konvex rácsötszög belsejében van rácspont. $\blacksquare$</p>
+    <p><strong>Megjegyzés.</strong> Négyszögre az állítás hamis: az egységnégyzet belsejében nincs rácspont. A paritásosztályok száma ($4$) éppen ezért döntő: öt csúcsnál kezd működni a skatulya-elv.</p>
+  </details>
+</div>
+
+<div class="box summary">
+  <ul>
+    <li><strong>Skatulyák konstrukciója:</strong> induljunk a céltól – milyen címke esetén következik az állítás két azonos címkéjű tárgyból? A tárgyak is lehetnek képzett mennyiségek: részletösszegek és eltoltjaik, törtrészek, részhalmazok összegei, paritásvektorok, színezési minták.</li>
+    <li><strong>Rácspontok:</strong> $4$ paritásosztály van, ezért $5$ rácspont közül kettő felezőpontja rácspont (a térbeli változat: 1. feladat).</li>
+    <li><strong>Erdős–Szekeres:</strong> $n^2 + 1$ (általában $rs + 1$) különböző szám sorozatában van $n + 1$ hosszú növekvő vagy csökkenő (illetve $r+1$ hosszú növekvő vagy $s+1$ hosszú csökkenő) részsorozat. A címke: a tagból induló leghosszabb növekvő részsorozat hossza. Éles: blokkos konstrukció.</li>
+    <li><strong>Dirichlet:</strong> a $\{0\cdot\alpha\}, \ldots, \{N\alpha\}$ törtrészekből van $q \le N$ és $p$, hogy $\abs{q\alpha - p} \lt \frac1N$, így $\left|\alpha - \frac pq\right| \lt \frac{1}{q^2}$. Irracionális $\alpha$-ra végtelen sok ilyen tört van, és a $\{n\alpha\}$ törtrészek minden intervallumba eljutnak.</li>
+    <li><strong>$1, \ldots, 2n$ közül $n + 1$ szám:</strong> van egymás osztója (páratlan rész szerinti láncok), van relatív prím pár (szomszédos párok), van $2n+1$ összegű pár. $n$ szám már nem elég.</li>
+    <li><strong>Végtelen skatulya-elv:</strong> végtelen sok tárgy véges sok skatulyában – valamelyikben végtelen sok van; ismételten alkalmazható (egymásba skatulyázott végtelen halmazok, átlós kiválasztás).</li>
+    <li><strong>Erdős–Ginzburg–Ziv:</strong> $2n - 1$ egész közül kiválasztható $n$, összegük osztható $n$-nel; $2n-2$ nem elég. $n = 2$: paritás; $n = 3$: vagy három azonos maradék, vagy mindhárom maradék előfordul. A tétel szorzatra öröklődik, így minden $2^x3^y$ alakú $n$-re igaz.</li>
+  </ul>
+</div>
+
+</main>
+</body>
+</html>

@@ -1,0 +1,595 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mérlegelés, kérdezés, algoritmikus fejtörők</title>
+<link rel="stylesheet" href="../../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../vendor/jsxgraph/jsxgraph.css">
+<link rel="stylesheet" href="../../assets/css/main.css">
+<script defer src="../../vendor/katex/katex.min.js"></script>
+<script defer src="../../vendor/katex/contrib/auto-render.min.js"></script>
+<script defer src="../../vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../../curriculum/curriculum.js"></script>
+<script defer src="../../assets/js/app.js"></script>
+</head>
+<body data-lesson="6-logika-02">
+<main class="lesson">
+
+<h1>Mérlegelés, kérdezés, algoritmikus fejtörők</h1>
+<p class="lead">Hamis érmét keresünk kétkarú mérleggel, gondolt számot találunk ki igen–nem kérdésekkel, és lovagok meg lókötők állításaiból következtetünk. Minden feladatnak két fele van: egy <em>jó stratégia</em> megtalálása, és annak <em>bizonyítása</em>, hogy kevesebb lépés semmiképp sem elég.</p>
+
+<h2>Miért érdekes?</h2>
+<p>Van $12$ egyforma kinézetű érménk. Egyetlen kivételével mind ugyanolyan tömegű; a kivétel hamis, és csak annyit tudunk róla, hogy <em>vagy könnyebb, vagy nehezebb</em> a többinél. Rendelkezésünkre áll egy kétkarú (serpenyős) mérleg, súlyok nélkül. Meg kell találnunk a hamis érmét, és azt is meg kell mondanunk, hogy könnyebb vagy nehezebb. Hány mérés kell?</p>
+<p>A feladat azért tanulságos, mert a válasz – $3$ – két egészen különböző állításból áll:</p>
+<ul>
+  <li><strong>$3$ mérés elég.</strong> Ehhez meg kell adni egy stratégiát, és ellenőrizni kell, hogy <em>minden</em> lehetséges esetben jó választ ad. Ez a stratégia <em>helyessége</em>.</li>
+  <li><strong>$2$ mérés nem elég.</strong> Ez sokkal kényesebb: nem egy ügyetlen próbálkozásról kell belátnunk, hogy kudarcot vall, hanem arról, hogy <em>semmilyen</em> – akármilyen ravasz – kétlépéses eljárás sem működhet. Ez a stratégia <em>optimalitása</em>.</li>
+</ul>
+<p>Az alsó korlátra sokszor egy meglepően egyszerű számolás ad bizonyítást: megszámoljuk, hány különböző dolgot „tudhat meg” rólunk a mérleg $k$ mérés alatt, és összevetjük azzal, hány esetet kell megkülönböztetnünk. Ez az <strong>információs alsó korlát</strong>, a lecke központi gondolata.</p>
+
+<h2>Stratégia, eredménysorozat, döntési fa</h2>
+<p>A kétkarú mérlegnek egy mérésnél pontosan három kimenetele lehet: a bal serpenyő nehezebb (ezt röviden <strong>B</strong>-vel jelöljük), egyensúly (<strong>=</strong>), vagy a jobb serpenyő nehezebb (<strong>J</strong>). Egy igen–nem kérdésnek két kimenetele van. A „helyzetek”, amelyek közül választanunk kell, a feladattól függenek: a $12$ érmés feladatban egy helyzet például az, hogy „a $7$-es érme a hamis, és könnyebb” – ezt röviden <strong>7K</strong>-val írjuk, a nehezebbet <strong>N</strong>-nel (pl. 3N).</p>
+
+<div class="box def" data-title="stratégia (algoritmus)">
+  <p>Egy <strong>stratégia</strong> olyan előre rögzített szabályrendszer, amely minden lépésben megmondja, mi legyen a következő mérés (kérdés) <em>az eddigi eredmények alapján</em>, és a végén – szintén csak az eredményekből – kimondja a választ. A stratégia <strong>helyes</strong>, ha minden lehetséges helyzetben jó választ ad; <strong>$k$ lépéses</strong>, ha egyik helyzetben sem végez $k$-nál több mérést.</p>
+</div>
+
+<div class="box def" data-title="adaptív és nem adaptív stratégia">
+  <p>A stratégia <strong>adaptív</strong>, ha egy mérés megválasztása függhet a korábbi mérések eredményétől. <strong>Nem adaptív</strong>, ha az összes mérést előre, egyszerre rögzítjük (mintha egy listát adnánk át valakinek, aki elvégzi őket és közli az eredménysorozatot), és csak a végső válasz függ az eredményektől.</p>
+</div>
+
+<p>Minden nem adaptív stratégia egyben adaptív is (olyan, amely „nem használja ki” a lehetőségét), ezért a nem adaptív feladat sosem könnyebb. Meglepő módon sok klasszikus feladatban nem is nehezebb – ezt a lecke második felében látjuk.</p>
+
+<p>Egy adaptív stratégiát jól szemléltet a <strong>döntési fa</strong>: a gyökérben az első mérés áll, belőle mérlegnél három ág indul (B, =, J), mindegyik ág végén a következő mérés, és így tovább; a levelekben a végső válaszok vannak. Ez egy fa abban az értelemben, ahogy a gráfoknál tanultuk: a gyökértől minden levélhez egyetlen út vezet, és ezt az utat éppen az eredménysorozat jelöli ki.</p>
+
+<figure class="svg wide">
+  <svg viewBox="0 0 480 236" role="img" aria-label="Döntési fa: kilenc érme közül a könnyebb megkeresése két méréssel; a gyökérben az 123 – 456 mérés, három ágon az 1 – 2, a 7 – 8 és a 4 – 5 mérés, alattuk kilenc levél">
+    <g stroke="var(--fg-muted)" stroke-width="1.5" fill="none">
+      <line x1="240" y1="48" x2="85" y2="104"/><line x1="240" y1="48" x2="240" y2="104"/><line x1="240" y1="48" x2="395" y2="104"/>
+      <line x1="85" y1="142" x2="33" y2="194"/><line x1="85" y1="142" x2="85" y2="194"/><line x1="85" y1="142" x2="137" y2="194"/>
+      <line x1="240" y1="142" x2="188" y2="194"/><line x1="240" y1="142" x2="240" y2="194"/><line x1="240" y1="142" x2="292" y2="194"/>
+      <line x1="395" y1="142" x2="343" y2="194"/><line x1="395" y1="142" x2="395" y2="194"/><line x1="395" y1="142" x2="447" y2="194"/>
+    </g>
+    <rect x="145" y="8" width="190" height="40" rx="6" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.5"/>
+    <text x="240" y="35" text-anchor="middle" font-size="19" fill="currentColor">1 2 3 – 4 5 6</text>
+    <g fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.5">
+      <rect x="35" y="104" width="100" height="38" rx="6"/><rect x="190" y="104" width="100" height="38" rx="6"/><rect x="345" y="104" width="100" height="38" rx="6"/>
+    </g>
+    <g font-size="18" fill="currentColor" text-anchor="middle">
+      <text x="85" y="129">1 – 2</text><text x="240" y="129">7 – 8</text><text x="395" y="129">4 – 5</text>
+    </g>
+    <g font-size="20" fill="var(--accent)" text-anchor="middle" font-weight="bold">
+      <text x="150" y="70">J</text><text x="254" y="86">=</text><text x="330" y="70">B</text>
+      <text x="46" y="166">J</text><text x="99" y="178">=</text><text x="124" y="166">B</text>
+      <text x="201" y="166">J</text><text x="254" y="178">=</text><text x="279" y="166">B</text>
+      <text x="356" y="166">J</text><text x="409" y="178">=</text><text x="434" y="166">B</text>
+    </g>
+    <g fill="var(--thm-soft)" stroke="var(--thm)" stroke-width="1.5">
+      <circle cx="33" cy="214" r="18"/><circle cx="85" cy="214" r="18"/><circle cx="137" cy="214" r="18"/><circle cx="188" cy="214" r="18"/><circle cx="240" cy="214" r="18"/><circle cx="292" cy="214" r="18"/><circle cx="343" cy="214" r="18"/><circle cx="395" cy="214" r="18"/><circle cx="447" cy="214" r="18"/>
+    </g>
+    <g font-size="17" fill="currentColor" text-anchor="middle">
+      <text x="33" y="220">1</text><text x="85" y="220">3</text><text x="137" y="220">2</text><text x="188" y="220">7</text><text x="240" y="220">9</text><text x="292" y="220">8</text><text x="343" y="220">4</text><text x="395" y="220">6</text><text x="447" y="220">5</text>
+    </g>
+  </svg>
+  <figcaption>Kilenc érme, egy könnyebb: két mérés döntési fája; a levelekben a könnyebb (hamis) érme sorszáma áll. Az ágak betűi a mérés eredményét jelölik (J: a jobb serpenyő nehezebb, tehát a bal oldalon van a könnyebb érme; B: fordítva). A második mérés <em>függ</em> az elsőtől – ez adaptív stratégia.</figcaption>
+</figure>
+
+<p>Az alsó korlátok bizonyításának alapja egy magától értetődőnek látszó, de gondos megfogalmazást érdemlő észrevétel.</p>
+
+<div class="box lemma" data-title="azonos eredmények, azonos futás">
+  <p>Ha két különböző helyzetben a stratégia futása ugyanazt az eredménysorozatot kapja (azaz amíg a két futás ugyanazt a mérést végzi, ugyanazt az eredményt kapja), akkor a stratégia a két helyzetben pontosan ugyanazokat a méréseket végzi el, és ugyanazt a választ adja.</p>
+</div>
+<div class="box proof">
+  <p>Indukció a lépések számára. Az első mérés semmitől sem függ, tehát mindkét helyzetben ugyanaz. Tegyük fel, hogy az első $j$ mérés a két helyzetben ugyanaz volt; a feltevés szerint az eredményeik is egyeznek. A $(j+1)$-edik mérést (vagy azt, hogy megállunk) a stratégia csak ezekből az eredményekből határozza meg, ezért az is ugyanaz. Így a teljes futás, és vele a végső válasz is azonos.</p>
+</div>
+
+<p>A következmény: ha a két helyzethez <em>különböző</em> helyes válasz tartozik (pl. 3N és 7K), akkor egy helyes stratégia ezekben a helyzetekben nem kaphatja ugyanazt az eredménysorozatot – különben az egyikben tévedne.</p>
+
+<h2>Az információs alsó korlát</h2>
+
+<div class="box thm" data-title="információs alsó korlát">
+  <p>Egy legfeljebb $k$ mérésből álló, kétkarú mérleget használó stratégia legfeljebb $3^k$ különböző eredménysorozatot adhat. Ezért ha $N$ olyan helyzet van, amelyek mind különböző választ kívánnak, akkor egy helyes $k$ lépéses stratégiához
+  $$3^k \ge N, \quad\text{azaz}\quad k \ge \log_3 N$$
+  szükséges. Igen–nem kérdéseknél ugyanígy $2^k \ge N$, azaz $k \ge \log_2 N$ kell.</p>
+</div>
+<div class="box proof">
+  <p>Ha egy helyzetben a stratégia $k$-nál kevesebb mérés után megáll, egészítsük ki az eredménysorozatot a hiányzó helyeken „=” jelekkel; így minden helyzethez egy pontosan $k$ hosszú, a B, =, J betűkből álló sorozat tartozik. (Ez a kiegészítés nem rontja el a megkülönböztetést: két helyzet csak akkor kaphat azonos kiegészített sorozatot, ha a stratégia ugyanott állt meg és addig ugyanazt mérte, azaz ugyanazt is válaszolta.) Három betűből $k$ hosszú sorozat – ismétléses variációként – $3^k$ darab van.</p>
+  <p>Az előző segédtétel szerint a különböző választ kívánó helyzetekhez különböző sorozatok tartoznak, tehát $N \le 3^k$. Mivel a $3^x$ függvény szigorúan nő, ez ekvivalens a $k \ge \log_3 N$ feltétellel. Kétkimenetelű kérdéseknél a $3$ helyére $2$ kerül.</p>
+</div>
+
+<p>A korlát egész számot ad, ha felfelé kerekítünk. Ehhez bevezetünk egy jelölést.</p>
+<div class="box def" data-title="felső egészrész">
+  <p>Egy $x$ valós szám <strong>felső egészrésze</strong>, $\ceil{x}$, a legkisebb olyan egész szám, amely nem kisebb $x$-nél. Például $\ceil{4{,}19} = 5$, $\ceil{3} = 3$, $\ceil{0{,}01} = 1$.</p>
+</div>
+<p>Mivel a mérések száma egész, a $k \ge \log_3 N$ feltétel így is írható: $k \ge \ceil{\log_3 N}$. A logaritmust a tanult áttéréssel számoljuk: $\log_3 N = \dfrac{\lg N}{\lg 3}$. Például $1000$ helyzet megkülönböztetéséhez
+$$\log_3 1000 = \frac{3}{\lg 3} \approx \frac{3}{0{,}4771} \approx 6{,}29,$$
+tehát legalább $7$ mérés kell. Ellenőrzés hatványokkal: $3^6 = 729 \lt 1000 \le 2187 = 3^7$.</p>
+
+<div class="box note">
+  <p>Az információs korlát <strong>szükséges</strong> feltétel, nem elégséges: azt mondja meg, hogy kevesebb lépés biztosan kevés, de nem garantálja, hogy annyi lépésből meg is lehet oldani a feladatot. A mérleg ugyanis nem mindig „használható ki” teljesen: lesz olyan feladat, ahol $3^k \ge N$, mégsem létezik $k$ lépéses stratégia.</p>
+</div>
+
+<h2>Egy könnyebb érme: a hármas felosztás</h2>
+<p>Kezdjük a legegyszerűbb esettel: $n$ érme közül pontosan egy hamis, és tudjuk, hogy <em>könnyebb</em>. Itt $N = n$ helyzet van (melyik érme a hamis), tehát legalább $\ceil{\log_3 n}$ mérés kell. A jó stratégia ötlete: <em>egy mérés három felé ossza a lehetőségeket, lehetőleg egyenlően.</em> Ha a bal és a jobb serpenyőbe ugyanannyi érmét teszünk, akkor</p>
+<ul>
+  <li>ha a mérleg kileng, a könnyebb érme a felemelkedő serpenyőben van;</li>
+  <li>ha egyensúlyban van, a hamis érme a mérlegen kívül maradtak között van.</li>
+</ul>
+
+<div class="box example" data-title="kilenc érme, két mérés">
+  <p><strong>Stratégia.</strong> Tegyük az $1, 2, 3$ érmét a bal, a $4, 5, 6$ érmét a jobb serpenyőbe (lásd a fenti döntési fát). Ha a bal oldal könnyebb, a hamis az $1, 2, 3$ között van; ekkor második mérésként $1$-et és $2$-t mérjük össze: a könnyebb a hamis, egyensúlynál a $3$-as. Ugyanígy járunk el, ha a jobb oldal könnyebb ($4$ és $5$ mérése), illetve egyensúlynál ($7$ és $8$ mérése).</p>
+  <p><strong>Helyesség.</strong> Mind a $9$ helyzetben más levélbe jutunk, és a levélben álló válasz helyes – a fáról ez közvetlenül leolvasható.</p>
+  <p><strong>Optimalitás.</strong> $1$ mérésnek legfeljebb $3$ kimenetele van, ami $9$ helyzet megkülönböztetéséhez kevés: $3^1 \lt 9$. Tehát $2$ mérés kell és elég.</p>
+  <p><strong>Mire figyeljünk?</strong> Ha az első mérésnél $4\text{–}4$ érmét tennénk fel, egyensúly esetén $1$ gyanús érme maradna – de kilengés esetén $4$, amit egy méréssel már nem lehet szétválasztani ($4 \gt 3$). A kiegyensúlyozott, $3\text{–}3\text{–}3$-as felosztás azért jó, mert egyik ág sem kap „túl sokat”.</p>
+</div>
+
+<div class="box thm" data-title="egy könnyebb érme">
+  <p>Ha $n$ érme közül pontosan egy hamis, és tudjuk, hogy könnyebb, akkor kétkarú mérleggel $k$ mérés pontosan akkor elég a megtalálásához, ha $n \le 3^k$. A szükséges mérések minimális száma tehát $\ceil{\log_3 n}$.</p>
+</div>
+<div class="box proof">
+  <p><em>Szükségesség:</em> az információs korlát, $N = n$ helyzettel.</p>
+  <p><em>Elégségesség:</em> $k$ szerinti teljes indukcióval megmutatjuk, hogy ha $n \le 3^k$, akkor $k$ mérés elég. Ha $k = 0$, akkor $n = 1$, és az egyetlen érme a hamis. Legyen most $k \ge 1$, és tegyük fel, hogy az állítás $k - 1$-re igaz. Ha $n = 1$, nincs mit mérni. Ha $n \ge 2$, legyen $a = \ceil{n/3}$, és tegyünk $a\text{–}a$ érmét a két serpenyőbe, a többi $n - 2a$ maradjon lent. Ez megtehető, mert $2a \le n$ (ha $n \ge 4$, akkor $a \le \frac{n+2}{3} \le \frac n2$; $n = 2, 3$ esetén $a = 1$). Mindhárom csoport legfeljebb $3^{k-1}$ elemű: $a \le 3^{k-1}$, mert $\frac n3 \le 3^{k-1}$ és a jobb oldal egész; továbbá $n - 2a \le n - \frac{2n}{3} = \frac n3 \le 3^{k-1}$. A mérés után a hamis érme egy legfeljebb $3^{k-1}$ elemű csoportban van (kilengésnél a felemelkedő serpenyőben, egyensúlynál a lent maradtak között), és erre az indukciós feltevés szerint $k - 1$ további mérés elég.</p>
+</div>
+
+<h2>A 12 érme problémája</h2>
+<p>Térjünk vissza a bevezető feladathoz! Most nem tudjuk, hogy a hamis érme könnyebb vagy nehezebb, és ezt is meg kell mondanunk. A helyzetek: 1N, 1K, 2N, 2K, …, 12N, 12K – összesen $N = 24$. Mivel $3^2 = 9 \lt 24 \le 27 = 3^3$, legalább $3$ mérés kell. A kérdés: van-e $3$ lépéses stratégia?</p>
+
+<h3>Hogyan jöhetünk rá? Számoljunk áganként!</h3>
+<p>Ne találgassunk, hanem kérdezzük meg a számolást! Az első mérés után még $2$ mérés marad, és $2$ mérés legfeljebb $3^2 = 9$ helyzetet tud szétválasztani. Tehát <em>az első mérés mindhárom ágában legfeljebb $9$ helyzet maradhat.</em> Tegyünk $a\text{–}a$ érmét a két serpenyőbe (ha a két oldalon különböző számú érme van, akkor – mivel a hamis érme eltérése akármilyen kicsi lehet – a több érmét tartalmazó oldal minden helyzetben lehúzhat, így az ilyen mérés semmit sem választ szét).</p>
+<ul>
+  <li>Ha a <strong>bal oldal nehezebb</strong>, akkor vagy a bal oldali $a$ érme egyike nehezebb, vagy a jobb oldali $a$ érme egyike könnyebb: $2a$ helyzet. Kell: $2a \le 9$, azaz $a \le 4$.</li>
+  <li>Ha <strong>egyensúly</strong> van, a hamis a lent maradt $12 - 2a$ érme egyike, és lehet könnyebb vagy nehezebb: $2(12 - 2a)$ helyzet. Kell: $24 - 4a \le 9$, azaz $a \ge 3{,}75$, tehát $a \ge 4$.</li>
+</ul>
+<p>A két feltétel együtt <strong>kikényszeríti</strong>: $a = 4$. Az első mérés csak $\{1, 2, 3, 4\}$ – $\{5, 6, 7, 8\}$ lehet (az érmék elnevezésétől eltekintve). Mindhárom ágban $8$ helyzet marad.</p>
+<p>Ugyanez a gondolat irányítja a második mérést is: utána $1$ mérés marad, ami legfeljebb $3$ helyzetet választ szét, tehát a második mérés minden ágában legfeljebb $3$ helyzet maradhat. A $8$ helyzetet tehát $3 + 3 + 2$ arányban kell szétosztanunk.</p>
+
+<div class="box method" data-title="hogyan hat egy gyanús érme a mérésre?">
+  <p>Egy „nehezebb-gyanús” érme (amelyről tudjuk: ha ő a hamis, akkor nehezebb) a bal serpenyőben B, a jobb serpenyőben J, a mérlegen kívül „=” eredményt okoz – feltéve, hogy ő a hamis. Egy „könnyebb-gyanús” érme fordítva: bal oldalon J-t, jobb oldalon B-t, kívül „=”-t. A második mérés megtervezése tehát egyszerű elosztási feladat: a gyanús érméket úgy kell a bal serpenyőbe, a jobb serpenyőbe és a mérlegen kívülre osztani, hogy mindhárom eredményhez legfeljebb $3$ helyzet tartozzon, a serpenyőkben pedig ugyanannyi érme legyen (ehhez felhasználhatunk biztosan valódi érméket is).</p>
+</div>
+
+<div class="box example" data-title="a 12 érme stratégiája">
+  <p><strong>1. mérés:</strong> $\{1, 2, 3, 4\}$ – $\{5, 6, 7, 8\}$.</p>
+  <p><strong>(a) Egyensúly.</strong> Ekkor $1\text{–}8$ valódi, a gyanús helyzetek: 9N, 10N, 11N, 12N, 9K, 10K, 11K, 12K.<br>
+  <em>2. mérés:</em> $\{9, 10, 11\}$ – $\{1, 2, 3\}$.</p>
+  <ul>
+    <li>B (a bal nehezebb): 9N, 10N vagy 11N. <em>3. mérés:</em> $9$ – $10$; a nehezebb a hamis, egyensúlynál 11N.</li>
+    <li>J: 9K, 10K vagy 11K. <em>3. mérés:</em> $9$ – $10$; a könnyebb a hamis, egyensúlynál 11K.</li>
+    <li>=: 12N vagy 12K. <em>3. mérés:</em> $12$ – $1$; B esetén 12N, J esetén 12K. (Egyensúly itt nem fordulhat elő.)</li>
+  </ul>
+  <p><strong>(b) A bal oldal nehezebb.</strong> A gyanús helyzetek: 1N, 2N, 3N, 4N, 5K, 6K, 7K, 8K; a $9\text{–}12$ érmék valódiak.<br>
+  <em>2. mérés:</em> $\{1, 2, 5\}$ – $\{3, 6, 9\}$. A módszertani doboz szerint:</p>
+  <table class="compact">
+    <thead><tr><th>2. mérés</th><th>maradt</th><th>3. mérés</th><th>döntés</th></tr></thead>
+    <tbody>
+      <tr><td>B</td><td>1N, 2N, 6K</td><td>$1$ – $2$</td><td>B: 1N; J: 2N; =: 6K</td></tr>
+      <tr><td>J</td><td>3N, 5K</td><td>$3$ – $9$</td><td>B: 3N; =: 5K</td></tr>
+      <tr><td>=</td><td>4N, 7K, 8K</td><td>$7$ – $8$</td><td>J: 7K; B: 8K; =: 4N</td></tr>
+    </tbody>
+  </table>
+  <p><strong>(c) A jobb oldal nehezebb.</strong> Ugyanaz, mint (b), csak minden N és K, illetve minden B és J felcserélődik (a gyanús helyzetek 1K, …, 4K, 5N, …, 8N).</p>
+  <p><strong>Helyesség.</strong> A $24$ helyzet mindegyikét végigkövetve mindig a helyes válaszhoz jutunk; az (a) és (b) ágat a táblázat és a felsorolás mutatja, a (c) ág tükörképe a (b)-nek. (Érdemes néhány esetet az alábbi ábrán is kipróbálni.) <strong>Optimalitás:</strong> $24 \gt 9 = 3^2$, tehát $2$ mérés nem elég.</p>
+</div>
+
+<figure class="geo" data-bbox="0,14.2,14,0.6" data-hint="Válaszd ki a csúszkákkal a hamis érmét és a típusát, és kövesd a három mérést!">
+  <script type="text/geo">
+    const sc = b.create('slider', [[0.6, 13.4], [6.0, 13.4], [1, 7, 12]], {name: 'érme', snapWidth: 1, precision: 0});
+    const st = b.create('slider', [[0.6, 12.5], [1.8, 12.5], [0, 0, 1]], {name: '', withLabel: false, snapWidth: 1, withTicks: false});
+    b.create('text', [2.2, 12.5, () => st.Value() > 0.5 ? 'a hamis érme nehezebb' : 'a hamis érme könnyebb'], {fontSize: 14, anchorY: 'middle'});
+    const weigh = (L, R, f, t) => Math.sign((L.includes(f) ? t : 0) - (R.includes(f) ? t : 0));
+    const strat = (f, t) => {
+      const log = [];
+      const W = (L, R) => { const r = weigh(L, R, f, t); log.push([L, R, r]); return r; };
+      let ans;
+      const r1 = W([1, 2, 3, 4], [5, 6, 7, 8]);
+      if (r1 === 0) {
+        const r2 = W([9, 10, 11], [1, 2, 3]);
+        if (r2 === 0) { const r3 = W([12], [1]); ans = [12, r3]; }
+        else { const r3 = W([9], [10]); ans = r3 === 0 ? [11, r2] : [r3 === r2 ? 9 : 10, r2]; }
+      } else {
+        const s = r1;
+        const r2 = W([1, 2, 5], [3, 6, 9]);
+        if (r2 === s) { const r3 = W([1], [2]); ans = r3 === s ? [1, s] : (r3 === -s ? [2, s] : [6, -s]); }
+        else if (r2 === -s) { const r3 = W([3], [9]); ans = r3 === 0 ? [5, -s] : [3, s]; }
+        else { const r3 = W([7], [8]); ans = r3 === 0 ? [4, s] : (r3 === s ? [8, -s] : [7, -s]); }
+      }
+      return {log, ans};
+    };
+    const all = [];
+    for (let i = 1; i <= 12; i++) { all.push([i, 1]); all.push([i, -1]); }
+    const nm = (c) => c[0] + (c[1] > 0 ? 'N' : 'K');
+    let key = null, cur = null;
+    const get = () => {
+      const f = Math.round(sc.Value()), t = st.Value() > 0.5 ? 1 : -1, k = f + ':' + t;
+      if (k !== key) {
+        key = k; cur = strat(f, t);
+        cur.left = [];
+        for (let j = 0; j < 3; j++) {
+          cur.left.push(all.filter(c => cur.log.slice(0, j + 1).every(([L, R, r]) => weigh(L, R, c[0], c[1]) === r)));
+        }
+        cur.f = f;
+      }
+      return cur;
+    };
+    const pan = (arr) => arr.map(x => x === get().f ? '<b style="color:' + C.red + '">' + x + '</b>' : String(x)).join(' ');
+    const res = (r) => r > 0 ? 'bal nehezebb' : (r < 0 ? 'jobb nehezebb' : 'egyensúly');
+    for (let j = 0; j < 3; j++) {
+      const yc = 10.6 - 3.2 * j;
+      const r = () => get().log[j][2];
+      b.create('text', [0.2, yc, (j + 1) + '.'], {fontSize: 16, anchorY: 'middle', strokeColor: C.muted});
+      b.create('polygon', [[4.6, yc - 0.85], [5.4, yc - 0.85], [5.0, yc - 0.05]], {
+        fillColor: C.gray, fillOpacity: 0.6, fixed: true, highlight: false,
+        vertices: {visible: false}, borders: {strokeColor: C.gray, strokeWidth: 1, highlight: false}});
+      const P1 = b.create('point', [2.6, () => yc - 0.45 * r()], {visible: false, withLabel: false});
+      const P2 = b.create('point', [7.4, () => yc + 0.45 * r()], {visible: false, withLabel: false});
+      b.create('segment', [P1, P2], {strokeColor: C.fg, strokeWidth: 3, fixed: true, highlight: false});
+      b.create('text', [2.6, () => yc - 0.45 * r() + 0.2, () => pan(get().log[j][0])], {fontSize: 15, anchorX: 'middle', anchorY: 'bottom'});
+      b.create('text', [7.4, () => yc + 0.45 * r() + 0.2, () => pan(get().log[j][1])], {fontSize: 15, anchorX: 'middle', anchorY: 'bottom'});
+      b.create('text', [8.7, yc, () => res(r())], {fontSize: 14, anchorY: 'middle', strokeColor: C.blue});
+      b.create('text', [1.0, yc - 1.3, () => 'maradt: ' + get().left[j].map(nm).join(' ')], {fontSize: 13, anchorY: 'middle', strokeColor: C.muted});
+    }
+    b.create('text', [0.2, 1.4, () => {
+      const a = get().ans;
+      return 'Döntés: a ' + a[0] + '. érme ' + (a[1] > 0 ? 'nehezebb' : 'könnyebb') + '.';
+    }], {fontSize: 15, anchorY: 'middle', strokeColor: C.green});
+  </script>
+  <figcaption>A 12 érmés stratégia működés közben. A hamis érme pirossal látszik; a mérések alatt a még lehetséges helyzetek (N: nehezebb, K: könnyebb). Figyeld meg, hogy a 2. és 3. mérés függ a korábbi eredményektől, és hogy a maradék helyzetek száma $24 \to 8 \to {\le}\,3 \to 1$.</figcaption>
+</figure>
+
+<div class="box warn">
+  <p>Ha <em>13</em> érménk van, akkor $N = 26 \le 27$, az információs korlát tehát megengedné a $3$ mérést – mégsem létezik $3$ lépéses stratégia (lásd a 9. feladatot). Az ágankénti számolás finomabb, mint a teljes számolás: nemcsak az összes helyzetnek kell elférnie a $27$ levélen, hanem <em>minden részfának</em> a saját leveleit kell elegendőnek találnia.</p>
+</div>
+
+<details class="more"><summary>Kitekintés: Dyson tétele</summary>
+  <p>Freeman Dyson 1946-ban teljesen megoldotta a feladat általános változatát: ha $n$ érme közül egy hamis (könnyebb vagy nehezebb, nem tudjuk melyik), és meg kell találni, valamint meg kell mondani a típusát, akkor $k$ mérés pontosan akkor elég, ha
+  $$n \le \frac{3^k - 3}{2}.$$
+  $k = 3$ esetén ez éppen $12$. Ha kapunk még egy biztosan valódi érmét is, a korlát $\frac{3^k-1}{2}$-re javul, ami $k = 3$-ra $13$. Dyson bizonyítása lényegében a lecke későbbi, nem adaptív konstrukciójának általánosítása.</p>
+</details>
+
+<h2>Barkochba: kettéosztás</h2>
+<p>A <strong>barkochba</strong> játékban az egyik játékos gondol valamire, a másik igen–nem kérdésekkel próbálja kitalálni. Matematikai változatában a gondolt dolog egy egész szám $1$ és $n$ között. Egy igen–nem kérdés – bármilyen ügyesen fogalmazzuk – nem más, mint a még lehetséges számok halmazának kettévágása: azokra, amelyekre a válasz „igen” lenne, és azokra, amelyekre „nem”.</p>
+
+<div class="box thm" data-title="barkochba">
+  <p>Az $1, 2, \dots, n$ számok közül gondolt szám $k$ igen–nem kérdéssel pontosan akkor található ki biztosan, ha $n \le 2^k$. A szükséges kérdések minimális száma tehát $\ceil{\log_2 n}$.</p>
+</div>
+<div class="box proof">
+  <p><em>Kevesebb nem elég:</em> $k$ kérdésre legfeljebb $2^k$ különböző válaszsorozat érkezhet, és az $n$ szám mindegyikéhez másik kell; ez az információs korlát $N = n$-nel.</p>
+  <p><em>Ennyi elég (kettéosztás):</em> $k$ szerinti indukció. $k = 0$-ra $n = 1$, nincs mit kérdezni. Ha $n \le 2^k$ és $k \ge 1$, kérdezzük meg: „A gondolt szám a legkisebb $\ceil{n/2}$ lehetséges szám egyike?” Bármi a válasz, legfeljebb $\ceil{n/2}$ jelölt marad, és $\ceil{n/2} \le 2^{k-1}$, mert $\frac n2 \le 2^{k-1}$ és a jobb oldal egész. Ezekre az indukciós feltevés szerint $k-1$ kérdés elég.</p>
+</div>
+
+<p>A kettéosztás adaptív: a második kérdés attól függ, mit feleltek az elsőre. Például $1$ és $100$ között $7$ kérdés kell és elég ($2^6 = 64 \lt 100 \le 128 = 2^7$); a hagyományos, „$20$ kérdéses” barkochba pedig $2^{20} = 1\,048\,576$ lehetőség közül tud biztosan választani.</p>
+
+<h3>Az ellenfél-érv</h3>
+<p>Az alsó korlátot egy másik, sokszor rugalmasabb gondolatmenettel is bizonyíthatjuk. Képzeljünk el egy <strong>ördögi válaszadót</strong>, aki nem gondol előre semmire, csak arra ügyel, hogy válaszai ne mondjanak ellent egymásnak. Minden kérdésnél úgy felel, hogy a még lehetséges számok közül a <em>több</em> maradjon meg. Ha $m$ jelölt volt, legalább $\frac m2$ megmarad, így $k$ kérdés után legalább $\frac{n}{2^k}$ jelölt van. Ha $n \gt 2^k$, ez több mint $1$: a kérdező nem lehet biztos a dolgában, hiszen a válaszadó utólag bármelyik megmaradt jelöltre „gondolhatott” volna.</p>
+
+<div class="box method" data-title="az optimalitás bizonyításának eszközei">
+  <ul>
+    <li><strong>Információs korlát:</strong> megszámoljuk a megkülönböztetendő helyzeteket ($N$) és a lehetséges eredménysorozatokat ($3^k$ vagy $2^k$).</li>
+    <li><strong>Ágankénti (részfánkénti) számolás:</strong> minden ágban ellenőrizzük, hogy a maradék helyzetek elférnek-e a hátralévő lépésekben (12 és 13 érme).</li>
+    <li><strong>Ellenfél-érv:</strong> egy ördögi válaszadó minden lépésben a számunkra legrosszabb, de ellentmondásmentes választ adja; ha így a lépések végén is maradt két összeférő lehetőség, a stratégia nem lehetett helyes.</li>
+    <li><strong>„Minden elemnek veszítenie kell”-típusú érvek:</strong> megmutatjuk, hogy a cél eléréséhez bizonyos eseményeknek (pl. „$X$ már veszített”) mind be kell következniük, és egy lépés ezek közül legfeljebb egyet (általában: legfeljebb adott számút) idéz elő; így a lépésszám legalább az események száma (osztva ezzel a számmal). Lásd a 10. és 13. feladatot.</li>
+  </ul>
+</div>
+
+<h2>Nem adaptív stratégiák: számrendszerekkel</h2>
+<p>Mi a helyzet, ha minden kérdést előre le kell írnunk? A barkochbában ez semmibe sem kerül – a kettes számrendszer megoldja.</p>
+
+<div class="box example" data-title="barkochba előre leírt kérdésekkel">
+  <p>A gondolt szám $x$, ahol $1 \le x \le 1000$. Írjuk fel az $x - 1$ számot (ez $0$ és $999$ közé esik) kettes számrendszerben, tíz jeggyel – ez lehetséges, mert $999 \lt 1024 = 2^{10}$. Az előre leírt tíz kérdés:</p>
+  <p class="center">„Az $x - 1$ kettes számrendszerbeli alakjában a $2^j$ helyiértéken $1$-es áll?” $\quad(j = 0, 1, \dots, 9)$</p>
+  <p>A tíz válasz éppen a tíz számjegyet adja meg, ebből $x - 1$, és vele $x$ visszaolvasható. Ha például a válaszok a $2^9$-től a $2^0$ helyiértékig: igen, nem, nem, igen, igen, nem, igen, nem, nem, igen, akkor $x - 1 = 1001101001_2 = 512 + 64 + 32 + 8 + 1 = 617$, tehát $x = 618$.</p>
+  <p>A kérdések száma $10 = \ceil{\log_2 1000}$, ami az adaptív esetben is minimális. A nem adaptív stratégia tehát itt semmit sem veszít.</p>
+</div>
+
+<p>Mérlegnél a kettes helyett a <strong>hármas</strong> számrendszer a természetes, hiszen egy mérésnek három kimenetele van.</p>
+
+<div class="box example" data-title="27 érme, egy könnyebb, előre rögzített mérésekkel">
+  <p>Számozzuk az érméket $0$-tól $26$-ig, és írjuk fel a sorszámokat háromjegyű hármas számrendszerbeli alakban ($000_3$-tól $222_3$-ig). A $j$-edik mérésben ($j = 1, 2, 3$) a bal serpenyőbe kerülnek azok az érmék, amelyeknek a balról $j$-edik jegye $1$ (az 1. mérés a $9$-esek, a 2. a $3$-asok, a 3. az egyesek helyiértékét vizsgálja), a jobba azok, amelyeknek $2$, a $0$ jegyűek lent maradnak. Minden jegyhelyen mindhárom jegy pontosan $9$-szer fordul elő, tehát mindig $9\text{–}9$ érme kerül a serpenyőkbe.</p>
+  <p>A $j$-edik mérés eredménye megadja a hamis érme $j$-edik jegyét: ha a bal oldal könnyebb (J), a jegy $1$; ha a jobb oldal könnyebb (B), a jegy $2$; egyensúlynál $0$. Például a J, =, B eredménysorozat a $102_3 = 9 + 0 + 2 = 11$-es érmét jelöli.</p>
+  <p>$3$ mérés az információs korlát szerint is kell ($3^2 \lt 27$), így ez a nem adaptív stratégia is optimális.</p>
+</div>
+
+<h3>A 12 érme nem adaptív megoldása</h3>
+<p>Meglepő, de a 12 érme problémája is megoldható úgy, hogy mindhárom mérést előre rögzítjük. Rendeljünk minden érméhez egy háromjegyű <strong>kódot</strong> a B, J, – jelekből: a $j$-edik jel megmondja, hogy a $j$-edik mérésben az érme a bal serpenyőbe (B), a jobb serpenyőbe (J) kerül, vagy lent marad (–).</p>
+<ul>
+  <li>Ha az $i$-edik érme <em>nehezebb</em>, akkor minden mérésben az ő oldala húz le: az eredménysorozat éppen az <em>ő kódja</em>.</li>
+  <li>Ha <em>könnyebb</em>, az eredménysorozat a kód <em>tükörképe</em> (B és J felcserélve).</li>
+</ul>
+<p>A stratégia tehát akkor helyes, ha a $12$ kód és a $12$ tükörkép együtt $24$ különböző sorozat, és minden mérésben ugyanannyi érme van a két serpenyőben (különben a valódi érmék sem egyensúlyoznának). <strong>Hogyan jöhetünk rá?</strong> A $27$ lehetséges sorozatból a „– – –” nem használható (ha ez az érme a hamis, nehezebb és könnyebb esetben is „= = =” lenne az eredmény, így a típusát nem tudnánk megmondani); a maradék $26$ sorozat $13$ párba áll (sorozat és tükörképe). Egy érme egy egész párt „fogyaszt”, tehát $12$ párt kell kiválasztanunk, és mindegyikből azt a tagot kódnak, hogy a jegyhelyeken a B-k és J-k száma egyezzen.</p>
+<p>Hagyjuk ki a BBB–JJJ párt, és válasszunk a jegyhelyek ciklikus cseréjére (1. hely → 2. hely → 3. hely → 1. hely) zárt kódkészletet: minden kóddal együtt a jeleit egy hellyel körbeléptetett kód is szerepeljen. Ez azért kényelmes, mert a körbeléptetés a készletet önmagára képezi, és közben az 1. jegyhelyet a 2.-ra, a 2.-at a 3.-ra viszi; így minden jegyhelyen ugyanannyi B és ugyanannyi J áll. Elég tehát, hogy a $12$ kódban <em>összesen</em> ugyanannyi B legyen, mint J. A négy körbeléptetett hármas (B––, –JJ, JBB, JB– és eltoltjaik) összesen $3 + 0 + 6 + 3 = 12$ B-t és $0 + 6 + 3 + 3 = 12$ J-t ad, tehát jegyhelyenként $4$-et és $4$-et:</p>
+
+<table class="compact">
+  <thead><tr><th>érme</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th><th>9</th><th>10</th><th>11</th><th>12</th></tr></thead>
+  <tbody>
+    <tr><td>1. mérés</td><td>B</td><td>–</td><td>–</td><td>–</td><td>J</td><td>J</td><td>J</td><td>B</td><td>B</td><td>J</td><td>–</td><td>B</td></tr>
+    <tr><td>2. mérés</td><td>–</td><td>B</td><td>–</td><td>J</td><td>–</td><td>J</td><td>B</td><td>J</td><td>B</td><td>B</td><td>J</td><td>–</td></tr>
+    <tr><td>3. mérés</td><td>–</td><td>–</td><td>B</td><td>J</td><td>J</td><td>–</td><td>B</td><td>B</td><td>J</td><td>–</td><td>B</td><td>J</td></tr>
+  </tbody>
+</table>
+
+<p>Vagyis a három mérés:</p>
+$$\begin{aligned}
+&\{1, 8, 9, 12\} \;\text{–}\; \{5, 6, 7, 10\},\\
+&\{2, 7, 9, 10\} \;\text{–}\; \{4, 6, 8, 11\},\\
+&\{3, 7, 8, 11\} \;\text{–}\; \{4, 5, 9, 12\}.
+\end{aligned}$$
+<p>Mindegyikben $4\text{–}4$ érme van fent. A kódok (oszlopok) páronként különbözők, és egyik kód sem tükörképe egy másiknak, tehát a $24$ eredménysorozat különböző. Például a B, =, J eredmény a $12$-es érme kódja: a $12$-es nehezebb; a J, =, B ennek tükörképe: a $12$-es könnyebb.</p>
+
+<div class="box note">
+  <p>Ugyanez a gondolat mutatja meg, hogy $13$ érmére nincs nem adaptív megoldás: ekkor mind a $13$ párt fel kellene használni, és minden jegyhelyen a $13$ kód közül pontosan $9$-ben állna B vagy J (egy adott jegyhelyen – jel a $13$ párból pontosan $4$-ben áll: a másik két hely jelei $3 \cdot 3 - 1 = 8$-féleképpen választhatók, és ez $4$ pár). Páratlan sok érmét pedig nem lehet egyenlően elosztani a két serpenyő között.</p>
+</div>
+
+<div class="box history">
+  <p>A 12 érme feladata a második világháború idején terjedt el, és állítólag annyi tudóst tartott távol a munkájától, hogy tréfásan felvetették: dobják le az ellenség fölé. A barkochba neve Bar Kochba Simonra, a 132–135-ös zsidó felkelés vezérére utal: egy hagyomány szerint Bar Kochba egyik kémét a rómaiak elfogták és megcsonkították (kivágták a nyelvét), így hazatérve nem tudott beszélni; Bar Kochba csak eldöntendő (igen–nem) kérdésekkel, bólintásra várva tudta kifaggatni. A lovagok és lókötők szigetét Raymond Smullyan amerikai matematikus és logikus tette híressé fejtörőkönyveiben.</p>
+</div>
+
+<h2>Lovagok és lókötők versenyszinten</h2>
+<p>A szigeten kétféle lakos él: a <strong>lovagok</strong> mindig igazat mondanak, a <strong>lókötők</strong> mindig hazudnak. A versenyfeladatokban ennek egyetlen, de mindig használható formális következménye van.</p>
+
+<div class="box thm" data-title="az alapelv">
+  <p>Ha a $P$ lakos kimondja az $S$ állítást, akkor
+  $$P \text{ lovag} \iff S \text{ igaz}.$$</p>
+</div>
+<p>Valóban: ha $P$ lovag, $S$ igaz; ha $P$ lókötő, $S$ hamis, azaz ha $S$ igaz, $P$ nem lehet lókötő. Így minden kijelentés egy <strong>ekvivalenciát</strong> ad, és a feladat egy állításrendszer megoldására vezet: jelölje $a, b, c, \dots$ azt az állítást, hogy „$A$ lovag”, „$B$ lovag” stb.</p>
+
+<div class="box method" data-title="állításrendszer megoldása">
+  <ol>
+    <li>Írjuk fel minden kijelentésre az ekvivalenciát.</li>
+    <li>Válasszunk ki egy változót, amely sok állításban szerepel, és válasszuk szét az eseteket aszerint, hogy igaz vagy hamis.</li>
+    <li>Minden esetben következtessünk tovább, amíg ellentmondáshoz vagy teljes megoldáshoz nem jutunk.</li>
+    <li>A kapott megoldást <em>ellenőrizzük</em> minden kijelentésre – a következtetések gyakran csak szükséges feltételeket adnak.</li>
+  </ol>
+</div>
+
+<div class="box example" data-title="három lakos">
+  <p>$A$ azt mondja: „$B$ lókötő.” $B$ azt mondja: „Hármunk közül legalább ketten lókötők.” $C$ azt mondja: „Ha $A$ lovag, akkor én is lovag vagyok.” Kik a lovagok?</p>
+  <p><strong>Az ekvivalenciák:</strong></p>
+  $$\begin{aligned} a &\iff \neg b,\\ b &\iff \text{legalább két lókötő van},\\ c &\iff (a \Rightarrow c). \end{aligned}$$
+  <p><strong>1. eset: $A$ lovag.</strong> Ekkor $B$ lókötő, és $B$ állítása hamis: legfeljebb egy lókötő van. Mivel $B$ az, $C$ lovag. Ellenőrzés: $C$ állítása „ha $A$ lovag, akkor $C$ lovag” igaz, és $C$ lovag – rendben.</p>
+  <p><strong>2. eset: $A$ lókötő.</strong> Ekkor $A$ állítása hamis, tehát $B$ lovag, és $B$ állítása igaz: legalább két lókötő van, vagyis $C$ is lókötő. De $C$ állításának előtagja („$A$ lovag”) hamis, így az implikáció igaz – egy lókötő pedig nem mondhat igazat. Ellentmondás.</p>
+  <p><strong>Válasz:</strong> $A$ és $C$ lovag, $B$ lókötő. Az esetszétválasztást az összes lehetséges típuseloszlás táblázata is megerősíti (I: igaz, H: hamis; $S_A$, $S_B$, $S_C$ a három lakos mondata; egy sor akkor „jó”, ha mindhárom lakos típusa megegyezik a mondata logikai értékével):</p>
+  <table class="truth">
+    <thead><tr><th>$a$</th><th>$b$</th><th>$c$</th><th>$S_A$</th><th>$S_B$</th><th>$S_C$</th><th>jó?</th></tr></thead>
+    <tbody>
+      <tr><td>I</td><td>I</td><td>I</td><td>H</td><td>H</td><td>I</td><td>nem</td></tr>
+      <tr><td>I</td><td>I</td><td>H</td><td>H</td><td>H</td><td>H</td><td>nem</td></tr>
+      <tr><td>I</td><td>H</td><td>I</td><td>I</td><td>H</td><td>I</td><td>igen</td></tr>
+      <tr><td>I</td><td>H</td><td>H</td><td>I</td><td>I</td><td>H</td><td>nem</td></tr>
+      <tr><td>H</td><td>I</td><td>I</td><td>H</td><td>H</td><td>I</td><td>nem</td></tr>
+      <tr><td>H</td><td>I</td><td>H</td><td>H</td><td>I</td><td>I</td><td>nem</td></tr>
+      <tr><td>H</td><td>H</td><td>I</td><td>I</td><td>I</td><td>I</td><td>nem</td></tr>
+      <tr><td>H</td><td>H</td><td>H</td><td>I</td><td>I</td><td>I</td><td>nem</td></tr>
+    </tbody>
+  </table>
+  <p>A táblázat biztos, de versenyen – sok lakosnál – reménytelenül hosszú; az esetszétválasztás egyetlen jól választott változó szerint két rövid esetre vitte vissza a feladatot.</p>
+  <p><strong>Tanulság:</strong> „Ha $A$ lovag, akkor én is” – egy lókötő ilyet csak akkor mondhat, ha az implikáció hamis, vagyis ha $A$ lovag és ő maga lókötő. A hamis implikáció az egyetlen jól megfogható eset!</p>
+</div>
+
+<div class="box example" data-title="tíz lakos, tíz szám">
+  <p>Tíz lakos áll sorban. A $k$-adik ($k = 1, 2, \dots, 10$) azt mondja: „Közöttünk pontosan $k$ lókötő van.” Hány lovag van köztük?</p>
+  <p><strong>Ötlet: az állítások kizárják egymást.</strong> Legfeljebb egy közülük lehet igaz, hiszen a lókötők száma egyetlen szám. Tehát legfeljebb egy lovag van, azaz legalább $9$ lókötő.</p>
+  <p><strong>Esetszétválasztás.</strong> Ha mind a $10$ lókötő volna, a $10$. lakos állítása igaz lenne – de lókötő nem mond igazat. Tehát pontosan $9$ lókötő és $1$ lovag van, és a lovag csak az lehet, akinek az állítása igaz: a $9$. lakos.</p>
+  <p><strong>Ellenőrzés.</strong> A $9$. lakos igazat mond, a többiek állítása ($k \ne 9$) hamis – tehát valóban ők a lókötők. <strong>Válasz:</strong> $1$ lovag van.</p>
+</div>
+
+<div class="box example" data-title="kerek asztal">
+  <p>Egy kerek asztal körül $n$ lakos ül, és mindegyikük azt mondja: „A jobb oldali szomszédom lókötő.” Milyen $n$ esetén lehetséges ez?</p>
+  <p>Ha egy lakos lovag, a jobb szomszédja lókötő. Ha lókötő, az állítása hamis, tehát a jobb szomszédja lovag. A típusok tehát körbehaladva <em>váltakoznak</em>. Egy körön a váltakozás csak akkor zárul be, ha a lakosok száma páros (paritási érv: $n$ lépés után vissza kell érnünk a kiindulási típushoz, és minden lépés vált). Páros $n$-re a váltakozó ültetés valóban megfelel. <strong>Válasz:</strong> pontosan a páros $n$-ekre, és ekkor a lakosok fele lovag.</p>
+</div>
+
+<div class="box example" data-title="egyetlen kérdés">
+  <p>Útelágazáshoz érünk; az egyik út a városba visz, a másik nem. Áll ott egy lakos, akiről nem tudjuk, lovag-e. Egyetlen igen–nem kérdést tehetünk fel. Mit kérdezzünk?</p>
+  <p><strong>Ötlet:</strong> olyan $Q$ kérdést keresünk, amelyre a lakos válasza mindkét típus esetén ugyanaz, és egyezik azzal, hogy igaz-e az $X$: „a bal oldali út visz a városba”. Kérdezzük ezt:</p>
+  <p class="center">„Igaz-e, hogy pontosan akkor vagy lovag, ha a bal oldali út visz a városba?”</p>
+  <p>A kérdezett állítás $Q = (\ell \iff X)$, ahol $\ell$: „a lakos lovag”. Ha a lakos lovag ($\ell$ igaz), akkor $Q$ logikai értéke $X$-é, és igazat mond: a válasz „igen” pontosan akkor, ha $X$ igaz. Ha lókötő ($\ell$ hamis), akkor $Q$ logikai értéke $X$ tagadásáé, és ő ezt is letagadja: a válasza „igen” pontosan akkor, ha $X$ igaz. Mindkét esetben: <strong>„igen” esetén a bal, „nem” esetén a jobb út a jó.</strong></p>
+  <p>Ugyanezt éri el a „Ha azt kérdezném tőled, hogy a bal oldali út visz-e a városba, igent mondanál?” kérdés is: a lókötő kétszer hazudik, és a két tagadás kioltja egymást.</p>
+</div>
+
+<h2>Gyakori hibák</h2>
+<div class="box warn">
+  <ul>
+    <li><strong>A két irány összekeverése.</strong> Egy működő $3$ lépéses stratégia nem bizonyítja, hogy $2$ lépés nem elég, és az információs korlát sem bizonyítja, hogy $3$ lépés elég. Mindkettőt külön kell igazolni.</li>
+    <li><strong>Csak a „szerencsés” ágak végiggondolása.</strong> Egy adaptív stratégia minden ágát (mérlegnél mindhárom eredményt) végig kell vinni. A 12 érmés feladatban az a stratégia, amely egyensúly esetén jól működik, de kilengés esetén nem, hibás.</li>
+    <li><strong>A helyzetek rossz megszámolása.</strong> Ha a típust (könnyebb/nehezebb) is meg kell mondani, egy érme két helyzetet jelent. Ha nem kell, akkor csak egyet – de akkor is számít, hogy a mérések eredménye mit jelezhet.</li>
+    <li><strong>Lefelé kerekítés.</strong> $\log_3 24 \approx 2{,}89$, a szükséges mérések száma tehát $3$, nem $2$: mindig a felső egészrész kell.</li>
+    <li><strong>Különböző számú érme a serpenyőkben.</strong> Ha a két oldalon nem ugyanannyi érme van, a kilengés semmit nem mond a hamis érméről.</li>
+    <li><strong>A lovagos feladatok „egyirányú” megoldása.</strong> Ha egy esetből csak következtetünk, de a kapott eloszlást nem ellenőrizzük minden kijelentésre, könnyen ellentmondásos „megoldást” fogadunk el. A hamis implikáció pedig csak egyféleképpen lehet hamis: igaz előtag és hamis utótag mellett.</li>
+  </ul>
+</div>
+
+<h2>Feladatok</h2>
+
+<div class="exercise" data-difficulty="1" data-tag="klasszikus zsákos feladat">
+  <p>Tíz zsákban érmék vannak. Az egyik zsákban minden érme hamis, $9$ grammos, a többiben minden érme valódi, $10$ grammos. Egy digitális mérlegünk van, amely grammra pontosan kiírja a ráhelyezett tömeget, és csak <em>egyszer</em> mérhetünk. Az $i$-edik zsákból $i$ darab érmét veszünk ki ($i = 1, 2, \dots, 10$), és ezeket együtt mérjük meg. A mérleg $543$ grammot mutat. Hányadik zsákban vannak a hamis érmék?</p>
+  <div class="check" data-answer="7" data-label="a zsák sorszáma:"></div>
+  <details class="hint"><p>Mennyit mutatna a mérleg, ha minden érme valódi volna? Mennyivel csökkenti ezt egy hamis érme?</p></details>
+  <details class="solution"><p>Összesen $1 + 2 + \dots + 10 = 55$ érmét mérünk; ha mind valódi volna, a mérleg $550$ grammot mutatna. Minden hamis érme $1$ grammal kevesebb, és a hamis zsákból éppen annyi érme van a mérlegen, ahányadik a zsák. A hiány tehát a zsák sorszáma: $550 - 543 = 7$, a hamis érmék a <strong>$7$. zsákban</strong> vannak.</p>
+  <p>Megjegyzés: ez nem mond ellent az információs korlátnak, mert a digitális mérlegnek nem $3$, hanem sok kimenetele van – itt a lehetséges hiányok $1, 2, \dots, 10$, ami éppen $10$ különböző eredmény.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="1">
+  <p>Gondoltam egy egész számra $1$ és $2026$ között. Legalább hány igen–nem kérdés kell ahhoz, hogy biztosan kitaláld?</p>
+  <div class="check" data-answer="11"></div>
+  <details class="solution"><p>A barkochba-tétel szerint a minimális kérdésszám $\ceil{\log_2 2026}$. Mivel $2^{10} = 1024 \lt 2026 \le 2048 = 2^{11}$, ez $11$. Tehát $11$ kérdés elég (kettéosztással, vagy az $x - 1$ szám tizenegy kettes számrendszerbeli jegyének megkérdezésével), $10$ pedig nem elég, mert $10$ kérdésre legfeljebb $1024$ különböző válaszsorozat jöhet.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="1">
+  <p>$100$ érme közül egy hamis, és tudjuk, hogy könnyebb a többinél. Legalább hány mérés kell kétkarú mérleggel a biztos megtalálásához? Írd le a stratégia első mérését is!</p>
+  <div class="check" data-answer="5"></div>
+  <details class="solution"><p>A tétel szerint a minimum $\ceil{\log_3 100}$. Mivel $3^4 = 81 \lt 100 \le 243 = 3^5$, ez $5$. ($\log_3 100 = \frac{2}{\lg 3} \approx 4{,}19$.)</p>
+  <p>A bizonyításbeli stratégia: $a = \ceil{100/3} = 34$, tehát $34\text{–}34$ érmét teszünk a serpenyőkbe, $32$ marad lent. Bármi az eredmény, legfeljebb $34 \le 81 = 3^4$ gyanús érme marad, amelyekre $4$ mérés elég. Kevesebb azért nem elég, mert $4$ mérésnek legfeljebb $81$ eredménysorozata van, a $100$ helyzethez pedig $100$ különböző kell.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="KöMaL K. 664 (2020. október)">
+  <p>Van hat egyforma kinézetű érménk: négy $100$ grammos és két $99$ grammos. Egy kétkarú mérlegünk van, súlyok nélkül. Legalább hány mérés kell ahhoz, hogy biztosan megtaláljuk az <em>egyik</em> könnyebb érmét?</p>
+  <div class="check" data-answer="2"></div>
+  <details class="hint"><p>Itt nem kell minden helyzetet megkülönböztetni (elég egy könnyebb érmét megnevezni), ezért az információs korlát nem segít. Egy mérésről azt kell megmutatni, hogy van olyan eredménye, amely után egyik érméről sem lehetünk biztosak.</p></details>
+  <details class="solution"><p>Számozzuk az érméket $1$-től $6$-ig. A „helyzet” most az, hogy melyik két érme könnyebb.</p>
+  <p><strong>Két mérés elég.</strong> Az 1. mérés: $\{1, 2\}$ – $\{3, 4\}$.</p>
+  <ul>
+    <li><em>Kileng</em>, mondjuk a bal oldal könnyebb. Ekkor a bal serpenyőben több könnyű érme van, mint a jobban, tehát legalább egy. A 2. mérés: $1$ – $2$. Ha valamelyik könnyebb, az könnyű érme. Ha egyensúly van, a két érme azonos tömegű, és mivel köztük van könnyű, mindkettő az: az $1$-est nevezzük meg. (Ha a jobb oldal könnyebb, ugyanígy a $3$ – $4$ mérés jön.)</li>
+    <li><em>Egyensúly.</em> Ekkor vagy mindkét könnyű érme lent maradt (ezek az $5$ és a $6$), vagy mindkét serpenyőben egy-egy könnyű van. A 2. mérés: $5$ – $1$. Ha az $5$-ös könnyebb, ő könnyű; ha az $1$-es könnyebb, ő könnyű. Ha egyensúly van, a két érme azonos tömegű; mindkettő nem lehet könnyű (az $1$-es és az $5$-ös együtt egyik fenti esetnek sem felel meg), tehát mindkettő $100$ grammos. Akkor viszont a könnyűek nem az $5$-ös és a $6$-os, vagyis serpenyőnként egy-egy könnyű van, és a bal oldalon ez csak a $2$-es lehet.</li>
+  </ul>
+  <p><strong>Egy mérés nem elég.</strong> Egy stratégia egyetlen mérés után csak az eredményből dönt, tehát minden eredményhez egy érmét nevez meg, amelynek <em>minden</em>, az eredménnyel összeférő helyzetben könnyűnek kell lennie. Megmutatjuk, hogy bármelyik mérésnek van olyan eredménye, amely két olyan helyzettel is összefér, amelyekben a könnyű érmék párja <em>közös elem nélküli</em> – ekkor egyik érme sem lehet biztosan könnyű.</p>
+  <ul>
+    <li>Ha a két serpenyőben különböző számú érme van, mondjuk $p \gt q$, akkor a bal oldal legalább $99p \ge 99(q+1) \gt 100q$ gramm, tehát mindig ő húz le: az eredmény semmit sem árul el, így például az $\{1, 2\}$ és a $\{3, 4\}$ könnyű pár is összefér vele.</li>
+    <li>$1\text{–}1$ érme, pl. $1$ – $2$: az egyensúly összefér a $\{3, 4\}$ és az $\{5, 6\}$ könnyű párral.</li>
+    <li>$2\text{–}2$ érme, pl. $\{1, 2\}$ – $\{3, 4\}$: az egyensúly összefér az $\{5, 6\}$ és az $\{1, 3\}$ párral.</li>
+    <li>$3\text{–}3$ érme, pl. $\{1, 2, 3\}$ – $\{4, 5, 6\}$: az egyensúly összefér az $\{1, 4\}$ és a $\{2, 5\}$ párral.</li>
+  </ul>
+  <p>Tehát a minimum <strong>$2$</strong>.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="lovagok és lókötők">
+  <p>Tíz lakos áll sorban. A $k$-adik ($k = 1, 2, \dots, 10$) azt mondja: „Közöttünk <em>legalább</em> $k$ lókötő van.” Hány lovag van köztük? Mi a helyzet, ha $11$ lakos áll sorban, és $k = 1, \dots, 11$?</p>
+  <div class="check" data-answer="5" data-label="10 lakos esetén a lovagok száma:"></div>
+  <details class="hint"><p>Legyen a lókötők száma $m$. Kinek az állítása igaz?</p></details>
+  <details class="solution"><p>Legyen a lókötők száma $m$. A $k$-adik állítás pontosan akkor igaz, ha $k \le m$. Az alapelv szerint a lovagok pontosan azok, akiknek az állítása igaz: az $1, 2, \dots, m$ sorszámú lakosok. Tehát $m$ lovag van, és a lókötők a többiek: $10 - m$ darab. Ez egyenlő $m$-mel, így $10 - m = m$, $m = 5$.</p>
+  <p>Ellenőrzés: ha az első öt lovag, az utolsó öt lókötő, akkor valóban $5$ lókötő van; az első öt állítás ($k \le 5$) igaz, a többi ($k \ge 6$) hamis. Rendben. <strong>$5$ lovag</strong> van.</p>
+  <p>$11$ lakosnál ugyanígy $11 - m = m$ adódna, aminek nincs egész megoldása – ilyen helyzet tehát nem fordulhat elő.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="Arany Dániel 2023/24, kezdők I. kat., döntő">
+  <p>Egy szigeten háromféle lakos él. Az <em>alfák</em> mindig igazat mondanak, a <em>béták</em> mindig hazudnak, a <em>gammák</em> pedig felváltva mondanak igazat és hazugságot (hazugság után biztosan igazság jön, igazság után hazugság; hogy melyikkel kezdik, az gammánként más lehet). Egy csoport lakossal találkozunk, akik mind ismerik egymást, és mindegyiküknek feltesszük sorban ezt a négy kérdést:</p>
+  <ol>
+    <li>„Van köztetek alfa?”</li>
+    <li>„Te alfa vagy?”</li>
+    <li>„Van köztetek béta?”</li>
+    <li>„Hazudtál már valaha?”</li>
+  </ol>
+  <p>Az első kérdésre $31$-en, a másodikra $20$-an, a harmadikra $13$-an feleltek igennel. Hányan feleltek igennel a negyedik kérdésre?</p>
+  <div class="check" data-answer="24"></div>
+  <details class="hint"><p>A gammákat bontsd két csoportra aszerint, hogy az első kérdésre igazat mondanak vagy hazudnak! Előbb döntsd el, lehet-e alfa a csoportban.</p></details>
+  <details class="solution"><p>Legyen a csoportban $a$ alfa, $b$ béta, $c$ olyan gamma, aki az 1. kérdésre igazat mond (ő tehát a 2.-ra hazudik, a 3.-ra igazat mond, a 4.-re hazudik), és $d$ olyan gamma, aki az 1. kérdésre hazudik (ő a 2.-ra igazat mond, a 3.-ra hazudik, a 4.-re igazat mond). Minden kérdésnél az alapelvet használjuk: aki igazat mond, az igaz állításra mond igent; aki hazudik, a hamisra.</p>
+  <p><strong>Nincs alfa.</strong> Ha $a \ge 1$ volna, az 1. kérdés állítása igaz, így igent mondanak az alfák és a $c$ csoport: $a + c = 31$. A 2. kérdésnél az alfák igazat mondanak (igen), a béták hazudnak (igen), a $c$ csoport hazudik, és mivel nem alfák, szintén igent mond; a $d$ csoport igazat mond (nem). Így $a + b + c = 20$ – de ez legalább $a + c = 31$, ellentmondás. Tehát $a = 0$.</p>
+  <p><strong>Van béta.</strong> Most az 1. kérdés állítása hamis, így igent a béták és a $d$ csoport mond: $b + d = 31$. Ha $b = 0$ volna, a 3. kérdés állítása is hamis volna, és rá szintén csak a $d$ csoport mondana igent: $d = 13$, holott ekkor $b + d = 31$ miatt $d = 31$. Tehát $b \ge 1$.</p>
+  <p><strong>Az egyenletek.</strong> 2. kérdés („alfa vagy?”, mindenkire hamis): igent a béták és a $c$ csoport mond, $b + c = 20$. 3. kérdés (igaz állítás): a béták nemet mondanak, igent csak a $c$ csoport, tehát $c = 13$. Innen $b = 7$ és $d = 24$.</p>
+  <p><strong>A 4. kérdés.</strong> A négy kérdés ideje alatt mindenki hazudott már: a béták mindig, a $c$ csoport a 2. kérdésnél, a $d$ csoport az 1.-nél. Az állítás tehát mindenkire igaz. A béták és a $c$ csoport (amely a 4. kérdésre hazudik) nemet mond, a $d$ csoport igent. A válasz: <strong>$24$</strong>-en mondtak igent.</p>
+  <p>Ellenőrzés: $7$ béta, $13 + 24$ gamma esetén az első három kérdésre valóban $7 + 24 = 31$, $7 + 13 = 20$ és $13$ igen érkezik.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="nem adaptív">
+  <p>Ismét tíz zsák érménk van, a valódi érmék $10$, a hamisak $9$ grammosak, és egy zsákban minden érme egyforma. Most azonban <em>akárhány</em> zsák lehet hamis (akár egy sem, akár mind). Egyetlen digitális méréssel szeretnénk megtudni, mely zsákok hamisak. Az $i$-edik zsákból $2^{i-1}$ érmét veszünk ki. Miért működik ez, és melyik zsákok hamisak, ha a mérleg $10\,193$ grammot mutat? (A zsákok sorszámát pontosvesszővel elválasztva írd be.)</p>
+  <div class="check" data-type="set" data-answer="1;3;6"></div>
+  <details class="hint"><p>Gondolj a kettes számrendszerre: melyik szám írható fel egyféleképpen különböző kettőhatványok összegeként?</p></details>
+  <details class="solution"><p>Összesen $1 + 2 + 4 + \dots + 512 = 1023$ érmét mérünk; ha mind valódi volna, $10\,230$ grammot kapnánk. A hiány a hamis zsákokból kivett érmék száma, azaz a hamis zsákokhoz tartozó $2^{i-1}$ számok összege. Mivel minden nemnegatív egész szám egyértelműen írható fel kettes számrendszerben, ez az összeg egyértelműen meghatározza, mely kettőhatványok – vagyis mely zsákok – szerepelnek benne. (A zsákok $2^{10} = 1024$ lehetséges hamis–valódi beosztásához éppen $0$-tól $1023$-ig terjedő, különböző hiány tartozik.)</p>
+  <p>Most a hiány $10\,230 - 10\,193 = 37 = 32 + 4 + 1 = 100101_2$. A $2^0, 2^2, 2^5$ helyiértékeken áll $1$-es, tehát hamis az <strong>$1$., a $3$. és a $6$. zsák</strong>.</p>
+  <p>Ez egy nem adaptív stratégia legtisztább formája: az egyetlen „kérdés” (a mérés) minden választ egyszerre kódol.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="lovagok és lókötők">
+  <p>Egy kerek asztal körül $12$ lakos ül, és mindegyikük azt mondja: „Mindkét szomszédom lókötő.” Hány lovag ülhet az asztalnál? Add meg az összes lehetőséget (pontosvesszővel elválasztva)!</p>
+  <div class="check" data-type="set" data-answer="4;5;6"></div>
+  <details class="hint"><p>Fogalmazd meg külön, mit jelent a kijelentés egy lovagra és egy lókötőre! Egy lovag legfeljebb hány lókötőnek lehet a szomszédja?</p></details>
+  <details class="solution"><p>Egy lovag igazat mond: mindkét szomszédja lókötő, tehát <em>két lovag nem ül egymás mellett</em>. Egy lókötő hazudik: nem igaz, hogy mindkét szomszédja lókötő, tehát <em>minden lókötőnek van lovag szomszédja</em>. Legyen a lovagok száma $m$.</p>
+  <p><em>Felső becslés.</em> Rendeljük minden lovaghoz a jobb oldali szomszédját; ez lókötő, és különböző lovagokhoz különböző szomszéd tartozik. Így legalább $m$ lókötő van: $12 - m \ge m$, azaz $m \le 6$.</p>
+  <p><em>Alsó becslés.</em> Minden lókötőnek van lovag szomszédja, és egy lovagnak legfeljebb $2$ szomszédja van. Ha minden lókötőt hozzárendelünk egy lovag szomszédjához, egy lovaghoz legfeljebb $2$ lókötő jut, így $12 - m \le 2m$, azaz $m \ge 4$.</p>
+  <p><em>Konstrukciók</em> (körbe olvasva, ●: lovag, ○: lókötő):<br>
+  $m = 4$: ●○○●○○●○○●○○<br>
+  $m = 5$: ●○●○●○●○○●○○<br>
+  $m = 6$: ●○●○●○●○●○●○<br>
+  Mindhárom esetben két lovag sosem szomszédos, és minden lókötő mellett ül lovag – ez közvetlenül ellenőrizhető. A lehetséges lovagszámok tehát: <strong>$4$, $5$, $6$</strong>.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="optimalitás">
+  <p>Bizonyítsd be, hogy $13$ érme esetén (egy hamis, amely könnyebb vagy nehezebb, és ezt is meg kell mondani, más segítség nincs) nincs $3$ lépéses stratégia – noha $2 \cdot 13 = 26 \le 27 = 3^3$!</p>
+  <details class="hint"><p>Számolj áganként, ahogy a 12 érménél: tegyél $a\text{–}a$ érmét a serpenyőkbe az első mérésnél, és vizsgáld a kilengés és az egyensúly esetét!</p></details>
+  <details class="solution"><p>Az első mérés után két mérés marad, ami legfeljebb $3^2 = 9$ helyzetet választ szét; minden ágban legfeljebb $9$ helyzet maradhat. Az első mérésnél legyen $a\text{–}a$ érme a serpenyőkben (különböző számú érmével semmit sem tudnánk meg: mivel a hamis érme eltérése akármilyen kicsi lehet, a több érmét tartalmazó oldal minden helyzetben lehúzhat).</p>
+  <ul>
+    <li>Ha a bal oldal lehúz: a bal oldali $a$ érme bármelyike lehet nehezebb, a jobb oldali $a$ érme bármelyike könnyebb – $2a$ helyzet. Kell: $2a \le 9$, azaz $a \le 4$.</li>
+    <li>Ha egyensúly van: a lent maradt $13 - 2a$ érme bármelyike, kétféle típussal – $2(13 - 2a) = 26 - 4a$ helyzet. Kell: $26 - 4a \le 9$, azaz $a \ge 4{,}25$, tehát $a \ge 5$.</li>
+  </ul>
+  <p>A két feltétel ellentmond egymásnak, tehát nincs olyan első mérés, amely után a feladat két méréssel befejezhető. Így $3$ mérés nem elég.</p>
+  <p>(Kitekintés, bizonyítás nélkül: ha a típust nem kell megmondani, $13$ érmére már van $3$ lépéses stratégia. A különbség oka, hogy egy sosem mérlegre tett érméről is kiderülhet, hogy ő a hamis – ha minden mérés egyensúlyt mutat –, csak a típusa marad ismeretlen.)</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="optimalitás">
+  <p>$64$ különböző tömegű érménk van. Egy mérésnél egy-egy érmét teszünk a két serpenyőbe, és megtudjuk, melyik a nehezebb. Legalább hány mérés kell ahhoz, hogy biztosan megtaláljuk a legnehezebbet? Vesd össze az eredményt az információs korláttal!</p>
+  <div class="check" data-answer="63"></div>
+  <details class="hint"><p>Mit kell tudnunk a végén minden olyan érméről, amely nem a legnehezebb?</p></details>
+  <details class="solution"><p><em>$63$ mérés elég:</em> „bajnokság kieséssel” – vagy egyszerűen sorban: tartsuk meg az eddigi legnehezebbet, és mérjük össze a következő érmével. Minden mérés egy érmét kiejt, $63$ mérés után egy marad, és ez nehezebb minden kiesettnél (az éppen megtartott érme mindig nehezebb az összes addig kiesettnél, hiszen ha $X$ nehezebb $Y$-nál, $Y$ pedig nehezebb $Z$-nél, akkor $X$ is nehezebb $Z$-nél).</p>
+  <p><em>Kevesebb nem elég.</em> Állítjuk: a végén minden érmének, kivéve a legnehezebbnek kikiáltott $M$ érmét, <em>legalább egyszer veszítenie</em> kellett. Ha ugyanis egy $X \ne M$ érme egyetlen mérést sem veszített el, akkor $X$ tömegét megnövelve az összes többinél nagyobbra, minden eddigi mérés eredménye ugyanaz marad ($X$ csak nyert vagy nem is mérték). A segédtétel szerint a stratégia ekkor is ugyanígy fut, és $M$-et mondja legnehezebbnek – pedig most $X$ az. Ez ellentmondás.</p>
+  <p>Egy mérésnek pontosan egy vesztese van, tehát egy mérés legfeljebb egy új érmét juttat a „már veszített” állapotba. $63$ érmének kell oda kerülnie, így legalább $63$ mérés kell.</p>
+  <p><em>Összevetés:</em> a mérésnek itt csak $2$ kimenetele van, és $64$ lehetséges válasz, tehát az információs korlát csak $\log_2 64 = 6$ mérést követel. Ez <em>messze</em> van az igazságtól: az információs korlát nem mindig éles, és ilyenkor más típusú alsó becslés kell.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="Bachet (1624)">
+  <p>Négy súlyt szeretnénk készíteni (mindegyik tömege pozitív egész gramm), úgy, hogy kétkarú mérlegen – a súlyokat <em>mindkét</em> serpenyőbe tehetjük – minden $1, 2, \dots, n$ grammos tárgy tömege kimérhető legyen. Legfeljebb mekkora lehet $n$? Add meg a súlyokat is, és bizonyítsd be az optimalitást!</p>
+  <div class="check" data-answer="40" data-label="$n_{\max}=$"></div>
+  <details class="hint"><p>Minden súlynak három helye lehet: a tárgy melletti serpenyő, a másik serpenyő, vagy lent. Számold meg az elrendezéseket, és gondolj a hármas számrendszerre!</p></details>
+  <details class="solution"><p><em>Felső becslés.</em> A tárgy a bal serpenyőben van. Egy elrendezésben minden súly a jobb serpenyőben ($+1$), a bal serpenyőben ($-1$) vagy lent ($0$) van; ha a súlyok $w_1, \dots, w_4$, a kimérhető tömeg $e_1w_1 + e_2w_2 + e_3w_3 + e_4w_4$, ahol $e_i \in \{-1, 0, 1\}$. Ilyen elrendezés $3^4 = 81$ van. Az összes súlyt lent hagyó elrendezés $0$-t ad; a többi $80$ párokba állítható ($e_i$ és $-e_i$), és egy pár tagjai ellentett értéket adnak, így legfeljebb az egyikük pozitív. Pozitív érték tehát legfeljebb $40$ féle lehet: $n \le 40$.</p>
+  <p><em>Konstrukció:</em> a súlyok $1, 3, 9, 27$ gramm. Legyen $1 \le m \le 40$. Ekkor $0 \le m + 40 \le 80$, tehát $m + 40$ felírható négyjegyű hármas számrendszerbeli alakban: $m + 40 = d_0 + 3d_1 + 9d_2 + 27d_3$, ahol $d_i \in \{0, 1, 2\}$. Mivel $40 = 1 + 3 + 9 + 27$,
+  $$\begin{aligned} m = {}&(d_0 - 1) + 3(d_1 - 1)\\ &+ 9(d_2 - 1) + 27(d_3 - 1),\end{aligned}$$
+  és $e_i = d_i - 1 \in \{-1, 0, 1\}$ – ez éppen egy elrendezés. Például $m = 20$ esetén $m + 40 = 60 = 2\cdot 27 + 0\cdot 9 + 2\cdot 3 + 0 = 2020_3$, így $20 = 27 - 9 + 3 - 1$: a jobb serpenyőbe a $27$ és a $3$, a tárgy mellé a $9$ és az $1$ grammos súly kerül (valóban: $20 + 9 + 1 = 27 + 3$).</p>
+  <p>Tehát <strong>$n_{\max} = 40$</strong>. (Ez a „kiegyensúlyozott hármas számrendszer”: minden egész egyértelműen írható fel a $-1, 0, 1$ jegyekkel.)</p></details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="klasszikus, kérdezés">
+  <p>Egy szigeten $n$ lakos él, lovagok és lókötők; tudjuk, hogy <em>több</em> lovag van, mint lókötő. Bármely lakostól megkérdezhetjük bármely másikról: „Lovag-e $X$?” Mutasd meg, hogy legfeljebb $n - 1$ kérdéssel biztosan találhatunk egy lovagot!</p>
+  <details class="hint"><p>Mit árul el az „igen” válasz a kérdező és a kérdezett típusáról? Vizsgáld meg mind a négy esetet!</p></details>
+  <details class="hint"><p>Építs egy „láncot” azonos típusú lakosokból, és ha két különböző típusút találsz, tedd félre mindkettőt!</p></details>
+  <details class="solution"><p><strong>1. A válasz jelentése.</strong> Ha $A$-t kérdezzük $X$-ről: lovag $A$ igazat mond, tehát „igen” $\iff$ $X$ lovag; lókötő $A$ hazudik, tehát „igen” $\iff$ $X$ lókötő. Mind a négy esetet végignézve: <em>a válasz pontosan akkor „igen”, ha $A$ és $X$ azonos típusú.</em> A kérdés tehát azt dönti el, hogy két lakos egyforma-e.</p>
+  <p><strong>2. Az algoritmus.</strong> Egy $S$ csoportot tartunk fenn, amelynek tagjai mind azonos típusúak (kezdetben üres). Sorra vesszük a lakosokat. Ha $S$ üres, az új lakost kérdés nélkül betesszük $S$-be. Ha nem üres, $S$ egy tagját kérdezzük meg az új lakosról: „igen” esetén az új lakos ugyanolyan típusú, betesszük $S$-be; „nem” esetén különböző típusú, ekkor őt és a kérdezett $S$-tagot <em>félretesszük</em> (a kérdezett kikerül $S$-ből).</p>
+  <p><strong>3. Helyesség.</strong> Invariánsok: (i) $S$ tagjai azonos típusúak – új tag csak „igen” után kerül be; (ii) minden félretett pár egy lovagból és egy lókötőből áll. A végén a lakosok $S$-re és félretett párokra oszlanak. A párokban ugyanannyi lovag van, mint lókötő, így a lovagok többlete teljes egészében $S$-ben van: $S$-ben több a lovag, mint a lókötő. Ezért $S$ nem üres, és mivel tagjai azonos típusúak, <em>mindegyikük lovag</em>.</p>
+  <p><strong>4. Lépésszám.</strong> Minden lakoshoz legfeljebb egy kérdés tartozik, az elsőhöz egy sem (ekkor $S$ még üres). Tehát legfeljebb $n - 1$ kérdés kell.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="Pohl (1972) – min. és max. egyszerre">
+  <p>$100$ különböző tömegű érme közül egyszerre kell megtalálni a legnehezebbet és a legkönnyebbet; egy mérésnél egy-egy érmét hasonlítunk össze. Mutasd meg, hogy $148$ mérés elég, és hogy kevesebb nem elég! Mennyi a minimum $2m$ érme esetén?</p>
+  <div class="check" data-answer="148" data-label="100 érmére a minimum:"></div>
+  <details class="hint"><p>Elég: párosítsd az érméket! Kell: minden érmének, kivéve a legnehezebbet, veszítenie kell egyszer, és minden érmének, kivéve a legkönnyebbet, nyernie kell egyszer. Számold, egy mérés hány ilyen „egységet” hozhat, ha a válaszadó ördögi.</p></details>
+  <details class="solution"><p>Legyen $n = 2m$ érme; megmutatjuk, hogy a minimum $3m - 2$, ami $m = 50$-re $148$.</p>
+  <p><strong>Elég.</strong> Párosítsuk az érméket, és mérjük össze a párokat: $m$ mérés. A legnehezebb az $m$ pár-győztes között van (aki vesztett, az nem a legnehezebb), a legkönnyebb az $m$ pár-vesztes között. A győztesek közül $m - 1$, a vesztesek közül $m - 1$ méréssel kiválasztjuk a legnehezebbet, illetve a legkönnyebbet (10. feladat). Összesen $m + 2(m - 1) = 3m - 2$ mérés.</p>
+  <p><strong>Kevesebb nem elég.</strong> A 10. feladat érve szerint a végén minden érmének – a legnehezebbnek mondott kivételével – legalább egyszer veszítenie kellett, és – a legkönnyebbnek mondott kivételével – legalább egyszer nyernie. Adjunk minden érmének $1$ <em>egységet</em>, ha már veszített, és még $1$-et, ha már nyert. A végén legalább $(n - 1) + (n - 1) = 2n - 2$ egység kell.</p>
+  <p>Egy ördögi válaszadó a mérések eredményét úgy adja meg, hogy közben minden érmének „titokban” tart egy tömeget, és ezeket csak úgy módosítja, hogy a korábbi eredmények érvényesek maradjanak: egy még sosem vesztett érme tömegét bármennyire növelheti, egy még sosem nyert érméét bármennyire csökkentheti. Az érmék állapota: <em>új</em> (még nem mérték), <em>csak nyert</em>, <em>csak vesztett</em>, <em>mindkettő</em>. Az $X\text{–}Y$ mérésnél:</p>
+  <ul>
+    <li>ha mindkettő új: bárhogy felel, $+2$ egység;</li>
+    <li>ha $X$ új, $Y$ még sosem vesztett: $Y$-t megnöveli, $Y$ nyer – $X$ kap $1$ egységet, $Y$ nem kap újat (már nyert);</li>
+    <li>ha $X$ új, $Y$ már vesztett: $X$-et megnöveli, $X$ nyer – $X$ kap $1$-et, $Y$ semmit;</li>
+    <li>ha egyik sem új, és valamelyik (mondjuk $X$) még sosem vesztett: $X$-et megnöveli, $X$ nyer – $X$ már nyert korábban, nem kap újat, $Y$ legfeljebb $1$-et;</li>
+    <li>ha egyik sem új, és mindkettő vesztett már, de valamelyik (mondjuk $Y$) sosem nyert: $Y$-t lecsökkenti, $Y$ veszít – $Y$ nem kap újat, $X$ legfeljebb $1$-et;</li>
+    <li>ha mindkettő nyert is, vesztett is: a titkos tömegek szerint felel, $0$ egység.</li>
+  </ul>
+  <p>Tehát csak a két új érme közötti mérés hoz $2$ egységet, minden más legfeljebb $1$-et. Két új érme közötti mérés legfeljebb $m$ lehet, mert mindegyik két új érmét „elhasznál”. Ha összesen $c$ mérés történt, ebből $u \le m$ ilyen, akkor
+  $$2n - 2 \le 2u + (c - u) = c + u \le c + m,$$
+  azaz $c \ge 2n - 2 - m = 4m - 2 - m = 3m - 2$. Az ördögi válaszadó végig ellentmondásmentes, hiszen a titkos tömegek minden pillanatban igazolják az összes addigi eredményt. Tehát $100$ érmére a minimum <strong>$148$</strong>.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="Rényi–Ulam-játék">
+  <p>Gondoltam egy egész számra $1$ és $16$ között. Igen–nem kérdéseket tehetsz fel, de a válaszaim közül legfeljebb egy hazugság lehet (az is lehet, hogy egy sem). Bizonyítsd be, hogy $6$ kérdés nem elég! Igaz-e, hogy $7$ kérdés – akár előre leírva is – elég?</p>
+  <div class="check" data-answer="7" data-label="a szükséges kérdések minimális száma:"></div>
+  <details class="hint"><p>Egy gondolt számhoz hány különböző válaszsorozat tartozhat $k$ kérdés esetén (az igazmondó és az egyszer hazudó viselkedések)?</p></details>
+  <details class="hint"><p>A $7$ kérdéshez: kérdezd meg az $x - 1$ szám négy kettes számrendszerbeli jegyét, és még három jegyhármas összegének paritását!</p></details>
+  <details class="solution"><p><strong>Alsó becslés.</strong> Rögzítsünk egy (akár adaptív) $k$ kérdéses stratégiát. Egy $x$ gondolt számhoz $k + 1$ „viselkedés” tartozik: mindig igazat mond, vagy pontosan az $i$-edik válaszban hazudik ($i = 1, \dots, k$). Ezek különböző válaszsorozatot adnak: két viselkedés az első eltérési pontig ugyanazt kérdezi és feleli, ott pedig ellenkezőt felel. Különböző gondolt számok viselkedései is különböző sorozatokat kell adjanak (különben a segédtétel szerint a stratégia ugyanazt válaszolná). Így
+  $$16\,(k + 1) \le 2^k.$$
+  $k = 6$-ra $16 \cdot 7 = 112 \gt 64$, tehát $6$ kérdés nem elég. ($k = 7$-re $16 \cdot 8 = 128 = 2^7$ – éppen egyenlőség!)</p>
+  <p><strong>7 kérdés elég, előre leírva.</strong> Legyen $x - 1$ kettes számrendszerbeli alakja $b_1b_2b_3b_4$. Az első négy kérdés: „$b_i = 1$?” ($i = 1, 2, 3, 4$). A további három: „Páratlan-e $b_1 + b_2 + b_4$?”, „Páratlan-e $b_1 + b_3 + b_4$?”, „Páratlan-e $b_2 + b_3 + b_4$?”. Megmutatjuk, hogy két különböző szám helyes válaszsorozata legalább $3$ helyen eltér.</p>
+  <ul>
+    <li>Ha a két szám jegyei <em>egy</em> helyen térnek el: $b_1$ és $b_2$ két-két paritásban, $b_3$ is kettőben, $b_4$ mindháromban szerepel, így legalább $1 + 2 = 3$ eltérés van.</li>
+    <li>Ha <em>két</em> helyen: mind a hat jegypárra van olyan paritáskérdés, amely a pár pontosan egyik tagját tartalmazza (pl. $\{b_1, b_2\}$: a második; $\{b_3, b_4\}$: az első), ott a paritás eltér: legalább $2 + 1 = 3$.</li>
+    <li>Ha legalább <em>három</em> helyen: már a jegykérdések adnak $3$ eltérést.</li>
+  </ul>
+  <p>A kapott válaszsorozat a gondolt szám helyes sorozatától legfeljebb $1$ helyen tér el. Egy másik szám helyes sorozatától viszont legalább $2$ helyen, mert ha attól is legfeljebb $1$-ben térne el, akkor a két helyes sorozat legfeljebb $2$ helyen különbözne. Ezért a gondolt szám az egyetlen, amelynek helyes sorozata legfeljebb $1$ helyen tér el a kapott válaszoktól: egyértelműen visszafejthető. A minimum tehát <strong>$7$</strong>.</p>
+  <p>(Ez a konstrukció a Hamming-féle hibajavító kód; ilyen kódok védik a digitálisan tárolt és továbbított adatokat.)</p>
+  <p>A hazugságot is megengedő barkochbát Rényi Alfréd vetette fel 1961-ben, egy információelméleti dolgozatában; tőle függetlenül Stanisław Ulam is leírta 1976-ban megjelent önéletrajzában. Ezért nevezik <em>Rényi–Ulam-játéknak</em>: a magyar barkochba így lett egy egész kutatási terület (a hibákkal terhelt keresés) kiindulópontja.</p></details>
+</div>
+
+<details class="more"><summary>Kitekintés: rendezés összehasonlításokkal</summary>
+  <p>Ha $n$ különböző tömegű érmét kell tömeg szerint sorba rendezni páronkénti összehasonlításokkal, akkor a megkülönböztetendő helyzetek az $n!$ lehetséges sorrendek, egy összehasonlításnak $2$ kimenetele van, tehát legalább $\ceil{\log_2 n!}$ összehasonlítás kell. $5$ érmére ez $\ceil{\log_2 120} = 7$ – és meglepő módon $7$ összehasonlítás valóban elég is, bár a stratégia ügyes. Nagy $n$-re a rendezés legjobb ismert módszerei nagyjából $\log_2 n!$ összehasonlítást használnak, tehát itt az információs korlát lényegében éles.</p>
+</details>
+
+<div class="box summary">
+  <ul>
+    <li>Egy optimális algoritmushoz két bizonyítás kell: <strong>helyesség</strong> (a stratégia minden esetben jó) és <strong>optimalitás</strong> (kevesebb lépés semmilyen stratégiával sem elég).</li>
+    <li><strong>Információs alsó korlát:</strong> $k$ mérés legfeljebb $3^k$, $k$ igen–nem kérdés legfeljebb $2^k$ eredménysorozatot ad; $N$ megkülönböztetendő helyzethez $k \ge \ceil{\log_3 N}$, illetve $k \ge \ceil{\log_2 N}$ kell.</li>
+    <li>Egy könnyebb érme $n$ közül: $\ceil{\log_3 n}$ mérés kell és elég (hármas felosztás). Barkochba $1$ és $n$ között: $\ceil{\log_2 n}$ kérdés kell és elég (kettéosztás).</li>
+    <li>12 érme, ismeretlen típusú hamis: $24$ helyzet, $3$ mérés; az ágankénti számolás kikényszeríti a $4\text{–}4$-es első mérést. 13 érmére nincs 3 lépéses megoldás, pedig $26 \le 27$.</li>
+    <li><strong>Adaptív</strong> stratégia: a lépések függhetnek a korábbi eredményektől; <strong>nem adaptív</strong>: mindent előre rögzítünk. Nem adaptív megoldást gyakran a kettes vagy hármas számrendszer ad (jegyenkénti kérdezés, kódok).</li>
+    <li>Optimalitás bizonyítása: számolás, ágankénti számolás, ellenfél-érv (ördögi válaszadó), „minden elemnek veszítenie kell”-típusú érvek.</li>
+    <li><strong>Lovagok és lókötők:</strong> „$P$ mondja $S$-t” $\iff$ ($P$ lovag $\iff S$). Állításrendszer, esetszétválasztás, ellenőrzés; az $(\ell \iff X)$ kérdés mindkét típustól igaz választ csal ki.</li>
+  </ul>
+</div>
+
+</main>
+</body>
+</html>

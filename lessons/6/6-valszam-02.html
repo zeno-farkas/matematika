@@ -1,0 +1,825 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Valószínűség versenyfeladatokban</title>
+<link rel="stylesheet" href="../../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../vendor/jsxgraph/jsxgraph.css">
+<link rel="stylesheet" href="../../assets/css/main.css">
+<script defer src="../../vendor/katex/katex.min.js"></script>
+<script defer src="../../vendor/katex/contrib/auto-render.min.js"></script>
+<script defer src="../../vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../../curriculum/curriculum.js"></script>
+<script defer src="../../assets/js/app.js"></script>
+</head>
+<body data-lesson="6-valszam-02">
+<main class="lesson">
+
+<h1>Valószínűség versenyfeladatokban</h1>
+<p class="lead">A versenyek valószínűségi feladatai ritkán oldhatók meg puszta esetszámlálással: a kísérlet akármeddig tarthat, a kimenetelek száma végtelen, vagy a megoldás kulcsa egy jól elrejtett szimmetria. Ebben a leckében a három legfontosabb eszközt tanuljuk meg – a szimmetria-érveket, az állapotok közötti rekurziót (feltételezés az első lépésre) és a végtelen mértani sort –, és megnézzük, hol csap be leggyakrabban a feltételes valószínűség.</p>
+
+<h2>Miért érdekes?</h2>
+<p>Három kérdés, mindhárom rövid, és mindhárom meglepő.</p>
+<ol>
+  <li><strong>Melyik szín fogy el előbb?</strong> Egy zsákban $7$ piros és $3$ kék golyó van. Egyenként, visszatevés nélkül húzzuk ki őket. Mekkora valószínűséggel fogynak el előbb a kék golyók, mint a pirosak?</li>
+  <li><strong>Két hatos egymás után.</strong> Egy szabályos dobókockával addig dobunk, amíg két egymás utáni dobás hatos nem lesz. Átlagosan hány dobásra van szükség? (Tippelj! $12$? $36$?)</li>
+  <li><strong>Monty Hall.</strong> Egy vetélkedőben három ajtó közül az egyik mögött autó, a másik kettő mögött kecske van. Választasz egy ajtót. A műsorvezető, aki tudja, hol az autó, kinyit egy másik ajtót, amely mögött kecske áll, és felajánlja, hogy cserélhetsz. Érdemes cserélni?</li>
+</ol>
+<p>Az első kérdésnél az esetek száma $\binom{10}{3} = 120$ – megszámolhatnánk őket, de van egy egysoros megoldás. A másodiknál a kimenetelek száma végtelen, mert a dobálás akármeddig tarthat, így esetszámlálással nem is boldogulhatunk. A harmadiknál a legtöbben (sok matematikus is!) első ránézésre rossz választ adnak. A lecke végére mindhárom kérdésre pontos, szigorú választ adunk: $\frac{7}{10}$, $42$, és igen, megéri cserélni.</p>
+
+<h2>Szimmetria-érvek</h2>
+<p>A klasszikus modellben $\P(A) = \frac{|A|}{|\Omega|}$. Ha tehát az eseménytér elemei között találunk egy olyan bijekciót, amely az $A$ eseményt a $B$ eseménybe viszi, akkor $|A| = |B|$, és így $\P(A) = \P(B)$ – anélkül, hogy bármelyiket megszámolnánk. Ez a gondolat nem egyenlően valószínű kimenetelekre is működik, ha a bijekció megőrzi az elemi események valószínűségét.</p>
+
+<div class="box thm" data-title="szimmetria-elv">
+  <p>Legyen $\Omega$ véges eseménytér, és $f\colon \Omega \to \Omega$ olyan bijekció, amelyre minden $\omega \in \Omega$ esetén $\P(\{f(\omega)\}) = \P(\{\omega\})$. Ha az $A$ és a $B$ eseményre $f(A) = B$ (vagyis $f$ az $A$ elemeit éppen $B$ elemeire képezi), akkor
+  $$\P(A) = \P(B).$$</p>
+</div>
+<div class="box proof">
+  <p>A <a href="../5/5-valszam-01.html">feltételes valószínűségről szóló leckében</a> láttuk, hogy véges eseménytéren egy esemény valószínűsége az elemeihez tartozó elemi események valószínűségeinek összege. Mivel $f$ az $A$-t kölcsönösen egyértelműen képezi $B$-re, az $\eta = f(\omega)$ helyettesítés a $B$ elemein pontosan egyszer fut végig:
+  $$\begin{aligned}\P(A) &= \sum_{\omega \in A} \P(\{\omega\}) = \sum_{\omega \in A} \P(\{f(\omega)\})\\ &= \sum_{\eta \in B} \P(\{\eta\}) = \P(B).\end{aligned}$$</p>
+</div>
+
+<p>A gyakorlatban a bijekció szinte mindig egy „átnevezés”, amely alatt a kísérlet ugyanúgy néz ki: két pozíció felcserélése egy sorrendben, a fej és az írás felcserélése, két játékos nevének felcserélése, egy sorrend megfordítása. A feladat az, hogy észrevegyük: melyik átnevezés viszi a kérdéses eseményt egy olyanba, amelynek a valószínűségét már ismerjük.</p>
+
+<div class="box example" data-title="a $k$-adik húzás">
+  <p>Egy zsákban $r$ piros és $b$ kék golyó van. Mind kihúzzuk őket egyenként, visszatevés nélkül. Mekkora a valószínűsége, hogy a $k$-adiknak húzott golyó piros?</p>
+  <p><strong>Megoldás.</strong> Számozzuk meg a golyókat; ekkor a kimenetelek az $n = r + b$ golyó sorrendjei, és mind az $n!$ sorrend egyformán valószínű. Legyen $f$ az a bijekció, amely minden sorrendben felcseréli az első és a $k$-adik helyen álló golyót. Ez az „a $k$-adik golyó piros” eseményt az „az első golyó piros” eseménybe viszi, ezért a két valószínűség egyenlő:
+  $$\begin{aligned}\P(\text{a } k\text{-adik piros}) &= \P(\text{az első piros})\\ &= \frac{r}{r+b}.\end{aligned}$$</p>
+  <p><strong>Mire figyeljünk?</strong> A válasz nem függ $k$-tól, és nem függ attól sem, hogy a korábbi húzások eredményét ismerjük-e. Aki utolsónak húz egy sorsjegyekből álló kalapból, ugyanakkora eséllyel nyer, mint aki elsőnek – amíg senki nem árulja el, mit húzott.</p>
+</div>
+
+<div class="box example" data-title="melyik szín fogy el előbb?">
+  <p>Térjünk vissza a bevezető első kérdéséhez: $7$ piros és $3$ kék golyó, visszatevés nélkül húzunk. Mekkora valószínűséggel fogynak el előbb a kékek?</p>
+  <p><strong>Hogyan jöhetünk rá?</strong> A „húzunk, amíg az egyik szín el nem fogy” kísérlet kellemetlen: különböző hosszúságú sorozatok, különböző valószínűségekkel. Ötlet: <em>képzeletben folytassuk a húzást akkor is, ha az egyik szín már elfogyott</em>, egészen az utolsó golyóig. A már kihúzott golyókon ez semmit sem változtat, a kérdéses esemény ugyanaz marad, viszont most a kimenetel egy teljes sorrend, és ezek egyformán valószínűek.</p>
+  <p><strong>Megoldás.</strong> A teljes sorrendben a kékek pontosan akkor fogynak el előbb, mint a pirosak, ha az <em>utolsó</em> golyó piros. (Ha az utolsó golyó piros, akkor az utolsó kék előtte van, tehát a kékek előbb fogytak el; ha kék, akkor fordítva.) Az előző példa szerint $k = 10$-re
+  $$\begin{aligned}&\P(\text{a kékek fogynak el előbb})\\ &\quad = \P(\text{az utolsó golyó piros}) = \frac{7}{10}.\end{aligned}$$
+  Általában $r$ piros és $b$ kék golyónál a kékek $\frac{r}{r+b}$ valószínűséggel fogynak el előbb: a kevesebb golyóval rendelkező szín fogy el nagyobb eséllyel előbb, és az esélye a <em>másik</em> szín golyóinak arányával egyenlő.</p>
+</div>
+
+<div class="box method" data-title="folytasd a kísérletet!">
+  <p>Ha egy kísérlet egy feltétel teljesülésekor leáll, gyakran érdemes képzeletben továbbfolytatni egy „szebb”, teljes kísérletté. A leállásig történtek ugyanazok maradnak, a kérdéses esemény a teljes kísérletben is megfogalmazható, a teljes kísérletben pedig sokszor ott a szimmetria. Pascal és Fermat 1654-es levelezésében a félbeszakított játszma igazságos osztozkodásának kérdését Fermat így oldotta meg: a hiányzó köröket mind „lejátszotta” képzeletben. (Pascal az állapotok közötti rekurzióval dolgozott; lásd a feladatokat.)</p>
+</div>
+
+<div class="box example" data-title="eggyel több érme">
+  <p>Anna $n + 1$, Bence $n$ szabályos érmét dob fel. Mekkora a valószínűsége, hogy Anna több fejet dob, mint Bence?</p>
+  <p><strong>Hogyan jöhetünk rá?</strong> Próbáljuk ki kis esetekre! Ha $n = 0$, Annának egy érméje van, Bencének egy sincs: Anna akkor dob több fejet, ha az egy érméje fej, ennek valószínűsége $\frac12$. Ha $n = 1$, Anna fejeinek száma $0$, $1$, $2$ rendre $\frac14$, $\frac12$, $\frac14$ valószínűséggel, Bencéé $0$ vagy $1$, fele-fele eséllyel. Anna akkor nyer, ha legalább egy fejet dob és Bence egyet sem, vagy két fejet dob és Bence egyet:
+  $$\frac34 \cdot \frac12 + \frac14 \cdot \frac12 = \frac12.$$
+  Megint $\frac12$! Ez nem lehet véletlen – keressünk szimmetriát.</p>
+  <p><strong>Megoldás.</strong> Jelölje $A_f$, $A_i$ Anna fejeinek és írásainak, $B_f$, $B_i$ Bence fejeinek és írásainak a számát. Ekkor $A_f + A_i = n + 1$ és $B_f + B_i = n$, ezért
+  $$\begin{gathered} A_f \gt B_f \iff A_f \ge B_f + 1 \\ \iff (n+1) - A_i \ge n - B_i + 1 \\ \iff A_i \le B_i. \end{gathered}$$
+  Tehát az „Anna több fejet dob” esemény ellentettje éppen az „Anna több írást dob” ($A_i \gt B_i$) esemény: a két esemény közül pontosan az egyik következik be.</p>
+  <p>Most jön a szimmetria: az a bijekció, amely mind a $2n + 1$ érmét megfordítja (fej $\leftrightarrow$ írás), a $2^{2n+1}$ egyenlően valószínű kimenetelt egymás között permutálja, és az „Anna több fejet dob” eseményt az „Anna több írást dob” eseménybe viszi. A két esemény valószínűsége tehát egyenlő, összegük $1$, így mindkettő $\frac12$.</p>
+</div>
+
+<h2>Végtelen sok kimenetel: felváltva dobó játékosok</h2>
+<p>Anna és Bence felváltva dob egy szabályos kockával, Anna kezd. Aki először dob hatost, nyer. Mekkora valószínűséggel nyer Anna?</p>
+<p>Ennek a kísérletnek a kimenetelei: „a játék az első dobással ér véget”, „a másodikkal”, „a harmadikkal”, … – és elvileg az is, hogy soha. Az eseménytér végtelen, így a klasszikus modell nem alkalmazható. Ahhoz, hogy számolni tudjunk, a valószínűség harmadik (összeadási) axiómáját végtelen sok eseményre is ki kell terjeszteni, ahogy a <a href="../5/5-valszam-01.html">Kolmogorov-axiómák</a> tárgyalásánál a kitekintésben már jeleztük.</p>
+
+<div class="box def" data-title="végtelen sok kizáró esemény">
+  <p>Végtelen eseménytér esetén is megköveteljük: ha az $A_1, A_2, A_3, \ldots$ események páronként kizárják egymást, akkor az uniójuk valószínűsége a valószínűségeikből álló végtelen sor összege:
+  $$\P(A_1 \cup A_2 \cup \ldots) = \sum_{k=1}^{\infty} \P(A_k).$$
+  (A sor nemnegatív tagú, és részletösszegei a monotonitás miatt legfeljebb $1$-ek, így a sor mindig konvergens.)</p>
+</div>
+
+<div class="box lemma" data-title="nullává zsugorodó esemény">
+  <p>Ha egy $E$ eseményre van olyan $0 \le q \lt 1$ szám, hogy minden $n$ pozitív egészre $\P(E) \le q^n$, akkor $\P(E) = 0$.</p>
+</div>
+<div class="box proof">
+  <p>$\P(E)$ egy rögzített nemnegatív szám, amely a $0$-hoz tartó $(q^n)$ sorozat minden tagjánál kisebb vagy egyenlő. Ha $\P(E) \gt 0$ volna, akkor elég nagy $n$-re $q^n \lt \P(E)$ teljesülne, ellentmondás.</p>
+</div>
+
+<p>Ezt a segédtételt arra használjuk, hogy belássuk: a játék $1$ valószínűséggel véget ér. Ha ugyanis a játék soha nem ér véget, akkor az első $n$ dobás egyike sem hatos, ennek valószínűsége a dobások függetlensége miatt $\left(\frac56\right)^n$. Így $\P(\text{soha nem ér véget}) \le \left(\frac56\right)^n$ minden $n$-re, tehát ez a valószínűség $0$.</p>
+
+<div class="box example" data-title="felváltva dobnak – mértani sorral">
+  <p>Jelölje $V_k$ azt az eseményt, hogy a $k$-adik dobás az első hatos. Ekkor az első $k-1$ dobás nem hatos, a $k$-adik hatos, így a függetlenség miatt
+  $$\P(V_k) = \left(\frac56\right)^{k-1} \cdot \frac16.$$
+  Anna dobja a páratlan sorszámú dobásokat, ezért Anna pontosan akkor nyer, ha a $V_1, V_3, V_5, \ldots$ események egyike következik be. Ezek páronként kizárják egymást, így a végtelen sokra kiterjesztett összeadási szabály szerint
+  $$\P(\text{Anna nyer}) = \sum_{j=0}^{\infty} \left(\frac56\right)^{2j} \cdot \frac16.$$
+  Ez egy végtelen mértani sor $a_1 = \frac16$ első taggal és $q = \frac{25}{36}$ hányadossal; mivel $|q| \lt 1$, összege
+  $$\frac{\frac16}{1 - \frac{25}{36}} = \frac16 \cdot \frac{36}{11} = \frac{6}{11}.$$
+  Bence nyerési esélye ugyanígy
+  $$\sum_{j=0}^{\infty} \left(\frac56\right)^{2j+1} \cdot \frac16 = \frac56 \cdot \frac{6}{11} = \frac{5}{11}.$$
+  A két szám összege $1$ – ahogy annak lennie kell, hiszen a játék $1$ valószínűséggel véget ér.</p>
+  <p><strong>Mire figyeljünk?</strong> A kezdés előnye jelentős: $\frac{6}{11} \approx 0{,}545$. Bence esélye pontosan az Annáénak $\frac56$-szorosa, mert Bence minden „nyerő útja” egy Anna-féle nyerő út, amely elé egy sikertelen dobás kerül.</p>
+</div>
+
+<figure class="svg small">
+  <svg viewBox="0 0 360 200" role="img" aria-label="A felváltva dobós játék ábrája: Anna dob, egy hatod eséllyel nyer, öt hatod eséllyel Bence dob; Bence egy hatod eséllyel nyer, öt hatod eséllyel újra Anna dob.">
+    <defs>
+      <marker id="vsz2-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M0,0 L10,5 L0,10 z" fill="currentColor"/>
+      </marker>
+    </defs>
+    <rect x="25" y="78" width="110" height="40" rx="8" fill="var(--def-soft)" stroke="currentColor" stroke-width="1.5"/>
+    <text x="80" y="103" text-anchor="middle" font-size="15" fill="currentColor">Anna dob</text>
+    <rect x="225" y="78" width="110" height="40" rx="8" fill="var(--def-soft)" stroke="currentColor" stroke-width="1.5"/>
+    <text x="280" y="103" text-anchor="middle" font-size="15" fill="currentColor">Bence dob</text>
+    <rect x="25" y="156" width="110" height="34" rx="8" fill="none" stroke="var(--green)" stroke-width="2"/>
+    <text x="80" y="178" text-anchor="middle" font-size="15" fill="var(--green)" font-weight="700">Anna nyer</text>
+    <rect x="225" y="156" width="110" height="34" rx="8" fill="none" stroke="var(--red)" stroke-width="2"/>
+    <text x="280" y="178" text-anchor="middle" font-size="15" fill="var(--red)" font-weight="700">Bence nyer</text>
+    <line x1="135" y1="98" x2="223" y2="98" stroke="currentColor" stroke-width="1.6" marker-end="url(#vsz2-arr)"/>
+    <text x="179" y="90" text-anchor="middle" font-size="14" fill="currentColor">5/6</text>
+    <line x1="80" y1="118" x2="80" y2="154" stroke="currentColor" stroke-width="1.6" marker-end="url(#vsz2-arr)"/>
+    <text x="90" y="141" font-size="14" fill="currentColor">1/6</text>
+    <line x1="280" y1="118" x2="280" y2="154" stroke="currentColor" stroke-width="1.6" marker-end="url(#vsz2-arr)"/>
+    <text x="290" y="141" font-size="14" fill="currentColor">1/6</text>
+    <path d="M280,78 C280,18 80,18 80,76" fill="none" stroke="currentColor" stroke-width="1.6" marker-end="url(#vsz2-arr)"/>
+    <text x="180" y="28" text-anchor="middle" font-size="14" fill="currentColor">5/6</text>
+  </svg>
+  <figcaption>A játék „állapotai”. Két sikertelen dobás után a játék ugyanott tart, ahol a legelején: Anna következik, és a múlt semmit sem számít.</figcaption>
+</figure>
+
+<p>Az ábra egy másik, sokszor rövidebb megoldást sugall. Ha az első két dobás egyike sem hatos, akkor a játék <em>újrakezdődik</em>: ismét Anna dob, a további dobások ugyanolyan független dobások, és a szabályok is ugyanazok. Ezt az elvet a leckében sokszor használjuk, ezért külön megfogalmazzuk.</p>
+
+<div class="box note" data-title="az újrakezdés elve">
+  <p>Ha egy kísérlet független, egyforma lépésekből áll, és egy (pozitív valószínűségű) $B$ esemény után a játék hátralevő része <em>ugyanolyan szabályok szerint, ugyanabból a helyzetből</em> folytatódik, mint egy másik időpontban, akkor $B$ feltétele mellett a hátralevő rész bármely kérdésére ugyanaz a valószínűség érvényes, mint abban a helyzetben. Ennek oka, hogy a $B$ bekövetkezése a már megtett lépéseken múlik, a további lépések pedig ezektől függetlenek.</p>
+</div>
+
+<div class="box example" data-title="felváltva dobnak – önhasonlósággal">
+  <p>Legyen $p = \P(\text{Anna nyer})$. Az első két dobás eredménye szerint három, egymást kizáró eset van, és együtt kiadják a teljes eseményteret:</p>
+  <ul>
+    <li>Anna első dobása hatos ($\frac16$): Anna nyer.</li>
+    <li>Anna első dobása nem hatos, Bencéé hatos ($\frac56 \cdot \frac16$): Anna veszít.</li>
+    <li>Egyik sem hatos ($\frac{25}{36}$): a játék újrakezdődik, Anna az újrakezdés elve szerint ismét $p$ eséllyel nyer.</li>
+  </ul>
+  <p>A teljes valószínűség tétele szerint
+  $$p = \frac16 \cdot 1 + \frac{5}{36} \cdot 0 + \frac{25}{36} \cdot p,$$ amiből $p = \frac{6}{11}$.
+  Ez a számolás valójában a végtelen mértani sor összegképletének egy újabb levezetése: az $S = a + qS$ egyenlet megoldása $S = \frac{a}{1-q}$.</p>
+</div>
+
+<h2>Állapotok és átmenetek</h2>
+<p>Az előző példában a játék lefolyása szempontjából egyetlen dolog számított: ki következik. Sok versenyfeladatban hasonló a helyzet: a múltból csak kevés információ számít a jövő szempontjából. Ezt az információt nevezzük állapotnak.</p>
+
+<div class="box def" data-title="állapot, átmenet">
+  <p>Egy lépésekben zajló véletlen folyamat <strong>állapota</strong> egy adott pillanatban a múltnak az a (lehetőleg tömör) leírása, amely minden olyan információt tartalmaz, ami a további lefolyás szempontjából számít. Az $s$ állapotból a $t$ állapotba vezető <strong>átmenet valószínűsége</strong> $\P(s \to t)$ annak a valószínűsége, hogy a következő lépés után $t$-ben leszünk, feltéve, hogy most $s$-ben vagyunk.</p>
+</div>
+
+<p>Ha az állapotok jól vannak megválasztva, akkor az újrakezdés elve szerint mindegy, hogyan jutottunk egy állapotba: onnan a folyamat mindig ugyanúgy folytatódik. Ebből adódik a lecke központi módszere.</p>
+
+<div class="box method" data-title="feltételezés az első lépésre (valószínűségekre)">
+  <p>Jelölje $x_s$ annak a valószínűségét, hogy az $s$ állapotból indulva a folyamat a „jó” végállapotban ér véget. Ekkor a végállapotokra $x_{\text{jó}} = 1$, $x_{\text{rossz}} = 0$, minden más $s$ állapotra pedig
+  $$x_s = \sum_{t} \P(s \to t)\, x_t.$$</p>
+  <p><em>Indoklás:</em> az első lépés eredménye (melyik $t$-be jutunk) teljes eseményrendszert alkot; a teljes valószínűség tétele szerint $x_s$ a $t$-re vonatkozó feltételes valószínűségek súlyozott átlaga, és az újrakezdés elve szerint a $t$-be jutás feltétele mellett a jó végállapot valószínűsége $x_t$.</p>
+  <p>Az így kapott lineáris egyenletrendszert megoldjuk. A három lépés: <strong>(1)</strong> állapotok kitalálása, <strong>(2)</strong> átmenetek felírása (táblázat vagy ábra), <strong>(3)</strong> az egyenletrendszer megoldása.</p>
+</div>
+
+<div class="box example" data-title="FFI vagy FIF jön előbb?">
+  <p>Egy szabályos érmét addig dobálunk, amíg az FFI vagy az FIF sorozat (F: fej, I: írás) egymás utáni dobásokként meg nem jelenik. Anna nyer, ha az FFI jön előbb, Bence, ha az FIF. Kinek kedvez a játék?</p>
+  <p><strong>Első benyomás.</strong> Bármely három egymás utáni dobás $\frac18$ valószínűséggel FFI és $\frac18$ valószínűséggel FIF, így „fele-fele” tűnik a válasznak. Nem az!</p>
+  <p><strong>Állapotok.</strong> A dobássorozatból csak az számít, hogy a végén hogyan állunk a két minta építésében: melyik a leghosszabb olyan végződés, amely valamelyik minta eleje. Ezek a lehetséges kezdőszeletek (a minták elejei): semmi ($\emptyset$), F, FF, FI.</p>
+  <table class="compact">
+    <tr><th>állapot</th><th>F után</th><th>I után</th></tr>
+    <tr><td>$\emptyset$</td><td>F</td><td>$\emptyset$</td></tr>
+    <tr><td>F</td><td>FF</td><td>FI</td></tr>
+    <tr><td>FF</td><td>FF</td><td>Anna nyer</td></tr>
+    <tr><td>FI</td><td>Bence nyer</td><td>$\emptyset$</td></tr>
+  </table>
+  <p>(Például az FF állapotban egy újabb fej után a vég FFF, ennek leghosszabb „hasznos” végződése FF; a FI állapotban egy írás után a vég FII, ebből semmi sem használható.)</p>
+  <p><strong>Egyenletek.</strong> Jelölje $x_s$ Anna nyerési esélyét az $s$ állapotból. Minden átmenet $\frac12$ valószínűségű:
+  $$\begin{aligned}
+  x_{\emptyset} &= \tfrac12 x_{\mathrm F} + \tfrac12 x_{\emptyset},\\
+  x_{\mathrm F} &= \tfrac12 x_{\mathrm{FF}} + \tfrac12 x_{\mathrm{FI}},\\
+  x_{\mathrm{FF}} &= \tfrac12 x_{\mathrm{FF}} + \tfrac12 \cdot 1,\\
+  x_{\mathrm{FI}} &= \tfrac12 \cdot 0 + \tfrac12 x_{\emptyset}.
+  \end{aligned}$$
+  A harmadikból $x_{\mathrm{FF}} = 1$ (FF után az FFI biztosan előbb jön: a fejek sora addig tart, amíg egy írás be nem fejezi). Az elsőből $x_\emptyset = x_{\mathrm F}$, a negyedikből $x_{\mathrm{FI}} = \frac12 x_{\mathrm F}$. A második egyenletbe írva
+  $$x_{\mathrm F} = \frac12 + \frac14 x_{\mathrm F}, \qquad x_{\mathrm F} = \frac23.$$
+  Anna tehát $\frac23$ eséllyel nyer.</p>
+  <p><strong>Miért?</strong> Mindkét minta F-fel kezdődik. Az első F után a következő dobás dönt: ha F, akkor FF-ben vagyunk, ahonnan Anna biztosan nyer; ha I, akkor FI-ben, ahonnan Bencének még egy F kell, és ha az sem jön, minden kezdődik elölről. Anna mintája „tartósabb” előnyt ad.</p>
+</div>
+
+<div class="box history">
+  <p>Az ilyen „melyik minta jön előbb” játékokat Walter Penney írta le 1969-ben. Meglepő tény: három hosszúságú mintáknál bármit is választ az első játékos, a második mindig tud olyan mintát választani, amelyik nagyobb eséllyel jön előbb. A „jobbik minta” reláció tehát nem tranzitív, akár a kő–papír–olló.</p>
+</div>
+
+<h2>Várható idő rekurzióval</h2>
+<p>A második bevezető kérdés nem valószínűséget, hanem várható értéket kérdez: átlagosan hány dobás kell. Ehhez a teljes valószínűség tételének egy várható értékes változatára lesz szükség.</p>
+
+<h3>Feltételes várható érték</h3>
+<div class="box def" data-title="feltételes várható érték">
+  <p>Legyen $X$ valószínűségi változó és $B$ egy pozitív valószínűségű esemény. Az $X$ <strong>$B$ feltétel melletti várható értéke</strong> az $X$ várható értéke a $\P(\,\cdot \mid B)$ valószínűség szerint számolva:
+  $$\E(X \mid B) = \sum_{x} x \cdot \P(X = x \mid B),$$
+  ahol az összegzés $X$ lehetséges értékein fut.</p>
+</div>
+<p>Mivel a $\P(\,\cdot \mid B)$ maga is valószínűség, a várható érték minden tulajdonsága érvényes rá; például $\E(X + c \mid B) = \E(X \mid B) + c$ bármely $c$ számra. A várakozási idők (hány dobás kell valamihez) végtelen sok értéket vehetnek fel; ilyenkor a várható érték – ahogy az előző leckében a geometriai eloszlásnál láttuk – végtelen sor összege. Ebben a leckében minden ilyen változó nemnegatív egész értékű, így a sor nemnegatív tagú: vagy konvergens, vagy a részletösszegei $+\infty$-be tartanak. Az utóbbi esetben $X$-nek nincs véges várható értéke; ezt röviden úgy is mondjuk, hogy a várható érték végtelen.</p>
+
+<h3>Súlyozott átlagok átlaga</h3>
+<p>Egy iskola $9.$ évfolyamán az A osztály $30$ tanulójának átlaga egy dolgozatban $3{,}6$, a B osztály $20$ tanulójáé $4{,}1$. Mennyi az évfolyamátlag? Nem $\frac{3{,}6 + 4{,}1}{2}$, hanem az osztályátlagok <em>létszámmal súlyozott</em> átlaga:
+$$\frac{30 \cdot 3{,}6 + 20 \cdot 4{,}1}{50} = \frac{30}{50} \cdot 3{,}6 + \frac{20}{50} \cdot 4{,}1 = 3{,}8.$$
+Ha egy tanulót véletlenszerűen választunk és $X$ a jegye, akkor $\frac{30}{50}$ és $\frac{20}{50}$ annak a valószínűsége, hogy az A, illetve a B osztályból való, $3{,}6$ és $4{,}1$ pedig a feltételes várható értékek. A következő tétel ugyanezt mondja általánosan.</p>
+
+<div class="box thm" data-title="teljes várható érték tétele">
+  <p>Legyen $X$ véges sok értékű, vagy nemnegatív egész értékű valószínűségi változó. Ha a $B_1, B_2, \ldots, B_n$ események teljes eseményrendszert alkotnak (páronként kizárják egymást, uniójuk $\Omega$), és mindegyikük valószínűsége pozitív, akkor
+  $$\E(X) = \sum_{i=1}^{n} \P(B_i)\, \E(X \mid B_i).$$</p>
+</div>
+<div class="box proof">
+  <p>$X$ minden lehetséges $x$ értékére a teljes valószínűség tétele szerint
+  $$\P(X = x) = \sum_{i=1}^{n} \P(B_i)\, \P(X = x \mid B_i).$$
+  Szorozzuk meg $x$-szel, és összegezzük $X$ összes lehetséges értékére:
+  $$\begin{aligned}
+  \E(X) &= \sum_x x \sum_{i=1}^{n} \P(B_i)\, \P(X = x \mid B_i)\\
+  &= \sum_{i=1}^{n} \P(B_i) \sum_x x\, \P(X = x \mid B_i)\\
+  &= \sum_{i=1}^{n} \P(B_i)\, \E(X \mid B_i).
+  \end{aligned}$$
+  A középső lépésben a két összegzés sorrendjét cseréltük fel. Ha $X$-nek véges sok értéke van, ez véges összegek átrendezése. Ha végtelen sok (és $X$ nemnegatív egész értékű), akkor az $x$ szerinti összegek nemnegatív tagú végtelen sorok. Ha $\E(X)$ véges, akkor minden $\E(X \mid B_i)$ sor is konvergens: $\P(B_i)\,\P(X = x \mid B_i) \le \P(X = x)$, így a sor részletösszegei legfeljebb $\frac{\E(X)}{\P(B_i)}$-k, és monoton nőnek. A részletösszegekre a csere szintén csak véges összegek átrendezése, utána pedig $n$ darab konvergens sorozat összegének határértékét vesszük, ami a határértékek összege. (Az egyenlőség akkor is érvényes, ha mindkét oldal végtelen.)</p>
+</div>
+
+<p>Az állapotokra alkalmazva a tétel a várható idők kiszámítására ad módszert. Jelölje $e_s$, hogy az $s$ állapotból indulva átlagosan hány lépés kell a végállapotig. Ha $Y$ a hátralevő lépések száma, akkor $Y = 1 + Y'$, ahol $Y'$ az első lépés utáni hátralevő lépések száma. A $t$-be lépés feltétele mellett az újrakezdés elve szerint $\E(Y' \mid s \to t) = e_t$, így $\E(Y \mid s \to t) = 1 + e_t$. A tétel szerint:</p>
+
+<div class="box method" data-title="feltételezés az első lépésre (várható időkre)">
+  <p>A végállapotokra $e_{\text{vég}} = 0$, minden más $s$ állapotra
+  $$e_s = 1 + \sum_t \P(s \to t)\, e_t.$$
+  Az „$1 +$” a most megtett lépés; ezt felejtik el a leggyakrabban. A módszer csak akkor ad helyes eredményt, ha a várható értékek végesek (lásd lejjebb).</p>
+</div>
+
+<div class="box example" data-title="várakozás az első hatosra">
+  <p>Átlagosan hány dobás kell az első hatosig? Egyetlen nem-végállapot van (még nem dobtunk hatost), legyen ebből a várható idő $e$. Az első dobás $\frac16$ eséllyel hatos (vége), $\frac56$ eséllyel nem (újrakezdés):
+  $$e = 1 + \frac16 \cdot 0 + \frac56 \cdot e, \qquad e = 6.$$
+  Ez megegyezik az előző leckében kapott $\frac1p$ képlettel. Ott egy végtelen sort kellett összegezni, itt egyetlen egyenlet elég (ha már tudjuk, hogy $e$ véges).</p>
+</div>
+
+<div class="box example" data-title="két hatos egymás után">
+  <p>Átlagosan hány dobás kell ahhoz, hogy két egymás utáni dobás hatos legyen?</p>
+  <p><strong>Állapotok.</strong> A jövő szempontjából csak az számít, hogy az utolsó dobás hatos volt-e. Legyen $S_0$ az az állapot, amelyben az utolsó dobás nem hatos (vagy még nem dobtunk), $S_1$ az, amelyben az utolsó dobás hatos (de még nem volt két egymás utáni hatos), és a végállapot az, amikor megvan a két hatos.</p>
+</div>
+
+<figure class="svg">
+  <svg viewBox="0 0 400 200" role="img" aria-label="Állapotábra: S0-ból öt hatod eséllyel S0-ba, egy hatod eséllyel S1-be; S1-ből öt hatod eséllyel S0-ba, egy hatod eséllyel a végállapotba.">
+    <circle cx="62" cy="105" r="28" fill="var(--def-soft)" stroke="currentColor" stroke-width="1.6"/>
+    <text x="62" y="111" text-anchor="middle" font-size="18" fill="currentColor" font-style="italic">S<tspan font-size="13" dy="4" font-style="normal">0</tspan></text>
+    <circle cx="212" cy="105" r="28" fill="var(--def-soft)" stroke="currentColor" stroke-width="1.6"/>
+    <text x="212" y="111" text-anchor="middle" font-size="18" fill="currentColor" font-style="italic">S<tspan font-size="13" dy="4" font-style="normal">1</tspan></text>
+    <circle cx="350" cy="105" r="28" fill="none" stroke="var(--green)" stroke-width="2"/>
+    <circle cx="350" cy="105" r="23" fill="none" stroke="var(--green)" stroke-width="1.5"/>
+    <text x="350" y="110" text-anchor="middle" font-size="15" fill="var(--green)" font-weight="700">vége</text>
+    <path d="M46,82 C22,25 102,25 78,82" fill="none" stroke="currentColor" stroke-width="1.6" marker-end="url(#vsz2-arr)"/>
+    <text x="62" y="28" text-anchor="middle" font-size="15" fill="currentColor">5/6</text>
+    <path d="M88,92 Q137,62 184,92" fill="none" stroke="currentColor" stroke-width="1.6" marker-end="url(#vsz2-arr)"/>
+    <text x="137" y="64" text-anchor="middle" font-size="15" fill="currentColor">1/6</text>
+    <path d="M186,118 Q137,148 90,118" fill="none" stroke="currentColor" stroke-width="1.6" marker-end="url(#vsz2-arr)"/>
+    <text x="137" y="150" text-anchor="middle" font-size="15" fill="currentColor">5/6</text>
+    <line x1="240" y1="105" x2="320" y2="105" stroke="currentColor" stroke-width="1.6" marker-end="url(#vsz2-arr)"/>
+    <text x="280" y="96" text-anchor="middle" font-size="15" fill="currentColor">1/6</text>
+    <text x="62" y="172" text-anchor="middle" font-size="14" fill="var(--fg-muted)">az utolsó</text>
+    <text x="62" y="189" text-anchor="middle" font-size="14" fill="var(--fg-muted)">nem hatos</text>
+    <text x="212" y="172" text-anchor="middle" font-size="14" fill="var(--fg-muted)">az utolsó</text>
+    <text x="212" y="189" text-anchor="middle" font-size="14" fill="var(--fg-muted)">hatos</text>
+    <text x="350" y="172" text-anchor="middle" font-size="14" fill="var(--fg-muted)">megvan</text>
+    <text x="350" y="189" text-anchor="middle" font-size="14" fill="var(--fg-muted)">a 66</text>
+  </svg>
+  <figcaption>A „két hatos egymás után” folyamat állapotai és átmenetei. A nyilakon az átmenetek valószínűsége áll: hatos dobásra jobbra lépünk, más dobásra vissza $S_0$-ba.</figcaption>
+</figure>
+
+<div class="box example" data-title="két hatos egymás után – folytatás">
+  <p><strong>Egyenletek.</strong> Legyen $e_0$ és $e_1$ a várható hátralevő dobásszám $S_0$-ból, illetve $S_1$-ből. A módszer szerint
+  $$\begin{aligned}
+  e_0 &= 1 + \tfrac16\, e_1 + \tfrac56\, e_0,\\
+  e_1 &= 1 + \tfrac16 \cdot 0 + \tfrac56\, e_0.
+  \end{aligned}$$
+  Az elsőből $\frac16 e_0 = 1 + \frac16 e_1$, azaz $e_0 = 6 + e_1$. Ezt a másodikba írva $e_1 = 1 + \frac56(6 + e_1) = 6 + \frac56 e_1$, tehát $e_1 = 36$ és $e_0 = 42$.</p>
+  <p>Mivel a kezdőállapot $S_0$, <strong>átlagosan $42$ dobás kell</strong>.</p>
+  <p><strong>Összehasonlítás.</strong></p>
+  <ul>
+    <li>Két hatoshoz, ha nem kell egymás után lenniük: $6 + 6 = 12$ dobás (a várható érték linearitása: az első hatosig és onnan a másodikig átlagosan $6$–$6$ dobás kell).</li>
+    <li>Egy hatos, majd közvetlenül utána egy ötös (65): ugyanígy felírva ($S_1$: az utolsó dobás hatos) $e_0 = 1 + \frac16 e_1 + \frac56 e_0$ és $e_1 = 1 + \frac16 e_1 + \frac46 e_0$, amiből $e_1 = 30$, $e_0 = 36$.</li>
+  </ul>
+  <p><strong>Miért tart tovább a 66, mint a 65?</strong> Mindkét mintánál az első hatos után $\frac16$ az esély a befejezésre. A különbség a kudarcban van: a 66-ra várva egy rossz második dobás mindig $S_0$-ba visz vissza, a 65-re várva viszont a „rossz” dobások egyike (a hatos) $S_1$-ben tart, vagyis nem kell újra hatosra várni. Az önmagával átfedő minta lassabban jön.</p>
+</div>
+
+<details class="more"><summary>Miért véges a várható érték?</summary>
+  <p>Legyen $X$ a két egymás utáni hatosig szükséges dobások száma. Osszuk a dobásokat párokra: (1., 2.), (3., 4.), … Ha $X \gt 2m$, akkor az első $m$ pár egyike sem 66, és mivel a párok függetlenek, $\P(X \gt 2m) \le q^m$, ahol $q = \frac{35}{36}$.</p>
+  <p>Ha $k = 2m + 1$ vagy $k = 2m + 2$, akkor $\P(X = k) \le \P(X \gt 2m) \le q^m$. Így a $k = 2m+1$ és a $k = 2m+2$ indexű tag együtt legfeljebb $\big((2m+1) + (2m+2)\big)q^m = (4m+3)q^m$, és a várható értéket adó sor részletösszegei felülről becsülhetők:
+  $$\sum_{k=1}^{2M} k\,\P(X = k) \le \sum_{m=0}^{M-1} (4m + 3)\, q^m.$$
+  Az előző leckében láttuk, hogy az $1 - q$ paraméterű geometriai eloszlás várható értéke, $\sum_{m=1}^{\infty} m\, q^{m-1}(1-q)$, véges; ezért $\sum_{m} m\, q^{m}$ is konvergens. A mértani sor is konvergens, így a jobb oldal korlátos. A bal oldal $M$-ben monoton nő, tehát a monoton korlátos sorozatok tétele szerint konvergens: $\E(X)$ véges.</p>
+  <p>Ugyanez a „blokkos” becslés működik minden olyan folyamatnál, ahol van egy rögzített $L$ hosszúság és egy $\delta \gt 0$ szám úgy, hogy bármely állapotból $L$ lépésen belül legalább $\delta$ valószínűséggel végállapotba érünk. A leckében szereplő összes várakozási idő ilyen.</p>
+</details>
+
+<h2>Bolyongás és a tönkremenés</h2>
+<p>Anna és Bence pénzfeldobós játékot játszik. Minden körben feldobnak egy szabályos érmét; fej esetén Bence ad Annának $1$ tallért, írás esetén Anna Bencének. Annának kezdetben $k$, Bencének $N - k$ tallérja van, ahol $0 \lt k \lt N$. A játék akkor ér véget, ha valamelyikük pénze elfogy (<strong>tönkremegy</strong>). Mekkora valószínűséggel nyeri el Anna az összes pénzt?</p>
+
+<div class="box def" data-title="bolyongás">
+  <p>Egy pont a $0, 1, \ldots, N$ egész számokon lépked: minden lépésben egymástól függetlenül $\frac12$ valószínűséggel eggyel jobbra, $\frac12$ valószínűséggel eggyel balra lép. Ha a $0$-ba vagy az $N$-be ér, megáll (ezek az <strong>elnyelő végpontok</strong>). Ezt a folyamatot <strong>(szimmetrikus) bolyongásnak</strong> nevezzük. A tönkremenési játékban Anna pénze éppen ilyen bolyongást végez, a $k$ pontból indulva.</p>
+</div>
+
+<div class="box lemma" data-title="a játék véget ér">
+  <p>A bolyongás bármely kezdőpontból $1$ valószínűséggel eléri valamelyik végpontot.</p>
+</div>
+<div class="box proof">
+  <p>Osszuk a lépéseket $N$ hosszú blokkokra. Ha egy blokk mind az $N$ lépése jobbra lép, akkor a blokk végére a pont biztosan elérte az $N$-et (ha addig meg nem állt). Egy blokk ilyen $2^{-N}$ valószínűséggel, és a blokkok függetlenek. Ha a játék az első $m$ blokk alatt nem ér véget, akkor egyik blokk sem volt ilyen, ennek valószínűsége $(1 - 2^{-N})^m$. A végtelen sokáig tartó játék valószínűsége tehát minden $m$-re legfeljebb $(1 - 2^{-N})^m$, így a nullává zsugorodó eseményről szóló segédtétel szerint $0$.</p>
+</div>
+
+<div class="box thm" data-title="a tönkremenés valószínűsége">
+  <p>Jelölje $p_k$ annak a valószínűségét, hogy a $k$ pontból induló bolyongás az $N$-ben ér véget (Anna nyer). Ekkor
+  $$p_k = \frac{k}{N} \qquad (k = 0, 1, \ldots, N).$$
+  Anna tehát $\frac{N-k}{N}$ valószínűséggel megy tönkre.</p>
+</div>
+<div class="box proof">
+  <p>A végpontokban $p_0 = 0$ és $p_N = 1$. Ha $1 \le k \le N - 1$, akkor feltételezzük az első lépést: $\frac12$ eséllyel $k+1$-be, $\frac12$ eséllyel $k-1$-be lépünk, és onnan az újrakezdés elve szerint a nyerési esély $p_{k+1}$, illetve $p_{k-1}$. A teljes valószínűség tétele szerint
+  $$p_k = \frac{p_{k-1} + p_{k+1}}{2} \qquad (1 \le k \le N - 1).$$
+  Ez azt jelenti, hogy a $p_0, p_1, \ldots, p_N$ sorozat minden belső tagja a két szomszédjának számtani közepe. Átrendezve $p_{k+1} - p_k = p_k - p_{k-1}$, vagyis az egymás utáni különbségek egyenlők: a sorozat <a href="../5/5-fuggveny-06.html">számtani sorozat</a>. Ha a differenciája $d$, akkor $p_k = p_0 + kd = kd$, és $p_N = Nd = 1$ miatt $d = \frac1N$. Így $p_k = \frac kN$.</p>
+</div>
+
+<p>A tétel szerint egy igazságos játékban a nyerési esély egyenesen arányos a kezdőtőkével. Ha Bence nagyon gazdag (a kaszinó), vagyis $N$ sokkal nagyobb $k$-nál, akkor Anna szinte biztosan tönkremegy – annak ellenére, hogy minden egyes kör igazságos.</p>
+
+<div class="box thm" data-title="a játék várható hossza">
+  <p>Jelölje $D_k$ a $k$ pontból induló bolyongás végpontba éréséig megtett lépések várható számát. Ekkor
+  $$D_k = k(N - k) \qquad (k = 0, 1, \ldots, N).$$</p>
+</div>
+<div class="box proof">
+  <p>A $D_k$ értékek végesek: a segédtétel bizonyításában használt blokkos becslés, a „Miért véges a várható érték?” kitekintésben leírt módon, ezt adja. A végpontokban $D_0 = D_N = 0$, belül ($1 \le k \le N - 1$) az első lépésre feltételezve
+  $$D_k = 1 + \frac{D_{k-1} + D_{k+1}}{2}.$$
+  <strong>A képlet megfelel.</strong> Az $f(k) = k(N-k)$ függvényre $f(0) = f(N) = 0$. A szorzásokat elvégezve $f(k-1) = f(k) + 2k - N - 1$ és $f(k+1) = f(k) - 2k + N - 1$, így $f(k-1) + f(k+1) = 2f(k) - 2$, és
+  $$\begin{aligned}1 + \frac{f(k-1) + f(k+1)}{2} &= 1 + f(k) - 1\\ &= f(k).\end{aligned}$$</p>
+  <p><strong>Más nem felel meg.</strong> Legyen $g_k = D_k - f(k)$. Kivonva a két rekurziót, az $1$-esek kiesnek: $g_k = \frac{g_{k-1} + g_{k+1}}{2}$, és $g_0 = g_N = 0$. Az előző bizonyítás szerint $(g_k)$ számtani sorozat, amelynek első és utolsó tagja $0$, tehát minden tagja $0$. Így $D_k = k(N-k)$.</p>
+</div>
+
+<p>Például ha Annának és Bencének is $5$ tallérja van, a játék átlagosan $5 \cdot 5 = 25$ körig tart, és Anna $\frac12$ eséllyel nyer. Ha Annának $1$, Bencének $9$ tallérja van, Anna csak $\frac1{10}$ eséllyel nyer, és a játék átlagosan $1 \cdot 9 = 9$ körig tart. Az alábbi ábrán ezt kísérletileg is ellenőrizheted.</p>
+
+<figure class="geo" data-bbox="-12,19,104,-7.6" data-keepaspect="false" data-ratio="1.3" data-hint="Állítsd be a csúszkákkal a teljes pénzt (N) és Anna kezdő pénzét (k), aztán játssz egy vagy kétszáz játékot!">
+  <script type="text/geo">
+    const narrow = b.canvasWidth < 480, fs = narrow ? 12 : 14;
+    const T = {fixed: true, highlight: false};
+    const sOpt = {withLabel: false, snapWidth: 1, highlight: false, withTicks: false};
+    const sN = b.create('slider', [[14, -2.0], [72, -2.0], [2, 10, 12]], sOpt);
+    const sK = b.create('slider', [[14, -4.0], [72, -4.0], [1, 3, 9]], sOpt);
+    const N = () => Math.round(sN.Value());
+    const K = () => Math.min(Math.round(sK.Value()), N() - 1);
+    // a k csúszka tartománya mindig 1 … N − 1, így a gomb helyzete egyezik a kiírt értékkel
+    let kMax = 9;
+    const fitK = () => {
+      if (kMax === N() - 1) return;
+      const v = K(); kMax = N() - 1;
+      sK.setMax(kMax); sK.setValue(v); b.update();
+    };
+    sN.on('drag', fitK);
+    sN.on('up', fitK);
+    const key = () => N() + ',' + K();
+    b.create('text', [-11, -2.0, () => 'N = ' + N()], {...T, anchorY: 'middle', fontSize: fs});
+    b.create('text', [-11, -4.0, () => 'k = ' + K()], {...T, anchorY: 'middle', fontSize: fs});
+    b.create('text', [76, -2.0, 'teljes pénz'], {...T, anchorY: 'middle', fontSize: fs - 1, strokeColor: C.muted});
+    b.create('text', [76, -4.0, 'Anna pénze'], {...T, anchorY: 'middle', fontSize: fs - 1, strokeColor: C.muted});
+    for (let y = 1; y <= 11; y++) {
+      b.create('segment', [[0, y], [100, y]], {...T, strokeColor: C.grid, strokeWidth: 1, visible: () => y < N()});
+    }
+    b.create('segment', [[0, 0], [100, 0]], {...T, strokeColor: C.red, strokeWidth: 2.5});
+    b.create('segment', [[0, () => N()], [100, () => N()]], {...T, strokeColor: C.green, strokeWidth: 2.5});
+    b.create('segment', [[0, 0], [0, () => N()]], {...T, strokeColor: C.muted, strokeWidth: 1});
+    b.create('text', [-1.5, 0, '0'], {...T, anchorX: 'right', anchorY: 'middle', fontSize: fs, strokeColor: C.red});
+    b.create('text', [-1.5, () => N(), () => String(N())], {...T, anchorX: 'right', anchorY: 'middle', fontSize: fs, strokeColor: C.green});
+    b.create('text', [-2.6, () => K(), () => String(K())], {...T, anchorX: 'right', anchorY: 'middle', fontSize: fs, strokeColor: C.blue,
+      visible: () => K() > 0.9 && K() < N() - 0.9});
+    b.create('text', [100, () => N() + 0.75, 'Anna mindent elnyert'], {...T, anchorX: 'right', anchorY: 'middle', fontSize: fs - 1, strokeColor: C.green});
+    b.create('text', [100, -0.75, 'Anna tönkrement'], {...T, anchorX: 'right', anchorY: 'middle', fontSize: fs - 1, strokeColor: C.red});
+    let path = [], pathKey = '';
+    let st = {key: '', g: 0, w: 0, t: 0};
+    const run = () => {
+      const n = N(); let p = K(); const P = [p];
+      while (p > 0 && p < n) { p += Math.random() < 0.5 ? 1 : -1; P.push(p); }
+      return P;
+    };
+    const curve = b.create('curve', [[0], [0]], {...T, strokeColor: C.blue, strokeWidth: narrow ? 2 : 2.5});
+    curve.updateDataArray = function () {
+      if (pathKey !== key()) { this.dataX = []; this.dataY = []; return; }
+      const L = Math.max(100, path.length - 1);
+      this.dataX = path.map((_, i) => i * 100 / L);
+      this.dataY = path.slice();
+    };
+    b.create('point', [0, () => K()], {...T, name: '', size: 4, color: C.blue});
+    const f2 = (x) => x.toFixed(2).replace('.', ',');
+    const f1 = (x) => x.toFixed(1).replace('.', ',');
+    b.create('text', [-11, 17.6, () => 'Elmélet:  k/N = ' + f2(K() / N()) + ',   k(N − k) = ' + K() * (N() - K())],
+      {...T, anchorY: 'middle', fontSize: fs});
+    b.create('text', [-11, 16.0, () => (st.key === key() && st.g > 0)
+      ? 'Szimuláció (' + st.g + ' játék):  Anna nyert ' + f1(100 * st.w / st.g) + '%-ban'
+      : 'Szimuláció: még nincs játék ezekkel az adatokkal'], {...T, anchorY: 'middle', fontSize: fs});
+    b.create('text', [-11, 14.4, () => (st.key === key() && st.g > 0)
+      ? 'átlagos hossz: ' + f1(st.t / st.g) + ' lépés;  utolsó játék: ' + (path.length - 1) + ' lépés'
+      : ''], {...T, anchorY: 'middle', fontSize: fs});
+    const play = (m) => {
+      if (st.key !== key()) st = {key: key(), g: 0, w: 0, t: 0};
+      for (let i = 0; i < m; i++) {
+        const P = run(); st.g++; st.t += P.length - 1; if (P[P.length - 1] > 0) st.w++;
+        path = P;
+      }
+      pathKey = key(); b.update();
+    };
+    const bx = narrow ? [-11, 26, 62] : [-11, 22, 55];
+    b.create('button', [bx[0], -6.2, 'Egy játék', () => play(1)], {fixed: true, fontSize: fs});
+    b.create('button', [bx[1], -6.2, '200 játék', () => play(200)], {fixed: true, fontSize: fs});
+    b.create('button', [bx[2], -6.2, 'Törlés', () => { st = {key: '', g: 0, w: 0, t: 0}; path = []; b.update(); }], {fixed: true, fontSize: fs});
+    play(200);
+  </script>
+  <figcaption>Anna pénzének útja a játék során (vízszintesen az idő, függőlegesen Anna pénze). A piros vonal a tönkremenés, a zöld a teljes nyerés. Hosszú játékoknál az idő tengelye összenyomódik, hogy az egész út elférjen. A kétszáz játék relatív gyakorisága általában néhány százalékon belül van a $\frac kN$ értéktől, az átlagos hossz pedig a $k(N-k)$ értéktől.</figcaption>
+</figure>
+
+<div class="box example" data-title="a bolha biztosan odaér – de a várható idő végtelen">
+  <p>Egy bolha a számegyenes egész pontjain ugrál, minden ugrással $\frac12$–$\frac12$ eséllyel eggyel balra vagy jobbra. Az $1$-ből indul. Eléri-e valamikor a $0$-t?</p>
+  <p><strong>Valószínűség.</strong> Rögzítsünk egy tetszőleges $N \ge 2$ egészet. Ha a bolha soha nem éri el a $0$-t, akkor két eset lehet: vagy az $N$-et éri el előbb, mint a $0$-t, vagy örökké a $0$ és az $N$ között marad. Az első eset valószínűsége a tönkremenési tétel szerint ($k = 1$) éppen $\frac1N$, a másodiké a segédtétel szerint $0$. Így $\P(\text{soha nem éri el a } 0\text{-t}) \le \frac1N$ minden $N$-re, tehát ez a valószínűség $0$: a bolha $1$ valószínűséggel eléri a $0$-t.</p>
+  <p><strong>Várható idő.</strong> Tegyük fel, hogy az $1$-ből a $0$-ig tartó út várható hossza egy véges $e$ szám. Egy lépés után a bolha $\frac12$ eséllyel a $0$-ban van, $\frac12$ eséllyel a $2$-ben. A $2$-ből a $0$-ba úgy jut el, hogy előbb az $1$-be ér (ez a helyzet eltolva ugyanaz, mint az $1$-ből a $0$-ba jutás, várhatóan $e$ lépés), aztán onnan a $0$-ba (újra $e$). Így
+  $$e = 1 + \frac12 \cdot 0 + \frac12 \cdot 2e = 1 + e,$$
+  ami lehetetlen. Tehát a várható idő végtelen: a bolha $1$ valószínűséggel eléri a $0$-t, de az addig eltelt idő várható értéke nem véges szám.</p>
+</div>
+
+<div class="box warn">
+  <p>Az előző példa tanulsága: <strong>a várható időkre felírt rekurzió csak akkor használható, ha tudjuk, hogy a várható értékek végesek.</strong> Ha a végességet nem ellenőrizzük, az egyenletrendszernek lehet „megoldása”, amely mégsem a keresett mennyiség, vagy (mint itt) ellentmondásra jutunk. Véges sok állapotnál a blokkos becslés általában gyorsan elintézi a kérdést.</p>
+</div>
+
+<div class="box history">
+  <p>A tönkremenés problémáját Blaise Pascal vetette fel 1656-ban egy Fermat-nak írt levelében, és Christiaan Huygens is felvette 1657-ben megjelent, a szerencsejátékok számításáról szóló könyvének feladatai közé. Az egyenlőtlen esélyű játékra vonatkozó általános képletet Jacob Bernoulli és Abraham de Moivre munkáiban találjuk meg (lásd a feladatokat).</p>
+</div>
+
+<h2>A feltételes valószínűség csapdái</h2>
+<p>A feltételes valószínűség formálisan egyszerű: $\P(A \mid B) = \frac{\P(A \cap B)}{\P(B)}$. A csapda szinte mindig abban van, hogy <em>mi pontosan a feltétel</em> – vagyis milyen eljárás (protokoll) révén jutott el hozzánk az információ.</p>
+
+<h3>Monty Hall</h3>
+<p>Fogalmazzuk meg a bevezető harmadik kérdését pontosan:</p>
+<ol>
+  <li>Az autó egyforma eséllyel van a három ajtó bármelyike mögött.</li>
+  <li>Te választasz egy ajtót, mondjuk az $1.$-t.</li>
+  <li>A műsorvezető tudja, hol az autó, és <em>mindig</em> kinyit egy olyan ajtót, amelyet nem te választottál, és amely mögött kecske van. Ha két ilyen ajtó is van, egyforma eséllyel választ közülük.</li>
+  <li>Ezután <em>mindig</em> felajánlja a cserét.</li>
+</ol>
+
+<div class="box example" data-title="Monty Hall megoldása">
+  <p>Jelölje $A_i$, hogy az autó az $i$-edik ajtó mögött van, és $H$ azt, hogy a műsorvezető a $3.$ ajtót nyitja ki. A szabályok szerint
+  $$\begin{gathered}\P(H \mid A_1) = \frac12, \qquad \P(H \mid A_2) = 1,\\ \P(H \mid A_3) = 0.\end{gathered}$$
+  (Ha az autó az $1.$ mögött van, a $2.$ és a $3.$ közül sorsol; ha a $2.$ mögött, csak a $3.$-at nyithatja; ha a $3.$ mögött, azt nem nyithatja.) A teljes valószínűség tétele szerint
+  $$\P(H) = \frac13 \cdot \frac12 + \frac13 \cdot 1 + \frac13 \cdot 0 = \frac12,$$
+  a Bayes-tétel szerint pedig
+  $$\begin{gathered}\P(A_2 \mid H) = \frac{\frac13 \cdot 1}{\frac12} = \frac23,\\ \P(A_1 \mid H) = \frac{\frac13 \cdot \frac12}{\frac12} = \frac13.\end{gathered}$$
+  <strong>Cserével $\frac23$, maradással $\frac13$ az esély.</strong></p>
+  <p><strong>Rövidebben.</strong> A csere pontosan akkor nyer, ha az első választásod rossz volt – hiszen akkor a műsorvezető a másik kecskét mutatja meg, és a megmaradó ajtó mögött az autó áll. Az első választás $\frac23$ eséllyel rossz.</p>
+  <p><strong>Hol a csapda?</strong> „Két csukott ajtó maradt, tehát fele-fele.” Ez a szimmetria hamis: a két csukott ajtó nem egyforma szerepű. A te ajtódat a műsorvezető semmiképp sem nyithatta ki, a másikat viszont kinyithatta volna, ha kecske van mögötte – az, hogy nem nyitotta ki, információ. A szimmetria-elv csak olyan bijekcióval használható, amely a kísérlet <em>egész</em> leírását, a műsorvezető viselkedését is beleértve, változatlanul hagyja.</p>
+</div>
+
+<div class="box example" data-title="a tudatlan műsorvezető">
+  <p>Változtassunk egyetlen szabályon: a műsorvezető <em>nem tudja</em>, hol az autó, és a két másik ajtó közül véletlenszerűen nyit ki egyet. Most is kecske bukkant fel a $3.$ ajtó mögött. Érdemes-e cserélni?</p>
+  <p>Legyen $H'$ az az esemény, hogy a $3.$ ajtót nyitja ki és mögötte kecske van. Ekkor
+  $$\begin{gathered}\P(H' \mid A_1) = \frac12, \qquad \P(H' \mid A_2) = \frac12,\\ \P(H' \mid A_3) = 0,\end{gathered}$$
+  így $\P(H') = \frac13$ és
+  $$\P(A_2 \mid H') = \frac{\frac13 \cdot \frac12}{\frac13} = \frac12.$$
+  Most tényleg fele-fele! A látott kép ugyanaz, mint az eredeti játékban, de az információt más eljárás hozta létre, és ezért más a jelentése. (Az esetek harmadában ez a műsorvezető az autót „leplezi le”, és akkor a csere kérdése fel sem merül.)</p>
+</div>
+
+<p>Az intuíciót jól segíti, ha több ajtóval játszunk. $n$ ajtó esetén a műsorvezető $n - 2$ kecskés ajtót nyit ki, és egy csukott ajtó marad a tiéden kívül. A csere most is pontosan akkor nyer, ha először rosszul választottál, aminek $\frac{n-1}{n}$ az esélye. Száz ajtónál: ha a műsorvezető kinyit $98$ kecskés ajtót, és éppen az egyiket hagyja csukva, valószínűleg az mögött van az autó.</p>
+
+<figure class="geo" data-bbox="-0.6,7.0,10.6,-4.4" data-keepaspect="false" data-ratio="1.25" data-hint="Állítsd be az ajtók számát, és játssz egy vagy ezer játékot! Az ezer játékban a két stratégiát ugyanazokon a játékokon hasonlítjuk össze.">
+  <script type="text/geo">
+    const narrow = b.canvasWidth < 480, fs = narrow ? 12 : 14;
+    const T = {fixed: true, highlight: false};
+    const sn = b.create('slider', [[2.6, -2.3], [8.4, -2.3], [3, 3, 10]], {withLabel: false, snapWidth: 1, highlight: false, withTicks: false});
+    const n = () => Math.round(sn.Value());
+    b.create('text', [-0.4, -2.3, () => 'ajtók: ' + n()], {...T, anchorY: 'middle', fontSize: fs});
+    let game = null;
+    let st = {n: 0, g: 0, stay: 0, sw: 0};
+    const newGame = () => {
+      const m = n(), car = Math.floor(Math.random() * m), pick = Math.floor(Math.random() * m);
+      let keep = car;
+      if (car === pick) { keep = Math.floor(Math.random() * (m - 1)); if (keep >= pick) keep++; }
+      return {n: m, car, pick, keep};
+    };
+    const live = () => game && game.n === n();
+    for (let i = 0; i < 10; i++) {
+      const vis = () => i < n();
+      const x0 = () => (i + 0.14) * 10 / n(), x1 = () => (i + 0.86) * 10 / n();
+      const role = () => {
+        if (!live()) return 'closed';
+        if (i === game.car) return 'car';
+        if (i !== game.pick && i !== game.keep) return 'open';
+        return 'closed';
+      };
+      const door = b.create('curve', [[0], [0]], {...T, visible: vis,
+        fillColor: () => (role() === 'car' ? C.green : C.gray),
+        fillOpacity: () => (role() === 'car' ? 0.55 : role() === 'open' ? 0.06 : 0.4),
+        strokeColor: () => (live() && i === game.pick ? C.blue : live() && i === game.keep ? C.orange : C.gray),
+        strokeWidth: () => (live() && (i === game.pick || i === game.keep) ? 4 : 1.5)});
+      door.updateDataArray = function () {
+        const a = x0(), c = x1();
+        this.dataX = [a, c, c, a, a]; this.dataY = [1.2, 1.2, 5.4, 5.4, 1.2];
+      };
+      b.create('text', [() => (x0() + x1()) / 2, 5.9, String(i + 1)], {...T, visible: vis, anchorX: 'middle', anchorY: 'middle', fontSize: fs});
+    }
+    b.create('text', [-0.4, 6.6, () => live() ? 'kék: első választás,  narancs: cserével,  zöld: autó' : 'Nyomd meg az „Egy játék” gombot!'],
+      {...T, anchorY: 'middle', fontSize: fs - 1, strokeColor: C.muted});
+    b.create('text', [-0.4, 0.55, () => live()
+      ? 'Maradással ' + (game.pick === game.car ? 'nyertél' : 'vesztettél') + ', cserével ' + (game.keep === game.car ? 'nyertél.' : 'vesztettél.')
+      : ''], {...T, anchorY: 'middle', fontSize: fs});
+    const pc = (x) => (100 * x).toFixed(1).replace('.', ',') + '%';
+    b.create('text', [-0.4, -0.45, () => (st.n === n() && st.g > 0)
+      ? st.g + ' játék:  maradás ' + pc(st.stay / st.g) + ',  csere ' + pc(st.sw / st.g)
+      : 'Még nincs játék ennyi ajtóval.'], {...T, anchorY: 'middle', fontSize: fs});
+    b.create('text', [-0.4, -1.3, () => 'elméleti értékek:  ' + pc(1 / n()) + '  és  ' + pc((n() - 1) / n())],
+      {...T, anchorY: 'middle', fontSize: fs, strokeColor: C.muted});
+    const play = (m) => {
+      if (st.n !== n()) st = {n: n(), g: 0, stay: 0, sw: 0};
+      for (let i = 0; i < m; i++) {
+        game = newGame(); st.g++;
+        if (game.pick === game.car) st.stay++;
+        if (game.keep === game.car) st.sw++;
+      }
+      b.update();
+    };
+    const bx = narrow ? [-0.4, 3.2, 6.9] : [-0.4, 2.6, 5.6];
+    b.create('button', [bx[0], -3.5, 'Egy játék', () => play(1)], {fixed: true, fontSize: fs});
+    b.create('button', [bx[1], -3.5, '1000 játék', () => play(1000)], {fixed: true, fontSize: fs});
+    b.create('button', [bx[2], -3.5, 'Törlés', () => { st = {n: 0, g: 0, stay: 0, sw: 0}; game = null; b.update(); }], {fixed: true, fontSize: fs});
+    play(1);
+  </script>
+  <figcaption>Monty Hall $n$ ajtóval. A kék keretes ajtó az első választásod, a műsorvezető a halvány ajtókat nyitotta ki (mögöttük kecske), a narancs keretes az az ajtó, amelyre cserélhetsz; a zöld ajtó mögött van az autó. Ezer játéknál a csere relatív gyakorisága közel lesz az $\frac{n-1}{n}$ értékhez.</figcaption>
+</figure>
+
+<div class="box history">
+  <p>A feladatot Steve Selvin közölte 1975-ben egy statisztikai folyóiratban; széles körben akkor vált ismertté, amikor Marilyn vos Savant 1990-ben egy amerikai magazin rejtvényrovatában a cserét javasolta, és olvasók ezrei – köztük matematikusok – írtak neki felháborodott leveleket. A legenda szerint Erdős Pált is csak egy számítógépes szimuláció győzte meg arról, hogy a csere valóban jobb.</p>
+</div>
+
+<h3>Bertrand dobozai</h3>
+<div class="box example" data-title="Bertrand-dobozok">
+  <p>Három egyforma dobozban két-két érme van: az elsőben két arany, a másodikban egy arany és egy ezüst, a harmadikban két ezüst. Véletlenszerűen választunk egy dobozt, és abból – bele sem nézve – kiveszünk egy érmét. Arany. Mekkora a valószínűsége, hogy a dobozban maradt érme is arany?</p>
+  <p><strong>A csapda.</strong> „Az arany érme vagy az első, vagy a második dobozból jött, a kettő egyformán esélyes, tehát $\frac12$.” A két doboz azonban <em>nem</em> egyformán esélyes, ha már tudjuk, hogy aranyat húztunk: az első dobozból biztosan aranyat húzunk, a másodikból csak fele eséllyel.</p>
+  <p><strong>Megoldás.</strong> Számozzuk meg mind a hat érmét. Mivel a dobozt is, a dobozon belül az érmét is egyforma eséllyel választjuk, mind a hat érme $\frac13 \cdot \frac12 = \frac16$ valószínűséggel kerül a kezünkbe – ez már klasszikus modell. A feltétel: a kihúzott érme a három arany egyike. Közülük kettő az első dobozban van, és akkor a maradék érme is arany. Tehát
+  $$\P(\text{a másik is arany} \mid \text{aranyat húztunk}) = \frac{2}{3}.$$</p>
+  <p><strong>Tanulság.</strong> A szimmetriát az <em>egyenlően valószínű</em> elemi események szintjén keressük (itt az érmék szintjén), ne a „látható” lehetőségekén (a dobozokén).</p>
+</div>
+
+<figure class="svg small">
+  <svg viewBox="0 0 400 140" role="img" aria-label="Három doboz: két arany érme; egy arany és egy ezüst érme; két ezüst érme. A három arany érme közül kettő az első dobozban van.">
+    <rect x="15" y="30" width="110" height="70" rx="6" fill="none" stroke="currentColor" stroke-width="1.6"/>
+    <rect x="145" y="30" width="110" height="70" rx="6" fill="none" stroke="currentColor" stroke-width="1.6"/>
+    <rect x="275" y="30" width="110" height="70" rx="6" fill="none" stroke="currentColor" stroke-width="1.6"/>
+    <text x="70" y="20" text-anchor="middle" font-size="15" fill="currentColor">I.</text>
+    <text x="200" y="20" text-anchor="middle" font-size="15" fill="currentColor">II.</text>
+    <text x="330" y="20" text-anchor="middle" font-size="15" fill="currentColor">III.</text>
+    <circle cx="48" cy="65" r="20" fill="var(--yellow)" fill-opacity="0.4" stroke="var(--yellow)" stroke-width="2.5"/>
+    <circle cx="92" cy="65" r="20" fill="var(--yellow)" fill-opacity="0.4" stroke="var(--yellow)" stroke-width="2.5"/>
+    <circle cx="178" cy="65" r="20" fill="var(--yellow)" fill-opacity="0.4" stroke="var(--yellow)" stroke-width="2.5"/>
+    <circle cx="222" cy="65" r="20" fill="var(--fg-faint)" fill-opacity="0.35" stroke="var(--fg-muted)" stroke-width="2.5"/>
+    <circle cx="308" cy="65" r="20" fill="var(--fg-faint)" fill-opacity="0.35" stroke="var(--fg-muted)" stroke-width="2.5"/>
+    <circle cx="352" cy="65" r="20" fill="var(--fg-faint)" fill-opacity="0.35" stroke="var(--fg-muted)" stroke-width="2.5"/>
+    <text x="48" y="70" text-anchor="middle" font-size="14" fill="currentColor">A</text>
+    <text x="92" y="70" text-anchor="middle" font-size="14" fill="currentColor">A</text>
+    <text x="178" y="70" text-anchor="middle" font-size="14" fill="currentColor">A</text>
+    <text x="222" y="70" text-anchor="middle" font-size="14" fill="currentColor">E</text>
+    <text x="308" y="70" text-anchor="middle" font-size="14" fill="currentColor">E</text>
+    <text x="352" y="70" text-anchor="middle" font-size="14" fill="currentColor">E</text>
+    <text x="70" y="125" text-anchor="middle" font-size="14" fill="var(--green)" font-weight="700">2 arany</text>
+    <text x="200" y="125" text-anchor="middle" font-size="14" fill="currentColor">1 arany</text>
+    <text x="330" y="125" text-anchor="middle" font-size="14" fill="var(--fg-muted)">0 arany</text>
+  </svg>
+  <figcaption>Bertrand dobozai (A: arany, E: ezüst). A három arany érme egyformán valószínű; közülük kettőnek arany a párja.</figcaption>
+</figure>
+
+<div class="box history">
+  <p>A dobozos paradoxont Joseph Bertrand francia matematikus közölte 1889-ben megjelent valószínűségszámítási könyvében. Ugyanott szerepel a híres Bertrand-paradoxon is a kör véletlen húrjairól, amely azt mutatja, hogy a „véletlenszerűen” szónak pontos jelentést kell adni.</p>
+</div>
+
+<h2>Gyakori hibák</h2>
+<div class="box warn">
+  <p><strong>„Két lehetőség van, tehát fele-fele.”</strong> A lehetőségek száma önmagában semmit sem mond, ha a lehetőségek nem egyformán valószínűek (Monty Hall, Bertrand dobozai, FFI kontra FIF). Szimmetriára csak akkor hivatkozhatunk, ha meg tudjuk mondani azt a bijekciót, amely a kísérlet egész leírását változatlanul hagyja.</p>
+</div>
+<div class="box warn">
+  <p><strong>Túl kevés információt tároló állapot.</strong> Az állapotnak mindent tartalmaznia kell, ami a jövő szempontjából számít. Ha a két hatosra várva csak annyit jegyeznénk meg, „hány hatos volt eddig”, rossz egyenleteket kapnánk, mert a $66$ szempontjából az számít, hogy az <em>utolsó</em> dobás hatos-e. Penney mintáinál az állapot a leghosszabb olyan végződés, amely valamelyik minta eleje.</p>
+</div>
+<div class="box warn">
+  <p><strong>Elfelejtett „$1 +$”, végtelen várható érték.</strong> A várható időkre felírt egyenletben a most megtett lépést is számolni kell. Továbbá a rekurzió csak véges várható értékekre ad helyes eredményt (lásd a bolhát).</p>
+</div>
+<div class="box warn">
+  <p><strong>$\P(A \mid B)$ és $\P(B \mid A)$ összekeverése; rossz feltétel.</strong> A feltétel az, amit <em>ténylegesen megfigyeltünk, azzal az eljárással együtt, amely a megfigyelést létrehozta</em>. „A műsorvezető kecskét mutatott” mást jelent, ha mindig kecskét mutat, és mást, ha véletlenül mutatott kecskét.</p>
+</div>
+
+<h2>Feladatok</h2>
+
+<div class="exercise" data-difficulty="1">
+  <p>Anna és Bence felváltva dob fel egy szabályos érmét, Anna kezd. Aki először dob fejet, nyer. Mekkora valószínűséggel nyer Anna?</p>
+  <div class="check" data-answer="2/3"></div>
+  <details class="solution">
+    <p><strong>Mértani sorral.</strong> Anna akkor nyer, ha az első fej az $1.$, $3.$, $5.$, … dobásra jön. Annak valószínűsége, hogy az első fej a $(2j+1)$-edik dobás, $\left(\frac12\right)^{2j} \cdot \frac12$. Ezek kizáró események, így
+    $$\begin{aligned}\P(\text{Anna nyer}) &= \sum_{j=0}^{\infty} \frac12 \left(\frac14\right)^{j}\\ &= \frac{\frac12}{1 - \frac14} = \frac23.\end{aligned}$$</p>
+    <p><strong>Önhasonlósággal.</strong> Ha $p$ Anna nyerési esélye, akkor az első két dobás szerint $p = \frac12 + \frac14 p$ (Anna fejet dob; vagy mindketten írást, és újrakezdődik), amiből $p = \frac23$. A játék $1$ valószínűséggel véget ér, mert $n$ dobás után a folytatás esélye $2^{-n}$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="1">
+  <p>Anna, Bence és Csilla ebben a sorrendben, körbe-körbe dob egy szabályos kockával. Aki először dob hatost, nyer. Mekkora valószínűséggel nyer Csilla?</p>
+  <div class="check" data-answer="25/91"></div>
+  <details class="solution">
+    <p>Csilla akkor nyer, ha az első hatos a $3.$, $6.$, $9.$, … dobás. Ha az első hatos a $3j$-edik dobás ($j \ge 1$), annak valószínűsége $\left(\frac56\right)^{3j-1} \cdot \frac16$. Ezek összege mértani sor, első tag $\left(\frac56\right)^2 \cdot \frac16 = \frac{25}{216}$, hányados $q = \left(\frac56\right)^3 = \frac{125}{216}$:
+    $$\P(\text{Csilla nyer}) = \frac{\frac{25}{216}}{1 - \frac{125}{216}} = \frac{25}{91}.$$</p>
+    <p>Ugyanígy Anna esélye $\frac{36}{91}$, Bencéé $\frac{30}{91}$; a három szám aránya $36 : 30 : 25 = 1 : \frac56 : \left(\frac56\right)^2$, és összegük $1$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="1">
+  <p>Egy családban két gyerek van. (Tegyük fel, hogy minden gyerek egymástól függetlenül fele-fele eséllyel fiú vagy lány.) Megkérdezzük a szülőket: „Van fiuk?” – és azt felelik: „Van.” Mekkora a valószínűsége, hogy mindkét gyerek fiú?</p>
+  <ul class="mc">
+    <li>$\dfrac12$</li>
+    <li data-correct>$\dfrac13$</li>
+    <li>$\dfrac14$</li>
+    <li>$\dfrac23$</li>
+  </ul>
+  <details class="solution">
+    <p>Az idősebb és a fiatalabb gyerek neme szerint a négy egyenlően valószínű kimenetel: FF, FL, LF, LL (az első betű az idősebb). A „van fiú” feltétel az FF, FL, LF kimeneteleket hagyja meg, ezek közül egy kedvező:
+    $$\P(\text{két fiú} \mid \text{van fiú}) = \frac{\frac14}{\frac34} = \frac13.$$
+    A gyakori rossz válasz, $\frac12$, abból jön, hogy „a másik gyerek fele-fele eséllyel fiú”. Csakhogy nincs „másik” gyerek: a válasz nem jelöl ki egy konkrét gyereket. Ha viszont azt tudnánk meg, hogy <em>az idősebb</em> gyerek fiú, akkor a feltétel az FF, FL kimeneteleket hagyná meg, és a válasz valóban $\frac12$ lenne. Megint a protokoll számít.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="Penney-játék">
+  <p>Egy szabályos érmét addig dobálunk, amíg egymás után két fej (FF) vagy egy írás és utána egy fej (IF) meg nem jelenik. Mekkora valószínűséggel jelenik meg előbb az IF?</p>
+  <div class="check" data-answer="3/4|0.75"></div>
+  <details class="hint"><p>Mikor nyerhet egyáltalán az FF? Gondold meg, mi történik az első írás után.</p></details>
+  <details class="solution">
+    <p>Ha az első két dobás FF, akkor az FF jelenik meg előbb; ennek valószínűsége $\frac14$. Minden más esetben az első két dobás között van írás. Tekintsük az első írást! Az utána következő első fej IF-et alkot, és ez megelőz minden FF-et: egy FF második fejének előtte fejnek kellene lennie, de az első írás utáni első fej előtt írás áll. Az első írás után pedig $1$ valószínűséggel jön fej (annak a valószínűsége, hogy $n$ dobásig nem jön, $2^{-n}$). Tehát
+    $$\P(\text{IF előbb}) = 1 - \frac14 = \frac34.$$
+    Az eredmény jól mutatja, hogy két, egyenként egyformán valószínű minta ($\frac14$ – $\frac14$ egy adott helyen) egymással versenyezve nagyon eltérő eséllyel győzhet.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Egy szabályos érmét addig dobálunk, amíg két egymás utáni dobás fej nem lesz. Átlagosan hány dobásra van szükség?</p>
+  <div class="check" data-answer="6"></div>
+  <details class="solution">
+    <p>Az állapotok: $S_0$ – az utolsó dobás írás (vagy még nem dobtunk), $S_1$ – az utolsó dobás fej. A várható hátralevő dobásszámokra
+    $$\begin{aligned}
+    e_0 &= 1 + \tfrac12 e_1 + \tfrac12 e_0,\\
+    e_1 &= 1 + \tfrac12 \cdot 0 + \tfrac12 e_0.
+    \end{aligned}$$
+    Az elsőből $e_0 = 2 + e_1$, a másodikba írva $e_1 = 1 + 1 + \frac12 e_1$, így $e_1 = 4$, $e_0 = 6$. (A végesség a blokkos becsléssel adódik: két-két dobásonként $\frac14$ eséllyel FF jön.)</p>
+    <p>Összehasonlításul: az FI mintához átlagosan csak $4$ dobás kell – várunk az első fejre ($2$ dobás), aztán az első írásra ($2$ dobás), és közben a további fejek nem rontanak. Az FF önmagával átfedő minta, ezért lassabb, ugyanúgy, mint a 66 a 65-höz képest.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Egy zsákban $3$ piros, $4$ zöld és $5$ kék golyó van. Egyenként, visszatevés nélkül húzunk. Mekkora a valószínűsége, hogy a három szín közül a piros fogy el először?</p>
+  <div class="check" data-answer="25/56"></div>
+  <details class="hint"><p>Folytasd a húzást az utolsó golyóig! Mi a feltétele annak, hogy a piros fogyjon el először? Nézd meg az utolsó golyót, aztán az utolsó nem ilyen színű golyót.</p></details>
+  <details class="solution">
+    <p>Folytassuk képzeletben a húzást, amíg mind a $12$ golyó el nem fogy; mind a $12!$ sorrend (megszámozott golyókkal) egyformán valószínű. A piros pontosan akkor fogy el először, ha az utolsó piros golyó megelőzi az utolsó zöldet és az utolsó kéket is. Ez két kizáró módon történhet:</p>
+    <ul>
+      <li>Az utolsó golyó zöld, és a többi $11$ golyó között az utolsó nem zöld golyó kék. Az utolsó golyó a $k$-adik húzásra vonatkozó példa szerint $\frac{4}{12}$ eséllyel zöld. Ha a zöldeket a sorrendből töröljük, a maradék $3$ piros és $5$ kék golyó sorrendje is egyformán valószínű (szimmetria), így ennek utolsó eleme $\frac58$ eséllyel kék. Együtt: $\frac{4}{12} \cdot \frac{5}{8}$.</li>
+      <li>Az utolsó golyó kék, és az utolsó nem kék golyó zöld: $\frac{5}{12} \cdot \frac{4}{7}$.</li>
+    </ul>
+    <p>Összesen
+    $$\begin{aligned}&\frac{4}{12} \cdot \frac58 + \frac{5}{12} \cdot \frac47\\ &\quad = \frac{5}{24} + \frac{5}{21} = \frac{25}{56} \approx 0{,}446.\end{aligned}$$</p>
+    <p>(A második lépés pontosabban: a zöld golyók helyének kiválasztása és a nem zöld golyók egymás közötti sorrendje egymástól függetlenül, egyenletesen oszlik el, ezért az „utolsó golyó zöld” feltétel mellett a nem zöldek sorrendje továbbra is egyenletes.)</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="Pascal–Fermat, 1654">
+  <p>Anna és Bence pénzfeldobással játszik; minden kört fele-fele eséllyel nyer valamelyikük, és aki előbb nyer összesen $5$ kört, elviszi a tétet. A játékot $3 : 2$-es állásnál, Anna vezetésével félbe kell szakítani. A tétet a nyerési esélyek arányában osztják el. Mekkora valószínűséggel nyert volna Anna?</p>
+  <div class="check" data-answer="11/16"></div>
+  <details class="hint"><p>Annának még $2$, Bencének még $3$ nyert kör kell. Legfeljebb hány kör alatt dől el a játék? Játszd le képzeletben mindet!</p></details>
+  <details class="solution">
+    <p><strong>Fermat ötlete: folytasd a kísérletet!</strong> Annának még $2$, Bencének $3$ győzelem kell, ezért legfeljebb $4$ további kör alatt eldől a játék. Játsszunk le képzeletben pontosan $4$ kört, akkor is, ha a játék közben eldőlt! A $2^4 = 16$ egyenlően valószínű eredménysorozatban Anna pontosan akkor nyer, ha legalább $2$ kört nyer a $4$-ből. (Ha legalább kettőt nyer, akkor Bence legfeljebb kettőt, tehát Anna éri el előbb a célt; ha legfeljebb egyet, akkor Bence legalább hármat.) Ilyen sorozat
+    $$\binom42 + \binom43 + \binom44 = 6 + 4 + 1 = 11,$$
+    így Anna esélye $\frac{11}{16}$.</p>
+    <p><strong>Állapotokkal (Pascal módszere).</strong> Legyen $P(a;\,b)$ Anna nyerési esélye, ha neki még $a$, Bencének még $b$ győzelem kell. Ekkor $P(0;\,b) = 1$, $P(a;\,0) = 0$, és $P(a;\,b) = \frac12 P(a-1;\,b) + \frac12 P(a;\,b-1)$. Lépésenként: $P(1;\,1) = \frac12$, $P(1;\,2) = \frac34$, $P(1;\,3) = \frac78$, $P(2;\,1) = \frac14$, $P(2;\,2) = \frac12$, $P(2;\,3) = \frac12\left(\frac78 + \frac12\right) = \frac{11}{16}$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="klasszikus fejtörő">
+  <p>Egy $100$ személyes repülőgépre egyenként szállnak fel az utasok, mindegyiknek saját, kijelölt helye van. Az első utas elveszítette a jegyét, és a $100$ hely közül véletlenszerűen (egyenletesen) leül valahova. Minden további utas a saját helyére ül, ha az szabad; ha foglalt, a szabad helyek közül véletlenszerűen választ. Mekkora a valószínűsége, hogy az utolsó utas a saját helyére ülhet?</p>
+  <div class="check" data-answer="1/2|0.5"></div>
+  <details class="hint"><p>Melyik helyek maradhatnak szabadon az utolsó utasnak? Ki dönt valójában, és hogyan?</p></details>
+  <details class="solution">
+    <p>Számozzuk a helyeket és az utasokat úgy, hogy az $i$-edik utas helye az $i$-edik. Jelölje $\{1;\ 100\}$ a „kritikus” helyeket: az első utas és az utolsó utas helyét.</p>
+    <p><strong>1. Az utolsó utasnak az $1.$ vagy a $100.$ hely marad.</strong> Ha $2 \le j \le 99$, akkor a $j$-edik helyet legkésőbb a $j$-edik utas elfoglalja (ha szabad, ő maga ül oda). Így az utolsó utas érkezésekor a $2.$ … $99.$ hely mind foglalt, és az egyetlen szabad hely az $1.$ vagy a $100.$</p>
+    <p><strong>2. A döntés pillanata.</strong> Véletlenszerűen csak az választ, akinek a helye foglalt (és az első utas). Amíg az $1.$ és a $100.$ hely is szabad, senki sem ül le egyikre sem, kivéve egy véletlenszerűen választó utast. Ha egy véletlenszerűen választó utas az $1.$ helyre ül, attól kezdve mindenki a saját helyére ül, az utolsó is. Ha a $100.$ helyre, az utolsó utas nem ülhet a helyére. Ha egy harmadik helyre, akkor a döntés elhalasztódik egy későbbi utasra (arra, akinek a helyét elfoglalta).</p>
+    <p><strong>3. Szimmetria.</strong> Minden véletlenszerű választásnál, amíg mindkét kritikus hely szabad, az $1.$ és a $100.$ hely egyforma valószínűséggel kerül kiválasztásra. Ezért minden egyes választásra: „ő foglalja el elsőként a kritikus helyek egyikét, és az az $1.$” ugyanakkora valószínűségű, mint „… és az a $100.$”. Ezeket a (kizáró) eseményeket összegezve az $1.$ hely ugyanakkora valószínűséggel foglalódik el előbb, mint a $100.$; és az 1. pont szerint valamelyik biztosan elfoglalódik az utolsó utas előtt. Így a válasz $\frac12$.</p>
+    <p>Érdekes, hogy a válasz nem függ az utasok számától (ha legalább kettő van).</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Egy bolha a $0, 1, 2, \ldots, 10$ pontokon ugrál. A $0$-ból mindig az $1$-be ugrik, minden más pontból $\frac12$–$\frac12$ eséllyel balra vagy jobbra eggyel; a $10$-be érve megáll. A $0$-ból indul. Átlagosan hány ugrás után áll meg?</p>
+  <div class="check" data-answer="100"></div>
+  <details class="hint"><p>Írd fel a várható időkre a rekurziót! Próbálkozz $E_k = c - k^2$ alakú megoldással.</p></details>
+  <details class="solution">
+    <p>Legyen $E_k$ a $k$ pontból a megállásig hátralevő ugrások várható száma. A végesség blokkos becsléssel adódik: bármely pontból legfeljebb $10$ jobbra ugrással (ami legalább $2^{-10}$ valószínűségű) a bolha a $10$-be ér. Az első ugrásra feltételezve:
+    $$\begin{gathered}E_{10} = 0, \qquad E_0 = 1 + E_1,\\ E_k = 1 + \frac{E_{k-1} + E_{k+1}}{2} \quad (1 \le k \le 9).\end{gathered}$$
+    <strong>Egy megoldás.</strong> Az $E_k = 100 - k^2$ sorozat megfelel: $E_{10} = 0$; $1 + E_1 = 1 + 99 = 100 = E_0$; és
+    $$\begin{aligned}1 + \frac{E_{k-1} + E_{k+1}}{2} &= 1 + \frac{200 - (2k^2 + 2)}{2}\\ &= 100 - k^2,\end{aligned}$$
+    hiszen $(k-1)^2 + (k+1)^2 = 2k^2 + 2$.
+    <strong>Csak ez a megoldás.</strong> Két megoldás $g_k$ különbségére $g_k = \frac{g_{k-1} + g_{k+1}}{2}$ ($1 \le k \le 9$), $g_0 = g_1$, $g_{10} = 0$. Tehát $(g_k)$ számtani sorozat, amelynek differenciája $g_1 - g_0 = 0$, vagyis állandó, és az utolsó tag $0$: minden tag $0$.</p>
+    <p>A válasz $E_0 = 100$. Általában $N$ hosszú szakaszon a visszaverő faltól indulva $N^2$ lépés kell – a négyzetes növekedés a bolyongás jellegzetessége: $N$ távolságra jutni nagyjából $N^2$ lépés alatt lehet.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="3">
+  <p>Egy szabályos érmét addig dobálunk, amíg az FIF minta (fej, írás, fej egymás után) meg nem jelenik. Átlagosan hány dobásra van szükség? (Összehasonlításképpen: az FFI mintához átlagosan $8$ dobás kell.)</p>
+  <div class="check" data-answer="10"></div>
+  <details class="solution">
+    <p>Az állapotok: $\emptyset$ (a vég nem kezdete a mintának), F, FI. Átmenetek: $\emptyset$-ból F-re F-be, I-re $\emptyset$-ba; F-ből F-re F-be (a vég FF, ennek hasznos része F), I-re FI-be; FI-ből F-re vége, I-re $\emptyset$-ba (a vég FII). A végesség blokkos becsléssel adódik (három-három dobásonként $\frac18$ eséllyel jön FIF). Az egyenletek:
+    $$\begin{aligned}
+    e_\emptyset &= 1 + \tfrac12 e_{\mathrm F} + \tfrac12 e_\emptyset,\\
+    e_{\mathrm F} &= 1 + \tfrac12 e_{\mathrm F} + \tfrac12 e_{\mathrm{FI}},\\
+    e_{\mathrm{FI}} &= 1 + \tfrac12 \cdot 0 + \tfrac12 e_\emptyset.
+    \end{aligned}$$
+    Az elsőből $e_\emptyset = 2 + e_{\mathrm F}$, a másodikból $e_{\mathrm F} = 2 + e_{\mathrm{FI}}$, a harmadikat beírva $e_{\mathrm F} = 3 + \frac12 e_\emptyset$. Így $e_\emptyset = 5 + \frac12 e_\emptyset$, azaz $e_\emptyset = 10$.</p>
+    <p>Az FFI-hez ugyanígy $8$ jön ki: ott az FF állapotban a „rossz” dobás (újabb fej) FF-ben tart, nem dob vissza. Az FIF viszont önmagával átfed (a vége, az F, egyben az eleje), ezért lassabb – pontosan úgy, ahogy a 66 lassabb a 65-nél.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="AIME 1995/15">
+  <p>Egy szabályos érmét dobálunk. Mekkora a valószínűsége, hogy előbb jön $5$ egymás utáni fej, mint $2$ egymás utáni írás?</p>
+  <div class="check" data-answer="3/34"></div>
+  <details class="hint"><p>Az állapot legyen az, hogy milyen hosszú az éppen futó fejsorozat, illetve hogy az utolsó dobás írás volt-e. Fejezz ki mindent az „utolsó dobás írás” állapot nyerési esélyével!</p></details>
+  <details class="solution">
+    <p><strong>Állapotok.</strong> A jövő szempontjából csak az számít, hogyan végződik a dobássorozat. Legyen $F_i$ ($i = 1, 2, 3, 4$) az az állapot, amelyben az utolsó $i$ dobás fej, az előtte levő (ha van) írás; és $I$ az, amelyben az utolsó dobás írás, az előtte levő (ha van) fej. Jelölje $h_i$, illetve $t$ a nyerési esélyt (öt fej jön előbb) az $F_i$, illetve az $I$ állapotból; legyen $h_5 = 1$. Egy fej az $F_i$-ből $F_{i+1}$-be visz, egy írás bármelyik $F_i$-ből $I$-be; az $I$-ből fej után $F_1$-be jutunk, írás után vesztettünk.</p>
+    <p><strong>Egyenletek.</strong> Az első lépésre feltételezve
+    $$\begin{aligned}
+    h_i &= \tfrac12 h_{i+1} + \tfrac12 t \qquad (1 \le i \le 4),\\
+    t &= \tfrac12 h_1 + \tfrac12 \cdot 0.
+    \end{aligned}$$
+    Hátulról haladva, mindent $t$-vel kifejezve:
+    $$\begin{aligned}
+    h_4 &= \tfrac12 + \tfrac12 t, &\quad h_3 &= \tfrac14 + \tfrac34 t,\\
+    h_2 &= \tfrac18 + \tfrac78 t, &\quad h_1 &= \tfrac1{16} + \tfrac{15}{16} t.
+    \end{aligned}$$
+    A $t = \frac12 h_1$ összefüggést beírva
+    $$h_1 = \frac1{16} + \frac{15}{32} h_1, \qquad \frac{17}{32} h_1 = \frac1{16},$$
+    így $h_1 = \frac{2}{17}$ és $t = \frac1{17}$.</p>
+    <p><strong>A kezdés.</strong> Az első dobás $\frac12$ eséllyel $F_1$-be, $\frac12$ eséllyel $I$-be visz, ezért a keresett valószínűség
+    $$\frac12 \cdot \frac{2}{17} + \frac12 \cdot \frac{1}{17} = \frac{3}{34} \approx 0{,}088.$$
+    (A játék $1$ valószínűséggel véget ér: két-két dobásonként $\frac14$ eséllyel két írás jön.)</p>
+    <p><strong>Miért jó ez az ötlet?</strong> Bármelyik fejsorozatot egy írás szakítja meg, és utána mindig ugyanabba az $I$ állapotba kerülünk. Ezért elég egyetlen ismeretlen, $t$: a fejsorozat építése „lánc”, amelynek minden szeme vagy továbbvisz, vagy $I$-be dob vissza.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="bizonyítás">
+  <p>Egy szabályos érmét addig dobálunk, amíg $n$ egymás utáni fejet nem kapunk. Bizonyítsd be, hogy ehhez átlagosan $2^{n+1} - 2$ dobás kell! Add meg az értéket $n = 5$ esetén.</p>
+  <div class="check" data-answer="62"></div>
+  <details class="hint"><p>Ahhoz, hogy $n$ fej legyen egymás után, előbb $n-1$ fejnek kell egymás után lennie. Mi történik a következő dobásnál?</p></details>
+  <details class="solution">
+    <p>Legyen $E_n$ a keresett várható érték, $E_0 = 0$. A végesség blokkos becsléssel adódik: $n$ hosszú blokkonként $2^{-n}$ eséllyel csupa fej jön.</p>
+    <p>Ahhoz, hogy $n$ egymás utáni fej jöjjön, előbb $n-1$ egymás utáni fejnek kell előfordulnia. Az első ilyen előfordulásig átlagosan $E_{n-1}$ dobás kell. Ekkor még egyet dobunk, és ez a dobás független a korábbiaktól. Ha fej ($\frac12$), kész vagyunk. Ha írás ($\frac12$), akkor a fejsorozat megszakadt, és minden elölről kezdődik: az újrakezdés elve szerint innen átlagosan $E_n$ további dobás kell. A teljes várható érték tétele szerint (az $(n-1)$-es sorozat elérése utáni dobás eredményére feltételezve)
+    $$E_n = E_{n-1} + 1 + \frac12 \cdot 0 + \frac12 E_n,$$ azaz $E_n = 2E_{n-1} + 2$.
+    Ebből teljes indukcióval: $E_0 = 0 = 2^1 - 2$, és ha $E_{n-1} = 2^n - 2$, akkor $E_n = 2(2^n - 2) + 2 = 2^{n+1} - 2$.</p>
+    <p>$n = 5$-re $E_5 = 64 - 2 = 62$. ($n = 2$-re a $6$ jön ki, egyezésben a korábbi feladattal.)</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="Bernoulli–de Moivre">
+  <p>Egy játékos minden körben $\frac25$ valószínűséggel nyer egy zsetont, $\frac35$ valószínűséggel veszít egyet. Kezdetben neki is, a banknak is $2$ zsetonja van, és addig játszanak, amíg valamelyikük el nem veszíti az összeset. Mekkora valószínűséggel nyeri el a játékos a bank összes zsetonját? (Általánosan: vezesd le a tönkremenés valószínűségét $p \ne \frac12$ nyerési esélyre.)</p>
+  <div class="check" data-answer="4/13"></div>
+  <details class="hint"><p>Az első lépésre feltételezve írd fel a $k$ zsetonból induló nyerési esélyre ($x_k$) a rekurziót, és nézd az $x_{k+1} - x_k$ különbségeket: ezek most nem egyenlők, hanem mértani sorozatot alkotnak.</p></details>
+  <details class="solution">
+    <p>Általánosan: legyen a nyerés valószínűsége egy körben $p$, a vesztésé $q = 1 - p$, és $x_k$ annak a valószínűsége, hogy $k$ zsetonból indulva a játékos eléri az $N$-et. (A játék $1$ valószínűséggel véget ér: $N$ egymás utáni nyerés legalább $p^N$ eséllyel következik be minden blokkban.) Ekkor $x_0 = 0$, $x_N = 1$, és $1 \le k \le N-1$ esetén
+    $$x_k = p\, x_{k+1} + q\, x_{k-1}.$$
+    Mivel $x_k = (p + q)x_k$, átrendezve $p(x_{k+1} - x_k) = q(x_k - x_{k-1})$. Jelölje $d_k = x_{k+1} - x_k$ és $r = \frac qp$; ekkor $d_k = r\, d_{k-1}$, tehát a különbségek mértani sorozatot alkotnak: $d_k = r^k d_0$. Ebből
+    (itt $r \ne 1$, mert $p \ne q$)
+    $$\begin{aligned}x_k &= d_0 + d_1 + \ldots + d_{k-1}\\ &= d_0 \frac{r^k - 1}{r - 1}.\end{aligned}$$
+    Az $x_N = 1$ feltételből $d_0 = \frac{r-1}{r^N - 1}$, így
+    $$x_k = \frac{r^k - 1}{r^N - 1}, \qquad r = \frac qp.$$
+    A feladatban $p = \frac25$, $q = \frac35$, $r = \frac32$, $k = 2$, $N = 4$:
+    $$x_2 = \frac{\frac94 - 1}{\frac{81}{16} - 1} = \frac{\frac54}{\frac{65}{16}} = \frac{4}{13} \approx 0{,}31.$$
+    Az egy körre vonatkozó kis hátrány ($0{,}4$ kontra $0{,}6$) az egész játékra már $0{,}31$ kontra $0{,}69$-es hátrányt jelent; nagyobb $N$-nél a hátrány még drámaibb.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="3">
+  <p>Egy szabályos érmét dobálunk; fej esetén $1$, írás esetén $2$ pontot kapunk, és a pontokat összeadjuk. Mekkora a valószínűsége, hogy a pontszámunk valamikor pontosan $10$ lesz?</p>
+  <div class="check" data-answer="683/1024" data-tol="1e-4"></div>
+  <details class="hint"><p>Mikor „ugorja át” a pontszám az $n$-et? Csak egyféleképpen lehet.</p></details>
+  <details class="solution">
+    <p>Legyen $p_n$ annak a valószínűsége, hogy a pontszám valamikor pontosan $n$. Ekkor $p_0 = 1$ (kezdetben $0$ pontunk van).</p>
+    <p><strong>Kulcsmegfigyelés.</strong> A pontszám egyesével vagy kettesével nő, és akármeddig nő, így pontosan akkor kerüli el az $n$-et ($n \ge 1$), ha eléri az $n-1$-et, és onnan írást dobunk. Az $n - 1$ elérése után következő dobás független a korábbiaktól, ezért
+    $$1 - p_n = \frac12\, p_{n-1}, \qquad p_n = 1 - \frac12 p_{n-1}.$$
+    <strong>A rekurzió megoldása.</strong> A fixpont: $x = 1 - \frac12 x$, azaz $x = \frac23$. Kivonva: $p_n - \frac23 = -\frac12\left(p_{n-1} - \frac23\right)$, vagyis a $p_n - \frac23$ sorozat mértani, hányadosa $-\frac12$, első tagja $p_0 - \frac23 = \frac13$. Így
+    $$p_n = \frac23 + \frac13\left(-\frac12\right)^n.$$
+    $n = 10$-re: $p_{10} = \frac23 + \frac{1}{3 \cdot 1024} = \frac{2049}{3072} = \frac{683}{1024} \approx 0{,}667$.</p>
+    <p>(Az első dobásra feltételezve a $p_n = \frac12 p_{n-1} + \frac12 p_{n-2}$ rekurziót is felírhatjuk; ez ugyanezt az eredményt adja, de lassabban. A határérték, $\frac23$, szemléletesen is érthető: egy dobás átlagosan $1{,}5$ ponttal visz előre, így a pontszám nagyjából minden $1{,}5$ egységből egyet „érint”.)</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="3">
+  <p>Monty Hall-játék, de a műsorvezetőnek van egy szokása: ha választhat két kecskés ajtó közül, mindig a nagyobb sorszámút nyitja ki. Te az $1.$ ajtót választod, ő kinyitja a $3.$-at (kecske). Mekkora valószínűséggel nyersz, ha cserélsz? És ha a $2.$ ajtót nyitotta volna ki?</p>
+  <ul class="mc">
+    <li>A $3.$ ajtó nyitása után: $\dfrac23$</li>
+    <li data-correct>A $3.$ ajtó nyitása után: $\dfrac12$</li>
+    <li>A $2.$ ajtó nyitása után: $\dfrac23$</li>
+    <li data-correct>A $2.$ ajtó nyitása után: $1$</li>
+  </ul>
+  <details class="solution">
+    <p>Legyen $H_3$, illetve $H_2$ a $3.$, illetve a $2.$ ajtó kinyitása. A szokás szerint: ha az autó az $1.$ mögött van, a $3.$-at nyitja; ha a $2.$ mögött, csak a $3.$-at nyithatja; ha a $3.$ mögött, csak a $2.$-at. Tehát
+    $$\begin{gathered}\P(H_3 \mid A_1) = 1, \qquad \P(H_3 \mid A_2) = 1,\\ \P(H_3 \mid A_3) = 0.\end{gathered}$$
+    Így $\P(H_3) = \frac23$, és $\P(A_2 \mid H_3) = \frac{1/3}{2/3} = \frac12$: a csere most csak $\frac12$ eséllyel nyer. Ha viszont a $2.$ ajtót nyitja ki, az csak akkor történhet, ha az autó a $3.$ mögött van: a csere biztosan nyer, $\P(A_3 \mid H_2) = 1$.</p>
+    <p>Összességében a csere továbbra is $\frac23 \cdot \frac12 + \frac13 \cdot 1 = \frac23$ eséllyel nyer, és egyik esetben sem rosszabb a maradásnál – de hogy egy konkrét helyzetben mennyit ér, az a műsorvezető szokásán múlik.</p>
+  </details>
+</div>
+
+<div class="box summary">
+  <ul>
+    <li><strong>Szimmetria-elv:</strong> ha egy valószínűségtartó bijekció az $A$ eseményt a $B$-be viszi, akkor $\P(A) = \P(B)$. Keress „átnevezést” (pozíciócsere, fej $\leftrightarrow$ írás, megfordítás), és <em>folytasd a kísérletet</em> egy teljes, szimmetrikus kísérletté (melyik szín fogy el előbb: $\P = \frac{r}{r+b}$ – az utolsó golyó színe dönt).</li>
+    <li><strong>Végtelen sok kimenetel:</strong> páronként kizáró események uniójának valószínűsége a végtelen sor összege. Felváltva dobó játékosoknál mértani sor adódik ($\frac{6}{11}$ a kezdőnek kockával); ugyanezt adja az önhasonlósági egyenlet, $p = a + qp$.</li>
+    <li><strong>Állapotok, feltételezés az első lépésre:</strong> $x_s = \sum_t \P(s \to t)\, x_t$, a végállapotokban $1$ vagy $0$. Az állapot tárolja mindazt, ami a jövő szempontjából számít.</li>
+    <li><strong>Teljes várható érték tétele:</strong> $\E(X) = \sum_i \P(B_i)\, \E(X \mid B_i)$. Várható időkre: $e_s = 1 + \sum_t \P(s \to t)\, e_t$ – csak véges várható értékek esetén (blokkos becsléssel ellenőrizhető). Két hatos egymás után: $42$ dobás, hatos-ötös: $36$, két fej: $6$.</li>
+    <li><strong>Tönkremenés:</strong> $p_k = \frac{p_{k-1} + p_{k+1}}{2}$, ezért $(p_k)$ számtani sorozat, $p_k = \frac kN$; a várható hossz $k(N - k)$. Egyenlőtlen esélyeknél a különbségek mértani sorozatot alkotnak.</li>
+    <li><strong>Feltételes valószínűség csapdái:</strong> a feltétel a megfigyelés <em>és a megfigyelést létrehozó eljárás</em>. Monty Hall: cserével $\frac23$ (tudatlan műsorvezetővel $\frac12$); Bertrand dobozai: $\frac23$. Az egyenlően valószínű elemi eseményeket keresd, ne a látható lehetőségeket.</li>
+  </ul>
+</div>
+
+</main>
+</body>
+</html>

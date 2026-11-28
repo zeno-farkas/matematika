@@ -1,0 +1,799 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Polinomok azonossági tétele és interpoláció</title>
+<link rel="stylesheet" href="../../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../vendor/jsxgraph/jsxgraph.css">
+<link rel="stylesheet" href="../../assets/css/main.css">
+<script defer src="../../vendor/katex/katex.min.js"></script>
+<script defer src="../../vendor/katex/contrib/auto-render.min.js"></script>
+<script defer src="../../vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../../curriculum/curriculum.js"></script>
+<script defer src="../../assets/js/app.js"></script>
+</head>
+<body data-lesson="6-algebra-03">
+<main class="lesson">
+
+<h1>Polinomok azonossági tétele és interpoláció</h1>
+<p class="lead">Egy legfeljebb $n$-edfokú polinomot már $n + 1$ helyen felvett értéke egyértelműen meghatároz. Ebben a leckében ezt az egyszerű tényt három eszközzé fejlesztjük: a Lagrange-féle interpolációvá, a segédpolinomok módszerévé és a véges differenciák számolásává. A végén jellemezzük azokat a polinomokat, amelyek minden egész helyen egész értéket vesznek fel.</p>
+
+<h2>Miért érdekes?</h2>
+<p>Egy játék: gondoltam egy legfeljebb harmadfokú polinomra, és bármely helyen megmondom az értékét. Hány kérdésből tudod kitalálni? A válasz: <em>négyből</em>, bármelyik négy különböző helyet is kérdezed. Kevesebb nem elég, és ötödik kérdésre sosincs szükség.</p>
+<p>Egy másik kérdés. Hogyan folytatódik az
+$$1,\ 2,\ 4,\ 8,\ 16,\ \ldots$$
+sorozat? A legtöbben $32$-t mondanak. Ha viszont egy körvonalon felveszünk $1, 2, 3, 4, 5, 6$ pontot, és mindegyik párjukat összekötjük egy húrral (úgy, hogy három húr ne menjen át egy belső ponton), akkor a körlap rendre $1, 2, 4, 8, 16$ és $31$ részre esik szét. Kiderül, hogy a részek száma a pontok számának negyedfokú polinomja. Ha pedig egy sorozatról tudjuk, hogy legfeljebb negyedfokú polinom értékeiből áll, akkor az első öt tagja után a hatodik <em>csak</em> $31$ lehet. A lecke végére ezt fejben is ki tudjuk majd számolni.</p>
+<p>A harmadik, klasszikus versenyfeladat (USAMO 1975/3): egy $n$-edfokú $P$ polinomra $P(k) = \frac{k}{k+1}$ minden $k = 0, 1, \ldots, n$ esetén. Mennyi $P(n+1)$? A kézenfekvő tipp, $\frac{n+1}{n+2}$, hibás, hiszen $\frac{x}{x+1}$ nem polinom. A helyes válasz meglepő, és egy ügyes segédpolinommal néhány sorban megkapjuk.</p>
+
+<h2>Ismétlés: amire építünk</h2>
+<p>A <a href="../5/5-algebra-06.html">Polinomok</a> című leckéből és az előző, <a href="6-algebra-02.html">Polinomok gyökei és együtthatói</a> című leckéből a következőket használjuk.</p>
+<ul>
+  <li><strong>Polinomok egyenlősége:</strong> két polinom egyenlő, ha rendezett alakjukban minden kitevőhöz ugyanaz az együttható tartozik. A nullapolinomnak nincs fokszáma; $\deg P$ a $P$ fokszáma.</li>
+  <li><strong>Gyöktényező-tétel:</strong> ha $P(a) = 0$, akkor $P(x) = (x - a)\,Q(x)$, ahol $\deg Q = \deg P - 1$.</li>
+  <li><strong>A gyökök száma:</strong> egy $n$-edfokú (nem nulla) polinomnak legfeljebb $n$ különböző gyöke van. Ha pedig az $n$-edfokú, $a_n$ főegyütthatójú $P$-nek $n$ különböző gyöke van, $x_1, \ldots, x_n$, akkor $P(x) = a_n(x - x_1)\cdots(x - x_n)$.</li>
+  <li><strong>Egész együtthatós polinomok:</strong> ha $P$ együtthatói egészek, és $a \ne b$ egészek, akkor $a - b \mid P(a) - P(b)$.</li>
+  <li><strong>Binomiális együtthatók</strong> (<a href="../4/4-kombinatorika-02.html">A binomiális tétel és a Pascal-háromszög</a>): $(a + b)^n = \sum_{k=0}^{n} \binom{n}{k} a^{n-k} b^k$; a Pascal-szabály $\binom{n}{k-1} + \binom{n}{k} = \binom{n+1}{k}$; és $\sum_{k=0}^n \binom{n}{k} = 2^n$. Megállapodunk abban, hogy $\binom{n}{k} = 0$, ha $k \gt n$ vagy $k \lt 0$; így a Pascal-szabály minden $n \ge 0$ és minden egész $k$ esetén érvényes.</li>
+</ul>
+<p>Mindent valós együtthatós polinomokra mondunk ki, de a bizonyítások szó szerint működnek komplex együtthatókra is.</p>
+
+<h2>Az azonossági tétel</h2>
+<p>Az első tétel a gyökök számáról szóló tétel átfogalmazása, mégis ez a lecke alapköve: két polinom egyenlőségét az <em>értékeikből</em> is el lehet dönteni.</p>
+
+<div class="box thm" data-title="azonossági tétel">
+  <p>Legyenek $P$ és $Q$ legfeljebb $n$-edfokú polinomok (bármelyikük lehet a nullapolinom is). Ha $n + 1$ különböző helyen megegyezik az értékük, akkor $P = Q$, vagyis minden együtthatójuk rendre egyenlő.</p>
+</div>
+<div class="box proof">
+  <p>A $D = P - Q$ különbség vagy a nullapolinom, vagy legfeljebb $n$-edfokú polinom. A feltétel szerint $D$-nek legalább $n + 1$ különböző gyöke van. Ha $D$ nem a nullapolinom volna, akkor legfeljebb $n$ gyöke lehetne. Ez ellentmondás, tehát $D = 0$, és így $P = Q$.</p>
+</div>
+
+<p>Két gyakran használt átfogalmazás:</p>
+<div class="box cor" data-title="végtelen sok közös érték">
+  <p>Ha két polinom végtelen sok helyen megegyezik (például minden pozitív egész helyen, vagy egy intervallum minden pontjában), akkor egyenlők.</p>
+</div>
+<div class="box cor" data-title="nem nulla polinom gyökei">
+  <p>Ha egy legfeljebb $n$-edfokú polinomnak $n + 1$ különböző gyöke van, akkor az a nullapolinom.</p>
+</div>
+<p>Az első következmény bizonyítása: ha $P$ foka legfeljebb $p$, $Q$ foka legfeljebb $q$, akkor $n = \max(p;\,q)$ választással a végtelen sok közös hely közül $n + 1$ már elég. A második a tétel a $Q = 0$ esetben.</p>
+
+<div class="box warn">
+  <p>A tétel mindkét feltétele lényeges. <strong>A fokszámkorlát:</strong> az $x$ és az $x + (x-1)(x-2)(x-3)$ polinom értéke az $1, 2, 3$ helyeken megegyezik, mégsem egyenlők. Három hely csak legfeljebb másodfokú polinomokat „választ szét”, ez pedig harmadfokú. <strong>A helyek különbözősége:</strong> ha ugyanazt a helyet kétszer kérdezzük, az csak egy feltétel.</p>
+</div>
+
+<div class="box method" data-title="azonosság bizonyítása helyettesítéssel">
+  <p>Ha egy bonyolult, $x$-ben polinomiális azonosságot kell igazolni, nem kell kibontani. Elég (1) megbecsülni, hogy mindkét oldal legfeljebb hányadfokú, mondjuk $n$-edfokú; (2) találni $n + 1$ olyan helyet, ahol a két oldal értéke könnyen kiszámolható és egyenlő. Jó helyek azok, ahol a tagok többsége eltűnik.</p>
+</div>
+
+<div class="box example" data-title="egy azonosság kibontás nélkül">
+  <p>Legyenek $a, b, c$ különböző számok. Bizonyítsuk be, hogy minden $x$-re
+  $$\begin{aligned}
+  &\frac{(x-b)(x-c)}{(a-b)(a-c)} + \frac{(x-c)(x-a)}{(b-c)(b-a)}\\
+  &\quad+ \frac{(x-a)(x-b)}{(c-a)(c-b)} = 1.
+  \end{aligned}$$</p>
+  <p><strong>Ötlet.</strong> A bal oldal $x$-nek legfeljebb másodfokú polinomja (a nevezők számok). A jobb oldal is az. Elég tehát három helyen egyezést találni. Melyik három helyen? Ahol a számlálók eltűnnek: $x = a$, $x = b$, $x = c$.</p>
+  <p><strong>Számolás.</strong> Ha $x = a$, a második és a harmadik tört számlálójában szerepel az $(x - a)$ tényező, így ezek $0$-k; az első tört értéke $\frac{(a-b)(a-c)}{(a-b)(a-c)} = 1$. Tehát a bal oldal értéke $1$. Ugyanígy $x = b$ és $x = c$ esetén is csak egy tag marad, amelynek értéke $1$. A két oldal három különböző helyen egyezik, mindkettő legfeljebb másodfokú, tehát az azonossági tétel szerint egyenlők.</p>
+  <p><strong>Ráadás.</strong> A bal oldal $x^2$-es együtthatója a három tört főegyütthatójának összege. Mivel a jobb oldalon nincs $x^2$-es tag, ingyen kaptunk egy újabb azonosságot:
+  $$\begin{aligned}
+  &\frac{1}{(a-b)(a-c)} + \frac{1}{(b-c)(b-a)}\\
+  &\quad+ \frac{1}{(c-a)(c-b)} = 0.
+  \end{aligned}$$</p>
+</div>
+
+<p>Érdemes megjegyezni, mit csináltunk: a bal oldal minden tagja egy olyan polinom volt, amely az $a, b, c$ közül egy helyen $1$, a másik kettőn $0$. Ebből az ötletből lesz a következő szakasz módszere.</p>
+
+<h2>Létezés: a Lagrange-féle interpoláció</h2>
+<p>Az azonossági tétel <em>egyértelműséget</em> mond: legfeljebb egy legfeljebb $n$-edfokú polinom vehet fel előírt értékeket $n + 1$ adott helyen. De van-e mindig ilyen polinom? Ez az <strong>interpoláció</strong> kérdése.</p>
+
+<div class="box def" data-title="interpolációs feladat">
+  <p>Adottak az $x_0, x_1, \ldots, x_n$ különböző számok (az <strong>alappontok</strong>) és tetszőleges $y_0, y_1, \ldots, y_n$ számok. Olyan $P$ polinomot keresünk, amelynek fokszáma legfeljebb $n$ (vagy amely a nullapolinom), és amelyre $P(x_i) = y_i$ minden $i = 0, 1, \ldots, n$ esetén. Az ilyen $P$ az <strong>interpolációs polinom</strong>.</p>
+</div>
+
+<p><strong>Hogyan jöhetünk rá a megoldásra?</strong> A feladat „lineáris”: ha $P_1$ megoldja az $(y_0, \ldots, y_n)$, $P_2$ pedig a $(z_0, \ldots, z_n)$ értékekre, akkor $P_1 + P_2$ megoldja az $(y_0 + z_0, \ldots, y_n + z_n)$ értékekre, és $cP_1$ a $(cy_0, \ldots, cy_n)$ értékekre. Elég tehát a legegyszerűbb esetekben megoldani: amikor egyetlen $y_i$ értéke $1$, az összes többié $0$.</p>
+<p>Keressük tehát azt a legfeljebb $n$-edfokú $L_i$ polinomot, amely $x_i$-ben $1$, a többi alapponton $0$. A többi $n$ alappont gyöke, ezért (a gyöktényezős alak szerint) $L_i$ osztható a $\prod_{j \ne i} (x - x_j)$ szorzattal, amely már maga is $n$-edfokú. Így $L_i$ csak ennek számszorosa lehet. A szorzót abból kapjuk, hogy $L_i(x_i) = 1$:
+$$L_i(x) = \prod_{j \ne i} \frac{x - x_j}{x_i - x_j}.$$
+Ezek a <strong>Lagrange-féle alappolinomok</strong>. Például három alappontra
+$$L_0(x) = \frac{(x - x_1)(x - x_2)}{(x_0 - x_1)(x_0 - x_2)}.$$</p>
+
+<div class="box thm" data-title="Lagrange-féle interpoláció">
+  <p>Az interpolációs feladatnak mindig pontosan egy megoldása van:
+  $$P(x) = \sum_{i=0}^{n} y_i\, L_i(x) = \sum_{i=0}^{n} y_i \prod_{j \ne i} \frac{x - x_j}{x_i - x_j}.$$
+  Ez a <strong>Lagrange-alak</strong>.</p>
+</div>
+<div class="box proof">
+  <p><em>Létezés.</em> Mindegyik $L_i$ egy $n$ darab elsőfokú tényezőből álló szorzat és egy szám hányadosa, tehát $n$-edfokú polinom; így $P$ legfeljebb $n$-edfokú (vagy a nullapolinom). Ha $k \ne i$, akkor $L_i(x_k) = 0$, mert a szorzatban szerepel az $(x_k - x_k)$ tényező. Továbbá $L_k(x_k) = 1$, mert minden tényező $\frac{x_k - x_j}{x_k - x_j} = 1$. Ezért
+  $$P(x_k) = \sum_{i=0}^{n} y_i L_i(x_k) = y_k \cdot 1 = y_k.$$</p>
+  <p><em>Egyértelműség.</em> Két megoldás legfeljebb $n$-edfokú, és az $n + 1$ különböző alapponton megegyezik, tehát az azonossági tétel szerint egyenlő.</p>
+</div>
+
+<p>Az alábbi ábrán négy alappont van. A vastag görbe a legfeljebb harmadfokú interpolációs polinom, a szaggatott görbék az $y_i L_i(x)$ tagok: a vastag görbe ezek összege. Figyeld meg, hogy minden szaggatott görbe a „saját” pontján megy át, a másik három alappont fölött pedig $0$.</p>
+
+<figure class="geo" data-bbox="-5,7.4,5,-3.6" data-axis="true" data-hint="Húzd a négy pontot! A vastag görbe mindig átmegy mind a négyen; a szaggatott görbék az összeadandó tagok.">
+  <script type="text/geo">
+    const cols = [C.blue, C.red, C.green, C.orange];
+    const start = [[-3.5, 1], [-1.2, 3], [1, 0.5], [3.5, 2]];
+    const names = ['A', 'B', 'C', 'D'];
+    const pts = start.map((c, i) => b.create('point', c, {name: names[i], fillColor: cols[i], strokeColor: cols[i], size: 4, label: {offset: [6, 12], strokeColor: cols[i], fontSize: 15}}));
+    const L = (i, x) => {
+      let r = 1;
+      for (let j = 0; j < 4; j++) if (j !== i) r *= (x - pts[j].X()) / (pts[i].X() - pts[j].X());
+      return r;
+    };
+    const cut = (y) => (y < 6.3 ? y : NaN); // a felirat sávja szabadon marad
+    for (let i = 0; i < 4; i++) {
+      b.create('functiongraph', [(x) => cut(pts[i].Y() * L(i, x))], {strokeColor: cols[i], strokeWidth: 1.5, dash: 2, highlight: false, fixed: true});
+    }
+    b.create('functiongraph', [(x) => { let s = 0; for (let i = 0; i < 4; i++) s += pts[i].Y() * L(i, x); return cut(s); }], {strokeColor: C.fg, strokeWidth: 3, highlight: false, fixed: true});
+    // az együtthatók kiszámítása
+    const coef = () => {
+      const c = [0, 0, 0, 0];
+      for (let i = 0; i < 4; i++) {
+        let p = [1], den = 1;
+        for (let j = 0; j < 4; j++) {
+          if (j === i) continue;
+          const xj = pts[j].X(), q = new Array(p.length + 1).fill(0);
+          for (let k = 0; k < p.length; k++) { q[k + 1] += p[k]; q[k] -= xj * p[k]; }
+          p = q; den *= pts[i].X() - pts[j].X();
+        }
+        for (let k = 0; k < 4; k++) c[k] += pts[i].Y() * p[k] / den;
+      }
+      return c;
+    };
+    const num = (v) => Math.abs(v).toFixed(2).replace('.', '{,}');
+    b.create('text', [-4.8, 6.9, () => {
+      const c = coef(), mon = ['', 'x', 'x^2', 'x^3'];
+      if (c.some((v) => !isFinite(v))) return '\\text{két pont egymás fölött van}';
+      let s = '';
+      for (let k = 3; k >= 0; k--) {
+        if (Math.abs(c[k]) < 0.005) continue;
+        s += (c[k] < 0 ? ' - ' : (s ? ' + ' : '')) + num(c[k]) + mon[k];
+      }
+      return 'P(x) = ' + (s || '0');
+    }], {useKatex: true, fixed: true, fontSize: 15, anchorY: 'middle', strokeColor: C.fg, cssStyle: 'background: var(--bg-elev); padding: 0 4px; border-radius: 4px'});
+  </script>
+  <figcaption>A Lagrange-alak szemléltetése. Próbáld ki: ha a négy pontot egy egyenesre teszed, a polinom legfeljebb elsőfokú lesz (a harmad- és másodfokú tag eltűnik). Ha két pontot egymás fölé húzol, a feladatnak nincs megoldása.</figcaption>
+</figure>
+
+<div class="box example" data-title="másodfokú polinom három értékből">
+  <p>Keressük azt a legfeljebb másodfokú $P$ polinomot, amelyre $P(-1) = 6$, $P(1) = 2$ és $P(2) = 3$.</p>
+  <p>Itt az alappolinomokat kényelmesen magukkal az alappontokkal indexeljük: $L_{-1}$ az a polinom, amely a $-1$ helyen $1$, a másik két alapponton $0$ (és hasonlóan $L_1$, $L_2$). Az alappolinomok:
+  $$\begin{aligned}
+  L_{-1}(x) &= \frac{(x-1)(x-2)}{(-1-1)(-1-2)}\\
+  &= \frac{(x-1)(x-2)}{6},\\
+  L_{1}(x) &= \frac{(x+1)(x-2)}{(1+1)(1-2)}\\
+  &= -\frac{(x+1)(x-2)}{2},\\
+  L_{2}(x) &= \frac{(x+1)(x-1)}{(2+1)(2-1)}\\
+  &= \frac{x^2-1}{3}.
+  \end{aligned}$$
+  Ezekből
+  $$\begin{aligned}
+  P(x) &= 6L_{-1} + 2L_1 + 3L_2\\
+  &= (x-1)(x-2) - (x+1)(x-2)\\
+  &\quad + (x^2 - 1)\\
+  &= -2(x - 2) + x^2 - 1\\
+  &= x^2 - 2x + 3.
+  \end{aligned}$$
+  Ellenőrzés: $P(-1) = 1 + 2 + 3 = 6$, $P(1) = 2$, $P(2) = 3$.</p>
+  <p><strong>Megjegyzés.</strong> Ugyanezt megkaphatjuk a határozatlan együtthatók módszerével is: $P(x) = ax^2 + bx + c$, és a három feltétel egy háromismeretlenes lineáris egyenletrendszert ad. Az interpolációs tétel éppen azt mondja, hogy ennek a rendszernek (különböző alappontok esetén) mindig pontosan egy megoldása van. A Lagrange-alak előnye, hogy a megoldást <em>azonnal felírja</em>, és elméleti érvelésben is jól kezelhető. Ha csak egyetlen értékre van szükség, például $P(3)$-ra, nem is kell rendezni: $L_{-1}(3) = \frac13$, $L_1(3) = -2$, $L_2(3) = \frac83$, így $P(3) = 2 - 4 + 8 = 6$.</p>
+</div>
+
+<div class="box note" data-title="a főegyüttható">
+  <p>A Lagrange-alakból az $x^n$ együtthatója is leolvasható: minden $L_i$ főegyütthatója $\prod_{j \ne i} \frac{1}{x_i - x_j}$, tehát az interpolációs polinomban az $x^n$ együtthatója
+  $$\sum_{i=0}^{n} \frac{y_i}{\prod_{j \ne i}(x_i - x_j)}.$$
+  Ha ez $0$, akkor a polinom foka $n$-nél kisebb. Az előző példa „ráadása” ennek az $y_0 = y_1 = y_2 = 1$ esete.</p>
+</div>
+
+<h2>Segédpolinomok: $P(x) - x$ és társai</h2>
+<p>A versenyfeladatokban ritkán kell egy interpolációs polinomot teljesen felírni. Sokkal gyakoribb, hogy a megadott értékek egy egyszerű mintát követnek: $P(k) = k$, $P(k) = k^2$, $P(k) = \frac{1}{k}$… Ilyenkor a minta „levonásával” olyan polinomot kapunk, amelynek ismerjük a gyökeit.</p>
+
+<div class="box method" data-title="segédpolinom">
+  <p>Ha $P(x_i) = f(x_i)$ az $x_0, \ldots, x_n$ helyeken, ahol $f$ egy egyszerű kifejezés:</p>
+  <ol>
+    <li>Alkoss egy <strong>polinomot</strong>, amely ezeken a helyeken eltűnik: $Q(x) = P(x) - f(x)$, ha $f$ polinom; ha $f$ tört, előbb szorozz be a nevezőjével (például $Q(x) = (x + 1)P(x) - x$).</li>
+    <li>Állapítsd meg $Q$ fokszámát (és ha lehet, a főegyütthatóját).</li>
+    <li>A gyöktényezős alak szerint $Q(x) = c\,(x - x_0)(x - x_1)\cdots(x - x_n)\cdot R(x)$, ahol $R$ foka a fokszámkülönbség. Ha $\deg Q = n + 1$, akkor $R$ konstans, és $Q(x) = c\prod (x - x_i)$.</li>
+    <li>Az ismeretlen $c$-t egy <em>további</em> információ adja: a főegyüttható, vagy egy olyan hely, ahol $Q$ értéke ismert (például ahol a beszorzó nevező eltűnik).</li>
+  </ol>
+</div>
+
+<div class="box example" data-title="$P(x) - x$">
+  <p>Egy legfeljebb $n$-edfokú ($n \ge 1$) $P$ polinomra $P(k) = k$ minden $k = 1, 2, \ldots, n$ esetén, és $P(0) = 1$. Mennyi $P(n+1)$?</p>
+  <p>A $Q(x) = P(x) - x$ polinom foka legfeljebb $n$, és gyöke az $1, 2, \ldots, n$ számok mindegyike. Nem a nullapolinom, mert $Q(0) = 1$. Így pontosan $n$-edfokú, és $Q(x) = c\,(x-1)(x-2)\cdots(x-n)$. Az $x = 0$ helyen
+  $$\begin{aligned}1 = Q(0) &= c\,(-1)(-2)\cdots(-n)\\ &= c\,(-1)^n n!,\end{aligned}$$
+  tehát $c = \frac{(-1)^n}{n!}$. Végül $Q(n+1) = c \cdot n!$, azaz $Q(n+1) = (-1)^n$, és
+  $$P(n+1) = n + 1 + (-1)^n.$$
+  Páros $n$-re ez $n + 2$, páratlanra $n$. ($n \ge 2$ esetén $P$ foka pontosan $n$, mert $P(x) = x + c\,(x-1)\cdots(x-n)$ és $c \ne 0$; $n = 1$-re viszont $P(x) = x - (x - 1) = 1$ konstans, és valóban $P(2) = 1$.) A „minta” ($P(k) = k$) tehát nem folytatódik: egyetlen eltérés ($P(0) = 1$) mindenütt máshol is érezteti a hatását.</p>
+</div>
+
+<div class="box example" data-title="USAMO 1975/3">
+  <p>Az $n$-edfokú $P$ polinomra $P(k) = \frac{k}{k+1}$ minden $k = 0, 1, \ldots, n$ esetén. Határozzuk meg $P(n+1)$ értékét!</p>
+  <p><strong>Hogyan jöhetünk rá?</strong> A $P(x) - \frac{x}{x+1}$ különbség nem polinom, de ha beszorzunk a nevezővel, az lesz:
+  $$Q(x) = (x + 1)\,P(x) - x.$$
+  Ez $(n+1)$-edfokú polinom (főtagja a $P$ főtagjának $x$-szerese), és gyöke a $0, 1, \ldots, n$ számok mindegyike, hiszen $(k+1)\cdot\frac{k}{k+1} - k = 0$. Ez éppen $n + 1$ gyök, tehát
+  $$Q(x) = c\,x(x-1)(x-2)\cdots(x-n).$$
+  A $c$ meghatározásához olyan hely kell, ahol $Q$ értékét ismerjük, pedig $P$-ét nem. Ilyen az $x = -1$: ott a $P$ együtthatója, $(x + 1)$, eltűnik.</p>
+  <p><strong>Számolás.</strong> $Q(-1) = 0 \cdot P(-1) + 1 = 1$, másrészt
+  $$\begin{aligned}
+  Q(-1) &= c\,(-1)(-2)\cdots(-(n+1))\\
+  &= c\,(-1)^{n+1}(n+1)!,
+  \end{aligned}$$
+  így $c = \frac{(-1)^{n+1}}{(n+1)!}$. Az $x = n + 1$ helyen a szorzat értéke $(n+1)!$, tehát $Q(n+1) = (-1)^{n+1}$, és
+  $$\begin{aligned}P(n+1) &= \frac{Q(n+1) + n + 1}{n + 2}\\ &= \frac{n + 1 + (-1)^{n+1}}{n+2}.\end{aligned}$$</p>
+  <p><strong>Válasz:</strong> ha $n$ páratlan, $P(n+1) = 1$; ha $n$ páros, $P(n+1) = \frac{n}{n+2}$. (Ellenőrzés $n = 1$-re: $P(0) = 0$, $P(1) = \frac12$, így $P(x) = \frac{x}{2}$ és $P(2) = 1$.)</p>
+</div>
+
+<figure class="geo" data-bbox="-1.2,2.5,9.4,-2.3" data-axis="true" data-keepaspect="false" data-ratio="1.45" data-hint="Állítsd az n csúszkát! A piros pont P(n + 1).">
+  <script type="text/geo">
+    const fx = {fixed: true, highlight: false};
+    const s = b.create('slider', [[0.6, -1.8], [4.6, -1.8], [1, 4, 7]], {name: 'n', snapWidth: 1, precision: 0, withTicks: false, label: {fontSize: 15}});
+    const n = () => Math.round(s.Value());
+    const P = (x) => {
+      const N = n(); let r = 0;
+      for (let i = 0; i <= N; i++) {
+        let t = i / (i + 1);
+        for (let j = 0; j <= N; j++) if (j !== i) t *= (x - j) / (i - j);
+        r += t;
+      }
+      return r;
+    };
+    b.create('functiongraph', [(x) => x / (x + 1), -0.55, 9.4], {...fx, strokeColor: C.muted, strokeWidth: 1.5, dash: 2});
+    const cv = b.create('curve', [[0], [0]], {...fx, strokeColor: C.blue, strokeWidth: 2.5});
+    cv.updateDataArray = function () {
+      this.dataX = []; this.dataY = [];
+      for (let x = -1.2; x <= 9.4; x += 0.01) {
+        const y = P(x);
+        this.dataX.push(x); this.dataY.push(y > -1.35 && y < 2.3 ? y : NaN);
+      }
+    };
+    for (let k = 0; k <= 7; k++) {
+      b.create('point', [k, k / (k + 1)], {...fx, name: '', withLabel: false, size: 3, fillColor: C.blue, strokeColor: C.blue, visible: () => k <= n()});
+    }
+    b.create('point', [() => n() + 1, () => (n() + 1) / (n() + 2)], {...fx, name: '', withLabel: false, size: 3, fillColor: 'none', strokeColor: C.muted, strokeWidth: 2});
+    b.create('point', [() => n() + 1, () => P(n() + 1)], {...fx, name: '', withLabel: false, size: 4, fillColor: C.red, strokeColor: C.red});
+    b.create('text', [6.0, -1.8, () => {
+      const N = n();
+      return N % 2 ? 'P(' + (N + 1) + ') = 1' : 'P(' + (N + 1) + ') = \\tfrac{' + (N / 2) + '}{' + (N / 2 + 1) + '}';
+    }], {...fx, useKatex: true, fontSize: 16, anchorY: 'middle', strokeColor: C.red});
+  </script>
+  <figcaption>Kék: az $n$-edfokú $P$ polinom, amely a $k = 0, 1, \ldots, n$ helyeken megegyezik az $\frac{x}{x+1}$ függvénnyel (szürke szaggatott). A következő egész helyen már eltér tőle (piros pont; az üres kör az $\frac{n+1}{n+2}$ érték). Az $n + 1$ hely után a polinom gyorsan elszakad a függvénytől.</figcaption>
+</figure>
+
+<div class="box warn">
+  <p>A segédpolinomnál mindig számold meg a <strong>fokszámot</strong> és a <strong>gyököket</strong>! Az $(x+1)P(x) - x$ fokszáma $n + 1$, nem $n$. Ha a gyökök száma kevesebb a fokszámnál, akkor a maradék tényező nem konstans, hanem ismeretlen polinom (lásd a 6. feladatot). Ha pedig több gyököt találsz, mint a fokszám, akkor a segédpolinom a nullapolinom – ez is hasznos információ.</p>
+</div>
+
+<h2>Véges differenciák</h2>
+<p>Ha az alappontok egymást követő egészek, a Lagrange-alaknál sokkal kényelmesebb eszköz van: a <em>differenciák táblázata</em>. Ez az eszköz a sorozatok világából jön.</p>
+
+<div class="box def" data-title="differencia">
+  <p>Egy $a_0, a_1, a_2, \ldots$ sorozat <strong>(első) differenciasorozata</strong> a $\Delta a_k = a_{k+1} - a_k$ sorozat. A <strong>$j$-edik differenciasorozat</strong> az ismételt képzéssel kapott $\Delta^j a$ sorozat: $\Delta^0 a = a$, $\Delta^{j+1} a = \Delta(\Delta^j a)$.</p>
+  <p>Egy $P$ polinom <strong>differenciapolinomja</strong> $\Delta P(x) = P(x + 1) - P(x)$, és $\Delta^{j+1} P = \Delta(\Delta^j P)$. A $P(0), P(1), P(2), \ldots$ értéksorozat differenciasorozatai éppen a $\Delta^j P(0), \Delta^j P(1), \ldots$ sorozatok.</p>
+</div>
+
+<p>A differenciákat táblázatba szokás írni: minden sorban két szomszédos szám alá (közéjük) a különbségük kerül. Nézzük a bevezető sorozatot!</p>
+
+<figure class="svg">
+  <svg viewBox="0 0 540 250" role="img" aria-label="Differenciatáblázat: 1, 2, 4, 8, 16, 31; differenciák 1, 2, 4, 8, 15; második differenciák 1, 2, 4, 7; harmadik 1, 2, 3; negyedik 1, 1. A kiegészítés pirossal.">
+    <g font-size="21" text-anchor="middle" fill="currentColor">
+      <text x="28" y="40" font-style="italic" fill="var(--fg-muted)">a</text>
+      <text x="28" y="86" fill="var(--fg-muted)">Δ</text>
+      <text x="28" y="132" fill="var(--fg-muted)">Δ²</text>
+      <text x="28" y="178" fill="var(--fg-muted)">Δ³</text>
+      <text x="28" y="224" fill="var(--fg-muted)">Δ⁴</text>
+      <text x="90" y="40">1</text><text x="170" y="40">2</text><text x="250" y="40">4</text><text x="330" y="40">8</text><text x="410" y="40">16</text>
+      <text x="130" y="86">1</text><text x="210" y="86">2</text><text x="290" y="86">4</text><text x="370" y="86">8</text>
+      <text x="170" y="132">1</text><text x="250" y="132">2</text><text x="330" y="132">4</text>
+      <text x="210" y="178">1</text><text x="290" y="178">2</text>
+      <text x="250" y="224">1</text>
+    </g>
+    <g font-size="21" text-anchor="middle" fill="var(--red)" font-weight="bold">
+      <text x="490" y="40">31</text>
+      <text x="450" y="86">15</text>
+      <text x="410" y="132">7</text>
+      <text x="370" y="178">3</text>
+      <text x="330" y="224">1</text>
+    </g>
+    <g stroke="var(--fg-muted)" stroke-width="1" opacity="0.6">
+      <line x1="56" y1="56" x2="520" y2="56"/>
+    </g>
+    <rect x="300" y="202" width="60" height="32" rx="6" fill="none" stroke="var(--red)" stroke-width="1.5" stroke-dasharray="4 3"/>
+    <rect x="220" y="202" width="60" height="32" rx="6" fill="none" stroke="var(--fg-muted)" stroke-width="1.5" stroke-dasharray="4 3"/>
+  </svg>
+  <figcaption>Az $1, 2, 4, 8, 16$ sorozat differenciatáblázata. Ha a sorozat egy legfeljebb negyedfokú polinom értékeiből áll, akkor a negyedik differenciák állandók (lásd a tételt), így a negyedik sor $1$-gyel folytatódik. Innen alulról felfelé, összeadással jön a kiegészítés (piros): $2 + 1 = 3$, majd $4 + 3 = 7$, $8 + 7 = 15$ és $16 + 15 = 31$.</figcaption>
+</figure>
+
+<p>A kulcs a következő segédtétel: a differencia-képzés <em>pontosan eggyel</em> csökkenti a fokszámot.</p>
+
+<div class="box lemma" data-title="a differencia foka">
+  <p>Ha $P$ fokszáma $n \ge 1$ és főegyütthatója $a_n$, akkor $\Delta P$ fokszáma $n - 1$, főegyütthatója $n\,a_n$. Ha $P$ konstans, akkor $\Delta P = 0$.</p>
+</div>
+<div class="box proof">
+  <p>Legyen $P(x) = \sum_{k=0}^{n} a_k x^k$. Ekkor
+  $$\Delta P(x) = \sum_{k=0}^{n} a_k \big[(x+1)^k - x^k\big].$$
+  A binomiális tétel szerint
+  $$\begin{aligned}&(x+1)^k - x^k\\ &= k\,x^{k-1} + \binom{k}{2}x^{k-2} + \cdots + 1,\end{aligned}$$
+  ez $k \ge 1$ esetén $(k-1)$-edfokú, $k$ főegyütthatójú polinom, $k = 0$ esetén pedig $0$. A $k = n$ tag tehát $n a_n x^{n-1}$ főtagot ad, az összes többi tag foka legfeljebb $n - 2$. Így $\Delta P$ főtagja $n a_n x^{n-1}$, és $n a_n \ne 0$.</p>
+</div>
+
+<div class="box thm" data-title="az $n$-edik differencia állandó">
+  <p>Ha $P$ egy $n$-edfokú, $a_n$ főegyütthatójú polinom, akkor
+  $$\Delta^n P = n!\,a_n \quad\text{(állandó)},\qquad \Delta^{n+1} P = 0.$$</p>
+</div>
+<div class="box proof">
+  <p>A segédtételt $n$-szer alkalmazva a fokszám minden lépésben eggyel csökken, a főegyüttható pedig rendre $n$-nel, $(n-1)$-gyel, …, $1$-gyel szorzódik: $\Delta^j P$ foka $n - j$, főegyütthatója $n(n-1)\cdots(n-j+1)\,a_n$. A $j = n$ esetben ez a $n!\,a_n$ konstans, ennek differenciája pedig $0$.</p>
+</div>
+
+<p>Például az $x^3$ értékei $0, 1, 8, 27, 64, \ldots$; a differenciák $1, 7, 19, 37, \ldots$, a második differenciák $6, 12, 18, \ldots$, a harmadikak $6, 6, \ldots$ – valóban $3! = 6$.</p>
+
+<p>A differenciákat a sorozat tagjaiból közvetlenül is kiszámolhatjuk, és fordítva. A két formula a binomiális tétel „rokona”, és a bizonyításuk is a Pascal-szabályon múlik.</p>
+
+<div class="box thm" data-title="differenciák és tagok">
+  <p>Bármely $a_0, a_1, a_2, \ldots$ sorozatra és minden $n \ge 0$ esetén
+  $$\text{(D)}\qquad \Delta^n a_0 = \sum_{k=0}^{n} (-1)^{n-k}\binom{n}{k}\, a_k,$$
+  $$\text{(N)}\qquad a_n = \sum_{k=0}^{n} \binom{n}{k}\, \Delta^k a_0.$$</p>
+</div>
+<div class="box proof">
+  <p><strong>(D)</strong> Indukció $n$ szerint, <em>egyszerre minden sorozatra</em>. Ha $n = 0$, mindkét oldal $a_0$. Tegyük fel, hogy $n$-re minden sorozatra igaz, és alkalmazzuk a $b_k = \Delta a_k = a_{k+1} - a_k$ sorozatra:
+  $$\begin{aligned}
+  \Delta^{n+1} a_0 &= \Delta^n b_0\\
+  &= \sum_{k=0}^{n} (-1)^{n-k}\binom{n}{k}(a_{k+1} - a_k).
+  \end{aligned}$$
+  Az $a_{k+1}$-es tagokban írjunk $k$ helyére $k - 1$-et:
+  $$\begin{aligned}
+  \Delta^{n+1} a_0 &= \sum_{k=1}^{n+1} (-1)^{n+1-k}\binom{n}{k-1} a_k\\
+  &\quad+ \sum_{k=0}^{n} (-1)^{n+1-k}\binom{n}{k} a_k\\
+  &= \sum_{k=0}^{n+1} (-1)^{n+1-k}\binom{n+1}{k} a_k,
+  \end{aligned}$$
+  ahol a Pascal-szabályt használtuk (és azt, hogy $\binom{n}{-1} = \binom{n}{n+1} = 0$).</p>
+  <p><strong>(N)</strong> Szintén indukció $n$ szerint, minden sorozatra egyszerre. Ha $n = 0$, mindkét oldal $a_0$. Az indukciós lépésben $a_{n+1} = a_n + b_n$, ahol $b = \Delta a$, és az indukciós feltevést az $a$ és a $b$ sorozatra is alkalmazzuk ($\Delta^k b_0 = \Delta^{k+1} a_0$):
+  $$\begin{aligned}
+  a_{n+1} &= \sum_{k=0}^{n} \binom{n}{k}\Delta^k a_0 + \sum_{k=0}^{n} \binom{n}{k}\Delta^{k+1} a_0\\
+  &= \sum_{k=0}^{n+1} \left[\binom{n}{k} + \binom{n}{k-1}\right]\Delta^k a_0\\
+  &= \sum_{k=0}^{n+1} \binom{n+1}{k}\Delta^k a_0.
+  \end{aligned}$$</p>
+</div>
+
+<p>A (D) formulát az $a_k = P(x + k)$ sorozatra alkalmazva (bármely rögzített $x$-re) azt kapjuk, hogy $\Delta^n P(x) = \sum_{k} (-1)^{n-k}\binom{n}{k} P(x+k)$. A tétellel összevetve egy sor szép összegzési képlet adódik.</p>
+
+<div class="box cor" data-title="váltakozó összegek">
+  <p>Ha $P$ foka kisebb $n$-nél (vagy $P = 0$), akkor
+  $$\sum_{k=0}^{n} (-1)^{k}\binom{n}{k} P(k) = 0.$$
+  Ha $P$ foka $n$ és főegyütthatója $a_n$, akkor $\sum_{k=0}^{n} (-1)^{n-k}\binom{n}{k} P(k) = n!\,a_n$.</p>
+</div>
+<p>Például $P = 1$ esetén ez a <a href="../4/4-kombinatorika-02.html">váltakozó összegre</a> vonatkozó $\binom{n}{0} - \binom{n}{1} + \cdots + (-1)^n\binom{n}{n} = 0$ ($n \ge 1$). A $P(x) = x^n$ választással pedig
+$$\sum_{k=0}^{n} (-1)^{n-k}\binom{n}{k}\,k^n = n!,$$
+ami kombinatorikus úton sem könnyű. (Itt $0^0 = 1$.)</p>
+
+<div class="box example" data-title="a bevezető sorozat: $2^k$">
+  <p>Legyen $P$ legfeljebb $n$-edfokú polinom, amelyre $P(k) = 2^k$ minden $k = 0, 1, \ldots, n$ esetén. Mennyi $P(n+1)$?</p>
+  <p><strong>1. megoldás (váltakozó összeg).</strong> $P$ foka kisebb $n + 1$-nél, ezért
+  $$\sum_{k=0}^{n+1} (-1)^{k}\binom{n+1}{k} P(k) = 0.$$
+  A $k \le n$ tagokban $P(k) = 2^k$. A binomiális tétel szerint $\sum_{k=0}^{n+1} \binom{n+1}{k}(-2)^k = (1 - 2)^{n+1} = (-1)^{n+1}$, így
+  $$\begin{aligned}
+  0 &= \sum_{k=0}^{n} \binom{n+1}{k}(-2)^k + (-1)^{n+1}P(n+1)\\
+  &= (-1)^{n+1} - (-2)^{n+1} + (-1)^{n+1}P(n+1).
+  \end{aligned}$$
+  $(-1)^{n+1}$-gyel osztva $0 = 1 - 2^{n+1} + P(n+1)$, azaz $P(n+1) = 2^{n+1} - 1$.</p>
+  <p><strong>2. megoldás (táblázat).</strong> A $2^k$ sorozat differenciasorozata önmaga: $2^{k+1} - 2^k = 2^k$. A $P(0), \ldots, P(n)$ értékekből készült táblázat $j$-edik sora ($j = 0, 1, \ldots, n$) tehát $1, 2, 4, \ldots, 2^{n-j}$. Mivel $P$ legfeljebb $n$-edfokú, az $n$-edik sor állandó, így a következő eleme $1 = 2^1 - 1$. Alulról felfelé haladva megmutatjuk, hogy a $j$-edik sor új eleme $2^{n+1-j} - 1$: ha a $(j+1)$-edik sor új eleme $2^{n-j} - 1$, akkor a $j$-edik sor új eleme a sor utolsó régi elemének és ennek az összege, $2^{n-j} + 2^{n-j} - 1 = 2^{n+1-j} - 1$. A legfelső sorban ($j = 0$) tehát $P(n+1) = 2^{n+1} - 1$. A fenti ábra az $n = 4$ esetet mutatja: $P(5) = 31$.</p>
+  <p>A kör részeire vonatkozó bevezető kérdés innen: ha a részek száma valóban legfeljebb negyedfokú polinomja a pontok számának, akkor $1, 2, 4, 8, 16$ után csak $31$ jöhet.</p>
+</div>
+
+<h2>A Newton-alak és a binomiális bázis</h2>
+<p>A (N) formula azt sugallja, hogy a polinomokat nem az $1, x, x^2, \ldots$ hatványokkal, hanem a binomiális együtthatókkal érdemes felírni. Ehhez a binomiális együtthatót tetszőleges számra kiterjesztjük.</p>
+
+<div class="box def" data-title="binomiális polinomok">
+  <p>Minden $k \ge 1$ egészre legyen
+  $$\binom{x}{k} = \frac{x(x-1)(x-2)\cdots(x-k+1)}{k!},$$
+  és $\binom{x}{0} = 1$. Ez $k$-adfokú polinom, főegyütthatója $\frac{1}{k!}$, gyökei $0, 1, \ldots, k-1$.</p>
+</div>
+<p>Ha $x = m$ nemnegatív egész, a képlet a megszokott binomiális együtthatót adja: $m \ge k$ esetén $\frac{m!}{k!(m-k)!}$-t, $0 \le m \lt k$ esetén pedig $0$-t (mert a számlálóban szerepel a $0$ tényező) – éppen a megállapodásunk szerint. Például $\binom{x}{2} = \frac{x(x-1)}{2}$, $\binom{x}{3} = \frac{x(x-1)(x-2)}{6}$.</p>
+
+<div class="box lemma" data-title="Pascal-szabály polinomokra">
+  <p>Minden $k \ge 1$ esetén $\Delta\binom{x}{k} = \binom{x+1}{k} - \binom{x}{k} = \binom{x}{k-1}$.</p>
+</div>
+<div class="box proof">
+  <p><em>1. bizonyítás.</em> A két oldal legfeljebb $k$-adfokú polinom, és minden $x = m$ nemnegatív egész helyen egyenlők a Pascal-szabály szerint. Végtelen sok helyen egyeznek, tehát egyenlők. (Az azonossági tétel tipikus alkalmazása: egy egész számokra ismert azonosság magától kiterjed minden valós számra.)</p>
+  <p><em>2. bizonyítás (közvetlenül).</em> Emeljük ki a közös $x(x-1)\cdots(x-k+2)$ szorzatot:
+  $$\begin{aligned}
+  &\binom{x+1}{k} - \binom{x}{k}\\
+  &= \frac{x(x-1)\cdots(x-k+2)}{k!}\\
+  &\quad\cdot\big[(x+1) - (x-k+1)\big]\\
+  &= \frac{x(x-1)\cdots(x-k+2)}{(k-1)!}\\
+  &= \binom{x}{k-1}.
+  \end{aligned}$$</p>
+</div>
+
+<div class="box thm" data-title="Newton-féle interpolációs alak">
+  <p>Ha $P$ legfeljebb $n$-edfokú polinom, akkor
+  $$P(x) = \sum_{k=0}^{n} \Delta^k P(0)\,\binom{x}{k}.$$
+  Ez a felírás egyértelmű: ha $P(x) = \sum_{k=0}^{n} c_k\binom{x}{k}$, akkor szükségképpen $c_k = \Delta^k P(0)$.</p>
+</div>
+<div class="box proof">
+  <p>Az (N) formula az $a_m = P(m)$ sorozatra minden $m \ge 0$ egészre
+  $$\begin{aligned}P(m) &= \sum_{k=0}^{m} \binom{m}{k}\Delta^k P(0)\\ &= \sum_{k=0}^{n} \binom{m}{k}\Delta^k P(0).\end{aligned}$$
+  A második egyenlőség azért igaz, mert ha $m \lt n$, akkor a hozzávett $m \lt k \le n$ tagokban $\binom{m}{k} = 0$; ha $m \gt n$, akkor az elhagyott $k \gt n$ tagokban $\Delta^k P(0) = 0$ az előző tétel szerint. A bizonyítandó egyenlőség két oldala tehát minden nemnegatív egész helyen egyezik, és mindkettő legfeljebb $n$-edfokú polinom. Az azonossági tétel szerint egyenlők.</p>
+  <p>Az egyértelműséghez alkalmazzuk $j$-szer a $\Delta$ képzést a $P(x) = \sum c_k\binom{x}{k}$ felírásra. A segédtétel szerint $\Delta^j P(x) = \sum_{k \ge j} c_k\binom{x}{k-j}$. Az $x = 0$ helyen $\binom{0}{0} = 1$, a többi $\binom{0}{i}$ pedig $0$, tehát $\Delta^j P(0) = c_j$.</p>
+</div>
+
+<div class="box method" data-title="egy polinom binomiális együtthatói">
+  <p>Számold ki $P(0), P(1), \ldots, P(n)$ értékét, készíts differenciatáblázatot, és olvasd le a <em>bal szélső átlót</em>: $P(0), \Delta P(0), \Delta^2 P(0), \ldots$ Ezek a $\binom{x}{0}, \binom{x}{1}, \binom{x}{2}, \ldots$ együtthatói.</p>
+</div>
+
+<div class="box example" data-title="köbszámok összege">
+  <p>Számítsuk ki a $0^3 + 1^3 + 2^3 + \cdots + (m-1)^3$ összeget!</p>
+  <p><strong>Ötlet.</strong> A Pascal-szabály polinomokra azt mondja, hogy $\binom{j}{k} = \binom{j+1}{k+1} - \binom{j}{k+1}$, tehát a $\binom{j}{k}$ számok összege <em>teleszkópos</em>:
+  $$\begin{aligned}
+  &\sum_{j=0}^{m-1}\binom{j}{k}\\
+  &= \sum_{j=0}^{m-1}\left[\binom{j+1}{k+1} - \binom{j}{k+1}\right]\\
+  &= \binom{m}{k+1} - \binom{0}{k+1} = \binom{m}{k+1}.
+  \end{aligned}$$
+  Ha tehát az $x^3$ polinomot binomiális bázisban írjuk fel, az összegzés azonnali.</p>
+  <p><strong>Számolás.</strong> Az $x^3$ értékei: $0, 1, 8, 27$; a differenciák bal szélső átlója $0, 1, 6, 6$ (a táblázat: $1, 7, 19$; $6, 12$; $6$). Tehát
+  $$x^3 = \binom{x}{1} + 6\binom{x}{2} + 6\binom{x}{3}.$$
+  (Ellenőrzés $x = 4$-re: $4 + 36 + 24 = 64$.) Ebből
+  $$\sum_{j=0}^{m-1} j^3 = \binom{m}{2} + 6\binom{m}{3} + 6\binom{m}{4}.$$
+  Ha rendezzük, $\binom{m}{2}^2 = \left(\frac{m(m-1)}{2}\right)^2$ adódik; például $m = 4$-re $0 + 1 + 8 + 27 = 36 = 6^2$.</p>
+</div>
+
+<div class="box cor" data-title="polinomsorozatok felismerése">
+  <p>Ha egy $a_0, a_1, \ldots$ sorozat $(n+1)$-edik differenciasorozata csupa $0$, akkor van olyan legfeljebb $n$-edfokú $P$ polinom, amelyre $a_m = P(m)$ minden $m \ge 0$ esetén, mégpedig $P(x) = \sum_{k=0}^{n}\Delta^k a_0\binom{x}{k}$.</p>
+</div>
+<p>Ez az (N) formulából azonnal következik, hiszen a $k \gt n$ tagok eltűnnek. A sorozatok körében tehát a „polinom értékeiből áll” és a „valamelyik differenciasorozata csupa $0$” ugyanazt jelenti.</p>
+
+<h2>Egész értékű polinomok</h2>
+<p>Az $\frac{x(x-1)}{2}$ polinom együtthatói nem egészek, mégis minden egész helyen egész értéket vesz fel: két szomszédos egész egyike páros. Ugyanígy $\frac{x^3 - x}{6} = \frac{(x-1)x(x+1)}{6}$ is, hiszen három egymást követő egész szorzata osztható $6$-tal. A binomiális bázis megmutatja, hogy ezek a jelenségek mind ugyanabból fakadnak.</p>
+
+<div class="box def" data-title="egész értékű polinom">
+  <p>A $P$ polinom <strong>egész értékű</strong>, ha $P(m)$ egész szám minden $m$ egész számra.</p>
+</div>
+
+<div class="box lemma" data-title="a binomiális polinomok egész értékűek">
+  <p>Minden $k \ge 0$ esetén a $\binom{x}{k}$ polinom egész értékű.</p>
+</div>
+<div class="box proof">
+  <p>Ha $m \ge 0$, akkor $\binom{m}{k}$ egy részhalmaz-szám (vagy $0$), tehát egész. Ha $m = -r$, ahol $r \ge 1$, akkor a $(-r)(-r-1)\cdots(-r-k+1)$ számláló mind a $k$ tényezőjéből $(-1)$-et kiemelve
+  $$\begin{aligned}
+  \binom{-r}{k} &= (-1)^k\,\frac{r(r+1)\cdots(r+k-1)}{k!}\\
+  &= (-1)^k\binom{r+k-1}{k},
+  \end{aligned}$$
+  ami szintén egész.</p>
+</div>
+
+<div class="box thm" data-title="az egész értékű polinomok jellemzése">
+  <p>Legyen $P$ legfeljebb $n$-edfokú polinom. A következő állítások egyenértékűek.</p>
+  <ol type="a">
+    <li>$P$ egész értékű.</li>
+    <li>Van $n + 1$ egymást követő egész, amelyeken $P$ értéke egész: valamilyen $a$ egészre $P(a)$, $P(a+1)$, …, $P(a+n)$ mind egész.</li>
+    <li>$P(x) = \sum_{k=0}^{n} c_k\binom{x}{k}$, ahol a $c_k$ együtthatók <em>egészek</em>.</li>
+  </ol>
+</div>
+<div class="box proof">
+  <p><strong>(c) ⇒ (a):</strong> egész számok egész együtthatós kombinációja egész, és a segédtétel szerint minden $\binom{m}{k}$ egész.</p>
+  <p><strong>(a) ⇒ (b):</strong> nyilvánvaló.</p>
+  <p><strong>(b) ⇒ (a):</strong> Legyen $Q(x) = P(x + a)$; ez is legfeljebb $n$-edfokú, és $Q(0), Q(1), \ldots, Q(n)$ egészek. A (D) formula szerint $\Delta^k Q(0) = \sum_{i=0}^{k}(-1)^{k-i}\binom{k}{i}Q(i)$ egész minden $k \le n$-re. A Newton-alak szerint $Q(x) = \sum_{k=0}^{n}\Delta^k Q(0)\binom{x}{k}$, ez tehát (c) alakú, így a már igazolt (c) ⇒ (a) szerint $Q$ egész értékű. Akkor $P(m) = Q(m - a)$ is egész minden $m$ egészre.</p>
+  <p><strong>(a) ⇒ (c):</strong> A Newton-alakban $c_k = \Delta^k P(0) = \sum_{i=0}^{k}(-1)^{k-i}\binom{k}{i}P(i)$, ami egész számok egész együtthatós kombinációja.</p>
+</div>
+
+<p>A (b) állítás a gyakorlatban a legerősebb: egy $n$-edfokú polinom egész értékűségének ellenőrzéséhez elég $n + 1$ egymást követő helyen kiszámolni az értékét.</p>
+
+<figure class="geo" data-bbox="-2.7,6.5,6.7,-2.85" data-axis="false" data-keepaspect="false" data-ratio="1.25" data-hint="Állítsd a k csúszkát! A pontok az egész helyeken felvett értékek.">
+  <script type="text/geo">
+    const fx = {fixed: true, highlight: false};
+    b.create('arrow', [[-2.65, 0], [6.6, 0]], {...fx, strokeColor: C.muted, strokeWidth: 1.2});
+    b.create('arrow', [[0, -1.45], [0, 6.4]], {...fx, strokeColor: C.muted, strokeWidth: 1.2});
+    for (let m = -2; m <= 6; m++) { if (m) b.create('text', [m, -0.32, String(m).replace('-', '−')], {...fx, anchorX: 'middle', anchorY: 'middle', fontSize: 12, strokeColor: C.muted}); }
+    for (let m = -1; m <= 6; m++) { if (m) b.create('text', [-0.12, m, String(m).replace('-', '−')], {...fx, anchorX: 'right', anchorY: 'middle', fontSize: 12, strokeColor: C.muted}); }
+    const s = b.create('slider', [[-2.2, -1.95], [1.3, -1.95], [1, 3, 5]], {name: 'k', snapWidth: 1, precision: 0, withTicks: false, label: {fontSize: 15}});
+    const k = () => Math.round(s.Value());
+    const fact = (m) => (m <= 1 ? 1 : m * fact(m - 1));
+    const B = (x) => { let r = 1; for (let i = 0; i < k(); i++) r *= x - i; return r / fact(k()); };
+    const cv = b.create('curve', [[0], [0]], {...fx, strokeColor: C.blue, strokeWidth: 2.5});
+    cv.updateDataArray = function () {
+      this.dataX = []; this.dataY = [];
+      for (let x = -2.7; x <= 6.7; x += 0.01) { const y = B(x); this.dataX.push(x); this.dataY.push(y > -1.35 && y < 6.3 ? y : NaN); }
+    };
+    for (let m = -2; m <= 6; m++) {
+      b.create('point', [m, () => B(m)], {...fx, name: '', withLabel: false, size: 3, fillColor: C.red, strokeColor: C.red, visible: () => B(m) > -1.35 && B(m) < 6.3});
+    }
+    b.create('text', [-2.55, -2.5, () => {
+      const v = [];
+      for (let m = -2; m <= 6; m++) v.push(String(Math.round(B(m))).replace('-', '−'));
+      return 'értékek (−2…6): ' + v.join(', ');
+    }], {...fx, fontSize: 13, anchorY: 'middle', strokeColor: C.red});
+  </script>
+  <figcaption>Az $\binom{x}{k}$ polinom grafikonja ($k = 1, \ldots, 5$). Gyökei $0, 1, \ldots, k-1$, és minden egész helyen egész értéket vesz fel (piros pontok; a lent kiírt értékek között a grafikonról kilógók is szerepelnek). Két egész hely között viszont tört értékeket is felvesz.</figcaption>
+</figure>
+
+<div class="box cor" data-title="a nevezők">
+  <p>Ha $P$ egy $n$-edfokú egész értékű polinom, akkor $n!\,P(x)$ együtthatói egészek.</p>
+</div>
+<div class="box proof">
+  <p>A (c) alak szerint $n!\,P(x) = \sum_{k=0}^{n} c_k\,\frac{n!}{k!}\cdot x(x-1)\cdots(x-k+1)$. Itt $\frac{n!}{k!}$ és $c_k$ egészek, a szorzat $x(x-1)\cdots(x-k+1)$ együtthatói pedig nyilván egészek.</p>
+</div>
+
+<div class="box example" data-title="egész-e minden egész helyen?">
+  <p>Egész értékű-e a $P(x) = \frac{x^4 - x^2}{12}$ polinom?</p>
+  <p>A tétel (b) része szerint elég öt egymást követő helyen ellenőrizni. $P(0) = 0$, $P(1) = 0$, $P(2) = \frac{12}{12} = 1$, $P(3) = \frac{72}{12} = 6$, $P(4) = \frac{240}{12} = 20$. Mind egész, tehát $P$ egész értékű. A binomiális alakot is felírhatjuk: a differenciatáblázat sorai $0, 1, 5, 14$; $1, 4, 9$; $3, 5$; $2$, így a bal szélső átló $0, 0, 1, 3, 2$, és
+  $$\frac{x^4 - x^2}{12} = \binom{x}{2} + 3\binom{x}{3} + 2\binom{x}{4}.$$
+  Az együtthatók egészek, ahogy a tétel ígéri. Ellenőrzésként az utolsó: $\Delta^4 P = 4! \cdot \frac{1}{12} = 2$.</p>
+  <p>Összehasonlításul az $\frac{x^2}{2}$ nem egész értékű ($x = 1$-re $\frac12$), pedig a nevezője kisebb.</p>
+</div>
+
+<div class="box warn" data-title="egész értékű, de nem egész együtthatós">
+  <p>Az egész együtthatós polinomokra igaz, hogy $a - b \mid P(a) - P(b)$. Az egész értékű polinomokra ez <strong>nem</strong> igaz! Például $P(x) = \binom{x}{2}$ esetén $P(2) - P(0) = 1$, ami nem osztható $2 - 0 = 2$-vel. Ha tehát egy feladatban csak az áll, hogy „$P(n)$ egész minden egész $n$-re”, ezt az eszközt nem szabad használni. Ilyenkor a binomiális bázis a természetes keret.</p>
+</div>
+
+<div class="box history">
+  <p>A differenciatáblázatot már Newton is használta (1687, a <em>Principia</em> egyik segédtételében): üstökösök pályáját interpolálta megfigyelt helyzetekből. A Lagrange-alakot először Edward Waring közölte 1779-ben, majd Euler is megtalálta; Lagrange 1795-ös előadásai tették közismertté, ezért viseli az ő nevét. A differenciaszámítás azóta a numerikus módszerek (táblázatok, közelítések) alapeszköze.</p>
+</div>
+
+<details class="more"><summary>Kitekintés: titokmegosztás interpolációval</summary>
+  <p>Egy titkos számot (például egy széf kódját) úgy akarunk szétosztani $10$ ember között, hogy bármely $3$ együtt ki tudja számolni, de $2$ ember semmit se tudjon meg róla. Megoldás: válasszunk egy véletlen, másodfokú polinomot, amelynek konstans tagja a titok, $P(0) = s$, és az $i$-edik ember kapja meg a $P(i)$ értéket. Bármely $3$ érték egyértelműen meghatározza a legfeljebb másodfokú polinomot (Lagrange), és így $P(0)$-t is. Két érték viszont minden lehetséges $s$-sel összefér: bármely $s$-hez pontosan egy olyan legfeljebb másodfokú polinom van, amely a két kiosztott értéket és $P(0) = s$-et is felveszi. (A gyakorlatban egy prím modulusú maradékokkal számolnak, hogy a „véletlen” valóban egyenletes legyen; a módszert Adi Shamir publikálta 1979-ben.)</p>
+</details>
+
+<h2>Gyakori hibák</h2>
+<div class="box warn">
+  <ul>
+    <li><strong>A sorozat „folytatása” nem egyértelmű</strong>, csak ha tudjuk, hogy legfeljebb hányadfokú polinom értékeiből áll. Az $1, 2, 4, 8, 16$ után a $32$ és a $31$ is „jó” folytatás – más-más feltevés mellett.</li>
+    <li><strong>A minta nem folytatódik:</strong> ha $P(k) = \frac{k}{k+1}$ a $k = 0, \ldots, n$ helyeken, abból semmi sem következik $P(n+1)$-re „mintakövetéssel”; az $\frac{x}{x+1}$ nem polinom.</li>
+    <li><strong>A segédpolinom foka:</strong> $(x+1)P(x) - x$ foka $n + 1$. Ha a fokszámot elszámolod, a „$Q = c\prod(x - x_i)$” felírás hamis lesz.</li>
+    <li><strong>Az állandó $n$-edik differencia</strong> csak egyenlő lépésközű helyekre igaz ($0, 1, 2, \ldots$ vagy $a, a+h, a+2h, \ldots$; az utóbbi azért, mert $x \mapsto P(a + hx)$ is $n$-edfokú polinom, és ennek a $0, 1, 2, \ldots$ helyeken vett értékei éppen $P(a), P(a+h), P(a+2h), \ldots$). Tetszőleges alappontokra a Lagrange-alakot kell használni.</li>
+    <li><strong>Az egész értékű polinom nem feltétlenül egész együtthatós.</strong> Az $\frac{x(x+1)}{2}$ egész értékű, de az $a - b \mid P(a) - P(b)$ tulajdonság rá nem érvényes.</li>
+    <li><strong>Az $n + 1$ hely:</strong> egy legfeljebb $n$-edfokú polinomhoz $n + 1$ <em>különböző</em> hely kell, és ennyi elég is. Kevesebb helyen előírt értékeket végtelen sok ilyen polinom vesz fel.</li>
+  </ul>
+</div>
+
+<h2>Feladatok</h2>
+
+<div class="exercise" data-difficulty="1">
+  <p>A legfeljebb másodfokú $P$ polinomra $P(-1) = 2$, $P(1) = 4$ és $P(2) = 11$. Mennyi $P(3)$?</p>
+  <div class="check" data-answer="22" data-label="$P(3) =$"></div>
+  <details class="hint"><p>Írd fel a Lagrange-alakot, és rögtön helyettesíts be $x = 3$-at – nem kell rendezni!</p></details>
+  <details class="solution">
+    <p><strong>Lagrange-alakkal.</strong> Az alappolinomok értéke az $x = 3$ helyen:
+    $$\begin{aligned}
+    L_{-1}(3) &= \frac{(3-1)(3-2)}{(-1-1)(-1-2)} = \frac{2}{6} = \frac13,\\
+    L_{1}(3) &= \frac{(3+1)(3-2)}{(1+1)(1-2)} = \frac{4}{-2} = -2,\\
+    L_{2}(3) &= \frac{(3+1)(3-1)}{(2+1)(2-1)} = \frac{8}{3}.
+    \end{aligned}$$
+    Így
+    $$\begin{aligned}P(3) &= 2 \cdot \frac13 + 4 \cdot (-2) + 11 \cdot \frac83\\ &= \frac{2 - 24 + 88}{3} = 22.\end{aligned}$$</p>
+    <p><strong>Ellenőrzés együtthatókkal.</strong> $P(x) = ax^2 + bx + c$: $a - b + c = 2$, $a + b + c = 4$, $4a + 2b + c = 11$. Az első kettőből $b = 1$, $a + c = 3$; a harmadikból $4a + c = 9$, így $a = 2$, $c = 1$. $P(x) = 2x^2 + x + 1$, és $P(3) = 18 + 3 + 1 = 22$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="1">
+  <p>Melyik állítás igaz? (Több helyes válasz is lehet.)</p>
+  <ul class="mc">
+    <li data-correct>Pontosan egy olyan legfeljebb harmadfokú polinom van, amelyre $P(1) = 1$, $P(2) = 2$, $P(3) = 3$, $P(4) = 4$.</li>
+    <li>Pontosan egy olyan (pontosan) harmadfokú polinom van, amelyre $P(1) = 1$, $P(2) = 2$, $P(3) = 3$, $P(4) = 4$.</li>
+    <li data-correct>Végtelen sok olyan legfeljebb negyedfokú polinom van, amelyre $P(1) = 1$, $P(2) = 2$, $P(3) = 3$, $P(4) = 4$.</li>
+    <li>Van olyan legfeljebb másodfokú polinom, amelyre $P(1) = 1$, $P(2) = 2$, $P(3) = 3$, $P(4) = 5$.</li>
+  </ul>
+  <details class="solution">
+    <ul>
+      <li>Igaz: a $P(x) = x$ ilyen, és az azonossági tétel szerint (négy hely, legfeljebb harmadfokú polinomok) más nincs.</li>
+      <li>Hamis: az egyetlen legfeljebb harmadfokú megoldás az elsőfokú $x$, tehát pontosan harmadfokú megoldás nincs.</li>
+      <li>Igaz: $P(x) = x + c\,(x-1)(x-2)(x-3)(x-4)$ minden $c$ számra jó.</li>
+      <li>Hamis: az első három feltételnek az egyetlen legfeljebb másodfokú megoldása $P(x) = x$ (három hely!), és erre $P(4) = 4 \ne 5$.</li>
+    </ul>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="1">
+  <p>Egy sorozat tagjai egy legfeljebb harmadfokú polinom értékei a $0, 1, 2, \ldots$ helyeken. Az első öt tag: $5,\ 5,\ 11,\ 35,\ 89$. Mi a hatodik tag?</p>
+  <div class="check" data-answer="185"></div>
+  <details class="hint"><p>Készíts differenciatáblázatot! A harmadik differenciák állandók.</p></details>
+  <details class="solution">
+    <p>A differenciák: $0, 6, 24, 54$; a második differenciák: $6, 18, 30$; a harmadikak: $12, 12$. Ez valóban állandó, ahogy legfeljebb harmadfokú polinomnál kell. Kiegészítés alulról felfelé: a harmadik sor $12$-vel folytatódik, a második $30 + 12 = 42$-vel, az első $54 + 42 = 96$-tal, a sorozat $89 + 96 = 185$-tel.</p>
+    <p>(A polinom egyébként $2x^3 - 3x^2 + x + 5$; a Newton-alakból: $5 + 0\binom{x}{1} + 6\binom{x}{2} + 12\binom{x}{3}$. Ellenőrzés: $2 \cdot 125 - 75 + 5 + 5 = 185$.)</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="bizonyítás">
+  <p>a) Bizonyítsd be, hogy ha a $P$ polinomra $P(x + 1) = P(x)$ minden valós $x$ esetén, akkor $P$ konstans.</p>
+  <p>b) Határozd meg az összes olyan $P$ polinomot, amelyre $P(x + 1) - P(x) = 2x + 1$ minden valós $x$ esetén!</p>
+  <details class="hint"><p>a) Mit mondhatsz a $P(x) - P(0)$ polinom gyökeiről? b) Keress egy megoldást, és vond ki!</p></details>
+  <details class="solution">
+    <p>a) Az $x = 0, 1, 2, \ldots$ helyekre alkalmazva $P(0) = P(1) = P(2) = \cdots$. A $P(x) - P(0)$ polinomnak tehát minden nemnegatív egész gyöke, vagyis végtelen sok gyöke van, így ez a nullapolinom. Tehát $P(x) = P(0)$ konstans.</p>
+    <p>b) Egy megoldás $x^2$, hiszen $(x+1)^2 - x^2 = 2x + 1$. Ha $P$ tetszőleges megoldás, akkor $R(x) = P(x) - x^2$ kielégíti az $R(x+1) - R(x) = (2x + 1) - (2x + 1) = 0$ egyenletet, így az a) rész szerint konstans. A megoldások tehát a $P(x) = x^2 + c$ polinomok ($c$ tetszőleges szám), és ezek valóban jók.</p>
+    <p>(A differencia-segédtétel nyelvén: $\Delta P = 0$ csak konstans $P$-re lehet, mert $n \ge 1$ fokú $P$-re $\Delta P$ foka $n - 1 \ge 0$, tehát nem a nullapolinom.)</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Melyik polinom egész értékű? (Több helyes válasz is lehet.)</p>
+  <ul class="mc">
+    <li data-correct>$\dfrac{x(x+1)}{2}$</li>
+    <li>$\dfrac{x^2}{2}$</li>
+    <li data-correct>$\dfrac{x^3 - x}{6}$</li>
+    <li>$\dfrac{x(x-1)(x-2)}{4}$</li>
+    <li data-correct>$\dfrac{x^5 - x}{30} + \dfrac{x^3 - x}{6}$</li>
+  </ul>
+  <details class="hint"><p>Egy $n$-edfokú polinomnál elég $n + 1$ egymást követő helyen ellenőrizni.</p></details>
+  <details class="solution">
+    <ul>
+      <li>$\frac{x(x+1)}{2} = \binom{x+1}{2}$: két szomszédos egész szorzata páros, tehát egész értékű.</li>
+      <li>$\frac{x^2}{2}$ az $x = 1$ helyen $\frac12$: nem egész értékű.</li>
+      <li>$\frac{x^3 - x}{6} = \frac{(x-1)x(x+1)}{6} = \binom{x+1}{3}$: egész értékű.</li>
+      <li>$\frac{x(x-1)(x-2)}{4} = \frac32\binom{x}{3}$, az $x = 3$ helyen $\frac{6}{4} = \frac32$: nem egész értékű.</li>
+      <li>Ötödfokú, elég a $0, 1, \ldots, 5$ helyeken ellenőrizni. Az első tag értékei $0, 0, 1, 8, 34, 104$, a másodiké $0, 0, 1, 4, 10, 20$: mind egész. Tehát a polinom egész értékű.</li>
+    </ul>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="klasszikus">
+  <p>A $P$ negyedfokú polinom főegyütthatója $1$, és $P(1) = 10$, $P(2) = 20$, $P(3) = 30$. Számítsd ki a $\frac{P(12) + P(-8)}{10}$ értéket!</p>
+  <div class="check" data-answer="1984"></div>
+  <details class="hint"><p>A $P(x) - 10x$ polinomnak három gyökét ismered. Hányadfokú, és mi a főegyütthatója? A negyedik gyök ismeretlen marad – szerencsére kiesik.</p></details>
+  <details class="solution">
+    <p>A $Q(x) = P(x) - 10x$ negyedfokú, $1$ főegyütthatójú polinom, gyökei $1$, $2$, $3$. A gyöktényező-tétel szerint $Q(x) = (x-1)(x-2)(x-3)(x - r)$ valamilyen $r$ számra (a negyedik tényező foka $1$, főegyütthatója $1$). Ekkor
+    $$\begin{aligned}
+    P(12) &= 11 \cdot 10 \cdot 9 \cdot (12 - r) + 120,\\
+    P(-8) &= (-9)(-10)(-11)(-8 - r) - 80\\
+    &= 990\,(8 + r) - 80.
+    \end{aligned}$$
+    Összeadva $990\,(12 - r + 8 + r) + 40 = 19\,800 + 40 = 19\,840$, tehát a kért érték $1984$. Az ismeretlen $r$ kiesett – ezért adhatták meg a feladatot csak három értékkel.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="Kanada 1970/10">
+  <p>A $P$ egész együtthatós polinom az $a, b, c, d$ <em>különböző</em> egész helyeken az $5$ értéket veszi fel. Bizonyítsd be, hogy nincs olyan $k$ egész, amelyre $P(k) = 8$!</p>
+  <details class="hint"><p>Írd fel $P(x) - 5$-öt gyöktényezős alakban! Mit tudsz a $Q$ maradéktényezőről, ha $P$ egész együtthatós?</p></details>
+  <details class="solution">
+    <p>A $P(x) - 5$ polinom gyökei $a, b, c, d$, tehát a gyöktényező-tételt négyszer alkalmazva
+    $$\begin{aligned}P(x) - 5 &= (x-a)(x-b)\\ &\quad\cdot(x-c)(x-d)\,Q(x).\end{aligned}$$
+    Mivel minden lépésben $1$ főegyütthatójú, egész gyökű tényezővel osztunk, a Horner-elrendezés mutatja, hogy a hányados együtthatói is egészek maradnak; tehát $Q$ egész együtthatós.</p>
+    <p>Tegyük fel, hogy $P(k) = 8$ valamilyen $k$ egészre. Ekkor
+    $$3 = (k-a)(k-b)(k-c)(k-d)\,Q(k),$$
+    ahol mind az öt tényező egész, és az első négy különböző (mert $a, b, c, d$ különbözők). A $3$ felbontásaiban az egész tényezők csak $\pm 1$ és $\pm 3$ lehetnek, és legfeljebb egy tényező lehet $\pm 3$. Így a négy különböző tényező közül legalább háromnak $\pm 1$-nek kellene lennie, de csak két ilyen különböző érték van ($1$ és $-1$). Ellentmondás, tehát nincs ilyen $k$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>A legfeljebb harmadfokú $P$ polinomra $P(k) = \frac1k$ minden $k = 1, 2, 3, 4$ esetén. Számítsd ki $P(0)$ értékét! (Bónusz: mennyi $P(5)$, és mi az általános eset, ha $P$ legfeljebb $n$-edfokú és $P(k) = \frac1k$, $k = 1, \ldots, n+1$?)</p>
+  <div class="check" data-answer="25/12" data-label="$P(0) =$"></div>
+  <details class="hint"><p>Segédpolinom: $Q(x) = x\,P(x) - 1$. Mi a kapcsolat $P(0)$ és $Q$ elsőfokú tagjának együtthatója között?</p></details>
+  <details class="solution">
+    <p>A $Q(x) = xP(x) - 1$ legfeljebb negyedfokú polinom, gyökei $1, 2, 3, 4$, és $Q(0) = -1$, tehát nem a nullapolinom. Így
+    $$Q(x) = c\,(x-1)(x-2)(x-3)(x-4).$$
+    Az $x = 0$ helyen $-1 = c \cdot 24$, tehát $c = -\frac{1}{24}$.</p>
+    <p>A $Q(x) = xP(x) - 1$ alakból az $x$ együtthatója éppen $P(0)$ (mert $xP(x)$-ben az $x$-es tag a $P$ konstans tagjából jön). Az $(x-1)(x-2)(x-3)(x-4)$ szorzatban az $x$ együtthatója: négy tényezőből egyszer $x$-et, háromszor a konstans tagot választjuk, ez
+    $$\begin{aligned}
+    &-(2\cdot3\cdot4 + 1\cdot3\cdot4\\
+    &\quad + 1\cdot2\cdot4 + 1\cdot2\cdot3)\\
+    &= -(24 + 12 + 8 + 6) = -50.
+    \end{aligned}$$
+    Tehát $P(0) = c \cdot (-50) = \frac{50}{24} = \frac{25}{12}$. Szebben: $P(0) = 1 + \frac12 + \frac13 + \frac14$.</p>
+    <p><strong>Bónusz.</strong> $Q(5) = -\frac{1}{24}\cdot 4 \cdot 3 \cdot 2 \cdot 1 = -1$, így $5P(5) = Q(5) + 1 = 0$, azaz $P(5) = 0$. Általában ugyanígy $Q(x) = xP(x) - 1 = c\,(x-1)(x-2)\cdots(x-n-1)$ és $c = \frac{(-1)^n}{(n+1)!}$. A szorzatban az $x$ együtthatóját úgy kapjuk, hogy egy tényezőből (mondjuk az $(x - i)$-ből) $x$-et, a többi $n$ tényezőből a konstanst választjuk; ez $(-1)^n\frac{(n+1)!}{i}$, és ezeket $i = 1, \ldots, n+1$-re összeadjuk. Ezt $c$-vel szorozva
+    $$\begin{aligned}
+    P(0) &= \frac{(-1)^n}{(n+1)!}\cdot(-1)^n (n+1)!\sum_{i=1}^{n+1}\frac1i\\
+    &= 1 + \frac12 + \cdots + \frac{1}{n+1},
+    \end{aligned}$$
+    valamint $Q(n+2) = c\,(n+1)! = (-1)^n$ miatt $P(n+2) = \frac{1 + (-1)^n}{n+2}$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Számítsd ki az alábbi összeget a tagok kiszámolása nélkül!
+  $$\sum_{k=0}^{5}(-1)^k\binom{5}{k}k^5$$
+  Mennyi lenne az összeg, ha $k^5$ helyett $k^4$ állna benne? És általában $\sum_{k=0}^{n}(-1)^k\binom{n}{k}k^n$?</p>
+  <div class="check" data-answer="-120" data-label="$k^5$-nel:"></div>
+  <details class="hint"><p>Melyik polinom ötödik differenciája ez, és mennyi az?</p></details>
+  <details class="solution">
+    <p>A (D) formula szerint $\Delta^5 P(0) = \sum_{k=0}^{5}(-1)^{5-k}\binom5k P(k)$. A $P(x) = x^5$ ötödfokú, $1$ főegyütthatójú, így $\Delta^5 P = 5! = 120$. A kérdezett összegben az előjel $(-1)^k = -(-1)^{5-k}$, tehát az összeg $-120$.</p>
+    <p>A $k^4$ változatban $P(x) = x^4$ foka kisebb $5$-nél, így a váltakozó összegekről szóló következmény szerint az összeg $0$. Általában $x^n$ főegyütthatója $1$, így $\sum_{k=0}^{n}(-1)^{n-k}\binom{n}{k}k^n = n!$, tehát $\sum_{k=0}^{n}(-1)^k\binom{n}{k}k^n = (-1)^n\, n!$; $n = 5$-re ez $-120$.</p>
+    <p>Közvetlen ellenőrzés:
+    $$\begin{aligned}
+    &0 - 5 + 10 \cdot 32 - 10 \cdot 243\\
+    &\quad + 5 \cdot 1024 - 3125 = -120,\\
+    &0 - 5 + 10 \cdot 16 - 10 \cdot 81\\
+    &\quad + 5 \cdot 256 - 625 = 0.
+    \end{aligned}$$</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="bizonyítás">
+  <p>Legyenek $a, b, c$ különböző számok, és
+  $$\begin{aligned}S_m &= \frac{a^m}{(a-b)(a-c)} + \frac{b^m}{(b-a)(b-c)}\\ &\quad + \frac{c^m}{(c-a)(c-b)}.\end{aligned}$$
+  Bizonyítsd be, hogy $S_0 = S_1 = 0$, $S_2 = 1$ és $S_3 = a + b + c$!</p>
+  <details class="hint"><p>$S_m$ az $a, b, c$ alappontokon az $x^m$ értékeit felvevő interpolációs polinom $x^2$-es együtthatója. Az $x^3$ esetén keresd meg ezt a polinomot: az $x^3 - (x-a)(x-b)(x-c)$ legfeljebb másodfokú!</p></details>
+  <details class="solution">
+    <p>A főegyütthatóról szóló megjegyzés szerint az $a, b, c$ alappontokon az $y_a, y_b, y_c$ értékeket felvevő, legfeljebb másodfokú interpolációs polinom $x^2$-es együtthatója
+    $$\begin{aligned}&\frac{y_a}{(a-b)(a-c)} + \frac{y_b}{(b-a)(b-c)}\\ &\quad + \frac{y_c}{(c-a)(c-b)}.\end{aligned}$$
+    Az $y = a^m, b^m, c^m$ választással ez éppen $S_m$. Tehát $S_m$ annak a legfeljebb másodfokú polinomnak az $x^2$-es együtthatója, amely $a, b, c$-ben megegyezik az $x^m$-mel.</p>
+    <ul>
+      <li>$m = 0, 1, 2$: maga az $x^m$ legfeljebb másodfokú, így az egyértelműség miatt ez az interpolációs polinom. $x^2$-es együtthatója $0$, $0$, illetve $1$.</li>
+      <li>$m = 3$: az $R(x) = x^3 - (x-a)(x-b)(x-c)$ polinomban az $x^3$-ös tagok kiesnek, tehát $R$ legfeljebb másodfokú, és $R(a) = a^3$, $R(b) = b^3$, $R(c) = c^3$. Így $R$ az interpolációs polinom. Kibontva $(x-a)(x-b)(x-c) = x^3 - (a+b+c)x^2 + \cdots$, tehát $R$ $x^2$-es együtthatója $a + b + c$.</li>
+    </ul>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="3">
+  <p>A legfeljebb $5$-ödfokú $P$ polinomra $P(k) = 3^k$ minden $k = 0, 1, \ldots, 5$ esetén. Mennyi $P(6)$? Általánosítsd az eredményt legfeljebb $n$-edfokú polinomra!</p>
+  <div class="check" data-answer="665" data-label="$P(6) =$"></div>
+  <details class="hint"><p>Mi a $3^k$ sorozat differenciasorozata? Használd a Newton-alakot!</p></details>
+  <details class="solution">
+    <p>A $3^k$ sorozat differenciasorozata $3^{k+1} - 3^k = 2 \cdot 3^k$, tehát a $j$-edik differenciasorozat $2^j \cdot 3^k$, és $\Delta^j(3^k)$ értéke a $k = 0$ helyen $2^j$. A $P(0), \ldots, P(n)$ értékek egyeznek a $3^k$ értékekkel, és a $\Delta^j P(0)$ szám a (D) formula szerint csak a $P(0), \ldots, P(j)$ értékektől függ, így $\Delta^j P(0) = 2^j$ minden $j \le n$-re. A Newton-alak szerint
+    $$P(x) = \sum_{j=0}^{n} 2^j\binom{x}{j}.$$
+    Az $x = n + 1$ helyen a binomiális tétel szerint
+    $$\begin{aligned}
+    P(n+1) &= \sum_{j=0}^{n}\binom{n+1}{j}2^j\\
+    &= (1 + 2)^{n+1} - 2^{n+1}\\
+    &= 3^{n+1} - 2^{n+1}.
+    \end{aligned}$$
+    $n = 5$-re $P(6) = 729 - 64 = 665$.</p>
+    <p>(Ugyanez a gondolat tetszőleges $q^k$-ra: $P(n+1) = q^{n+1} - (q-1)^{n+1}$. A $q = 2$ eset a kidolgozott példa $2^{n+1} - 1$ eredménye.)</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="IMO 1981, javasolt feladat">
+  <p>Az $n$-edfokú $P$ polinomra $P(k) = \binom{n+1}{k}^{-1}$ minden $k = 0, 1, \ldots, n$ esetén. Határozd meg $P(n+1)$ értékét! Add meg a választ $n = 2026$ esetén!</p>
+  <div class="check" data-answer="1" data-label="$P(2027) =$"></div>
+  <details class="hint"><p>A $P$ foka kisebb $n + 1$-nél, így a $\sum_{k=0}^{n+1}(-1)^k\binom{n+1}{k}P(k)$ összeg értéke ismert. Mi történik a binomiális együtthatókkal?</p></details>
+  <details class="solution">
+    <p>Mivel $\deg P = n \lt n + 1$, a váltakozó összegekről szóló következmény szerint
+    $$\sum_{k=0}^{n+1}(-1)^k\binom{n+1}{k}P(k) = 0.$$
+    A $k \le n$ tagokban $\binom{n+1}{k}P(k) = 1$, a $k = n + 1$ tag pedig $(-1)^{n+1}P(n+1)$. Tehát
+    $$\sum_{k=0}^{n}(-1)^k + (-1)^{n+1}P(n+1) = 0.$$
+    Az $1 - 1 + 1 - \cdots + (-1)^n$ összeg páros $n$-re $1$, páratlanra $0$. Ezért páratlan $n$-re $P(n+1) = 0$; páros $n$-re $1 - P(n+1) = 0$, azaz $P(n+1) = 1$.</p>
+    <p>$n = 2026$ páros, így $P(2027) = 1$. (Ellenőrzés $n = 1$-re: $P(0) = 1$, $P(1) = \frac12$, így $P(x) = 1 - \frac x2$, és $P(2) = 0$. ✓)</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="bizonyítás">
+  <p>Bizonyítsd be, hogy az
+  $$\frac{n^5}{5} + \frac{n^4}{2} + \frac{n^3}{3} - \frac{n}{30}$$
+  szám minden $n$ egészre egész!</p>
+  <details class="hint"><p>Ötödfokú polinomról van szó: elég hat egymást követő egész helyen ellenőrizni. Melyik hat helyen a legkönnyebb?</p></details>
+  <details class="solution">
+    <p>Legyen
+    $$\begin{aligned}P(x) &= \frac{x^5}{5} + \frac{x^4}{2} + \frac{x^3}{3} - \frac{x}{30}\\ &= \frac{6x^5 + 15x^4 + 10x^3 - x}{30}.\end{aligned}$$
+    Ez ötödfokú polinom, így az egész értékű polinomokról szóló tétel (b) része szerint elég belátni, hogy hat egymást követő egész helyen egész az értéke. A $0, 1, 2, 3, 4, 5$ helyeken a $30P(k) = 6k^5 + 15k^4 + 10k^3 - k$ számláló értéke rendre $0$, $30$, $510$, $2940$, $10\,620$ és $29\,370$. Ezek mind oszthatók $30$-cal, a hányadosok: $P(0) = 0$, $P(1) = 1$, $P(2) = 17$, $P(3) = 98$, $P(4) = 354$, $P(5) = 979$. Mind egész, tehát $P$ egész értékű.</p>
+    <p>Megjegyzés: a differenciatáblázat bal szélső átlója $0, 1, 15, 50, 60, 24$, tehát
+    $$\begin{aligned}P(x) &= \binom{x}{1} + 15\binom{x}{2} + 50\binom{x}{3}\\ &\quad + 60\binom{x}{4} + 24\binom{x}{5}.\end{aligned}$$
+    Az első differenciák $1, 16, 81, 256, 625$ – ezek negyedik hatványok! Valóban, a $P(x+1) - P(x)$ és az $(x+1)^4$ polinom legfeljebb negyedfokú, és a $0, 1, 2, 3, 4$ helyeken egyezik, tehát az azonossági tétel szerint egyenlők. Így $P(n) = 1^4 + 2^4 + \cdots + n^4$ minden $n \ge 1$-re. Ez egy másik bizonyítást is ad, de csak nemnegatív $n$-re; a negatív egészekre a tétel (b) része a kényelmes út.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="ötlet">
+  <p>Gondoltam egy polinomra, amelynek minden együtthatója nemnegatív egész; a fokszámát nem árulom el. Bármely egész helyen megmondom az értékét. Bizonyítsd be, hogy <em>két</em> kérdéssel kitalálható a polinom! (Vesd össze az azonossági tétellel: ott a fokszám ismerete mellett is $n + 1$ kérdés kell.)</p>
+  <details class="hint"><p>Először kérdezd meg $P(1)$-et. Mire jó ez a szám? Utána kérdezz egy nagy $10$-hatványnál!</p></details>
+  <details class="solution">
+    <p>Legyen $P(x) = a_d x^d + \cdots + a_1 x + a_0$, $a_i \ge 0$ egészek. Az első kérdés: $S = P(1) = a_0 + a_1 + \cdots + a_d$. Mivel minden együttható nemnegatív, mindegyik legfeljebb $S$.</p>
+    <p>Válasszunk olyan $m$ pozitív egészet, amelyre $10^m \gt S$ (például $m$ legyen $S$ jegyeinek száma), és kérdezzük meg $N = P(10^m)$ értékét:
+    $$N = a_d\,10^{md} + \cdots + a_1\,10^m + a_0.$$
+    Mivel $0 \le a_i \lt 10^m$, mindegyik $a_i$ legfeljebb $m$ jegyű. Ezért $N$ tízes számrendszerbeli alakját jobbról $m$ jegyű blokkokra vágva a blokkok éppen $a_0, a_1, \ldots, a_d$ (az esetleges vezető nullákkal kiegészítve): az egyes tagok nem „csúsznak egymásba”, mert nincs átvitel. Például ha $P(1) = 15$, akkor $m = 2$ jó ($100 \gt 15$). Ha erre $P(100) = 30\,507$ a válasz, akkor a blokkok jobbról $07$, $05$, $3$, tehát $a_0 = 7$, $a_1 = 5$, $a_2 = 3$, vagyis $P(x) = 3x^2 + 5x + 7$ (és valóban $3 + 5 + 7 = 15$).</p>
+    <p>A két kérdés tehát elég. Az azonossági tétellel nincs ellentmondás: ott tetszőleges valós együtthatókat engedünk meg, itt pedig a „nemnegatív egész” feltétel hatalmas többletinformáció.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="klasszikus">
+  <p>Legyen $P$ egy $n$-edfokú, $1$ főegyütthatójú polinom. Bizonyítsd be, hogy a $\abs{P(0)}, \abs{P(1)}, \ldots, \abs{P(n)}$ számok közül legalább egy nem kisebb $\frac{n!}{2^n}$-nél!</p>
+  <details class="hint"><p>Mennyi $\Delta^n P(0)$, és hogyan fejezhető ki a $P(k)$ értékekkel?</p></details>
+  <details class="solution">
+    <p><strong>Hogyan jöhetünk rá?</strong> Egy olyan kifejezést keresünk, amely a $P(0), \ldots, P(n)$ értékekből áll, és amelynek értékét a feltételből (főegyüttható $1$) pontosan ismerjük. Az $n$-edik differencia pontosan ilyen.</p>
+    <p>A tétel szerint $\Delta^n P = n! \cdot 1 = n!$, a (D) formula szerint pedig $\Delta^n P(0) = \sum_{k=0}^{n}(-1)^{n-k}\binom{n}{k}P(k)$. Legyen $M$ a $\abs{P(k)}$ számok ($k = 0, \ldots, n$) legnagyobbika. A háromszög-egyenlőtlenség szerint
+    $$\begin{aligned}
+    n! &= \Big|\sum_{k=0}^{n}(-1)^{n-k}\binom{n}{k}P(k)\Big|\\
+    &\le \sum_{k=0}^{n}\binom{n}{k}\abs{P(k)}\\
+    &\le M\sum_{k=0}^{n}\binom{n}{k} = M \cdot 2^n.
+    \end{aligned}$$
+    Tehát $M \ge \frac{n!}{2^n}$.</p>
+    <p><strong>A becslés éles.</strong> Legyen $P$ az a legfeljebb $n$-edfokú interpolációs polinom, amelyre $P(k) = (-1)^{n-k}\frac{n!}{2^n}$, $k = 0, 1, \ldots, n$. A (D) formula szerint $\Delta^n P(0) = \sum_{k}\binom{n}{k}\frac{n!}{2^n} = n!$. Ez nem $0$, tehát $P$ foka pontosan $n$, és a $\Delta^n P = n!\,a_n$ összefüggésből $a_n = 1$. Erre a polinomra mindegyik $\abs{P(k)}$ pontosan $\frac{n!}{2^n}$.</p>
+  </details>
+</div>
+
+<div class="box summary">
+  <ul>
+    <li><strong>Azonossági tétel:</strong> ha két legfeljebb $n$-edfokú polinom $n + 1$ különböző helyen egyezik, akkor egyenlők. Ez a gyökszám-tétel átfogalmazása, és bonyolult azonosságok kibontás nélküli bizonyítására is jó.</li>
+    <li><strong>Lagrange-interpoláció:</strong> $n + 1$ különböző alappontra és tetszőleges értékekre pontosan egy legfeljebb $n$-edfokú polinom van: $P(x) = \sum_i y_i \prod_{j \ne i}\frac{x - x_j}{x_i - x_j}$. Az $x^n$ együtthatója $\sum_i y_i / \prod_{j \ne i}(x_i - x_j)$.</li>
+    <li><strong>Segédpolinom:</strong> ha $P(x_i) = f(x_i)$ egy egyszerű $f$-re, a $P - f$ (szükség esetén a nevezővel beszorozva) ismert gyökű polinom: $Q = c\prod(x - x_i)$. A $c$-t egy további hely vagy a főegyüttható adja. Mindig ellenőrizd a fokszámot!</li>
+    <li><strong>Véges differenciák:</strong> $\Delta P(x) = P(x+1) - P(x)$ eggyel csökkenti a fokszámot; $n$-edfokú $P$-re $\Delta^n P = n!\,a_n$, $\Delta^{n+1} P = 0$. Tagokból: $\Delta^n a_0 = \sum (-1)^{n-k}\binom nk a_k$; visszafelé: $a_n = \sum \binom nk \Delta^k a_0$.</li>
+    <li><strong>Newton-alak:</strong> $P(x) = \sum_k \Delta^k P(0)\binom{x}{k}$; az együtthatók a differenciatáblázat bal szélső átlójáról olvashatók le. A $\binom xk$ bázisban az összegzés teleszkópos.</li>
+    <li><strong>Egész értékű polinomok:</strong> pontosan az egész együtthatós $\sum c_k\binom{x}{k}$ kombinációk; $n$-edfokúnál elég $n + 1$ egymást követő egész helyen ellenőrizni. Rájuk az $a - b \mid P(a) - P(b)$ már nem érvényes.</li>
+  </ul>
+</div>
+
+</main>
+</body>
+</html>

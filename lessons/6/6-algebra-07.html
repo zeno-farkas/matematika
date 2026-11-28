@@ -1,0 +1,637 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Függvényegyenletek alapjai</title>
+<link rel="stylesheet" href="../../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../vendor/jsxgraph/jsxgraph.css">
+<link rel="stylesheet" href="../../assets/css/main.css">
+<script defer src="../../vendor/katex/katex.min.js"></script>
+<script defer src="../../vendor/katex/contrib/auto-render.min.js"></script>
+<script defer src="../../vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../../curriculum/curriculum.js"></script>
+<script defer src="../../assets/js/app.js"></script>
+</head>
+<body data-lesson="6-algebra-07">
+<main class="lesson">
+
+<h1>Függvényegyenletek alapjai</h1>
+<p class="lead">A függvényegyenletben az ismeretlen egy függvény, és a feladat az <em>összes</em> megoldás megtalálása. Ebben a leckében a versenyfeladatok alapmódszereit tanuljuk meg: a speciális értékek behelyettesítését, a ciklikus helyettesítést, az injektivitás és a szürjektivitás bizonyítását és kihasználását, a Cauchy-egyenlet megoldását a racionális számokon, valamint a pozitív egészeken értelmezett függvények kezelését monotonitással és indukcióval. Végig ügyelünk arra, hogy a megoldás két részből áll: a szükségességből és az elégségességből.</p>
+
+<h2>Miért érdekes?</h2>
+<p>Nézzünk három kérdést. Mindhárom egy függvényről szól, de egyik függvénynek sem ismerjük a képletét: csak egy összefüggést tudunk róla.</p>
+<ol>
+  <li>Van-e olyan $f\colon \Z \to \Z$ függvény, amelyet kétszer alkalmazva minden egész számhoz $1$-et adunk, azaz $f\bigl(f(n)\bigr) = n + 1$?</li>
+  <li>Melyek azok a racionális számokon értelmezett függvények, amelyek összeget összegbe visznek: $f(x + y) = f(x) + f(y)$? Az $f(x) = 3x$ ilyen, az $f(x) = -\frac25 x$ is. De vannak-e mások?</li>
+  <li>Egy $f$ függvény a pozitív egészeken értelmezett, pozitív egész értékű, szigorúan növő, és $f\bigl(f(n)\bigr) = 3n$ minden $n$-re. Mennyi $f(2026)$?</li>
+</ol>
+<p>Az elsőre a válasz „nincs”, és ezt egy háromsoros érvelés mutatja meg. A másodikra a válasz: „csak az $x \mapsto cx$ függvények”. A harmadikban a függvény egyértelműen meghatározott, pedig első ránézésre semmi sem utal erre. Ezek a feladatok tipikusak: nem számolni kell, hanem <strong>kicsikarni</strong> az egyenletből az információt. Erre néhány jól begyakorolható fogás van. Ezeket tanuljuk meg most.</p>
+
+<h2>Mi a függvényegyenlet, és mit jelent megoldani?</h2>
+<p>A <a href="../5/5-fuggveny-01.html">Függvények kompozíciója és inverze</a> leckében már találkoztunk függvényegyenletekkel. Most pontosan is megfogalmazzuk a fogalmat, mert a versenyfeladatokban minden szónak súlya van.</p>
+
+<div class="box def" data-title="függvényegyenlet, megoldás">
+  <p>Legyen $D$ és $H$ két számhalmaz. Egy <strong>függvényegyenlet</strong> egy olyan összefüggés egy ismeretlen $f\colon D \to H$ függvény értékei között, amelynek a benne szereplő változók <em>minden</em> megengedett értékére teljesülnie kell. Az egyenlet <strong>megoldása</strong> minden olyan $f\colon D \to H$ függvény, amelyre az összefüggés valóban minden megengedett értéknél igaz. A függvényegyenlet <strong>megoldása</strong> (mint feladat) az összes megoldás meghatározása – vagy annak bizonyítása, hogy nincs megoldás.</p>
+</div>
+
+<p>Például az $f(x + y) = f(x) + f(y)$ egyenletben „minden racionális $x$ és $y$” a kikötés, ha $f\colon \Q \to \Q$. Egyetlen rögzített $x$-re és $y$-ra ez csak egy egyenlőség, de együtt végtelen sok feltételt jelent – éppen ezért határozhatja meg a függvényt.</p>
+
+<div class="box note">
+  <p><strong>A halmazok is a feladat részei.</strong> Ugyanaz a képlet más $D$ és $H$ mellett egészen más feladat. Az $f\bigl(f(x)\bigr) = x + 1$ egyenletnek $\R$-en van megoldása (például $f(x) = x + \frac12$), $\Z$-n viszont – mint látni fogjuk – nincs. Az $f(x + y) = f(x) + f(y)$ egyenlet $\Q$-n könnyen megoldható, $\R$-en viszont csak további feltétellel. Ezért a feladat szövegét mindig pontosan olvasd el: hol értelmezett $f$, és milyen értékeket vehet fel? Itt $\N = \{0, 1, 2, \ldots\}$, a pozitív egészek halmaza pedig $\N^+ = \{1, 2, 3, \ldots\}$.</p>
+</div>
+
+<div class="box method" data-title="a megoldás két része">
+  <p>Egy függvényegyenlet teljes megoldása két, egymástól független bizonyításból áll.</p>
+  <ol>
+    <li><strong>Szükségesség.</strong> Feltesszük, hogy $f$ megoldás, és ebből levezetjük, hogy $f$ csak bizonyos alakú lehet (például $f(x) = cx$ valamilyen $c$ számmal). Ez a munka nagyobbik része.</li>
+    <li><strong>Elégségesség (ellenőrzés).</strong> Megmutatjuk, hogy a kapott függvények <em>mindegyike</em> valóban megoldás – behelyettesítéssel, az összes megengedett változóértékre.</li>
+  </ol>
+  <p>A válasz ezért mindig egy halmaz: „a megoldások pontosan a … függvények”. Lehet egyetlen függvény, lehet egy paraméteres család, és lehet az üres halmaz is („nincs megoldás”). Ha a szükségességi rész olyan jelöltet ad, amely az ellenőrzésen elbukik, akkor éppen az utóbbi a helyzet.</p>
+</div>
+
+<h2>Kezdő lépések: speciális értékek</h2>
+<p>Ha egy egyenlet minden $x$-re és $y$-ra teljesül, akkor a számunkra legkényelmesebb értékekre is. A behelyettesítés célja, hogy az ismeretlen értékek közül minél kevesebb maradjon, és ezek között egyszerű kapcsolat jöjjön létre.</p>
+
+<div class="box method" data-title="az első helyettesítések">
+  <ul>
+    <li>$x = y = 0$: rendszerint megadja $f(0)$-t, vagy néhány lehetőségre szűkíti.</li>
+    <li>$y = 0$ (vagy $x = 0$): $f(x)$-et kapcsolja össze $f(0)$-val. Gyakran már ebből kijön a képlet.</li>
+    <li>$y = x$: két egyforma változó; például $f(2x)$-et vagy $f(x^2)$-et adja $f(x)$-ből.</li>
+    <li>$y = -x$: $f(0)$-t, $f(x)$-et és $f(-x)$-et kapcsolja össze – ebből derül ki a párosság vagy a páratlanság.</li>
+    <li>$x = 1$ vagy $y = 1$: bevezeti az $f(1)$ paramétert; az $y = 1$ gyakran rekurziót ad: $f(x + 1)$-et $f(x)$-ből, amit aztán indukcióval oldunk meg az egészeken.</li>
+  </ul>
+  <p>Mindig figyelj: csak olyan értéket szabad behelyettesíteni, amely benne van az értelmezési tartományban! Egy $\R \setminus \{0\}$-n értelmezett függvénynél az $x = 0$ tilos, egy $\N^+$-on értelmezettnél az $y = -x$ értelmetlen.</p>
+</div>
+
+<div class="box example" data-title="$f(xy) = f(x)f(y) - x - y$">
+  <p><strong>Feladat.</strong> Határozzuk meg az összes olyan $f\colon \R \to \R$ függvényt, amelyre minden valós $x$, $y$ esetén
+  $$f(xy) = f(x)f(y) - x - y.$$</p>
+  <p><strong>Hogyan jöhetünk rá?</strong> A bal oldalon $xy$ áll. A $0$-val szorzás mindent $0$-ba visz, ezért az $y = 0$ helyettesítés a bal oldalt „lefagyasztja” $f(0)$-ra, a jobb oldalon viszont $f(x)$ megmarad. Ehhez előbb $f(0)$-t kell ismernünk.</p>
+  <p><strong>Szükségesség.</strong> Legyen $f$ megoldás. Az $x = y = 0$ helyettesítéssel $f(0) = f(0)^2$, azaz $f(0)\bigl(f(0) - 1\bigr) = 0$, tehát $f(0) = 0$ vagy $f(0) = 1$.</p>
+  <p>Az $y = 0$ helyettesítéssel minden valós $x$-re
+  $$f(0) = f(x)\,f(0) - x.$$
+  Ha $f(0) = 0$ volna, ebből $0 = -x$ adódna minden $x$-re, ami például $x = 1$-re hamis. Tehát $f(0) = 1$, és ekkor $1 = f(x) - x$, azaz $f(x) = x + 1$ minden valós $x$-re.</p>
+  <p><strong>Elégségesség.</strong> Ha $f(x) = x + 1$, akkor
+  $$\begin{aligned} &f(x)f(y) - x - y\\ &= (x + 1)(y + 1) - x - y\\ &= xy + 1 = f(xy). \ ✓ \end{aligned}$$</p>
+  <p><strong>Válasz.</strong> Egyetlen megoldás van: $f(x) = x + 1$.</p>
+  <p><strong>Mire figyeljünk?</strong> Az $f(0) = 0$ esetet nem elég „valószínűtlennek” érezni – ki kell zárni. Ehhez egyetlen konkrét ellenpélda elég ($x = 1$), hiszen az egyenletnek <em>minden</em> $x$-re teljesülnie kellene.</p>
+</div>
+
+<div class="box example" data-title="melyik egészre $f(n) = n$?">
+  <p><strong>Feladat</strong> (klasszikus feladat). Az $f\colon \R \to \R$ függvényre minden valós $x$, $y$ esetén
+  $$f(x) + f(y) = f(x + y) - xy - 1,$$
+  és $f(1) = 1$. Mely $n$ egész számokra teljesül $f(n) = n$?</p>
+  <p><strong>Hogyan jöhetünk rá?</strong> Csak egészekre kérdeznek, és $f(1)$ adott. Az $y = 1$ helyettesítés $f(x + 1)$-et fejezi ki $f(x)$-szel: ez egy rekurzió, amely a nemnegatív egészeken „végiglépked”. A negatív egészekhez az $y = -x$ helyettesítés visz el.</p>
+  <p><strong>1. lépés: $f(0)$.</strong> Az $x = y = 0$ helyettesítéssel $2f(0) = f(0) - 1$, tehát $f(0) = -1$.</p>
+  <p><strong>2. lépés: rekurzió.</strong> Az $y = 1$ helyettesítéssel $f(x) + 1 = f(x + 1) - x - 1$, vagyis minden valós $x$-re
+  $$f(x + 1) = f(x) + x + 2.$$
+  Ebből $f(0) = -1$, $f(1) = 1$, $f(2) = 4$, $f(3) = 8$, $f(4) = 13$, … Az egymás utáni értékek különbsége $f(k + 1) - f(k) = k + 2$. Ezeket $k = 0, 1, \ldots, n - 1$-re összeadva a bal oldal teleszkópszerűen $f(n) - f(0)$, így
+  $$\begin{aligned} f(n) &= f(0) + \bigl(2 + 3 + \cdots + (n + 1)\bigr)\\ &= -1 + \frac{n(n + 3)}{2}. \end{aligned}$$
+  (A $2 + 3 + \cdots + (n + 1)$ összeg $n$ tagú; Gauss ötletével kétszer leírva, másodszor fordított sorrendben, az egymás alá kerülő tagok összege mindig $n + 3$.) Tehát $f(n) = \frac{n^2 + 3n}{2} - 1$ minden $n \in \N$ esetén.</p>
+  <p><strong>3. lépés: ugyanez indukcióval.</strong> A teleszkópos összeadás valójában egy indukció tömör leírása; írjuk le rendesen is. $n = 0$-ra $\frac{0}{2} - 1 = -1 = f(0)$. ✓ Ha a képlet $n$-re igaz, akkor
+  $$\begin{aligned} f(n + 1) &= \frac{n^2 + 3n}{2} - 1 + n + 2\\ &= \frac{n^2 + 5n + 4}{2} - 1\\ &= \frac{(n + 1)^2 + 3(n + 1)}{2} - 1, \end{aligned}$$
+  tehát $(n+1)$-re is igaz.</p>
+  <p><strong>4. lépés: negatív egészek.</strong> Az $y = -x$ helyettesítéssel $f(x) + f(-x) = f(0) + x^2 - 1 = x^2 - 2$. Ha $n \in \N$, akkor
+  $$\begin{aligned} f(-n) &= n^2 - 2 - \frac{n^2 + 3n}{2} + 1\\ &= \frac{n^2 - 3n}{2} - 1\\ &= \frac{(-n)^2 + 3\cdot(-n)}{2} - 1. \end{aligned}$$
+  A képlet tehát minden egész számra érvényes: $f(n) = \frac{n^2 + 3n}{2} - 1$.</p>
+  <p><strong>5. lépés: a kérdés.</strong> $f(n) = n \iff n^2 + 3n - 2 = 2n \iff n^2 + n - 2 = 0 \iff (n - 1)(n + 2) = 0$. Tehát $n = 1$ vagy $n = -2$.</p>
+  <p><strong>Van-e egyáltalán ilyen függvény?</strong> Ez is a megoldás része: ha nem volna, a kérdés értelmetlen lenne. Az $f(x) = \frac{x^2 + 3x}{2} - 1$ megfelel: $f(1) = 1$, és
+  $$\begin{aligned} f(x + y) - xy - 1 &= \tfrac{(x + y)^2 + 3(x + y)}{2} - 2 - xy\\ &= \tfrac{x^2 + 3x}{2} - 1 + \tfrac{y^2 + 3y}{2} - 1\\ &= f(x) + f(y). \ ✓ \end{aligned}$$</p>
+  <p><strong>Válasz.</strong> $f(n) = n$ pontosan az $n = 1$ és az $n = -2$ egész számokra teljesül.</p>
+</div>
+
+<h2>Ciklikus helyettesítés</h2>
+<p>A <a href="../5/5-fuggveny-01.html">Függvények kompozíciója és inverze</a> leckében az $f(x) + 2f(1 - x) = x$ egyenletet úgy oldottuk meg, hogy $x$ helyére $1 - x$-et írtunk. Ez azért működött, mert az $x \mapsto 1 - x$ függvény önmaga inverze: kétszer alkalmazva visszaadja $x$-et, így a helyettesítés után nem jelent meg új ismeretlen érték. Mi a helyzet, ha a belső függvényt <em>háromszor</em> kell alkalmazni, hogy visszaérjünk?</p>
+
+<div class="box example" data-title="$f(x) + f\left(\frac{x - 1}{x}\right) = 1 + x$">
+  <p><strong>Feladat.</strong> Határozzuk meg az összes olyan $f\colon \R \setminus \{0;\,1\} \to \R$ függvényt, amelyre minden $x \ne 0, 1$ esetén
+  $$f(x) + f\!\left(\frac{x - 1}{x}\right) = 1 + x.$$</p>
+  <p><strong>Hogyan jöhetünk rá?</strong> Jelöljük a belső függvényt $\varphi$-vel: $\varphi(x) = \frac{x - 1}{x} = 1 - \frac1x$. Ha $x$ helyére $\varphi(x)$-et írunk, az $f\bigl(\varphi(x)\bigr)$ mellett megjelenik $f\bigl(\varphi(\varphi(x))\bigr)$. Ha szerencsénk van, néhány lépés után visszaérünk $f(x)$-hez, és véges sok ismeretlenre véges sok egyenletünk lesz. Számoljunk!</p>
+  <p><strong>1. lépés: a $\varphi$ ismétlése.</strong> Ha $x \ne 0, 1$, akkor
+  $$\begin{aligned} \varphi\bigl(\varphi(x)\bigr) &= 1 - \frac{x}{x - 1}\\ &= \frac{-1}{x - 1} = \frac{1}{1 - x},\\ \varphi\Bigl(\varphi\bigl(\varphi(x)\bigr)\Bigr) &= 1 - (1 - x) = x. \end{aligned}$$
+  Tehát $\varphi \circ \varphi \circ \varphi$ az identitás: háromlépéses ciklust kaptunk.</p>
+  <p><strong>2. lépés: maradunk az értelmezési tartományban?</strong> Ha $x \ne 0, 1$, akkor $\varphi(x)$ értelmes, $\varphi(x) = 0 \iff x = 1$, ami ki van zárva, és $\varphi(x) = 1 \iff \frac1x = 0$, ami lehetetlen. Tehát $\varphi(x)$ is a $D = \R \setminus \{0;\,1\}$ halmazban van, és ugyanígy $\varphi\bigl(\varphi(x)\bigr)$ is. Az egyenletet ezért ezekben a pontokban is felírhatjuk.</p>
+  <p><strong>3. lépés: három egyenlet.</strong> Rögzítsünk egy $x \in D$ számot, és legyen $A = f(x)$, $B = f\bigl(\varphi(x)\bigr)$, $C = f\bigl(\varphi(\varphi(x))\bigr)$. Az egyenletet az $x$, a $\varphi(x)$ és a $\varphi\bigl(\varphi(x)\bigr)$ helyen felírva:
+  $$\begin{aligned} A + B &= 1 + x,\\ B + C &= 1 + \frac{x - 1}{x},\\ C + A &= 1 + \frac{1}{1 - x}. \end{aligned}$$
+  Az első és a harmadik összegéből a másodikat kivonva $2A$ marad:
+  $$\begin{aligned} 2A &= (1 + x) - \Bigl(1 + \frac{x - 1}{x}\Bigr)\\ &\qquad + \Bigl(1 + \frac{1}{1 - x}\Bigr)\\ &= x + \frac1x + \frac{1}{1 - x}, \end{aligned}$$
+  hiszen $1 - \frac{x - 1}{x} = \frac1x$. Tehát ha $f$ megoldás, akkor
+  $$f(x) = \frac12\left(x + \frac1x + \frac{1}{1 - x}\right).$$</p>
+  <p><strong>4. lépés: ellenőrzés.</strong> Írjuk be $\varphi(x)$-et! Mivel $\frac{1}{\varphi(x)} = \frac{x}{x - 1}$ és $\frac{1}{1 - \varphi(x)} = \frac{1}{1/x} = x$,
+  $$2f\bigl(\varphi(x)\bigr) = \frac{x - 1}{x} + \frac{x}{x - 1} + x.$$
+  Ezt a $2f(x) = x + \frac1x + \frac{1}{1 - x}$ kifejezéshez adva a tagokat párosítsuk:
+  $$\begin{gathered} \frac1x + \frac{x - 1}{x} = 1,\\ \frac{1}{1 - x} + \frac{x}{x - 1} = \frac{x - 1}{x - 1} = 1, \end{gathered}$$
+  tehát $2f(x) + 2f\bigl(\varphi(x)\bigr) = 2x + 1 + 1 = 2(1 + x)$. ✓</p>
+  <p><strong>Válasz.</strong> Egyetlen megoldás van: $f(x) = \frac12\left(x + \frac1x + \frac{1}{1 - x}\right)$, közös nevezőre hozva
+  $$f(x) = \frac{x^3 - x^2 - 1}{2x(x - 1)}.$$</p>
+</div>
+
+<figure class="svg">
+  <svg viewBox="0 0 380 212" role="img" aria-label="Háromlépéses ciklus: x-ből φ(x) = (x − 1)/x lesz, abból 1/(1 − x), abból ismét x. Az ismeretlenek A = f(x), B = f(φ(x)), C = f(φ(φ(x))); minden nyíl mentén egy egyenlet.">
+    <g font-size="15" fill="currentColor" text-anchor="middle">
+      <rect x="150" y="12" width="80" height="34" rx="8" fill="var(--def-soft)" stroke="var(--def)" stroke-width="2"/>
+      <text x="190" y="35" font-style="italic">x</text>
+      <rect x="222" y="146" width="150" height="34" rx="8" fill="var(--def-soft)" stroke="var(--def)" stroke-width="2"/>
+      <text x="297" y="169">φ(x) = (x − 1)/x</text>
+      <rect x="8" y="146" width="160" height="34" rx="8" fill="var(--def-soft)" stroke="var(--def)" stroke-width="2"/>
+      <text x="88" y="169">φ(φ(x)) = 1/(1 − x)</text>
+    </g>
+    <g fill="none" stroke="var(--blue)" stroke-width="2">
+      <path d="M230,36 Q300,60 298,140"/>
+      <path d="M292,133 L298,142 L304,133"/>
+      <path d="M220,163 L176,163"/>
+      <path d="M184,157 L174,163 L184,169"/>
+      <path d="M82,140 Q80,60 148,34"/>
+      <path d="M138,30 L149,33 L142,42"/>
+    </g>
+    <g font-size="15" fill="var(--blue)" text-anchor="middle">
+      <text x="312" y="70" font-style="italic">φ</text>
+      <text x="196" y="153" font-style="italic">φ</text>
+      <text x="68" y="70" font-style="italic">φ</text>
+    </g>
+    <g font-size="13" fill="var(--def)" text-anchor="middle">
+      <text x="190" y="64">A = f(x)</text>
+      <text x="297" y="200">B = f(φ(x))</text>
+      <text x="88" y="200">C = f(φ(φ(x)))</text>
+    </g>
+    <g font-size="13" fill="var(--fg-muted)">
+      <text x="280" y="100" text-anchor="end">A + B</text>
+      <text x="196" y="183" text-anchor="middle">B + C</text>
+      <text x="100" y="100" text-anchor="start">C + A</text>
+    </g>
+  </svg>
+  <figcaption>A $\varphi$ helyettesítés körbe visz: $x \to \varphi(x) \to \varphi\bigl(\varphi(x)\bigr) \to x$. Minden nyíl egy egyenletet ad két szomszédos ismeretlenre; a három egyenlet már egyértelműen meghatározza $A = f(x)$-et.</figcaption>
+</figure>
+
+<p>A ciklust grafikusan is megnézhetjük. Egy $\varphi$ függvény ismételt alkalmazását a <strong>pókhálóábra</strong> mutatja: az $(x;\,x)$ pontból függőlegesen a $\varphi$ grafikonjáig megyünk (ott a második koordináta $\varphi(x)$), onnan vízszintesen az $y = x$ egyenesig (ott mindkét koordináta $\varphi(x)$), és így tovább. Ha három lépés után visszaérünk, a pókháló bezárul.</p>
+
+<figure class="geo" data-bbox="-6.5,5.5,5.5,-4.5" data-axis="true" data-hint="Mozgasd az x pontot a vízszintes tengelyen!">
+  <script type="text/geo">
+    const phi = t => (t - 1) / t;
+    const fmt = t => (isFinite(t) && Math.abs(t) < 1e6) ? t.toFixed(2).replace('.', ',').replace('-', '−') : '–';
+    b.create('line', [[0, 0], [1, 1]], {strokeColor: C.muted, dash: 2, strokeWidth: 1, fixed: true, highlight: false});
+    b.create('functiongraph', [phi, -6.5, -0.12], {strokeColor: C.fg, strokeWidth: 2, highlight: false});
+    b.create('functiongraph', [phi, 0.12, 5.5], {strokeColor: C.fg, strokeWidth: 2, highlight: false});
+    const L = b.create('segment', [[-5, 0], [5, 0]], {visible: false});
+    const X = b.create('glider', [2, 0, L], {name: 'x', color: C.blue, size: 4, label: {offset: [6, 12]}});
+    const a = () => X.X();
+    const ok = () => Math.abs(a()) > 0.03 && Math.abs(a() - 1) > 0.03;
+    const p = () => phi(a()), q = () => phi(p());
+    const web = b.create('curve', [[0], [0]], {strokeColor: C.red, strokeWidth: 2.5, highlight: false});
+    web.updateDataArray = function () {
+      if (!ok()) { this.dataX = []; this.dataY = []; return; }
+      this.dataX = [a(), a(), p(), p(), q(), q(), a()];
+      this.dataY = [a(), p(), p(), q(), q(), a(), a()];
+    };
+    b.create('point', [() => ok() ? p() : NaN, 0], {name: '', fixed: true, color: C.green, size: 3});
+    b.create('point', [() => ok() ? q() : NaN, 0], {name: '', fixed: true, color: C.orange, size: 3});
+    b.create('text', [-6.3, 5.0, () => ok() ? 'x = ' + fmt(a()) : 'x = 0 és x = 1 nem megengedett'], {fontSize: 14, strokeColor: C.blue, fixed: true});
+    b.create('text', [-6.3, 4.4, () => ok() ? 'φ(x) = ' + fmt(p()) : ''], {fontSize: 14, strokeColor: C.green, fixed: true});
+    b.create('text', [-6.3, 3.8, () => ok() ? 'φ(φ(x)) = ' + fmt(q()) : ''], {fontSize: 14, strokeColor: C.orange, fixed: true});
+    b.create('text', [-6.3, 3.2, () => ok() ? 'φ(φ(φ(x))) = ' + fmt(phi(q())) : ''], {fontSize: 14, strokeColor: C.red, fixed: true});
+  </script>
+  <figcaption>A folytonos (vastag) görbe a $\varphi(x) = 1 - \frac1x$ grafikonja, a szaggatott egyenes az $y = x$. A piros pókháló bármely megengedett $x$-ből indulva három lépés után bezárul: $\varphi\bigl(\varphi(\varphi(x))\bigr) = x$. A tengelyen a zöld pont $\varphi(x)$, a narancssárga $\varphi\bigl(\varphi(x)\bigr)$ helye. Figyeld meg, hogy a három szám mindig egy-egy különböző intervallumba esik: egy negatív, egy $0$ és $1$ közötti, és egy $1$-nél nagyobb.</figcaption>
+</figure>
+
+<div class="box method" data-title="ciklikus helyettesítés">
+  <ol>
+    <li>Az egyenletben szereplő belső függvényt ($\varphi$) alkalmazd ismételten: $\varphi(x)$, $\varphi\bigl(\varphi(x)\bigr)$, … Keresd azt a legkisebb $k$-t, amelyre visszakapod $x$-et.</li>
+    <li>Ellenőrizd, hogy $\varphi$ az értelmezési tartományt önmagába viszi – különben a helyettesítés nem megengedett.</li>
+    <li>Írd fel az egyenletet a ciklus $k$ pontjában; ez $k$ egyenlet $k$ ismeretlen értékre. Oldd meg, mint egy lineáris egyenletrendszert.</li>
+    <li>Ellenőrizd a kapott függvényt.</li>
+  </ol>
+</div>
+
+<div class="box note" data-title="páratlan és páros ciklus">
+  <p>Ha az egyenlet $f(x) + f\bigl(\varphi(x)\bigr) = g(x)$ alakú, és a ciklus hossza páratlan (mint itt, $3$), akkor a $k$ egyenlet váltakozó előjelű összege éppen $2f(x)$-et adja: a rendszernek egyértelmű a megoldása. Ha viszont a ciklus hossza páros, például $2$, akkor a két egyenlet $A + B = g(x)$ és $B + A = g\bigl(\varphi(x)\bigr)$: ez ugyanaz az egyenlet (vagy ellentmondás, ha $g(x) \ne g\bigl(\varphi(x)\bigr)$). Ekkor tehát vagy nincs megoldás, vagy $f$ nincs egyértelműen meghatározva: az $f(x) + f(1 - x) = 1$ egyenletnek például az $f(x) = \frac12$ és az $f(x) = x$ is megoldása. A kompozícióról szóló leckében az $f(x) + 2f(1 - x) = x$ egyenlet a $2$-es együttható miatt volt egyértelműen megoldható.</p>
+</div>
+
+<h2>Injektivitás és szürjektivitás</h2>
+<p>Idézzük fel a <a href="../5/5-logika-01.html">Leképezések</a> leckéből: az $f\colon D \to H$ függvény <strong>injektív</strong>, ha $f(a) = f(b)$-ből következik $a = b$; <strong>szürjektív</strong>, ha $H$ minden eleme előáll $f(x)$ alakban; és <strong>bijektív</strong>, ha mindkettő. Függvényegyenleteknél ezek a tulajdonságok nincsenek „megadva” – nekünk kell bebizonyítanunk őket az egyenletből. Utána viszont erős eszközzé válnak:</p>
+<ul>
+  <li>az <strong>injektivitás</strong> megengedi, hogy egy $f(A) = f(B)$ egyenlőségből „levegyük” az $f$-et: $A = B$;</li>
+  <li>a <strong>szürjektivitás</strong> megengedi, hogy egy $f(y)$ alakú kifejezést tetszőleges számnak tekintsünk: ha egy egyenlet minden $y$-ra igaz, és $f(y)$ minden értéket felvesz, akkor $f(y)$ helyére bármit gondolhatunk.</li>
+</ul>
+
+<div class="box method" data-title="hogyan bizonyítsunk injektivitást, szürjektivitást?">
+  <p><strong>Injektivitás.</strong> Tegyük fel, hogy $f(a) = f(b)$. Keressünk olyan helyettesítést, amelyben $f(a)$ az $f$ <em>argumentumában</em> szerepel, a másik oldalon pedig $a$ az $f$-en kívül, „szabadon” áll. Ugyanezt $b$-vel is felírva a két bal oldal egyenlő, tehát a jobb oldalak is; ebből $a = b$.</p>
+  <p><strong>Szürjektivitás.</strong> Keressünk olyan helyettesítést, amely után az egyik oldalon $f(\ldots)$ áll, a másikon pedig egy olyan kifejezés, amely a változó alkalmas választásával bármely előírt értéket felveszi.</p>
+</div>
+
+<div class="box lemma" data-title="kompozíció és injektivitás">
+  <p>Legyen $f\colon D \to D$.</p>
+  <ol type="a">
+    <li>Ha $f \circ f$ injektív, akkor $f$ is injektív.</li>
+    <li>Ha $f \circ f$ szürjektív (azaz $D$ minden eleme előáll $f\bigl(f(x)\bigr)$ alakban), akkor $f$ is szürjektív.</li>
+  </ol>
+</div>
+<div class="box proof">
+  <p><strong>a)</strong> Ha $f(a) = f(b)$, akkor $f$-et alkalmazva $f\bigl(f(a)\bigr) = f\bigl(f(b)\bigr)$, és $f \circ f$ injektivitása miatt $a = b$.</p>
+  <p><strong>b)</strong> Legyen $y \in D$ tetszőleges. Van olyan $x$, hogy $y = f\bigl(f(x)\bigr) = f(z)$, ahol $z = f(x) \in D$. Tehát $y$ előáll $f$ értékeként.</p>
+</div>
+
+<p>Ha tehát $f\bigl(f(x)\bigr) = g(x)$ egy ismert, bijektív $g$ függvénnyel, akkor $f$ is bijektív. Van egy másik hasznos fogás is: az $f\bigl(f(f(x))\bigr)$ kifejezést kétféleképpen számolhatjuk ki – egyszer a belső $f\bigl(f(x)\bigr)$-re, egyszer a külső $f\bigl(f(\ldots)\bigr)$-re alkalmazva az egyenletet.</p>
+
+<div class="box example" data-title="nincs olyan $f\colon \Z \to \Z$, amelyre $f\bigl(f(n)\bigr) = n + 1$">
+  <p><strong>Feladat</strong> (klasszikus feladat). Bizonyítsuk be, hogy nincs olyan $f\colon \Z \to \Z$ függvény, amelyre minden egész $n$-re $f\bigl(f(n)\bigr) = n + 1$.</p>
+  <p><strong>Megoldás.</strong> Tegyük fel, hogy $f$ ilyen. A $g(n) = n + 1$ függvény $\Z$-n bijekció, ezért a segédtétel szerint $f$ injektív és szürjektív. (Az injektivitást közvetlenül is láthatjuk: $f(a) = f(b) \Rightarrow f\bigl(f(a)\bigr) = f\bigl(f(b)\bigr) \Rightarrow a + 1 = b + 1$.)</p>
+  <p><strong>Az $f(f(f(n)))$ kétféleképpen.</strong> Egyrészt a belső két $f$-re alkalmazva az egyenletet: $f\bigl(f(f(n))\bigr) = f(n + 1)$. Másrészt az egyenletet az $f(n)$ helyen felírva: $f\bigl(f(f(n))\bigr) = f(n) + 1$. Tehát minden egész $n$-re
+  $$f(n + 1) = f(n) + 1.$$</p>
+  <p><strong>Indukció mindkét irányban.</strong> Legyen $c = f(0)$. A fenti összefüggésből indukcióval $f(n) = n + c$ minden $n \ge 0$-ra; visszafelé, az $f(n) = f(n + 1) - 1$ alakból, ugyanígy minden $n \lt 0$-ra. Tehát $f(n) = n + c$ minden egész $n$-re.</p>
+  <p><strong>Ellentmondás.</strong> Ekkor $f\bigl(f(0)\bigr) = f(c) = 2c$, aminek $0 + 1 = 1$-gyel kell egyenlőnek lennie. De $2c = 1$ egész $c$-re lehetetlen. Tehát nincs ilyen függvény. ∎</p>
+  <p><strong>Mire figyeljünk?</strong> A valós számokon ugyanez a gondolatmenet csak annyit ad, hogy $f(x + n) = f(x) + n$ minden valós $x$-re és egész $n$-re – a $\intco{0}{1}$ intervallumon $f$-ről semmit sem tudunk meg. Ott valóban van megoldás, például $f(x) = x + \frac12$. A $\Z$-n az indukció „mindenhová elér”, mert minden egész szám a $0$-ból egyesével lépkedve elérhető.</p>
+</div>
+
+<h2>A Cauchy-egyenlet</h2>
+<p>A függvényegyenletek legfontosabb alaptípusa az <strong>additív</strong> függvényeket írja le: azokat, amelyek összeget összegbe visznek. Az $f(x) = cx$ függvények nyilván ilyenek: $c(x + y) = cx + cy$. A kérdés az, vannak-e mások.</p>
+
+<div class="box def" data-title="Cauchy-egyenlet">
+  <p>Az
+  $$f(x + y) = f(x) + f(y)$$
+  függvényegyenletet <strong>Cauchy-egyenletnek</strong>, a megoldásait <strong>additív függvényeknek</strong> nevezzük.</p>
+</div>
+
+<div class="box thm" data-title="a Cauchy-egyenlet megoldása $\Q$-n">
+  <p>Ha $f\colon \Q \to \R$ olyan függvény, hogy minden racionális $x$, $y$ esetén $f(x + y) = f(x) + f(y)$, akkor
+  $$f(x) = cx \qquad (x \in \Q),$$
+  ahol $c = f(1)$. Megfordítva: minden valós $c$-re az $f(x) = cx$ függvény megoldás. Ha az értékeket is $\Q$-ból írjuk elő ($f\colon \Q \to \Q$), akkor a megoldások az $f(x) = cx$ függvények, ahol $c \in \Q$.</p>
+</div>
+
+<figure class="svg small">
+  <svg viewBox="0 0 340 280" role="img" aria-label="A Cauchy-egyenlet megoldásának lépései: a természetes számoktól az egészeken át a racionális számokig">
+    <g font-size="15" fill="currentColor" text-anchor="middle">
+      <rect x="10" y="8" width="230" height="40" rx="8" fill="var(--def-soft)" stroke="var(--def)" stroke-width="2"/>
+      <text x="125" y="33">ℕ: f(nx) = n·f(x)</text>
+      <rect x="10" y="118" width="230" height="40" rx="8" fill="var(--def-soft)" stroke="var(--def)" stroke-width="2"/>
+      <text x="125" y="143">ℤ: f(nx) = n·f(x)</text>
+      <rect x="10" y="228" width="230" height="40" rx="8" fill="var(--thm-soft)" stroke="var(--thm)" stroke-width="2"/>
+      <text x="125" y="253">ℚ: f(p/q) = (p/q)·f(1)</text>
+    </g>
+    <g fill="none" stroke="var(--blue)" stroke-width="2">
+      <path d="M40,50 L40,114"/><path d="M34,106 L40,116 L46,106"/>
+      <path d="M40,160 L40,224"/><path d="M34,216 L40,226 L46,216"/>
+    </g>
+    <g font-size="14" fill="var(--fg-muted)">
+      <text x="56" y="78">y = −x:</text>
+      <text x="56" y="98">f(−x) = −f(x)</text>
+      <text x="56" y="188">x helyére p/q,</text>
+      <text x="56" y="208">n = q: q·f(p/q) = f(p)</text>
+    </g>
+    <text x="250" y="25" font-size="13" fill="var(--fg-muted)">indukció</text>
+    <text x="250" y="41" font-size="13" fill="var(--fg-muted)">n szerint</text>
+  </svg>
+  <figcaption>A bizonyítás három lépcsője: a természetes számokra indukcióval, a negatív egészekre páratlansággal, a törtekre osztással terjesztjük ki az $f(nx) = n\,f(x)$ összefüggést.</figcaption>
+</figure>
+
+<div class="box proof">
+  <p><strong>0. lépés: $f(0)$ és a páratlanság.</strong> Az $x = y = 0$ helyettesítéssel $f(0) = 2f(0)$, tehát $f(0) = 0$. Az $y = -x$ helyettesítéssel $0 = f(0) = f(x) + f(-x)$, tehát $f(-x) = -f(x)$: az $f$ páratlan függvény.</p>
+  <p><strong>1. lépés: $\N$.</strong> Rögzített racionális $x$-re indukcióval belátjuk, hogy $f(nx) = n\,f(x)$ minden $n \in \N$ esetén. $n = 0$-ra ez $f(0) = 0$. Ha $n$-re igaz, akkor az egyenletben $x$ helyére $nx$-et, $y$ helyére $x$-et írva
+  $$\begin{aligned} f\bigl((n + 1)x\bigr) &= f(nx + x) = f(nx) + f(x)\\ &= (n + 1)\,f(x). \end{aligned}$$</p>
+  <p><strong>2. lépés: $\Z$.</strong> Ha $n \in \N$, akkor a páratlanság miatt $f\bigl((-n)x\bigr) = -f(nx) = (-n)\,f(x)$. Tehát $f(nx) = n\,f(x)$ minden egész $n$-re és racionális $x$-re. Speciálisan $x = 1$-gyel: $f(n) = n\,f(1) = cn$ minden egész $n$-re.</p>
+  <p><strong>3. lépés: $\Q$.</strong> Legyen $x = \frac pq$, ahol $p \in \Z$, $q \in \N^+$. Az előző lépést az $n = q$ egészre és a $\frac pq$ racionális számra alkalmazva
+  $$q\cdot f\!\left(\frac pq\right) = f\!\left(q \cdot \frac pq\right) = f(p) = cp,$$
+  tehát $f\!\left(\frac pq\right) = c\cdot\frac pq$.</p>
+  <p><strong>Elégségesség.</strong> Ha $f(x) = cx$, akkor $f(x + y) = cx + cy = f(x) + f(y)$. Ha $f$ értékei racionálisak, akkor $c = f(1) \in \Q$, és fordítva, racionális $c$-re $cx$ is racionális.</p>
+</div>
+
+<div class="box warn" data-title="a valós számokon ez nem bizonyítás">
+  <p>Ha $f\colon \R \to \R$ additív, a fenti bizonyításból csak annyi következik, hogy $f(x) = f(1)\cdot x$ minden <em>racionális</em> $x$-re. Egy irracionális szám, például $\sqrt2$, nem kapható meg $1$-ből egész számú többszörözéssel és osztással, ezért $f(\sqrt2)$-ről a bizonyítás semmit nem mond. A valós Cauchy-egyenlethez további feltétel kell (például monotonitás) – ezzel majd az olimpiai szintű függvényegyenletek foglalkoznak.</p>
+</div>
+
+<details class="more"><summary>Kitekintés: furcsa additív függvények</summary>
+  <p>Kiderül, hogy ha semmilyen további feltételt nem kötünk ki, akkor léteznek olyan additív $f\colon \R \to \R$ függvények is, amelyek nem $cx$ alakúak. Ezek grafikonja a sík bármely kis körlapjában tartalmaz pontot – „mindenhol ott van”, egészen más, mint egy egyenes. Megszerkeszteni őket nem lehet; a létezésük a halmazelmélet egy mély axiómáján múlik. Versenyfeladatban ezért mindig van valamilyen plusz feltétel, vagy az egyenlet maga kényszeríti ki a „szép” megoldást.</p>
+</details>
+
+<div class="box history">
+  <p>Augustin-Louis Cauchy francia matematikus 1821-ben, az analízisről írt nagy hatású tankönyvében vizsgálta ezt az egyenletet, és megmutatta, hogy a folytonos (szemléletesen: megszakítás nélkül megrajzolható grafikonú) megoldásai pontosan a $cx$ függvények. Hogy enélkül a feltétel nélkül másféle megoldások is vannak, azt Georg Hamel német matematikus bizonyította 1905-ben.</p>
+</div>
+
+<p>A Cauchy-egyenlet ritkán szerepel „tisztán” egy versenyfeladatban. Sokkal gyakoribb, hogy egy bonyolultabb egyenlet megoldása során jutunk el hozzá – vagy egy ügyes új függvény bevezetésével vezetjük vissza rá. A <a href="#example-2">2. példában</a> („melyik egészre $f(n) = n$?”) például a $g(x) = f(x) - \bigl(\frac{x^2 + 3x}{2} - 1\bigr)$ függvény additív (próbáld ki!), és $g(1) = 0$; így $\Q$-n $g = 0$, vagyis az ottani egyenlet a racionális helyeken is meghatározza $f$-et.</p>
+
+<div class="box method" data-title="visszavezetés a Cauchy-egyenletre">
+  <p>Ha az egyenlet „majdnem” Cauchy-egyenlet, keress egy egyszerű függvényt (gyakran polinomot), amely a „zavaró” tagokat előállítja, és vond le $f$-ből. Például ha $f(x + y) = f(x) + f(y) + 2xy$, akkor az $x^2$ függvény éppen ilyen: $(x + y)^2 = x^2 + y^2 + 2xy$. A $g(x) = f(x) - x^2$ függvény már additív.</p>
+</div>
+
+<div class="box example" data-title="$f\bigl(f(x) + f(y)\bigr) = x + y$ a racionális számokon">
+  <p><strong>Feladat.</strong> Határozzuk meg az összes olyan $f\colon \Q \to \Q$ függvényt, amelyre minden racionális $x$, $y$ esetén
+  $$f\bigl(f(x) + f(y)\bigr) = x + y.$$</p>
+  <p><strong>Hogyan jöhetünk rá?</strong> A jobb oldalon $x$ és $y$ „szabadon”, $f$ nélkül áll – ez injektivitást ígér. Ha pedig az injektivitás miatt a bal oldalról „levehetjük” az $f$-et, akkor két olyan argumentumot hasonlíthatunk össze, amelyekhez ugyanaz a jobb oldal tartozik. A jobb oldal csak $x + y$-tól függ, ezért ez $f(x + y)$-t kapcsolja össze $f(x)$-szel és $f(y)$-nal – a Cauchy-egyenlet felé mutat.</p>
+  <p><strong>1. Injektivitás.</strong> Legyen $f(a) = f(b)$. Az egyenletet az $(x;\,y) = (a;\,0)$ és a $(b;\,0)$ helyen felírva
+  $$\begin{aligned} a &= f\bigl(f(a) + f(0)\bigr)\\ &= f\bigl(f(b) + f(0)\bigr) = b. \end{aligned}$$</p>
+  <p><strong>2. Szürjektivitás.</strong> Az $y = 0$ helyettesítéssel $f\bigl(f(x) + f(0)\bigr) = x$ minden racionális $x$-re, tehát minden racionális szám előáll $f$ értékeként. Az $f$ tehát bijekció. (A további lépésekhez elég az injektivitás, de a szürjektivitás bizonyításának ez a tipikus módja.)</p>
+  <p><strong>3. Az $f$ levétele.</strong> Írjuk fel az egyenletet az $(x;\,y)$ és az $(x + y;\,0)$ helyen; mindkét jobb oldal $x + y$:
+  $$\begin{aligned} f\bigl(f(x) + f(y)\bigr) &= x + y\\ &= f\bigl(f(x + y) + f(0)\bigr). \end{aligned}$$
+  Az injektivitás miatt minden racionális $x$-re és $y$-ra
+  $$f(x) + f(y) = f(x + y) + f(0).$$</p>
+  <p><strong>4. Visszavezetés a Cauchy-egyenletre.</strong> Legyen $d = f(0)$ és $g(x) = f(x) - d$. Ekkor
+  $$\begin{aligned} g(x + y) &= f(x + y) - d\\ &= f(x) + f(y) - 2d\\ &= g(x) + g(y), \end{aligned}$$
+  tehát $g$ additív, és a tétel szerint $g(x) = cx$, ahol $c = g(1) \in \Q$. Így $f(x) = cx + d$.</p>
+  <p><strong>5. A paraméterek.</strong> Ilyen alakú $f$-re
+  $$\begin{aligned} f\bigl(f(x) + f(y)\bigr) &= c\,(cx + cy + 2d) + d\\ &= c^2(x + y) + (2c + 1)\,d. \end{aligned}$$
+  Ennek minden $x$-re és $y$-ra $x + y$-nak kell lennie. Az $x = y = 0$ helyen ebből $(2c + 1)\,d = 0$, az $x = 1$, $y = 0$ helyen pedig $c^2 + (2c + 1)\,d = 1$, azaz $c^2 = 1$. Tehát $c = 1$ vagy $c = -1$; mindkét esetben $2c + 1 \ne 0$, így $d = 0$.</p>
+  <p><strong>Elégségesség.</strong> Ha $f(x) = x$: $f(x + y) = x + y$.&nbsp;✓ Ha $f(x) = -x$: $f(-x - y) = x + y$.&nbsp;✓</p>
+  <p><strong>Válasz.</strong> Két megoldás van: $f(x) = x$ és $f(x) = -x$.</p>
+  <p><strong>Mire figyeljünk?</strong> Az 5. lépésben a $c$ és a $d$ feltételeit két konkrét helyettesítésből kaptuk – így nem kell hivatkozni arra, hogy „az együtthatóknak egyezniük kell”. Az $f(x) = -x$ megoldást könnyű elfelejteni, ha csak az első ránézésre adódó $f(x) = x$-et próbáljuk ki.</p>
+</div>
+
+<h2>A pozitív egészeken értelmezett függvények: monotonitás és indukció</h2>
+<p>Ha $f\colon \N^+ \to \N^+$, akkor egy új eszköz is a kezünkben van: az értékek egészek, ezért két különböző érték legalább $1$-gyel tér el. Ha ehhez monotonitás is társul, a függvény sokszor „nem fér el” máshogy, mint egyetlen módon. A részleteket pedig indukcióval töltjük ki.</p>
+
+<div class="box lemma" data-title="szigorúan növő függvény a pozitív egészeken">
+  <p>Ha $f\colon \N^+ \to \N^+$ szigorúan növő, akkor</p>
+  <ol type="a">
+    <li>minden $m \gt n$ esetén $f(m) - f(n) \ge m - n$, és egyenlőség pontosan akkor áll, ha $f(k + 1) = f(k) + 1$ minden $n \le k \lt m$ esetén;</li>
+    <li>$f(n) \ge n$ minden $n \in \N^+$ esetén.</li>
+  </ol>
+</div>
+<div class="box proof">
+  <p><strong>a)</strong> Mivel $f(k + 1) \gt f(k)$, és mindkettő egész, $f(k + 1) - f(k) \ge 1$. Ezeket $k = n, n + 1, \ldots, m - 1$-re összeadva a bal oldal „teleszkópszerűen” $f(m) - f(n)$, a jobb oldal $m - n$. Egyenlőség csak úgy lehet, ha minden összeadott egyenlőtlenségben egyenlőség áll.</p>
+  <p><strong>b)</strong> $f(1) \ge 1$, mert $f(1) \in \N^+$; $n \ge 2$-re az a) rész szerint $f(n) \ge f(1) + (n - 1) \ge n$.</p>
+</div>
+
+<div class="box example" data-title="$f\bigl(f(n)\bigr) = 3n$">
+  <p><strong>Feladat</strong> (klasszikus versenyfeladat). Az $f\colon \N^+ \to \N^+$ függvény szigorúan növő, és minden pozitív egész $n$-re $f\bigl(f(n)\bigr) = 3n$. Határozzuk meg $f$-et, és számítsuk ki $f(2026)$ értékét!</p>
+  <p><strong>Hogyan jöhetünk rá?</strong> Kezdjük kis értékekkel, és nézzük meg, mennyi mozgásterünk van! Két eszközünk lesz: a monotonitás (ez egyenlőtlenségeket ad), és az $f\bigl(f(f(n))\bigr)$ kétféle kiszámítása (ez egy „önhasonlósági” szabályt ad).</p>
+  <p><strong>1. lépés: $f(1)$ és $f(2)$.</strong> Ha $f(1) = 1$ volna, akkor $f\bigl(f(1)\bigr) = f(1) = 1 \ne 3$. Tehát $f(1) \ge 2 \gt 1$, és a monotonitás miatt $3 = f\bigl(f(1)\bigr) \gt f(1)$. Így $2 \le f(1) \lt 3$, azaz $f(1) = 2$, és $f(2) = f\bigl(f(1)\bigr) = 3$.</p>
+  <p><strong>2. lépés: a hármas szabály.</strong> Az $f\bigl(f(f(n))\bigr)$ értéke egyrészt $f(3n)$, másrészt (az egyenletet az $f(n)$ helyen felírva) $3f(n)$. Tehát minden $n$-re
+  $$f(3n) = 3f(n).$$</p>
+  <p><strong>3. lépés: a hármashatványok.</strong> Indukcióval: $f(3^k) = 2\cdot 3^k$ minden $k \in \N$ esetén. $k = 0$-ra ez $f(1) = 2$; ha $k$-ra igaz, akkor $f(3^{k+1}) = 3f(3^k) = 2\cdot 3^{k+1}$. Ebből
+  $$f(2\cdot 3^k) = f\bigl(f(3^k)\bigr) = 3^{k+1}.$$</p>
+  <p><strong>4. lépés: a „szűk” szakasz.</strong> A $3^k$ és a $2\cdot 3^k$ között $3^k$ lépés van, és $f$ értéke eközben $2\cdot 3^k$-ról $3^{k+1}$-re, azaz pontosan $3^k$-val nő. A segédtétel a) része szerint ez csak úgy lehet, ha minden lépésben pontosan $1$-gyel nő:
+  $$f(3^k + j) = 2\cdot 3^k + j, \quad \text{ha } 0 \le j \le 3^k.$$</p>
+  <p><strong>5. lépés: a „meredek” szakasz.</strong> Ha $0 \le j \le 3^k$, akkor
+  $$\begin{aligned} f(2\cdot 3^k + j) &= f\bigl(f(3^k + j)\bigr)\\ &= 3(3^k + j) = 3^{k+1} + 3j. \end{aligned}$$</p>
+  <p><strong>6. lépés: minden $n$ sorra kerül.</strong> Minden $n \in \N^+$-hoz van olyan $k \in \N$, hogy $3^k \le n \lt 3^{k+1}$, és ekkor $n$ vagy a $\intcc{3^k}{2\cdot 3^k}$, vagy a $\intcc{2\cdot 3^k}{3^{k+1}}$ intervallumban van. A szükségesség tehát kész: ha $f$ megoldás, akkor csak
+  $$f(n) = \begin{cases} n + 3^k, & \text{ha } 3^k \le n \le 2\cdot 3^k,\\ 3n - 3^{k+1}, & \text{ha } 2\cdot 3^k \le n \le 3^{k+1} \end{cases}$$
+  lehet. (A $4$. lépésben $n = 3^k + j$, az $5$.-ben $n = 2\cdot 3^k + j$; átírva kapjuk ezt az alakot.)</p>
+  <p><strong>7. lépés: ellenőrzés.</strong> A képlet egyértelmű: a két szakasz közös végpontjában, $n = 2\cdot 3^k$-ban mindkét ág $3^{k+1}$-et ad, $n = 3^{k+1}$-ben pedig a második ág $2\cdot 3^{k+1}$-et, akárcsak a következő szakasz első ága. Mindkét ágon $f$ szigorúan növő (az egyiken $1$-esével, a másikon $3$-asával lép), és a csatlakozási pontokban a két szomszédos ág ugyanazt az értéket adja, így $f$ az egész $\N^+$-on szigorúan növő. Végül:</p>
+  <ul>
+    <li>ha $n = 3^k + j$ ($0 \le j \le 3^k$), akkor $f(n) = 2\cdot 3^k + j$ a második ágba esik, és $f\bigl(f(n)\bigr) = 3^{k+1} + 3j = 3n$; ✓</li>
+    <li>ha $n = 2\cdot 3^k + j$ ($0 \le j \le 3^k$), akkor $f(n) = 3^{k+1} + 3j$, ahol $0 \le 3j \le 3^{k+1}$, tehát az első ágba esik ($k + 1$-gyel), és $f\bigl(f(n)\bigr) = 2\cdot 3^{k+1} + 3j = 3n$. ✓</li>
+  </ul>
+  <p><strong>$f(2026)$.</strong> $3^6 = 729$, $2\cdot 3^6 = 1458$ és $3^7 = 2187$, tehát $2026$ a meredek szakaszon van: $f(2026) = 3\cdot 2026 - 2187 = 3891$.</p>
+</div>
+
+<p>A kapott függvény első $27$ értéke (érdemes ellenőrizni, hogy minden $n$-re $f\bigl(f(n)\bigr) = 3n$):</p>
+<table class="compact">
+  <tr><th>$n$</th><td>$1$</td><td>$2$</td><td>$3$</td><td>$4$</td><td>$5$</td><td>$6$</td><td>$7$</td><td>$8$</td><td>$9$</td></tr>
+  <tr><th>$f(n)$</th><td>$2$</td><td>$3$</td><td>$6$</td><td>$7$</td><td>$8$</td><td>$9$</td><td>$12$</td><td>$15$</td><td>$18$</td></tr>
+  <tr><th>$n$</th><td>$10$</td><td>$11$</td><td>$12$</td><td>$13$</td><td>$14$</td><td>$15$</td><td>$16$</td><td>$17$</td><td>$18$</td></tr>
+  <tr><th>$f(n)$</th><td>$19$</td><td>$20$</td><td>$21$</td><td>$22$</td><td>$23$</td><td>$24$</td><td>$25$</td><td>$26$</td><td>$27$</td></tr>
+  <tr><th>$n$</th><td>$19$</td><td>$20$</td><td>$21$</td><td>$22$</td><td>$23$</td><td>$24$</td><td>$25$</td><td>$26$</td><td>$27$</td></tr>
+  <tr><th>$f(n)$</th><td>$30$</td><td>$33$</td><td>$36$</td><td>$39$</td><td>$42$</td><td>$45$</td><td>$48$</td><td>$51$</td><td>$54$</td></tr>
+</table>
+
+<figure class="geo" data-bbox="-2,62,32,-5" data-ratio="1.15" data-keepaspect="false" data-axis="true" data-hint="Húzd a csúszkát: válaszd ki az n értékét!">
+  <script type="text/geo">
+    const F = n => { let p = 1; while (3 * p <= n) p *= 3; return n <= 2 * p ? n + p : 3 * n - 3 * p; };
+    const xs = [], ys = [];
+    for (let n = 1; n <= 30; n++) { xs.push(n); ys.push(F(n)); }
+    b.create('line', [[0, 0], [1, 1]], {strokeColor: C.muted, dash: 2, strokeWidth: 1, fixed: true, highlight: false});
+    b.create('curve', [xs, ys], {strokeColor: C.muted, strokeWidth: 1, highlight: false});
+    for (let i = 0; i < xs.length; i++) b.create('point', [xs[i], ys[i]], {name: '', fixed: true, size: 2, color: C.fg, highlight: false, showInfobox: false});
+    const s = b.create('slider', [[1, 56], [12, 56], [1, 5, 18]], {name: 'n', snapWidth: 1, precision: 0});
+    const n = () => Math.round(s.Value());
+    const P = b.create('point', [() => n(), () => F(n())], {name: '', fixed: true, size: 4, color: C.red});
+    const R = b.create('point', [() => F(n()), () => F(n())], {name: '', fixed: true, size: 2, color: C.muted});
+    const Q = b.create('point', [() => F(n()), () => F(F(n()))], {name: '', fixed: true, size: 4, color: C.green});
+    b.create('segment', [P, R], {strokeColor: C.red, strokeWidth: 2, dash: 1});
+    b.create('segment', [R, Q], {strokeColor: C.green, strokeWidth: 2, dash: 1});
+    b.create('segment', [[() => 0, () => F(F(n()))], Q], {strokeColor: C.green, strokeWidth: 1, dash: 2});
+    b.create('text', [1, 48, () => 'f(' + n() + ') = ' + F(n())], {fontSize: 14, strokeColor: C.red, fixed: true});
+    b.create('text', [1, 43, () => 'f(f(' + n() + ')) = f(' + F(n()) + ') = ' + F(F(n())) + ' = 3 · ' + n()], {fontSize: 14, strokeColor: C.green, fixed: true});
+  </script>
+  <figcaption>Az $f\bigl(f(n)\bigr) = 3n$ egyenlet egyetlen szigorúan növő megoldásának pontjai $n = 1, \ldots, 30$ esetén. A grafikon $1$-es és $3$-as meredekségű szakaszokból áll; a töréspontok a $3^k$ és a $2\cdot 3^k$ helyeken vannak. A piros pont az $\bigl(n;\,f(n)\bigr)$; innen az $y = x$ egyenesen át a zöld $\bigl(f(n);\,f(f(n))\bigr)$ pontba jutunk, amelynek második koordinátája mindig $3n$.</figcaption>
+</figure>
+
+<div class="box method" data-title="egészeken értelmezett függvények">
+  <ul>
+    <li>Számold ki az első néhány értéket (vagy szűkítsd le a lehetőségeket egyenlőtlenségekkel), és fogalmazz meg sejtést.</li>
+    <li>Keress „önhasonlósági” szabályt: az $f\bigl(f(f(n))\bigr)$-hez hasonló kifejezéseket számold ki kétféleképpen.</li>
+    <li>Az egész értékűség és a monotonitás együtt erős: ha $m - n$ lépésben az érték pontosan $m - n$-nel nő, akkor minden lépés $+1$.</li>
+    <li>A sejtést indukcióval bizonyítsd – gyakran erős indukcióval, vagy egy jól választott „lépcső” (itt a hármashatványok) mentén.</li>
+  </ul>
+</div>
+
+<h2>A megoldás teljes leírása</h2>
+<p>Láttuk, hogy a helyettesítésekből levezetett képlet csak <em>szükséges</em> feltétel: „ha van megoldás, akkor csak ez lehet”. Hogy ez miért nem elég, azt a következő példa mutatja.</p>
+
+<div class="box example" data-title="amikor a jelölt elbukik">
+  <p><strong>Feladat.</strong> Határozzuk meg az összes olyan $f\colon \R \to \R$ függvényt, amelyre minden valós $x$, $y$ esetén
+  $$f(x + y) + f(x - y) = 2x^2.$$</p>
+  <p><strong>Szükségesség.</strong> Az $x = y = 0$ helyettesítéssel $2f(0) = 0$, azaz $f(0) = 0$. Az $y = x$ helyettesítéssel $f(2x) + f(0) = 2x^2$, azaz $f(2x) = 2x^2$. Ha $t$ tetszőleges valós szám, akkor $x = \frac t2$-vel $f(t) = 2\cdot\frac{t^2}{4} = \frac{t^2}{2}$. Tehát csak az $f(t) = \frac{t^2}{2}$ jöhet szóba.</p>
+  <p><strong>Ellenőrzés.</strong> $\frac{(x + y)^2}{2} + \frac{(x - y)^2}{2} = x^2 + y^2$, ami $y \ne 0$ esetén nem egyenlő $2x^2$-tel. A jelölt elbukott.</p>
+  <p><strong>Válasz.</strong> Az egyenletnek nincs megoldása. (Ezt az $x = 0$ helyettesítés közvetlenül is mutatja: $f(y) + f(-y) = 0$, de a jelölt függvényre $f(y) + f(-y) = y^2$.)</p>
+</div>
+
+<div class="box method" data-title="egy teljes megoldás felépítése">
+  <ol>
+    <li><strong>A feladat rögzítése.</strong> Mi az értelmezési tartomány és az értékkészletet tartalmazó halmaz? Mely változóértékekre kell teljesülnie az egyenletnek?</li>
+    <li><strong>Szükségesség.</strong> „Legyen $f$ megoldás.” Minden helyettesítésnél írd ki, mit helyettesítesz, és hogy ez megengedett. Ha esetek adódnak (például $f(0) = 0$ vagy $f(0) = 1$), mindegyiket vidd végig vagy zárd ki.</li>
+    <li><strong>Eredmény.</strong> „Ha $f$ megoldás, akkor $f$ a következők valamelyike: …”</li>
+    <li><strong>Elégségesség.</strong> Minden jelöltet helyettesíts vissza az <em>eredeti</em> egyenletbe, általános $x$-szel és $y$-nal (nem csak néhány számmal).</li>
+    <li><strong>Válasz.</strong> „A megoldások pontosan a … függvények.” – vagy: „Nincs megoldás.”</li>
+  </ol>
+</div>
+
+<h2>Gyakori hibák</h2>
+<div class="box warn" data-title="a pontonkénti csapda">
+  <p>Ha minden $x$-re $f(x)^2 = x^2$, abból csak az következik, hogy <em>minden egyes</em> $x$-re $f(x) = x$ <em>vagy</em> $f(x) = -x$ – és a választás $x$-ről $x$-re változhat! Hibás következtetés: „tehát $f(x) = x$ minden $x$-re, vagy $f(x) = -x$ minden $x$-re”. Az $f(x) = \abs{x}$ is megoldás, és még végtelen sok másik. Ugyanígy egy $f(x)\bigl(f(x) - x\bigr) = 0$ összefüggésből nem következik, hogy $f$ azonosan $0$ vagy az identitás. Ilyenkor a kevert eseteket további érveléssel kell kizárni (vagy elfogadni, ha megoldások).</p>
+</div>
+<div class="box warn" data-title="elmaradt ellenőrzés">
+  <p>A helyettesítésekből kapott jelölt nem feltétlenül megoldás – lásd az $f(x + y) + f(x - y) = 2x^2$ példát. Ellenőrzés nélkül a megoldás hiányos, és a versenyen pontlevonást jelent.</p>
+</div>
+<div class="box warn" data-title="tiltott helyettesítés">
+  <p>Ne helyettesíts olyan értéket, amely nincs az értelmezési tartományban: $\N^+$-on értelmezett $f$-nél nincs $f(0)$, a ciklikus példában nincs $f(0)$ és $f(1)$. A ciklikus helyettesítésnél azt is ellenőrizni kell, hogy a belső függvény nem visz ki a tartományból.</p>
+</div>
+<div class="box warn" data-title="túl gyors általánosítás">
+  <p>A Cauchy-egyenlet bizonyítása csak a racionális számokra ad $f(x) = cx$-et. Valós számokon további feltétel nélkül ez nem bizonyítás. Ugyanígy: az indukció csak azokra a számokra ad információt, amelyek a kezdőértékből a lépésekkel elérhetők (a $\Z$-n mindenre, az $\R$-en nem).</p>
+</div>
+<div class="box warn" data-title="monotonitás feltételezése">
+  <p>Ha a feladat nem mondja, hogy $f$ monoton, injektív vagy szürjektív, akkor ezt nem szabad használni, amíg be nem bizonyítottuk. A „nyilván növő” típusú megjegyzések a leggyakoribb hézagok a versenydolgozatokban.</p>
+</div>
+
+<h2>Feladatok</h2>
+
+<div class="exercise" data-difficulty="1">
+  <p>Határozd meg az összes olyan $f\colon \R \to \R$ függvényt, amelyre minden valós $x$, $y$ esetén
+  $$f(x - y) = f(x) + f(y) - 2xy.$$
+  Mennyi $f(7)$?</p>
+  <div class="check" data-answer="49" data-label="$f(7) =$"></div>
+  <details class="hint"><p>Először $x = y = 0$, aztán $y = x$.</p></details>
+  <details class="solution">
+    <p><strong>Szükségesség.</strong> $x = y = 0$: $f(0) = 2f(0)$, tehát $f(0) = 0$. $y = x$: $f(0) = 2f(x) - 2x^2$, tehát $f(x) = x^2$.</p>
+    <p><strong>Ellenőrzés.</strong> $x^2 + y^2 - 2xy = (x - y)^2 = f(x - y)$. ✓</p>
+    <p>Egyetlen megoldás van: $f(x) = x^2$, így $f(7) = 49$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="1">
+  <p>Az $f\colon \N^+ \to \N^+$ szigorúan növő függvényre $f\bigl(f(n)\bigr) = 3n$ minden pozitív egész $n$-re. Számítsd ki $f(100)$ és $f(500)$ értékét!</p>
+  <div class="check" data-answer="181" data-label="$f(100) =$"></div>
+  <div class="check" data-answer="771" data-label="$f(500) =$"></div>
+  <details class="hint"><p>Melyik két szomszédos hármashatvány közé esik a szám? Az első vagy a második felében van?</p></details>
+  <details class="solution">
+    <p>A kidolgozott példa szerint ha $3^k \le n \le 2\cdot 3^k$, akkor $f(n) = n + 3^k$, ha pedig $2\cdot 3^k \le n \le 3^{k+1}$, akkor $f(n) = 3n - 3^{k+1}$.</p>
+    <p>$81 \le 100 \le 162$, tehát $f(100) = 100 + 81 = 181$.</p>
+    <p>$486 \le 500 \le 729$ ($486 = 2\cdot 243$), tehát $f(500) = 1500 - 729 = 771$.</p>
+    <p><em>Ellenőrzés:</em> $f(181)$: $162 \le 181 \le 243$, így $f(181) = 543 - 243 = 300 = 3\cdot 100$. ✓ És $f(771)$: $729 \le 771 \le 1458$, így $f(771) = 771 + 729 = 1500 = 3\cdot 500$. ✓</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="1">
+  <p>Az $f\colon \R \to \R$ függvényre minden valós $x$-re $f(x)^2 = x^2$. Melyik állítás igaz? (Több helyes válasz is lehet.)</p>
+  <ul class="mc">
+    <li>Csak két ilyen függvény van: $f(x) = x$ és $f(x) = -x$.</li>
+    <li data-correct>Az $f(x) = \abs{x}$ függvény ilyen.</li>
+    <li data-correct>Minden $x$-re $f(x) = x$ vagy $f(x) = -x$ teljesül.</li>
+    <li>Az $f$ biztosan páratlan függvény.</li>
+    <li data-correct>Végtelen sok ilyen függvény van.</li>
+  </ul>
+  <details class="solution">
+    <p>$f(x)^2 = x^2 \iff \bigl(f(x) - x\bigr)\bigl(f(x) + x\bigr) = 0 \iff f(x) = x$ vagy $f(x) = -x$ – ez minden $x$-re <em>külön-külön</em> igaz, tehát a harmadik állítás helyes. Fordítva: ha minden $x$-hez tetszőlegesen kiválasztjuk a két lehetőség egyikét, megoldást kapunk.</p>
+    <p>Ezért az $\abs{x}$ is megoldás (helyes), és végtelen sok megoldás van: például minden $a$ valós számra az a függvény, amely $x \le a$ esetén $x$, $x \gt a$ esetén $-x$ (helyes). Az első állítás hamis (lásd $\abs{x}$), és a negyedik is: $\abs{x}$ páros, és $\abs{1} = 1 \ne -1 = -\abs{-1}$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Az $f\colon \R \to \R$ függvényre minden valós $x$-re $f\bigl(f(x)\bigr) = 3x + 2$.</p>
+  <ol type="a">
+    <li>Bizonyítsd be, hogy $f$ injektív és szürjektív!</li>
+    <li>Bizonyítsd be, hogy $f(3x + 2) = 3f(x) + 2$ minden valós $x$-re!</li>
+    <li>Mennyi $f(-1)$?</li>
+  </ol>
+  <div class="check" data-answer="-1" data-label="$f(-1) =$"></div>
+  <details class="hint"><p>b) Számítsd ki $f\bigl(f(f(x))\bigr)$-et kétféleképpen. c) Melyik $x$-re lesz $3x + 2 = x$?</p></details>
+  <details class="solution">
+    <p><strong>a)</strong> A $g(x) = 3x + 2$ függvény bijekció $\R$-en (inverze $\frac{x - 2}{3}$), és $f \circ f = g$. A segédtétel szerint $f$ injektív és szürjektív. Közvetlenül: $f(a) = f(b) \Rightarrow 3a + 2 = 3b + 2 \Rightarrow a = b$; és tetszőleges $y$-ra $x = \frac{y - 2}{3}$-mal $y = f\bigl(f(x)\bigr)$, tehát $y$ az $f(x)$ helyen felvett érték.</p>
+    <p><strong>b)</strong> $f\bigl(f(f(x))\bigr) = f(3x + 2)$ (a belső két $f$-re alkalmazva az egyenletet), és $f\bigl(f(f(x))\bigr) = 3f(x) + 2$ (az egyenletet az $f(x)$ helyen felírva). A kettő egyenlő.</p>
+    <p><strong>c)</strong> A b) részt $x = -1$-re alkalmazva: $3\cdot(-1) + 2 = -1$, tehát $f(-1) = 3f(-1) + 2$, amiből $f(-1) = -1$.</p>
+    <p><em>Megjegyzés.</em> Van ilyen függvény: $f(x) = \sqrt3\,x + \sqrt3 - 1$. Valóban, $f\bigl(f(x)\bigr) = \sqrt3\bigl(\sqrt3 x + \sqrt3 - 1\bigr) + \sqrt3 - 1 = 3x + 2$, és $f(-1) = -1$. A c) eredménye tehát nem „üres” állítás.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="ciklikus helyettesítés">
+  <p>Legyen $\psi(x) = \frac{x - 3}{x + 1}$. Határozd meg az összes olyan $f\colon \R \setminus \{-1;\,1\} \to \R$ függvényt, amelyre minden $x \ne \pm 1$ esetén
+  $$f(x) + f\bigl(\psi(x)\bigr) = x.$$
+  Mennyi $f(2)$?</p>
+  <div class="check" data-answer="-4/3" data-label="$f(2) =$"></div>
+  <details class="hint"><p>Számítsd ki $\psi\bigl(\psi(x)\bigr)$-et és $\psi\Bigl(\psi\bigl(\psi(x)\bigr)\Bigr)$-et!</p></details>
+  <details class="solution">
+    <p><strong>A ciklus.</strong> Ha $x \ne \pm 1$, akkor a számlálót és a nevezőt $(x + 1)$-gyel szorozva
+    $$\begin{aligned} \psi\bigl(\psi(x)\bigr) &= \frac{\frac{x - 3}{x + 1} - 3}{\frac{x - 3}{x + 1} + 1} = \frac{x - 3 - 3x - 3}{x - 3 + x + 1}\\ &= \frac{-2x - 6}{2x - 2} = \frac{x + 3}{1 - x}, \end{aligned}$$
+    majd $(1 - x)$-szel szorozva
+    $$\begin{aligned} \psi\Bigl(\psi\bigl(\psi(x)\bigr)\Bigr) &= \frac{\frac{x + 3}{1 - x} - 3}{\frac{x + 3}{1 - x} + 1}\\ &= \frac{x + 3 - 3 + 3x}{x + 3 + 1 - x} = x. \end{aligned}$$</p>
+    <p><strong>A tartomány.</strong> $\psi(x)$ értelmes, ha $x \ne -1$; $\psi(x) = -1 \iff x - 3 = -x - 1 \iff x = 1$, ez ki van zárva; $\psi(x) = 1 \iff x - 3 = x + 1$, ami lehetetlen. Tehát $\psi$ a $D = \R \setminus \{-1;\,1\}$ halmazt önmagába viszi.</p>
+    <p><strong>Megoldás.</strong> Legyen $A = f(x)$, $B = f\bigl(\psi(x)\bigr)$, $C = f\bigl(\psi(\psi(x))\bigr)$. Ekkor $A + B = x$, $B + C = \psi(x)$, $C + A = \psi\bigl(\psi(x)\bigr)$, tehát
+    $$f(x) = \frac12\left(x - \frac{x - 3}{x + 1} + \frac{x + 3}{1 - x}\right).$$
+    Közös nevezőre hozva
+    $$f(x) = \frac{-x^3 + 2x^2 + x + 6}{2(1 - x^2)}.$$</p>
+    <p><strong>Ellenőrzés.</strong> Az előbbi alakban $f(x) = \frac12\bigl(x - \psi(x) + \psi^{(2)}(x)\bigr)$, ahol $\psi^{(2)} = \psi \circ \psi$. Ugyanígy $f\bigl(\psi(x)\bigr) = \frac12\bigl(\psi(x) - \psi^{(2)}(x) + x\bigr)$, mert $\psi$ háromszori alkalmazása az identitás. A kettő összege $\frac12\cdot 2x = x$. ✓</p>
+    <p><strong>$f(2)$.</strong> $\psi(2) = -\frac13$ és $\psi\bigl(\psi(2)\bigr) = \frac{5}{-1} = -5$, így $f(2) = \frac12\left(2 + \frac13 - 5\right) = -\frac43$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="Jensen-egyenlet">
+  <p>Az $f\colon \Q \to \Q$ függvényre minden racionális $x$, $y$ esetén
+  $$f\!\left(\frac{x + y}{2}\right) = \frac{f(x) + f(y)}{2},$$
+  továbbá $f(0) = 1$ és $f(1) = 4$. Határozd meg $f$-et! Mennyi $f\left(\frac23\right)$?</p>
+  <div class="check" data-answer="3" data-label="$f\left(\frac23\right) =$"></div>
+  <details class="hint"><p>Legyen $g(x) = f(x) - f(0)$. Mit ad az $y = 0$ helyettesítés $g$-re?</p></details>
+  <details class="solution">
+    <p>Legyen $g(x) = f(x) - 1$. Ekkor $g$ ugyanazt az egyenletet teljesíti (mindkét oldalból $1$-et vonunk le), és $g(0) = 0$. Az $y = 0$ helyettesítéssel $g\left(\frac x2\right) = \frac{g(x)}{2}$ minden racionális $x$-re. Ezt az $x + y$ helyen alkalmazva:
+    $$g(x + y) = 2g\!\left(\frac{x + y}{2}\right) = g(x) + g(y).$$
+    Tehát $g$ additív, és a Cauchy-egyenletről szóló tétel szerint $g(x) = g(1)\,x = 3x$. Így $f(x) = 3x + 1$.</p>
+    <p><strong>Ellenőrzés.</strong> $\frac{(3x + 1) + (3y + 1)}{2} = 3\cdot\frac{x + y}{2} + 1$. ✓ A feltételek: $f(0) = 1$, $f(1) = 4$. ✓</p>
+    <p>$f\left(\frac23\right) = 2 + 1 = 3$.</p>
+    <p><em>Tanulság.</em> Kezdőérték nélkül a megoldások pontosan az $f(x) = ax + b$ ($a, b \in \Q$) függvények: a „számtani közepet megtartó” függvények a lineáris függvények.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="visszavezetés Cauchy-ra">
+  <p>Határozd meg az összes olyan $f\colon \Q \to \Q$ függvényt, amelyre minden racionális $x$, $y$ esetén
+  $$f(x + y) = f(x) + f(y) + 2xy,$$
+  és $f(1) = 3$! Mennyi $f\left(\frac12\right)$?</p>
+  <div class="check" data-answer="5/4" data-label="$f\left(\frac12\right) =$"></div>
+  <details class="solution">
+    <p><strong>Hogyan jöhetünk rá?</strong> A $2xy$ tag „ismerős”: $(x + y)^2 = x^2 + y^2 + 2xy$. Az $x^2$ függvény tehát pontosan ezt a zavaró tagot termeli.</p>
+    <p>Legyen $g(x) = f(x) - x^2$. Ekkor
+    $$\begin{aligned} g(x + y) &= f(x + y) - (x + y)^2\\ &= f(x) + f(y) + 2xy\\ &\qquad - x^2 - 2xy - y^2\\ &= g(x) + g(y). \end{aligned}$$
+    A tétel szerint $g(x) = cx$, ahol $c = g(1) = f(1) - 1 = 2$. Tehát $f(x) = x^2 + 2x$.</p>
+    <p><strong>Ellenőrzés.</strong> $(x + y)^2 + 2(x + y) = (x^2 + 2x) + (y^2 + 2y) + 2xy$ ✓, és $f(1) = 3$. ✓</p>
+    <p>$f\left(\frac12\right) = \frac14 + 1 = \frac54$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="bizonyítás">
+  <p>Határozd meg az összes olyan $f\colon \Q \to \Q$ függvényt, amelyre minden racionális $x$, $y$ esetén
+  $$f(x + y) + f(x - y) = 2f(x) + 2f(y).$$</p>
+  <details class="hint"><p>Mi a kapcsolat $f(0)$, $f(y)$ és $f(-y)$ között? Sejtés: $f(nx) = n^2 f(x)$. Ezt indukcióval bizonyítsd – két korábbi esetre lesz szükség.</p></details>
+  <details class="solution">
+    <p><strong>Kezdő lépések.</strong> $x = y = 0$: $2f(0) = 4f(0)$, tehát $f(0) = 0$. $x = 0$: $f(y) + f(-y) = 2f(y)$, tehát $f(-y) = f(y)$: az $f$ páros.</p>
+    <p><strong>$f(nx) = n^2 f(x)$ minden $n \in \N$-re.</strong> Rögzített $x$ mellett indukció $n$ szerint, két kezdő esettel: $n = 0$-ra $f(0) = 0$, $n = 1$-re nyilvánvaló. Ha $n \ge 1$ és az állítás $n - 1$-re és $n$-re igaz, akkor az egyenletet az $nx$ és az $x$ helyen felírva:
+    $$\begin{aligned} &f\bigl((n + 1)x\bigr) + f\bigl((n - 1)x\bigr)\\ &\qquad = 2f(nx) + 2f(x), \end{aligned}$$
+    tehát az indukciós feltevést használva
+    $$\begin{aligned} &f\bigl((n + 1)x\bigr)\\ &= \bigl(2n^2 + 2 - (n - 1)^2\bigr) f(x)\\ &= (n^2 + 2n + 1)\,f(x) = (n + 1)^2 f(x). \end{aligned}$$
+    A párosság miatt ez negatív egész $n$-re is igaz: $f\bigl((-n)x\bigr) = f(nx) = n^2 f(x) = (-n)^2 f(x)$.</p>
+    <p><strong>A racionális számok.</strong> Legyen $c = f(1)$, és $x = \frac pq$ ($p \in \Z$, $q \in \N^+$). Ekkor $f(p) = p^2 c$, másrészt $f(p) = f\!\left(q\cdot\frac pq\right) = q^2 f\!\left(\frac pq\right)$. Tehát $f\!\left(\frac pq\right) = c\left(\frac pq\right)^2$, azaz $f(x) = cx^2$.</p>
+    <p><strong>Ellenőrzés.</strong> $c(x + y)^2 + c(x - y)^2 = c(2x^2 + 2y^2) = 2cx^2 + 2cy^2$. ✓</p>
+    <p><strong>Válasz.</strong> A megoldások pontosan az $f(x) = cx^2$ függvények, ahol $c \in \Q$.</p>
+    <p><em>Kitekintés.</em> Az egyenlet az $(x + y)^2 + (x - y)^2 = 2x^2 + 2y^2$ azonosság általánosítása. Neve paralelogramma-egyenlet, mert geometriai megfelelője a paralelogramma-tétel (az átlók négyzetösszege egyenlő a négy oldal négyzetösszegével) – ezt a tételt a geometriai leckékben bizonyítjuk; a fenti megoldáshoz nincs rá szükség.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="IMO 1977/6">
+  <p>Az $f\colon \N^+ \to \N^+$ függvényre minden pozitív egész $n$-re
+  $$f(n + 1) \gt f\bigl(f(n)\bigr).$$
+  Bizonyítsd be, hogy $f(n) = n$ minden $n$-re!</p>
+  <details class="hint"><p>Bizonyítsd be indukcióval $k$ szerint a következő, erősebb állítást: „minden $n \ge k$ esetén $f(n) \ge k$”. Ebből $f(n) \ge n$. Utána mutasd meg, hogy $f$ szigorúan növő.</p></details>
+  <details class="solution">
+    <p><strong>1. Az erősebb állítás.</strong> Legyen $A(k)$ az az állítás, hogy minden $n \ge k$ esetén $f(n) \ge k$. $A(1)$ igaz, mert $f$ értékei pozitív egészek. Tegyük fel, hogy $A(k)$ igaz, és legyen $n \ge k + 1$. Ekkor $n - 1 \ge k$, tehát $A(k)$ szerint $m = f(n - 1) \ge k$, így ismét $A(k)$ szerint $f(m) \ge k$. A feltétel szerint
+    $$f(n) \gt f\bigl(f(n - 1)\bigr) = f(m) \ge k,$$
+    tehát $f(n) \ge k + 1$. Ez éppen $A(k + 1)$.</p>
+    <p><strong>2. $f(n) \ge n$.</strong> Az $A(n)$ állítást az $n$ helyen alkalmazva.</p>
+    <p><strong>3. $f$ szigorúan növő.</strong> Az előzőt az $f(n)$ számra alkalmazva $f\bigl(f(n)\bigr) \ge f(n)$, tehát $f(n + 1) \gt f\bigl(f(n)\bigr) \ge f(n)$.</p>
+    <p><strong>4. $f(n) \le n$.</strong> Ha valamely $n$-re $f(n) \ge n + 1$ volna, akkor a monotonitás miatt $f\bigl(f(n)\bigr) \ge f(n + 1)$, ellentmondásban a feltétellel. Tehát $f(n) \le n$, és a 2. lépéssel együtt $f(n) = n$.</p>
+    <p><strong>Ellenőrzés.</strong> Az identitásra $f(n + 1) = n + 1 \gt n = f\bigl(f(n)\bigr)$. ✓ (Itt az ellenőrzés nem is kell a bizonyítandó állításhoz, de jó tudni, hogy a feltétel nem ellentmondásos.)</p>
+    <p><em>Tanulság.</em> A „természetes” indukciós állítás ($f(n) = n$ vagy $f(n) \ge n$) közvetlenül nem öröklődik. A kulcs egy kétparaméteres, erősebb állítás – ahogy az indukcióról szóló leckében tanultuk.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="IMO 1987/4">
+  <p>Bizonyítsd be, hogy nincs olyan $f\colon \N \to \N$ függvény, amelyre minden $n \in \N$ esetén
+  $$f\bigl(f(n)\bigr) = n + 1987.$$
+  (Itt $\N = \{0, 1, 2, \ldots\}$.)</p>
+  <details class="hint"><p>Az $f$ injektív. Legyen $A$ azoknak a természetes számoknak a halmaza, amelyek nem $f$-értékek, és $B = f(A)$. Mutasd meg, hogy $A$ és $B$ diszjunkt, és együtt éppen a $\{0, 1, \ldots, 1986\}$ halmazt adják.</p></details>
+  <details class="solution">
+    <p>Tegyük fel, hogy van ilyen $f$. Az egyenletből $f$ injektív: $f(a) = f(b) \Rightarrow a + 1987 = b + 1987$.</p>
+    <p>Jelölje $f(\N)$ az $f$ értékeinek halmazát, és $f\bigl(f(\N)\bigr)$ az $f \circ f$ értékeinek halmazát. Az egyenlet szerint $f\bigl(f(\N)\bigr) = \{1987, 1988, \ldots\}$, és nyilván $f\bigl(f(\N)\bigr) \subseteq f(\N) \subseteq \N$. Legyen
+    $$A = \N \setminus f(\N), \qquad B = f(\N) \setminus f\bigl(f(\N)\bigr).$$
+    Ekkor $A$ és $B$ diszjunkt, és $A \cup B = \N \setminus f\bigl(f(\N)\bigr) = \{0, 1, \ldots, 1986\}$, ami $1987$ elemű. Speciálisan $A$ véges.</p>
+    <p><strong>Állítás: $f$ az $A$ halmazt kölcsönösen egyértelműen $B$-re képezi.</strong></p>
+    <ul>
+      <li>Ha $a \in A$, akkor $f(a) \in f(\N)$. Ha $f(a) \in f\bigl(f(\N)\bigr)$ volna, azaz $f(a) = f\bigl(f(m)\bigr)$, akkor az injektivitás miatt $a = f(m) \in f(\N)$ – ellentmondás. Tehát $f(a) \in B$.</li>
+      <li>Ha $y \in B$, akkor $y = f(c)$ valamilyen $c$-vel. Ha $c \in f(\N)$ volna, akkor $y \in f\bigl(f(\N)\bigr)$ – ellentmondás. Tehát $c \in A$, és $y = f(c)$ egy $A$-beli elem képe.</li>
+      <li>Az injektivitás miatt különböző $A$-beli elemek képe különböző.</li>
+    </ul>
+    <p>Így $A$ és $B$ elemszáma egyenlő, tehát $1987 = \abs{A \cup B} = 2\abs{A}$ páros volna – ellentmondás. Nincs ilyen függvény. ∎</p>
+    <p><em>Megjegyzés.</em> Ugyanez a gondolatmenet mutatja, hogy $f\bigl(f(n)\bigr) = n + k$ csak páros $k$ esetén oldható meg $\N$-en. Páros $k$-ra az $f(n) = n + \frac k2$ valóban megoldás.</p>
+  </details>
+</div>
+
+<h2>Összefoglalás</h2>
+<div class="box summary">
+  <ul>
+    <li>A függvényegyenlet megoldása az <strong>összes</strong> megoldás meghatározása. Ez két részből áll: <strong>szükségesség</strong> („ha $f$ megoldás, akkor ilyen”) és <strong>elégségesség</strong> (minden jelölt behelyettesítéses ellenőrzése). A válasz lehet egy függvény, egy család, vagy „nincs megoldás”.</li>
+    <li>Az első helyettesítések: $x = y = 0$ ($f(0)$), $y = 0$, $y = x$, $y = -x$ (párosság), $y = 1$ (rekurzió, indukció). Csak az értelmezési tartomány elemeit szabad behelyettesíteni.</li>
+    <li><strong>Ciklikus helyettesítés:</strong> ha a belső függvényt $k$-szor alkalmazva visszakapjuk $x$-et (például $\varphi(x) = \frac{x - 1}{x}$, $k = 3$), akkor $k$ egyenletet kapunk $k$ ismeretlen értékre.</li>
+    <li><strong>Injektivitás:</strong> $f(a) = f(b)$-ből olyan helyettesítéssel jutunk $a = b$-hez, amelyben $a$ az $f$-en kívül áll. <strong>Szürjektivitás:</strong> egy $f(\ldots)$-t tetszőleges értékre állítunk be. Ha $f \circ f$ bijektív, akkor $f$ is az. Az $f\bigl(f(f(x))\bigr)$ kétféle kiszámítása gyakran új összefüggést ad.</li>
+    <li><strong>Cauchy-egyenlet:</strong> ha $f(x + y) = f(x) + f(y)$ a racionális számokon, akkor $f(x) = f(1)\cdot x$; a bizonyítás lépcsői $\N \to \Z \to \Q$. Sok egyenlet egy jól választott $g = f - (\ldots)$ függvénnyel erre vezethető vissza.</li>
+    <li><strong>$\N^+$-on értelmezett függvények:</strong> egész értékű, szigorúan növő $f$-re $m \gt n$ esetén $f(m) - f(n) \ge m - n$, és $f(n) \ge n$. Kis esetek, sejtés, indukció – így kaptuk meg az $f\bigl(f(n)\bigr) = 3n$ egyetlen szigorúan növő megoldását.</li>
+  </ul>
+</div>
+
+</main>
+</body>
+</html>

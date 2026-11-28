@@ -1,0 +1,652 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Egészrész és a Legendre-formula</title>
+<link rel="stylesheet" href="../../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../vendor/jsxgraph/jsxgraph.css">
+<link rel="stylesheet" href="../../assets/css/main.css">
+<script defer src="../../vendor/katex/katex.min.js"></script>
+<script defer src="../../vendor/katex/contrib/auto-render.min.js"></script>
+<script defer src="../../vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../../curriculum/curriculum.js"></script>
+<script defer src="../../assets/js/app.js"></script>
+</head>
+<body data-lesson="6-szamelmelet-06">
+<main class="lesson">
+
+<h1>Egészrész és a Legendre-formula</h1>
+<p class="lead">Az egészrész-függvény a versenyfeladatokban leggyakrabban számlálóként jelenik meg: $\left[\frac nk\right]$ megmondja, hány $k$-val osztható szám van $1$ és $n$ között. Ebből az ötletből kapjuk meg, hogy egy $p$ prím hányadik hatványon szerepel $n!$-ban (Legendre-formula), hány nullára végződik $100!$, és milyen prímek osztják a binomiális együtthatókat. Közben bebizonyítjuk az egészrész legfontosabb azonosságait és egyenlőtlenségeit, köztük a Hermite-azonosságot is, és versenyszintű egészrészes egyenleteket oldunk meg.</p>
+
+<h2>Miért érdekes?</h2>
+<p>A $100! = 1 \cdot 2 \cdot 3 \cdots 100$ szám $158$ jegyű. Hány nullára végződik? Kiszámolni reménytelen, de nincs is rá szükség. Egy szám végén annyi nulla áll, ahányszor a $10 = 2 \cdot 5$ „kiemelhető” belőle. A szorzatban kettes tényező bőven van, az ötösök a szűk keresztmetszet. Első tippünk lehetne, hogy a $10$-zel osztható tényezők számítanak ($10$ darab), aztán hogy az $5$-tel oszthatók ($20$ darab). Csakhogy a $25$, az $50$, a $75$ és a $100$ <em>két</em> ötöst is hoz. A helyes válasz tehát $20 + 4 = 24$.</p>
+<p>Ez a gondolatmenet kicsit kidolgozottabb formában minden prímre és minden $n$-re működik. Két kérdésre vezet: hány $5$-tel (általában $k$-val) osztható szám van $1$ és $n$ között, és hogyan adjuk össze a „többszörösen osztható” számok járulékát? Az első kérdésre az egészrész felel, a másodikra egy kétféle összeszámlálás.</p>
+<p>A módszer olyan feladatokat is megold, amelyek első ránézésre semmi közük a nullákhoz. Az $1972$-es Nemzetközi Matematikai Diákolimpián ez volt a 3. feladat: bizonyítsuk be, hogy minden $m, n$ nemnegatív egészre
+$$\frac{(2m)!\,(2n)!}{m!\,n!\,(m+n)!}$$
+egész szám. Erre a törtre nincs kézenfekvő kombinatorikai értelmezés. A leckében látni fogjuk, hogy a feladat egy egyszerű egészrész-egyenlőtlenségre vezethető vissza.</p>
+
+<h2>Az egészrész alaptulajdonságai</h2>
+<p>Emlékeztetőül (lásd <a href="../4/4-fuggveny-06.html">Egészrész, törtrész és előjelfüggvény</a>): egy $x$ valós szám <strong>egészrésze</strong>, $[x]$, a legnagyobb olyan egész, amely nem nagyobb $x$-nél, a <strong>törtrésze</strong> pedig $\{x\} = x - [x]$. A legfontosabb eszközünk a jellemzés: ha $n$ egész, akkor
+$$[x] = n \iff n \le x \lt n + 1.$$
+Ebből következik, hogy minden valós $x$ egyértelműen felírható $x = [x] + \{x\}$ alakban, ahol $[x]$ egész és $0 \le \{x\} \lt 1$. Ha $n$ egész, akkor $[x] \ge n \iff x \ge n$.</p>
+
+<div class="box thm" data-title="egész szám hozzáadása">
+  <p>Ha $x$ valós és $n$ egész, akkor $[x + n] = [x] + n$ és $\{x + n\} = \{x\}$.</p>
+</div>
+<div class="box proof">
+  <p>A $[x] \le x \lt [x] + 1$ egyenlőtlenség minden részéhez $n$-et adva $[x] + n \le x + n \lt ([x] + n) + 1$. Itt $[x] + n$ egész, így a jellemzés szerint $[x + n] = [x] + n$. A második állítás ebből a törtrész definíciója szerint adódik: $\{x + n\} = x + n - [x] - n = \{x\}$.</p>
+</div>
+
+<p>Az egészrész tehát „átengedi” az egész számokat. Nem egész számokra ez nem igaz: $[0{,}6 + 0{,}6] = 1$, de $[0{,}6] + [0{,}6] = 0$. Az összeg egészrésze és az egészrészek összege között viszont legfeljebb $1$ az eltérés, és pontosan tudjuk, mikor melyik eset áll fenn.</p>
+
+<div class="box thm" data-title="összeg egészrésze">
+  <p>Minden valós $x$, $y$ számra
+  $$[x + y] = [x] + [y] + \big[\{x\} + \{y\}\big],$$
+  és itt az utolsó tag $0$ vagy $1$. Következésképpen
+  $$[x] + [y] \le [x + y] \le [x] + [y] + 1,$$
+  és a jobb oldalon pontosan akkor áll egyenlőség, ha $\{x\} + \{y\} \ge 1$.</p>
+</div>
+<div class="box proof">
+  <p>Írjuk fel: $x + y = \big([x] + [y]\big) + \big(\{x\} + \{y\}\big)$. Az első zárójelben egész szám áll, ezért az előző tétel szerint
+  $$[x + y] = [x] + [y] + \big[\{x\} + \{y\}\big].$$
+  Mivel $0 \le \{x\} \lt 1$ és $0 \le \{y\} \lt 1$, az összegükre $0 \le \{x\} + \{y\} \lt 2$. A jellemzés szerint ennek egészrésze $0$, ha $\{x\} + \{y\} \lt 1$, és $1$, ha $1 \le \{x\} + \{y\} \lt 2$.</p>
+</div>
+
+<div class="box cor" data-title="hasznos következmények">
+  <ol>
+    <li>Több tagra: $[x_1] + [x_2] + \cdots + [x_r] \le [x_1 + x_2 + \cdots + x_r]$.</li>
+    <li>Ha $n$ pozitív egész, akkor $n[x] \le [nx]$.</li>
+    <li>$[2x] - 2[x]$ értéke $0$ vagy $1$. Pontosan akkor $1$, ha $\{x\} \ge \frac12$.</li>
+    <li>$[x] + [-x] = 0$, ha $x$ egész, és $[x] + [-x] = -1$, ha $x$ nem egész.</li>
+  </ol>
+</div>
+<div class="box proof">
+  <p>1. Teljes indukcióval $r$ szerint: $r = 1$-re nyilvánvaló. Ha $r$ tagra igaz, akkor a tétel szerint
+  $$\begin{aligned} &\big[x_1 + \cdots + x_{r+1}\big] \\ &\quad\ge \big[x_1 + \cdots + x_r\big] + [x_{r+1}] \\ &\quad\ge [x_1] + \cdots + [x_r] + [x_{r+1}]. \end{aligned}$$</p>
+  <p>2. Az 1. pont $x_1 = \cdots = x_n = x$ választással.</p>
+  <p>3. A tétel $y = x$ esetén: $[2x] - 2[x] = \big[2\{x\}\big]$, ez $0$, ha $\{x\} \lt \frac12$, és $1$, ha $\frac12 \le \{x\} \lt 1$.</p>
+  <p>4. Ha $x$ egész, akkor $[x] = x$ és $[-x] = -x$. Ha nem egész, akkor $0 \lt \{x\} \lt 1$, és $-x = -[x] - 1 + \big(1 - \{x\}\big)$, ahol $-[x] - 1$ egész és $0 \lt 1 - \{x\} \lt 1$. Az egyértelmű felbontás szerint $[-x] = -[x] - 1$.</p>
+</div>
+
+<p>A Legendre-formula kiszámításánál hasznos lesz a következő, elsőre meglepő azonosság. Azt mondja ki, hogy ha egy számot $n$-nel osztunk, és vesszük az egészrészét, akkor mindegy, hogy előtte „levágtuk-e” a törtrészét.</p>
+
+<div class="box thm" data-title="egymásba ágyazott egészrész">
+  <p>Ha $x$ valós és $n$ pozitív egész, akkor
+  $$\left[\frac{[x]}{n}\right] = \left[\frac{x}{n}\right].$$</p>
+</div>
+<div class="box proof">
+  <p>Osszuk el maradékosan az $[x]$ egész számot $n$-nel: $[x] = qn + r$, ahol $q$ egész és $0 \le r \le n - 1$. Ekkor $q = \left[\frac{[x]}{n}\right]$. Másrészt
+  $$\frac{x}{n} = \frac{[x] + \{x\}}{n} = q + \frac{r + \{x\}}{n}.$$
+  Itt $0 \le r + \{x\} \lt (n - 1) + 1 = n$, ezért $0 \le \frac{r + \{x\}}{n} \lt 1$. Az egyértelmű felbontás szerint $\left[\frac xn\right] = q$.</p>
+</div>
+
+<p>Például $\left[\frac{[7{,}9]}{2}\right] = \left[\frac72\right] = 3 = \left[\frac{7{,}9}{2}\right]$. Speciálisan pozitív egész $a$, $b$, $c$ esetén $\left[\frac{[a/b]}{c}\right] = \left[\frac{a}{bc}\right]$: kétszer egymás után maradékosan osztani ugyanaz, mint egyszer a szorzattal.</p>
+
+<div class="box method" data-title="hogyan bizonyítsunk egészrészes állítást?">
+  <ol>
+    <li><strong>Bontsunk egészre és törtre.</strong> Írjuk fel: $x = [x] + \{x\}$ (vagy $x = m + t$, $m$ egész, $0 \le t \lt 1$). Az egész szám hozzáadásáról szóló tétel szerint az egész rész „kijön”, és az állítás egy $\intco{0}{1}$-beli $t$-re vonatkozó állítássá egyszerűsödik.</li>
+    <li><strong>Szeleteljük fel a $\intco{0}{1}$ intervallumot.</strong> A $[2t]$, $[3t]$, $\left[t + \frac12\right]$ kifejezések a $\intco{0}{1}$ intervallum néhány darabján állandók. Esetszétválasztással minden darabon külön ellenőrizzük az állítást.</li>
+    <li><strong>Fordítsuk egyenlőtlenségre.</strong> Egy $[u] = n$ állítás azt jelenti, hogy $n \le u \lt n + 1$. Gyakran így könnyebb kezelni.</li>
+  </ol>
+</div>
+
+<h2>Az egészrész mint számláló</h2>
+<p>Az egészrész a versenyfeladatokban legtöbbször egy számlálás eredményeként bukkan fel. Ez a lecke kulcsa.</p>
+
+<div class="box thm" data-title="többszörösök száma">
+  <p>Legyen $k$ pozitív egész.</p>
+  <ol>
+    <li>Ha $n$ pozitív egész, akkor az $1, 2, \ldots, n$ számok közül pontosan $\left[\frac nk\right]$ osztható $k$-val. Általánosabban, ha $x \ge 0$ valós, akkor a legfeljebb $x$ pozitív egészek közül $\left[\frac xk\right]$ osztható $k$-val.</li>
+    <li>Ha $a \le b$ egészek, akkor az $a + 1, a + 2, \ldots, b$ számok közül $\left[\frac bk\right] - \left[\frac ak\right]$ osztható $k$-val.</li>
+  </ol>
+</div>
+<div class="box proof">
+  <p>1. A szóba jövő többszörösök $k, 2k, 3k, \ldots$ alakúak. A $jk$ szám ($j$ pozitív egész) pontosan akkor legfeljebb $x$, ha $j \le \frac xk$. Egész $j$-re ez azzal ekvivalens, hogy $j \le \left[\frac xk\right]$. A megfelelő $j$ értékek tehát $1, 2, \ldots, \left[\frac xk\right]$, ezek száma $\left[\frac xk\right]$.</p>
+  <p>2. A $jk$ többszörös ($j$ tetszőleges egész) pontosan akkor esik az $a \lt jk \le b$ tartományba, ha $\frac ak \lt j \le \frac bk$. Egész $j$-re a jobb oldali feltétel $j \le \left[\frac bk\right]$-vel ekvivalens. A bal oldali $j \gt \left[\frac ak\right]$-val: ha $j \gt \frac ak$, akkor $j \gt \left[\frac ak\right]$ is, megfordítva pedig $j \ge \left[\frac ak\right] + 1 \gt \frac ak$. A megfelelő $j$-k tehát $\left[\frac ak\right] + 1, \ldots, \left[\frac bk\right]$, ezek száma $\left[\frac bk\right] - \left[\frac ak\right]$.</p>
+</div>
+
+<div class="box example" data-title="szitálás egészrészekkel">
+  <p><strong>Feladat.</strong> Az $1, 2, \ldots, 1000$ számok közül hány nem osztható sem $2$-vel, sem $3$-mal, sem $5$-tel?</p>
+  <p><strong>Megoldás.</strong> Legyen $A$, $B$, $C$ a $2$-vel, $3$-mal, illetve $5$-tel osztható számok halmaza. Mivel a három szám páronként relatív prím, egy szám pontosan akkor osztható $2$-vel és $3$-mal is, ha osztható $6$-tal, és így tovább. A tétel szerint
+  $$\begin{gathered} |A| = 500,\quad |B| = 333,\quad |C| = 200, \\ |A \cap B| = \left[\tfrac{1000}{6}\right] = 166, \\ |A \cap C| = \left[\tfrac{1000}{10}\right] = 100, \\ |B \cap C| = \left[\tfrac{1000}{15}\right] = 66, \\ |A \cap B \cap C| = \left[\tfrac{1000}{30}\right] = 33. \end{gathered}$$
+  A logikai szita szerint a három halmaz uniójának elemszáma $500 + 333 + 200 - 166 - 100 - 66 + 33 = 734$, tehát a keresett számok száma $1000 - 734 = 266$.</p>
+  <p><strong>Mire figyeljünk?</strong> A $\left[\frac{1000}{6}\right]$ nem egyenlő $\left[\frac{1000}{2}\right] : 3$-mal vagy hasonló „rövidítéssel”. Viszont az egymásba ágyazás tétele szerint $\left[\frac{[1000/2]}{3}\right] = \left[\frac{500}{3}\right] = 166$ helyes, mert ott az egészrészt is vesszük.</p>
+</div>
+
+<div class="box example" data-title="kétféle összeszámlálás">
+  <p><strong>Feladat.</strong> Jelölje $d(m)$ az $m$ pozitív osztóinak számát. Bizonyítsuk be, hogy
+  $$\begin{aligned} &d(1) + d(2) + \cdots + d(n) \\ &\quad= \left[\frac n1\right] + \left[\frac n2\right] + \cdots + \left[\frac nn\right]. \end{aligned}$$</p>
+  <p><strong>Hogyan jöhetünk rá?</strong> A bal oldal az összes olyan $(k, m)$ pár száma, amelyre $1 \le m \le n$ és $k \mid m$. Ha egy táblázatba írjuk a párokat ($m$ az oszlop, $k$ a sor), akkor a bal oldal oszloponként számol. Számoljunk soronként is!</p>
+  <p><strong>Megoldás.</strong> Rögzített $k$ mellett ($1 \le k \le n$) azok az $m \le n$ számok, amelyeknek $k$ osztója, éppen a $k$ többszörösei $1$ és $n$ között, ezekből $\left[\frac nk\right]$ van. Ha $k \gt n$, nincs ilyen $m$. Ugyanazt a párhalmazt számoltuk meg kétféleképpen, tehát a két összeg egyenlő. Például $n = 10$-re mindkét oldal értéke $27$.</p>
+  <p><strong>Miért jó ez az ötlet?</strong> A bal oldali tagok szabálytalanul ugrálnak ($d(7) = 2$, $d(8) = 4$), a jobb oldaliak viszont egyszerű képlettel adottak. Ugyanezzel a sor–oszlop cserével bizonyítjuk be a Legendre-formulát is.</p>
+</div>
+
+<h3>Rácspontok egy átló alatt</h3>
+<p>Az egészrész geometriai szerepe is számlálás: ha $x \gt 0$ és $k$ rögzített egész, akkor a $k$ abszcisszájú $(k;\,y)$ rácspontok közül azoknak a száma, amelyekre $1 \le y \le x$, éppen $[x]$. Ezt használja ki a következő klasszikus azonosság. (Rokona annak a rácspont-számlálásnak, amelyet Eisenstein a kvadratikus reciprocitási tétel bizonyításában használt; ezt a tételt itt nem tárgyaljuk.)</p>
+
+<div class="box example" data-title="rácspontok és egészrészek">
+  <p><strong>Feladat.</strong> Legyenek $p$ és $q$ relatív prím pozitív egészek. Bizonyítsuk be, hogy
+  $$\sum_{k=1}^{q-1} \left[\frac{kp}{q}\right] = \frac{(p-1)(q-1)}{2}.$$</p>
+  <p><strong>Megoldás.</strong> Tekintsük a koordináta-rendszerben a $(0;\,0)$, $(q;\,0)$, $(q;\,p)$, $(0;\,p)$ csúcsú téglalapot és az origóból induló átlóját, az $y = \frac pq x$ egyenes egy darabját. A téglalap <em>belsejében</em> lévő rácspontok a $(k;\,y)$ pontok, ahol $1 \le k \le q - 1$ és $1 \le y \le p - 1$, ezekből $(p-1)(q-1)$ van.</p>
+  <p><em>Az átlón nincs belső rácspont.</em> Ha $\frac{kp}{q}$ egész volna valamely $1 \le k \le q - 1$ esetén, akkor $q \mid kp$, és $\lnko(p;\,q) = 1$ miatt $q \mid k$. Ez lehetetlen, mert $0 \lt k \lt q$.</p>
+  <p><em>Az átló alatt és fölött ugyanannyi pont van.</em> Rendeljük a $(k;\,y)$ ponthoz a $(q - k;\,p - y)$ pontot. Ez is belső rácspont, és a hozzárendelést kétszer alkalmazva visszakapjuk az eredeti pontot. Továbbá
+  $$y \lt \frac{kp}{q} \iff p - y \gt p - \frac{kp}{q} = \frac{(q-k)p}{q},$$
+  tehát az átló alatti pontok képei éppen az átló fölötti pontok, és fordítva. Így mindkét részbe $\frac{(p-1)(q-1)}{2}$ pont jut.</p>
+  <p><em>Az átló alatti pontok oszloponként.</em> A $k$-adik oszlopban azok a $(k;\,y)$ pontok vannak az átló alatt, amelyekre $1 \le y \lt \frac{kp}{q}$. Mivel $\frac{kp}{q}$ nem egész, ez ugyanaz, mint $1 \le y \le \frac{kp}{q}$, és az ilyen egészek száma $\left[\frac{kp}{q}\right]$. Az oszlopok szerint összegezve kapjuk az állítást.</p>
+</div>
+
+<figure class="geo" data-bbox="-1,10.2,13.4,-3.6" data-hint="Húzd a két csúszkát: q a téglalap szélessége, p a magassága.">
+  <script type="text/geo">
+    const fx = {fixed: true, highlight: false};
+    const q = b.create('slider', [[0.6, -1.7], [6.6, -1.7], [2, 7, 12]], {name: 'q', snapWidth: 1, precision: 0});
+    const p = b.create('slider', [[0.6, -2.9], [6.6, -2.9], [1, 5, 9]], {name: 'p', snapWidth: 1, precision: 0});
+    const Q = () => Math.round(q.Value()), P = () => Math.round(p.Value());
+    b.create('segment', [[0, 0], [12.6, 0]], {...fx, strokeColor: C.muted, strokeWidth: 1});
+    b.create('segment', [[0, 0], [0, 9.6]], {...fx, strokeColor: C.muted, strokeWidth: 1});
+    for (let i = 0; i <= 12; i++) b.create('text', [i, -0.5, String(i)], {...fx, fontSize: 11, strokeColor: C.muted, anchorX: 'middle', anchorY: 'middle'});
+    for (let j = 1; j <= 9; j++) b.create('text', [-0.45, j, String(j)], {...fx, fontSize: 11, strokeColor: C.muted, anchorX: 'middle', anchorY: 'middle'});
+    const c1 = b.create('point', [() => Q(), 0], {visible: false});
+    const c2 = b.create('point', [() => Q(), () => P()], {visible: false});
+    const c3 = b.create('point', [0, () => P()], {visible: false});
+    const c0 = b.create('point', [0, 0], {visible: false, fixed: true});
+    b.create('polygon', [c0, c1, c2, c3], {...fx, fillColor: C.blue, fillOpacity: C.fill * 0.5, borders: {strokeColor: C.fg, strokeWidth: 1.5, fixed: true, highlight: false}, vertices: {visible: false}});
+    b.create('segment', [c0, c2], {...fx, strokeColor: C.orange, strokeWidth: 2.5});
+    for (let i = 1; i <= 11; i++) for (let j = 1; j <= 8; j++) {
+      const inR = () => i < Q() && j < P();
+      b.create('point', [i, j], {...fx, name: '', size: 3.5, strokeColor: C.blue, fillColor: C.blue, visible: () => inR() && j * Q() < i * P()});
+      b.create('point', [i, j], {...fx, name: '', size: 4, strokeColor: C.red, fillColor: C.red, visible: () => inR() && j * Q() === i * P()});
+      b.create('point', [i, j], {...fx, name: '', size: 2.5, strokeColor: C.gray, fillColor: C.bg, strokeWidth: 1.5, visible: () => inR() && j * Q() > i * P()});
+    }
+    const fig = b.containerObj.closest('figure');
+    let panel = fig.querySelector('.lp-panel');
+    if (!panel) { panel = document.createElement('div'); panel.className = 'lp-panel'; panel.setAttribute('aria-live', 'polite'); (fig.querySelector('.geo-hint') || b.containerObj).after(panel); }
+    panel.style.cssText = 'margin:.5rem auto .2rem;max-width:34rem;text-align:left;line-height:1.55;font-variant-numeric:tabular-nums;';
+    const gcd = (a, c) => (c ? gcd(c, a % c) : a);
+    const render = () => {
+      const qq = Q(), pp = P();
+      const terms = [];
+      let below = 0, on = 0;
+      for (let k = 1; k < qq; k++) {
+        terms.push(Math.floor(k * pp / qq));
+        for (let y = 1; y < pp; y++) { if (y * qq < k * pp) below++; else if (y * qq === k * pp) on++; }
+      }
+      const sum = terms.reduce((s, t) => s + t, 0);
+      const g = gcd(pp, qq);
+      let h = 'p = ' + pp + ', q = ' + qq + ', lnko(p; q) = ' + g + '.<br>';
+      h += 'Belső rácspontok: (p − 1)(q − 1) = ' + (pp - 1) * (qq - 1) + '; átló alatt (kék): ' + below + ', az átlón (piros): ' + on + '.<br>';
+      h += 'Oszloponként: ' + terms.join(' + ') + ' = ' + sum + '.<br>';
+      h += g === 1 ? 'Relatív prímek: az összeg (p − 1)(q − 1)/2 = ' + sum + '.' : 'Nem relatív prímek: az átlón is van rácspont, az összeg ezeket is tartalmazza, a képlet nem érvényes.';
+      panel.innerHTML = h;
+    };
+    render();
+    b.on('update', render);
+  </script>
+  <figcaption>Az átló alatti (kék) rácspontok oszloponként éppen $\left[\frac{kp}{q}\right]$ darabot adnak. Ha $\lnko(p;\,q) = 1$, akkor az átlón nincs belső rácspont, és a kék meg a szürke pontok száma egyenlő. Próbáld ki a $p = 6$, $q = 9$ beállítást is!</figcaption>
+</figure>
+
+<h2>A Legendre-formula</h2>
+<p>A prímtényezős felbontásban egy prím kitevőjéről fogunk beszélni, ezért bevezetünk rá egy rövid jelölést.</p>
+
+<div class="box def" data-title="prím kitevője">
+  <p>Ha $p$ prím és $m$ pozitív egész, akkor $e_p(m)$ jelöli azt a kitevőt, amelyen $p$ szerepel $m$ prímtényezős felbontásában. Ha $p \nmid m$, akkor $e_p(m) = 0$. Másképp: $e_p(m)$ a legnagyobb olyan $j \ge 0$ egész, amelyre $p^j \mid m$.</p>
+</div>
+<p>Például $e_2(40) = 3$, $e_5(40) = 1$, $e_3(40) = 0$, mert $40 = 2^3 \cdot 5$. (Ez a jelölés csak ebben a leckében használt rövidítés; a 7. szinten $v_p(m)$ néven rendszerezzük.)</p>
+
+<div class="box lemma" data-title="a kitevő tulajdonságai">
+  <ol>
+    <li>Ha $j \ge 0$ egész, akkor $p^j \mid m \iff j \le e_p(m)$.</li>
+    <li>$e_p(ab) = e_p(a) + e_p(b)$, így $e_p(n!) = e_p(1) + e_p(2) + \cdots + e_p(n)$.</li>
+    <li>$B \mid A$ pontosan akkor, ha minden $p$ prímre $e_p(B) \le e_p(A)$.</li>
+  </ol>
+</div>
+<div class="box proof">
+  <p>Mindhárom a számelmélet alaptételének következménye (<a href="../4/4-szamelmelet-02.html">A számelmélet alaptétele</a>). Az osztók alakjáról szóló tétel szerint $B \mid A$ pontosan akkor, ha $B$ felbontásában minden prím legfeljebb akkora kitevővel szerepel, mint $A$-éban: ez a 3. pont, és $B = p^j$ választással az 1. pont. A 2. ponthoz: ha $a$ és $b$ felbontását egymás mellé írjuk, akkor $ab$ egy felbontását kapjuk, amelyben $p$ kitevője $e_p(a) + e_p(b)$. Az egyértelműség miatt ez az $ab$ felbontása.</p>
+</div>
+
+<div class="box thm" data-title="Legendre-formula">
+  <p>Ha $p$ prím és $n$ pozitív egész, akkor
+  $$\begin{aligned} e_p(n!) &= \left[\frac{n}{p}\right] + \left[\frac{n}{p^2}\right] + \left[\frac{n}{p^3}\right] + \cdots \\ &= \sum_{k \ge 1} \left[\frac{n}{p^k}\right]. \end{aligned}$$
+  Az összeg valójában véges: ha $p^k \gt n$, akkor $\left[\frac{n}{p^k}\right] = 0$.</p>
+</div>
+<div class="box proof">
+  <p>A lemma 2. pontja szerint $e_p(n!) = \sum_{m=1}^{n} e_p(m)$. Az 1. pont szerint $e_p(m)$ éppen azoknak a $k \ge 1$ egészeknek a száma, amelyekre $p^k \mid m$. (Ezek a $k = 1, 2, \ldots, e_p(m)$ értékek.) Így $e_p(n!)$ azoknak az $(m, k)$ pároknak a száma, amelyekre $1 \le m \le n$, $k \ge 1$ és $p^k \mid m$. Számoljuk meg ezeket a párokat másképp: rögzítsük $k$-t! Az $1 \le m \le n$ számok közül azok, amelyekre $p^k \mid m$, a $p^k$ többszörösei, ezekből a többszörösök számáról szóló tétel szerint $\left[\frac{n}{p^k}\right]$ van. A $k$ szerint összegezve kapjuk a formulát.</p>
+</div>
+
+<p>Az alábbi ábra a bizonyítást teszi szemléletessé. Az $m$ szám fölé $e_p(m)$ pontot rajzolunk egy oszlopba: a $k$-adik pont azt jelzi, hogy $p^k \mid m$. Az összes pont száma $e_p(n!)$. Oszloponként számolva a $\sum e_p(m)$ összeget kapjuk, soronként pedig a $k$-adik sorban éppen a $p^k$ többszörösei vannak, azaz $\left[\frac{n}{p^k}\right]$ pont.</p>
+
+<figure class="geo wide" data-bbox="-2,7.8,35.5,-1.9" data-keepaspect="false" data-ratio="2.3" data-hint="Húzd az n csúszkát, és válts prímet a gombokkal.">
+  <script type="text/geo">
+    const fx = {fixed: true, highlight: false};
+    const NMAX = 32;
+    const fig = b.containerObj.closest('figure');
+    let ctrl = fig.querySelector('.lg-ctrl');
+    if (!ctrl) { ctrl = document.createElement('div'); ctrl.className = 'lg-ctrl'; (fig.querySelector('.geo-hint') || b.containerObj).after(ctrl); }
+    ctrl.style.cssText = 'display:flex;flex-wrap:wrap;gap:.4rem;align-items:center;justify-content:center;margin:.5rem auto .2rem;';
+    let panel = fig.querySelector('.lg-panel');
+    if (!panel) { panel = document.createElement('div'); panel.className = 'lg-panel'; panel.setAttribute('aria-live', 'polite'); ctrl.after(panel); }
+    panel.style.cssText = 'margin:.4rem auto .2rem;max-width:36rem;text-align:left;line-height:1.55;font-variant-numeric:tabular-nums;';
+    if (!fig._lgP) fig._lgP = 2;
+    const n = b.create('slider', [[1, 7], [16, 7], [1, 30, NMAX]], {name: 'n', snapWidth: 1, precision: 0});
+    const N = () => Math.round(n.Value());
+    const ep = (m, p) => { let e = 0; while (m % p === 0) { m /= p; e++; } return e; };
+    const cols = [C.blue, C.red, C.green, C.orange, C.purple];
+    b.create('segment', [[0.4, 0.3], [() => N() + 0.6, 0.3]], {...fx, strokeColor: C.muted, strokeWidth: 1.5});
+    for (let m = 1; m <= NMAX; m++) {
+      if (m % 5 === 0 || m === 1) b.create('text', [m, -0.5, String(m)], {...fx, fontSize: 11, strokeColor: C.muted, anchorX: 'middle', anchorY: 'middle', visible: () => m <= N()});
+      for (let k = 1; k <= 5; k++) {
+        b.create('point', [m, k], {...fx, name: '', size: 3, strokeColor: cols[k - 1], fillColor: cols[k - 1], visible: () => m <= N() && ep(m, fig._lgP) >= k});
+      }
+    }
+    for (let k = 1; k <= 5; k++) {
+      b.create('text', [-0.7, k, k + '.'], {...fx, fontSize: 12, strokeColor: cols[k - 1], anchorX: 'middle', anchorY: 'middle', visible: () => Math.pow(fig._lgP, k) <= NMAX});
+      b.create('text', [33.6, k, () => String(Math.floor(N() / Math.pow(fig._lgP, k)))], {...fx, fontSize: 13, strokeColor: cols[k - 1], anchorX: 'middle', anchorY: 'middle', visible: () => Math.pow(fig._lgP, k) <= NMAX});
+    }
+    b.create('text', [-0.7, 6.1, 'k'], {...fx, fontSize: 12, strokeColor: C.muted, anchorX: 'middle', anchorY: 'middle', cssStyle: 'font-style:italic'});
+    b.create('text', [33.6, 6.1, 'db'], {...fx, fontSize: 12, strokeColor: C.muted, anchorX: 'middle', anchorY: 'middle'});
+    const render = () => {
+      const p = fig._lgP, nn = N();
+      const parts = [];
+      let s = 0;
+      for (let k = 1, q = p; q <= nn; k++, q *= p) { const t = Math.floor(nn / q); parts.push('[' + nn + '/' + q + '] = ' + t); s += t; }
+      let h = 'p = ' + p + ', n = ' + nn + ': &nbsp;' + (parts.length ? parts.join(', &nbsp;') : 'nincs p-vel osztható szám') + '.<br>';
+      h += 'Összesen ' + s + ' pont, tehát e<sub>' + p + '</sub>(' + nn + '!) = ' + s + ': a ' + p + '<sup>' + s + '</sup> osztja ' + nn + '!-t, a ' + p + '<sup>' + (s + 1) + '</sup> már nem.';
+      panel.innerHTML = h;
+    };
+    ctrl.innerHTML = '<span>Prím:</span>' + [2, 3, 5, 7].map((p) => '<button type="button" class="btn" data-p="' + p + '">p = ' + p + '</button>').join('');
+    const setBtns = () => { for (const bt of ctrl.querySelectorAll('button')) { const on = Number(bt.dataset.p) === fig._lgP; bt.style.opacity = on ? '1' : '0.55'; bt.setAttribute('aria-pressed', on ? 'true' : 'false'); } };
+    for (const bt of ctrl.querySelectorAll('button')) bt.addEventListener('click', () => { fig._lgP = Number(bt.dataset.p); setBtns(); b.fullUpdate(); render(); });
+    setBtns();
+    render();
+    b.on('update', render);
+  </script>
+  <figcaption>A Legendre-formula kétféle összeszámlálással. Az $m$ oszlopában $e_p(m)$ pont van, a $k$-adik sorban (színenként) a $p^k$ többszörösei, összesen $\left[\frac{n}{p^k}\right]$ darab. A jobb szélen a soronkénti darabszám olvasható. Nézd meg a $p = 2$, $n = 32$ esetet: a $32$ fölött öt pont áll.</figcaption>
+</figure>
+
+<p><strong>Gyors számolás.</strong> Az egymásba ágyazott egészrész tétele szerint $\left[\frac{n}{p^{k+1}}\right] = \left[\frac{[n/p^k]}{p}\right]$. A tagokat tehát úgy kapjuk, hogy $n$-et ismételten maradékosan osztjuk $p$-vel, és a hányadosokat összeadjuk. Például $p = 5$, $n = 2025$ esetén a hányadosok $405$, $81$, $16$, $3$, $0$, így $e_5(2025!) = 405 + 81 + 16 + 3 = 505$.</p>
+
+<div class="box cor" data-title="becslések">
+  <p>Ha $p$ prím és $n$ pozitív egész, akkor
+  $$\left[\frac np\right] \le e_p(n!) \lt \frac{n}{p - 1}.$$
+  Továbbá $e_p\big((pn)!\big) = n + e_p(n!)$.</p>
+</div>
+<div class="box proof">
+  <p>Az alsó becslés a formula első tagja, a többi tag nemnegatív. A felső becsléshez legyen $K$ az a kitevő, amelyre $p^K \le n \lt p^{K+1}$ (ha $n \lt p$, akkor $e_p(n!) = 0$, és nincs mit bizonyítani). Mivel $[x] \le x$,
+  $$\begin{aligned} e_p(n!) &\le \frac np + \frac{n}{p^2} + \cdots + \frac{n}{p^K} \\ &= \frac{n}{p^K}\big(p^{K-1} + \cdots + p + 1\big). \end{aligned}$$
+  Az $a^K - b^K$ szorzattá alakítása szerint $p^{K-1} + \cdots + p + 1 = \frac{p^K - 1}{p - 1}$, így
+  $$\begin{aligned} e_p(n!) &\le \frac{n}{p^K} \cdot \frac{p^K - 1}{p - 1} \\ &= \frac{n}{p-1}\left(1 - \frac{1}{p^K}\right) \lt \frac{n}{p - 1}. \end{aligned}$$
+  Az utolsó állítás: $\left[\frac{pn}{p^k}\right] = \left[\frac{n}{p^{k-1}}\right]$, ezért a $(pn)!$-ra felírt formula első tagja $n$, a többi tag pedig éppen az $n!$-ra felírt formula.</p>
+</div>
+<p>A felső becslésből például $e_2(n!) \lt n$, azaz $2^n$ soha nem osztja $n!$-t. Az alsó és a felső becslés együtt azt mutatja, hogy $e_p(n!)$ nagyjából $\frac{n}{p-1}$, kicsit kevesebb. Ez nagyon hasznos, amikor egy feladatban „vissza kell keresni” $n$-et.</p>
+
+<h2>Hány nullára végződik $n!$?</h2>
+
+<div class="box thm" data-title="a végződő nullák száma">
+  <p>Az $n!$ tízes számrendszerbeli alakjának végén pontosan
+  $$e_5(n!) = \left[\frac n5\right] + \left[\frac n{25}\right] + \left[\frac n{125}\right] + \cdots$$
+  nulla áll.</p>
+</div>
+<div class="box proof">
+  <p>Egy $N$ pozitív egész végén pontosan $t$ nulla áll, ha $t$ a legnagyobb olyan egész, amelyre $10^t \mid N$. Mivel $10^t = 2^t \cdot 5^t$, a lemma 3. pontja szerint $10^t \mid N$ pontosan akkor teljesül, ha $t \le e_2(N)$ és $t \le e_5(N)$. A nullák száma tehát $e_2(N)$ és $e_5(N)$ közül a kisebbik.</p>
+  <p>Az $N = n!$ esetben $e_2(n!) \ge e_5(n!)$, mert a Legendre-formula tagjait páronként összehasonlítva $2^k \le 5^k$ miatt $\left[\frac{n}{2^k}\right] \ge \left[\frac{n}{5^k}\right]$ minden $k$-ra. A kisebbik tehát $e_5(n!)$.</p>
+</div>
+
+<div class="box example" data-title="100! végződése">
+  <p>$e_5(100!) = 20 + 4 = 24$, tehát $100!$ pontosan $24$ nullára végződik. Ugyanígy $e_2(100!) = 50 + 25 + 12 + 6 + 3 + 1 = 97$. A $100! = 10^{24} \cdot M$ felbontásban az $M$ szám tehát $2^{73}$-nal még osztható, $5$-tel viszont nem. Ebből az is látszik, hogy $100!$ utolsó nem nulla jegye páros.</p>
+  <p>További értékek: $1000!$ végén $200 + 40 + 8 + 1 = 249$ nulla van, $2025!$ végén $405 + 81 + 16 + 3 = 505$.</p>
+</div>
+
+<div class="box example" data-title="visszafelé: melyik n! végén van pontosan 100 nulla?">
+  <p><strong>Feladat.</strong> Melyek azok az $n$ pozitív egészek, amelyekre $n!$ pontosan $100$ nullára végződik? Van-e olyan $n$, amelyre $n!$ pontosan $5$ nullára végződik?</p>
+  <p><strong>Hogyan jöhetünk rá?</strong> Jelölje $Z(n) = e_5(n!)$. A becslések szerint $\frac n5 - 1 \lt Z(n) \lt \frac n4$. A $Z(n) = 100$ feltételből tehát $n \gt 400$ és $n \lt 505$, és mivel $Z$ nagyjából $\frac n4$-gyel nő, a $400$ közelében kell keresgélnünk.</p>
+  <p><strong>Megoldás.</strong> A $Z$ függvény monoton növő, mert $Z(m) = Z(m-1) + e_5(m)$. Értéke csak az $5$ többszöröseinél változik: ha $5j \le n \le 5j + 4$, akkor $Z(n) = Z(5j)$. Kiszámolva $Z(400) = 80 + 16 + 3 = 99$, $Z(405) = 81 + 16 + 3 = 100$ és $Z(410) = 82 + 16 + 3 = 101$. Tehát $Z(n) = 100$ pontosan akkor, ha $405 \le n \le 409$.</p>
+  <p>A második kérdésre: $Z(24) = 4$, de $Z(25) = 5 + 1 = 6$. A $25$-nél a függvény kettőt ugrik, mert $e_5(25) = 2$. Így nincs olyan $n$, amelyre $n!$ pontosan $5$ nullára végződne.</p>
+  <p><strong>Mire figyeljünk?</strong> A „$Z(n) \approx \frac n4$, tehát $n = 400$” tipp jó kiindulópont, de nem megoldás. A becslés után mindig pontosan számoljunk, és vizsgáljuk meg a szomszédos ötös többszörösöket is.</p>
+</div>
+
+<h2>A binomiális együtthatók prímtényezői</h2>
+<p>A $\binom{m+n}{m} = \frac{(m+n)!}{m!\,n!}$ binomiális együtthatóban bármely $p$ prím kitevőjét kiszámíthatjuk a Legendre-formulával, hiszen $(m+n)! = \binom{m+n}{m} \cdot m! \cdot n!$, és a lemma 2. pontja szerint a kitevők összeadódnak.</p>
+
+<div class="box thm" data-title="prímkitevő a binomiális együtthatóban">
+  <p>Ha $p$ prím, $m$, $n$ nemnegatív egészek, akkor
+  $$\begin{gathered} e_p\binom{m+n}{m} = \sum_{k \ge 1} c_k, \quad\text{ahol} \\ c_k = \left[\frac{m+n}{p^k}\right] - \left[\frac{m}{p^k}\right] - \left[\frac{n}{p^k}\right], \end{gathered}$$
+  és itt minden $c_k$ értéke $0$ vagy $1$. Ha $p^k \gt m + n$, akkor $c_k = 0$.</p>
+</div>
+<div class="box proof">
+  <p>A formula a Legendre-formula alkalmazása a $(m+n)!$, $m!$ és $n!$ számokra ($0! = 1$ esetén minden kitevő $0$, és a formula tagjai is $0$-k). Az összeg egészrészéről szóló tétel szerint $x = \frac{m}{p^k}$, $y = \frac{n}{p^k}$ esetén $[x + y] - [x] - [y] \in \{0;\,1\}$. Ha $p^k \gt m + n$, akkor mindhárom egészrész $0$.</p>
+</div>
+<p>Mellékesen újra bebizonyítottuk, hogy $\binom{m+n}{m}$ egész szám: minden prím kitevője nemnegatív. Ennek a gondolatnak az igazi ereje ott mutatkozik meg, ahol egy tört egészségét kell igazolni, és nincs kéznél kombinatorikai jelentés.</p>
+
+<div class="box cor" data-title="a középső binomiális együttható">
+  <p>Legyen $n$ pozitív egész és $p$ prím.</p>
+  <ol>
+    <li>$p^{e_p\binom{2n}{n}} \le 2n$. Speciálisan, ha $p \gt \sqrt{2n}$, akkor $e_p\binom{2n}{n} \le 1$.</li>
+    <li>Ha $n \lt p \le 2n$, akkor $e_p\binom{2n}{n} = 1$.</li>
+    <li>Ha $n \ge 3$ és $\frac{2n}{3} \lt p \le n$, akkor $p \nmid \binom{2n}{n}$.</li>
+  </ol>
+</div>
+<div class="box proof">
+  <p>A tétel szerint $e_p\binom{2n}{n} = \sum_k \left(\left[\frac{2n}{p^k}\right] - 2\left[\frac{n}{p^k}\right]\right)$, és minden tag $0$ vagy $1$ (ez a hasznos következmények 3. pontja is).</p>
+  <p>1. Legyen $K$ az a kitevő, amelyre $p^K \le 2n \lt p^{K+1}$. A $k \gt K$ tagok $0$-k, a többi legfeljebb $1$, így $e_p\binom{2n}{n} \le K$ és $p^{e_p\binom{2n}{n}} \le p^K \le 2n$. Ha $p \gt \sqrt{2n}$, akkor $p^2 \gt 2n$, tehát $K \le 1$.</p>
+  <p>2. Ekkor $1 \le \frac{2n}{p} \lt 2$ és $0 \lt \frac np \lt 1$, így az első tag $1 - 0 = 1$. Mivel $p \ge n + 1$, $p^2 \ge (n+1)^2 \gt 2n$, a többi tag $0$.</p>
+  <p>3. Most $p \gt \frac{2n}{3} \ge 2$, tehát $p \ge 3$. Az első tagban $1 \le \frac np \lt \frac32$ és $2 \le \frac{2n}{p} \lt 3$, így a tag $2 - 2 \cdot 1 = 0$. Továbbá $p^2 \ge 3p \gt 2n$, tehát a többi tag is $0$.</p>
+</div>
+
+<div class="box example" data-title="a (100 alatt az 50) prímtényezői">
+  <p>Az előző tételt használva papíron, szorzás nélkül megkapjuk a $30$ jegyű $\binom{100}{50}$ prímtényezős felbontását.</p>
+  <ul>
+    <li>$p = 2$: a tagok $[50] - 2[25] = 0$, $[25] - 2[12{,}5] = 1$, $[12{,}5] - 2[6{,}25] = 0$, $[6{,}25] - 2[3{,}125] = 0$, $[3{,}125] - 2[1{,}5625] = 1$, $[1{,}5625] - 2[0{,}78\ldots] = 1$. Tehát $e_2 = 3$.</li>
+    <li>$p = 3$: $33 - 2 \cdot 16 = 1$, $11 - 2 \cdot 5 = 1$, $3 - 2 \cdot 1 = 1$, $1 - 2 \cdot 0 = 1$, tehát $e_3 = 4$. Valóban $3^4 = 81 \le 100$, ennél nagyobb $3$-hatvány nem is lehetne.</li>
+    <li>$p = 5$: $20 - 2 \cdot 10 = 0$, $4 - 2 \cdot 2 = 0$, tehát $5 \nmid \binom{100}{50}$. Ugyanígy $p = 7$: $14 - 2 \cdot 7 = 0$, $2 - 2 \cdot 1 = 0$.</li>
+    <li>$11 \le p \le 47$: ekkor $p \gt 10 = \sqrt{100}$, tehát csak az első tag számít, és $e_p = \left[\frac{100}{p}\right] - 2\left[\frac{50}{p}\right]$. Ez $1$ a $11$, $13$, $17$, $19$, $29$, $31$ esetén, és $0$ a $23$-ra ($4 - 2 \cdot 2$), valamint a $37$, $41$, $43$, $47$ prímekre (ezek a $\intoc{\frac{100}{3}}{50}$ tartományba esnek).</li>
+    <li>$50 \lt p \le 100$: mind pontosan az első hatványon szerepel.</li>
+  </ul>
+  <p>Eredmény:
+  $$\begin{aligned} \binom{100}{50} = {} &2^3 \cdot 3^4 \cdot 11 \cdot 13 \cdot 17 \cdot 19 \\ &\cdot 29 \cdot 31 \cdot 53 \cdot 59 \cdot 61 \cdot 67 \\ &\cdot 71 \cdot 73 \cdot 79 \cdot 83 \cdot 89 \cdot 97. \end{aligned}$$</p>
+</div>
+
+<div class="box example" data-title="IMO 1972/3">
+  <p><strong>Feladat.</strong> Bizonyítsuk be, hogy minden $m, n$ nemnegatív egészre $\dfrac{(2m)!\,(2n)!}{m!\,n!\,(m+n)!}$ egész szám.</p>
+  <p><strong>Hogyan jöhetünk rá?</strong> Egy tört akkor egész, ha minden $p$ prím a számlálóban legalább akkora kitevővel szerepel, mint a nevezőben (lemma, 3. pont). A kitevőket a Legendre-formula egészrészek összegeként adja meg. Elég tehát tagonként összehasonlítani: ha minden $k$-ra a számláló tagja legalább akkora, mint a nevezőé, készen vagyunk.</p>
+  <p><strong>Megoldás.</strong> Legyen $p$ prím. A Legendre-formula szerint a számláló és a nevező $p$-kitevőjének különbsége
+  $$\sum_{k\ge1} \Big([2x_k] + [2y_k] - [x_k] - [y_k] - [x_k + y_k]\Big),$$
+  ahol $x_k = \frac{m}{p^k}$, $y_k = \frac{n}{p^k}$. Elég tehát belátni a következő segédállítást: minden valós $x$, $y$ számra
+  $$[2x] + [2y] \ge [x] + [y] + [x + y].$$
+  Írjuk fel: $x = a + u$, $y = b + v$, ahol $a$, $b$ egész és $u, v \in \intco{0}{1}$. Az egész szám hozzáadásáról szóló tétel szerint a bal oldal $2a + 2b + [2u] + [2v]$, a jobb oldal $a + b + (a + b + [u + v])$, mivel $[u] = [v] = 0$. Azt kell tehát igazolni, hogy $[2u] + [2v] \ge [u + v]$.</p>
+  <ul>
+    <li>Ha $u + v \lt 1$, akkor a jobb oldal $0$, a bal oldal pedig nemnegatív.</li>
+    <li>Ha $u + v \ge 1$, akkor a jobb oldal $1$ (hiszen $u + v \lt 2$). Ekkor $u$ és $v$ közül legalább az egyik legalább $\frac12$, mondjuk $u \ge \frac12$. Így $[2u] \ge 1$, és a bal oldal legalább $1$.</li>
+  </ul>
+  <p>Minden $p$ prímre a különbség tehát nemnegatív, így a nevező osztja a számlálót.</p>
+  <p><strong>Miért jó ez az ötlet?</strong> A $p$ prím, az $m$ és $n$ számok és a $k$ index teljesen „eltűnt” a feladatból: egyetlen, valós számokra vonatkozó egészrész-egyenlőtlenség maradt. Ez a módszer általános. Legyenek $a_i$ és $b_j$ a paraméterek ($m$, $n$, …) egész együtthatós lineáris kifejezései. Ha a megfelelő $\sum [a_i(x, y, \ldots)] \ge \sum [b_j(x, y, \ldots)]$ egyenlőtlenség minden valós $x$, $y$, … számra teljesül, akkor a $\frac{\prod (a_i)!}{\prod (b_j)!}$ tört a paraméterek minden szóba jövő értékére egész. (Landau egy tétele szerint a megfordítás is igaz, ezt nem bizonyítjuk.)</p>
+</div>
+
+<div class="box history">
+  <p>Adrien-Marie Legendre francia matematikus <em>Essai sur la théorie des nombres</em> című könyvének $1808$-as kiadásában közölte a róla elnevezett formulát. A középső binomiális együttható prímtényezőiről szóló fenti következményeket Erdős Pál használta $1932$-ben, $19$ évesen. Velük adott elemi bizonyítást a Csebisev által $1852$-ben igazolt Bertrand-posztulátumra: minden $n \ge 1$ egészre van olyan $p$ prím, amelyre $n \lt p \le 2n$. Erdős ötlete az volt, hogy ha nem volna prím az $\intoc{n}{2n}$ intervallumban, akkor $\binom{2n}{n}$ minden prímtényezője legfeljebb $\frac{2n}{3}$ lenne, a $\sqrt{2n}$-nél nagyobbak legfeljebb az első hatványon. Ebből becsléssel olyan felső korlát adódik, amely kisebb $\binom{2n}{n}$-nél.</p>
+</div>
+
+<h2>A Hermite-azonosság</h2>
+<p>Láttuk, hogy $[2x]$ és $2[x]$ nem mindig egyenlő. Pontosan mennyivel tér el egymástól a kettő? A hasznos következmények 3. pontja szerint $[2x] - 2[x]$ akkor $1$, ha $\{x\} \ge \frac12$, egyébként $0$. Ugyanez a feltétel dönti el $\left[x + \frac12\right] - [x]$ értékét is. Ebből egy elegáns azonosság adódik.</p>
+
+<div class="box thm" data-title="Hermite-azonosság, n = 2">
+  <p>Minden valós $x$-re
+  $$[x] + \left[x + \frac12\right] = [2x].$$</p>
+</div>
+<div class="box proof">
+  <p>Legyen $x = m + t$, ahol $m = [x]$ és $t = \{x\} \in \intco{0}{1}$. Az egész szám hozzáadásáról szóló tétel szerint a bal oldal $2m + \left[t + \frac12\right]$, a jobb oldal $2m + [2t]$. Elég tehát belátni, hogy $\left[t + \frac12\right] = [2t]$.</p>
+  <ul>
+    <li>Ha $0 \le t \lt \frac12$, akkor $\frac12 \le t + \frac12 \lt 1$ és $0 \le 2t \lt 1$: mindkét oldal $0$.</li>
+    <li>Ha $\frac12 \le t \lt 1$, akkor $1 \le t + \frac12 \lt \frac32$ és $1 \le 2t \lt 2$: mindkét oldal $1$.</li>
+  </ul>
+</div>
+
+<figure class="svg">
+  <svg viewBox="0 0 400 196" role="img" aria-label="Az x változó [0;1[ intervallumának két fele; az első félen [x], [x+1/2] és [2x] is 0, a második félen [x] = 0, [x+1/2] = 1, [2x] = 1.">
+    <g font-size="17" fill="currentColor">
+      <text x="80" y="35" text-anchor="end">[<tspan font-style="italic">x</tspan>]</text>
+      <text x="80" y="77" text-anchor="end">[<tspan font-style="italic">x</tspan> + ½]</text>
+      <text x="80" y="119" text-anchor="end">[2<tspan font-style="italic">x</tspan>]</text>
+      <text x="80" y="164" text-anchor="end" fill="var(--fg-muted)" font-style="italic">x</text>
+    </g>
+    <g stroke="currentColor" stroke-width="1">
+      <rect x="94" y="14" width="146" height="30" rx="4" fill="var(--def-soft)"/>
+      <rect x="244" y="14" width="146" height="30" rx="4" fill="var(--def-soft)"/>
+      <rect x="94" y="56" width="146" height="30" rx="4" fill="var(--def-soft)"/>
+      <rect x="244" y="56" width="146" height="30" rx="4" fill="var(--warn-soft)"/>
+      <rect x="94" y="98" width="146" height="30" rx="4" fill="var(--def-soft)"/>
+      <rect x="244" y="98" width="146" height="30" rx="4" fill="var(--warn-soft)"/>
+    </g>
+    <g font-size="18" fill="currentColor" text-anchor="middle">
+      <text x="167" y="35">0</text><text x="317" y="35">0</text>
+      <text x="167" y="77">0</text><text x="317" y="77" fill="var(--warn)" font-weight="bold">1</text>
+      <text x="167" y="119">0</text><text x="317" y="119" fill="var(--warn)" font-weight="bold">1</text>
+    </g>
+    <line x1="94" y1="158" x2="385" y2="158" stroke="currentColor" stroke-width="2"/>
+    <line x1="94" y1="151" x2="94" y2="165" stroke="currentColor" stroke-width="2"/>
+    <line x1="242" y1="151" x2="242" y2="165" stroke="currentColor" stroke-width="2"/>
+    <circle cx="390" cy="158" r="5" fill="var(--bg)" stroke="currentColor" stroke-width="2"/>
+    <g font-size="17" fill="currentColor" text-anchor="middle">
+      <text x="94" y="188">0</text>
+      <text x="242" y="188">½</text>
+      <text x="390" y="188">1</text>
+    </g>
+  </svg>
+  <figcaption>Az $[x] + \left[x + \frac12\right] = [2x]$ azonosság $x \in \intco{0}{1}$ esetén. A $\frac12$ pontnál a második és a harmadik sor egyszerre ugrik egyet, így a két felső sor összege mindig a harmadik sor. Ha $x$-hez egy $m$ egészet adunk, a bal oldal is, a jobb oldal is $2m$-mel nő, ezért elég a $\intco{0}{1}$ intervallumot vizsgálni.</figcaption>
+</figure>
+
+<p>Átrendezve: $\left[x + \frac12\right] = [2x] - [x]$. Szavakkal: $x$ a legközelebbi egészre kerekítve (ahol a feleket felfelé kerekítjük) éppen $\left[x + \frac12\right]$, és ez kifejezhető két egészrész különbségeként. Ez az alakja teszi az azonosságot hasznossá: ha egy összeg minden tagját így írjuk fel, akkor a szomszédos tagok kiejthetik egymást (az ilyen összeget teleszkopikus összegnek nevezzük). Erre mutat példát a következő feladat.</p>
+
+<div class="box thm" data-title="Hermite-azonosság">
+  <p>Minden valós $x$-re és pozitív egész $n$-re
+  $$\sum_{j=0}^{n-1} \left[x + \frac jn\right] = [nx],$$
+  azaz
+  $$\begin{aligned} &[x] + \left[x + \frac1n\right] + \left[x + \frac2n\right] + \cdots \\ &\quad + \left[x + \frac{n-1}{n}\right] = [nx]. \end{aligned}$$</p>
+</div>
+<div class="box proof">
+  <p>Legyen $f(x)$ a bal és a jobb oldal különbsége. Megmutatjuk, hogy $f$ periodikus, és $\frac1n$ egy periódusa. Valóban, a bal oldali összegben $x$ helyére $x + \frac1n$-et írva az $\left[x + \frac jn\right]$ ($j = 1, \ldots, n$) tagokat kapjuk. Ez az eredeti összeg, csak az $[x]$ tag helyett az $\left[x + \frac nn\right] = [x] + 1$ tag szerepel benne, vagyis $1$-gyel több. A jobb oldal is $1$-gyel nő: $\left[n\left(x + \frac1n\right)\right] = [nx + 1] = [nx] + 1$. Így $f\left(x + \frac1n\right) = f(x)$ minden $x$-re.</p>
+  <p>Ha $0 \le x \lt \frac1n$, akkor minden $j \le n - 1$ esetén $0 \le x + \frac jn \lt \frac1n + \frac{n-1}{n} = 1$, tehát a bal oldal minden tagja $0$. A jobb oldalon $0 \le nx \lt 1$ miatt szintén $0$ áll, így $f(x) = 0$.</p>
+  <p>Végül tetszőleges $x$ felírható $x = x_0 + \frac{r}{n}$ alakban, ahol $r = [nx]$ egész és $x_0 = x - \frac{[nx]}{n}$. Itt $0 \le nx - [nx] \lt 1$ miatt $0 \le x_0 \lt \frac1n$. A periodicitást $|r|$-szer alkalmazva (negatív $r$-nél visszafelé, az $f(y) = f\left(y - \frac1n\right)$ alakban) kapjuk, hogy $f(x) = f(x_0) = 0$.</p>
+</div>
+<p>Az $n = 2$ eset az előző tétel. Az $n = 3$ eset például: $[x] + \left[x + \frac13\right] + \left[x + \frac23\right] = [3x]$. Ellenőrzés $x = 0{,}7$ esetén: $0 + 1 + 1 = 2 = [2{,}1]$.</p>
+
+<div class="box example" data-title="IMO 1968/6">
+  <p><strong>Feladat.</strong> Számítsuk ki minden $n$ pozitív egészre a következő összeget:
+  $$\begin{aligned} &\sum_{k=0}^{\infty} \left[\frac{n + 2^k}{2^{k+1}}\right] \\ &\quad= \left[\frac{n+1}{2}\right] + \left[\frac{n+2}{4}\right] + \left[\frac{n+4}{8}\right] + \cdots \end{aligned}$$</p>
+  <p><strong>Hogyan jöhetünk rá?</strong> Számoljunk kis esetekben! $n = 1$: $1 + 0 + 0 + \cdots = 1$. $n = 5$: $3 + 1 + 1 + 0 + \cdots = 5$. $n = 7$: $4 + 2 + 1 + 0 + \cdots = 7$. A sejtés: az összeg $n$. A tagok alakja, $\frac{n + 2^k}{2^{k+1}} = \frac{n}{2^{k+1}} + \frac12$, a Hermite-azonosságot juttatja eszünkbe.</p>
+  <p><strong>Megoldás.</strong> Az $x = \frac{n}{2^{k+1}}$ választással a Hermite-azonosság ($n = 2$ eset) szerint
+  $$\left[\frac{n}{2^{k+1}} + \frac12\right] = \left[\frac{n}{2^k}\right] - \left[\frac{n}{2^{k+1}}\right].$$
+  Ha $2^k \gt n$, akkor $\frac{n + 2^k}{2^{k+1}} \lt \frac{2^k + 2^k}{2^{k+1}} = 1$, tehát a tag $0$. Válasszuk $K$-t úgy, hogy $2^K \gt n$. Ekkor az összeg
+  $$\begin{aligned} \sum_{k=0}^{K} \left(\left[\frac{n}{2^k}\right] - \left[\frac{n}{2^{k+1}}\right]\right) &= [n] - \left[\frac{n}{2^{K+1}}\right] \\ &= n - 0 = n, \end{aligned}$$
+  mert a szomszédos tagok kiejtik egymást (teleszkopikus összeg).</p>
+  <p><strong>Miért jó ez az ötlet?</strong> A Hermite-azonosság egy „furcsa” egészrészt két „szép” egészrész különbségére cserélt, és a különbségek összege kiejtette egymást.</p>
+</div>
+
+<details class="more"><summary>Kitekintés: a Hermite-azonosság közvetlen bizonyítása</summary>
+  <p>Legyen $x = m + t$, ahol $m$ egész és $0 \le t \lt 1$, és legyen $j_0$ az az egész, amelyre $\frac{j_0}{n} \le t \lt \frac{j_0 + 1}{n}$ (azaz $j_0 = [nt]$, $0 \le j_0 \le n - 1$). Ekkor $\left[x + \frac jn\right]$ értéke $m$, ha $t + \frac jn \lt 1$, azaz $j \le n - 1 - j_0$, és $m + 1$, ha $j \ge n - j_0$. Így a bal oldal $nm + j_0$, a jobb oldal pedig $[nm + nt] = nm + j_0$. A periodicitásos bizonyítás előnye, hogy nem kell az indexekkel bajlódni, és más azonosságoknál is működik: elég egy „periódus” és egy kis intervallum.</p>
+</details>
+
+<h2>Egészrészes egyenletek</h2>
+<p>A <a href="../4/4-fuggveny-06.html">4. szinten</a> az $[u] = n$ és az $[u] = $ (kifejezés) típusú egyenleteket oldottuk meg. A versenyfeladatokban ezeknél bonyolultabb egyenletek szerepelnek, de a fegyvertár ugyanaz, kiegészítve a most tanult tételekkel.</p>
+
+<div class="box method" data-title="egészrészes egyenletek megoldása">
+  <ol>
+    <li><strong>Új ismeretlen az egészrész.</strong> Legyen $n = [x]$. Ez egész, és $n \le x \lt n + 1$. Fejezzük ki $x$-et $n$-nel, írjuk be a kettős egyenlőtlenségbe, és határozzuk meg a lehetséges egész $n$-eket.</li>
+    <li><strong>Egész és tört szétválasztása.</strong> Ha $[x]$, $[2x]$, $[3x]$ és hasonlók szerepelnek, írjuk $x = n + t$ alakba ($0 \le t \lt 1$). Ekkor $[jx] = jn + [jt]$, és a $[jt]$ tagok csak véges sok értéket vesznek fel. Ezeket a $\intco{0}{1}$ intervallum feldarabolásával számoljuk ki.</li>
+    <li><strong>Becslés.</strong> Az $x - 1 \lt [x] \le x$ egyenlőtlenséggel az egyenletből egyenlőtlenség lesz, ami behatárolja a megoldásokat. Ezután véges sok esetet vizsgálunk.</li>
+    <li><strong>Ellenőrzés.</strong> A végpontoknál (üres karika!) könnyű hibázni, ezért minden talált megoldást helyettesítsünk vissza.</li>
+  </ol>
+</div>
+
+<div class="box example" data-title="négyzetes tag és egészrész">
+  <p><strong>Feladat.</strong> Oldjuk meg a valós számok halmazán: $x^2 - 8[x] + 7 = 0$.</p>
+  <p><strong>Megoldás.</strong> Legyen $n = [x]$, ekkor $x^2 = 8n - 7$. Mivel $x^2 \ge 0$, $8n \ge 7$, és $n$ egész, ezért $n \ge 1$. Így $x \ge [x] = n \ge 1 \gt 0$, tehát $x = \sqrt{8n - 7}$. A jellemzés szerint $n \le x \lt n + 1$. Mindkét oldal nemnegatív, ezért ez a négyzetekre áttérve ekvivalens a következővel:
+  $$n^2 \le 8n - 7 \lt (n + 1)^2.$$</p>
+  <ul>
+    <li>Bal oldal: $n^2 - 8n + 7 \le 0$, azaz $(n - 1)(n - 7) \le 0$. Egy szorzat akkor nem pozitív, ha a tényezők különböző előjelűek, vagy valamelyik $0$: $1 \le n \le 7$.</li>
+    <li>Jobb oldal: $8n - 7 \lt n^2 + 2n + 1$, azaz $n^2 - 6n + 8 \gt 0$, $(n - 2)(n - 4) \gt 0$. Ez akkor teljesül, ha mindkét tényező pozitív vagy mindkettő negatív: $n \gt 4$ vagy $n \lt 2$.</li>
+  </ul>
+  <p>A két feltétel együtt: $n \in \{1;\,5;\,6;\,7\}$, így $x \in \left\{1;\,\sqrt{33};\,\sqrt{41};\,7\right\}$.</p>
+  <p><strong>Ellenőrzés.</strong> $[\sqrt{33}\,] = 5$, mert $25 \lt 33 \lt 36$, és $33 - 40 + 7 = 0$ ✓. $[\sqrt{41}\,] = 6$, mert $36 \lt 41 \lt 49$, és $41 - 48 + 7 = 0$ ✓. Az $x = 1$ és az $x = 7$ esetén is $0$ adódik ✓.</p>
+</div>
+
+<div class="box example" data-title="sok egészrész összege">
+  <p><strong>Feladat.</strong> Van-e olyan valós $x$, amelyre
+  $$\begin{aligned} &[x] + [2x] + [4x] + [8x] \\ &\quad + [16x] + [32x] = 12\,345? \end{aligned}$$</p>
+  <p><strong>Megoldás.</strong> Legyen $x = n + t$, ahol $n = [x]$ és $0 \le t \lt 1$. Ekkor $[2^j x] = 2^j n + [2^j t]$, így a bal oldal
+  $$63n + \big([2t] + [4t] + [8t] + [16t] + [32t]\big).$$
+  Mivel $0 \le 2^j t \lt 2^j$, a $[2^j t]$ tag legfeljebb $2^j - 1$, a zárójel tehát $0$ és $1 + 3 + 7 + 15 + 31 = 57$ közé esik. Az egyenlet szerint $12\,345 - 63n$ ebbe a tartományba esik. Mivel $63 \cdot 195 = 12\,285$, ezért $12\,345 = 63 \cdot 195 + 60$. Ha $n \le 195$, akkor $12\,345 - 63n \ge 60 \gt 57$. Ha $n \ge 196$, akkor $12\,345 - 63n \le 12\,345 - 12\,348 \lt 0$. Egyik sem lehetséges, tehát <strong>nincs megoldás</strong>.</p>
+  <p><strong>Mire figyeljünk?</strong> Nem kellett pontosan tudnunk, milyen értékeket vesz fel a zárójel. Elég volt egy jó korlát. Ha a jobb oldalon például $12\,342 = 63 \cdot 195 + 57$ állna, akkor a zárójelnek $57$-nek kellene lennie, ami $t \ge \frac{31}{32}$ esetén teljesül. Ekkor $x \in \intco{195 + \frac{31}{32}}{196}$ adódna.</p>
+</div>
+
+<h2>Gyakori hibák</h2>
+<div class="box warn">
+  <ul>
+    <li><strong>Az egészrész nem additív és nem multiplikatív.</strong> Általában $[x + y] \ne [x] + [y]$, $[2x] \ne 2[x]$, $[xy] \ne [x][y]$ és $[-x] \ne -[x]$. Csak egész szám hozzáadása „megy ki” az egészrészből.</li>
+    <li><strong>Az egyenlőtlenség iránya.</strong> $[x] + [y] \le [x + y]$, és nem fordítva. Ha bizonytalan vagy, próbáld ki $x = y = 0{,}6$-ra.</li>
+    <li><strong>A Legendre-formula nem $\left[\frac{n}{p}\right]$.</strong> A $p^2$, $p^3, \ldots$ többszörösei többször számítanak: $e_5(100!) = 24$, nem $20$.</li>
+    <li><strong>A formulát csak prímre alkalmazzuk.</strong> Egy összetett szám, például $6$ legnagyobb $n!$-t osztó hatványát nem kapjuk meg a $\sum \left[\frac{n}{6^k}\right]$ összeggel. A prímtényezőkre kell szétbontani: $6^t \mid n!$ pontosan akkor, ha $t \le e_2(n!)$ és $t \le e_3(n!)$. Hasonlóan $12^t \mid n!$ pontosan akkor, ha $2t \le e_2(n!)$ és $t \le e_3(n!)$.</li>
+    <li><strong>A nullák száma nem $e_2$ és $e_5$ összege</strong>, hanem a kisebbik, és $n!$ esetén ez mindig $e_5(n!)$. Más szorzatnál a kettő közül a kisebbiket kell venni, és az nem feltétlenül $e_5$. Például $5^{10} \cdot 10!$ esetén $e_5 = 10 + 2 = 12$, de $e_2 = 5 + 2 + 1 = 8$, így csak $8$ nulla van a végén.</li>
+    <li><strong>Hiányzó ellenőrzés.</strong> Egészrészes egyenletnél a négyzetre emelés vagy az esetszétválasztás könnyen hamis gyököt ad, vagy a végpont rossz oldalra kerül. Minden megoldást helyettesítsünk vissza.</li>
+  </ul>
+</div>
+
+<details class="more"><summary>Kitekintés: a Lucas-tétel</summary>
+  <p>Ha $p$ prím, akkor minden nemnegatív egész egyértelműen felírható <em>$p$-es számrendszerben</em>: $m = m_r p^r + \cdots + m_1 p + m_0$, ahol a $0 \le m_i \le p - 1$ egészek az $m$ számjegyei. (A tízes számrendszer ennek $p = 10$-es megfelelője, a számjegyeket ismételt maradékos osztással kapjuk.) Édouard Lucas $1878$-ban bizonyította a következőt.</p>
+  <p><strong>Lucas-tétel.</strong> Ha $m = m_r p^r + \cdots + m_0$ és $n = n_r p^r + \cdots + n_0$ a $p$-es számrendszerbeli alakok (a rövidebbet $0$-kkal kiegészítve), akkor $\binom{m}{n}$ és a
+  $$\binom{m_r}{n_r}\binom{m_{r-1}}{n_{r-1}} \cdots \binom{m_0}{n_0}$$
+  szorzat $p$-vel osztva ugyanazt a maradékot adja. (Itt $\binom{a}{b} = 0$, ha $b \gt a$.)</p>
+  <p>Következmény: $p \nmid \binom mn$ pontosan akkor, ha $n$ minden $p$-es számjegye legfeljebb akkora, mint $m$ megfelelő számjegye. Például $p = 2$-re $\binom{m}{n}$ pontosan akkor páratlan, ha $n$ kettes számrendszerbeli alakjában csak ott áll $1$-es, ahol $m$-ében is. Ezért ad a Pascal-háromszög páratlan elemeinek kiszínezése Sierpiński-háromszöget. A tétel bizonyítása és a vele rokon Kummer-tétel a 7. szint anyaga.</p>
+</details>
+
+<h2>Feladatok</h2>
+
+<div class="exercise" data-difficulty="1">
+  <p>Hány nullára végződik $2025!$?</p>
+  <div class="check" data-answer="505"></div>
+  <details class="solution"><p>A végződő nullák száma $e_5(2025!)$. Ismételt osztással: $\left[\frac{2025}{5}\right] = 405$, $\left[\frac{405}{5}\right] = 81$, $\left[\frac{81}{5}\right] = 16$, $\left[\frac{16}{5}\right] = 3$, $\left[\frac35\right] = 0$. Az egymásba ágyazott egészrész tétele szerint ezek éppen a $\left[\frac{2025}{5^k}\right]$ tagok, így a nullák száma $405 + 81 + 16 + 3 = 505$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="1">
+  <p>Melyik a legnagyobb olyan $k$ egész, amelyre $7^k$ osztója $1000!$-nak?</p>
+  <div class="check" data-answer="164" data-label="$k =$"></div>
+  <details class="solution"><p>$e_7(1000!) = \left[\frac{1000}{7}\right] + \left[\frac{1000}{49}\right] + \left[\frac{1000}{343}\right] = 142 + 20 + 2 = 164$. A $7^4 = 2401 \gt 1000$ miatt több tag nincs.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="1">
+  <p>Az alábbi állítások közül melyek igazak minden valós $x$, $y$ számra? (Több helyes válasz is lehet.)</p>
+  <ul class="mc">
+    <li data-correct>$[x + y] \ge [x] + [y]$</li>
+    <li>$[-x] = -[x]$</li>
+    <li>$[xy] \ge [x] \cdot [y]$</li>
+    <li data-correct>$\left[\frac{[x]}{3}\right] = \left[\frac x3\right]$</li>
+    <li data-correct>$[2x] \le 2[x] + 1$</li>
+    <li>$\left[\frac x2\right] + \left[\frac x2\right] = [x]$</li>
+  </ul>
+  <details class="solution"><p>Az 1. állítás az összeg egészrészéről szóló tétel, a 4. az egymásba ágyazás tétele $n = 3$-mal, az 5. pedig a hasznos következmények 3. pontja ($[2x] - 2[x] \in \{0;\,1\}$). Hamisak: $[-0{,}5] = -1 \ne 0 = -[0{,}5]$. Az $x = y = -\frac12$ esetén $[xy] = \left[\frac14\right] = 0$, de $[x][y] = (-1)(-1) = 1$. (Nemnegatív $x$, $y$ esetén a 3. állítás igaz volna.) Végül $x = 1$-re $\left[\frac12\right] + \left[\frac12\right] = 0 \ne 1$. A helyes alak a Hermite-azonosság: $\left[\frac x2\right] + \left[\frac x2 + \frac12\right] = [x]$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="1">
+  <p>Az $1, 2, \ldots, 2025$ számok közül hány olyan van, amely sem $2$-vel, sem $3$-mal, sem $5$-tel nem osztható?</p>
+  <div class="check" data-answer="540"></div>
+  <details class="solution"><p>A többszörösök száma: $2$-vel $1012$, $3$-mal $675$, $5$-tel $405$; $6$-tal $337$, $10$-zel $202$, $15$-tel $135$; $30$-cal $67$. A logikai szita szerint a legalább egyikkel oszthatók száma $1012 + 675 + 405 - 337 - 202 - 135 + 67 = 1485$, így a keresett szám $2025 - 1485 = 540$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Számítsuk ki: $\displaystyle\sum_{k=0}^{99} \left[\frac{2025 + k}{100}\right] = \left[\frac{2025}{100}\right] + \left[\frac{2026}{100}\right] + \cdots + \left[\frac{2124}{100}\right]$.</p>
+  <div class="check" data-answer="2025"></div>
+  <details class="hint"><p>Írd a tagokat $\left[x + \frac{k}{100}\right]$ alakba!</p></details>
+  <details class="solution"><p>Legyen $x = \frac{2025}{100} = 20{,}25$. A tagok $\left[x + \frac{k}{100}\right]$, $k = 0, 1, \ldots, 99$. A Hermite-azonosság $n = 100$-zal azt adja, hogy az összeg $[100x] = 2025$.</p>
+  <p>Közvetlen ellenőrzés: a tag értéke $20$, ha $2025 + k \lt 2100$, azaz $k \le 74$ ($75$ tag), és $21$, ha $75 \le k \le 99$ ($25$ tag). Az összeg $75 \cdot 20 + 25 \cdot 21 = 1500 + 525 = 2025$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Oldjuk meg a valós számok halmazán: $[x] + [2x] + [3x] = 2025$. Mennyi a legkisebb megoldás?</p>
+  <div class="check" data-answer="1013/3" data-label="$x_{\min} =$"></div>
+  <details class="hint"><p>Írd fel: $x = n + t$, ahol $n$ egész, $0 \le t \lt 1$. Milyen értékeket vehet fel $[2t] + [3t]$?</p></details>
+  <details class="solution"><p>Legyen $x = n + t$, $n = [x]$, $0 \le t \lt 1$. Ekkor a bal oldal $6n + g(t)$, ahol $g(t) = [2t] + [3t]$. A $\intco{0}{1}$ intervallumot a $\frac13$, $\frac12$, $\frac23$ pontok osztják darabokra:</p>
+  <ul>
+    <li>$0 \le t \lt \frac13$: $g = 0 + 0 = 0$;</li>
+    <li>$\frac13 \le t \lt \frac12$: $g = 0 + 1 = 1$;</li>
+    <li>$\frac12 \le t \lt \frac23$: $g = 1 + 1 = 2$;</li>
+    <li>$\frac23 \le t \lt 1$: $g = 1 + 2 = 3$.</li>
+  </ul>
+  <p>Tehát $6n = 2025 - g$, ahol $g \in \{0;\,1;\,2;\,3\}$. A $2025, 2024, 2023, 2022$ számok közül csak a $2022 = 6 \cdot 337$ osztható $6$-tal, így $g = 3$ és $n = 337$. A megoldáshalmaz: $\intco{337 + \frac23}{338}$, a legkisebb megoldás $x = \frac{1013}{3}$. Ellenőrzés: $\left[\frac{1013}{3}\right] + \left[\frac{2026}{3}\right] + [1013] = 337 + 675 + 1013 = 2025$ ✓.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="klasszikus">
+  <p>Oldjuk meg a valós számok halmazán: $4x^2 - 40[x] + 51 = 0$. (A megoldásokat pontosvesszővel elválasztva írd be, pl. <code>sqrt(29)/2</code> alakban.)</p>
+  <div class="check" data-type="set" data-answer="sqrt(29)/2;sqrt(189)/2;sqrt(229)/2;sqrt(269)/2"></div>
+  <details class="hint"><p>Legyen $n = [x]$. Az $n \le x \lt n + 1$ feltételt emeld négyzetre (miért szabad?), és alakítsd szorzattá a kapott kifejezéseket.</p></details>
+  <details class="solution"><p>Legyen $n = [x]$. Ekkor $4x^2 = 40n - 51 \ge 0$, így az egész $n$-re $n \ge 2$. Ezért $x \ge [x] = n \ge 2 \gt 0$, tehát $x = \frac{\sqrt{40n - 51}}{2}$. A nemnegatív számok közötti $n \le x \lt n + 1$ egyenlőtlenség a $4n^2 \le 4x^2 \lt 4(n+1)^2$ egyenlőtlenséggel ekvivalens:</p>
+  <p>Az első egyenlőtlenség:
+  $$\begin{aligned} &4n^2 \le 40n - 51 \\ \iff\ &4n^2 - 40n + 51 \le 0 \\ \iff\ &(2n - 3)(2n - 17) \le 0 \\ \iff\ &\tfrac32 \le n \le \tfrac{17}{2}, \end{aligned}$$
+  vagyis $2 \le n \le 8$. A második:
+  $$\begin{aligned} &40n - 51 \lt 4n^2 + 8n + 4 \\ \iff\ &4n^2 - 32n + 55 \gt 0 \\ \iff\ &(2n - 5)(2n - 11) \gt 0, \end{aligned}$$
+  vagyis $n \lt \frac52$ vagy $n \gt \frac{11}{2}$.</p>
+  <p>Együtt: $n \in \{2;\,6;\,7;\,8\}$, és $40n - 51 \in \{29;\,189;\,229;\,269\}$. A megoldások:
+  $$x \in \left\{\frac{\sqrt{29}}{2};\ \frac{\sqrt{189}}{2};\ \frac{\sqrt{229}}{2};\ \frac{\sqrt{269}}{2}\right\}.$$
+  Ellenőrzés: $\sqrt{29} \approx 5{,}39$, tehát $\frac{\sqrt{29}}{2} \approx 2{,}69$ és $[x] = 2$ ✓. Hasonlóan $\frac{\sqrt{189}}{2} \approx 6{,}87$, $\frac{\sqrt{229}}{2} \approx 7{,}57$, $\frac{\sqrt{269}}{2} \approx 8{,}20$, és az egészrészek rendre $6$, $7$, $8$ ✓.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Hány nullára végződik az $1! \cdot 2! \cdot 3! \cdots 100!$ szorzat?</p>
+  <div class="check" data-answer="1124"></div>
+  <details class="hint"><p>A szorzatban $e_5$ az $e_5(m!)$ számok összege. Melyik a kisebb, $e_2$ vagy $e_5$?</p></details>
+  <details class="solution"><p>A szorzatban minden $m$-re $e_2(m!) \ge e_5(m!)$, ezért az összegekre is, így a nullák száma
+  $$\sum_{m=1}^{100} e_5(m!) = \sum_{m=1}^{100} \left[\frac m5\right] + \sum_{m=1}^{100} \left[\frac m{25}\right].$$
+  (A $125$-ös tag mindig $0$.) Az első összegben $\left[\frac m5\right] = j$ pontosan az $m = 5j, \ldots, 5j + 4$ értékekre, ez $j = 1, \ldots, 19$ esetén $5$-$5$ tag, és $m = 100$-ra $20$. Így az első összeg $5 \cdot (1 + 2 + \cdots + 19) + 20 = 5 \cdot 190 + 20 = 970$. A második összegben $25$ tag értéke $1$ ($m = 25, \ldots, 49$), $25$ tagé $2$, $25$ tagé $3$, és $m = 100$-ra $4$. Ez $25 + 50 + 75 + 4 = 154$. A nullák száma $970 + 154 = 1124$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Számítsuk ki: $\displaystyle\sum_{k=1}^{30} \left[\frac{17k}{31}\right]$.</p>
+  <div class="check" data-answer="240"></div>
+  <details class="solution"><p>A $17$ és a $31$ relatív prím, ezért a rácspontokról szóló kidolgozott példa ($p = 17$, $q = 31$) szerint az összeg $\frac{(17 - 1)(31 - 1)}{2} = \frac{16 \cdot 30}{2} = 240$.</p>
+  <p>Párosítással közvetlenül is látszik: a $k$ és a $31 - k$ indexű tagokra $\frac{17k}{31} + \frac{17(31-k)}{31} = 17$. A két szám egyike sem egész, ezért a törtrészeik összege $1$, és az egészrészeik összege $17 - 1 = 16$. A $30$ tag $15$ párt alkot, az összeg $15 \cdot 16 = 240$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="bizonyítás">
+  <p>A becslések szerint minden $n$ pozitív egészre $e_2(n!) \lt n$, azaz $2^n \nmid n!$. Bizonyítsuk be, hogy $2^{n-1} \mid n!$ pontosan akkor teljesül, ha $n$ a $2$ hatványa.</p>
+  <details class="hint"><p>Kövesd a becslések bizonyítását $p = 2$-re, és figyeld, hol lehet egyenlőség!</p></details>
+  <details class="solution"><p>Legyen $K \ge 0$ az az egész, amelyre $2^K \le n \lt 2^{K+1}$. Megismételjük a becslések bizonyítását $p = 2$-re. A Legendre-formula és $[x] \le x$ szerint
+  $$\begin{aligned} e_2(n!) &= \sum_{k=1}^{K} \left[\frac{n}{2^k}\right] \le \sum_{k=1}^{K} \frac{n}{2^k} \\ &= n\left(1 - \frac{1}{2^K}\right) = n - \frac{n}{2^K}. \end{aligned}$$
+  Itt az $a^K - b^K$ szorzattá alakítása szerint (mint a becslések bizonyításában)
+  $$\begin{aligned} \frac12 + \cdots + \frac{1}{2^K} &= \frac{2^{K-1} + \cdots + 1}{2^K} \\ &= \frac{2^K - 1}{2^K}. \end{aligned}$$
+  Mivel $\frac{n}{2^K} \ge 1$, ezért $e_2(n!) \le n - 1$ (ez a becslés $p = 2$ esetén).</p>
+  <p>A $2^{n-1} \mid n!$ feltétel azt jelenti, hogy $e_2(n!) \ge n - 1$, vagyis a fenti láncban mindenhol egyenlőség áll. Speciálisan $\frac{n}{2^K} = 1$, azaz $n = 2^K$. Megfordítva, ha $n = 2^K$, akkor
+  $$\begin{aligned} e_2(n!) &= 2^{K-1} + 2^{K-2} + \cdots + 1 \\ &= 2^K - 1 = n - 1 \end{aligned}$$
+  (ugyanazzal a szorzattá alakítással). ($K = 0$, azaz $n = 1$ esetén az összeg üres, és $e_2(1!) = 0 = n - 1$.) Tehát $2^{n-1} \mid n!$ pontosan akkor, ha $n$ a $2$ hatványa.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="klasszikus">
+  <p>Bizonyítsuk be, hogy minden $n$ pozitív egészre $\left[\sqrt n + \sqrt{n+1}\,\right] = \left[\sqrt{4n + 2}\,\right]$.</p>
+  <details class="hint"><p>Szorítsd be $\left(\sqrt n + \sqrt{n + 1}\right)^2$ értékét két szomszédos egész közé. Milyen maradékot adhat egy négyzetszám $4$-gyel osztva?</p></details>
+  <details class="solution"><p>Legyen $S = \sqrt n + \sqrt{n+1}$. Ekkor $S^2 = 2n + 1 + 2\sqrt{n^2 + n}$. Mivel $n^2 \lt n^2 + n \lt n^2 + n + \frac14 = \left(n + \frac12\right)^2$, ezért $n \lt \sqrt{n^2 + n} \lt n + \frac12$, így
+  $$4n + 1 \lt S^2 \lt 4n + 2.$$
+  Legyen $m = \left[\sqrt{4n + 2}\,\right]$, azaz $m^2 \le 4n + 2 \lt (m + 1)^2$ (itt $m \ge 2$). Egy négyzetszám $4$-gyel osztva $0$ vagy $1$ maradékot ad, a $4n + 2$ maradéka viszont $2$. Ezért $m^2 \ne 4n + 2$, azaz $m^2 \le 4n + 1$. Összefoglalva:
+  $$m^2 \le 4n + 1 \lt S^2 \lt 4n + 2 \lt (m + 1)^2.$$
+  Pozitív számok között a négyzetek sorrendje a számok sorrendjével egyezik, ezért $m \lt S \lt m + 1$, és így $[S] = m$.</p>
+  <p><strong>Megjegyzés.</strong> Ugyanezzel a gondolatmenettel $[S] = \left[\sqrt{4n+1}\,\right] = \left[\sqrt{4n+3}\,\right]$ is igaz, mert $4n + 3$ sem négyzetszám.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="AIME 1992/15">
+  <p>Nevezzünk egy $t$ pozitív egészt <em>faktoriális-végződésnek</em>, ha van olyan $m$ pozitív egész, amelyre $m!$ tízes számrendszerbeli alakja pontosan $t$ nullára végződik. Az $1992$-nél kisebb pozitív egészek közül hány <strong>nem</strong> faktoriális-végződés?</p>
+  <div class="check" data-answer="396"></div>
+  <details class="hint"><p>Legyen $Z(m) = e_5(m!)$. Mely $m$-eknél változik $Z$ értéke? Mutasd meg, hogy $Z(5j) = j + Z(j)$.</p></details>
+  <details class="solution"><p>Legyen $Z(m) = e_5(m!)$, ez a nullák száma. Mivel $Z(m) = Z(m - 1) + e_5(m)$, a $Z$ értéke csak az $5$ többszöröseinél változik, ott legalább $1$-gyel nő. A felvett értékek tehát pontosan a $Z(0) = 0, Z(5), Z(10), \ldots$ számok, és ezek szigorúan növekvő sorozatot alkotnak. Így a pozitív felvett értékek $Z(5j)$ ($j \ge 1$) alakúak, és különböző $j$-khez különböző érték tartozik.</p>
+  <p>A Legendre-formulából $Z(5j) = \sum_{k \ge 1}\left[\frac{5j}{5^k}\right] = j + \sum_{k \ge 1} \left[\frac{j}{5^k}\right] = j + Z(j)$ (ez a becslések utolsó állítása $p = 5$-tel). Meg kell számolnunk, hány $j \ge 1$ esetén teljesül $j + Z(j) \le 1991$. Mivel $Z(j) \approx \frac j4$, a határ $j \approx \frac45 \cdot 1991 \approx 1593$ körül van. Pontosan számolva
+  $$\begin{gathered} Z(1595) = 319 + 63 + 12 + 2 = 396, \\ 1595 + 396 = 1991. \end{gathered}$$
+  Mivel $Z(1596) = 396$, ezért $1596 + 396 = 1992 \gt 1991$. A $j + Z(j)$ kifejezés szigorúan nő $j$-ben, ezért a feltétel pontosan a $j = 1, 2, \ldots, 1595$ értékekre teljesül. Az $1, \ldots, 1991$ számok közül tehát $1595$ faktoriális-végződés, és $1991 - 1595 = 396$ nem az.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="bizonyítás">
+  <p>Legyen $n$ pozitív egész és $L_{2n} = \lkkt(1;\,2;\,\ldots;\,2n)$.</p>
+  <p>a) Bizonyítsuk be, hogy $\binom{2n}{n} \mid L_{2n}$.<br>
+  b) Bizonyítsuk be, hogy $\binom{2n}{n} \ge \frac{4^n}{2n + 1}$, és ebből, hogy $L_{2n} \ge \frac{4^n}{2n + 1}$.<br>
+  c) Bizonyítsuk be, hogy az $n$ és $2n$ közé eső (az $\intoc{n}{2n}$ intervallumba eső) prímek szorzata kisebb $4^n$-nél.</p>
+  <details class="hint"><p>a) Hasonlítsd össze prímenként a kitevőket. Mekkora lehet egy $\binom{2n}{n}$-t osztó prímhatvány? b) Melyik a legnagyobb a $2n$-edik sor $2n + 1$ binomiális együtthatója közül, és mennyi az összegük?</p></details>
+  <details class="solution"><p>a) A lemma 3. pontja szerint elég megmutatni, hogy minden $p$ prímre $e_p\binom{2n}{n} \le e_p(L_{2n})$. Legyen $e = e_p\binom{2n}{n}$. Ha $e = 0$, nincs mit bizonyítani. Ha $e \ge 1$, akkor a középső binomiális együtthatóról szóló következmény szerint $p^e \le 2n$. Tehát $p^e$ az $1, 2, \ldots, 2n$ számok egyike, és osztója a legkisebb közös többszörösüknek. Így $e \le e_p(L_{2n})$.</p>
+  <p>b) A binomiális tétel szerint $\sum_{k=0}^{2n} \binom{2n}{k} = 2^{2n} = 4^n$. Az egymás utáni tagok hányadosa
+  $$\frac{\binom{2n}{k+1}}{\binom{2n}{k}} = \frac{2n - k}{k + 1},$$
+  ez $k \le n - 1$ esetén legalább $1$, mert $2n - k \ge k + 1 \iff k \le n - \frac12$. A tagok tehát $k = n$-ig nőnek, és a szimmetria $\binom{2n}{k} = \binom{2n}{2n - k}$ miatt utána csökkennek. A $\binom{2n}{n}$ a legnagyobb a $2n + 1$ tag közül, így $(2n + 1)\binom{2n}{n} \ge 4^n$. Az a) rész szerint $L_{2n}$ a $\binom{2n}{n}$ pozitív többszöröse, ezért $L_{2n} \ge \binom{2n}{n} \ge \frac{4^n}{2n+1}$.</p>
+  <p>c) A középső binomiális együtthatóról szóló következmény 2. pontja szerint minden $n \lt p \le 2n$ prím osztja $\binom{2n}{n}$-t. Ezek különböző prímek, így a szorzatuk is osztja (a lemma 3. pontja szerint), ezért legfeljebb $\binom{2n}{n}$. Végül $\binom{2n}{n} \lt 4^n$, mert a $\sum_k \binom{2n}{k} = 4^n$ összegnek ez csak az egyik tagja, és a többi tag (például $\binom{2n}{0} = 1$) pozitív.</p>
+  <p><strong>Megjegyzés.</strong> A c) rész az Erdős-féle Bertrand-bizonyítás egyik lépése. A b) rész szerint $\lkkt(1;\,\ldots;\,2n)$ legalább olyan gyorsan nő, mint $\frac{4^n}{2n+1}$. Ez a prímszámok eloszlásáról szóló Csebisev-típusú becslések kiindulópontja.</p></details>
+</div>
+
+<h2>Összefoglalás</h2>
+<div class="box summary">
+  <ul>
+    <li><strong>Alaptulajdonságok:</strong> $[x + n] = [x] + n$ egész $n$-re. $[x] + [y] \le [x + y] \le [x] + [y] + 1$, a felső egyenlőség pontosan akkor teljesül, ha $\{x\} + \{y\} \ge 1$. $[2x] - 2[x] \in \{0;\,1\}$, és $\left[\frac{[x]}{n}\right] = \left[\frac xn\right]$.</li>
+    <li><strong>Módszer:</strong> $x = [x] + \{x\}$, az egész rész kiemelése, a $\intco{0}{1}$ intervallum feldarabolása és a kettős egyenlőtlenség.</li>
+    <li><strong>Számláló:</strong> $1$ és $n$ között $\left[\frac nk\right]$ darab $k$-val osztható szám van, az $\intoc{a}{b}$ intervallumban $\left[\frac bk\right] - \left[\frac ak\right]$. Kétféle összeszámlálással (sorok és oszlopok) összegeket alakíthatunk át.</li>
+    <li><strong>Legendre-formula:</strong> $e_p(n!) = \sum_{k \ge 1} \left[\frac{n}{p^k}\right]$, és $e_p(n!) \lt \frac{n}{p-1}$.</li>
+    <li><strong>Nullák:</strong> $n!$ végén $e_5(n!) = \left[\frac n5\right] + \left[\frac n{25}\right] + \cdots$ nulla áll. Például $100!$ végén $24$.</li>
+    <li><strong>Binomiális együtthatók:</strong> $e_p\binom{m+n}{m}$ a $(m+n)!$, $m!$, $n!$ számokra felírt Legendre-formulák különbsége, és a különbség minden tagja $0$ vagy $1$. $\binom{2n}{n}$-ben minden prímhatvány legfeljebb $2n$, az $\intoc{n}{2n}$-beli prímek pontosan egyszer szerepelnek. A $\frac{2n}{3}$ és $n$ közé eső prímek (ha $n \ge 3$) nem szerepelnek.</li>
+    <li><strong>Törtek egészsége:</strong> egy faktoriálisokból álló tört egész volta egy egészrész-egyenlőtlenségből következik (IMO 1972/3).</li>
+    <li><strong>Hermite-azonosság:</strong> $[x] + \left[x + \frac12\right] = [2x]$, és általában $\sum_{j=0}^{n-1} \left[x + \frac jn\right] = [nx]$. Bizonyítás periodicitással.</li>
+    <li><strong>Egyenletek:</strong> $n = [x]$ új ismeretlen, az $x = n + t$ felbontás és a becslés. Végül mindig ellenőrizzünk!</li>
+  </ul>
+</div>
+
+</main>
+</body>
+</html>

@@ -1,0 +1,607 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Az Euler-egyenes és a Feuerbach-kör</title>
+<link rel="stylesheet" href="../../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../vendor/jsxgraph/jsxgraph.css">
+<link rel="stylesheet" href="../../assets/css/main.css">
+<script defer src="../../vendor/katex/katex.min.js"></script>
+<script defer src="../../vendor/katex/contrib/auto-render.min.js"></script>
+<script defer src="../../vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../../curriculum/curriculum.js"></script>
+<script defer src="../../assets/js/app.js"></script>
+</head>
+<body data-lesson="6-geometria-04">
+<main class="lesson">
+
+<h1>Az Euler-egyenes és a Feuerbach-kör</h1>
+<p class="lead">A háromszög körülírt körének középpontja, súlypontja és magasságpontja mindig egy egyenesen van, és a háromszög kilenc nevezetes pontja egyetlen körre illeszkedik. Ebben a leckében mindkét tételt bebizonyítjuk, többféleképpen is, és megmutatjuk, hogyan lesznek belőlük versenyfeladatokban használható eszközök.</p>
+
+<h2>Miért érdekes?</h2>
+<p>A háromszög nevezetes pontjait a 3. szinten egymástól függetlenül ismertük meg: a körülírt kör középpontja ($O$) az oldalfelező merőlegesek, a súlypont ($S$) a súlyvonalak, a magasságpont ($M$) a magasságvonalak metszéspontja. Három különböző szerkesztés, három különböző pont – semmi okunk nem volna azt várni, hogy bármi közük van egymáshoz.</p>
+<p>Mozgasd az alábbi ábrán a háromszög csúcsait, és figyeld a három pontot!</p>
+
+<figure class="geo" data-bbox="-3.8,6.3,6.8,-3.2" data-hint="Húzd az A, B, C csúcsokat! A lila egyenes mindig átmegy O-n, S-en és M-en.">
+  <script type="text/geo">
+    const nofx = {fixed: true, highlight: false};
+    const A = b.create('point', [0, 4.6], {name: 'A', label: {offset: [-14, 6]}});
+    const B = b.create('point', [-2.6, 0], {name: 'B', label: {offset: [-16, -10]}});
+    const Cp = b.create('point', [5, 0], {name: 'C', label: {offset: [8, -10]}});
+    b.create('polygon', [A, B, Cp], {fillColor: C.blue, fillOpacity: C.fill, highlight: false, borders: {strokeColor: C.fg, strokeWidth: 2, highlight: false}});
+    const ctr = () => {
+      const ax = A.X(), ay = A.Y(), bx = B.X(), by = B.Y(), cx = Cp.X(), cy = Cp.Y();
+      const d = 2 * (ax * (by - cy) + bx * (cy - ay) + cx * (ay - by));
+      const a2 = ax * ax + ay * ay, b2 = bx * bx + by * by, c2 = cx * cx + cy * cy;
+      return [(a2 * (by - cy) + b2 * (cy - ay) + c2 * (ay - by)) / d, (a2 * (cx - bx) + b2 * (ax - cx) + c2 * (bx - ax)) / d];
+    };
+    const foot = (P, Q, R) => {
+      const vx = R.X() - Q.X(), vy = R.Y() - Q.Y();
+      const t = ((P.X() - Q.X()) * vx + (P.Y() - Q.Y()) * vy) / (vx * vx + vy * vy);
+      return [Q.X() + t * vx, Q.Y() + t * vy];
+    };
+    const O = b.create('point', [() => ctr()[0], () => ctr()[1]], {name: 'O', size: 3, fillColor: C.red, strokeColor: C.red, label: {strokeColor: C.red, offset: [8, 2]}, ...nofx});
+    const M = b.create('point', [() => A.X() + B.X() + Cp.X() - 2 * O.X(), () => A.Y() + B.Y() + Cp.Y() - 2 * O.Y()], {name: 'M', size: 3, fillColor: C.orange, strokeColor: C.orange, label: {strokeColor: C.orange, offset: [8, 10]}, ...nofx});
+    const S = b.create('point', [() => (A.X() + B.X() + Cp.X()) / 3, () => (A.Y() + B.Y() + Cp.Y()) / 3], {name: 'S', size: 3, fillColor: C.teal, strokeColor: C.teal, label: {strokeColor: C.teal, offset: [6, 12]}, ...nofx});
+    const Fa = b.create('midpoint', [B, Cp], {name: 'F_a', size: 2, fillColor: C.red, strokeColor: C.red, label: {strokeColor: C.red, offset: [4, -12]}, ...nofx});
+    const Fb = b.create('midpoint', [Cp, A], {name: '', withLabel: false, size: 1, fillColor: C.teal, strokeColor: C.teal, ...nofx});
+    const Fc = b.create('midpoint', [A, B], {name: '', withLabel: false, size: 1, fillColor: C.teal, strokeColor: C.teal, ...nofx});
+    const med = {strokeColor: C.teal, strokeWidth: 1, highlight: false, fixed: true};
+    b.create('segment', [A, Fa], med); b.create('segment', [B, Fb], med); b.create('segment', [Cp, Fc], med);
+    const alt = {strokeColor: C.orange, strokeWidth: 1, dash: 2, highlight: false, fixed: true};
+    [[A, B, Cp], [B, Cp, A], [Cp, A, B]].forEach(([P, Q, R]) => {
+      const T = b.create('point', [() => foot(P, Q, R)[0], () => foot(P, Q, R)[1]], {visible: false});
+      b.create('line', [P, T], alt);
+    });
+    b.create('line', [O, M], {strokeColor: C.purple, strokeWidth: 2.5, highlight: false, fixed: true});
+    b.create('segment', [A, M], {strokeColor: C.orange, strokeWidth: 4, highlight: false, fixed: true});
+    b.create('segment', [O, Fa], {strokeColor: C.red, strokeWidth: 4, highlight: false, fixed: true});
+    const f = (x) => x.toFixed(2).replace('.', ',');
+    const q = (u, v) => (v > 1e-6 ? f(u / v) : '–');
+    const bgc = 'background:' + C.bg + ';padding:0 3px;border-radius:3px';
+    b.create('text', [-3.6, -2.2, () => 'OS = ' + f(O.Dist(S)) + ',&nbsp; SM = ' + f(S.Dist(M)) + ',&nbsp; SM : OS = ' + q(S.Dist(M), O.Dist(S))], {...nofx, fontSize: 14, cssStyle: bgc});
+    b.create('text', [-3.6, -2.9, () => '<span style="color:' + C.orange + '">AM = ' + f(A.Dist(M)) + '</span>,&nbsp; <span style="color:' + C.red + '">OF<sub>a</sub> = ' + f(O.Dist(Fa)) + '</span>,&nbsp; AM : OF<sub>a</sub> = ' + q(A.Dist(M), O.Dist(Fa))], {...nofx, fontSize: 14, cssStyle: bgc});
+  </script>
+  <figcaption>Piros: a körülírt kör középpontja ($O$); zöldeskék: a súlypont ($S$) és a súlyvonalak; narancs: a magasságpont ($M$) és a szaggatott magasságvonalak. A lila egyenes $O$-n és $M$-en át van húzva – és mindig átmegy $S$-en is. Közben az $SM : OS$ és az $AM : OF_a$ arány is mindig $2$.</figcaption>
+</figure>
+
+<p>Két meglepetést látunk:</p>
+<ul>
+  <li>$O$, $S$ és $M$ <strong>mindig egy egyenesen</strong> van, és $S$ mindig harmadolja az $OM$ szakaszt: $SM = 2\cdot OS$.</li>
+  <li>A vastagon kiemelt $AM$ szakasz mindig párhuzamos az $OF_a$ szakasszal, és <strong>pontosan kétszer olyan hosszú</strong>.</li>
+</ul>
+<p>Ezeket Leonhard Euler fedezte fel. Mintegy fél évszázaddal később kiderült, hogy még több rend rejlik a háromszögben: az oldalfelezőpontok, a magasságok talppontjai és még három pont – összesen <strong>kilenc pont</strong> – egyetlen körön van. A lecke végére mindezt bebizonyítjuk, és látni fogjuk, hogy a kulcs mindhárom tételhez ugyanaz: a <em>középpontos hasonlóság</em>.</p>
+
+<h2>Jelölések és amit felhasználunk</h2>
+<p>A leckében végig az $ABC$ háromszöggel dolgozunk, és a következő jelöléseket használjuk:</p>
+<ul>
+  <li>$O$ a körülírt kör középpontja, $R$ a sugara, $k$ maga a körülírt kör;</li>
+  <li>$S$ a súlypont, $M$ a magasságpont;</li>
+  <li>$F_a$, $F_b$, $F_c$ a $BC$, $CA$, $AB$ oldal felezőpontja;</li>
+  <li>$T_a$, $T_b$, $T_c$ az $A$-ból, $B$-ből, $C$-ből induló magasság talppontja (a szemközti oldal <em>egyenesén</em>);</li>
+  <li>$K_a$, $K_b$, $K_c$ az $AM$, $BM$, $CM$ szakasz felezőpontja (ezeket a lecke második felében használjuk).</li>
+</ul>
+<p>Az alábbi korábbi eredményekre fogunk támaszkodni:</p>
+<ul>
+  <li>A súlypont a súlyvonalakat harmadolja: $AS = 2\cdot SF_a$, és ugyanígy a másik két súlyvonalon.</li>
+  <li>Az $O$ pont rajta van a $BC$ oldal felező merőlegesén, ezért $OF_a \perp BC$ (ha $O \ne F_a$); így $OF_a$ éppen $O$ távolsága a $BC$ egyenestől.</li>
+  <li>A háromszög középvonala párhuzamos a harmadik oldallal, és fele olyan hosszú. Vektorokkal: ha $X$ a $PQ$, $Y$ a $PR$ szakasz felezőpontja, akkor $\vek{XY} = \tfrac12\,\vek{QR}$.</li>
+  <li>A középpontos hasonlóság egyenest vele párhuzamos (esetleg vele egybeeső) egyenesbe, kört körbe visz; a $\lambda$ arányú hasonlóság a távolságokat $\abs{\lambda}$-szorosára változtatja, és egy $r$ sugarú kör képe $\abs{\lambda}\cdot r$ sugarú kör, amelynek középpontja az eredeti középpont képe (<a href="../4/4-geometria-03.html">A középpontos hasonlóság</a>).</li>
+  <li>Thalész tétele és megfordítása, a kerületi és középponti szögek tétele.</li>
+</ul>
+
+<h2>A magasságpont és az oldalfelezőpont</h2>
+<h3>Hogyan jöhetünk rá?</h3>
+<p>A nyitóábrán az $AM$ és az $OF_a$ szakasz mindig párhuzamos. Ez nem meglepő: az $AM$ a magasságvonalon fekszik, tehát merőleges $BC$-re, és $OF_a$ is merőleges $BC$-re. Az viszont már érdekes, hogy $AM$ mindig <em>kétszer</em> olyan hosszú. Ha egy szakasz egy vele párhuzamos szakasz kétszerese, a versenyző első gondolata: <strong>középvonal</strong>. Keressünk tehát egy háromszöget, amelynek $AM$ az egyik oldala, $OF_a$ pedig a hozzá tartozó középvonala!</p>
+<p>Ehhez egy olyan pont kell, amelyre $O$ és $F_a$ egyaránt „felezőpontként” illeszkedik. $O$ annak a szakasznak a felezőpontja, amely $A$-t a körülírt kör átellenes pontjával köti össze. Legyen ez a pont $A^*$ (tehát $AA^*$ a körülírt kör egy átmérője). Ha $F_a$ történetesen az $MA^*$ szakasz felezőpontja, akkor készen vagyunk: az $AMA^*$ háromszögben $OF_a$ középvonal. A rajz ezt valóban sugallja.</p>
+
+<div class="box thm" data-title="a magasságpont és az oldalfelezőpont">
+  <p>Bármely háromszögben
+  $$\vek{AM} = 2\,\vek{OF_a}.$$
+  Tehát az $AM$ szakasz párhuzamos és egyirányú az $OF_a$ szakasszal, és
+  $$AM = 2\cdot OF_a,$$
+  vagyis az $A$ csúcs és a magasságpont távolsága kétszerese a körülírt kör középpontja és a $BC$ egyenes távolságának. Ugyanígy $\vek{BM} = 2\,\vek{OF_b}$ és $\vek{CM} = 2\,\vek{OF_c}$.</p>
+</div>
+
+<figure class="svg">
+  <svg viewBox="0 20 370 345" role="img" aria-label="Hegyesszögű ABC háromszög a körülírt körével. Az A-val átellenes A csillag pont, a B, M, C, A csillag paralelogramma, amelynek átlói F_a-ban felezik egymást; AM kétszerese OF_a-nak.">
+    <circle cx="180" cy="193.4" r="159.6" fill="none" stroke="var(--fg-muted)" stroke-width="1.5"/>
+    <polygon points="110,50 40,270 320,270" fill="var(--def-soft)" stroke="currentColor" stroke-width="2"/>
+    <line x1="110" y1="50" x2="250" y2="336.8" stroke="var(--fg-muted)" stroke-width="1.3" stroke-dasharray="6 4"/>
+    <polygon points="40,270 110,203.2 320,270 250,336.8" fill="none" stroke="var(--blue)" stroke-width="1.6" stroke-dasharray="5 4"/>
+    <line x1="110" y1="203.2" x2="250" y2="336.8" stroke="var(--blue)" stroke-width="1.3"/>
+    <line x1="110" y1="50" x2="110" y2="203.2" stroke="var(--orange)" stroke-width="4"/>
+    <line x1="180" y1="193.4" x2="180" y2="270" stroke="var(--red)" stroke-width="4"/>
+    <polyline points="180,260 190,260 190,270" fill="none" stroke="currentColor" stroke-width="1.2"/>
+    <polyline points="43,260.5 52.6,263.6 49.5,273" fill="none" stroke="var(--fg-muted)" stroke-width="1.2"/>
+    <g fill="currentColor">
+      <circle cx="110" cy="50" r="3.5"/><circle cx="40" cy="270" r="3.5"/><circle cx="320" cy="270" r="3.5"/>
+      <circle cx="250" cy="336.8" r="3.5"/>
+    </g>
+    <circle cx="180" cy="193.4" r="4" fill="var(--red)"/>
+    <circle cx="110" cy="203.2" r="4" fill="var(--orange)"/>
+    <circle cx="180" cy="270" r="4" fill="var(--blue)"/>
+    <g font-size="17" fill="currentColor">
+      <text x="110" y="42" text-anchor="middle">A</text>
+      <text x="24" y="284">B</text>
+      <text x="327" y="285">C</text>
+      <text x="258" y="352">A*</text>
+      <text x="189" y="188" fill="var(--red)">O</text>
+      <text x="95" y="199" text-anchor="end" fill="var(--orange)">M</text>
+      <text x="150" y="292" fill="var(--blue)">F<tspan dy="4" font-size="12">a</tspan></text>
+    </g>
+  </svg>
+  <figcaption>$AA^*$ a körülírt kör átmérője. A kék szaggatott $BMCA^*$ négyszög paralelogramma, így átlói felezik egymást: $F_a$ az $MA^*$ szakasz felezőpontja. Az $AMA^*$ háromszögben $OF_a$ középvonal, ezért fele az $AM$ szakasznak.</figcaption>
+</figure>
+
+<div class="box proof">
+  <p><strong>1. eset: a háromszögnek nincs derékszöge a $B$ és a $C$ csúcsnál.</strong> Legyen $A^*$ az $A$-val átellenes pont a körülírt körön. Mivel $AA^*$ átmérő, Thalész tétele szerint $\angle ABA^* = 90^\circ$, azaz $A^*B \perp AB$. (Itt $A^* \ne B$, mert $\angle ACB \ne 90^\circ$ – különben $AB$ volna átmérő.) A $C$-ből induló magasságvonal is merőleges $AB$-re, és átmegy $M$-en, tehát
+  $$A^*B \parallel CM.$$
+  Ugyanígy $\angle ACA^* = 90^\circ$ miatt $A^*C \perp AC$, és a $B$-ből induló magasságvonal is merőleges $AC$-re, ezért $A^*C \parallel BM$.</p>
+  <p>A $BMCA^*$ négyszög szemközti oldalegyenesei tehát párhuzamosak. A két párhuzamos egyenespár nem esik egybe: a $BM$ és a $CA^*$ egyenes egybeesése azt jelentené, hogy a $B$-ből induló magasságvonal átmegy $C$-n, azaz $\angle C = 90^\circ$, amit kizártunk; ugyanígy a $CM$ és a $BA^*$ egyenes sem esik egybe. Így $BMCA^*$ paralelogramma, és mivel a paralelogramma átlói felezik egymást, a $BC$ átló $F_a$ felezőpontja az $MA^*$ átlónak is felezőpontja.</p>
+  <p>Most már csak vektorokat kell összeadni. $O$ az $AA^*$, $F_a$ az $A^*M$ szakasz felezőpontja, ezért
+  $$\begin{aligned} \vek{OF_a} &= \vek{OA^*} + \vek{A^*F_a} = \tfrac12\,\vek{AA^*} + \tfrac12\,\vek{A^*M} \\ &= \tfrac12\left(\vek{AA^*} + \vek{A^*M}\right) = \tfrac12\,\vek{AM}. \end{aligned}$$
+  (Ha $A$, $M$, $A^*$ nem esik egy egyenesbe, ez éppen a középvonal-tétel az $AMA^*$ háromszögben; a vektoros számolás akkor is működik, ha a három pont egy egyenesen van.)</p>
+  <p><strong>2. eset: derékszög van a $B$ vagy a $C$ csúcsnál</strong>, mondjuk $\angle B = 90^\circ$. Ekkor $M = B$ (a két befogó maga is magasságvonal), és Thalész tétele szerint $O$ az átfogó felezőpontja: $O = F_b$. Az $F_bF_a$ szakasz a háromszög középvonala, így $\vek{OF_a} = \vek{F_bF_a} = \tfrac12\,\vek{AB} = \tfrac12\,\vek{AM}$. A $\angle C = 90^\circ$ eset ugyanígy megy.</p>
+  <p>Mindkét esetben $\vek{AM} = 2\,\vek{OF_a}$. A $B$ és a $C$ csúcsra ugyanez a gondolatmenet a betűk cseréjével adja a másik két egyenlőséget.</p>
+</div>
+
+<div class="box cor" data-title="a magasságpont tükrözése az oldalfelezőpontra">
+  <p>A bizonyítás melléktermékeként: <strong>az $M$ pont $F_a$-ra vonatkozó tükörképe a körülírt körön van, mégpedig az $A$-val átellenes $A^*$ pont.</strong> (Az 1. esetben ezt láttuk; a 2. esetben, $\angle B = 90^\circ$ mellett az $M = B$ pont $F_a$-ra vett tükörképe $C$, és valóban $A^* = C$.)</p>
+</div>
+
+<div class="box note" data-title="egy másik út">
+  <p>Ugyanez a tétel paralelogramma nélkül is kijön. Az $F_aF_bO$ háromszög oldalai rendre párhuzamosak az $ABM$ háromszög oldalaival: $F_aF_b \parallel AB$ (középvonal), $OF_a \parallel AM$ (mindkettő merőleges $BC$-re), $OF_b \parallel BM$ (mindkettő merőleges $CA$-ra). Két háromszög, amelynek oldalai páronként párhuzamosak, hasonló (a megfelelő szögek szárai párhuzamosak, ezért a szögek egyenlők). A hasonlóság aránya a megfelelő oldalak aránya: $F_aF_b : AB = 1 : 2$, ezért $OF_a : AM = 1 : 2$ is teljesül. (Ez a változat feltételezi, hogy a két háromszög nem fajul el.)</p>
+</div>
+
+<h2>Az Euler-egyenes</h2>
+<h3>Hogyan jöhetünk rá?</h3>
+<p>A súlypont harmadolja a súlyvonalakat, mégpedig úgy, hogy $S$ a csúcs és az oldalfelezőpont között van, és $SF_a = \tfrac12\,SA$. Ezt egy középpontos hasonlóság nyelvén is elmondhatjuk: az <strong>$S$ középpontú, $-\tfrac12$ arányú</strong> középpontos hasonlóság az $A$ csúcsot $F_a$-ba viszi (az $S$ túloldalára, feleakkora távolságra), és ugyanígy $B$-t $F_b$-be, $C$-t $F_c$-be. Ez a hasonlóság tehát az $ABC$ háromszöget a középvonal-háromszögbe, $F_aF_bF_c$-be viszi.</p>
+<p>Természetes kérdés: hova viszi a magasságpontot? A nyitóábra arányai ($SM = 2\cdot OS$, és $O$ az $S$ túloldalán van) már elárulják a választ: $M$ képe $O$.</p>
+
+<div class="box thm" data-title="Euler-egyenes">
+  <p>Bármely háromszögben $O$, $S$ és $M$ egy egyenesen van; $S$ az $OM$ szakaszon van, és
+  $$SM = 2\cdot OS.$$
+  Ha a háromszög nem szabályos, akkor $O \ne M$, és az $OM$ egyenest a háromszög <strong>Euler-egyenesének</strong> nevezzük. (Szabályos háromszögben a három pont egybeesik.)</p>
+</div>
+
+<div class="box proof">
+  <p>Legyen $h$ az $S$ középpontú, $-\tfrac12$ arányú középpontos hasonlóság. Mivel $S$ az $AF_a$ súlyvonalon van, $A$ és $F_a$ között, és $SF_a = \tfrac12\,SA$, ezért $h(A) = F_a$; ugyanígy $h(B) = F_b$ és $h(C) = F_c$.</p>
+  <p>Tekintsük az $A$-ból induló $m_a$ magasságvonalat: ez átmegy $A$-n, és merőleges $BC$-re. Képe, $h(m_a)$, egy vele párhuzamos (esetleg vele egybeeső) egyenes, amely átmegy $h(A) = F_a$-n. Tehát $h(m_a)$ az az egyenes, amely $F_a$-n át merőleges $BC$-re: ez éppen a $BC$ oldal felező merőlegese. Ugyanígy a $B$-ből induló $m_b$ magasságvonal képe a $CA$ oldal felező merőlegese.</p>
+  <p>Az $M$ pont rajta van $m_a$-n és $m_b$-n is, ezért $h(M)$ rajta van mindkét képen, vagyis a $BC$ és a $CA$ oldal felező merőlegesén. Ezek egyetlen közös pontja $O$, így
+  $$h(M) = O.$$
+  A középpontos hasonlóság definíciója szerint ez azt jelenti, hogy $O$ az $SM$ egyenesen van, $S$-nek az $M$-mel ellentétes oldalán, és $SO = \tfrac12\,SM$. Ez pontosan az állítás.</p>
+</div>
+
+<div class="box note" data-title="mikor esik egybe O és M?">
+  <p>Ha $O = M$, akkor az $A$-ból induló magasságvonal átmegy $O$-n, tehát egybeesik a $BC$ oldal felező merőlegesével (mindkettő merőleges $BC$-re, és van közös pontjuk). Így $A$ rajta van $BC$ felező merőlegesén: $AB = AC$. Ugyanígy $BA = BC$, tehát a háromszög szabályos. A szabályos háromszögben pedig valóban mindhárom pont a középpontba esik. Az Euler-egyenes tehát pontosan a nem szabályos háromszögekben létezik.</p>
+</div>
+
+<div class="box note" data-title="a két tétel összefügg">
+  <p>A $h$ hasonlóság az $AM$ szakaszt az $F_aO$ szakaszba viszi, ezért $\vek{F_aO} = -\tfrac12\,\vek{AM}$, vagyis $\vek{AM} = 2\,\vek{OF_a}$. Az Euler-egyenes bizonyítása tehát az előző tételt is újra kiadja.</p>
+  <p>Fordítva is működik: az előző tételből is levezethető az Euler-egyenes. Tegyük fel, hogy $AB \ne AC$ (ha a háromszög nem szabályos, valamelyik csúcsnál ilyen betűzést választhatunk) és $\alpha \ne 90^\circ$ (ha $\alpha = 90^\circ$, akkor $M = A$, $O = F_a$, és az $OM$ egyenes maga az $AF_a$ súlyvonal, tehát átmegy $S$-en). Ekkor $A \ne M$ és $O \ne F_a$, továbbá $A$ nincs a $BC$ oldal felező merőlegesén, így az $AM$ egyenes (az $A$-ból induló magasságvonal) és az $OF_a$ egyenes (a $BC$ felező merőlegese) két különböző párhuzamos egyenes. Mivel $\vek{AM} = 2\,\vek{OF_a}$, az $AMF_aO$ négyszög olyan trapéz, amelynek párhuzamos oldalai $AM$ és $OF_a$. Egy trapéz átlói metszik egymást: az $AF_a$ és az $MO$ átló közös belső pontja legyen $S'$. Mivel $AM \parallel OF_a$, az $AS'M$ és az $F_aS'O$ háromszög szögei egyenlők (csúcsszögek és váltószögek), a két háromszög hasonló, és aránya $AM : F_aO = 2$. Így $AS' = 2\cdot S'F_a$, vagyis $S'$ az a pont, amely az $AF_a$ súlyvonalat harmadolja: $S' = S$. Ugyanebből a hasonlóságból $SM = 2\cdot SO$.</p>
+</div>
+
+<div class="box method" data-title="nevezetes pontok és középpontos hasonlóság">
+  <p>Ha két nevezetes pont vagy kör között keresünk kapcsolatot, gondoljunk azokra a középpontos hasonlóságokra, amelyek a háromszöget egy másik, vele összefüggő háromszögbe viszik:</p>
+  <ul>
+    <li>$S$ középpontú, $-\tfrac12$ arányú: $ABC \to F_aF_bF_c$ (a középvonal-háromszög);</li>
+    <li>$M$ középpontú, $\tfrac12$ arányú: $ABC \to K_aK_bK_c$ (lásd később).</li>
+  </ul>
+  <p>Ilyenkor nem kell külön bizonyítani, hogy a képek „ugyanolyan” nevezetes pontok: a hasonlóság párhuzamos egyeneseket, felezőpontot felezőpontba, merőlegest merőlegesbe visz.</p>
+</div>
+
+<h2>A kilenc pont köre</h2>
+<p>Most nézzünk kilenc pontot egyszerre:</p>
+<ul>
+  <li>a három <strong>oldalfelezőpontot</strong>: $F_a$, $F_b$, $F_c$;</li>
+  <li>a három <strong>magasságtalppontot</strong>: $T_a$, $T_b$, $T_c$;</li>
+  <li>a <strong>csúcsokat a magasságponttal összekötő szakaszok felezőpontjait</strong>: $K_a$ (az $AM$ szakasz felezőpontja), $K_b$, $K_c$.</li>
+</ul>
+
+<div class="box thm" data-title="a kilenc pont köre">
+  <p>Bármely háromszögben az $F_a$, $F_b$, $F_c$, $T_a$, $T_b$, $T_c$, $K_a$, $K_b$, $K_c$ pontok egy körön vannak. Ezt a kört a háromszög <strong>Feuerbach-körének</strong> vagy <strong>kilenc pont körének</strong> nevezzük. Ebben a körben az $F_aK_a$, $F_bK_b$, $F_cK_c$ szakasz egy-egy átmérő.</p>
+</div>
+
+<figure class="svg">
+  <svg viewBox="20 28 320 272" role="img" aria-label="Az ABC háromszög kilenc nevezetes pontja egy körön: kék oldalfelezőpontok, narancs magasságtalppontok, lila K pontok. Az F_b F_c K_b K_c téglalap átlói és az F_a K_a átmérő az N pontban metszik egymást.">
+    <polygon points="110,50 40,270 320,270" fill="var(--def-soft)" stroke="currentColor" stroke-width="2"/>
+    <g stroke="var(--fg-muted)" stroke-width="1.2" stroke-dasharray="4 3" fill="none">
+      <line x1="110" y1="50" x2="110" y2="270"/>
+      <line x1="40" y1="270" x2="110" y2="203.2"/>
+      <line x1="320" y1="270" x2="110" y2="203.2"/>
+    </g>
+    <polygon points="75,160 215,160 215,236.6 75,236.6" fill="var(--note-soft)" stroke="currentColor" stroke-width="1.5"/>
+    <g stroke="var(--green)" stroke-width="1.3" stroke-dasharray="6 3">
+      <line x1="215" y1="160" x2="75" y2="236.6"/>
+      <line x1="75" y1="160" x2="215" y2="236.6"/>
+      <line x1="110" y1="126.6" x2="180" y2="270"/>
+    </g>
+    <circle cx="145" cy="198.3" r="79.8" fill="none" stroke="var(--green)" stroke-width="2.4"/>
+    <polyline points="110,260 120,260 120,270" fill="none" stroke="currentColor" stroke-width="1.2"/>
+    <g fill="var(--blue)"><circle cx="180" cy="270" r="4"/><circle cx="215" cy="160" r="4"/><circle cx="75" cy="160" r="4"/></g>
+    <g fill="var(--orange)"><circle cx="110" cy="270" r="4"/><circle cx="186.5" cy="130.2" r="4"/><circle cx="65.7" cy="189.1" r="4"/></g>
+    <g fill="var(--purple)"><circle cx="110" cy="126.6" r="4"/><circle cx="75" cy="236.6" r="4"/><circle cx="215" cy="236.6" r="4"/></g>
+    <circle cx="145" cy="198.3" r="3.5" fill="var(--green)"/>
+    <circle cx="110" cy="203.2" r="3.5" fill="currentColor"/>
+    <g font-size="16" fill="currentColor">
+      <text x="110" y="43" text-anchor="middle">A</text>
+      <text x="26" y="286">B</text>
+      <text x="324" y="286">C</text>
+      <text x="100" y="198" text-anchor="end">M</text>
+      <text x="152" y="187" text-anchor="middle" fill="var(--green)">N</text>
+    </g>
+    <g font-size="15">
+      <text x="178" y="292" fill="var(--blue)">F<tspan dy="4" font-size="11">a</tspan></text>
+      <text x="223" y="164" fill="var(--blue)">F<tspan dy="4" font-size="11">b</tspan></text>
+      <text x="68" y="154" text-anchor="end" fill="var(--blue)">F<tspan dy="4" font-size="11">c</tspan></text>
+      <text x="100" y="292" fill="var(--orange)">T<tspan dy="4" font-size="11">a</tspan></text>
+      <text x="193" y="124" fill="var(--orange)">T<tspan dy="4" font-size="11">b</tspan></text>
+      <text x="57" y="194" text-anchor="end" fill="var(--orange)">T<tspan dy="4" font-size="11">c</tspan></text>
+      <text x="103" y="122" text-anchor="end" fill="var(--purple)">K<tspan dy="4" font-size="11">a</tspan></text>
+      <text x="84" y="253" fill="var(--purple)">K<tspan dy="4" font-size="11">b</tspan></text>
+      <text x="223" y="250" fill="var(--purple)">K<tspan dy="4" font-size="11">c</tspan></text>
+    </g>
+  </svg>
+  <figcaption>Kék: oldalfelezőpontok, narancs: magasságtalppontok, lila: az $AM$, $BM$, $CM$ szakaszok felezőpontjai. Az $F_bF_cK_bK_c$ négyszög téglalap; átlói és az $F_aK_a$ szakasz közös felezőpontja $N$, a zöld kör középpontja. A $T_a$-nál derékszög van, ezért $T_a$ az $F_aK_a$ átmérőjű körön van.</figcaption>
+</figure>
+
+<div class="box proof">
+  <p><strong>1. lépés: egy téglalap.</strong> Írjuk fel vektorokkal a $F_cK_b$ szakaszt! $F_c$ a $BA$, $K_b$ a $BM$ szakasz felezőpontja, így (középvonal a $BAM$ háromszögben)
+  $$\vek{F_cK_b} = \tfrac12\,\vek{AM},$$ és ugyanígy (a $CAM$ háromszögben) $$\vek{F_bK_c} = \tfrac12\,\vek{AM}.$$
+  Továbbá $\vek{F_cF_b} = \tfrac12\,\vek{BC}$ (középvonal az $ABC$ háromszögben). Mivel $\vek{F_cK_b} = \vek{F_bK_c}$, az $F_cK_bK_cF_b$ négyszög paralelogramma; egyik oldala párhuzamos $AM$-mel, a másik $BC$-vel, és $AM \perp BC$, tehát a paralelogramma <strong>téglalap</strong>. A téglalap átlói egyenlők és felezik egymást: az $F_bK_b$ és az $F_cK_c$ szakasznak közös a felezőpontja, és egyenlő a hossza.</p>
+  <p><strong>2. lépés: három egyforma átmérő.</strong> Ugyanígy (a betűk cseréjével) az $F_aK_aF_cK_c$ csúcsokból is téglalap lesz, amelynek átlói $F_aK_a$ és $F_cK_c$. Így mindhárom szakasz – $F_aK_a$, $F_bK_b$, $F_cK_c$ – ugyanolyan hosszú, és mindháromnak ugyanaz a felezőpontja; jelölje ezt $N$. Az $N$ középpontú, $\tfrac12\,F_aK_a$ sugarú kör tehát átmegy mind a hat ponton, és a három szakasz e körnek egy-egy átmérője.</p>
+  <p><strong>3. lépés: a talppontok.</strong> $T_a$ a $BC$ egyenesen van, $K_a$ pedig az $A$-ból induló magasságvonalon, amely $T_a$-ban merőleges $BC$-re. Ha $T_a \ne F_a$ és $T_a \ne K_a$, akkor tehát $\angle F_aT_aK_a = 90^\circ$, és Thalész tételének megfordítása szerint $T_a$ rajta van az $F_aK_a$ átmérőjű körön. Ha $T_a$ egybeesik $F_a$-val vagy $K_a$-val, akkor nyilván rajta van. Ugyanígy $T_b$ és $T_c$ is a körön van.</p>
+</div>
+
+<div class="box note" data-title="derékszögű háromszögben">
+  <p>A bizonyítás derékszögű háromszögre is érvényes, csak a téglalap elfajulhat. Ha például $\angle A = 90^\circ$, akkor $M = A$, $\vek{AM} = \vek 0$, és $K_b = F_c$, $K_c = F_b$, $T_b = T_c = A$: a „téglalap” egy szakasszá lapul. A vektoros számolás ekkor is helyes, és az átlókra vonatkozó állítás is igaz marad (két egymásra merőleges vektor $\vec u$, $\vec w$ esetén $\abs{\vec u + \vec w} = \abs{\vec u - \vec w}$ akkor is, ha valamelyik nullvektor). A kilenc pont ekkor kevesebb különböző pontot jelent, de mindegyik a körön van.</p>
+</div>
+
+<h2>A Feuerbach-kör középpontja és sugara</h2>
+<p>A kilenc pont köréről eddig csak annyit tudunk, hogy a középpontja az $F_aK_a$ szakasz felezőpontja. Az $AM = 2\cdot OF_a$ tétel ennél sokkal többet mond.</p>
+
+<div class="box thm" data-title="a Feuerbach-kör középpontja és sugara">
+  <p>A Feuerbach-kör $N$ középpontja az $OM$ szakasz felezőpontja, sugara pedig a körülírt kör sugarának fele:
+  $$r_F = \frac R2.$$
+  Következésképpen (nem szabályos háromszögben) $N$ is az Euler-egyenesen van, és a négy pont sorrendje $O$, $S$, $N$, $M$, a szakaszok aránya
+  $$OS : SN : NM = 2 : 1 : 3.$$</p>
+</div>
+
+<div class="box proof">
+  <p>Az előző tétel szerint $\vek{AK_a} = \vek{K_aM} = \tfrac12\,\vek{AM} = \vek{OF_a}$.</p>
+  <p><em>A sugár.</em> Az átmérő vektora:
+  $$\begin{aligned} \vek{K_aF_a} &= \vek{K_aA} + \vek{AO} + \vek{OF_a} \\ &= -\tfrac12\,\vek{AM} + \vek{AO} + \tfrac12\,\vek{AM} = \vek{AO}. \end{aligned}$$
+  Tehát $K_aF_a = AO = R$; az átmérő $R$, a sugár $\tfrac R2$. (Szemléletesen: $AK_aF_aO$ paralelogramma.)</p>
+  <p><em>A középpont.</em> Jelölje $N'$ az $OM$ szakasz felezőpontját. Ekkor
+  $$\begin{aligned} \vek{N'K_a} &= \vek{N'M} + \vek{MK_a} = \tfrac12\,\vek{OM} - \tfrac12\,\vek{AM},\\ \vek{N'F_a} &= \vek{N'O} + \vek{OF_a} = -\tfrac12\,\vek{OM} + \tfrac12\,\vek{AM}. \end{aligned}$$
+  A két vektor egymás ellentettje, tehát $N'$ a $K_aF_a$ szakasz felezőpontja, vagyis $N' = N$. (Szemléletesen: $K_aMF_aO$ paralelogramma, és átlói felezik egymást.)</p>
+  <p><em>Az arányok.</em> Legyen $OS = 2d$. Az Euler-egyenes tétele szerint $SM = 4d$, $OM = 6d$, így a felezőpontra $ON = 3d$. Tehát $N$ az $S$ és $M$ között van, $SN = ON - OS = d$ és $NM = 3d$; az arány $2 : 1 : 3$.</p>
+</div>
+
+<figure class="svg wide">
+  <svg viewBox="0 0 400 82" role="img" aria-label="Az Euler-egyenes négy pontja sorrendben: O, S, N, M. Az OS szakasz 2 egység, SN 1 egység, NM 3 egység.">
+    <line x1="12" y1="34" x2="388" y2="34" stroke="var(--purple)" stroke-width="2"/>
+    <circle cx="40" cy="34" r="5" fill="var(--red)"/>
+    <circle cx="140" cy="34" r="5" fill="currentColor"/>
+    <circle cx="190" cy="34" r="5" fill="var(--green)"/>
+    <circle cx="340" cy="34" r="5" fill="var(--orange)"/>
+    <g font-size="17" text-anchor="middle">
+      <text x="40" y="22" fill="var(--red)">O</text>
+      <text x="140" y="22" fill="currentColor">S</text>
+      <text x="190" y="22" fill="var(--green)">N</text>
+      <text x="340" y="22" fill="var(--orange)">M</text>
+    </g>
+    <g stroke="var(--fg-muted)" stroke-width="1.2" fill="none">
+      <polyline points="42,50 42,56 138,56 138,50"/>
+      <polyline points="142,50 142,56 188,56 188,50"/>
+      <polyline points="192,50 192,56 338,56 338,50"/>
+    </g>
+    <g font-size="15" text-anchor="middle" fill="currentColor" font-style="italic">
+      <text x="90" y="75">2d</text>
+      <text x="165" y="75">d</text>
+      <text x="265" y="75">3d</text>
+    </g>
+  </svg>
+  <figcaption>A négy pont az Euler-egyenesen: $S$ harmadolja, $N$ felezi az $OM$ szakaszt.</figcaption>
+</figure>
+
+<h3>Második bizonyítás: középpontos hasonlóság az $M$ pontból</h3>
+<p>Van egy rövidebb, „egyben látó” bizonyítás is, amely egyszerre adja a kilenc pontot, a középpontot és a sugarat. Ehhez két tényre van szükségünk az $M$ pont tükörképeiről:</p>
+<ul>
+  <li>$M$ tükörképe az $F_a$ pontra az $A$-val átellenes $A^*$ pont, tehát a körülírt körön van (ezt fent bebizonyítottuk);</li>
+  <li>$M$ tükörképe a $BC$ <em>egyenesre</em>, jelölje $M_a$, szintén a körülírt körön van (ezt a szögszámolásos leckében láttuk; hegyesszögű háromszögben például: az $AT_cMT_b$ négyszögben két derékszög van, ezért $\angle BMC = \angle T_bMT_c = 180^\circ - \alpha$; a tükrözés szögtartó, így $\angle BM_aC = 180^\circ - \alpha$, és $A$-val együtt $ABM_aC$ húrnégyszög).</li>
+</ul>
+
+<div class="box proof">
+  <p>Legyen $g$ az $M$ középpontú, $\tfrac12$ arányú középpontos hasonlóság: minden $P$ ponthoz az $MP$ szakasz felezőpontját rendeli. A körülírt kör $k$ (középpontja $O$, sugara $R$) képe egy kör, amelynek középpontja $g(O)$, az $OM$ szakasz felezőpontja, sugara $\tfrac R2$. Erre a körre esnek a $k$ pontjainak képei:</p>
+  <ul>
+    <li>$g(A) = K_a$, $g(B) = K_b$, $g(C) = K_c$;</li>
+    <li>$g(A^*) = F_a$, mert $F_a$ az $MA^*$ szakasz felezőpontja (és ugyanígy $F_b$, $F_c$);</li>
+    <li>$g(M_a) = T_a$, mert $M$ és tükörképe, $M_a$ felezőpontja a $BC$ egyenesen van, és $MM_a \perp BC$, így ez a felezőpont éppen $T_a$ (és ugyanígy $T_b$, $T_c$).</li>
+  </ul>
+  <p>Mind a kilenc pont tehát egy olyan körön van, amelynek középpontja az $OM$ szakasz felezőpontja, sugara $\tfrac R2$.</p>
+</div>
+
+<div class="box cor" data-title="felezőpontok a Feuerbach-körön">
+  <p>Ha $P$ a körülírt kör tetszőleges pontja, akkor az $MP$ szakasz felezőpontja a Feuerbach-körön van; és a Feuerbach-kör minden pontja előáll így. (A $g$ hasonlóság a $k$ kört kölcsönösen egyértelműen viszi a Feuerbach-körre.)</p>
+</div>
+
+<p>A kilenc pont körét egy harmadik hasonlóság is előállítja: az Euler-egyenes bizonyításában használt $h$ ($S$ középpontú, $-\tfrac12$ arányú) hasonlóság $A$-t, $B$-t, $C$-t $F_a$-ba, $F_b$-be, $F_c$-be viszi, így a körülírt kört az $F_aF_bF_c$ háromszög körülírt körébe – azaz a Feuerbach-körbe, hiszen három pont egyértelműen meghatároz egy kört. Ebből is látszik, hogy a sugár $\tfrac R2$, és hogy $N = h(O)$, vagyis $N$ az $S$-nek az $O$-val ellentétes oldalán van, $SN = \tfrac12\,SO$ távolságra.</p>
+
+<figure class="geo" data-bbox="-4.6,6.6,6.6,-3.4" data-hint="Húzd a csúcsokat és a P pontot! A zöld kör mindig átmegy mind a kilenc ponton, és a sugara mindig R fele.">
+  <script type="text/geo">
+    const nofx = {fixed: true, highlight: false};
+    const A = b.create('point', [-0.6, 5.0], {name: 'A', label: {offset: [-6, 18]}});
+    const B = b.create('point', [-2.8, 0], {name: 'B', label: {offset: [-16, -10]}});
+    const Cp = b.create('point', [4.8, 0], {name: 'C', label: {offset: [8, -10]}});
+    const side = {strokeColor: C.gray, strokeWidth: 1, dash: 1, highlight: false, fixed: true};
+    b.create('line', [A, B], side); b.create('line', [B, Cp], side); b.create('line', [Cp, A], side);
+    b.create('polygon', [A, B, Cp], {fillColor: C.blue, fillOpacity: C.fill, highlight: false, borders: {strokeColor: C.fg, strokeWidth: 2, highlight: false}});
+    const ctr = () => {
+      const ax = A.X(), ay = A.Y(), bx = B.X(), by = B.Y(), cx = Cp.X(), cy = Cp.Y();
+      const d = 2 * (ax * (by - cy) + bx * (cy - ay) + cx * (ay - by));
+      const a2 = ax * ax + ay * ay, b2 = bx * bx + by * by, c2 = cx * cx + cy * cy;
+      return [(a2 * (by - cy) + b2 * (cy - ay) + c2 * (ay - by)) / d, (a2 * (cx - bx) + b2 * (ax - cx) + c2 * (bx - ax)) / d];
+    };
+    const foot = (P, Q, R) => {
+      const vx = R.X() - Q.X(), vy = R.Y() - Q.Y();
+      const t = ((P.X() - Q.X()) * vx + (P.Y() - Q.Y()) * vy) / (vx * vx + vy * vy);
+      return [Q.X() + t * vx, Q.Y() + t * vy];
+    };
+    const O = b.create('point', [() => ctr()[0], () => ctr()[1]], {name: 'O', size: 3, fillColor: C.red, strokeColor: C.red, label: {strokeColor: C.red, offset: [-16, -12]}, ...nofx});
+    const M = b.create('point', [() => A.X() + B.X() + Cp.X() - 2 * O.X(), () => A.Y() + B.Y() + Cp.Y() - 2 * O.Y()], {name: 'M', size: 3, fillColor: C.orange, strokeColor: C.orange, label: {strokeColor: C.orange, offset: [-18, -10]}, ...nofx});
+    const N = b.create('midpoint', [O, M], {name: 'N', size: 3, fillColor: C.green, strokeColor: C.green, label: {strokeColor: C.green, offset: [6, 12]}, ...nofx});
+    b.create('line', [O, M], {strokeColor: C.purple, strokeWidth: 1.5, dash: 3, highlight: false, fixed: true});
+    const k = b.create('circle', [O, A], {strokeColor: C.gray, strokeWidth: 1.5, highlight: false, fixed: true});
+    b.create('circle', [N, () => O.Dist(A) / 2], {strokeColor: C.green, strokeWidth: 3, highlight: false, fixed: true});
+    const dot = (col) => ({name: '', withLabel: false, size: 3, fillColor: col, strokeColor: col, ...nofx});
+    b.create('midpoint', [B, Cp], dot(C.blue)); b.create('midpoint', [Cp, A], dot(C.blue)); b.create('midpoint', [A, B], dot(C.blue));
+    [[A, B, Cp], [B, Cp, A], [Cp, A, B]].forEach(([P, Q, R]) => {
+      b.create('point', [() => foot(P, Q, R)[0], () => foot(P, Q, R)[1]], dot(C.orange));
+    });
+    b.create('midpoint', [A, M], dot(C.purple)); b.create('midpoint', [B, M], dot(C.purple)); b.create('midpoint', [Cp, M], dot(C.purple));
+    const P = b.create('glider', [3.58, 4.4, k], {name: 'P', label: {offset: [8, 6]}});
+    b.create('segment', [M, P], {strokeColor: C.fg, strokeWidth: 1, dash: 2, highlight: false, fixed: true});
+    b.create('midpoint', [M, P], {name: 'Q', size: 3, fillColor: C.fg, strokeColor: C.fg, label: {offset: [-4, 14]}, ...nofx});
+    const f = (x) => x.toFixed(2).replace('.', ',');
+    b.create('text', [-4.4, 6.05, () => 'R = ' + f(O.Dist(A)) + ',&nbsp; <span style="color:' + C.green + '">r<sub>F</sub> = ' + f(O.Dist(A) / 2) + '</span>,&nbsp; ON = ' + f(O.Dist(N)) + ',&nbsp; NM = ' + f(N.Dist(M))], {...nofx, fontSize: 14});
+  </script>
+  <figcaption>Kék pontok: oldalfelezőpontok; narancs: magasságtalppontok (tompaszögű háromszögben az oldalegyenesek meghosszabbításán); lila: az $AM$, $BM$, $CM$ szakaszok felezőpontjai. A zöld Feuerbach-kör középpontja az $OM$ szakasz $N$ felezőpontja. A szürke körülírt körön mozgatható $P$ pontra az $MP$ szakasz $Q$ felezőpontja mindig a zöld körön marad.</figcaption>
+</figure>
+
+<div class="box history">
+  <p>Euler 1765-ben bizonyította, hogy a magasságpont, a súlypont és a körülírt kör középpontja egy egyenesen van – meglehetősen hosszú számolással. A kilenc pont körét Brianchon és Poncelet írta le 1821-ben; Karl Wilhelm Feuerbach 1822-ben, tőlük függetlenül, azt is felfedezte, hogy ez a kör érinti a háromszög beírt körét és mindhárom hozzáírt körét. Ezért nevezzük a magyar szakirodalomban is többnyire Feuerbach-körnek.</p>
+</div>
+
+<h2>Kidolgozott példák</h2>
+
+<div class="box example" data-title="a 13–14–15-ös háromszög">
+  <p><strong>Feladat.</strong> Egy háromszög csúcsai $A(5;\,12)$, $B(0;\,0)$, $C(14;\,0)$ (oldalai $13$, $14$, $15$). Határozzuk meg a körülírt kör középpontját, a magasságpontot, és a Feuerbach-kör középpontját és sugarát!</p>
+  <p><strong>Ötlet.</strong> A magasságpontot két magasságvonal metszéspontjaként is kiszámolhatnánk, de az $\vek{AM} = 2\,\vek{OF_a}$ tétellel $O$-ból azonnal megkapjuk.</p>
+  <p><strong>Megoldás.</strong> A $BC$ oldal felező merőlegese az $x = 7$ egyenes, tehát $O(7;\,y)$. Az $OB = OA$ feltételből
+  $$\begin{aligned} 49 + y^2 &= (7-5)^2 + (y-12)^2 \\ &= 148 - 24y + y^2, \end{aligned}$$
+  ahonnan $y = \tfrac{33}{8}$. Tehát $O\left(7;\,\tfrac{33}{8}\right)$, és $R^2 = 49 + \tfrac{1089}{64} = \tfrac{4225}{64}$, azaz $R = \tfrac{65}{8}$.</p>
+  <p>$F_a = (7;\,0)$, így $\vek{OF_a} = \left(0;\,-\tfrac{33}{8}\right)$, és $\vek{AM} = 2\,\vek{OF_a} = \left(0;\,-\tfrac{33}{4}\right)$. Ezért
+  $$M = \left(5;\; 12 - \tfrac{33}{4}\right) = \left(5;\,\tfrac{15}{4}\right).$$
+  <em>Ellenőrzés:</em> a $B$-ből induló magasság merőleges az $\vek{AC} = (9;\,-12)$ vektorra, egyenlete $9x - 12y = 0$; ezen $x = 5$-nél $y = \tfrac{45}{12} = \tfrac{15}{4}$. Valóban ez adódik.</p>
+  <p>A Feuerbach-kör középpontja $N = \left(\tfrac{7+5}{2};\, \tfrac{33/8 + 15/4}{2}\right) = \left(6;\,\tfrac{63}{16}\right)$, sugara $\tfrac R2 = \tfrac{65}{16}$. <em>Ellenőrzés:</em> a $T_a(5;\,0)$ talppont távolsága $N$-től $\sqrt{1 + \left(\tfrac{63}{16}\right)^2} = \sqrt{\tfrac{4225}{256}} = \tfrac{65}{16}$. A súlypont $S\left(\tfrac{19}{3};\,4\right)$; valóban $O + \tfrac13\,\vek{OM} = \left(7 - \tfrac23;\, \tfrac{33}{8} - \tfrac18\right) = \left(\tfrac{19}{3};\,4\right)$.</p>
+</div>
+
+<div class="box example" data-title="AM, BC és R kapcsolata">
+  <p><strong>Feladat.</strong> (a) Egy háromszög körülírt körének sugara $R = 6{,}5$&nbsp;cm, a $BC$ oldal $12$&nbsp;cm. Milyen messze van az $A$ csúcs a magasságponttól? (b) Bizonyítsuk be, hogy bármely háromszögben $AM^2 + BC^2 = 4R^2$. (c) Egy hegyesszögű háromszögben $AM = BC$. Mekkora az $\alpha$ szög?</p>
+  <p><strong>Megoldás.</strong> Az $OF_aB$ háromszög derékszögű ($OF_a \perp BC$), átfogója $OB = R$, egyik befogója $F_aB = \tfrac{BC}{2}$. Pitagorasz tétele szerint
+  $$OF_a^2 = R^2 - \frac{BC^2}{4}.$$
+  (a) $OF_a^2 = 42{,}25 - 36 = 6{,}25$, $OF_a = 2{,}5$&nbsp;cm, tehát $AM = 2\cdot OF_a = 5$&nbsp;cm.</p>
+  <p>(b) $AM^2 = 4\cdot OF_a^2 = 4R^2 - BC^2$, amit bizonyítani kellett. (Ha $O = F_a$, a derékszögű háromszög elfajul, de ekkor $BC = 2R$ és $AM = 0$, tehát az egyenlőség akkor is igaz.)</p>
+  <p>(c) Ha $AM = BC$, akkor $OF_a = \tfrac{AM}{2} = \tfrac{BC}{2} = F_aB$. Az $OF_aB$ derékszögű háromszög tehát egyenlő szárú, így $\angle BOF_a = 45^\circ$, és mivel $OF_a$ a $BOC$ egyenlő szárú háromszög szimmetriatengelye, $\angle BOC = 90^\circ$. Hegyesszögű háromszögben $O$ a háromszög belsejében van, így $A$ és $O$ a $BC$ egyenes ugyanazon oldalán van, és a kerületi szögek tétele szerint $\alpha = \tfrac12\angle BOC = 45^\circ$.</p>
+  <p><strong>Mire figyeljünk?</strong> Tompaszögű $\alpha$ esetén $A$ a rövidebb $BC$ íven van, és $\alpha = 180^\circ - 45^\circ = 135^\circ$ is lehetséges. Az $AM = 2\cdot OF_a$ összefüggés csak a <em>szakaszok hosszáról</em> szól; hogy a csúcs melyik íven van, azt külön kell vizsgálni.</p>
+</div>
+
+<div class="box example" data-title="mikor párhuzamos az Euler-egyenes egy oldallal?">
+  <p><strong>Feladat</strong> (közismert versenyfeladat). Bizonyítsuk be, hogy egy nem szabályos, hegyesszögű háromszög Euler-egyenese pontosan akkor párhuzamos a $BC$ oldallal, ha $\tg\beta\cdot\tg\gamma = 3$.</p>
+  <p><strong>Ötlet.</strong> Az $OM$ egyenes akkor párhuzamos $BC$-vel, ha $O$ és $M$ <em>ugyanolyan messze</em> van a $BC$ egyenestől (és ugyanazon az oldalán). Az $O$ távolságát az $AM = 2\cdot OF_a$ tétel kifejezi $AM$-mel, $M$ távolsága pedig $MT_a$. Mindkettő az $AT_a$ magasságon mérhető – a feladat egyetlen szakasz arányára redukálódik.</p>
+  <p><strong>Megoldás.</strong> Hegyesszögű háromszögben $O$ és $M$ is a háromszög belsejében van, tehát a $BC$ egyenesnek ugyanazon az oldalán, és $M$ az $AT_a$ szakaszon van. Mivel $O \ne M$, az $OM$ egyenes pontosan akkor párhuzamos $BC$-vel, ha a két pont $BC$-től mért távolsága egyenlő:
+  $$\begin{aligned} &OF_a = MT_a \\ \iff\ &\tfrac12\,AM = MT_a \\ \iff\ &AT_a = AM + MT_a = 3\cdot MT_a. \end{aligned}$$
+  Számoljuk ki az $\tfrac{AT_a}{MT_a}$ arányt a szögekkel! Az $ABT_a$ derékszögű háromszögben $AT_a = BT_a\cdot\tg\beta$. A $BMT_a$ derékszögű háromszögben a $B$-nél lévő szög $\angle T_bBC = 90^\circ - \gamma$ (a $BT_bC$ háromszög derékszögű), így
+  $$MT_a = BT_a\cdot\tg(90^\circ - \gamma) = \frac{BT_a}{\tg\gamma}.$$
+  Tehát
+  $$\frac{AT_a}{MT_a} = \tg\beta\cdot\tg\gamma,$$
+  és a feltétel $\tg\beta\cdot\tg\gamma = 3$. Az átalakítások mind ekvivalensek voltak, így az állítás mindkét irányban igaz.</p>
+  <p><strong>Megjegyzések.</strong> Például $\beta = 45^\circ$ és $\tg\gamma = 3$ (azaz $\gamma \approx 71{,}57^\circ$, $\alpha \approx 63{,}43^\circ$) ilyen háromszöget ad. A szabályos háromszögben is $\tg 60^\circ\cdot\tg 60^\circ = 3$ – de ott nincs Euler-egyenes, ezért kellett kizárni. Útközben egy önmagában is hasznos összefüggést kaptunk: hegyesszögű háromszögben $AT_a : MT_a = \tg\beta\cdot\tg\gamma$.</p>
+</div>
+
+<div class="box example" data-title="szerkesztés A-ból, O-ból és M-ből">
+  <p><strong>Feladat.</strong> Szerkesszük meg az $ABC$ háromszöget, ha adott az $A$ csúcsa, a körülírt kör $O$ középpontja és az $M$ magasságpont ($M \ne A$)!</p>
+  <p><strong>Elemzés.</strong> A körülírt kör azonnal megvan: $O$ középpontú, $OA$ sugarú kör. A $BC$ oldal ennek egy húrja; ha ismernénk a felezőpontját, a húr egyértelmű volna (a húr merőleges a középpontot a felezőponttal összekötő szakaszra). A felezőpontot pedig az $\vek{AM} = 2\,\vek{OF_a}$ tétel adja: $F_a$ az a pont, amelybe $O$-t az $\tfrac12\,\vek{AM}$ vektorral eltolva jutunk.</p>
+  <p><strong>Szerkesztés.</strong></p>
+  <ol>
+    <li>Megrajzoljuk a $k$ kört ($O$ középpont, $OA$ sugár).</li>
+    <li>Megszerkesztjük az $AM$ szakasz $K_a$ felezőpontját, majd $O$-t eltoljuk a $\vek{AK_a}$ vektorral (párhuzamos szerkesztésével vagy szakaszmásolással): ez $F_a$.</li>
+    <li>$F_a$-n át merőlegest állítunk az $AM$ egyenesre; ez metszi $k$-t a $B$ és $C$ pontban.</li>
+  </ol>
+  <p><strong>Bizonyítás.</strong> $A$, $B$, $C$ a $k$ körön van, így $O$ az $ABC$ háromszög körülírt körének középpontja. Mivel $BC \perp AM \parallel OF_a$, az $OF_a$ merőleges a $BC$ húrra, tehát $F_a$ a $BC$ felezőpontja. Ha $M'$ az $ABC$ háromszög magasságpontja, akkor a tétel szerint $\vek{AM'} = 2\,\vek{OF_a} = \vek{AM}$, azaz $M' = M$.</p>
+  <p><strong>Diszkusszió.</strong> A merőleges egyenes pontosan akkor metszi $k$-t két pontban, ha $OF_a \lt R$, azaz $AM \lt 2R = 2\cdot OA$. Ha $AM = 2\cdot OA$, az egyenes érinti a kört, és nincs háromszög; ha $AM \gt 2\cdot OA$, nem is metszi. Végül ki kell zárni azt az esetet, amikor a kapott $B$ vagy $C$ egybeesik $A$-val, azaz amikor a merőleges átmegy $A$-n. Ez pontosan akkor történik, ha $AF_a \perp AM$. Legyen $O_1$ az $O$ pont $A$-ra vonatkozó tükörképe; ekkor $\vek{O_1K_a} = \vek{O_1A} + \vek{AK_a} = \vek{AO} + \vek{OF_a} = \vek{AF_a}$, tehát $AF_a \perp AM$ pontosan akkor, ha $O_1K_a \perp AM$, vagyis ha $O_1$ az $AM$ szakasz felező merőlegesén van: $O_1M = O_1A = OA$. Ha tehát $M$ az $O_1$ középpontú, $OA$ sugarú körön van, nincs megoldás. Minden más esetben pontosan egy háromszög van (a $B$ és $C$ betű felcserélésétől eltekintve).</p>
+</div>
+
+<h2>Gyakori hibák</h2>
+<div class="box warn">
+  <ul>
+    <li><strong>Rossz oldal.</strong> $AM$ az $O$ pontnak a <em>szemközti</em> oldaltól, $BC$-től való távolságával van kapcsolatban: $AM = 2\cdot OF_a$, nem $2\cdot OF_b$ vagy $2\cdot OF_c$.</li>
+    <li><strong>Fordított arány.</strong> Az Euler-egyenesen $S$ az $O$-hoz van közelebb: $OS : SM = 1 : 2$. Jó ellenőrzés: a $-\tfrac12$ arányú hasonlóság $M$-et viszi $O$-ba, nem fordítva.</li>
+    <li><strong>A Feuerbach-kör középpontja nem $S$ és nem $O$</strong>, hanem az $OM$ szakasz felezőpontja. Az $S$ pont soha nincs rajta a Feuerbach-körön: $S$ az $F_aF_bF_c$ háromszögnek is súlypontja, tehát annak belsejében van, ez a háromszög pedig a Feuerbach-körbe van írva, így $S$ mindig a kör belsejében van.</li>
+    <li><strong>Tompaszögű háromszög.</strong> Itt $M$ és $O$ a háromszögön kívül van, a talppontok egy része az oldalak meghosszabbításán. A vektoros tételek változatlanul érvényesek, de a szögekre vonatkozó következtetéseknél (például „$\alpha = \tfrac12\angle BOC$”) külön meg kell nézni, melyik íven van a csúcs.</li>
+    <li><strong>Szabályos háromszög.</strong> Ott $O = S = M = N$, „Euler-egyenes” nincs; egy olyan bizonyítás, amely az $OM$ egyenest használja, ezt az esetet külön kell kezelnie.</li>
+  </ul>
+</div>
+
+<details class="more"><summary>Kitekintés: a Feuerbach-tétel és ami még jön</summary>
+  <p>Feuerbach tétele szerint a kilenc pont köre <strong>érinti</strong> a háromszög beírt körét és mindhárom hozzáírt körét. Ezt a tételt az inverzió segítségével lehet a legszebben bebizonyítani – erre a 7. szinten kerül sor. A Feuerbach-kör és a körülírt kör közötti két középpontos hasonlóságot (az $M$, illetve az $S$ középpontút) a középpontos hasonlóságról szóló versenyszintű leckében újra elővesszük, a vektoros és a koordinátás módszerről szóló leckében pedig látni fogjuk, hogy az Euler-egyenes egy rövid vektoros számolással is kijön.</p>
+</details>
+
+<h2>Feladatok</h2>
+
+<div class="exercise" data-difficulty="1">
+  <p>Egy háromszögben a körülírt kör középpontja és a magasságpont távolsága $OM = 12$&nbsp;cm. Milyen messze van a súlypont a Feuerbach-kör középpontjától?</p>
+  <div class="check" data-answer="2" data-label="$SN =$" data-unit="cm"></div>
+  <details class="hint"><p>Rajzold fel a négy pontot egy egyenesen, és használd az $OS : SN : NM = 2 : 1 : 3$ arányt!</p></details>
+  <details class="solution"><p>$OS = \tfrac13\,OM = 4$&nbsp;cm, és $N$ az $OM$ felezőpontja, így $ON = 6$&nbsp;cm. $S$ az $O$ és $N$ között van, tehát $SN = ON - OS = 6 - 4 = 2$&nbsp;cm. (Az arány szerint is: $OM$ hat egyenlő részre oszlik, és $SN$ ezek közül egy.)</p></details>
+</div>
+
+<div class="exercise" data-difficulty="1">
+  <p>Egy háromszög csúcsai $A(0;\,0)$, $B(6;\,0)$, $C(2;\,4)$. Határozd meg a körülírt kör $O$ középpontját, az $M$ magasságpontot, az $S$ súlypontot és a Feuerbach-kör $N$ középpontját! Mekkora a Feuerbach-kör sugara?</p>
+  <div class="check" data-answer="sqrt(10)/2" data-tol="1e-3" data-label="$r_F =$"></div>
+  <details class="hint"><p>$O$ az $x = 3$ egyenesen van. $M$-et kaphatod az $\vek{CM} = 2\,\vek{OF_c}$ összefüggésből.</p></details>
+  <details class="solution">
+    <p>Az $AB$ oldal felező merőlegese $x = 3$, így $O(3;\,y)$, és $OA = OC$ miatt $9 + y^2 = 1 + (4 - y)^2 = 17 - 8y + y^2$, tehát $y = 1$: $O(3;\,1)$, $R = \sqrt{10}$.</p>
+    <p>$F_c = (3;\,0)$, $\vek{OF_c} = (0;\,-1)$, így $\vek{CM} = (0;\,-2)$ és $M = (2;\,2)$. (Ellenőrzés: az $A$-ból induló magasság merőleges $\vek{BC} = (-4;\,4)$-re, egyenlete $y = x$, és $M$ rajta van.)</p>
+    <p>$S = \left(\tfrac{0+6+2}{3};\,\tfrac{0+0+4}{3}\right) = \left(\tfrac83;\,\tfrac43\right)$, és valóban $O + \tfrac13\,\vek{OM} = \left(3 - \tfrac13;\, 1 + \tfrac13\right)$. $N$ az $OM$ felezőpontja: $N\left(\tfrac52;\,\tfrac32\right)$, a sugár $\tfrac R2 = \tfrac{\sqrt{10}}{2} \approx 1{,}581$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="1">
+  <p>Egy háromszög körülírt körének sugara $6$&nbsp;cm, a $BC$ oldala $8$&nbsp;cm. Milyen messze van az $A$ csúcs a magasságponttól?</p>
+  <div class="check" data-answer="4*sqrt(5)" data-tol="1e-3" data-label="$AM =$" data-unit="cm"></div>
+  <details class="solution"><p>Az $OF_aB$ derékszögű háromszögben $OF_a = \sqrt{R^2 - (BC/2)^2} = \sqrt{36 - 16} = \sqrt{20} = 2\sqrt5$&nbsp;cm. Így $AM = 2\cdot OF_a = 4\sqrt5 \approx 8{,}94$&nbsp;cm. (Az $AM^2 + BC^2 = 4R^2$ képlettel: $AM^2 = 144 - 64 = 80$.)</p></details>
+</div>
+
+<div class="exercise" data-difficulty="1">
+  <p>Melyik állítás igaz minden (nem szabályos) háromszögre?</p>
+  <ul class="mc">
+    <li data-correct>A Feuerbach-kör középpontja az $OM$ szakasz felezőpontja.</li>
+    <li>A Feuerbach-kör középpontja a súlypont.</li>
+    <li data-correct>Az $S$ pont az $OM$ szakaszon van, és $OS : SM = 1 : 2$.</li>
+    <li>Az $AM$ szakasz kétszerese az $O$ pont és az $AB$ egyenes távolságának.</li>
+    <li>A Feuerbach-kör középpontja mindig a háromszög belsejében van.</li>
+  </ul>
+  <details class="solution">
+    <p>Az első és a harmadik állítás a lecke tételei. A második hamis: $N$ az Euler-egyenesen van, de $SN = \tfrac12\,OS \ne 0$. A negyedik hamis: $AM$ az $O$-nak a <em>szemközti</em> $BC$ oldaltól mért távolságának kétszerese.</p>
+    <p>Az ötödik is hamis. Ellenpélda: $A(0;\,0{,}5)$, $B(-1;\,0)$, $C(1;\,0)$ (tompaszögű háromszög). Itt $O(0;\,-0{,}75)$ és $M(0;\,2)$, így $N(0;\,0{,}625)$, ami magasabban van, mint az $A$ csúcs: a háromszögön kívül esik.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="bizonyítás">
+  <p>Bizonyítsd be, hogy a $K_aK_bK_c$ háromszög egybevágó a középvonal-háromszöggel ($F_aF_bF_c$), és hogy oldalai párhuzamosak az $ABC$ háromszög oldalaival!</p>
+  <details class="hint"><p>Melyik pont felezi az $F_aK_a$, $F_bK_b$, $F_cK_c$ szakaszokat?</p></details>
+  <details class="solution">
+    <p>A kilenc pont köréről szóló tétel bizonyításában láttuk, hogy az $F_aK_a$, $F_bK_b$, $F_cK_c$ szakaszoknak közös felezőpontja van, a Feuerbach-kör $N$ középpontja. Az $N$-re vonatkozó középpontos tükrözés tehát $F_a$-t $K_a$-ba, $F_b$-t $K_b$-be, $F_c$-t $K_c$-be viszi. A középpontos tükrözés egybevágósági transzformáció, így az $F_aF_bF_c$ és a $K_aK_bK_c$ háromszög egybevágó.</p>
+    <p>A párhuzamosság: $K_b$ és $K_c$ a $BM$, illetve $CM$ szakasz felezőpontja, így $K_bK_c$ a $BCM$ háromszög középvonala, tehát $K_bK_c \parallel BC$, és $K_bK_c = \tfrac12\,BC$. Ugyanígy a másik két oldalra. (Másképp: az $M$ középpontú, $\tfrac12$ arányú hasonlóság $ABC$-t $K_aK_bK_c$-be viszi.)</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Egy háromszögben az $A$ csúcs és a magasságpont távolsága egyenlő a körülírt kör sugarával: $AM = R$. Mekkora lehet az $\alpha$ szög? Add meg az összes lehetséges értéket fokban, pontosvesszővel elválasztva!</p>
+  <div class="check" data-type="set" data-answer="60;120" data-label="$\alpha =$" data-unit="°"></div>
+  <details class="hint"><p>$OF_a = \tfrac R2$. Mekkora ekkor a $BOF_a$ szög?</p></details>
+  <details class="solution">
+    <p>$AM = 2\cdot OF_a$ miatt $OF_a = \tfrac R2 \gt 0$. Az $OF_aB$ derékszögű háromszögben $\cos\angle BOF_a = \dfrac{OF_a}{OB} = \dfrac12$, így $\angle BOF_a = 60^\circ$, és (mivel $OF_a$ a $BOC$ egyenlő szárú háromszög szimmetriatengelye) $\angle BOC = 120^\circ$.</p>
+    <p>Ha $A$ a $BC$ egyenesnek ugyanazon az oldalán van, mint $O$ (azaz $A$ a hosszabb $BC$ íven), akkor a kerületi szögek tétele szerint $\alpha = \tfrac12\cdot 120^\circ = 60^\circ$. Ha a másik oldalán van (a rövidebb $BC$ íven), akkor az $A$-t nem tartalmazó $BC$ ívhez $360^\circ - 120^\circ = 240^\circ$-os középponti szög tartozik, így $\alpha = \tfrac12\cdot 240^\circ = 120^\circ$. ($O$ nem lehet a $BC$ egyenesen, mert $OF_a \ne 0$.)</p>
+    <p>Mindkét eset meg is valósul: $\alpha = 60^\circ$ például a szabályos háromszögben ($AM = \tfrac23$ magasság $= R$), $\alpha = 120^\circ$ pedig az olyan egyenlő szárú háromszögben, amelynek szárszöge $120^\circ$. A lehetséges értékek: $60^\circ$ és $120^\circ$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Egy háromszögben $\beta = 60^\circ$ és $\gamma = 45^\circ$. Milyen arányban osztja a magasságpont az $A$-ból induló $AT_a$ magasságot? Add meg az $AM : MT_a$ arány értékét!</p>
+  <div class="check" data-answer="sqrt(3)-1" data-tol="1e-3" data-label="$AM : MT_a =$"></div>
+  <details class="hint"><p>A párhuzamos Euler-egyenesről szóló kidolgozott példában kiszámoltuk az $AT_a : MT_a$ arányt.</p></details>
+  <details class="solution"><p>A háromszög hegyesszögű ($\alpha = 75^\circ$), így $M$ az $AT_a$ szakaszon van. A kidolgozott példa szerint $AT_a : MT_a = \tg\beta\cdot\tg\gamma = \sqrt3\cdot 1 = \sqrt3$. Mivel $AM = AT_a - MT_a$,
+  $$\frac{AM}{MT_a} = \frac{AT_a}{MT_a} - 1 = \sqrt3 - 1 \approx 0{,}732.$$
+  A magasságpont tehát közelebb van az $A$ csúcshoz, mint a talpponthoz.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="bizonyítás">
+  <p>Bizonyítsd be, hogy egy nem szabályos háromszög Euler-egyenese pontosan akkor megy át az $A$ csúcson, ha $AB = AC$ vagy $\alpha = 90^\circ$!</p>
+  <details class="hint"><p>Az Euler-egyenesen rajta van $S$ is, és $S \ne A$. Melyik egyenes tehát az Euler-egyenes, ha átmegy $A$-n?</p></details>
+  <details class="solution">
+    <p><em>Elégségesség.</em> Ha $\alpha = 90^\circ$, akkor $M = A$, így $A$ az $OM$ egyenesen van. Ha $AB = AC$, akkor a háromszög szimmetriatengelye (a $BC$ felező merőlegese, amely átmegy $A$-n) tartalmazza $O$-t (felező merőleges), $M$-et (ez egyben az $A$-ból induló magasságvonal) és $S$-et (egyben súlyvonal is); tehát az Euler-egyenes maga a tengely, és átmegy $A$-n.</p>
+    <p><em>Szükségesség.</em> Tegyük fel, hogy $A$ rajta van az $e$ Euler-egyenesen. $S$ is rajta van, és $S \ne A$ ($S$ a háromszög belső pontja). Két pont egyértelműen meghatároz egy egyenest, ezért $e$ az $AS$ egyenes, azaz az $AF_a$ súlyvonal egyenese. Így $O$ rajta van az $AF_a$ egyenesen.</p>
+    <ul>
+      <li>Ha $O \ne F_a$, akkor az $AF_a$ egyenes egybeesik az $OF_a$ egyenessel, vagyis a $BC$ felező merőlegesével. Tehát $A$ a $BC$ felező merőlegesén van: $AB = AC$.</li>
+      <li>Ha $O = F_a$, akkor a $BC$ oldal a körülírt kör átmérője, és Thalész tétele szerint $\alpha = 90^\circ$.</li>
+    </ul>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="bizonyítás">
+  <p>Bizonyítsd be, hogy a Feuerbach-kör pontosan akkor megy át az $A$ csúcson, ha $\alpha = 90^\circ$!</p>
+  <details class="hint"><p>Melyek a Feuerbach-kör és az $AB$ egyenes közös pontjai? Használd, hogy $F_cK_c$ a kör átmérője!</p></details>
+  <details class="solution">
+    <p>Ha $\alpha = 90^\circ$, akkor a $B$-ből induló magasság maga a $BA$ befogó, így $T_b = A$, és $A$ rajta van a körön.</p>
+    <p>Fordítva: először megmutatjuk, hogy a Feuerbach-körnek és az $AB$ egyenesnek csak az $F_c$ és a $T_c$ pont lehet a közös pontja. A kör egyik átmérője $F_cK_c$, ahol $F_c$ az $AB$ egyenesen van, $K_c$ pedig a $C$-ből induló magasságvonalon, amely $T_c$-ben merőleges $AB$-re. Ha $X$ az $AB$ egyenes egy $F_c$-től és $K_c$-től különböző pontja a körön, akkor Thalész tétele szerint $\angle F_cXK_c = 90^\circ$, tehát $K_cX \perp AB$, és így $X$ a $K_c$-ből $AB$-re bocsátott merőleges talppontja, azaz $X = T_c$. (Ha pedig $K_c$ maga is $AB$-n van, akkor $K_c = T_c$.) Tehát a kör és az $AB$ egyenes közös pontjai csak $F_c$ és $T_c$ lehetnek.</p>
+    <p>Ha $A$ a körön van, akkor $A$ ezek egyike. $A \ne F_c$, tehát $A = T_c$, vagyis a $C$-ből induló magasság talppontja $A$: $CA \perp AB$, azaz $\alpha = 90^\circ$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="APMO 2004/2">
+  <p>Legyen $O$ a körülírt kör középpontja, $M$ a magasságpont egy hegyesszögű $ABC$ háromszögben. Bizonyítsd be, hogy az $AOM$, $BOM$ és $COM$ háromszög közül az egyiknek a területe egyenlő a másik kettő területének összegével!</p>
+  <details class="hint"><p>A három háromszögnek közös az $OM$ oldala, így a területük a csúcsnak az $OM$ egyenestől mért távolságán múlik. Melyik nevezetes pont van még rajta ezen az egyenesen?</p></details>
+  <details class="hint"><p>Vegyél fel koordináta-rendszert úgy, hogy az $x$-tengely az Euler-egyenes legyen, és írd fel a súlypont második koordinátáját!</p></details>
+  <details class="solution">
+    <p>Ha a háromszög szabályos, akkor $O = M$, mindhárom „háromszög” elfajuló, a területük $0$, és az állítás nyilván igaz. A továbbiakban $O \ne M$; jelölje $e$ az Euler-egyenest.</p>
+    <p><strong>Ötlet.</strong> A három háromszögnek közös oldala $OM$, ezért ha $d_X$ jelöli az $X$ pont távolságát az $e$ egyenestől, akkor
+    $$T_{XOM} = \tfrac12\cdot OM\cdot d_X$$ ($X = A$, $B$, $C$).
+    Elég tehát megmutatni, hogy a $d_A$, $d_B$, $d_C$ távolságok közül az egyik a másik kettő összege. Ehhez az Euler-egyenes tételéből azt használjuk, hogy $S$ is rajta van $e$-n.</p>
+    <p><strong>Megoldás.</strong> Vegyünk fel derékszögű koordináta-rendszert úgy, hogy az $x$-tengely az $e$ egyenes legyen, és legyenek a csúcsok $A(x_1;\,y_1)$, $B(x_2;\,y_2)$, $C(x_3;\,y_3)$. Ekkor $d_A = \abs{y_1}$, $d_B = \abs{y_2}$, $d_C = \abs{y_3}$. A súlypont második koordinátája $\tfrac{y_1 + y_2 + y_3}{3}$, és mivel $S$ az $x$-tengelyen van, ez $0$:
+    $$y_1 + y_2 + y_3 = 0.$$
+    A három szám közül kettő azonos előjelű (vagyis mindkettő $\ge 0$, vagy mindkettő $\le 0$); a betűzést választhatjuk úgy, hogy ez $y_2$ és $y_3$ legyen. Ekkor
+    $$\abs{y_1} = \abs{y_2 + y_3} = \abs{y_2} + \abs{y_3},$$
+    azaz $d_A = d_B + d_C$. Mindkét oldalt $\tfrac12\cdot OM$-mel szorozva $T_{AOM} = T_{BOM} + T_{COM}$.</p>
+    <p><em>Megjegyzés.</em> A hegyesszögűséget nem használtuk ki: az állítás minden háromszögre igaz. A geometriai tartalom: a $B$ és a $C$ csúcs az $e$ egyenes ugyanazon oldalán van, $A$ a másikon (vagy valamelyik csúcs magán $e$-n), és $d_A = d_B + d_C$ abból következik, hogy $AS = 2\cdot SF_a$, illetve hogy $F_a$ távolsága $e$-től a $d_B$ és $d_C$ számtani közepe.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="bizonyítás; klasszikus">
+  <p>Legyen az $ABC$ háromszög nem derékszögű, magasságpontja $M$.</p>
+  <ol type="a">
+    <li>Bizonyítsd be, hogy a $BCM$ háromszög magasságpontja $A$, és hogy a $BCM$ háromszög Feuerbach-köre ugyanaz, mint az $ABC$ háromszögé!</li>
+    <li>Következtesd ki, hogy a $BCM$ háromszög körülírt körének sugara is $R$, és hogy a középpontja az $O$ pont $BC$ egyenesre vonatkozó tükörképe!</li>
+  </ol>
+  <details class="hint"><p>(a) Három pont egyértelműen meghatároz egy kört. (b) A $BCM$ háromszögben is igaz, hogy a Feuerbach-kör középpontja a körülírt kör középpontját és a magasságpontot összekötő szakasz felezőpontja.</p></details>
+  <details class="solution">
+    <p>(a) Mivel a háromszög nem derékszögű, $M$ különbözik a csúcsoktól, és nincs a $BC$ egyenesen (különben a $B$-ből vagy $C$-ből induló magasságvonal maga a $BC$ oldal volna), tehát $BCM$ valódi háromszög. A $BA$ egyenes merőleges a $CM$ egyenesre (ez a $C$-ből induló magasságvonal az $ABC$-ben), tehát $BA$ a $BCM$ háromszög $B$-ből induló magasságvonala. Ugyanígy $CA \perp BM$, tehát $CA$ a $C$-ből induló magasságvonal. Ezek metszéspontja $A$, így a $BCM$ háromszög magasságpontja $A$.</p>
+    <p>A $BCM$ háromszög oldalfelezőpontjai: a $BC$ felezőpontja $F_a$, a $CM$ felezőpontja $K_c$, az $MB$ felezőpontja $K_b$. Ez a három pont rajta van az $ABC$ háromszög Feuerbach-körén is. Mivel egy háromszög három oldalfelezőpontja nem esik egy egyenesre, a három pont egyetlen kört határoz meg; így a két Feuerbach-kör egybeesik.</p>
+    <p>(b) A $BCM$ háromszög Feuerbach-körének sugara a körülírt köre sugarának fele; ez a sugár $\tfrac R2$, tehát a $BCM$ körülírt körének sugara $R$. Jelölje $O'$ a $BCM$ háromszög körülírt körének középpontját. A $BCM$ háromszögre alkalmazva a tételt: a közös $N$ középpont az $O'A$ szakasz felezőpontja (hiszen $BCM$ magasságpontja $A$). Másrészt $N$ az $OM$ szakasz felezőpontja is. Az $AOO'M$ négyszög átlói, $AO'$ és $OM$, tehát felezik egymást, így $\vek{OO'} = \vek{AM} = 2\,\vek{OF_a}$. Ez azt jelenti, hogy $O'$ az $O$ pont tükörképe $F_a$-ra; mivel $OF_a \perp BC$, ez egyben az $O$ tükörképe a $BC$ egyenesre. (Ha $O = F_a$, a háromszög derékszögű volna.)</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="mértani hely; klasszikus">
+  <p>Egy $k$ kör ($O$ középpont, $R$ sugár) két rögzített pontja $B$ és $C$, ahol $BC$ nem átmérő. Az $A$ pont befutja a kör $B$-től és $C$-től különböző pontjait. Mi az $ABC$ háromszög (a) $M$ magasságpontjának, (b) a Feuerbach-kör $N$ középpontjának mértani helye?</p>
+  <details class="hint"><p>$\vek{AM} = 2\,\vek{OF_a}$, és $\vek{OF_a}$ nem függ $A$-tól!</p></details>
+  <details class="solution">
+    <p>(a) Legyen $\vec v = 2\,\vek{OF_a}$; ez a vektor csak $B$-től és $C$-től függ, $A$-tól nem. A tétel szerint $\vek{AM} = \vec v$, vagyis $M$ az $A$ pont $\vec v$ vektorral való eltoltja. Miközben $A$ befutja a $k$ kört (két pont kivételével), $M$ a $k$ kör $\vec v$-vel eltolt képét futja be: egy $R$ sugarú kört, amelynek középpontja $O + \vec v$, azaz az $O$ pont $F_a$-ra – és egyben a $BC$ egyenesre – vonatkozó tükörképe. Ez a kör nem más, mint $k$ tükörképe a $BC$ egyenesre; átmegy $B$-n és $C$-n. Az eltolás kölcsönösen egyértelmű, ezért pontosan a $B$ és $C$ eltoltjai ($B + \vec v$ és $C + \vec v$) maradnak ki. A mértani hely tehát ez a kör, e két pont kivételével.</p>
+    <p>(b) $N$ az $OM$ szakasz felezőpontja, és $NF_a = \tfrac R2$, hiszen $F_a$ a Feuerbach-körön van. $N$ tehát az $F_a$ középpontú, $\tfrac R2$ sugarú körön mozog. Ezt a kört be is futja: $N$ az $M$ pont képe az $O$ középpontú, $\tfrac12$ arányú hasonlóságnál, és az (a) részbeli kör képe éppen ez a kör (középpontja $O$ és $O + \vec v$ felezőpontja, azaz $F_a$, sugara $\tfrac R2$). A mértani hely ez a kör, két pont kivételével: azoké, amelyek az $A = B$, illetve $A = C$ helyzetnek felelnének meg (az $O$ pontnak a $B + \vec v$, illetve a $C + \vec v$ ponttal alkotott szakaszának felezőpontjai).</p>
+    <p><em>Megjegyzés.</em> Ugyanígy kapható, hogy az $S$ súlypont az $F_a$ középpontú, $\tfrac13$ arányú hasonlóságnál az $A$ képe ($\vek{F_aS} = \tfrac13\,\vek{F_aA}$), tehát $S$ egy $\tfrac R3$ sugarú körön mozog.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="bizonyítás">
+  <p>Egy hegyesszögű háromszögben jelölje $\omega$ az $AM$ átmérőjű kört (középpontja $K_a$). Bizonyítsd be, hogy</p>
+  <ol type="a">
+    <li>$T_b$ és $T_c$ rajta van $\omega$-n;</li>
+    <li>az $F_aT_b$ és az $F_aT_c$ egyenes érinti $\omega$-t;</li>
+    <li>a $K_aF_a$ egyenes merőlegesen felezi a $T_bT_c$ szakaszt.</li>
+  </ol>
+  <details class="hint"><p>(b) $F_aK_a$ a Feuerbach-kör átmérője, és $T_b$ a Feuerbach-körön van. (c) Melyik két pont van egyenlő távolságra $T_b$-től és $T_c$-től?</p></details>
+  <details class="solution">
+    <p>(a) $\angle AT_bM = 90^\circ$ (mert $M$ a $BT_b$ magasságon van), így Thalész tételének megfordítása szerint $T_b$ az $AM$ átmérőjű körön van. Ugyanígy $\angle AT_cM = 90^\circ$ miatt $T_c$ is.</p>
+    <p>(b) A Feuerbach-kör egyik átmérője $F_aK_a$, és $T_b$ rajta van a Feuerbach-körön. Hegyesszögű háromszögben $T_b$ különbözik $F_a$-tól és $K_a$-tól ($T_b$ az $AC$ oldalon, $K_a$ a háromszög belsejében van, $F_a$ pedig a $BC$ oldal belső pontja, amely nincs $AC$-n). Thalész tétele szerint tehát $\angle F_aT_bK_a = 90^\circ$, vagyis $F_aT_b \perp K_aT_b$. Mivel $K_aT_b$ az $\omega$ kör sugara, az $F_aT_b$ egyenes merőleges az érintési pontba húzott sugárra, tehát érinti $\omega$-t. Ugyanígy $F_aT_c$ is.</p>
+    <p>(c) $K_aT_b = K_aT_c$, mert mindkettő $\omega$ sugara. Másrészt $\angle BT_bC = \angle BT_cC = 90^\circ$, ezért $T_b$ és $T_c$ a $BC$ átmérőjű Thalész-körön van, amelynek középpontja $F_a$: $F_aT_b = F_aT_c$. A $K_a$ és az $F_a$ pont is egyenlő távol van $T_b$-től és $T_c$-től, tehát mindkettő a $T_bT_c$ szakasz felező merőlegesén van. Mivel $K_a \ne F_a$, a $K_aF_a$ egyenes maga a felező merőleges. (Ha $T_b = T_c$ volna, $T_b$ az $AB$ és $AC$ közös pontja, $A$ lenne – ez hegyesszögű háromszögben nem lehet.)</p>
+  </details>
+</div>
+
+<h2>Összefoglalás</h2>
+<div class="box summary">
+  <ul>
+    <li>$\vek{AM} = 2\,\vek{OF_a}$: az $A$ csúcs és a magasságpont távolsága kétszerese az $O$ pont és a $BC$ oldal távolságának. Bizonyítás: az $A$-val átellenes $A^*$ pontra $BMCA^*$ paralelogramma, így $OF_a$ az $AMA^*$ háromszög középvonala. Következmény: $AM^2 + BC^2 = 4R^2$.</li>
+    <li>Az $S$ középpontú, $-\tfrac12$ arányú középpontos hasonlóság $ABC$-t a középvonal-háromszögbe, a magasságvonalakat az oldalfelező merőlegesekbe, így $M$-et $O$-ba viszi. Ezért $O$, $S$, $M$ egy egyenesen van (Euler-egyenes), és $SM = 2\cdot OS$.</li>
+    <li>A kilenc pont – $F_a$, $F_b$, $F_c$, $T_a$, $T_b$, $T_c$, $K_a$, $K_b$, $K_c$ – egy körön van (Feuerbach-kör); $F_aK_a$, $F_bK_b$, $F_cK_c$ ennek átmérői.</li>
+    <li>A Feuerbach-kör középpontja az $OM$ szakasz $N$ felezőpontja, sugara $\tfrac R2$; az Euler-egyenesen $OS : SN : NM = 2 : 1 : 3$.</li>
+    <li>Az $M$ középpontú, $\tfrac12$ arányú hasonlóság a körülírt kört a Feuerbach-körbe viszi: az $M$-et a körülírt kör pontjaival összekötő szakaszok felezőpontjai éppen a Feuerbach-kör pontjai.</li>
+    <li>Módszer: nevezetes pontok közötti kapcsolatot keressünk középpontos hasonlósággal; az $\vek{AM} = 2\,\vek{OF_a}$ összefüggés távolságokat, szerkesztéseket és mértani helyeket is azonnal lefordít.</li>
+  </ul>
+</div>
+
+</main>
+</body>
+</html>

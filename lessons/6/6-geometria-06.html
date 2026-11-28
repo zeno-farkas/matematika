@@ -1,0 +1,768 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ptolemaiosz tétele és a Simson-egyenes</title>
+<link rel="stylesheet" href="../../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../vendor/jsxgraph/jsxgraph.css">
+<link rel="stylesheet" href="../../assets/css/main.css">
+<script defer src="../../vendor/katex/katex.min.js"></script>
+<script defer src="../../vendor/katex/contrib/auto-render.min.js"></script>
+<script defer src="../../vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../../curriculum/curriculum.js"></script>
+<script defer src="../../assets/js/app.js"></script>
+</head>
+<body data-lesson="6-geometria-06">
+<main class="lesson">
+
+<h1>Ptolemaiosz tétele és a Simson-egyenes</h1>
+<p class="lead">A húrnégyszögek két klasszikus tételét bizonyítjuk be. Ptolemaiosz tétele a négy oldal és a két átló hossza között ad egyenlőséget, a Simson-egyenes tétele pedig a kör egy pontjából az oldalegyenesekre bocsátott merőlegesek talppontjairól szól. Közben két általános módszert is megtanulunk: az irányított szögeket, amelyekkel a bizonyítás nem függ az ábrától, és a fantompont-módszert.</p>
+
+<h2>Miért érdekes?</h2>
+<p>Rajzolj egy szabályos $ABC$ háromszöget és a köré írt kört! Válassz egy $P$ pontot a $BC$ íven, azon, amelyik nem tartalmazza $A$-t, és mérd le a $PA$, $PB$, $PC$ távolságot. Bárhová teszed $P$-t, mindig
+$$PA = PB + PC$$
+jön ki. Miért? A három szakasz három különböző irányba mutat, a $PB + PC$ összeg nem „rakható össze” egyetlen egyenes mentén. Az egyenlőség mögött egy általános tétel áll, amely <em>minden</em> húrnégyszögre érvényes.</p>
+<p>Egy másik meglepetés: ha a háromszög köré írt kör egy $P$ pontjából merőlegest bocsátunk a három oldalegyenesre, akkor a három talppont mindig egy egyenesre esik. Ha $P$ a körön kívül vagy belül van, a talppontok háromszöget alkotnak. A kollinearitás tehát éppen a „körön van” tulajdonságot jellemzi.</p>
+<p>Mindkét tétel bizonyítása rövid, ha megvan a jó ötlet: egy ügyesen felvett segédpont, illetve néhány derékszögből adódó húrnégyszög. A Simson-egyenesnél viszont előjön egy kellemetlen probléma: a szögszámolás lépései attól függnek, hogyan helyezkednek el a pontok az ábrán. Ennek orvoslására vezetjük be az <strong>irányított szögeket</strong>.</p>
+
+<h2>Ptolemaiosz tétele</h2>
+<div class="box thm" data-title="Ptolemaiosz-tétel">
+  <p>Ha $ABCD$ húrnégyszög (a csúcsok ebben a sorrendben követik egymást a körön), akkor az átlók szorzata egyenlő a szemközti oldalak szorzatának összegével:
+  $$AC\cdot BD = AB\cdot CD + AD\cdot BC.$$</p>
+</div>
+
+<p><strong>Hogyan jöhetünk rá a bizonyításra?</strong> A tételben szakaszok <em>szorzatai</em> szerepelnek. A szakaszok arányát hasonló háromszögekből kapjuk, és egy arányegyenlőség keresztbe szorozva éppen két szorzat egyenlősége. Egy szorzat azonban nem lesz magától két szorzat összege. Az egyik szakaszt kell két részre vágnunk. Bontsuk fel a $BD$ átlót egy $K$ ponttal $BK$ és $KD$ részre, és próbáljuk elérni, hogy
+$$\begin{aligned}BK\cdot AC &= AB\cdot CD \quad\text{és}\\ KD\cdot AC &= AD\cdot BC\end{aligned}$$
+legyen. Összeadva éppen a tételt kapnánk. Az első egyenlőség arányként $BK : CD = AB : AC$. Ez akkor teljesül, ha az $ABK$ és az $ACD$ háromszög hasonló. A $K$ pontot tehát úgy kell felvenni, hogy ez a hasonlóság létrejöjjön. Az $ABK$ és $ACD$ háromszögnek egy szöge már most egyenlő: $\angle ABD = \angle ACD$, mert mindkettő az $AD$ húrhoz tartozó kerületi szög. Még egy szög kell: legyen $\angle BAK = \angle CAD$. A cél tehát megmondta, hol legyen a segédpont. Visszafelé gondolkodtunk, és ezt a gondolatot később módszerré is kifejlesztjük.</p>
+
+<figure class="geo" data-bbox="-4.3,3.8,4.3,-5.6" data-hint="Húzd a négy pontot a körön! Ha összekevered a sorrendjüket, a K pont eltűnik, és csak egyenlőtlenség marad.">
+  <script type="text/geo">
+    const r = 3, deg = Math.PI / 180;
+    const nofix = {fixed: true, highlight: false};
+    const k = b.create('circle', [[0, 0], r], {strokeColor: C.gray, ...nofix});
+    const mk = (t) => b.create('glider', [r * Math.cos(t * deg), r * Math.sin(t * deg), k], {name: '', size: 4});
+    const A = mk(205), B = mk(285), Cc = mk(35), D = mk(115);
+    const lab = (P, s) => b.create('text', [() => P.X() * 1.13, () => P.Y() * 1.13, s],
+      {anchorX: 'middle', anchorY: 'middle', fontSize: 16, ...nofix});
+    lab(A, 'A'); lab(B, 'B'); lab(Cc, 'C'); lab(D, 'D');
+    const pts = [A, B, Cc, D];
+    const conv = () => {
+      let s = 0;
+      for (let i = 0; i < 4; i++) {
+        const V = pts[i], W = pts[(i + 1) % 4], Z = pts[(i + 2) % 4];
+        const c = (W.X() - V.X()) * (Z.Y() - W.Y()) - (W.Y() - V.Y()) * (Z.X() - W.X());
+        s += c > 0 ? 1 : -1;
+      }
+      return Math.abs(s) === 4;
+    };
+    const Kc = () => {
+      if (!conv()) return [NaN, NaN];
+      const a1 = Math.atan2(Cc.Y() - A.Y(), Cc.X() - A.X()), a2 = Math.atan2(D.Y() - A.Y(), D.X() - A.X());
+      const ph = a2 - a1, ux = B.X() - A.X(), uy = B.Y() - A.Y();
+      const vx = ux * Math.cos(ph) - uy * Math.sin(ph), vy = ux * Math.sin(ph) + uy * Math.cos(ph);
+      const wx = D.X() - B.X(), wy = D.Y() - B.Y();
+      const det = -vx * wy + vy * wx;
+      if (Math.abs(det) < 1e-9) return [NaN, NaN];
+      const bx = B.X() - A.X(), by = B.Y() - A.Y();
+      const s = (-bx * wy + by * wx) / det;
+      return [A.X() + s * vx, A.Y() + s * vy];
+    };
+    b.create('polygon', [A, B, Cc, D], {fillColor: C.blue, fillOpacity: C.fill * 0.6, highlight: false,
+      vertices: {visible: false}, borders: {strokeColor: C.fg, strokeWidth: 2, highlight: false}});
+    b.create('segment', [A, Cc], {strokeColor: C.fg, strokeWidth: 1.5, ...nofix});
+    b.create('segment', [B, D], {strokeColor: C.fg, strokeWidth: 1.5, ...nofix});
+    const K = b.create('point', [() => Kc()[0], () => Kc()[1]], {name: 'K', size: 3, color: C.red, ...nofix,
+      label: {strokeColor: C.red, offset: [8, -10], fontSize: 15}});
+    b.create('segment', [A, K], {strokeColor: C.red, strokeWidth: 2, dash: 2, ...nofix});
+    b.create('nonreflexangle', [B, A, K], {radius: 1.1, name: '', fillColor: C.orange, strokeColor: C.orange, fillOpacity: 0.35, ...nofix});
+    b.create('nonreflexangle', [Cc, A, D], {radius: 0.8, name: '', fillColor: C.orange, strokeColor: C.orange, fillOpacity: 0.35, ...nofix});
+    const L = (P, Q) => P.Dist(Q);
+    const fm = (x) => x.toFixed(2).replace('.', ',');
+    const st = {fontSize: 15, anchorY: 'middle', ...nofix};
+    b.create('text', [-4.0, -3.85, () => 'AC·BD = ' + fm(L(A, Cc) * L(B, D))], st);
+    b.create('text', [-4.0, -4.5, () => 'AB·CD + AD·BC = ' + fm(L(A, B) * L(Cc, D) + L(A, D) * L(B, Cc))], st);
+    b.create('text', [-4.0, -5.15, () => conv()
+      ? 'Húrnégyszög: a két érték egyenlő.'
+      : 'A sorrend most nem A, B, C, D: AC·BD a kisebb.'], {...st, fontSize: 14, strokeColor: C.orange});
+  </script>
+  <figcaption>A segédpont: $K$ a $BD$ átlón, $\angle BAK = \angle CAD$ (a két narancssárga szög). A két szorzat a pontok mozgatása közben is egyenlő marad.</figcaption>
+</figure>
+
+<div class="box proof">
+  <p><strong>A segédpont felvétele.</strong> Mivel $ABCD$ konvex, az $AC$ átló a $BAD$ szög belsejében halad, így $\angle BAD = \angle BAC + \angle CAD$, és ezért $\angle CAD \lt \angle BAD$. Mérjük fel az $AB$ félegyenestől a $BAD$ szög belseje felé a $\angle CAD$ szöget. Az így kapott félegyenes a $BAD$ szög belsejében halad, ezért metszi a $BD$ szakaszt, egy $K$ belső pontjában. Tehát $\angle BAK = \angle CAD$, és $BK + KD = BD$.</p>
+  <p><strong>Első hasonlóság.</strong> Az $ABK$ és $ACD$ háromszögben
+  $$\angle BAK = \angle CAD \quad\text{(a felvétel miatt)},$$
+  $$\angle ABK = \angle ABD = \angle ACD,$$
+  mert $\angle ABD$ és $\angle ACD$ ugyanazon az $AD$ íven nyugvó kerületi szögek ($B$ és $C$ az $AD$ húr ugyanazon oldalán van). A két háromszög tehát hasonló, a megfelelő csúcsok $A \leftrightarrow A$, $B \leftrightarrow C$, $K \leftrightarrow D$. Ebből
+  $$\begin{gathered}\frac{AB}{AC} = \frac{BK}{CD}, \ \text{azaz}\\ BK\cdot AC = AB\cdot CD.\end{gathered}$$</p>
+  <p><strong>Második hasonlóság.</strong> Az $AKD$ és $ABC$ háromszögben
+  $$\begin{aligned}\angle KAD &= \angle BAD - \angle BAK\\ &= \angle BAD - \angle CAD = \angle BAC,\end{aligned}$$
+  $$\angle ADK = \angle ADB = \angle ACB,$$
+  ez utóbbi két szög az $AB$ íven nyugszik. Így $AKD \sim ABC$, a megfelelés $A \leftrightarrow A$, $K \leftrightarrow B$, $D \leftrightarrow C$, ezért
+  $$\begin{gathered}\frac{AD}{AC} = \frac{KD}{BC}, \ \text{azaz}\\ KD\cdot AC = AD\cdot BC.\end{gathered}$$</p>
+  <p><strong>Összegzés.</strong> A két egyenlőséget összeadva
+  $$AC\cdot(BK + KD) = AB\cdot CD + AD\cdot BC,$$
+  és $BK + KD = BD$ miatt éppen $AC\cdot BD = AB\cdot CD + AD\cdot BC$.</p>
+</div>
+
+<div class="box note">
+  <p>A $K$ pontot nem a feladat adta. Mi vettük fel, mégpedig úgy, hogy <em>egy</em> kívánt tulajdonsága legyen (az $ABK \sim ACD$ hasonlóság), és ebből kiderült a többi is: rajta van a $BD$ átlón, és $AKD \sim ABC$. Ez a gondolkodásmód a lecke egyik fő eszköze lesz; alább <em>fantompont-módszer</em> néven rendszerezzük.</p>
+</div>
+
+
+<h3>Mi a helyzet, ha a négyszög nem húrnégyszög?</h3>
+<p>A bizonyításban a kerületi szögek egyenlőségét használtuk ki ($\angle ABD = \angle ACD$). Ha a négy pont nincs egy körön, ez nem igaz, és a két oldal általában különböző. Kiderül, hogy az eltérés mindig egyirányú.</p>
+
+<div class="box thm" data-title="Ptolemaiosz-egyenlőtlenség">
+  <p>A sík bármely négy $A$, $B$, $C$, $D$ pontjára
+  $$AB\cdot CD + AD\cdot BC \ge AC\cdot BD.$$
+  Egyenlőség pontosan akkor áll fenn, ha a négy (különböző) pont</p>
+  <ul>
+    <li>egy körön van úgy, hogy körbejárva a sorrendjük $A, B, C, D$, vagy</li>
+    <li>egy egyenesen van úgy, hogy az $A$, $C$ pontpár „elválasztja” a $B$, $D$ párt: az $A$ és a $C$ közé a $B$ és a $D$ közül pontosan egy esik (például $A, B, C, D$ vagy $B, C, D, A$ sorrendben).</li>
+  </ul>
+</div>
+<p>Ezt a tételt most csak kimondjuk; teljes bizonyítását az inverzióról szóló 7. szintű leckében látjuk majd, ahol néhány sorban adódik. A feladatokban azonban már most használhatjuk. Két következménye különösen fontos.</p>
+<div class="box cor" data-title="Ptolemaiosz tételének megfordítása">
+  <p>Ha egy $ABCD$ konvex négyszögben $AC\cdot BD = AB\cdot CD + AD\cdot BC$, akkor $ABCD$ húrnégyszög.</p>
+</div>
+<p>Ez az egyenlőtlenség egyenlőségi esetéből közvetlenül következik, hiszen egy konvex négyszög csúcsai nem lehetnek egy egyenesen. A másik következmény az, hogy szorzatösszegekre becslést ad tetszőleges négy pontra, nem csak körön fekvőkre. Ezt a Pompeiu-tételnél és egy olimpiai feladatnál használjuk ki.</p>
+
+<details class="more"><summary>Kitekintés: honnan jön az egyenlőtlenség?</summary>
+  <p>Ugyanaz a segédpont működik, csak most nem esik feltétlenül a $BD$ szakaszra. Vegyük fel a $K$ pontot úgy, hogy az $ABK$ háromszög hasonló legyen az $ACD$ háromszöghöz, ugyanazzal a körüljárással (vagyis $\angle BAK = \angle CAD$ és $\angle ABK = \angle ACD$). Ekkor $BK = AB\cdot CD/AC$ és $AB : AC = AK : AD$. A $\angle BAC = \angle KAD$ szögegyenlőség miatt a „két oldal aránya és a közbezárt szög” alapeset szerint $AKD \sim ABC$, ezért $KD = AD\cdot BC/AC$. A $BKD$ háromszög-egyenlőtlenségből $BK + KD \ge BD$, és ezt $AC$-vel szorozva megkapjuk az állítást. Egyenlőség akkor van, ha $K$ a $BD$ szakaszon van, és ez azt jelenti, hogy $\angle ABD = \angle ACD$, vagyis $A$, $B$, $C$, $D$ egy körön van. A részletek (a körüljárás és az elfajuló esetek kezelése) a 7. szinten következnek.</p>
+</details>
+
+<div class="box warn">
+  <p><strong>Melyik szorzat melyik?</strong> A tételben a bal oldalon a két <em>átló</em> áll, a jobb oldalon a két pár <em>szemközti oldal</em>. Ezért mindig ellenőrizd, milyen sorrendben vannak a pontok a körön! Ha a körön a sorrend $A, C, B, D$, akkor $AB$ és $CD$ az átlók, és a tétel így szól: $AB\cdot CD = AC\cdot BD + AD\cdot BC$. Ha nem húrnégyszögre alkalmazzuk, csak egyenlőtlenséget kapunk, egyenlőséget nem.</p>
+</div>
+
+<h2>Szabályos háromszög körülírt köre</h2>
+<p>Most már bebizonyíthatjuk a bevezetőben talált összefüggést. Az állítás neve sok könyvben <em>van Schooten tétele</em>.</p>
+
+<div class="box thm" data-title="pont a szabályos háromszög körülírt körén">
+  <p>Ha $ABC$ szabályos háromszög, és $P$ a körülírt körének az $A$-t nem tartalmazó $BC$ ívén van, akkor
+  $$PA = PB + PC.$$</p>
+</div>
+
+<div class="box proof">
+  <p><strong>Első bizonyítás (Ptolemaiosz).</strong> A körön a pontok sorrendje $A, B, P, C$, tehát $ABPC$ húrnégyszög, átlói $AP$ és $BC$. Ptolemaiosz tétele szerint
+  $$AP\cdot BC = AB\cdot PC + AC\cdot BP.$$
+  Mivel $AB = BC = CA$, ezzel a közös oldalhosszal osztva $PA = PC + PB$.</p>
+</div>
+
+<figure class="svg small">
+  <svg viewBox="30 4 245 252" role="img" aria-label="Szabályos ABC háromszög a körülírt körével, P a BC íven. Az AP szakaszon Q pont, PQ egyenlő PB-vel, a BPQ háromszög szabályos.">
+    <circle cx="150" cy="130" r="105" fill="none" stroke="var(--fg-muted)" stroke-width="1.2"/>
+    <polygon points="150,25 59.1,182.5 240.9,182.5" fill="var(--def-soft)" stroke="currentColor" stroke-width="2"/>
+    <polygon points="59.1,182.5 177.2,231.4 160.5,104.7" fill="var(--example-soft)" stroke="var(--example)" stroke-width="1.8"/>
+    <line x1="177.2" y1="231.4" x2="150" y2="25" stroke="currentColor" stroke-width="1.8"/>
+    <line x1="177.2" y1="231.4" x2="240.9" y2="182.5" stroke="currentColor" stroke-width="1.8"/>
+    <line x1="59.1" y1="182.5" x2="160.5" y2="104.7" stroke="var(--example)" stroke-width="1.8"/>
+    <path d="M153.2,221.5 A26,26 0 0 1 173.8,205.6" fill="none" stroke="var(--orange)" stroke-width="1.6"/>
+    <path d="M173.8,205.6 A26,26 0 0 1 197.8,215.6" fill="none" stroke="var(--orange)" stroke-width="1.6"/>
+    <g fill="currentColor">
+      <circle cx="150" cy="25" r="3"/><circle cx="59.1" cy="182.5" r="3"/><circle cx="240.9" cy="182.5" r="3"/>
+      <circle cx="177.2" cy="231.4" r="3"/><circle cx="160.5" cy="104.7" r="3"/>
+    </g>
+    <g font-size="16" fill="currentColor" font-style="italic">
+      <text x="146" y="17">A</text><text x="40" y="190">B</text><text x="248" y="190">C</text>
+      <text x="183" y="250">P</text><text x="167" y="102">Q</text>
+    </g>
+    <g font-size="12" fill="var(--orange)">
+      <text x="140" y="203">60°</text><text x="190" y="196">60°</text>
+    </g>
+  </svg>
+  <figcaption>A második bizonyítás: $Q$ az $AP$ szakaszon, $PQ = PB$. A $BPQ$ háromszög szabályos, és az $ABQ$ háromszög egybevágó a $CBP$ háromszöggel.</figcaption>
+</figure>
+
+<div class="box proof">
+  <p><strong>Második bizonyítás (levágás).</strong> Az összeg helyett a hosszú szakaszt vágjuk két részre. Először: $\angle APB = \angle ACB = 60^\circ$, mert $P$ és $C$ az $AB$ húrnak ugyanazon az ívén van. Hasonlóan $\angle APC = \angle ABC = 60^\circ$. Az $ABP$ háromszögben $\angle PBA = \angle PBC + 60^\circ \gt 60^\circ$, ezért a vele szemközti $PA$ oldal hosszabb a $60^\circ$-nál kisebb $\angle PAB$-vel szemközti $PB$ oldalnál. Így a $PA$ szakaszon felvehetjük azt a $Q$ pontot, amelyre $PQ = PB$. Ez a pont az $ABC$ háromszög belsejébe esik. Ha ugyanis $X$ a $PA$ és a $BC$ metszéspontja, akkor a $PBX$ háromszögben $\angle BPX = 60^\circ$ és $\angle PBX = \angle PBC = \angle PAC \lt 60^\circ$, így $\angle PXB \gt 60^\circ$, és ezért $PB \gt PX$.</p>
+  <p>A $BPQ$ háromszög egyenlő szárú, szárszöge $\angle BPQ = 60^\circ$, ezért szabályos: $BQ = BP$ és $\angle QBP = 60^\circ$. Az $ABQ$ és $CBP$ háromszögben $AB = CB$, $BQ = BP$, és
+  $$\begin{aligned}\angle ABQ &= \angle ABC - \angle QBC = 60^\circ - \angle QBC\\ &= \angle QBP - \angle QBC = \angle CBP.\end{aligned}$$
+  A „két oldal és a közbezárt szög” alapeset szerint a két háromszög egybevágó, így $AQ = CP$. Végül $PA = PQ + QA = PB + PC$.</p>
+  <p>(A második bizonyítás valójában egy $B$ körüli $60^\circ$-os forgatás: ez $C$-t $A$-ba, $P$-t $Q$-ba viszi.)</p>
+</div>
+
+<figure class="geo small" data-bbox="-3.7,3.7,3.7,-4.9" data-hint="Húzd körbe a P pontot! Figyeld, melyik távolság a legnagyobb.">
+  <script type="text/geo">
+    const r = 3, deg = Math.PI / 180;
+    const nofix = {fixed: true, highlight: false};
+    const k = b.create('circle', [[0, 0], r], {strokeColor: C.gray, ...nofix});
+    const V = [90, 210, 330].map(t => b.create('point', [r * Math.cos(t * deg), r * Math.sin(t * deg)],
+      {name: '', size: 3, color: C.fg, ...nofix}));
+    const [A, B, Cc] = V;
+    [['A', 90], ['B', 210], ['C', 330]].forEach(([s, t]) => b.create('text',
+      [1.15 * r * Math.cos(t * deg), 1.15 * r * Math.sin(t * deg), s], {anchorX: 'middle', anchorY: 'middle', fontSize: 16, ...nofix}));
+    b.create('polygon', [A, B, Cc], {fillColor: C.blue, fillOpacity: C.fill * 0.6, highlight: false,
+      vertices: {visible: false}, borders: {strokeColor: C.fg, strokeWidth: 1.5, highlight: false}});
+    const P = b.create('glider', [r * Math.cos(285 * deg), r * Math.sin(285 * deg), k], {name: 'P', size: 4, label: {fontSize: 16, offset: [6, -12]}});
+    b.create('segment', [P, A], {strokeColor: C.red, strokeWidth: 2.5, ...nofix});
+    b.create('segment', [P, B], {strokeColor: C.green, strokeWidth: 2.5, ...nofix});
+    b.create('segment', [P, Cc], {strokeColor: C.orange, strokeWidth: 2.5, ...nofix});
+    const fm = (x) => x.toFixed(2).replace('.', ',');
+    const st = {fontSize: 15, anchorY: 'middle', ...nofix};
+    b.create('text', [-3.5, -3.75, () => 'PA = ' + fm(P.Dist(A)) + ';  PB = ' + fm(P.Dist(B)) + ';  PC = ' + fm(P.Dist(Cc))], st);
+    b.create('text', [-3.5, -4.4, () => {
+      const d = [['PA', P.Dist(A)], ['PB', P.Dist(B)], ['PC', P.Dist(Cc)]].sort((u, v) => v[1] - u[1]);
+      return d[0][0] + ' = ' + d[1][0] + ' + ' + d[2][0] + ' = ' + fm(d[1][1] + d[2][1]);
+    }], {...st, strokeColor: C.blue});
+  </script>
+  <figcaption>Bármelyik íven van $P$, a legnagyobb távolság a másik kettő összege. A tétel az ív szerint három alakban él.</figcaption>
+</figure>
+
+<p>Érdemes megjegyezni a tétel egy általánosítását is, amelyet a következő kidolgozott példában bizonyítunk: ha egy húrnégyszögben az egyik átló felezi a csúcsánál lévő szöget, akkor a szögfelező átló kifejezhető az ugyanabból a csúcsból induló két oldallal. A van Schooten-tétel ennek az a speciális esete, amikor a felezett szög $120^\circ$.</p>
+
+<h2>Trigonometrikus alak és az addíciós tétel</h2>
+<p>A <a href="../5/5-geometria-02.html">szinusztételnél</a> láttuk: egy $R$ sugarú körben az a húr, amelyhez $\varphi$ nagyságú kerületi szög tartozik, $2R\sin\varphi$ hosszú. Egy húrnégyszögben tehát minden szakasz kifejezhető kerületi szögek szinuszával. Legyen az $AB$, $BC$, $CD$, $DA$ oldalhoz tartozó kerületi szög rendre $x$, $y$, $z$, $w$ (például $x = \angle ADB = \angle ACB$). A négy ív együtt a teljes kört adja, ezért $x + y + z + w = 180^\circ$. Az $AC$ átlóhoz a $D$-nél lévő $\angle ADC = \angle ADB + \angle BDC = x + y$ kerületi szög tartozik, a $BD$ átlóhoz pedig $y + z$. Ptolemaiosz tételét $4R^2$-tel osztva
+$$\sin(x+y)\sin(y+z) = \sin x\sin z + \sin y \sin w$$
+adódik. Ez a tétel <strong>trigonometrikus alakja</strong>. Ebből egy jól megválasztott speciális esetben a szinusz addíciós tétele jön ki, mégpedig tisztán geometriai úton.</p>
+
+<div class="box thm" data-title="a szinusz addíciós tétele">
+  <p>Ha $\alpha$ és $\beta$ hegyesszög, akkor
+  $$\sin(\alpha+\beta) = \sin\alpha\cos\beta + \cos\alpha\sin\beta.$$</p>
+</div>
+
+<figure class="svg small">
+  <svg viewBox="8 -4 300 250" role="img" aria-label="Kör AC átmérővel. B az átmérő egyik oldalán, D a másikon. AB = cos alfa, BC = sin alfa, AD = cos béta, CD = sin béta, BD = sin(alfa+béta).">
+    <circle cx="150" cy="125" r="110" fill="none" stroke="var(--fg-muted)" stroke-width="1.2"/>
+    <polygon points="40,125 187.6,21.6 260,125 220.7,209.3" fill="var(--def-soft)" stroke="currentColor" stroke-width="2"/>
+    <line x1="40" y1="125" x2="260" y2="125" stroke="currentColor" stroke-width="1.5"/>
+    <line x1="187.6" y1="21.6" x2="220.7" y2="209.3" stroke="var(--thm)" stroke-width="2"/>
+    <polyline points="180.2,26.8 185.4,34.1 192.8,29" fill="none" stroke="currentColor" stroke-width="1.2"/>
+    <polyline points="212.5,205.5 216.3,197.3 224.5,201.1" fill="none" stroke="currentColor" stroke-width="1.2"/>
+    <path d="M74,125 A34,34 0 0 0 67.8,105.5" fill="none" stroke="var(--orange)" stroke-width="1.6"/>
+    <path d="M84,125 A44,44 0 0 1 79.9,143.6" fill="none" stroke="var(--green)" stroke-width="1.6"/>
+    <g fill="currentColor">
+      <circle cx="40" cy="125" r="3"/><circle cx="260" cy="125" r="3"/><circle cx="187.6" cy="21.6" r="3"/><circle cx="220.7" cy="209.3" r="3"/>
+    </g>
+    <g font-size="16" fill="currentColor" font-style="italic">
+      <text x="20" y="131">A</text><text x="266" y="131">C</text><text x="183" y="13">B</text><text x="224" y="228">D</text>
+    </g>
+    <text x="89.6" y="114" font-size="14" fill="var(--orange)" font-style="italic">α</text>
+    <text x="100" y="143" font-size="14" fill="var(--green)" font-style="italic">β</text>
+    <g font-size="14" fill="currentColor">
+      <text x="102" y="60" text-anchor="middle">cos <tspan font-style="italic">α</tspan></text>
+      <text x="252" y="56">sin <tspan font-style="italic">α</tspan></text>
+      <text x="121" y="192" text-anchor="middle">cos <tspan font-style="italic">β</tspan></text>
+      <text x="264" y="182">sin <tspan font-style="italic">β</tspan></text>
+      <text x="150" y="142" text-anchor="middle">1</text>
+    </g>
+    <text x="197" y="96" font-size="14" fill="var(--thm)" text-anchor="end">sin(<tspan font-style="italic">α</tspan>+<tspan font-style="italic">β</tspan>)</text>
+  </svg>
+  <figcaption>Az $AC = 1$ átmérőjű körben a $B$ és a $D$ csúcsnál derékszög van (Thalész). A $BD$ húrhoz az $A$-nál $\alpha+\beta$ kerületi szög tartozik.</figcaption>
+</figure>
+
+<div class="box proof">
+  <p>Vegyünk egy $AC = 1$ átmérőjű kört (tehát $2R = 1$). Az $AC$ egyik oldalán vegyük fel a körön azt a $B$ pontot, amelyre $\angle BAC = \alpha$, a másik oldalán azt a $D$ pontot, amelyre $\angle CAD = \beta$. Thalész tétele szerint $\angle ABC = \angle ADC = 90^\circ$, így a derékszögű $ABC$ és $ADC$ háromszögből
+  $$\begin{aligned}AB &= \cos\alpha, &\quad BC &= \sin\alpha,\\ AD &= \cos\beta, &\quad CD &= \sin\beta.\end{aligned}$$
+  Mivel $B$ és $D$ az $AC$ két oldalán van, $ABCD$ konvex húrnégyszög, és $\angle BAD = \alpha + \beta \lt 180^\circ$. A $BD$ húrhoz tartozó kerületi szög tehát $\alpha + \beta$, így $BD = 2R\sin(\alpha+\beta) = \sin(\alpha+\beta)$. Ptolemaiosz tétele szerint $AC\cdot BD = AB\cdot CD + AD\cdot BC$, azaz
+  $$1\cdot \sin(\alpha+\beta) = \cos\alpha\sin\beta + \cos\beta\sin\alpha.$$</p>
+</div>
+
+<div class="box note">
+  <p>A bizonyítás akkor is működik, ha $\alpha + \beta \ge 90^\circ$, hiszen a húrhossz képlete tompa kerületi szögre is érvényes. Ehhez csak az kell, hogy $\alpha$ és $\beta$ külön-külön hegyesszög legyen, mert ekkor lehet őket egy-egy derékszögű háromszögbe tenni. Hasonló elrendezéssel a különbség szinusza és az összeg koszinusza is megkapható (lásd a feladatokat). A tetszőleges szögekre szóló általános alakot a forgásszögek szögfüggvényeivel lehet levezetni.</p>
+</div>
+
+<div class="box history">
+  <p>Klaudiosz Ptolemaiosz (kb. 100–170) alexandriai csillagász. Fő művében, az <em>Almagesztben</em> a csillagászati számításokhoz húrtáblázatot készített: megadta, milyen hosszú a húr egy adott középponti szöghöz. A táblázat felépítéséhez lényegében a fenti gondolatot használta. A tételéből az ismert húrokból (pl. a szabályos háromszög, négyszög, ötszög oldalából) újabb húrok hossza számolható: összegek, különbségek és felezések segítségével. Ez az addíciós tételek ókori formája.</p>
+</div>
+
+<h2>A Simson-egyenes</h2>
+<p>Térjünk rá a lecke másik főszereplőjére. Ha a $P$ pontból merőlegest bocsátunk egy egyenesre, a merőleges és az egyenes metszéspontja a <strong>talppont</strong> (ez $P$ merőleges vetülete az egyenesre). A $P$ pontból az $ABC$ háromszög <em>oldalegyeneseire</em> bocsátott merőlegesek talppontjai a <em>$P$ pont talpponti háromszögének</em> csúcsai. (A <a href="6-geometria-01.html">szögszámolásról szóló leckében</a> látott talpponti háromszög ennek speciális esete: a magasságpont talpponti háromszöge.) A talppont nem feltétlenül esik az oldalra, lehet az oldal meghosszabbításán is.</p>
+
+<figure class="geo" data-bbox="-4.6,4.3,4.6,-5.0" data-hint="Húzd a P pontot! A kör közelében a kör magához vonzza. Az A, B, C csúcs is mozgatható.">
+  <script type="text/geo">
+    const deg = Math.PI / 180, r = 3;
+    const nofix = {fixed: true, highlight: false};
+    const pv = (t, s) => b.create('point', [r * Math.cos(t * deg), r * Math.sin(t * deg)], {name: s, size: 4, label: {fontSize: 16}});
+    const A = pv(112, 'A'), B = pv(208, 'B'), Cc = pv(328, 'C');
+    const k = b.create('circumcircle', [A, B, Cc], {strokeColor: C.gray, strokeWidth: 1.5, ...nofix,
+      center: {visible: true, name: 'O', withLabel: true, size: 2, color: C.gray, fixed: true, highlight: false, label: {fontSize: 14, offset: [5, -9]}}});
+    const ln = {strokeColor: C.gray, strokeWidth: 1, dash: 2, ...nofix};
+    const lBC = b.create('line', [B, Cc], ln), lCA = b.create('line', [Cc, A], ln), lAB = b.create('line', [A, B], ln);
+    b.create('polygon', [A, B, Cc], {fillColor: C.blue, fillOpacity: C.fill * 0.5, highlight: false,
+      vertices: {visible: false}, borders: {strokeColor: C.fg, strokeWidth: 2, highlight: false}});
+    const P = b.create('point', [r * Math.cos(240 * deg), r * Math.sin(240 * deg)], {name: 'P', size: 5, color: C.purple, attractors: [k], attractorDistance: 0.15, snatchDistance: 0.4,
+      label: {fontSize: 16, offset: [8, 8], strokeColor: C.purple}});
+    const ft = {size: 3, color: C.red, ...nofix, label: {fontSize: 15, strokeColor: C.red, offset: [6, -12]}};
+    const A1 = b.create('orthogonalprojection', [P, lBC], {...ft, name: 'A_1'});
+    const B1 = b.create('orthogonalprojection', [P, lCA], {...ft, name: 'B_1'});
+    const C1 = b.create('orthogonalprojection', [P, lAB], {...ft, name: 'C_1'});
+    const pp = {strokeColor: C.purple, strokeWidth: 1.2, dash: 1, ...nofix};
+    b.create('segment', [P, A1], pp); b.create('segment', [P, B1], pp); b.create('segment', [P, C1], pp);
+    b.create('polygon', [A1, B1, C1], {fillColor: C.orange, fillOpacity: 0.3, highlight: false,
+      vertices: {visible: false}, borders: {strokeColor: C.orange, strokeWidth: 1.5, highlight: false}});
+    b.create('line', [A1, C1], {strokeColor: C.green, strokeWidth: 1.5, ...nofix});
+    const fm = (x) => (Math.abs(x) < 5e-4 ? 0 : x).toFixed(3).replace('.', ',').replace('-', '−');
+    const area = () => Math.abs((B1.X() - A1.X()) * (C1.Y() - A1.Y()) - (B1.Y() - A1.Y()) * (C1.X() - A1.X())) / 2;
+    const st = {fontSize: 15, anchorY: 'middle', ...nofix};
+    b.create('text', [-4.4, -4.05, () => 'OP − R = ' + fm(Math.hypot(P.X() - k.center.X(), P.Y() - k.center.Y()) - k.Radius())], st);
+    b.create('text', [-4.4, -4.65, () => area() < 5e-4
+      ? 'A talppontok egy egyenesen vannak.'
+      : 'P talpponti háromszögének területe: ' + fm(area())], {...st, strokeColor: C.orange});
+  </script>
+  <figcaption>A zöld egyenes az $A_1$ és $C_1$ talpponton megy át. A harmadik talppont, $B_1$, pontosan akkor van rajta, ha $P$ a körülírt körön van. $O$ a körülírt kör középpontja, $R$ a sugara: az $OP - R$ érték mutatja, mennyire van $P$ a körön kívül (pozitív) vagy belül (negatív).</figcaption>
+</figure>
+
+<div class="box thm" data-title="Simson-egyenes">
+  <p>Legyen $P$ az $ABC$ háromszög körülírt körének egy pontja, és legyen $A_1$, $B_1$, $C_1$ a $P$-ből a $BC$, $CA$, $AB$ egyenesre bocsátott merőleges talppontja. Ekkor $A_1$, $B_1$, $C_1$ egy egyenesen van. Ez az egyenes a $P$ ponthoz tartozó <strong>Simson-egyenes</strong>.</p>
+  <p><strong>Megfordítás:</strong> ha egy $P$ pontból a három oldalegyenesre bocsátott merőlegesek talppontjai egy egyenesen vannak, akkor $P$ a körülírt körön van.</p>
+</div>
+
+<p><strong>Hogyan jöhetünk rá?</strong> Az ábrán hat derékszög van, a talppontoknál. A derékszögek láttán Thalész tételére és a húrnégyszögekre kell gondolni. Mivel $\angle PB_1A = \angle PC_1A = 90^\circ$, a $B_1$ és $C_1$ pont rajta van a $PA$ átmérőjű Thalész-körön, tehát $A$, $C_1$, $B_1$, $P$ egy körön van. Ugyanígy $C$, $A_1$, $B_1$, $P$ a $PC$ átmérőjű körön, és $B$, $A_1$, $C_1$, $P$ a $PB$ átmérőjű körön van. A kollinearitást pedig szögekkel lehet igazolni: azt kell megmutatni, hogy $B_1$-nél két „csúcsszög” egyenlő, vagy hogy két szög összege $180^\circ$.</p>
+
+<h3>Bizonyítás egy rögzített ábrán</h3>
+
+<figure class="svg">
+  <svg viewBox="40 12 262 240" role="img" aria-label="ABC háromszög a körülírt körrel, P a körön. A merőlegesek talppontjai: A1 a BC meghosszabbításán, B1 a CA oldalon, C1 az AB oldalon. A három talppont egy egyenesen van.">
+    <circle cx="150" cy="130" r="105" fill="none" stroke="var(--fg-muted)" stroke-width="1.2"/>
+    <polygon points="105.6,34.8 114.1,228.7 217.5,210.4" fill="var(--def-soft)" stroke="currentColor" stroke-width="2"/>
+    <line x1="217.5" y1="210.4" x2="284" y2="198.6" stroke="currentColor" stroke-width="1.2" stroke-dasharray="5 4"/>
+    <line x1="251.4" y1="102.8" x2="105.6" y2="34.8" stroke="var(--note)" stroke-width="1.2"/>
+    <line x1="251.4" y1="102.8" x2="217.5" y2="210.4" stroke="var(--note)" stroke-width="1.2"/>
+    <g stroke="var(--fg-muted)" stroke-width="1.3" stroke-dasharray="3 3">
+      <line x1="251.4" y1="102.8" x2="268.8" y2="201.4"/>
+      <line x1="251.4" y1="102.8" x2="178.5" y2="149.3"/>
+      <line x1="251.4" y1="102.8" x2="108.9" y2="109"/>
+    </g>
+    <line x1="76.9" y1="90.6" x2="288" y2="212.5" stroke="var(--accent)" stroke-width="2.2"/>
+    <g fill="none" stroke="currentColor" stroke-width="1">
+      <polyline points="116.9,108.7 116.5,100.7 108.5,101.1"/>
+      <polyline points="185.3,145 189.6,151.7 182.8,156"/>
+      <polyline points="267.4,193.5 259.5,194.9 260.9,202.8"/>
+    </g>
+    <path d="M224.2,90.1 A30,30 0 0 0 221.5,104.1" fill="none" stroke="var(--orange)" stroke-width="2"/>
+    <path d="M242.4,131.4 A30,30 0 0 0 256.6,132.4" fill="none" stroke="var(--orange)" stroke-width="2"/>
+    <path d="M166.7,130.7 A22,22 0 0 0 159.5,138.3" fill="none" stroke="var(--green)" stroke-width="2"/>
+    <path d="M190.3,167.8 A22,22 0 0 0 197.6,160.3" fill="none" stroke="var(--green)" stroke-width="2"/>
+    <g fill="currentColor">
+      <circle cx="105.6" cy="34.8" r="3"/><circle cx="114.1" cy="228.7" r="3"/><circle cx="217.5" cy="210.4" r="3"/>
+      <circle cx="251.4" cy="102.8" r="3.2"/>
+    </g>
+    <g fill="var(--accent)">
+      <circle cx="268.8" cy="201.4" r="3"/><circle cx="178.5" cy="149.3" r="3"/><circle cx="108.9" cy="109" r="3"/>
+    </g>
+    <g font-size="16" fill="currentColor" font-style="italic">
+      <text x="94" y="30">A</text><text x="100" y="245">B</text><text x="210" y="230">C</text><text x="258" y="99">P</text>
+      <text x="258" y="226">A<tspan font-size="11" dy="4">1</tspan></text>
+      <text x="156" y="173">B<tspan font-size="11" dy="4">1</tspan></text>
+      <text x="84" y="126">C<tspan font-size="11" dy="4">1</tspan></text>
+    </g>
+  </svg>
+  <figcaption>Az ábrán $P$ az $AC$ ív azon részén van, amely nem tartalmazza $B$-t; $A_1$ a $BC$ oldal $C$-n túli meghosszabbításán, $B_1$ és $C_1$ az oldalakon van. Narancs: $\angle APC_1 = \angle CPA_1$; zöld: $\angle AB_1C_1 = \angle CB_1A_1$.</figcaption>
+</figure>
+
+<div class="box proof">
+  <p>Az ábrán látható elrendezésben dolgozunk.</p>
+  <p><strong>1. lépés.</strong> A $BC_1PA_1$ négyszögben $C_1$-nél és $A_1$-nél derékszög van, így ez húrnégyszög, és $\angle C_1PA_1 = 180^\circ - \angle C_1BA_1 = 180^\circ - \angle ABC$. Az $ABCP$ húrnégyszögben $\angle APC = 180^\circ - \angle ABC$. Tehát $\angle C_1PA_1 = \angle APC$. Az ábra szerint mindkét szög tartalmazza a $\angle C_1PC$ szöget, ezt levonva
+  $$\angle APC_1 = \angle CPA_1.$$</p>
+  <p><strong>2. lépés.</strong> Az $A$, $C_1$, $B_1$, $P$ pont a $PA$ átmérőjű körön van, és $B_1$, $P$ az $AC_1$ húr ugyanazon oldalán fekszik, így $\angle AB_1C_1 = \angle APC_1$. A $C$, $A_1$, $B_1$, $P$ pont a $PC$ átmérőjű körön van, és $B_1$, $P$ a $CA_1$ húr ugyanazon oldalán fekszik, így $\angle CB_1A_1 = \angle CPA_1$.</p>
+  <p><strong>3. lépés.</strong> Az előző két lépésből $\angle AB_1C_1 = \angle CB_1A_1$. Mivel $B_1$ az $AC$ szakaszon van, a $B_1A$ és $B_1C$ félegyenes ellentétes irányú. A $C_1$ és az $A_1$ pont az $AC$ egyenes két különböző oldalán van. Ezért a két egyenlő szög csúcsszögpár, vagyis a $B_1C_1$ és $B_1A_1$ félegyenes is ellentétes irányú: $C_1$, $B_1$, $A_1$ egy egyenesen van.</p>
+</div>
+
+<div class="box warn">
+  <p><strong>Ábrafüggés.</strong> A fenti bizonyítás három helyen is az ábrára támaszkodott: hogy mit kell levonni miből (1. lépés), hogy $B_1$ és $P$ a húr ugyanazon oldalán van-e (2. lépés), és hogy $C_1$ és $A_1$ az $AC$ két oldalán van-e (3. lépés). Mozgasd a $P$ pontot az interaktív ábrán egy másik ívre! A talppontok szerepe felcserélődik: például $C_1$ kerül az oldal meghosszabbítására, és $B_1$ is kiléphet az oldalról. Ekkor a levonásból összeadás, az egyenlőségből „kiegészítő szögek” lesz. Az összes elrendezést végigjárni hosszú, és könnyű kihagyni egyet. Egy versenydolgozatban az ilyen hiány pontlevonással jár.</p>
+</div>
+
+<h2>Irányított szögek (mod 180°)</h2>
+<p>A probléma gyökere az, hogy a szokásos szög ($0^\circ$ és $180^\circ$ közötti szám) nem érzékeny az irányra. A $\angle ABC$ ugyanaz, mint a $\angle CBA$, és ha egy pont átkerül egy egyenes másik oldalára, a „kerületi szögek egyenlők” állításból „kiegészítő szögek” lesz. Az irányított szög ezt a kettősséget egyetlen szabályba olvasztja.</p>
+
+<div class="box def" data-title="irányított szög">
+  <p>Legyen $e$ és $f$ két egyenes. Az $e$ és $f$ <strong>irányított szöge</strong>, $\measuredangle(e,f)$, az a szög, amellyel az $e$ egyenest pozitív irányba (az óramutató járásával ellentétesen) el kell forgatni, hogy $f$-fel párhuzamos legyen. Mivel egy egyenes $180^\circ$-os elforgatás után önmagába megy át, ez a szög csak $180^\circ$ többszöröse erejéig meghatározott: az irányított szögeket <strong>mod $180^\circ$</strong> számoljuk. Például $\measuredangle(e,f) = -30^\circ$ és $\measuredangle(e,f) = 150^\circ$ ugyanazt jelenti.</p>
+  <p>Pontokra: ha $A \ne B$ és $C \ne B$, akkor $\measuredangle ABC = \measuredangle(BA, BC)$, ahol $BA$ és $BC$ a pontokon átmenő <em>egyenest</em> jelöli.</p>
+</div>
+
+<p>Az irányított szög tehát egyenesek, nem félegyenesek szöge. Ha az $ABC$ közönséges szög $\theta$, akkor $\measuredangle ABC = \theta$ vagy $\measuredangle ABC = -\theta$. Az első eset akkor áll fenn, ha a $BA$ félegyenest pozitív irányba kell $\theta$-val forgatni, hogy $BC$-be jusson; ez azt jelenti, hogy a $B$, $A$, $C$ sorrendben bejárt háromszög pozitív körüljárású. A második eset a negatív körüljárásé. Ha tehát a szárakon lévő $A$ és $C$ pont rögzített, és a szög $B$ csúcsa átlép az $AC$ egyenes másik oldalára, akkor a körüljárás megfordul: <em>az irányított szög $\theta$-ról $-\theta$-ra vált</em>.</p>
+
+<div class="box lemma" data-title="számolási szabályok">
+  <p>Tetszőleges $e$, $f$, $g$ egyenesekre és pontokra (mod $180^\circ$):</p>
+  <ol>
+    <li>$\measuredangle(e,f) + \measuredangle(f,g) = \measuredangle(e,g)$, és $\measuredangle(f,e) = -\measuredangle(e,f)$; speciálisan $\measuredangle CBA = -\measuredangle ABC$.</li>
+    <li>$e \parallel f$ (vagy $e = f$) pontosan akkor, ha $\measuredangle(e,f) = 0^\circ$; $e \perp f$ pontosan akkor, ha $\measuredangle(e,f) = 90^\circ$. (Itt $90^\circ = -90^\circ$, a merőlegességnél tehát nem kell törődni az iránnyal!)</li>
+    <li>$A$, $B$, $C$ pontosan akkor van egy egyenesen, ha $\measuredangle ABC = 0^\circ$. Ha $X \ne B$ a $BC$ egyenes pontja, akkor $\measuredangle ABX = \measuredangle ABC$: az egyenest bármely két pontjával megadhatjuk.</li>
+    <li>Bármely $ABC$ háromszögben $\measuredangle ABC + \measuredangle BCA + \measuredangle CAB = 0^\circ$.</li>
+  </ol>
+</div>
+<div class="box proof">
+  <p>Az 1. szabály azt mondja, hogy ha $e$-t előbb $f$ irányába, majd $f$-et $g$ irányába forgatjuk, az együtt $e$-t $g$ irányába forgatja; a második rész ennek speciális esete ($g = e$). A 2. és 3. szabály a definícióból azonnal következik. A 4. szabályhoz írjuk fel a szögeket egyenesekkel, és használjuk az 1. szabályt:
+  $$\begin{aligned}&\measuredangle ABC + \measuredangle BCA + \measuredangle CAB\\ &= \measuredangle(AB,BC) + \measuredangle(BC,CA)\\ &\qquad + \measuredangle(CA,AB)\\ &= \measuredangle(AB,AB) = 0^\circ.\end{aligned}$$
+  (Ez a szögösszeg-tétel irányított alakja: $180^\circ \equiv 0^\circ$.)</p>
+</div>
+
+<p>A legfontosabb szabály a húrnégyszögekről szól. Azt mondja ki, hogy a kerületi szögek tétele és a húrnégyszög-tétel irányított szögekkel <em>ugyanaz az állítás</em>.</p>
+
+<figure class="svg">
+  <svg viewBox="0 6 420 222" role="img" aria-label="Két kör AB húrral. Bal oldalon C és D a húr azonos oldalán van, mindkét szög théta. Jobb oldalon C és D a húr két oldalán van, a szögek théta és 180 fok mínusz théta.">
+    <circle cx="105" cy="105" r="78" fill="none" stroke="var(--fg-muted)" stroke-width="1.2"/>
+    <circle cx="315" cy="105" r="78" fill="none" stroke="var(--fg-muted)" stroke-width="1.2"/>
+    <g stroke="currentColor" stroke-width="2">
+      <line x1="34.3" y1="138" x2="175.7" y2="138"/><line x1="244.3" y1="138" x2="385.7" y2="138"/>
+    </g>
+    <g stroke="var(--def)" stroke-width="1.5" fill="none">
+      <polyline points="34.3,138 125.2,29.7 175.7,138"/><polyline points="34.3,138 54.9,45.2 175.7,138"/>
+      <polyline points="244.3,138 335.2,29.7 385.7,138"/><polyline points="244.3,138 288.3,178.3 385.7,138"/>
+    </g>
+    <g stroke="var(--orange)" stroke-width="1.8" fill="none">
+      <path d="M111,46.5 A22,22 0 0 0 134.5,49.6"/><path d="M50.1,66.7 A22,22 0 0 0 72.3,58.6"/>
+      <path d="M321,46.5 A22,22 0 0 0 344.5,49.6"/><path d="M275.1,166.1 A18,18 0 0 1 305,171.4"/>
+    </g>
+    <g fill="currentColor">
+      <circle cx="34.3" cy="138" r="3"/><circle cx="175.7" cy="138" r="3"/><circle cx="125.2" cy="29.7" r="3"/><circle cx="54.9" cy="45.2" r="3"/>
+      <circle cx="244.3" cy="138" r="3"/><circle cx="385.7" cy="138" r="3"/><circle cx="335.2" cy="29.7" r="3"/><circle cx="288.3" cy="178.3" r="3"/>
+    </g>
+    <g font-size="16" fill="currentColor" font-style="italic">
+      <text x="16" y="146">A</text><text x="181" y="146">B</text><text x="128" y="22">C</text><text x="38" y="40">D</text>
+      <text x="226" y="146">A</text><text x="391" y="146">B</text><text x="338" y="22">C</text><text x="280" y="200">D</text>
+    </g>
+    <g font-size="17" fill="var(--orange)" font-style="italic" text-anchor="middle">
+      <text x="121" y="68">θ</text><text x="68" y="82">θ</text><text x="331" y="68">θ</text>
+      <text x="306" y="156" font-size="15" font-style="normal">180° − <tspan font-style="italic">θ</tspan></text>
+    </g>
+    <g font-size="15" fill="var(--fg-muted)" text-anchor="middle">
+      <text x="105" y="222">azonos oldalon</text><text x="315" y="222">két oldalon</text>
+    </g>
+  </svg>
+  <figcaption>Bal oldalt a két közönséges szög egyenlő és azonos körüljárású, jobb oldalt kiegészítő szögek, ellentétes körüljárással. Irányított szögekkel mindkét esetben $\measuredangle ACB = \measuredangle ADB$.</figcaption>
+</figure>
+
+<div class="box thm" data-title="húrnégyszög irányított szögekkel">
+  <p>Legyen $A$, $B$, $C$, $D$ négy különböző pont, amelyek közül semelyik három nincs egy egyenesen. Ekkor
+  $$\begin{gathered}A, B, C, D \text{ egy körön van}\\ \iff \measuredangle ACB = \measuredangle ADB.\end{gathered}$$</p>
+</div>
+<div class="box proof">
+  <p>Legyen $\theta_1 = \angle ACB$ és $\theta_2 = \angle ADB$ a közönséges szög ($0^\circ$ és $180^\circ$ között), és legyen $k$ az $A$, $B$, $C$ ponton átmenő kör.</p>
+  <p><strong>1. eset: $C$ és $D$ az $AB$ egyenes azonos oldalán van.</strong> Ekkor a két háromszög körüljárása megegyezik, tehát $\measuredangle ACB = \pm\theta_1$ és $\measuredangle ADB = \pm\theta_2$ ugyanazzal az előjellel. A két irányított szög pontosan akkor egyenlő (mod $180^\circ$), ha $\theta_1 = \theta_2$. (Két $0^\circ$ és $180^\circ$ közötti szám különbsége csak akkor lehet $180^\circ$ többszöröse, ha egyenlők.) A látókörív tétele szerint a $C$-vel azonos oldalon azok a pontok, amelyekből $AB$ $\theta_1$ szögben látszik, éppen a $k$ kör ezen oldalra eső ívét alkotják. Tehát $\theta_1 = \theta_2 \iff D \in k$.</p>
+  <p><strong>2. eset: $C$ és $D$ az $AB$ két oldalán van.</strong> Ekkor a körüljárások ellentétesek, tehát például $\measuredangle ACB = \theta_1$ és $\measuredangle ADB = -\theta_2$ (vagy fordítva). Az egyenlőség most azt jelenti, hogy $\theta_1 + \theta_2$ a $180^\circ$ többszöröse, és mivel $0^\circ \lt \theta_1 + \theta_2 \lt 360^\circ$, ez $\theta_1 + \theta_2 = 180^\circ$. A $k$ körnek a $D$ felőli ívén lévő pontokból $AB$ éppen $180^\circ - \theta_1$ szögben látszik (a két ívhez tartozó kerületi szögek összege $180^\circ$). A látókörív tétele szerint ezen az oldalon más pontból nem látszik ekkora szögben. Tehát $\theta_2 = 180^\circ - \theta_1 \iff D \in k$.</p>
+</div>
+
+<div class="box method" data-title="hogyan számoljunk irányított szögekkel?">
+  <ul>
+    <li>Minden szöget <em>egyenesek</em> szögeként írj fel. A $\measuredangle XYZ$-ben a $YX$ és $YZ$ egyenes szerepel, és a pontokat az egyenesükön szabadon cserélheted (3. szabály).</li>
+    <li>Húrnégyszögből: $A, B, C, D$ egy körön $\Rightarrow$ $\measuredangle ACB = \measuredangle ADB$. A két „néző” pont ($C$ és $D$) ugyanazt a szakaszt ($AB$) nézi, ugyanabban a sorrendben.</li>
+    <li>Merőlegesség: $\measuredangle(e,f) = 90^\circ$, előjel nélkül. Ezért két derékszögből mindig húrnégyszög lesz: ha $\measuredangle AXB = \measuredangle AYB = 90^\circ$, akkor $A, B, X, Y$ egy körön van, akárhol vannak a pontok.</li>
+    <li>Kollinearitás: $X$, $Y$, $Z$ egy egyenesen $\iff \measuredangle XYZ = 0^\circ$. Elég tehát két irányított szög összegét $0^\circ$-nak kihozni.</li>
+  </ul>
+</div>
+
+<div class="box warn">
+  <p><strong>Irányított szöget nem szabad felezni.</strong> Mod $180^\circ$ számolunk, ezért $2\measuredangle X = 2\measuredangle Y$-ból csak $\measuredangle X = \measuredangle Y$ vagy $\measuredangle X = \measuredangle Y + 90^\circ$ következik. A kerületi és középponti szögek tételét ($2\cdot$kerületi $=$ középponti) ezért óvatosan kell irányított szögekkel használni. Ugyanígy szögfelezőkkel is vigyázni kell. A szögfelezés nem „irányítottan értelmes” művelet, hiszen egy egyenespárnak két szögfelezője van. A másik csapda: $\measuredangle ABC$ és $\measuredangle CBA$ <em>ellentettek</em>, a betűk sorrendje tehát nem mindegy.</p>
+</div>
+
+<h3>A Simson-tétel és megfordítása egyszerre</h3>
+<p>Most ábrától függetlenül, minden elrendezésre egyszerre bizonyítjuk a tételt, és a gondolatmenet a megfordítást is adja.</p>
+
+<div class="box proof">
+  <p>Legyen $P$ tetszőleges pont, amely nincs rajta egyik oldalegyenesen sem, és legyen $A_1$, $B_1$, $C_1$ a három talppont. Mivel
+  $$\measuredangle PB_1A = 90^\circ = \measuredangle PC_1A,$$
+  a $P$, $A$, $B_1$, $C_1$ pont egy körön van (a $PA$ átmérőjű körön). Ugyanígy $\measuredangle PB_1C = 90^\circ = \measuredangle PA_1C$ miatt $P$, $C$, $A_1$, $B_1$ egy körön van. Ebből a két körből (a $C_1P$, illetve a $PA_1$ szakaszt nézve), majd a 3. szabállyal
+  $$\measuredangle C_1B_1P = \measuredangle C_1AP = \measuredangle BAP,$$
+  $$\measuredangle PB_1A_1 = \measuredangle PCA_1 = \measuredangle PCB,$$
+  hiszen az $AC_1$ egyenes azonos az $AB$-vel, a $CA_1$ egyenes a $CB$-vel. Az 1. szabály szerint
+  $$\begin{aligned}\measuredangle C_1B_1A_1 &= \measuredangle C_1B_1P + \measuredangle PB_1A_1\\ &= \measuredangle BAP + \measuredangle PCB.\end{aligned}$$
+  A talppontok pontosan akkor vannak egy egyenesen, ha $\measuredangle C_1B_1A_1 = 0^\circ$, azaz
+  $$\measuredangle BAP = -\measuredangle PCB = \measuredangle BCP.$$
+  Ez a húrnégyszög-tétel irányított alakja szerint (az $A$ és a $C$ pont nézi a $BP$ szakaszt) pontosan azt jelenti, hogy $A$, $C$, $B$, $P$ egy körön van, vagyis $P$ a körülírt körön van. Mivel minden lépés ekvivalencia volt, egyszerre kaptuk a tételt és a megfordítását.</p>
+</div>
+
+<div class="box note">
+  <p><strong>Elfajuló esetek.</strong> Ha $P$ a háromszög egyik csúcsa, például $P = A$, akkor $B_1 = C_1 = A$, és a kollinearitás magától értetődik. Ha valamelyik talppont egy csúcsba esik (például $B_1 = A$), a megfelelő segédkör három pontra „zsugorodik”, de a felhasznált szögegyenlőség (itt $\measuredangle C_1B_1P = \measuredangle C_1AP$) ekkor triviálisan igaz. Ha $P$ egy oldalegyenesen van, de nem csúcs, akkor a $P$-hez tartozó talppont maga $P$, és a fenti számolás egy része értelmét veszti. Ilyenkor a megfordítást külön kellene meggondolni. Ez a versenyfeladatokban ritkán fordul elő, de egy teljes megoldásban jelezni kell, hogy ilyen eset van.</p>
+</div>
+
+<div class="box history">
+  <p>A tételt Robert Simson (1687–1768) skót matematikus nevéhez kötik, de műveiben nem található meg. Elsőként William Wallace közölte a 18. század végén. Ezért nevezik néha <em>Wallace-egyenesnek</em> is.</p>
+</div>
+
+<h2>A fantompont-módszer</h2>
+<p>A Ptolemaiosz-tétel bizonyításában a $K$ pontot nem az adatokból szerkesztettük. Egyetlen kívánt tulajdonsága alapján vettük fel, és utólag igazoltuk a többit. Ennek a gondolatnak egy éles változata a versenyek egyik legerősebb fogása.</p>
+
+<div class="box method" data-title="fantompont-módszer (fordított konstrukció)">
+  <p>Tegyük fel, hogy egy feltételekkel megadott $X$ pontról kell bebizonyítani, hogy rendelkezik a $T$ tulajdonsággal, és a feltételekből nehéz közvetlenül kiindulni.</p>
+  <ol>
+    <li>Vegyünk fel egy $X'$ pontot (a „fantompontot”), amelyre $T$ <em>a konstrukció miatt</em> teljesül.</li>
+    <li>Mutassuk meg, hogy $X'$ teljesíti az $X$-et meghatározó feltételeket.</li>
+    <li>Ezek a feltételek egyértelműen meghatározzák a pontot, ezért $X' = X$, és így $X$-re is teljesül $T$.</li>
+  </ol>
+  <p>A 3. lépés a lényeg: az egyértelműséget <em>külön meg kell indokolni</em> (például: két nem párhuzamos egyenesnek egy metszéspontja van; egy, a kör egy pontjából induló félegyenes a kezdőpontján kívül legfeljebb egy további pontban metszi a kört).</p>
+</div>
+
+<div class="box example" data-title="a 15°-os négyzet">
+  <p><strong>Feladat</strong> (klasszikus). Az $ABCD$ négyzet belsejében lévő $P$ pontra $\angle PAB = \angle PBA = 15^\circ$. Bizonyítsuk be, hogy a $PCD$ háromszög szabályos!</p>
+
+  <figure class="svg small">
+    <svg viewBox="10 14 256 256" role="img" aria-label="ABCD négyzet, a CD oldalra befelé emelt CDQ szabályos háromszög; a QAB és QBA szög 15 fok.">
+      <polygon points="40,240 240,240 240,40 40,40" fill="none" stroke="currentColor" stroke-width="2"/>
+      <polygon points="40,40 240,40 140,213.2" fill="var(--example-soft)" stroke="var(--example)" stroke-width="1.8"/>
+      <polyline points="40,240 140,213.2 240,240" fill="none" stroke="currentColor" stroke-width="1.6"/>
+      <line x1="40" y1="240" x2="140" y2="213.2" stroke="currentColor" stroke-width="1.6"/>
+      <path d="M80,240 A40,40 0 0 0 78.6,229.6" fill="none" stroke="var(--orange)" stroke-width="1.8"/>
+      <path d="M201.4,229.6 A40,40 0 0 0 200,240" fill="none" stroke="var(--orange)" stroke-width="1.8"/>
+      <path d="M40,74 A34,34 0 0 0 57,69.4" fill="none" stroke="var(--blue)" stroke-width="1.8"/>
+      <path d="M55,66 A30,30 0 0 0 70,40" fill="none" stroke="var(--example)" stroke-width="1.8"/>
+      <g fill="currentColor"><circle cx="140" cy="213.2" r="3"/></g>
+      <g font-size="16" fill="currentColor" font-style="italic">
+        <text x="24" y="258">A</text><text x="244" y="258">B</text><text x="244" y="34">C</text><text x="24" y="34">D</text>
+        <text x="134" y="234">Q</text>
+      </g>
+      <g font-size="12">
+        <text x="98" y="236" fill="var(--orange)">15°</text><text x="182" y="236" fill="var(--orange)" text-anchor="end">15°</text>
+        <text x="45" y="94" fill="var(--blue)">30°</text><text x="74" y="66" fill="var(--example)">60°</text>
+      </g>
+    </svg>
+    <figcaption>A fantompont: a $CD$ oldalra befelé emelt szabályos háromszög $Q$ csúcsa. A $15^\circ$-os szögeket róla bizonyítjuk be, és ebből következik, hogy $Q$ azonos a feladat $P$ pontjával.</figcaption>
+  </figure>
+
+  <p><strong>Miért nehéz közvetlenül?</strong> A $P$ pontot két $15^\circ$-os szög adja meg. Ebből $PC$ és $PD$ hosszát csak hosszadalmas számolással kapnánk meg. A kívánt tulajdonságból (szabályos háromszög) viszont könnyű kiindulni.</p>
+  <p><strong>Megoldás.</strong> Szerkesszük meg a $CD$ oldalra a négyzet belseje felé a $CDQ$ szabályos háromszöget. ($Q$ a négyzet belsejébe esik, mert a háromszög magassága az oldal $\frac{\sqrt3}{2}$-szerese, ami kisebb az oldalnál.) Ekkor $DQ = DC = DA$, és $\angle ADQ = \angle ADC - \angle QDC = 90^\circ - 60^\circ = 30^\circ$. Az $ADQ$ háromszög egyenlő szárú, alapja $AQ$, így alapszögei
+  $$\angle DAQ = \angle DQA = \frac{180^\circ - 30^\circ}{2} = 75^\circ.$$
+  Ezért $\angle QAB = 90^\circ - 75^\circ = 15^\circ$. A szimmetria miatt (a négyzet és a $CDQ$ háromszög is szimmetrikus a $CD$ oldalfelező merőlegesére) $\angle QBA = 15^\circ$ is teljesül.</p>
+  <p><strong>Egyértelműség.</strong> A négyzet belsejében csak egy pont van, amelyre $\angle PAB = \angle PBA = 15^\circ$. Ez ugyanis az $A$-ból és a $B$-ből az $AB$-vel $15^\circ$-os szöget bezáró (a négyzet felé induló) két félegyenes metszéspontja, és két nem párhuzamos félegyenesnek legfeljebb egy közös pontja van. Mivel $Q$ is ilyen pont, $Q = P$, tehát a $PCD$ háromszög szabályos.</p>
+  <p><strong>Tanulság.</strong> Nem a $P$-ből indultunk ki, hanem a bizonyítandó állításból „visszafelé” szerkesztettünk egy pontot. A nehéz feladat (szögekből távolságot kiszámolni) így könnyű feladattá vált (távolságokból szöget kiszámolni).</p>
+</div>
+
+<h2>Kidolgozott példák</h2>
+
+<div class="box example" data-title="szabályos ötszög: az aranymetszés">
+  <p><strong>Feladat.</strong> Egy szabályos ötszög oldala $a$, átlója $d$. Számítsuk ki a $d : a$ arányt!</p>
+  <p><strong>Ötlet.</strong> A szabályos sokszög csúcsai egy körön vannak, így bármely négy csúcsuk húrnégyszöget alkot, és a csúcsok közti távolságok csak néhány értéket vehetnek fel. Olyan négy csúcsot keresünk, amelyekre Ptolemaiosz tétele egyetlen ismeretlenre ad egyenletet.</p>
+  <p><strong>Megoldás.</strong> Legyen az ötszög $ABCDE$, és tekintsük az $ABCD$ húrnégyszöget. Oldalai $AB = BC = CD = a$ és $DA = d$ (az $A$ és $D$ nem szomszédos csúcsok), átlói $AC = BD = d$. Ptolemaiosz tétele szerint
+  $$d\cdot d = a\cdot a + d\cdot a.$$
+  Osszunk $a^2$-tel, és legyen $x = d/a \gt 0$. Ekkor $x^2 = 1 + x$. Az $(a - b)^2$ nevezetes azonosság szerint $(x - \tfrac12)^2 = x^2 - x + \tfrac14$, és $\sqrt{(x-\tfrac12)^2} = \abs{x - \tfrac12}$, ezért
+  $$\begin{aligned}x^2 - x = 1 &\iff \left(x - \tfrac12\right)^2 = \tfrac54\\ &\iff \abs{x - \tfrac12} = \tfrac{\sqrt5}{2}.\end{aligned}$$
+  Tehát $x = \frac12 + \frac{\sqrt5}{2}$ vagy $x = \frac12 - \frac{\sqrt5}{2}$. Az utóbbi negatív ($\sqrt5 \gt 1$), így
+  $$\frac{d}{a} = \frac{1+\sqrt5}{2} \approx 1{,}618.$$
+  Ez az <em>aranymetszés</em> aránya: a szabályos ötszög átlója az oldalnak az aranymetszés szerinti többszöröse.</p>
+</div>
+
+<div class="box example" data-title="szögfelező átló a húrnégyszögben">
+  <p><strong>Feladat</strong> (klasszikus). Az $ABCD$ húrnégyszögben az $AC$ átló felezi a $BAD$ szöget, és $\angle BAD = 2\varphi$. Bizonyítsuk be, hogy
+  $$AB + AD = 2\,AC\cos\varphi.$$</p>
+  <p><strong>Ötlet.</strong> A bal oldalon egy összeg áll. Ptolemaiosz tételében is összeg van, és az $AB$ és $AD$ ott $CD$-vel, illetve $BC$-vel szorozva szerepel. Ha $BC = CD$ volna, kiemelhetnénk. És valóban: egyenlő kerületi szögekhez egyenlő húrok tartoznak.</p>
+  <p><strong>Megoldás.</strong> A $\angle BAC = \angle CAD = \varphi$ kerületi szögekhez tartozó húrok egyenlők: $BC = CD = 2R\sin\varphi$, ahol $R$ a kör sugara. A $BD$ húrhoz a $2\varphi$ kerületi szög tartozik, tehát $BD = 2R\sin 2\varphi$. Ptolemaiosz tétele szerint
+  $$\begin{aligned}AC\cdot BD &= AB\cdot CD + AD\cdot BC\\ &= (AB + AD)\cdot 2R\sin\varphi.\end{aligned}$$
+  Az addíciós tételből (vagy a $\sin 2\varphi = \sin(\varphi+\varphi)$ alakból, $\varphi \lt 90^\circ$ hegyesszög) $\sin 2\varphi = 2\sin\varphi\cos\varphi$, ezért
+  $$\begin{gathered}AC\cdot 2R\cdot 2\sin\varphi\cos\varphi\\ = (AB + AD)\cdot 2R\sin\varphi.\end{gathered}$$
+  $2R\sin\varphi \ne 0$-val osztva $AB + AD = 2\,AC\cos\varphi$.</p>
+  <p><strong>Kapcsolat a van Schooten-tétellel.</strong> Ha $ABC$ szabályos háromszög és $P$ a $BC$ íven van, akkor a $PBAC$ húrnégyszögben $\angle BPC = 180^\circ - 60^\circ = 120^\circ$, és $PA$ felezi ezt a szöget ($AB = AC$ miatt). Itt $\varphi = 60^\circ$, $2\cos 60^\circ = 1$, így $PB + PC = PA$.</p>
+</div>
+
+<div class="box example" data-title="a tükörképek egyenese">
+  <p><strong>Feladat.</strong> A $P$ pont az $ABC$ háromszög körülírt körén van. Bizonyítsuk be, hogy $P$-nek a három oldalegyenesre vett tükörképe egy egyenesen van!</p>
+  <p><strong>Megoldás.</strong> Legyen $P_a$ a $P$ tükörképe a $BC$ egyenesre. A tengelyes tükrözés definíciója szerint $BC$ a $PP_a$ szakasz felező merőlegese, így a szakasz felezőpontja éppen az $A_1$ talppont. Tehát $P_a$ az $A_1$ képe a $P$ középpontú, $2$ arányú középpontos hasonlóságnál. Ugyanez igaz a másik két tükörképre és talppontra. A középpontos hasonlóság egyenest egyenesbe visz, és az $A_1$, $B_1$, $C_1$ pont a Simson-tétel szerint egy egyenesen van. Ezért a képük, $P_a$, $P_b$, $P_c$ is egy egyenesen van, a Simson-egyenessel párhuzamos egyenesen. (A megfordítás is igaz: ha a három tükörkép egy egyenesen van, akkor a talppontok is, és így $P$ a körön van.)</p>
+</div>
+
+<div class="box example" data-title="Simson-egyenes irányított szögekkel: egy párhuzamosság">
+  <p><strong>Feladat.</strong> A $P$ pont az $ABC$ háromszög körülírt körén van, a $P$-ből a $BC$ egyenesre bocsátott merőleges a kört másodszor a $Q$ pontban metszi. Bizonyítsuk be, hogy az $AQ$ egyenes párhuzamos a $P$-hez tartozó Simson-egyenessel!</p>
+  <p><strong>Ötlet.</strong> A párhuzamosságot irányított szögekkel úgy igazoljuk, hogy a két egyenesnek ugyanazzal a harmadik egyenessel bezárt szögét hasonlítjuk össze. A Simson-egyenes $B_1$-en át megy, és $B_1$ a $CA$ egyenesen van, tehát érdemes a $CA$-val bezárt szöget nézni.</p>
+  <p><strong>Megoldás.</strong> Legyen $s$ a Simson-egyenes. Ez átmegy az $A_1$ és $B_1$ ponton. Először feltesszük, hogy $P$ nem csúcs, $A_1 \ne C$, $B_1 \ne C$ és $Q \ne P$; az elfajuló eseteket a végén nézzük meg. (Ekkor $A_1 \ne B_1$ is teljesül: a $BC$ és a $CA$ egyenes egyetlen közös pontja $C$.) A $P$, $A_1$, $B_1$, $C$ pont egy körön van ($\measuredangle PA_1C = \measuredangle PB_1C = 90^\circ$). Az $A_1C$ szakaszt a $B_1$ és a $P$ pontból nézve
+  $$\begin{aligned}\measuredangle(s, CA) &= \measuredangle A_1B_1C\\ &= \measuredangle A_1PC = \measuredangle QPC,\end{aligned}$$
+  mert a $PA_1$ egyenes azonos a $PQ$ egyenessel. Az $A$, $Q$, $P$, $C$ pont egy körön van, így a $QC$ szakaszt a $P$ és az $A$ pontból nézve $\measuredangle QPC = \measuredangle QAC$. Tehát
+  $$\begin{aligned}\measuredangle(s, CA) &= \measuredangle QAC\\ &= \measuredangle(AQ, AC) = \measuredangle(AQ, CA),\end{aligned}$$
+  vagyis $s$ és $AQ$ ugyanazt az irányított szöget zárja be a $CA$ egyenessel. Az 1. szabály szerint $\measuredangle(s, AQ) = \measuredangle(s,CA) - \measuredangle(AQ,CA) = 0^\circ$, tehát $s \parallel AQ$. A bizonyítás egyetlen ábrát sem használt, így a fenti feltevések mellett minden elrendezésben érvényes. Ha $Q = A$, az $AQ$ egyenest a kör $A$-beli érintőjének kell tekinteni; ekkor a $\measuredangle QPC = \measuredangle QAC$ lépést az érintő–húr szög tétele adja.</p>
+  <p><strong>Elfajuló esetek.</strong></p>
+  <ul>
+    <li>$P = A$: ekkor $B_1 = C_1 = A$, és $s$ is, $AQ$ is az $A$-ból induló magasságvonal.</li>
+    <li>$P = B$ (vagy $P = C$): ekkor $s$ a $B$-ből (a $C$-ből) induló magasságvonal. A $Q$ pontra $\angle CBQ = 90^\circ$ ($\angle BCQ = 90^\circ$), tehát $CQ$ ($BQ$) átmérő, és Thalész tétele szerint $AQ \perp AC$ ($AQ \perp AB$). Mivel $s$ is merőleges erre az oldalra, $AQ \parallel s$.</li>
+    <li>$B_1 = C$, $P \ne C$: ekkor $PC \perp CA$, tehát $PA$ átmérő, és $s = BC$ (lásd a 3. feladatot). Thalész tétele szerint $AQ \perp PQ$, és $PQ \perp BC$, így $AQ \parallel BC = s$.</li>
+    <li>$A_1 = C$, $P \ne C$: ekkor $PC \perp BC$, tehát $Q = C$, $PB$ átmérő, és $s = CA$, vagyis $s$ éppen az $AQ$ egyenes.</li>
+    <li>$Q = P$: ekkor a $PA_1$ egyenes a kör $P$-beli érintője, és az érintő–húr szög tétele miatt ugyanígy $\measuredangle A_1PC = \measuredangle PAC = \measuredangle QAC$, a számolás változatlanul működik.</li>
+  </ul>
+</div>
+
+<h2>Feladatok</h2>
+
+<div class="exercise" data-difficulty="1" data-tag="bizonyítás">
+  <p>Alkalmazd Ptolemaiosz tételét egy $a \times b$-s téglalapra! Melyik jól ismert tételt kapod?</p>
+  <details class="solution"><p>Legyen az $ABCD$ téglalap oldala $AB = CD = a$ és $BC = DA = b$. A téglalap húrnégyszög (szemközti szögeinek összege $180^\circ$), átlói egyenlők: $AC = BD = c$. Ptolemaiosz tétele szerint $AC\cdot BD = AB\cdot CD + AD\cdot BC$, azaz
+  $$c^2 = a^2 + b^2.$$
+  Ez a Pitagorasz-tétel az $ABC$ derékszögű háromszögre: befogói $a$ és $b$, átfogója az $AC = c$ átló. Ptolemaiosz tétele tehát a Pitagorasz-tétel általánosítása. (Ez a Pitagorasz-tétel egy újabb bizonyítása is: Ptolemaiosz tételének bizonyításában (hasonlóság, kerületi szögek) sehol nem használtuk a Pitagorasz-tételt, így nincs körben forgó érvelés.)</p></details>
+</div>
+
+<div class="exercise" data-difficulty="1">
+  <p>Az $ABC$ szabályos háromszög körülírt körének az $A$-t nem tartalmazó $BC$ ívén van a $P$ pont, $PB = 3$ és $PC = 5$. Mekkora $PA$?</p>
+  <div class="check" data-answer="8" data-label="$PA=$"></div>
+  <details class="solution"><p>A van Schooten-tétel szerint $PA = PB + PC = 3 + 5 = 8$. (Részletesen: az $ABPC$ húrnégyszögre Ptolemaiosz tétele $PA\cdot BC = PB\cdot AC + PC\cdot AB$, és a háromszög oldalával osztva $PA = PB + PC$.)</p></details>
+</div>
+
+<div class="exercise" data-difficulty="1">
+  <p>Legyen $A'$ az $ABC$ hegyesszögű háromszög körülírt körén az $A$-val átellenes pont. Melyik egyenes az $A'$-höz tartozó Simson-egyenes?</p>
+  <ul class="mc">
+    <li>az $AA'$ egyenes</li>
+    <li data-correct>a $BC$ egyenes</li>
+    <li>a kör $A'$-beli érintője</li>
+    <li>az $A$-ból induló magasságvonal</li>
+  </ul>
+  <details class="solution"><p>Az $AA'$ átmérő, ezért Thalész tétele szerint $\angle ABA' = 90^\circ$, vagyis $A'B \perp AB$. Az $A'$-ből az $AB$ egyenesre bocsátott merőleges talppontja tehát maga $B$. Ugyanígy $\angle ACA' = 90^\circ$, így az $AC$-re bocsátott merőleges talppontja $C$. A Simson-egyenes átmegy a $B$ és $C$ ponton, tehát a $BC$ egyenes. (A harmadik talppont, az $A'$-ből $BC$-re bocsátott merőleges talppontja, valóban a $BC$ egyenesen van. A hegyesszögűség biztosítja, hogy $A' \ne B$ és $A' \ne C$.)</p></details>
+</div>
+
+<div class="exercise" data-difficulty="1">
+  <p>Mely állítások igazak tetszőleges $A$, $B$, $C$ pontokra és $e$, $f$, $g$ egyenesekre? (Az irányított szögeket mod $180^\circ$ értjük.)</p>
+  <ul class="mc">
+    <li data-correct>$\measuredangle ABC = -\measuredangle CBA$</li>
+    <li>$\measuredangle ABC = \measuredangle CBA$</li>
+    <li data-correct>$e \perp f$ pontosan akkor, ha $\measuredangle(e,f) = \measuredangle(f,e) \ne 0^\circ$</li>
+    <li>Ha $2\measuredangle(e,f) = 2\measuredangle(e,g)$, akkor $f \parallel g$.</li>
+    <li data-correct>Egy háromszögben $\measuredangle ABC + \measuredangle BCA + \measuredangle CAB = 0^\circ$.</li>
+  </ul>
+  <details class="solution"><p>Az első és az utolsó állítás a számolási szabályok 1. és 4. pontja. A második általában hamis: $\measuredangle CBA = -\measuredangle ABC$, és ez csak akkor egyezik $\measuredangle ABC$-vel, ha $2\measuredangle ABC = 0^\circ$, azaz a szög $0^\circ$ vagy $90^\circ$. A harmadik igaz: $\measuredangle(f,e) = -\measuredangle(e,f)$, így az egyenlőség azt jelenti, hogy $2\measuredangle(e,f) = 0^\circ$ (mod $180^\circ$), vagyis $\measuredangle(e,f) = 0^\circ$ vagy $90^\circ$. Ha $\measuredangle(e,f) \ne 0^\circ$ (azaz az egyenesek metszők, nem párhuzamosak és nem is azonosak), akkor csak a $90^\circ$ marad, azaz merőlegesek. Fordítva, merőleges egyenesekre $\measuredangle(e,f) = 90^\circ = -90^\circ = \measuredangle(f,e)$, és ez nem $0^\circ$. A negyedik hamis: a „felezés” csak mod $90^\circ$ ad információt. Ha például $f \perp g$, akkor $\measuredangle(e,g) = \measuredangle(e,f) + 90^\circ$, és mégis $2\measuredangle(e,f) = 2\measuredangle(e,g)$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="1">
+  <p>Az $ABCD$ négyzet körülírt körének a $D$-t tartalmazó $CA$ ívén (de nem $A$-ban, $C$-ben vagy $D$-ben) van a $P$ pont, $PA = 1$ és $PC = 7$. Mekkora $PB$? (Gyökös alakban is beírhatod, pl. <code>4*sqrt(2)</code>.)</p>
+  <div class="check" data-answer="4*sqrt(2)" data-tol="1e-3" data-label="$PB=$"></div>
+  <details class="hint"><p>Melyik négy pontra érdemes Ptolemaiosz tételét felírni, hogy $PA$, $PB$, $PC$ szerepeljen benne?</p></details>
+  <details class="solution"><p>A körön a sorrend $A, B, C, P$ (a $P$ a $C$-től $A$-ig tartó, $D$-n átmenő íven van), tehát $ABCP$ húrnégyszög, átlói $AC$ és $BP$. Ha a négyzet oldala $s$, akkor $AC = s\sqrt2$, és Ptolemaiosz tétele szerint
+  $$\begin{gathered}AC\cdot BP = AB\cdot CP + BC\cdot AP, \ \text{azaz}\\ s\sqrt2\cdot PB = s\,(PC + PA).\end{gathered}$$
+  Tehát $$PB = \frac{PA + PC}{\sqrt2} = \frac{8}{\sqrt2} = 4\sqrt2 \approx 5{,}657.$$ (Ellenőrzés: $AC$ a kör átmérője, így $\angle APC = 90^\circ$, és $AC^2 = 1 + 49 = 50$, azaz $s = 5$. Létezés: az $1$, $7$, $5\sqrt2$ oldalú háromszög létezik ($1 + 7 \gt 5\sqrt2$), és mivel $1^2 + 7^2 = (5\sqrt2)^2$, a Pitagorasz-tétel megfordítása szerint derékszögű. Ha az $AC$ átfogóra a $D$ felőli oldalon rakjuk fel úgy, hogy $PA = 1$, $PC = 7$, akkor a derékszögű $P$ csúcs a Thalész-tétel megfordítása szerint az $AC$ átmérőjű körön, a $D$-t tartalmazó íven van. Tehát ilyen $P$ pont valóban létezik.)</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Egy húrtrapéz (egyenlő szárú trapéz) alapjai $a$ és $c$, szárai $b$ hosszúak. Bizonyítsd be, hogy az átló hossza $d = \sqrt{ac + b^2}$! Mennyi az átló, ha az alapok $10$ és $4$, a szárak $5$ egység hosszúak?</p>
+  <div class="check" data-answer="sqrt(65)" data-tol="1e-3" data-label="$d=$"></div>
+  <details class="solution"><p>A húrtrapéz húrnégyszög. Legyen $ABCD$, $AB = a$, $CD = c$ (ezek az alapok, szemközti oldalak), $BC = DA = b$, és mindkét átló $d$ (a szimmetria miatt egyenlők). Ptolemaiosz tétele szerint $AC\cdot BD = AB\cdot CD + AD\cdot BC$, azaz $d^2 = ac + b^2$. A számpéldában $d^2 = 10\cdot 4 + 5^2 = 65$, tehát $d = \sqrt{65} \approx 8{,}06$.</p>
+  <p>Ellenőrzés más úton: a trapéz magassága $\sqrt{5^2 - 3^2} = 4$, az átló vetülete a hosszabb alapon $10 - 3 = 7$, így $d = \sqrt{7^2 + 4^2} = \sqrt{65}$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="bizonyítás">
+  <p>Az $ABCDEF$ szabályos hatszög körülírt körének $AB$ ívén (amely a többi csúcsot nem tartalmazza) van a $P$ pont. Bizonyítsd be, hogy
+  $$PD + PE = PA + PB + PC + PF.$$</p>
+  <details class="hint"><p>Keress a hatszög csúcsai között két szabályos háromszöget!</p></details>
+  <details class="solution"><p>Az $ACE$ és a $BDF$ háromszög szabályos (minden oldaluk egy-egy „egyet átugró” átló), és mindkettő körülírt köre a hatszög köre. A $P$ pont az $AB$ íven van, ez része annak az $AC$ ívnek, amely nem tartalmazza $E$-t (ennek $B$ a belső pontja). Így a van Schooten-tétel az $ACE$ háromszögre $PE = PA + PC$-t adja. Ugyanígy az $AB$ ív része a $B$-től $F$-ig tartó, $A$-n átmenő ívnek, amely nem tartalmazza $D$-t. A $BDF$ háromszögre tehát $PD = PB + PF$. A két egyenlőséget összeadva megkapjuk az állítást.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="bizonyítás">
+  <p>Bizonyítsd be Ptolemaiosz tételével, hogy ha $0^\circ \lt \beta \lt \alpha \lt 90^\circ$, akkor
+  $$\sin(\alpha-\beta) = \sin\alpha\cos\beta - \cos\alpha\sin\beta.$$
+  Vezesd le ebből $\cos(\alpha+\beta) = \cos\alpha\cos\beta - \sin\alpha\sin\beta$-t, ha $\alpha + \beta \lt 90^\circ$.</p>
+  <details class="hint"><p>Vegyél fel egy $AD = 1$ átmérőjű kört, és az átmérő <em>ugyanazon</em> oldalán a $B$ és $C$ pontot úgy, hogy $\angle DAB = \beta$ és $\angle DAC = \alpha$.</p></details>
+  <details class="solution"><p>Legyen $AD = 1$ a kör átmérője ($2R = 1$), és vegyük fel az átmérő egyik oldalán a $B$, $C$ pontot a körön úgy, hogy $\angle DAB = \beta$, $\angle DAC = \alpha$. Thalész tétele szerint $\angle ABD = \angle ACD = 90^\circ$, így
+  $$\begin{aligned}AB &= \cos\beta, &\quad BD &= \sin\beta,\\ AC &= \cos\alpha, &\quad CD &= \sin\alpha.\end{aligned}$$
+  Mivel $\alpha \gt \beta$, az $AC$ félegyenes „messzebb” van $AD$-től, ezért a félkörön a sorrend $A, C, B, D$. A $CB$ húrhoz az $A$-nál $\angle CAB = \alpha - \beta$ kerületi szög tartozik, így $CB = \sin(\alpha-\beta)$. Az $ACBD$ húrnégyszög átlói $AB$ és $CD$, Ptolemaiosz tétele szerint
+  $$AB\cdot CD = AC\cdot BD + CB\cdot AD,$$
+  azaz $\cos\beta\sin\alpha = \cos\alpha\sin\beta + \sin(\alpha-\beta)$. Átrendezve kapjuk az állítást.</p>
+  <p>A koszinuszos alakhoz legyen $\gamma = 90^\circ - \beta$. Ekkor $0^\circ \lt \alpha \lt \gamma \lt 90^\circ$, így az előző azonosság a $\gamma$ és $\alpha$ szögre alkalmazható. A pótszögek szögfüggvényei szerint $\sin\gamma = \cos\beta$, $\cos\gamma = \sin\beta$, és $\cos(\alpha+\beta) = \sin(90^\circ - \alpha - \beta) = \sin(\gamma - \alpha)$. Tehát
+  $$\begin{aligned}\cos(\alpha+\beta) &= \sin(\gamma-\alpha)\\ &= \sin\gamma\cos\alpha - \cos\gamma\sin\alpha\\ &= \cos\alpha\cos\beta - \sin\alpha\sin\beta.\end{aligned}$$</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="klasszikus">
+  <p>Az $ABC$ szabályos háromszög belsejében lévő $P$ pontra $PA = 3$, $PB = 4$, $PC = 5$. Mekkora az $APB$ szög?</p>
+  <div class="check" data-answer="150" data-unit="°" data-label="$\angle APB=$"></div>
+  <details class="hint"><p>Forgasd el a $BPC$ háromszöget $B$ körül $60^\circ$-kal úgy, hogy $C$ az $A$-ba kerüljön (ugyanaz az ötlet, mint a van Schooten-tétel második bizonyításában)!</p></details>
+  <details class="solution"><p>Forgassunk $B$ körül $60^\circ$-kal abba az irányba, amely $C$-t $A$-ba viszi, és legyen $P$ képe $P'$. A forgatás távolságtartó, ezért $BP' = BP = 4$, $AP' = CP = 5$. Mivel $\angle PBP' = 60^\circ$ és $BP = BP'$, a $PBP'$ háromszög szabályos: $PP' = 4$ és $\angle BPP' = 60^\circ$. Az $APP'$ háromszög oldalai $3$, $4$, $5$, és $3^2 + 4^2 = 5^2$, ezért a Pitagorasz-tétel megfordítása szerint $\angle APP' = 90^\circ$.</p>
+  <p>Az $APB$ szög a $\angle APP'$ és a $\angle P'PB$ összege vagy különbsége, tehát $90^\circ + 60^\circ = 150^\circ$ vagy $90^\circ - 60^\circ = 30^\circ$. A háromszög belső pontjából az $AB$ oldal nagyobb szögben látszik, mint a $C$ csúcsból (a belső pont a látókörív belsejében van), tehát $\angle APB \gt 60^\circ$. Így $\angle APB = 150^\circ$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="segédpont">
+  <p>Az $ABC$ háromszögben $\angle BAC = 60^\circ$, a $B$-ből és a $C$-ből induló szögfelező a szemközti oldalt az $E$, illetve az $F$ pontban metszi, a két szögfelező metszéspontja $I$. Bizonyítsd be, hogy $IE = IF$ és $BF + CE = BC$!</p>
+  <details class="hint"><p>Vegyél fel a $BC$ oldalon egy $D$ pontot úgy, hogy $BD = BF$ legyen, és bizonyítsd be, hogy ekkor $CD = CE$ is teljesül!</p></details>
+  <details class="solution"><p><strong>A szög $I$-nél.</strong> $\angle IBC + \angle ICB = \frac12(\angle B + \angle C) = \frac12(180^\circ - 60^\circ) = 60^\circ$, tehát $\angle BIC = 120^\circ$. Ebből $\angle BIF = 180^\circ - 120^\circ = 60^\circ$ (mert $F$, $I$, $C$ egy egyenesen van), és a csúcsszög miatt $\angle CIE = 60^\circ$ is teljesül.</p>
+  <p><strong>A segédpont.</strong> Vegyük fel a $BC$ szakaszon azt a $D$ pontot, amelyre $BD = BF$. (Ez lehetséges, mert a szögfelezőtétel szerint $BF : FA = BC : CA$, így $BF = BA\cdot BC/(BC + CA) \lt BC$.) A $BFI$ és $BDI$ háromszögben $BF = BD$, $BI$ közös, és $\angle FBI = \angle DBI$ (szögfelező). Így a két háromszög egybevágó: $IF = ID$ és $\angle BID = \angle BIF = 60^\circ$. Ezért $\angle DIC = \angle BIC - \angle BID = 120^\circ - 60^\circ = 60^\circ$.</p>
+  <p>A $CDI$ és $CEI$ háromszögben $CI$ közös, $\angle DCI = \angle ECI$ (szögfelező) és $\angle DIC = 60^\circ = \angle EIC$. Az „egy oldal és a rajta fekvő két szög” alapeset szerint a két háromszög egybevágó, tehát $ID = IE$ és $CD = CE$.</p>
+  <p>Összegezve $IE = ID = IF$, és $BC = BD + DC = BF + CE$.</p>
+  <p><em>Megjegyzés.</em> Az $IE = IF$ másképp is látszik: $\angle FIE = \angle BIC = 120^\circ$ és $\angle FAE = 60^\circ$, így $AFIE$ húrnégyszög. Ebben az $AI$ az $FAE$ szög felezője (a szögfelezők egy pontban metszik egymást), és egyenlő kerületi szögekhez egyenlő húrok tartoznak. A segédpontos út viszont a $BF + CE = BC$ összefüggést is megadja.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="fantompont">
+  <p>Az $ABCD$ négyzet $BC$ oldalán az $E$, a $CD$ oldalán az $F$ pont van (egyik sem csúcs).</p>
+  <ol type="a">
+    <li>Bizonyítsd be, hogy ha $\angle EAF = 45^\circ$, akkor $BE + DF = EF$.</li>
+    <li>Bizonyítsd be a fantompont-módszerrel a megfordítást: ha $BE + DF = EF$, akkor $\angle EAF = 45^\circ$.</li>
+  </ol>
+  <details class="hint"><p>Az a) részhez forgasd el az $ABE$ háromszöget $A$ körül $90^\circ$-kal úgy, hogy $B$ a $D$-be kerüljön!</p></details>
+  <details class="hint"><p>A b) részhez vedd fel a $CD$ oldalon azt az $F'$ pontot, amelyre $\angle EAF' = 45^\circ$. Miért nem lehet a $CD$ oldalon két különböző $X$ pont, amelyre $BE + DX = EX$?</p></details>
+  <details class="solution">
+  <figure class="svg small">
+    <svg viewBox="-52 14 312 256" role="img" aria-label="ABCD négyzet, E a BC oldalon, F a CD oldalon, az EAF szög 45 fok. G az E képe az A körüli 90 fokos forgatásnál, a CD egyenesen D-n túl.">
+      <line x1="-32.8" y1="40" x2="40" y2="40" stroke="var(--fg-muted)" stroke-width="1.3" stroke-dasharray="5 4"/>
+      <polygon points="40,240 -32.8,40 133.3,40" fill="var(--example-soft)" stroke="var(--example)" stroke-width="1.4" stroke-dasharray="5 4"/>
+      <polygon points="40,240 240,240 240,40 40,40" fill="none" stroke="currentColor" stroke-width="2"/>
+      <polygon points="40,240 240,167.2 133.3,40" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.8"/>
+      <path d="M77.6,226.3 A40,40 0 0 0 56.9,203.7" fill="none" stroke="var(--orange)" stroke-width="1.8"/>
+      <g fill="currentColor">
+        <circle cx="240" cy="167.2" r="3"/><circle cx="133.3" cy="40" r="3"/><circle cx="-32.8" cy="40" r="3"/>
+      </g>
+      <g font-size="16" fill="currentColor" font-style="italic">
+        <text x="24" y="258">A</text><text x="244" y="258">B</text><text x="244" y="34">C</text><text x="34" y="32">D</text>
+        <text x="246" y="172">E</text><text x="128" y="32">F</text><text x="-40" y="32">G</text>
+      </g>
+      <text x="80" y="206" font-size="14" fill="var(--orange)">45°</text>
+    </svg>
+    <figcaption>Az a) rész: a forgatás $E$-t a $CD$ egyenes $G$ pontjába viszi, és az $AGF$ háromszög (szaggatott) egybevágó az $AEF$ háromszöggel.</figcaption>
+  </figure>
+  <p><strong>a)</strong> Az $A$ körüli $90^\circ$-os forgatás, amely $B$-t $D$-be viszi, az $E$ pontot egy $G$ pontba viszi. A forgatás távolság- és szögtartó, így $AG = AE$, $DG = BE$, $\angle ADG = \angle ABE = 90^\circ$ és $\angle GAE = 90^\circ$. A $\angle ADG = 90^\circ = \angle ADC$ miatt $G$ a $CD$ egyenesen van, mégpedig a $D$-nek a $C$-vel ellentétes oldalán (a forgatás a $B$-ből $C$ felé mutató irányt a $D$-ből a $C$-től elfelé mutató irányba viszi). Az $A$-ból induló félegyenesek sorrendje $AB$, $AE$, $AF$, $AD$, ezért $\angle BAE + \angle EAF + \angle FAD = 90^\circ$, és így
+  $$\begin{aligned}\angle GAF &= \angle GAD + \angle DAF\\ &= \angle BAE + \angle DAF\\ &= 90^\circ - \angle EAF\\ &= 45^\circ = \angle EAF.\end{aligned}$$
+  Az $AGF$ és $AEF$ háromszögben $AG = AE$, $AF$ közös, és a közbezárt szögek egyenlők, tehát a két háromszög egybevágó: $EF = GF$. Mivel $G$ és $F$ a $D$ két oldalán van, $GF = GD + DF = BE + DF$.</p>
+  <p><strong>b) A fantompont.</strong> Mivel $BE \lt AB$, a $\angle BAE$ kisebb $45^\circ$-nál, így $45^\circ \lt \angle BAE + 45^\circ \lt 90^\circ$. Az $AE$-től az $AD$ felé $45^\circ$-ot bezáró félegyenes tehát az $AC$ és az $AD$ félegyenes között halad, és a $CD$ oldalt egy belső $F'$ pontjában metszi. Erre $\angle EAF' = 45^\circ$, így az a) rész szerint $BE + DF' = EF'$.</p>
+  <p><strong>Egyértelműség.</strong> Megmutatjuk, hogy a $CD$ oldalon legfeljebb egy olyan $X$ pont van, amelyre $BE + DX = EX$. Legyen $X$ és $Y$ két ilyen pont, és tegyük fel, hogy $DX \lt DY$. Ekkor $CX \gt CY$, és a derékszögű $ECX$, $ECY$ háromszögben a Pitagorasz-tétel szerint
+  $$\begin{aligned}EX^2 &= EC^2 + CX^2\\ &\gt EC^2 + CY^2 = EY^2,\end{aligned}$$
+  tehát $EX \gt EY$. Másrészt $EX = BE + DX \lt BE + DY = EY$. Ez ellentmondás. Mivel $F$ és $F'$ is ilyen pont, $F = F'$, tehát $\angle EAF = \angle EAF' = 45^\circ$.</p>
+  <p><em>Tanulság.</em> A b) részben a feltételből ($BE + DF = EF$) nehéz szöget számolni. Ehelyett felvettük azt a pontot, amelyre a kívánt szög teljesül, a már bizonyított irányból megkaptuk rá a feltételt, és az egyértelműség miatt ez éppen $F$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="klasszikus">
+  <p>Az $A_1A_2\ldots A_7$ szabályos hétszögben legyen $a = A_1A_2$, $b = A_1A_3$, $c = A_1A_4$. Bizonyítsd be, hogy
+  $$\frac1a = \frac1b + \frac1c.$$</p>
+  <details class="hint"><p>A szabályos hétszögben a csúcsok távolsága csak a $\{a, b, c\}$ értékek egyike lehet. Keress olyan négy csúcsot, amelyekre Ptolemaiosz tételében mindhárom hossz szerepel, és minden tag kéttényezős szorzat!</p></details>
+  <details class="solution"><p>Két csúcs távolsága csak attól függ, hány oldal választja el őket a rövidebbik úton: $1$ oldal esetén $a$, $2$ esetén $b$, $3$ esetén $c$. (Például $A_1A_5 = A_1A_4 = c$, mert $A_1$ és $A_5$ között a rövidebbik úton $3$ oldal van.) Tekintsük az $A_1A_3A_4A_5$ húrnégyszöget! Oldalai:
+  $$\begin{aligned}A_1A_3 &= b, &\quad A_3A_4 &= a,\\ A_4A_5 &= a, &\quad A_5A_1 &= c,\end{aligned}$$
+  átlói $A_1A_4 = c$ és $A_3A_5 = b$. Ptolemaiosz tétele szerint
+  $$\begin{aligned}A_1A_4\cdot A_3A_5 &= A_1A_3\cdot A_4A_5\\ &\quad + A_3A_4\cdot A_5A_1,\end{aligned}$$
+  azaz $cb = ba + ac$. Mindkét oldalt $abc$-vel osztva $1/a = 1/c + 1/b$.</p>
+  <p><em>Hogyan találjuk meg a négyszöget?</em> Az $ab + ac = bc$ alakot keressük, tehát a négyszögben két $a$ oldal kell, az egyik $b$-vel, a másik $c$-vel szemben. Két szomszédos $a$ oldal ($A_3A_4$, $A_4A_5$) és az $A_1$ csúcs ezt éppen kiadja.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="Pompeiu-tétel">
+  <p>Az $ABC$ szabályos háromszög síkjában $P$ tetszőleges pont. Bizonyítsd be, hogy a $PA$, $PB$, $PC$ szakaszokból mindig szerkeszthető háromszög, kivéve, ha $P$ a háromszög körülírt körén van! (Ha $P$ a körön van, a „háromszög” elfajul.)</p>
+  <details class="hint"><p>Használd a Ptolemaiosz-egyenlőtlenséget a $P$, $B$, $A$, $C$ pontnégyesre!</p></details>
+  <details class="solution"><p>Legyen a háromszög oldala $s$. A Ptolemaiosz-egyenlőtlenséget a $P$, $B$, $A$, $C$ pontokra (ebben a sorrendben) felírva
+  $$\begin{gathered}PB\cdot AC + BA\cdot CP \ge PA\cdot BC,\ \text{azaz}\\ s\,(PB + PC) \ge s\cdot PA,\end{gathered}$$
+  tehát $PB + PC \ge PA$. Egyenlőség pontosan akkor van, ha $P$, $B$, $A$, $C$ egy körön van, körbejárva ebben a sorrendben, vagy egy egyenesen van. Egyenesen nem lehetnek, hiszen $A$, $B$, $C$ nincs egy egyenesen. A körön pedig ez azt jelenti, hogy $P$ a körülírt kör $A$-t nem tartalmazó $BC$ ívén van. Ugyanígy $PA + PC \ge PB$ és $PA + PB \ge PC$, és egyenlőség csak akkor lehet, ha $P$ a körülírt kör megfelelő ívén van.</p>
+  <p>Ha tehát $P$ nincs a körülírt körön, mindhárom háromszög-egyenlőtlenség szigorú, így a három szakaszból háromszög szerkeszthető. Ha $P$ a körön van, akkor valamelyik egyenlőség teljesül (a van Schooten-tétel), és a háromszög elfajul. Ha $P$ csúcs, például $P = A$, akkor $PA = 0$ és $PB = PC = s$. Ez is elfajuló eset.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="bizonyítás">
+  <p>A $P$ és $Q$ pont az $ABC$ háromszög körülírt körén van. Bizonyítsd be, hogy a $P$-hez és a $Q$-hoz tartozó Simson-egyenes szöge egyenlő a $PQ$ húrhoz tartozó kerületi szöggel! Mi következik ebből, ha $PQ$ a kör átmérője?</p>
+  <details class="hint"><p>Számold ki irányított szögekkel, mekkora szöget zár be a $P$-hez tartozó Simson-egyenes a $CA$ egyenessel (használd a $P$, $A_1$, $B_1$, $C$ kört)!</p></details>
+  <details class="solution"><p>Legyen $s_P$ a $P$-hez tartozó Simson-egyenes, $A_1$ és $B_1$ a $P$-ből a $BC$-re, illetve $CA$-ra bocsátott merőleges talppontja (feltehető, hogy $P, Q \ne C$; különben egy másik csúcs szerepét vesszük). Mivel $\measuredangle PA_1C = \measuredangle PB_1C = 90^\circ$, a $P$, $A_1$, $B_1$, $C$ pont egy körön van. Az $A_1C$ szakaszt a $B_1$ és a $P$ pontból nézve
+  $$\begin{aligned}\measuredangle(s_P, CA) &= \measuredangle A_1B_1C\\ &= \measuredangle A_1PC = \measuredangle(PA_1, PC).\end{aligned}$$
+  Mivel $PA_1 \perp BC$,
+  $$\begin{aligned}\measuredangle(PA_1, PC) &= \measuredangle(PA_1, BC)\\ &\quad + \measuredangle(BC, PC)\\ &= 90^\circ + \measuredangle BCP.\end{aligned}$$
+  (A számolás feltette, hogy $P \ne B$, $A_1 \ne C$ és $B_1 \ne C$, különben a $P$, $A_1$, $B_1$, $C$ kör elfajul. A kapott
+  $$\measuredangle(s_P, CA) = 90^\circ + \measuredangle BCP$$
+  képlet azonban ezekben az esetekben is igaz, ez közvetlenül ellenőrizhető. Ha $P = B$, akkor $s_P$ a $B$-ből induló magasságvonal, tehát $\measuredangle(s_P, CA) = 90^\circ$, és $\measuredangle BCB = 0^\circ$. Ha $B_1 = C$, akkor $PC \perp CA$, $PA$ átmérő és $s_P = BC$; ekkor $\measuredangle BCP = \measuredangle(CB, CA) + \measuredangle(CA, CP) = \measuredangle BCA + 90^\circ$, így a jobb oldal $180^\circ + \measuredangle BCA = \measuredangle(BC, CA)$. Ha $A_1 = C$, akkor $PC \perp BC$, $PB$ átmérő és $s_P = CA$; ekkor mindkét oldal $0^\circ$.)</p>
+  <p>Ugyanígy $\measuredangle(s_Q, CA) = 90^\circ + \measuredangle BCQ$. Ezért
+  $$\begin{aligned}\measuredangle(s_P, s_Q) &= \measuredangle(s_P, CA) - \measuredangle(s_Q, CA)\\ &= \measuredangle BCP - \measuredangle BCQ\\ &= \measuredangle(CQ, CB) + \measuredangle(CB, CP)\\ &= \measuredangle QCP.\end{aligned}$$
+  A $\measuredangle QCP$ éppen a $PQ$ húrhoz a $C$ pontból tartozó kerületi szög (irányítottan; közönséges szögként a kerületi szög vagy annak kiegészítő szöge, ami két egyenes szögeként ugyanaz). Ez tehát a két Simson-egyenes szöge.</p>
+  <p>Ha $PQ$ átmérő, akkor Thalész tétele szerint a kerületi szög $90^\circ$: <strong>átellenes pontok Simson-egyenesei merőlegesek egymásra.</strong></p></details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="IMO 1995/5">
+  <p>Az $ABCDEF$ konvex hatszögben $AB = BC = CD$, $DE = EF = FA$, és $\angle BCD = \angle EFA = 60^\circ$. A $G$ és $H$ pont a hatszög belsejében van, és $\angle AGB = \angle DHE = 120^\circ$. Bizonyítsd be, hogy
+  $$AG + GB + GH + DH + HE \ge CF.$$</p>
+  <details class="hint"><p>A $BCD$ és az $EFA$ háromszög szabályos. Mutasd meg, hogy $BE$ az $AD$ szakasz felező merőlegese, és tükrözd a $C$ és $F$ pontot a $BE$ egyenesre!</p></details>
+  <details class="hint"><p>Az $AG + GB$ összeget a van Schooten-tétellel egyetlen szakaszra lehet cserélni.</p></details>
+  <details class="solution"><p><strong>1. Két szabályos háromszög.</strong> A $BCD$ háromszögben $BC = CD$ és a közbezárt szög $60^\circ$, ezért szabályos, így $BD = BC = AB$. Ugyanígy az $EFA$ háromszög szabályos, és $AE = EF = DE$. Tehát $BA = BD$ és $EA = ED$: a $B$ és az $E$ pont is egyenlő távol van $A$-tól és $D$-től, így a $BE$ egyenes az $AD$ szakasz felező merőlegese. A $BE$-re vonatkozó tükrözés tehát $A$-t és $D$-t felcseréli, $B$-t és $E$-t helyben hagyja.</p>
+  <p><strong>2. Tükrözés.</strong> Legyen $C'$ és $F'$ a $C$, illetve $F$ tükörképe a $BE$ egyenesre. A tükrözés a $BCD$ szabályos háromszöget a $BC'A$ háromszögbe viszi, tehát $ABC'$ szabályos háromszög. Az $EFA$ háromszög képe $EF'D$, tehát $DEF'$ is szabályos. A tükrözés távolságtartó, így $C'F' = CF$.</p>
+  <p><strong>3. Hol van $C'$?</strong> A konvex hatszögben a $BD$ átló a $C$ csúcsot leválasztja a többi csúcstól, ezért $C$ és $E$ a $BD$ egyenes két különböző oldalán van. A tükrözés a $BD$ egyenest a $BA$ egyenesbe viszi, $E$-t helyben hagyja, ezért $C'$ és $E$ a $BA$ egyenes két különböző oldalán van. Mivel $AB$ a konvex hatszög oldala, a hatszög belseje (és így $G$ is) az $AB$ egyenesnek az $E$ felőli oldalán van. Tehát $G$ és $C'$ az $AB$ két oldalán van. Ugyanígy $H$ és $F'$ a $DE$ két oldalán van.</p>
+  <p><strong>4. Van Schooten.</strong> Mivel $\angle AGB = 120^\circ = 180^\circ - \angle AC'B$, és $G$, $C'$ az $AB$ két oldalán van, $G$ rajta van az $ABC'$ háromszög körülírt körén (ugyanúgy, mint a húrnégyszög irányított tételének 2. esetében: a $C'$-vel ellentétes oldalon az $AB$ éppen ennek a körnek az ívéről látszik $120^\circ$-ban). Tehát $G$ az $ABC'$ szabályos háromszög körülírt körének $C'$-t nem tartalmazó $AB$ ívén van, és a van Schooten-tétel szerint $GA + GB = GC'$. Ugyanígy $HD + HE = HF'$.</p>
+  <p><strong>5. Befejezés.</strong> A háromszög-egyenlőtlenséget kétszer alkalmazva (a $C'$, $G$, $H$, $F'$ töröttvonal legalább olyan hosszú, mint a végpontjait összekötő szakasz):
+  $$\begin{gathered}AG + GB + GH + DH + HE\\ = C'G + GH + HF' \ge C'F' = CF.\end{gathered}$$</p>
+  <p><em>Megjegyzés.</em> A $120^\circ$-os feltételre valójában nincs is szükség. A Ptolemaiosz-egyenlőtlenség (a Pompeiu-feladat mintájára) <em>bármely</em> $G$ pontra $GA + GB \ge GC'$-t ad, és ugyanígy $HD + HE \ge HF'$. A szögfeltétel csak azt biztosítja, hogy ott egyenlőség álljon. Ez gyakori a versenyfeladatokban: a feltétel egy része csak az egyenlőség esetét jelöli ki.</p></details>
+</div>
+
+<h2>Összefoglalás</h2>
+<div class="box summary">
+  <ul>
+    <li><strong>Ptolemaiosz-tétel:</strong> az $ABCD$ húrnégyszögben $AC\cdot BD = AB\cdot CD + AD\cdot BC$ (átlók szorzata = szemközti oldalak szorzatainak összege). Bizonyítás: a $BD$ átlón olyan $K$ segédpont, amelyre $\angle BAK = \angle CAD$; két hasonló háromszögpár.</li>
+    <li><strong>Ptolemaiosz-egyenlőtlenség:</strong> bármely négy pontra $AB\cdot CD + AD\cdot BC \ge AC\cdot BD$, egyenlőség csak akkor, ha $A, B, C, D$ körbejárva ebben a sorrendben egy körön van, vagy egy egyenesen úgy, hogy az $A$, $C$ pár elválasztja a $B$, $D$ párt. Ebből adódik a tétel megfordítása.</li>
+    <li><strong>Szabályos háromszög körülírt köre:</strong> az $A$-t nem tartalmazó $BC$ ív pontjaira $PA = PB + PC$. Bizonyítható Ptolemaiosszal vagy egy $60^\circ$-os forgatással (levágással).</li>
+    <li><strong>Trigonometrikus alak:</strong> a húrok $2R\sin(\text{kerületi szög})$ alakúak, így Ptolemaiosz tételéből a szinusz addíciós tétele jön ki egy átmérős húrnégyszögben.</li>
+    <li><strong>Simson-egyenes:</strong> $P$ pontosan akkor van a körülírt körön, ha a $P$-ből az oldalegyenesekre bocsátott merőlegesek talppontjai egy egyenesen vannak. Eszköz: a derékszögekből adódó Thalész-körök.</li>
+    <li><strong>Irányított szögek (mod $180^\circ$):</strong> egyenesek szöge, pozitív forgásirány szerint. $A, B, C, D$ egy körön $\iff \measuredangle ACB = \measuredangle ADB$. A bizonyítás így nem függ az ábrától. Felezni nem szabad, és a betűk sorrendje számít.</li>
+    <li><strong>Fantompont-módszer:</strong> a kívánt tulajdonsággal rendelkező pontot szerkesztünk, belátjuk, hogy teljesíti a megadott feltételeket, és az egyértelműség miatt egybeesik a megadott ponttal. Az egyértelműséget mindig indokolni kell.</li>
+  </ul>
+</div>
+
+</main>
+</body>
+</html>

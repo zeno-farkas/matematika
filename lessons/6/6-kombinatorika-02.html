@@ -1,0 +1,572 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A szita-formula</title>
+<link rel="stylesheet" href="../../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../vendor/jsxgraph/jsxgraph.css">
+<link rel="stylesheet" href="../../assets/css/main.css">
+<script defer src="../../vendor/katex/katex.min.js"></script>
+<script defer src="../../vendor/katex/contrib/auto-render.min.js"></script>
+<script defer src="../../vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../../curriculum/curriculum.js"></script>
+<script defer src="../../assets/js/app.js"></script>
+</head>
+<body data-lesson="6-kombinatorika-02">
+<main class="lesson">
+
+<h1>A szita-formula</h1>
+<p class="lead">A két és három halmazra tanult logikai szitát tetszőleges sok halmazra általánosítjuk, és egyetlen gondolattal – „minden elemet pontosan egyszer számolunk” – be is bizonyítjuk. Ezzel az eszközzel megszámoljuk az elcserélt leveleket, a ráképezéseket, a prímeket $100$-ig, és újra levezetjük az Euler-féle $\varphi$-függvény képletét.</p>
+
+<h2>Miért érdekes?</h2>
+<p>Egy figyelmetlen titkár $n$ különböző levelet ír $n$ különböző címzettnek, megcímez hozzájuk $n$ borítékot, aztán a leveleket találomra rakja a borítékokba (mindegyikbe egyet). Hányféleképpen fordulhat elő, hogy <em>egyetlen</em> levél sem kerül a saját borítékjába?</p>
+<p>Kis $n$-re ez kipróbálható. Ha $n = 2$, a két lehetséges elhelyezésből egyben egyik levél sincs a helyén (a csere). Ha $n = 3$, a $3! = 6$ elhelyezésből kettő ilyen: amikor a levelek „körbe” csúsznak ($1 \to 2 \to 3 \to 1$, illetve fordítva). Ha $n = 4$, rendszeres felsorolással $9$ ilyen elhelyezést találunk a $24$-ből: $2143$, $2341$, $2413$, $3142$, $3412$, $3421$, $4123$, $4312$, $4321$ (az $i$-edik számjegy azt mutatja, melyik borítékba kerül az $i$-edik levél). De $n = 10$-re már $10! = 3\,628\,800$ elhelyezés van – ezeket nem fogjuk egyenként végignézni.</p>
+<p>A kulcs a <strong>kiegészítés</strong>: a jó eseteket nehéz közvetlenül megszámolni, a „rosszakat” (amelyekben valamelyik levél a helyén van) viszont könnyebb. Csakhogy a rossz esetek átfedik egymást: egy elhelyezésben egyszerre több levél is a helyén lehet. Ezeket az átfedéseket rendezi el a <strong>szita-formula</strong> (más néven bennfoglalás–kizárás elve), amelyet két és három halmazra már a <a href="../4/4-logika-01.html">Halmazok és halmazműveletek</a> leckében megismertünk. Most tetszőleges sok halmazra mondjuk ki és bizonyítjuk be.</p>
+
+<h2>Emlékeztető: két és három halmaz</h2>
+<p>Véges $A$, $B$, $C$ halmazokra
+$$|A \cup B| = |A| + |B| - |A \cap B|,$$
+$$\begin{aligned} |A \cup B \cup C| = {} & |A| + |B| + |C| \\ & - |A \cap B| - |A \cap C| - |B \cap C| \\ & + |A \cap B \cap C|. \end{aligned}$$
+A hármas szitánál azt láttuk be, hogy a jobb oldal az unió minden elemét pontosan egyszer számolja: az egy halmazban lévőt $1$-szer, a két halmazban lévőt $2 - 1 = 1$-szer, a mindháromban lévőt $3 - 3 + 1 = 1$-szer. Ugyanezt a gondolatot visszük végig $n$ halmazra; ehhez csak egy jó jelölés és a binomiális együtthatók egy azonossága kell.</p>
+
+<h2>Jelölések</h2>
+<p>Legyenek $A_1, A_2, \ldots, A_n$ egy véges $H$ alaphalmaz részhalmazai. Az unióra és a metszetre rövidített jelölést használunk:
+$$\bigcup_{i=1}^{n} A_i = A_1 \cup A_2 \cup \cdots \cup A_n.$$</p>
+
+<div class="box def" data-title="indexhalmaz, $A_I$ és $S_k$">
+  <p>Az $\{1, 2, \ldots, n\}$ halmaz egy $I$ részhalmazát <strong>indexhalmaznak</strong> nevezzük. Nemüres $I$ esetén legyen
+  $$A_I = \bigcap_{i \in I} A_i,$$
+  vagyis $A_I$ azoknak az elemeknek a halmaza, amelyek az $I$-hez tartozó halmazok <em>mindegyikében</em> benne vannak (és esetleg még másokban is). Megállapodás szerint $A_\emptyset = H$.</p>
+  <p>Egy $0 \le k \le n$ egészre $S_k$ jelöli a $k$ elemű indexhalmazokhoz tartozó metszetek elemszámainak összegét:
+  $$S_k = \sum_{\substack{I \subseteq \{1, \ldots, n\} \\ |I| = k}} |A_I|.$$
+  Speciálisan $S_0 = |H|$ és $S_1 = |A_1| + \cdots + |A_n|$.</p>
+</div>
+<p>Az $S_k$ összegnek annyi tagja van, ahány $k$ elemű részhalmaza van egy $n$ elemű halmaznak, azaz $\binom{n}{k}$. Három halmaznál például
+$$\begin{aligned} S_2 &= |A_1 \cap A_2| + |A_1 \cap A_3| + |A_2 \cap A_3|, \\ S_3 &= |A_1 \cap A_2 \cap A_3|, \end{aligned}$$
+és a hármas szita éppen $|A_1 \cup A_2 \cup A_3| = S_1 - S_2 + S_3$.</p>
+
+<h2>A szita-formula $n$ halmazra</h2>
+<div class="box thm" data-title="szita-formula (bennfoglalás–kizárás)">
+  <p>Ha $A_1, \ldots, A_n$ véges halmazok, akkor
+  $$\Bigl|\,\bigcup_{i=1}^{n} A_i\Bigr| = \sum_{k=1}^{n} (-1)^{k-1} S_k,$$
+  azaz kiírva
+  $$\Bigl|\,\bigcup_{i=1}^{n} A_i\Bigr| = S_1 - S_2 + S_3 - \cdots + (-1)^{n-1} S_n.$$</p>
+</div>
+<p>Szavakban: összeadjuk az egyes halmazok elemszámát, levonjuk az összes kettős metszetét, hozzáadjuk az összes hármas metszetét, levonjuk az összes négyesét, és így tovább, váltakozó előjellel. A bizonyításhoz egyetlen segédtétel kell, amely a <a href="../4/4-kombinatorika-02.html">binomiális tétel</a> váltakozó összegéből adódik.</p>
+
+<div class="box lemma" data-title="váltakozó összeg">
+  <p>Ha $m \ge 1$ egész, akkor
+  $$\begin{aligned} & \sum_{k=0}^{m} (-1)^k \binom{m}{k} \\ & = \binom m0 - \binom m1 + \binom m2 - \cdots \\ & \quad + (-1)^m \binom mm = 0. \end{aligned}$$
+  Ha $m = 0$, az összeg egyetlen tagból áll, és értéke $1$.</p>
+</div>
+<div class="box proof">
+  <p>A binomiális tétel szerint $(a + b)^m = \sum_{k=0}^{m} \binom{m}{k} a^{m-k} b^k$. Az $a = 1$, $b = -1$ helyettesítéssel a bal oldal $(1 - 1)^m = 0^m = 0$ (mert $m \ge 1$), a jobb oldal pedig éppen a vizsgált összeg. Az $m = 0$ eset: $\binom00 = 1$.</p>
+</div>
+
+<p>A bizonyítást a kiegészítő halmazra vonatkozó alakban végezzük el, mert úgy a legtisztább; a tétel ebből azonnal következik.</p>
+
+<div class="box thm" data-title="a szita-formula kiegészítő alakja">
+  <p>Ha $A_1, \ldots, A_n$ a véges $H$ halmaz részhalmazai, akkor azoknak az elemeknek a száma, amelyek <em>egyik</em> $A_i$-nek sem elemei:
+  $$\begin{aligned} \Bigl|\,H \setminus \bigcup_{i=1}^{n} A_i\Bigr| &= \sum_{k=0}^{n} (-1)^k S_k \\ &= \sum_{I \subseteq \{1, \ldots, n\}} (-1)^{|I|}\, |A_I|. \end{aligned}$$</p>
+</div>
+
+<div class="box proof">
+  <p><strong>Minden elem pontosan egyszer számít.</strong> Vegyünk egy tetszőleges $x \in H$ elemet, és legyen $M = \{\,i : x \in A_i\,\}$ azoknak az indexeknek a halmaza, amelyekhez tartozó halmazok tartalmazzák $x$-et; $|M| = m$. Megszámoljuk, hányszor (és milyen előjellel) számolja $x$-et a jobb oldal.</p>
+  <p>Az $x$ elem pontosan akkor eleme $A_I$-nek, ha $I$ minden indexére $x \in A_i$, azaz ha $I \subseteq M$. Az $S_k$ összegben tehát $x$ annyiszor szerepel, ahány $k$ elemű részhalmaza van $M$-nek: $\binom{m}{k}$-szor (ha $k \gt m$, ez $0$). A jobb oldal összesen
+  $$\sum_{k=0}^{m} (-1)^k \binom{m}{k}$$
+  súllyal számolja $x$-et. A segédtétel szerint ez $0$, ha $m \ge 1$, és $1$, ha $m = 0$. A jobb oldal tehát azokat és csak azokat az elemeket számolja meg – mindegyiket egyszer –, amelyek egyik $A_i$-nek sem elemei. Ez éppen a bal oldal.</p>
+  <p><strong>A tétel.</strong> Mivel $|H| = S_0$, a kiegészítés szerint
+  $$\begin{aligned} \Bigl|\,\bigcup_{i=1}^{n} A_i\Bigr| &= S_0 - \sum_{k=0}^{n} (-1)^k S_k \\ &= \sum_{k=1}^{n} (-1)^{k-1} S_k. \end{aligned}$$
+  (Alaphalmaznak bármilyen véges $H \supseteq A_1 \cup \cdots \cup A_n$ megfelel, például maga az unió.)</p>
+</div>
+
+<p>Az alábbi ábrán egyetlen, pontosan $m$ halmazban szereplő elem „számlálását” követheted: a $k$-adik oszlop azt mutatja, hányszor és milyen előjellel számol vele az $S_k$-s tag.</p>
+
+<figure class="geo" data-bbox="-0.9,12.6,8.5,-11.4" data-ratio="1.1" data-keepaspect="false" data-hint="Húzd a csúszkát: m az, hogy az elem hány halmaznak eleme.">
+  <script type="text/geo">
+    const ms = b.create('slider', [[0.3, 11.6], [3.8, 11.6], [1, 4, 7]], {name: 'm', snapWidth: 1, digits: 0, precision: 0, withTicks: false});
+    const M = () => Math.round(ms.Value());
+    const binom = (n, k) => { if (k < 0 || k > n) return 0; let r = 1; for (let i = 1; i <= k; i++) r = r * (n - k + i) / i; return Math.round(r); };
+    const sc = () => 6.5 / binom(M(), Math.floor(M() / 2));
+    const term = (k) => (k <= M() ? (k % 2 ? 1 : -1) * binom(M(), k) : 0);
+    const part = (j) => { let s = 0; for (let k = 1; k <= j; k++) s += term(k); return s; };
+    const fmt = (v) => (v < 0 ? '−' + (-v) : String(v));
+    b.create('segment', [[0.3, 0], [7.7, 0]], {strokeColor: C.muted, strokeWidth: 1, fixed: true, highlight: false});
+    b.create('text', [-0.55, 0, '0'], {anchorX: 'middle', anchorY: 'middle', fontSize: 13, strokeColor: C.muted, fixed: true, highlight: false});
+    b.create('text', [-0.55, 9.0, 'k:'], {anchorX: 'middle', anchorY: 'bottom', fontSize: 14, strokeColor: C.muted, fixed: true, highlight: false});
+    for (let k = 1; k <= 7; k++) {
+      const col = k % 2 ? C.green : C.red;
+      const bar = b.create('curve', [[0], [0]], {strokeColor: col, fillColor: col, fillOpacity: 0.3, strokeWidth: 1.5, highlight: false});
+      bar.updateDataArray = function () {
+        const h = term(k) * sc();
+        this.dataX = k <= M() ? [k - 0.32, k + 0.32, k + 0.32, k - 0.32, k - 0.32] : [];
+        this.dataY = k <= M() ? [0, 0, h, h, 0] : [];
+      };
+      b.create('text', [k, () => term(k) * sc() + (k % 2 ? 0.25 : -0.25), () => (k <= M() ? (k % 2 ? '+' : '−') + binom(M(), k) : '')],
+        {anchorX: 'middle', anchorY: k % 2 ? 'bottom' : 'top', fontSize: 13, strokeColor: col, fixed: true, highlight: false});
+      b.create('text', [k, 9.0, String(k)], {anchorX: 'middle', anchorY: 'bottom', fontSize: 14, strokeColor: () => (k <= M() ? C.fg : C.muted), fixed: true, highlight: false});
+    }
+    // az 1-es szint
+    const one = b.create('curve', [[0], [0]], {strokeColor: C.blue, strokeWidth: 1.5, dash: 2, highlight: false});
+    one.updateDataArray = function () { this.dataX = [0.3, 7.7]; this.dataY = [sc(), sc()]; };
+    b.create('text', [7.85, () => sc(), '1'], {anchorX: 'left', anchorY: 'middle', fontSize: 14, strokeColor: C.blue, fixed: true, highlight: false});
+    // részösszegek
+    const ps = b.create('curve', [[0], [0]], {strokeColor: C.orange, strokeWidth: 2.5, highlight: false});
+    ps.updateDataArray = function () {
+      this.dataX = []; this.dataY = [];
+      for (let j = 1; j <= M(); j++) { this.dataX.push(j); this.dataY.push(part(j) * sc()); }
+    };
+    for (let j = 1; j <= 7; j++) {
+      b.create('point', [() => j, () => part(j) * sc()], {name: '', withLabel: false, size: 3.5, fixed: true, highlight: false,
+        strokeColor: C.orange, fillColor: C.orange, visible: () => j <= M()});
+    }
+    b.create('text', [-0.6, -9.2, () => {
+      let s = 'tagok: ';
+      for (let k = 1; k <= M(); k++) s += (k === 1 ? '' : (k % 2 ? ' + ' : ' − ')) + binom(M(), k);
+      return s + ' = 1';
+    }], {anchorX: 'left', anchorY: 'middle', fontSize: 14, fixed: true, highlight: false});
+    b.create('text', [-0.6, -10.5, () => {
+      const a = [];
+      for (let j = 1; j <= M(); j++) a.push(fmt(part(j)));
+      return 'részösszegek: ' + a.join(', ');
+    }], {anchorX: 'left', anchorY: 'middle', fontSize: 14, strokeColor: C.orange, fixed: true, highlight: false});
+  </script>
+  <figcaption>Egy elem, amely pontosan $m$ halmaznak eleme: a zöld oszlopok a hozzáadott, a piros oszlopok a levont darabszámokat mutatják ($\binom mk$, a $k$-adik tagban). A narancssárga pontok a részösszegek: az utolsó mindig $1$-en áll (szaggatott vonal), tehát az elemet pontosan egyszer számoltuk. Figyeld meg azt is, hogy a részösszegek felváltva az $1$ fölött és alatt (vagy rajta) vannak – erről szól a Bonferroni-egyenlőtlenség a lecke végi kitekintésben. (A függőleges lépték $m$-től függően változik.)</figcaption>
+</figure>
+
+<div class="box cor" data-title="szimmetrikus eset">
+  <p>Ha a metszetek elemszáma csak attól függ, hány halmazt metszünk össze – vagyis van olyan $N_0, N_1, \ldots, N_n$ számsor, hogy minden $k$ elemű $I$-re $|A_I| = N_k$ –, akkor $S_k = \binom nk N_k$, és
+  $$\Bigl|\,H \setminus \bigcup_{i=1}^{n} A_i\Bigr| = \sum_{k=0}^{n} (-1)^k \binom{n}{k} N_k.$$</p>
+</div>
+<p>A versenyfeladatok többsége ilyen szimmetrikus: a „rossz tulajdonságok” egyenrangúak, és a metszetek mérete csak a rögzített feltételek számán múlik. Ilyenkor az egész feladat a $N_k$ meghatározására redukálódik.</p>
+
+<div class="box method" data-title="hogyan jöhetünk rá, hogy szitálni kell?">
+  <ol>
+    <li><strong>Árulkodó szavak:</strong> „egyik sem”, „sehol sem”, „mindegyik szerepel”, „legalább egy”, „senki sem kapja a sajátját”. Ezek mind „sok feltétel egyszerre teljesül (vagy egyik sem)” típusú kérdések.</li>
+    <li><strong>Nevezd meg a rossz tulajdonságokat:</strong> $T_1, \ldots, T_n$, és legyen $A_i$ a $T_i$ tulajdonságú objektumok halmaza. A keresett szám $|H \setminus (A_1 \cup \cdots \cup A_n)|$.</li>
+    <li><strong>Ellenőrizd, hogy a metszetek könnyűek-e:</strong> $|A_I|$-ben néhány rossz tulajdonságot <em>előírunk</em> (a többiről nem mondunk semmit) – ez általában szorzási szabállyal vagy „összeragasztással” azonnal megszámolható. Ha a metszetek sem könnyűek, a szita nem a jó eszköz.</li>
+    <li><strong>Szimmetria?</strong> Ha $|A_I|$ csak $|I|$-től függ, használd a $\sum (-1)^k \binom nk N_k$ alakot.</li>
+    <li><strong>Ellenőrzés</strong> kis esetre, közvetlen felsorolással.</li>
+  </ol>
+</div>
+
+<h2>Oszthatóság: az első alkalmazás</h2>
+<p>A szita legrégebbi alkalmazási területe a számelmélet. Szükségünk lesz egy rövid jelölésre.</p>
+<div class="box def" data-title="$\floor{N/d}$">
+  <p>Ha $N \ge 0$ és $d \ge 1$ egészek, akkor $\floor{N/d}$ jelöli az $N : d$ maradékos osztás hányadosát, vagyis azt a $q$ egészet, amelyre $N = q d + r$, $0 \le r \lt d$. (Ez az $N/d$ szám egész része: a legnagyobb egész, amely nem nagyobb nála.)</p>
+</div>
+<div class="box lemma" data-title="többszörösök száma">
+  <p>Az $1, 2, \ldots, N$ számok között pontosan $\floor{N/d}$ darab $d$-vel osztható van. Ha $d_1, \ldots, d_k$ pozitív egészek, akkor a mindegyikükkel osztható számok száma $\floor{N/L}$, ahol $L = \lkkt(d_1, \ldots, d_k)$.</p>
+</div>
+<div class="box proof">
+  <p>A $d$ többszörösei $1$ és $N$ között $d, 2d, \ldots, qd$, ahol $qd \le N \lt (q+1)d$ – ez éppen az $N = qd + r$, $0 \le r \lt d$ maradékos osztás. A második rész: egy szám pontosan akkor közös többszöröse a $d_i$-knek, ha az $L$ többszöröse.</p>
+</div>
+
+<div class="box example" data-title="nem osztható sem $2$-vel, sem $3$-mal, sem $5$-tel">
+  <p>Az $1, 2, \ldots, 1000$ számok közül hány nem osztható sem $2$-vel, sem $3$-mal, sem $5$-tel?</p>
+  <p><strong>Megoldás.</strong> $H = \{1, \ldots, 1000\}$, és legyen $A_1$, $A_2$, $A_3$ a $2$-vel, $3$-mal, illetve $5$-tel oszthatók halmaza. A különböző prímek lkkt-je a szorzatuk, így a kiegészítő alakból
+  $$\begin{aligned} & 1000 - \left(\floor{\tfrac{1000}{2}} + \floor{\tfrac{1000}{3}} + \floor{\tfrac{1000}{5}}\right) \\ & \quad + \left(\floor{\tfrac{1000}{6}} + \floor{\tfrac{1000}{10}} + \floor{\tfrac{1000}{15}}\right) - \floor{\tfrac{1000}{30}} \\ & = 1000 - (500 + 333 + 200) \\ & \quad + (166 + 100 + 66) - 33 = 266. \end{aligned}$$</p>
+  <p><strong>Ellenőrzés más úton.</strong> Egy szám $2$-vel, $3$-mal és $5$-tel vett oszthatósága csak a $30$-as maradékán múlik, és minden $30$ egymást követő szám közül pontosan $\varphi(30) = 8$ relatív prím a $30$-hoz (az $1, 7, 11, 13, 17, 19, 23, 29$ maradékúak). Mivel $1000 = 33 \cdot 30 + 10$, az első $990$ szám között $33 \cdot 8 = 264$ ilyen van, a $991, \ldots, 1000$ között pedig a $991$ és a $997$ (maradékuk $1$ és $7$). Összesen $266$. ✓</p>
+  <p><strong>Miért nem pontosan $1000 \cdot \frac12 \cdot \frac23 \cdot \frac45 \approx 266{,}67$?</strong> Mert az $1000$ nem osztható $30$-cal, így a $\floor{\cdot}$ kerekítések nem tűnnek el. Ha $N$ a $30$ többszöröse, a szita és a szorzat pontosan ugyanazt adja – ezt használjuk ki hamarosan a $\varphi$-nél.</p>
+</div>
+
+<div class="box example" data-title="prímek $100$-ig – Legendre ötlete">
+  <p>Hány prímszám van $1$ és $100$ között?</p>
+  <p><strong>Ötlet.</strong> Ha egy $n \le 100$ összetett szám $n = ab$ alakú, $1 \lt a \le b$, akkor $a^2 \le ab \le 100$, így $a \le 10$, és $a$ bármely prímosztója is legfeljebb $10$. Tehát minden $100$-nál nem nagyobb összetett szám osztható a $2, 3, 5, 7$ valamelyikével. Ez Eratoszthenész szitájának lényege – és innen kapta a nevét a szita-formula is.</p>
+  <p><strong>Számolás.</strong> Szitáljunk a $2, 3, 5, 7$ prímekkel az $1, \ldots, 100$ számok között (négy halmaz, minden metszet egy lkkt, azaz egy szorzat többszöröseiből áll):
+  $$\begin{aligned} S_1 &= 50 + 33 + 20 + 14 = 117, \\ S_2 &= \floor{\tfrac{100}{6}} + \floor{\tfrac{100}{10}} + \floor{\tfrac{100}{14}} \\ &\quad + \floor{\tfrac{100}{15}} + \floor{\tfrac{100}{21}} + \floor{\tfrac{100}{35}} \\ &= 16 + 10 + 7 + 6 + 4 + 2 = 45, \\ S_3 &= \floor{\tfrac{100}{30}} + \floor{\tfrac{100}{42}} + \floor{\tfrac{100}{70}} + \floor{\tfrac{100}{105}} \\ &= 3 + 2 + 1 + 0 = 6, \\ S_4 &= \floor{\tfrac{100}{210}} = 0. \end{aligned}$$
+  A négy prím egyikével sem osztható számok száma $100 - 117 + 45 - 6 + 0 = 22$.</p>
+  <p><strong>Értelmezés.</strong> Ez a $22$ szám: az $1$ (nem prím) és a $7$-nél nagyobb prímek $100$-ig – összetett szám nincs köztük az ötlet szerint. A $7$-nél nagyobb prímek száma tehát $21$, és hozzájön a kiszitált $2, 3, 5, 7$. Így $100$-ig $21 + 4 = 25$ prím van.</p>
+</div>
+
+<h2>A $\varphi$-függvény képlete szitával</h2>
+<p>Az <a href="../6/6-szamelmelet-04.html">Euler-féle $\varphi$-függvény</a> leckéjében a $\varphi(n) = n \prod_{p \mid n}\bigl(1 - \frac1p\bigr)$ képletet a multiplikativitásból, tehát a kínai maradéktételből kaptuk. A szita egy közvetlen, a kínai maradéktételt nem használó utat ad.</p>
+
+<div class="box lemma" data-title="szorzat kifejtése">
+  <p>Tetszőleges $x_1, \ldots, x_r$ számokra
+  $$\prod_{i=1}^{r} (1 - x_i) = \sum_{I \subseteq \{1, \ldots, r\}} (-1)^{|I|} \prod_{i \in I} x_i,$$
+  ahol az üres szorzat értéke $1$.</p>
+</div>
+<div class="box proof">
+  <p>A szorzat beszorzásakor (a széttagolás ismételt alkalmazásával) minden tényezőből vagy az $1$-et, vagy a $-x_i$-t választjuk, és ezeket összeszorozzuk; a kifejtés az összes ilyen választás szorzatának összege. Ha éppen az $I$-beli indexeknél választjuk a $-x_i$-t, a szorzat $(-1)^{|I|} \prod_{i \in I} x_i$. Minden $I$ pontosan egy választásnak felel meg.</p>
+</div>
+
+<div class="box thm" data-title="$\varphi(n)$ a szitából">
+  <p>Ha az $n \ge 2$ szám különböző prímosztói $p_1, \ldots, p_r$, akkor
+  $$\varphi(n) = n \prod_{i=1}^{r} \Bigl(1 - \frac{1}{p_i}\Bigr).$$</p>
+</div>
+<div class="box proof">
+  <p>Legyen $H = \{1, \ldots, n\}$ és $A_i$ a $p_i$-vel osztható elemek halmaza. Egy $k \in H$ pontosan akkor relatív prím $n$-hez, ha egyik $p_i$ sem osztója: ha lenne $1$-nél nagyobb közös osztójuk, annak egy prímosztója $n$-nek is osztója, tehát valamelyik $p_i$. Így $\varphi(n) = |H \setminus (A_1 \cup \cdots \cup A_r)|$.</p>
+  <p>Egy $I$ indexhalmazra $A_I$ a $P_I = \prod_{i \in I} p_i$ szám többszöröseiből áll (különböző prímek lkkt-je a szorzatuk). Mivel $P_I \mid n$, a kerekítés itt nem okoz gondot: $|A_I| = n / P_I$. A kiegészítő alak és a szorzat kifejtéséről szóló segédtétel ($x_i = 1/p_i$) szerint
+  $$\begin{aligned} \varphi(n) &= \sum_{I} (-1)^{|I|} \frac{n}{P_I} = n \sum_{I} (-1)^{|I|} \prod_{i \in I} \frac{1}{p_i} \\ &= n \prod_{i=1}^{r} \Bigl(1 - \frac{1}{p_i}\Bigr). \end{aligned}$$</p>
+</div>
+<p>Például $n = 360 = 2^3 \cdot 3^2 \cdot 5$ esetén a szita tagonként:
+$$\begin{aligned} \varphi(360) &= 360 - (180 + 120 + 72) \\ &\quad + (60 + 36 + 24) - 12 = 96, \end{aligned}$$
+ugyanaz, mint $360 \cdot \frac12 \cdot \frac23 \cdot \frac45 = 96$.</p>
+<div class="box note">
+  <p>A szitás levezetés többet is ad: tetszőleges $N$-re megmondja, hány $n$-hez relatív prím szám van az $1, \ldots, N$ között – csak ilyenkor a $\floor{N/P_I}$ tagokat kell összegezni, és a szorzatalak már nem pontos (lásd az $1000$-es példát).</p>
+</div>
+
+<h2>Elcserélt levelek: fixpontmentes permutációk</h2>
+<p>Térjünk vissza a bevezető kérdéshez. Számozzuk meg a leveleket és a hozzájuk tartozó borítékokat $1$-től $n$-ig. Egy elhelyezés egy $\sigma$ permutáció: az $i$-edik levél a $\sigma(i)$-edik borítékba kerül. A permutációra úgy is gondolhatunk, mint az $\{1, \ldots, n\}$ halmaz önmagára való bijekciójára.</p>
+
+<div class="box def" data-title="fixpont, fixpontmentes permutáció">
+  <p>A $\sigma$ permutációnak az $i$ <strong>fixpontja</strong>, ha $\sigma(i) = i$. Fixpont nélküli permutációt <strong>fixpontmentes permutációnak</strong> nevezünk (az elcserélt levelek feladata éppen ezek összeszámlálása). Az $n$ elem fixpontmentes permutációinak számát $D_n$ jelöli; megállapodás szerint $D_0 = 1$ (az üres permutációnak nincs fixpontja).</p>
+</div>
+
+<figure class="svg">
+  <svg viewBox="0 0 560 210" role="img" aria-label="Két elhelyezés négy levéllel. Balra az 1-es levél a 3-as, a 2-es az 1-es, a 3-as a 2-es borítékba kerül, a 4-es a sajátjába: ez fixpont, pirossal jelölve. Jobbra az 1-es a 2-es, a 2-es a 4-es, a 3-as az 1-es, a 4-es a 3-as borítékba kerül: egyik sincs a helyén.">
+    <defs>
+      <marker id="k02-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--fg-muted)"/></marker>
+      <marker id="k02-ahr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--red)"/></marker>
+    </defs>
+    <g font-size="18" text-anchor="middle" fill="currentColor">
+      <text x="135" y="18">egy levél a helyén van</text>
+      <text x="425" y="18">egyik sincs a helyén</text>
+    </g>
+    <!-- nyilak, bal panel: 1→3, 2→1, 3→2, 4→4 -->
+    <g stroke-width="2" fill="none">
+      <line x1="45" y1="66" x2="161" y2="142" stroke="var(--fg-muted)" marker-end="url(#k02-ah)"/>
+      <line x1="105" y1="66" x2="49" y2="142" stroke="var(--fg-muted)" marker-end="url(#k02-ah)"/>
+      <line x1="165" y1="66" x2="109" y2="142" stroke="var(--fg-muted)" marker-end="url(#k02-ah)"/>
+      <line x1="225" y1="66" x2="225" y2="142" stroke="var(--red)" stroke-width="2.5" marker-end="url(#k02-ahr)"/>
+      <!-- jobb panel: 1→2, 2→4, 3→1, 4→3 -->
+      <line x1="335" y1="66" x2="391" y2="142" stroke="var(--fg-muted)" marker-end="url(#k02-ah)"/>
+      <line x1="395" y1="66" x2="511" y2="142" stroke="var(--fg-muted)" marker-end="url(#k02-ah)"/>
+      <line x1="455" y1="66" x2="339" y2="142" stroke="var(--fg-muted)" marker-end="url(#k02-ah)"/>
+      <line x1="515" y1="66" x2="459" y2="142" stroke="var(--fg-muted)" marker-end="url(#k02-ah)"/>
+    </g>
+    <!-- levelek -->
+    <g stroke="currentColor" stroke-width="1.5" fill="var(--bg-elev)">
+      <circle cx="45" cy="48" r="18"/><circle cx="105" cy="48" r="18"/><circle cx="165" cy="48" r="18"/>
+      <circle cx="225" cy="48" r="18" stroke="var(--red)" stroke-width="2.5"/>
+      <circle cx="335" cy="48" r="18"/><circle cx="395" cy="48" r="18"/><circle cx="455" cy="48" r="18"/><circle cx="515" cy="48" r="18"/>
+    </g>
+    <g font-size="18" text-anchor="middle" fill="currentColor">
+      <text x="45" y="54">1</text><text x="105" y="54">2</text><text x="165" y="54">3</text><text x="225" y="54" fill="var(--red)">4</text>
+      <text x="335" y="54">1</text><text x="395" y="54">2</text><text x="455" y="54">3</text><text x="515" y="54">4</text>
+    </g>
+    <!-- borítékok -->
+    <g stroke="currentColor" stroke-width="1.5" fill="var(--def-soft)">
+      <rect x="25" y="148" width="40" height="28" rx="2"/><rect x="85" y="148" width="40" height="28" rx="2"/><rect x="145" y="148" width="40" height="28" rx="2"/>
+      <rect x="205" y="148" width="40" height="28" rx="2" stroke="var(--red)" stroke-width="2.5"/>
+      <rect x="315" y="148" width="40" height="28" rx="2"/><rect x="375" y="148" width="40" height="28" rx="2"/><rect x="435" y="148" width="40" height="28" rx="2"/><rect x="495" y="148" width="40" height="28" rx="2"/>
+    </g>
+    <g stroke="currentColor" stroke-width="1.2" fill="none">
+      <path d="M25,148 L45,163 L65,148"/><path d="M85,148 L105,163 L125,148"/><path d="M145,148 L165,163 L185,148"/>
+      <path d="M205,148 L225,163 L245,148" stroke="var(--red)"/>
+      <path d="M315,148 L335,163 L355,148"/><path d="M375,148 L395,163 L415,148"/><path d="M435,148 L455,163 L475,148"/><path d="M495,148 L515,163 L535,148"/>
+    </g>
+    <g font-size="18" text-anchor="middle" fill="currentColor">
+      <text x="45" y="200">1</text><text x="105" y="200">2</text><text x="165" y="200">3</text><text x="225" y="200" fill="var(--red)">4</text>
+      <text x="335" y="200">1</text><text x="395" y="200">2</text><text x="455" y="200">3</text><text x="515" y="200">4</text>
+    </g>
+  </svg>
+  <figcaption>Fent a levelek, lent a borítékok; a nyíl az $i$-edik levéltől a $\sigma(i)$-edik borítékhoz mutat. Balra $\sigma(4) = 4$, tehát a $4$ fixpont. Jobbra egyik szám sem fixpont: ez a permutáció a $D_4 = 9$ fixpontmentes permutáció egyike.</figcaption>
+</figure>
+
+<div class="box thm" data-title="a fixpontmentes permutációk száma">
+  <p>Minden $n \ge 0$ egészre
+  $$\begin{aligned} D_n &= n! \sum_{k=0}^{n} \frac{(-1)^k}{k!} \\ &= n!\Bigl(1 - \frac{1}{1!} + \frac{1}{2!} - \cdots + \frac{(-1)^n}{n!}\Bigr). \end{aligned}$$</p>
+</div>
+<div class="box proof">
+  <p>Legyen $H$ az $\{1, \ldots, n\}$ összes permutációinak halmaza, $|H| = n!$, és $A_i$ azoké, amelyeknek az $i$ fixpontja. A keresett $D_n$ éppen $|H \setminus (A_1 \cup \cdots \cup A_n)|$.</p>
+  <p>Ha $|I| = k$, akkor $A_I$ azokból a permutációkból áll, amelyek az $I$ minden elemét helyben hagyják. Ezek a többi $n - k$ elemet egymás között tetszőlegesen permutálhatják (az $I$-beli „borítékok” már foglaltak), és bármely ilyen permutáció jó. Így $|A_I| = (n - k)!$, ami csak $k$-tól függ. A szimmetrikus alak szerint
+  $$D_n = \sum_{k=0}^{n} (-1)^k \binom{n}{k} (n-k)! = \sum_{k=0}^{n} (-1)^k \frac{n!}{k!}.$$</p>
+</div>
+
+<p>Az első néhány érték:</p>
+<table class="compact">
+  <thead><tr><th>$n$</th><th>$0$</th><th>$1$</th><th>$2$</th><th>$3$</th><th>$4$</th><th>$5$</th><th>$6$</th><th>$7$</th><th>$8$</th></tr></thead>
+  <tbody><tr><td>$D_n$</td><td>$1$</td><td>$0$</td><td>$1$</td><td>$2$</td><td>$9$</td><td>$44$</td><td>$265$</td><td>$1854$</td><td>$14\,833$</td></tr></tbody>
+</table>
+<p>Például $D_4 = 24 - 24 + 12 - 4 + 1 = 9$, egyezésben a bevezetőben felsorolt kilenc elhelyezéssel.</p>
+
+<div class="box note">
+  <p><strong>Ugyanez más ruhában.</strong> Egy $n \times n$-es sakktáblára $n$ bástyát úgy helyezünk el, hogy semelyik kettő ne üsse egymást: ilyenkor minden sorban és minden oszlopban pontosan egy bástya áll, és ha az $i$-edik sorban a $\sigma(i)$-edik oszlopban, akkor $\sigma$ permutáció. A főátló üresen hagyása pontosan azt jelenti, hogy $\sigma$ fixpontmentes. Az ilyen elhelyezések száma tehát $D_n$.</p>
+</div>
+
+<h3>Egy rekurzió kombinatorikus bizonyítással</h3>
+<p>A képlet mellett a $D_n$ egy egyszerű rekurziónak is eleget tesz, amelyet közvetlen összeszámlálással bizonyítunk.</p>
+
+<div class="box thm" data-title="rekurzió $D_n$-re">
+  <p>Ha $n \ge 2$, akkor
+  $$D_n = (n - 1)\,(D_{n-1} + D_{n-2}).$$</p>
+</div>
+<div class="box proof">
+  <p>Legyen $\sigma$ fixpontmentes permutációja az $\{1, \ldots, n\}$ halmaznak, és $j = \sigma(1)$; ez $j \ne 1$ miatt $n - 1$-féle lehet. Rögzített $j$ mellett két esetet különböztetünk meg aszerint, hogy hová kerül a $j$-edik levél.</p>
+  <p><strong>1. eset: $\sigma(j) = 1$.</strong> Az $1$ és a $j$ „helyet cserél”. A többi $n - 2$ elem egymás között fixpontmentesen permutálódik, és ez fordítva is igaz: a többi elem bármely fixpontmentes permutációja ilyen $\sigma$-t ad. Ez $D_{n-2}$ lehetőség.</p>
+  <p><strong>2. eset: $\sigma(j) \ne 1$.</strong> Legyen $i_0$ az a levél, amely az $1$-es borítékba kerül: $\sigma(i_0) = 1$; most $i_0 \ne 1$ és $i_0 \ne j$. Készítsünk a $\{2, \ldots, n\}$ halmazon egy $\tau$ permutációt: legyen $\tau(i_0) = j$ (az $i_0$-adik levelet az $1$-es helyett a „felszabadult” $j$-edik borítékba tesszük), és minden más $i$-re $\tau(i) = \sigma(i)$. Ez valóban a $\{2, \ldots, n\}$ permutációja (a $\sigma$ a $\{2, \ldots, n\}$-et az $\{1, \ldots, n\} \setminus \{j\}$-re képezte, és az egyetlen $1$-es értéket $j$-re cseréltük), és fixpontmentes: $\tau(i_0) = j \ne i_0$, a többi érték pedig $\sigma$-é.</p>
+  <p>Megfordítva: a $\{2, \ldots, n\}$ bármely $\tau$ fixpontmentes permutációjából visszakapjuk $\sigma$-t. Legyen $i_0$ az, amelyre $\tau(i_0) = j$; ekkor $i_0 \ne j$, mert $\tau(j) \ne j$. Legyen $\sigma(1) = j$, $\sigma(i_0) = 1$, a többi helyen $\sigma = \tau$. Ez fixpontmentes, és $\sigma(j) = \tau(j) \ne 1$, tehát a 2. esetbe tartozik. A két hozzárendelés egymás megfordítása, így a 2. esetben a lehetőségek száma $D_{n-1}$.</p>
+  <p>Minden $j$-re tehát $D_{n-1} + D_{n-2}$ permutáció van, összesen $(n-1)(D_{n-1} + D_{n-2})$.</p>
+</div>
+<p>A zárt képletből egy még egyszerűbb összefüggés is kiolvasható. Az $n \cdot D_{n-1} = n! \sum_{k=0}^{n-1} \frac{(-1)^k}{k!}$ összeg éppen a $D_n$ képletének első $n$ tagja, így
+$$D_n = n\,D_{n-1} + (-1)^n \qquad (n \ge 1).$$
+Ellenőrzés: $D_5 = 5 \cdot 9 - 1 = 44$, $D_6 = 6 \cdot 44 + 1 = 265$. (Ebből a kettős rekurzió is visszakapható: $D_n - n D_{n-1} = (-1)^n = -\bigl(D_{n-1} - (n-1)D_{n-2}\bigr)$, ami átrendezve $D_n = (n-1)(D_{n-1} + D_{n-2})$.)</p>
+
+<details class="more"><summary>Kitekintés: $D_n$ közel van $n!/e$-hez</summary>
+  <p>A $D_n / n!$ arány megmutatja, a permutációk hányadrésze fixpontmentes. Az értékek: $0$; $0{,}5$; $0{,}3333$; $0{,}375$; $0{,}3667$; $0{,}3681$; $0{,}3679$; $0{,}3679$; … Feltűnően gyorsan beállnak egy számra, és felváltva alatta, illetve fölötte vannak.</p>
+  <p>Az analízisben megmutatják, hogy az $1 - \frac1{1!} + \frac1{2!} - \frac1{3!} + \cdots$ végtelen összeg értéke $\frac1e \approx 0{,}367\,879$, ahol $e \approx 2{,}718\,28$ a természetes logaritmus alapszáma (ezt a számot a későbbi leckékben ismerjük meg). Az eltérés $D_n$ és $n!/e$ között kisebb, mint $\frac{1}{n+1}$, ezért $n \ge 1$ esetén <strong>$D_n$ az $n!/e$-hez legközelebbi egész</strong>. Például $10!/e \approx 1\,334\,960{,}9$, és valóban $D_{10} = 1\,334\,961$.</p>
+  <p>Meglepő következmény: a $10$ levelet találomra elhelyező titkárnál a permutációknak körülbelül $36{,}8\%$-a olyan, hogy senki sem kapja meg a saját levelét – és ez az arány $1000$ levélnél is gyakorlatilag ugyanannyi.</p>
+</details>
+
+<h2>Ráképezések száma</h2>
+<p>Hányféleképpen osztható szét $n$ különböző ajándék $k$ gyerek között úgy, hogy mindenki kapjon legalább egyet? Egy szétosztás egy $f\colon A \to B$ leképezés az ajándékok $A$ halmazáról a gyerekek $B$ halmazára, és a feltétel az, hogy $f$ <a href="../5/5-logika-01.html">szürjektív</a> legyen: minden gyerekhez érkezzen legalább egy nyíl.</p>
+
+<div class="box thm" data-title="a ráképezések száma">
+  <p>Ha $|A| = n \ge 1$ és $|B| = k$, akkor az $A \to B$ ráképezések (szürjektív leképezések) száma
+  $$\sum_{j=0}^{k} (-1)^j \binom{k}{j} (k - j)^n.$$</p>
+</div>
+<div class="box proof">
+  <p>Legyen $H$ az összes $A \to B$ leképezés halmaza: minden elemnek $k$-féle képe lehet, így $|H| = k^n$ (ismétléses variáció). Minden $b \in B$ elemhez legyen $A_b$ azoknak a leképezéseknek a halmaza, amelyek $b$-t <em>kihagyják</em> (semmit sem képeznek $b$-be). Egy leképezés pontosan akkor szürjektív, ha egyik $A_b$-nek sem eleme.</p>
+  <p>Ha $J \subseteq B$ egy $j$ elemű halmaz, akkor $A_J$ a $J$ összes elemét kihagyó leképezésekből áll, vagyis az $A \to B \setminus J$ leképezésekből: $|A_J| = (k - j)^n$. Ez csak $j$-től függ, a szimmetrikus alak adja az állítást. (A $j = k$ tag $0^n = 0$.)</p>
+</div>
+
+<div class="box example" data-title="öt ajándék, három gyerek">
+  <p>Öt különböző ajándékot osztunk szét három gyerek között úgy, hogy mindenki kapjon. Hányféleképpen tehetjük ezt meg?</p>
+  <p><strong>Megoldás.</strong> A tétel szerint
+  $$\begin{aligned} & 3^5 - \binom31 2^5 + \binom32 1^5 - \binom33 0^5 \\ & = 243 - 96 + 3 - 0 = 150. \end{aligned}$$</p>
+  <p><strong>Ellenőrzés esetszétválasztással.</strong> A gyerekek ajándékainak száma (sorrendtől eltekintve) $3+1+1$ vagy $2+2+1$ lehet. Az első esetben a háromajándékos gyereket $3$-féleképpen, az ajándékait $\binom53 = 10$-féleképpen választjuk, a maradék kettőt a másik két gyerek $2$-féleképpen kapja: $60$. A második esetben az egyajándékos gyereket $3$-féleképpen, az ajándékát $5$-féleképpen, a maradék négyből az egyik további gyerekét $\binom42 = 6$-féleképpen választjuk: $90$. Összesen $150$. ✓</p>
+</div>
+
+<div class="box cor" data-title="két meglepő azonosság">
+  <p>Minden $n \ge 1$ egészre
+  $$\sum_{j=0}^{k} (-1)^j \binom{k}{j} (k - j)^n = \begin{cases} 0, & \text{ha } n \lt k, \\ n!, & \text{ha } n = k. \end{cases}$$</p>
+</div>
+<div class="box proof">
+  <p>A bal oldal a ráképezések száma. Ha $n \lt k$, nincs ráképezés: $n$ elem legfeljebb $n$ különböző képet adhat. Ha $n = k$, egy véges halmaz önmagával egyenlő elemszámú halmazra való ráképezése kölcsönösen egyértelmű (ha valamelyik képet két elem is felvenné, a maradék $n - 2$ elem már nem tudná lefedni a maradék $n - 1$ értéket), vagyis bijekció; ezek száma $n!$.</p>
+</div>
+<p>Például $n = k = 3$: $27 - 3 \cdot 8 + 3 \cdot 1 - 0 = 6 = 3!$, és $n = 2$, $k = 3$: $9 - 3 \cdot 4 + 3 \cdot 1 - 0 = 0$. Ilyen azonosságokat algebrailag bizonyítani nehéz – összeszámlálással szinte magától értetődők.</p>
+<div class="box note">
+  <p>Ha a $k$ gyerek helyett $k$ egyforma, megkülönböztethetetlen dobozba tesszük az ajándékokat (mindegyikbe legalább egyet), akkor minden szétosztást pontosan $k!$-szor számoltunk (a dobozok összes sorrendjében), így a lehetőségek száma a fenti összeg $k!$-ad része. Ez az $n$ elemű halmaz $k$ nemüres részre osztásainak száma, amelyet <strong>másodfajú Stirling-számnak</strong> neveznek. Például az öt ajándék három nemüres kupacra $150 / 6 = 25$-féleképpen osztható.</p>
+</div>
+
+<h2>Kidolgozott példák</h2>
+
+<div class="box example" data-title="szomszédos egyforma betűk nélkül">
+  <p>Hányféleképpen rendezhetők sorba az $A, A, B, B, C, C$ betűk úgy, hogy két egyforma betű ne kerüljön egymás mellé?</p>
+  <p><strong>Hogyan jöhetünk rá?</strong> A „sehol sincs két egyforma egymás mellett” a három rossz tulajdonság (a két $A$ szomszédos; a két $B$ szomszédos; a két $C$ szomszédos) egyikének sem teljesülése – szitára van szükség. A metszetek könnyűek: ha előírjuk, hogy a két $A$ szomszédos, „ragasszuk össze” őket egyetlen $AA$ blokká.</p>
+  <p><strong>Megoldás.</strong> Az összes sorrend száma (ismétléses permutáció) $\frac{6!}{2!\,2!\,2!} = 90$. Legyen $A_X$ azon sorrendek halmaza, amelyekben a két $X$ betű szomszédos ($X \in \{A, B, C\}$). Az ilyen sorrendek kölcsönösen egyértelműen megfelelnek az $XX$ blokk és a többi négy betű sorrendjeinek (a két egyforma betű egyetlen módon ülhet a blokkban):
+  $$|A_X| = \frac{5!}{2!\,2!} = 30.$$
+  Két blokkal négy objektum marad, egy betűpárral: $\frac{4!}{2!} = 12$; három blokkal $3! = 6$. A szimmetrikus alak szerint
+  $$90 - 3 \cdot 30 + 3 \cdot 12 - 6 = 30.$$</p>
+  <p><strong>Mire figyeljünk?</strong> $|A_A \cap A_B|$-ben nem kötjük ki, hogy a $C$-k ne legyenek szomszédosak – a metszetben csak a felsorolt feltételek <em>teljesülését</em> írjuk elő, a többiről nem mondunk semmit. Ettől egyszerű a számolás, és pontosan ezt kívánja a szita-formula.</p>
+</div>
+
+<div class="box example" data-title="házaspárok a kerek asztalnál">
+  <p>Négy házaspár ül le egy nyolcszemélyes kerek asztalhoz. Két ültetést azonosnak tekintünk, ha egymásba forgathatók. Hány olyan ültetés van, amelyben egyik házaspár sem ül egymás mellett?</p>
+  <p><strong>Megoldás.</strong> $n$ házaspárral dolgozunk, $n \ge 2$, a végén $n = 4$-et helyettesítünk. A $2n$ ember körbe ültetéseinek száma $(2n - 1)!$. Legyen $A_i$ azon ültetések halmaza, amelyekben az $i$-edik házaspár egymás mellett ül.</p>
+  <p>Ha $k$ házaspárnak előírjuk, hogy egymás mellett üljön, mindegyiküket egy-egy blokká ragasztjuk. A körön $2n - k$ „egység” ül (a $k$ blokk és a többi $2n - 2k$ ember), ezek körbe ültetéseinek száma $(2n - k - 1)!$; minden blokkon belül a két ember $2$-féle sorrendben ülhet. Tehát $N_k = 2^k (2n - k - 1)!$, és
+  $$\sum_{k=0}^{n} (-1)^k \binom{n}{k} 2^k (2n - k - 1)!.$$</p>
+  <p>$n = 4$ esetén a tagok:
+  $$\begin{aligned} & 7! - 4 \cdot 2 \cdot 6! + 6 \cdot 4 \cdot 5! \\ & \quad - 4 \cdot 8 \cdot 4! + 1 \cdot 16 \cdot 3! \\ & = 5040 - 5760 + 2880 - 768 + 96 \\ & = 1488. \end{aligned}$$</p>
+  <p><strong>Ellenőrzés kis esetre.</strong> $n = 2$-re a képlet $3! - 2 \cdot 2 \cdot 2! + 4 \cdot 1! = 2$; valóban, ha $A$ és $a$, illetve $B$ és $b$ a házaspárok, akkor csak az $A, B, a, b$ és az $A, b, a, B$ körüljárás jó. A blokkos érvelés $n = 1$-re már hibás volna (két ember a körön mindig szomszédos, a „$1$ egység körbe ültetése” nem értelmes) – ezért kötöttük ki, hogy $n \ge 2$.</p>
+</div>
+
+<details class="more"><summary>Kitekintés: a Bonferroni-egyenlőtlenségek</summary>
+  <p>Ha a szita-formulában valahol abbahagyjuk az összegzést, nem pontos értéket kapunk, de <em>felváltva felső és alsó becslést</em>:
+  $$\begin{aligned} \Bigl|\,\bigcup A_i\Bigr| &\le S_1, \\ \Bigl|\,\bigcup A_i\Bigr| &\ge S_1 - S_2, \\ \Bigl|\,\bigcup A_i\Bigr| &\le S_1 - S_2 + S_3, \end{aligned}$$
+  és így tovább: páratlan sok tag után felső, páros sok tag után alsó becslés. Ezek a <strong>Bonferroni-egyenlőtlenségek</strong> (Carlo Emilio Bonferroni olasz matematikus után). Akkor hasznosak, ha a magasabb metszeteket nem ismerjük, csak az első néhány $S_k$-t.</p>
+  <p><strong>Bizonyítás vázlata.</strong> Elég ismét egyetlen, pontosan $m \ge 1$ halmazban lévő elemet nézni; ez az első $j$ tag összegében
+  $$\sum_{k=1}^{j} (-1)^{k-1} \binom mk = 1 - \sum_{k=0}^{j} (-1)^k \binom mk$$
+  súllyal szerepel. Teljes indukcióval (a Pascal-háromszög $\binom mk = \binom{m-1}{k} + \binom{m-1}{k-1}$ összefüggésével) adódik, hogy
+  $$\sum_{k=0}^{j} (-1)^k \binom mk = (-1)^j \binom{m-1}{j}.$$
+  Tehát páratlan $j$-re a súly $1 + \binom{m-1}{j} \ge 1$, páros $j$-re $1 - \binom{m-1}{j} \le 1$ – pontosan ezt mutatják a narancssárga részösszegek a fenti interaktív ábrán. Az unión kívüli elemek súlya mindig $0$. Összegezve az elemekre kapjuk az egyenlőtlenségeket. A 13. és a 14. feladatban a legegyszerűbb, $S_1 - S_2$-es alsó becslést használjuk fel.</p>
+</details>
+
+<h2>Gyakori hibák</h2>
+<div class="box warn" data-title="„pontosan” vagy „legalább”?">
+  <p>Az $A_I$ halmazban azok az elemek vannak, amelyek az $I$-beli halmazok mindegyikében benne vannak – <em>és esetleg máshol is</em>. Ha $|A_I|$ számolásakor kikötjük, hogy a többi halmazban ne legyenek benne („pontosan ezek a levelek vannak a helyükön”), rossz eredményt kapunk: a szita éppen azt végzi el helyettünk, amit ezzel a kikötéssel kézzel próbálnánk megoldani.</p>
+</div>
+<div class="box warn" data-title="sorrend az indexhalmazban">
+  <p>Az $S_k$ tagjai $k$ elemű <em>részhalmazok</em>, nem sorrendek: $\binom nk$ darab van belőlük, nem $\frac{n!}{(n-k)!}$. Ha „először az $i$-ediket, aztán a $j$-ediket” rögzítjük, minden metszetet $k!$-szor számolunk.</p>
+</div>
+<div class="box warn" data-title="lkkt, nem szorzat">
+  <p>A „$4$-gyel és $6$-tal is osztható” számok a $12$ (és nem a $24$) többszörösei. Csak páronként relatív prím osztóknál lesz a metszethez tartozó modulus a szorzat.</p>
+</div>
+<div class="box warn" data-title="az első javítás nem elég">
+  <p>„A ráképezések száma $k^n - k(k-1)^n$” – ez csak a Bonferroni-féle alsó becslés: a két értéket kihagyó leképezéseket kétszer vontuk le. Például $n = 3$, $k = 3$ esetén $27 - 24 = 3 \ne 6$. A szita minden tagja kell.</p>
+</div>
+<div class="box warn" data-title="elfelejtett belső sorrend">
+  <p>Ragasztásnál gondold végig, hányféleképpen rendezhető el a blokk belseje: egyforma betűknél $1$-féleképpen, egy házaspárnál $2$-féleképpen, egy előírt sorrendű láncnál (pl. „$i + 1$ közvetlenül $i$ után”) $1$-féleképpen.</p>
+</div>
+
+<div class="box history">
+  <p>Az elcserélt levelek problémáját Pierre Rémond de Montmort vetette fel 1708-ban egy „treize” nevű kártyajáték kapcsán (a lapokat egyenként felfordítják, közben $1$-től $13$-ig számolnak, és azt figyelik, egyezik-e valahol a lap értéke a kimondott számmal); Nicolaus Bernoulli és később Euler is megoldotta. A szita-formula általános alakját Abraham de Moivre, majd a 19. században James Joseph Sylvester fogalmazta meg; az egyenlőtlenségek Bonferroni 1936-os munkájából származnak. A házaspáros feladat nehezebb változata – ahol ráadásul férfiak és nők felváltva ülnek – Édouard Lucas híres „ménage-problémája” (1891).</p>
+</div>
+
+<h2>Feladatok</h2>
+
+<div class="exercise" data-difficulty="1">
+  <p>Hat levelet teszünk hat megcímzett borítékba, mindegyikbe egyet. Hány olyan elhelyezés van, amelyben egyik levél sem kerül a saját borítékjába?</p>
+  <div class="check" data-answer="265"></div>
+  <details class="hint"><p>$D_6 = 720\bigl(1 - 1 + \frac12 - \frac16 + \frac1{24} - \frac1{120} + \frac1{720}\bigr)$ – vagy használd a $D_n = n D_{n-1} + (-1)^n$ összefüggést.</p></details>
+  <details class="solution"><p>A képlet szerint
+  $$\begin{aligned} D_6 &= 720 - 720 + 360 - 120 \\ &\quad + 30 - 6 + 1 = 265. \end{aligned}$$
+  Ugyanez a rekurzióval: $D_4 = 9$, $D_5 = 5 \cdot 9 - 1 = 44$, $D_6 = 6 \cdot 44 + 1 = 265$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="1">
+  <p>Az $n$ halmazra felírt szita-formula jobb oldalán (az $S_1, S_2, \ldots, S_n$ összegeket kiírva) összesen hány metszet elemszáma szerepel?</p>
+  <ul class="mc">
+    <li>$n$</li>
+    <li>$n^2$</li>
+    <li>$n!$</li>
+    <li data-correct>$2^n - 1$</li>
+    <li>$2^n$</li>
+  </ul>
+  <details class="solution"><p>Minden nemüres $I \subseteq \{1, \ldots, n\}$ indexhalmaz pontosan egy tagot ad, ezek száma $\binom n1 + \binom n2 + \cdots + \binom nn = 2^n - 1$ (az összes részhalmaz $2^n$, az üres halmaz nélkül). Például $n = 3$-ra $7$ tag van, egyezésben a hármas szitával.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="1">
+  <p>Az $1, 2, \ldots, 1000$ számok közül hány olyan van, amely sem négyzetszám, sem köbszám, sem ötödik hatvány?</p>
+  <div class="check" data-answer="960"></div>
+  <details class="hint"><p>Egy szám pontosan akkor négyzetszám és köbszám is, ha hatodik hatvány. Általában: mikor $a$-adik és $b$-edik hatvány is egy pozitív egész?</p></details>
+  <details class="solution"><p>Legyen $A_2$, $A_3$, $A_5$ a négyzetszámok, köbszámok, ötödik hatványok halmaza. Egy pozitív egész pontosan akkor $a$-adik és $b$-edik hatvány is, ha $\lkkt(a, b)$-edik hatvány: a számelmélet alaptétele szerint ez azt jelenti, hogy a felbontásában minden kitevő osztható $a$-val és $b$-vel is, azaz $\lkkt(a, b)$-vel. Így:</p>
+  <ul>
+    <li>$|A_2| = 31$ ($31^2 = 961$, $32^2 = 1024$), $|A_3| = 10$, $|A_5| = 3$ ($1, 32, 243$);</li>
+    <li>hatodik hatványok: $1, 64, 729$, azaz $3$; tizedik: csak az $1$ ($2^{10} = 1024$); tizenötödik: csak az $1$;</li>
+    <li>harmincadik hatvány: csak az $1$.</li>
+  </ul>
+  <p>Az unió elemszáma $31 + 10 + 3 - 3 - 1 - 1 + 1 = 40$, így a keresett szám $1000 - 40 = 960$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Az $1, 2, \ldots, 2026$ számok közül hány relatív prím a $30$-hoz? Számold ki kétféleképpen: a szita-formulával és a $30$-as periódussal!</p>
+  <div class="check" data-answer="540"></div>
+  <details class="hint"><p>$2026 = 67 \cdot 30 + 16$.</p></details>
+  <details class="solution"><p><strong>Szitával.</strong> A $2$-vel, $3$-mal, $5$-tel nem osztható számokat keressük:
+  $$\begin{aligned} & 2026 - (1013 + 675 + 405) \\ & \quad + (337 + 202 + 135) - 67 \\ & = 2026 - 2093 + 674 - 67 = 540. \end{aligned}$$
+  (Itt $\floor{2026/3} = 675$, $\floor{2026/5} = 405$, $\floor{2026/6} = 337$, $\floor{2026/10} = 202$, $\floor{2026/15} = 135$, $\floor{2026/30} = 67$.)</p>
+  <p><strong>Periódussal.</strong> $2026 = 67 \cdot 30 + 16$. Az első $67 \cdot 30$ szám között $67 \cdot \varphi(30) = 67 \cdot 8 = 536$ ilyen van, a maradék $16$ szám ($2011, \ldots, 2026$, maradékuk $1, \ldots, 16$) közül azok, amelyek maradéka $1, 7, 11, 13$: ez $4$. Összesen $540$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Egy versenyre készülő négyfős csapat hat különböző feladatot oszt szét egymás között úgy, hogy mindegyik feladatot pontosan egy diák kapja, és mindenkinek jusson legalább egy. Hányféleképpen tehetik ezt meg?</p>
+  <div class="check" data-answer="1560"></div>
+  <details class="solution"><p>A hatelemű feladathalmazról a négyelemű diákhalmazra menő ráképezéseket számoljuk:
+  $$\begin{aligned} & 4^6 - \binom41 3^6 + \binom42 2^6 - \binom43 1^6 + \binom44 0^6 \\ & = 4096 - 2916 + 384 - 4 + 0 = 1560. \end{aligned}$$
+  <strong>Ellenőrzés:</strong> a feladatszámok eloszlása $3+1+1+1$ vagy $2+2+1+1$. Az első: $4 \cdot \binom63 \cdot 3! = 480$; a második: a két kétfeladatos diák $\binom42 = 6$-féle, nekik $\binom62\binom42 = 90$-féleképpen jut feladat, a maradék kettő a másik két diáké $2$-féleképpen: $6 \cdot 90 \cdot 2 = 1080$. Összesen $1560$. ✓</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Hányféleképpen rendezhetők sorba az $1, 1, 2, 2, 3, 3, 4, 4$ számjegyek úgy, hogy két egyenlő számjegy ne kerüljön egymás mellé?</p>
+  <div class="check" data-answer="864"></div>
+  <details class="hint"><p>Ugyanaz, mint az $AABBCC$ példa, csak négy betűpárral. Hány objektum marad $k$ blokk összeragasztása után, és hány pár marad köztük?</p></details>
+  <details class="solution"><p>Ha $k$ számjegypárt blokká ragasztunk, $8 - k$ objektum marad, köztük $4 - k$ egyenlő pár, így a sorrendek száma $\frac{(8-k)!}{2^{4-k}}$. A szimmetrikus alak szerint
+  $$\begin{aligned} & \frac{8!}{2^4} - 4 \cdot \frac{7!}{2^3} + 6 \cdot \frac{6!}{2^2} - 4 \cdot \frac{5!}{2} + 4! \\ & = 2520 - 2520 + 1080 - 240 + 24 \\ & = 864. \end{aligned}$$</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Az $\{1, \ldots, 6\}$ halmaz hány permutációjának van pontosan két fixpontja? Általában: hány olyan permutációja van az $\{1, \ldots, n\}$ halmaznak, amelynek pontosan $r$ fixpontja van?</p>
+  <div class="check" data-answer="135"></div>
+  <details class="solution"><p>Először kiválasztjuk a fixpontokat: $\binom nr$-féleképpen. A többi $n - r$ elem egymás között permutálódik, és közöttük nem lehet több fixpont: ez $D_{n-r}$ lehetőség. Megfordítva, minden pontosan $r$ fixpontú permutáció egyértelműen így áll elő (a fixpontjai halmazából). A szám tehát $\binom nr D_{n-r}$; $n = 6$, $r = 2$ esetén $\binom62 D_4 = 15 \cdot 9 = 135$.</p>
+  <p><em>Ellenőrzés:</em> $\sum_{r=0}^{6} \binom6r D_{6-r} = 265 + 6 \cdot 44 + 15 \cdot 9 + 20 \cdot 2 + 15 \cdot 1 + 6 \cdot 0 + 1 = 720 = 6!$, ahogy kell (minden permutációnak valahány fixpontja van).</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="bizonyítás">
+  <p>Bizonyítsd be a szita-formulát a halmazok száma szerinti teljes indukcióval, csak a két halmazra vonatkozó szitát felhasználva!</p>
+  <details class="hint"><p>Legyen $U = A_1 \cup \cdots \cup A_n$. Ekkor $|U \cup A_{n+1}| = |U| + |A_{n+1}| - |U \cap A_{n+1}|$, és $U \cap A_{n+1}$ is $n$ halmaz uniója.</p></details>
+  <details class="solution"><p>$n = 1$-re az állítás $|A_1| = S_1$, ez igaz. Tegyük fel, hogy $n$ tetszőleges halmazra igaz, és legyen adott $n+1$ halmaz. Jelölje $U = A_1 \cup \cdots \cup A_n$. A két halmazra vonatkozó szita szerint
+  $$\Bigl|\,\bigcup_{i=1}^{n+1} A_i\Bigr| = |U| + |A_{n+1}| - |U \cap A_{n+1}|.$$
+  A disztributivitás miatt $U \cap A_{n+1} = \bigcup_{i=1}^{n} B_i$, ahol $B_i = A_i \cap A_{n+1}$, és egy nemüres $I \subseteq \{1, \ldots, n\}$-re $B_I = A_{I \cup \{n+1\}}$. Az indukciós feltevést $|U|$-ra és $\bigl|\bigcup B_i\bigr|$-re alkalmazva:
+  $$\begin{aligned} |U| &= \sum_{I} (-1)^{|I|-1} |A_I|, \\ |U \cap A_{n+1}| &= \sum_{I} (-1)^{|I|-1} |A_{I \cup \{n+1\}}|, \end{aligned}$$
+  ahol mindkét összeg az $\{1, \ldots, n\}$ nemüres $I$ részhalmazaira fut.
+  Most nézzük meg, hogy az $\{1, \ldots, n+1\}$ minden nemüres $J$ részhalmaza pontosan egyszer, $(-1)^{|J|-1}$ előjellel szerepel-e:</p>
+  <ul>
+    <li>ha $n + 1 \notin J$: csak $|U|$ kifejtésében, $(-1)^{|J|-1}$ előjellel;</li>
+    <li>ha $J = \{n+1\}$: csak az $|A_{n+1}|$ tagban, $+$ előjellel, és $(-1)^{1-1} = 1$;</li>
+    <li>ha $J = I \cup \{n+1\}$, $I \ne \emptyset$: csak a $-|U \cap A_{n+1}|$ kifejtésében, $-(-1)^{|I|-1} = (-1)^{|I|} = (-1)^{|J|-1}$ előjellel.</li>
+  </ul>
+  <p>Ez éppen az $n + 1$ halmazra felírt szita-formula, így az indukció kész.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="bizonyítás">
+  <p>Bizonyítsd be, hogy $D_n$ pontosan akkor páratlan, ha $n$ páros!</p>
+  <details class="hint"><p>Használd a $D_n = n D_{n-1} + (-1)^n$ összefüggést modulo $2$.</p></details>
+  <details class="solution"><p>Megmutatjuk, hogy $D_n \equiv n + 1 \pmod 2$ minden $n \ge 1$-re; ez éppen az állítás. ($n = 0$-ra $D_0 = 1$ páratlan és $0$ páros, tehát ott is igaz.) $n = 1$-re $D_1 = 0 \equiv 2$. Ha $n \ge 2$ és $D_{n-1} \equiv n \pmod 2$, akkor $(-1)^n \equiv 1 \pmod 2$ miatt
+  $$\begin{aligned} D_n &= n D_{n-1} + (-1)^n \\ &\equiv n \cdot n + 1 \equiv n + 1 \pmod 2, \end{aligned}$$
+  hiszen $n^2 - n = n(n-1)$ két szomszédos egész szorzata, tehát páros. (A táblázat: $0, 1, 2, 9, 44, 265, \ldots$ valóban felváltva páros és páratlan.)</p></details>
+</div>
+
+<div class="exercise" data-difficulty="3">
+  <p>Az $1, 2, \ldots, n$ számok hány olyan sorrendje van, amelyben semmilyen $i$-re nem áll az $i + 1$ közvetlenül az $i$ után? Add meg az $n = 6$ esetet számmal, és bizonyítsd be, hogy a keresett $Q_n$ szám $D_n + D_{n-1}$ ($n \ge 2$)!</p>
+  <div class="check" data-answer="309"></div>
+  <details class="hint"><p>Rossz tulajdonságok: $T_i$ = „az $i + 1$ közvetlenül az $i$ után áll” ($i = 1, \ldots, n-1$). Ha $k$ ilyet előírunk, hány „lánc” marad? Az átalakításhoz: $\binom{n-1}{k}(n-k)! = \frac{n!}{k!} - \frac{(n-1)!}{(k-1)!}$.</p></details>
+  <details class="solution"><p><strong>A képlet.</strong> Legyen $A_i$ azon sorrendek halmaza, amelyekben $i + 1$ közvetlenül $i$ után áll ($1 \le i \le n - 1$). Ha egy $k$ elemű $I$-re előírjuk ezeket a „kötéseket”, akkor a számok egymást követő számokból álló láncokba állnak össze ($i, i+1, \ldots$, ahol minden szomszédos pár között előírt kötés van). Minden kötés eggyel csökkenti a darabok számát, így $n - k$ lánc van, és a sorrend pontosan a láncok sorrendjének felel meg (a láncok belseje rögzített): $|A_I| = (n - k)!$. A szimmetrikus alak szerint
+  $$Q_n = \sum_{k=0}^{n-1} (-1)^k \binom{n-1}{k} (n-k)!.$$
+  $n = 6$-ra: $720 - 5 \cdot 120 + 10 \cdot 24 - 10 \cdot 6 + 5 \cdot 2 - 1 = 309$.</p>
+  <p><strong>$Q_n = D_n + D_{n-1}$.</strong> Mivel $(n-k)! = (n-k) \cdot (n-1-k)!$,
+  $$\begin{aligned} \binom{n-1}{k}(n-k)! &= \frac{(n-1)!\,(n-k)}{k!} \\ &= \frac{n!}{k!} - \frac{(n-1)!}{(k-1)!} \end{aligned}$$
+  (a második tag $k = 0$-ra $0$). Így
+  $$\begin{aligned} Q_n &= \sum_{k=0}^{n-1} (-1)^k \frac{n!}{k!} - \sum_{k=1}^{n-1} (-1)^k \frac{(n-1)!}{(k-1)!} \\ &= \bigl(D_n - (-1)^n\bigr) + \sum_{j=0}^{n-2} (-1)^j \frac{(n-1)!}{j!} \\ &= D_n - (-1)^n + D_{n-1} - (-1)^{n-1} \\ &= D_n + D_{n-1}. \end{aligned}$$
+  (A második sorban $j = k - 1$, és az első összegből hiányzik a $D_n$ utolsó, $(-1)^n$ tagja; a harmadikban a második összegből a $D_{n-1}$ utolsó tagja.) Ellenőrzés: $Q_6 = 265 + 44 = 309$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="IMO 1987/1">
+  <p>Jelölje $p_n(k)$ ($n \ge 1$) az $\{1, 2, \ldots, n\}$ halmaz azon permutációinak számát, amelyeknek pontosan $k$ fixpontjuk van. Bizonyítsd be, hogy
+  $$\sum_{k=0}^{n} k \cdot p_n(k) = n!.$$</p>
+  <details class="hint"><p>A 7. feladat szerint $p_n(k) = \binom nk D_{n-k}$. Használd a $k\binom nk = n\binom{n-1}{k-1}$ azonosságot!</p></details>
+  <details class="solution"><p>A 7. feladat szerint $p_n(k) = \binom nk D_{n-k}$, és $k\binom nk = k \cdot \frac{n!}{k!\,(n-k)!} = n \cdot \frac{(n-1)!}{(k-1)!\,(n-k)!} = n\binom{n-1}{k-1}$ (ha $k \ge 1$). Így a $k = 0$ tag elhagyásával és $j = k - 1$ helyettesítéssel
+  $$\begin{aligned} \sum_{k=1}^{n} k \cdot p_n(k) &= n \sum_{k=1}^{n} \binom{n-1}{k-1} D_{n-k} \\ &= n \sum_{j=0}^{n-1} \binom{n-1}{j} D_{(n-1)-j} \\ &= n \sum_{j=0}^{n-1} p_{n-1}(j). \end{aligned}$$
+  Az utolsó összeg az $n - 1$ elem összes permutációjának száma, fixpontjaik száma szerint csoportosítva (összeadási szabály), vagyis $(n-1)!$. Az eredmény $n \cdot (n-1)! = n!$.</p>
+  <p><em>Megjegyzés.</em> A bal oldal úgy is felfogható, mint a $(\sigma, i)$ párok száma, ahol $\sigma(i) = i$. Ha az $i$-t rögzítjük először, $(n-1)!$ ilyen $\sigma$ van, és $i$-re $n$ választás – ez egy rövidebb, „kétféle összeszámlálás” típusú bizonyítás, amelyre a kettős leszámlálás leckéjében visszatérünk.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="bizonyítás">
+  <p>Legyenek $A_1, \ldots, A_n$ egy véges $H$ alaphalmaz részhalmazai ($S_0 = |H|$), és $0 \le r \le n$. Bizonyítsd be, hogy azoknak az elemeknek az $E_r$ száma, amelyek a halmazok közül <em>pontosan</em> $r$-nek elemei:
+  $$E_r = \sum_{k=r}^{n} (-1)^{k-r} \binom{k}{r} S_k.$$
+  Ellenőrizd a képletet a permutációk fixpontjaira: ugyanazt adja, mint a 7. feladat!</p>
+  <details class="hint"><p>Egy pontosan $m$ halmazban lévő elem súlya $\sum_k (-1)^{k-r} \binom mk \binom kr$. Válassz ki egy $m$ elemű halmazból $k$ elemet, majd közülük $r$-et – ugyanez, mintha először az $r$-et, aztán a további $k - r$-et választanád.</p></details>
+  <details class="solution"><p>Legyen $x$ olyan elem, amely pontosan $m$ halmaznak eleme. Mint a fő bizonyításban, $S_k$-ban $\binom mk$-szor szerepel, így a jobb oldalon a súlya
+  $$w = \sum_{k=r}^{m} (-1)^{k-r} \binom mk \binom kr.$$
+  Ha $m \lt r$, az összeg üres, $w = 0$. Egyébként $\binom mk \binom kr = \binom mr \binom{m-r}{k-r}$: mindkét oldal azt számolja, hányféleképpen választhatunk egy $m$ elemű halmazból egy $k$ elemű részt és abban egy $r$ elemű részt (jobb oldalon előbb a kis részt, aztán a maradék $m - r$ elemből a további $k - r$-et). Így $j = k - r$ jelöléssel
+  $$w = \binom mr \sum_{j=0}^{m-r} (-1)^j \binom{m-r}{j},$$
+  ami a váltakozó összegről szóló segédtétel szerint $0$, ha $m \gt r$, és $1$, ha $m = r$. A jobb oldal tehát pontosan a pontosan $r$ halmazban lévő elemeket számolja, mindegyiket egyszer.</p>
+  <p><strong>Fixpontok.</strong> Itt $S_k = \binom nk (n-k)! = \frac{n!}{k!}$, így
+  $$\begin{aligned} E_r &= \sum_{k=r}^{n} (-1)^{k-r} \frac{k!}{r!\,(k-r)!} \cdot \frac{n!}{k!} \\ &= \frac{n!}{r!} \sum_{j=0}^{n-r} \frac{(-1)^j}{j!} = \frac{n!}{r!\,(n-r)!}\, D_{n-r}, \end{aligned}$$
+  azaz $E_r = \binom nr D_{n-r}$, egyezésben a 7. feladattal.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="IMO 1989/6">
+  <p>Legyen $n \ge 1$. Az $\{1, 2, \ldots, 2n\}$ halmaz egy $(x_1, x_2, \ldots, x_{2n})$ permutációja <em>P tulajdonságú</em>, ha valamely $1 \le i \le 2n - 1$ esetén $|x_i - x_{i+1}| = n$. Bizonyítsd be, hogy több P tulajdonságú permutáció van, mint nem P tulajdonságú!</p>
+  <details class="hint"><p>Két szám különbsége pontosan akkor $n$, ha a $\{k, k+n\}$ párt alkotják valamely $1 \le k \le n$-re. Legyen $A_k$ azon permutációk halmaza, amelyekben $k$ és $k + n$ szomszédos. Elég megmutatni, hogy az unió több mint az összes permutáció fele – ehhez elég az $S_1 - S_2$ alsó becslés.</p></details>
+  <details class="solution"><p><strong>A halmazok.</strong> A $|x_i - x_{i+1}| = n$ feltétel azt jelenti, hogy két szomszédos elem egy $\{k, k+n\}$ párt alkot ($1 \le k \le n$); ilyen pár $n$ darab van, és minden $1$ és $2n$ közötti szám pontosan egy párban szerepel. Legyen $A_k$ azon permutációk halmaza, amelyekben $k$ és $k + n$ szomszédos. A P tulajdonságúak éppen az $A_1 \cup \cdots \cup A_n$ elemei.</p>
+  <p><strong>A metszetek.</strong> Az $A_k$-ban a két számot egy blokká ragasztjuk: $2n - 1$ objektum sorrendje és a blokk belső sorrendje ($2$-féle), így $|A_k| = 2\,(2n-1)!$. Két különböző pár ($j \ne k$) esetén két blokk és $2n - 4$ további szám, azaz $2n - 2$ objektum van: $|A_j \cap A_k| = 4\,(2n-2)!$. Tehát
+  $$\begin{aligned} S_1 &= 2n\,(2n-1)!, \\ S_2 &= \binom n2 \cdot 4\,(2n-2)! \\ &= 2n(n-1)\,(2n-2)!. \end{aligned}$$</p>
+  <p><strong>Az alsó becslés.</strong> Egy pontosan $m$ halmazban lévő permutációt $S_1$ $m$-szer, $S_2$ $\binom m2$-ször számol, és $m - \binom m2 = \frac{m(3-m)}{2} \le 1$ minden $m \ge 0$ egészre (az $m = 0$-ra $0$). Ezért $S_1 - S_2 \le |A_1 \cup \cdots \cup A_n|$ (ez a Bonferroni-egyenlőtlenség első alsó becslése). Így
+  $$\begin{aligned} |A_1 \cup \cdots \cup A_n| &\ge 2n(2n-1)\,(2n-2)! \\ &\quad - 2n(n-1)\,(2n-2)! \\ &= 2n^2\,(2n-2)!. \end{aligned}$$</p>
+  <p><strong>Összehasonlítás.</strong> Az összes permutáció fele
+  $$\begin{aligned} \frac{(2n)!}{2} &= n(2n-1)\,(2n-2)! \\ &= (2n^2 - n)\,(2n-2)!, \end{aligned}$$
+  ami kisebb, mint $2n^2\,(2n-2)!$. A P tulajdonságú permutációk tehát a permutációk több mint felét teszik ki, vagyis többen vannak, mint a nem P tulajdonságúak.</p>
+  <p><em>Tanulság.</em> A pontos érték kiszámolása a teljes szitával is menne, de fölösleges: a kérdés csak egy összehasonlítás, és ahhoz az első két tag is elég.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="klasszikus versenyfeladat">
+  <p>Egy $1$ területű négyzetben kilenc sokszög van, mindegyik területe legalább $\frac15$. Bizonyítsd be, hogy van közöttük kettő, amelyek közös részének területe legalább $\frac{1}{45}$!</p>
+  <details class="hint"><p>A Bonferroni-egyenlőtlenség legegyszerűbb esete, $S_1 - S_2 \le |A_1 \cup \cdots \cup A_n|$, elemszám helyett területre is igaz – ugyanazzal a „hányszor számolunk egy pontot?” érveléssel. Hány pár van?</p></details>
+  <details class="solution"><p><strong>1. lépés: a becslés.</strong> Jelölje $T_1, \ldots, T_9$ a sokszögek területét és $T_{ij}$ az $i$-edik és $j$-edik közös részének területét. Bontsuk fel a négyzetet véges sok részre aszerint, hogy egy pont mely sokszögeknek eleme (a sokszögek határai véges sok szakaszból állnak, így ezek a részek sokszöglapok egyesítései, a területük értelmes és összeadódik). Egy olyan rész, amely pontosan $m$ sokszöghöz tartozik, a $\sum T_i$ összegben $m$-szer, a $\sum_{i \lt j} T_{ij}$ összegben $\binom m2$-ször szerepel. Mivel minden $m \ge 0$ egészre
+  $$m - \binom m2 = \frac{m(3 - m)}{2} \le 1$$
+  (ez $m = 0, 1, 2, 3$-ra rendre $0, 1, 1, 0$, nagyobb $m$-re negatív), a részek területeit összegezve
+  $$\sum_{i} T_i - \sum_{i \lt j} T_{ij} \le U \le 1,$$
+  ahol $U$ a sokszögek uniójának területe.</p>
+  <p><strong>2. lépés: átlagolás.</strong> Mivel $\sum T_i \ge 9 \cdot \frac15 = \frac95$, ebből $\sum_{i \lt j} T_{ij} \ge \frac95 - 1 = \frac45$. A párok száma $\binom92 = 36$. Ha minden $T_{ij}$ kisebb volna $\frac1{45}$-nél, az összegük kisebb volna $36 \cdot \frac1{45} = \frac45$-nél – ellentmondás. Van tehát olyan pár, amelyre $T_{ij} \ge \frac1{45}$.</p>
+  <p><em>Tanulság.</em> A teljes szita-formula itt használhatatlan volna (a hármas, négyes… metszetekről semmit sem tudunk), a csonkított alak viszont éppen elég.</p></details>
+</div>
+
+<div class="box summary">
+  <ul>
+    <li><strong>Szita-formula:</strong> $\bigl|\bigcup A_i\bigr| = S_1 - S_2 + \cdots + (-1)^{n-1}S_n$, ahol $S_k$ a $k$-szoros metszetek elemszámainak összege ($\binom nk$ tag). Kiegészítő alakban: az egyik $A_i$-ben sem lévő elemek száma $\sum_{k=0}^{n}(-1)^k S_k$, $S_0 = |H|$.</li>
+    <li><strong>Bizonyítás:</strong> egy pontosan $m$ halmazban lévő elem súlya $\sum_k (-1)^k \binom mk$, ami $m \ge 1$-re $(1-1)^m = 0$ – minden elem pontosan egyszer (vagy egyszer sem) számít.</li>
+    <li><strong>Szimmetrikus eset:</strong> ha $|A_I| = N_k$ csak $|I| = k$-tól függ, a válasz $\sum_k (-1)^k\binom nk N_k$. A metszetekben a rossz tulajdonságokat csak előírjuk, a többit nem tiltjuk; gyakori eszköz az összeragasztás.</li>
+    <li><strong>Elcserélt levelek:</strong> $D_n = n!\sum_{k=0}^{n} \frac{(-1)^k}{k!}$, $D_n = (n-1)(D_{n-1} + D_{n-2})$ és $D_n = nD_{n-1} + (-1)^n$ (kitekintés: $D_n$ az $n!/e$-hez legközelebbi egész).</li>
+    <li><strong>Ráképezések</strong> $n$ elemről $k$ elemre: $\sum_{j=0}^{k} (-1)^j \binom kj (k-j)^n$.</li>
+    <li><strong>Számelmélet:</strong> a $d_1, \ldots, d_k$ mindegyikével osztható számok száma $\floor{N/L}$, ahol $L = \lkkt(d_1, \ldots, d_k)$; ebből a prímek száma $100$-ig és $\varphi(n) = n\prod_{p \mid n}(1 - \frac1p)$.</li>
+    <li><strong>Bonferroni:</strong> a szitát félbehagyva felváltva felső és alsó becslést kapunk – akkor is hasznos, ha a magas metszetekről semmit sem tudunk.</li>
+  </ul>
+</div>
+
+</main>
+</body>
+</html>

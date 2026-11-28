@@ -1,0 +1,918 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Egyenletek és egyenletrendszerek versenyszinten</title>
+<link rel="stylesheet" href="../../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../vendor/jsxgraph/jsxgraph.css">
+<link rel="stylesheet" href="../../assets/css/main.css">
+<script defer src="../../vendor/katex/katex.min.js"></script>
+<script defer src="../../vendor/katex/contrib/auto-render.min.js"></script>
+<script defer src="../../vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../../curriculum/curriculum.js"></script>
+<script defer src="../../assets/js/app.js"></script>
+</head>
+<body data-lesson="6-algebra-09">
+<main class="lesson">
+
+<h1>Egyenletek és egyenletrendszerek versenyszinten</h1>
+<p class="lead">A versenyfeladatok egyenleteit ritkán lehet egy bevált recepttel gépiesen megoldani. Gyakran a megszokott út (köbre emelés, kifejtés, behelyettesítés) kilencedfokú egyenlethez vezetne, a jó ötlet viszont néhány sorban célba ér. Ebben a leckében ezeket az ötleteket gyűjtjük össze és tesszük pontossá: a szimmetrikus rendszereket elemi szimmetrikus polinomokkal, a ciklikus rendszereket rendezéssel és kivonással kezeljük, és megnézzük a kétoldali becslést, a monotonitást ($f(x) = f^{-1}(x)$), az ügyes helyettesítéseket, az egészrészes egyenleteket és a paraméteres feladatok megoldásszámát.</p>
+
+<h2>Miért érdekes?</h2>
+<p>Nézzük meg a következő négy feladatot!</p>
+$$\begin{aligned}
+&\text{(1)}\quad x^3 + 1 = 2\sqrt[3]{2x - 1},\\[3pt]
+&\text{(2)}\quad y = \frac{2x^2}{1 + x^2},\ \ z = \frac{2y^2}{1 + y^2},\ \ x = \frac{2z^2}{1 + z^2},\\[3pt]
+&\text{(3)}\quad \sqrt{x - 1} + \sqrt{3 - x} = x^2 - 4x + 6,\\[3pt]
+&\text{(4)}\quad 4\{x\} = x + [x].
+\end{aligned}$$
+<p>Az (1)-ben a köbgyök eltüntetéséhez köbre emelnénk: $(x^3 + 1)^3 = 8(2x - 1)$, ez kilencedfokú egyenlet. A (2)-ben ha $y$-t, majd $z$-t behelyettesítjük a harmadik egyenletbe, egy borzasztó törtes egyenletet kapunk $x$-re. A (3)-ban két négyzetre emelés után nyolcadfokú egyenlet jönne. A (4)-ben pedig két „furcsa” függvény, az egészrész és a törtrész szerepel, ezekre nincs megszokott átalakítás.</p>
+<p>Mind a négy feladat néhány sorban megoldható, ha észrevesszük a szerkezetét. Az (1) bal oldalán álló $\frac{x^3+1}{2}$ függvénynek a jobb oldali $\sqrt[3]{2x - 1}$ éppen az inverze. A (2) „körbeforgó” rendszer egyetlen, a nemnegatív számokon növő függvénnyel. A (3)-ban a bal oldal legfeljebb $2$, a jobb oldal legalább $2$. A (4)-ben $x = n + t$ alakba írva egész számra és $\intco{0}{1}$-beli számra vonatkozó, egyszerű feltételeket kapunk. A lecke célja, hogy ezeket a felismeréseket ne a szerencsére bízzuk: megtanuljuk, milyen jelekből lehet rájuk jönni, és hogyan lesz belőlük teljes, szigorú megoldás.</p>
+
+<h2>Amire építünk</h2>
+<p>A lecke a korábbiakban tanult eszközöket használja, ezeket röviden összefoglaljuk.</p>
+<ul>
+  <li><strong>Viète-formulák másodfokon</strong> (<a href="../4/4-algebra-07.html">Gyöktényezős alak és Viète-formulák</a>): ha $x + y = s$ és $xy = p$, akkor $x$ és $y$ a $t^2 - st + p = 0$ egyenlet két gyöke, és fordítva.</li>
+  <li><strong>Elemi szimmetrikus polinomok</strong> (<a href="6-algebra-01.html">Algebrai azonosságok és szimmetrikus polinomok</a>): három változóra $\sigma_1 = x + y + z$, $\sigma_2 = xy + yz + zx$, $\sigma_3 = xyz$, és
+  $$(t - x)(t - y)(t - z) = t^3 - \sigma_1 t^2 + \sigma_2 t - \sigma_3.$$
+  Továbbá $x^2 + y^2 + z^2 = \sigma_1^2 - 2\sigma_2$, és az $a^3 + b^3 + c^3 - 3abc$ szorzattá alakításából
+  $$x^3 + y^3 + z^3 = 3\sigma_3 + \sigma_1\bigl(x^2 + y^2 + z^2 - \sigma_2\bigr).$$</li>
+  <li><strong>Polinomok</strong> (<a href="../5/5-algebra-06.html">Polinomok</a>): két polinom pontosan akkor egyenlő, ha együtthatónként egyenlők; egy legfeljebb $n$-edfokú, nem azonosan nulla polinomnak legfeljebb $n$ gyöke van; egész együtthatós, $1$ főegyütthatójú polinom egész gyöke osztja a konstans tagot; a gyöktényezőt Horner-elrendezéssel emeljük ki.</li>
+  <li><strong>Nem szokványos egyenletek</strong> (<a href="../4/4-algebra-12.html">Egyenletek nem szokványos módszerekkel</a>): értelmezési tartomány, kétoldali becslés (ha $B(x) \ge c \ge J(x)$, akkor a megoldások ott vannak, ahol mindkét oldal $c$), négyzetösszeg-módszer, monotonitás.</li>
+  <li><strong>Inverz függvény</strong> (<a href="../5/5-fuggveny-01.html">Függvények kompozíciója és inverze</a>): az injektív $f$ inverze $f^{-1}$, és $f^{-1}(u) = v \iff f(v) = u$. Az $f^{-1}$ grafikonja az $f$ grafikonjának tükörképe az $y = x$ egyenesre.</li>
+  <li><strong>Egészrész és törtrész</strong> (<a href="../4/4-fuggveny-06.html">Egészrész, törtrész és előjelfüggvény</a>): $[x]$ a legnagyobb, $x$-nél nem nagyobb egész, $\{x\} = x - [x]$. Minden valós $x$-re $0 \le \{x\} \lt 1$.</li>
+  <li><strong>Közepek</strong> (<a href="../5/5-algebra-07.html">Nevezetes közepek és egyenlőtlenségek</a>, és <a href="6-algebra-04.html">A számtani–mértani egyenlőtlenség versenyszinten</a>): nemnegatív számok mértani közepe legfeljebb akkora, mint a számtani, a számtani legfeljebb akkora, mint a négyzetes; egyenlőség csak akkor van, ha a számok egyenlők.</li>
+</ul>
+
+<div class="box method" data-title="mielőtt számolni kezdünk">
+  <ol>
+    <li><strong>Értelmezési tartomány és előjelek.</strong> Hol értelmes az egyenlet? Mely kifejezések biztosan nemnegatívak?</li>
+    <li><strong>Szerkezet.</strong> Szimmetrikus-e (bármely két ismeretlen felcserélhető)? Ciklikus-e (az ismeretlenek körbeforgathatók)? Szerepel-e egy függvény és az inverze?</li>
+    <li><strong>Sejtés.</strong> Próbáljunk ki kis egész számokat és „szép” értékeket. Egy kitalált megoldás megmutatja, hová kell „hangolni” a becslést, és melyik tényezőt érdemes kiemelni.</li>
+    <li><strong>Új ismeretlen.</strong> Mi az a kifejezés, amely többször is előfordul? Mi az, amitől egy gyök vagy egy tört eltűnne?</li>
+    <li><strong>Ellenőrzés.</strong> Minden nem ekvivalens lépés (négyzetre emelés, szorzás ismeretlent tartalmazó kifejezéssel) után ellenőrizzük a kapott számokat.</li>
+  </ol>
+</div>
+
+<h2>1. Szimmetrikus egyenletrendszerek</h2>
+<div class="box def" data-title="szimmetrikus kifejezés, szimmetrikus rendszer">
+  <p>Egy több ismeretlent tartalmazó kifejezés <strong>szimmetrikus</strong>, ha bármely két ismeretlenét felcserélve ugyanazt a kifejezést kapjuk. Egy egyenletrendszert akkor nevezünk <strong>szimmetrikusnak</strong>, ha minden egyenletének mindkét oldala szimmetrikus kifejezés.</p>
+</div>
+<p>Például $x^2 + y^2 + z^2$ és $xy + yz + zx$ szimmetrikus, az $x^2 y + y^2 z + z^2 x$ viszont nem (az $x$ és $y$ cseréjével $y^2 x + x^2 z + z^2 y$ lesz belőle, ez egy másik kifejezés). Az <a href="6-algebra-01.html">Algebrai azonosságok és szimmetrikus polinomok</a> című leckében láttuk, hogy minden szimmetrikus polinom felírható az elemi szimmetrikus polinomok polinomjaként. A szimmetrikus rendszereknél ezért kézenfekvő a következő stratégia: <strong>az elemi szimmetrikus polinomokat választjuk új ismeretlennek</strong>, a rendszert ezekre oldjuk meg, végül egy segédegyenlet gyökeiként visszakapjuk az eredeti ismeretleneket.</p>
+
+<h3>Két ismeretlen: $x + y$ és $xy$</h3>
+<div class="box thm" data-title="két ismeretlen">
+  <p>Legyenek $s$ és $p$ valós számok. Az $(x;\,y)$ valós számpárra $x + y = s$ és $xy = p$ pontosan akkor teljesül, ha $x$ és $y$ a
+  $$t^2 - st + p = 0$$
+  egyenlet két gyöke (kétszeres gyök esetén $x = y$). Valós megoldás tehát pontosan akkor van, ha $s^2 - 4p \ge 0$, és ekkor a megoldások a $(t_1;\,t_2)$ és a $(t_2;\,t_1)$ pár.</p>
+</div>
+<div class="box proof">
+  <p>Minden $t$-re $(t - x)(t - y) = t^2 - (x + y)t + xy$. Ha $x + y = s$ és $xy = p$, akkor tehát $t^2 - st + p = (t - x)(t - y)$, így $x$ és $y$ gyöke a segédegyenletnek. Ha fordítva $t^2 - st + p = (t - t_1)(t - t_2)$, akkor a Viète-formulák szerint $t_1 + t_2 = s$ és $t_1 t_2 = p$, tehát $(t_1;\,t_2)$ és $(t_2;\,t_1)$ is megoldás. Valós gyök pontosan akkor van, ha a diszkrimináns, $s^2 - 4p$ nemnegatív.</p>
+</div>
+<p>Két ismeretlen szimmetrikus kifejezéseit így írjuk át $s$-re és $p$-re:</p>
+$$\begin{aligned}
+x^2 + y^2 &= s^2 - 2p,\\
+x^3 + y^3 &= s^3 - 3sp,\\
+x^2 + xy + y^2 &= s^2 - p,\\
+x^4 + x^2y^2 + y^4 &= (s^2 - 2p)^2 - p^2.
+\end{aligned}$$
+
+<div class="box example" data-title="egy negyedfokú rendszer">
+  <p><strong>Feladat.</strong> Oldjuk meg a valós számpárok halmazán:
+  $$x^2 + xy + y^2 = 7, \qquad x^4 + x^2y^2 + y^4 = 21.$$</p>
+  <p><strong>Megoldás.</strong> Mindkét egyenlet szimmetrikus, ezért legyen $s = x + y$ és $p = xy$. A fenti táblázat szerint a rendszer:
+  $$s^2 - p = 7, \qquad (s^2 - 2p)^2 - p^2 = 21.$$
+  Az elsőből $s^2 = 7 + p$, ezt a másodikba írva:
+  $$\begin{aligned}
+  (7 - p)^2 - p^2 &= 21,\\
+  49 - 14p &= 21,
+  \end{aligned}$$
+  tehát $p = 2$ és $s^2 = 9$, azaz $s = 3$ vagy $s = -3$. Mindkét esetben $s^2 - 4p = 1 \gt 0$, tehát van valós megoldás.</p>
+  <ul>
+    <li>$s = 3$, $p = 2$: a $t^2 - 3t + 2 = 0$ gyökei $1$ és $2$.</li>
+    <li>$s = -3$, $p = 2$: a $t^2 + 3t + 2 = 0$ gyökei $-1$ és $-2$.</li>
+  </ul>
+  <p>A megoldások: $(1;\,2)$, $(2;\,1)$, $(-1;\,-2)$, $(-2;\,-1)$. Ellenőrzés az $(1;\,2)$ párra: $1 + 2 + 4 = 7$ és $1 + 4 + 16 = 21$.</p>
+  <p><strong>Rövidebben is lehet.</strong> Az $x^4 + x^2y^2 + y^4$ kifejezés a „kiegészítés” trükkjével szorzattá alakítható:
+  $$\begin{aligned}
+  &x^4 + x^2y^2 + y^4\\
+  &\quad= (x^2 + y^2)^2 - (xy)^2\\
+  &\quad= (x^2 + xy + y^2)(x^2 - xy + y^2).
+  \end{aligned}$$
+  Így a második egyenletből $7(x^2 - xy + y^2) = 21$, azaz $x^2 - xy + y^2 = 3$. Ezt az elsőből kivonva $2xy = 4$, összeadva $2(x^2 + y^2) = 10$. Innen ugyanoda jutunk. Ez a megoldás azt mutatja, hogy érdemes megnézni, nem osztója-e az egyik egyenlet bal oldala a másikénak.</p>
+</div>
+
+<div class="box warn">
+  <p>Két gyakori hiba. (a) A segédegyenlet gyökeiből <em>mindkét</em> sorrendet fel kell írni: ha $(1;\,2)$ megoldás, akkor $(2;\,1)$ is. (b) Ha $s^2 - 4p \lt 0$, akkor az adott $(s;\,p)$ párhoz <em>nem tartozik</em> valós megoldás, még ha $s$ és $p$ valós is. Például $x + y = 2$, $xy = 5$ esetén $s^2 - 4p = -16$: nincs ilyen valós $x$, $y$.</p>
+</div>
+
+<h3>Három ismeretlen: $\sigma_1$, $\sigma_2$, $\sigma_3$</h3>
+<p>Három ismeretlennél a szerepet a harmadfokú segédpolinom veszi át. A következő tétel azt is kimondja, hogy a megoldás (a sorrendtől eltekintve) egyértelmű.</p>
+<div class="box thm" data-title="három ismeretlen">
+  <p>Legyenek $a$, $b$, $c$ valós számok és $P(t) = t^3 - at^2 + bt - c$. Az $(x;\,y;\,z)$ valós számhármasra
+  $$\begin{gathered}x + y + z = a,\\ xy + yz + zx = b,\\ xyz = c\end{gathered}$$
+  pontosan akkor teljesül, ha minden $t$-re $P(t) = (t - x)(t - y)(t - z)$. Ennek következményei:</p>
+  <ol type="a">
+    <li>ha $P(t) = (t - r_1)(t - r_2)(t - r_3)$ valós $r_1, r_2, r_3$ számokkal, akkor a rendszer megoldásai pontosan az $(r_1;\,r_2;\,r_3)$ hármas permutációi;</li>
+    <li>ha $P$ nem bontható három valós elsőfokú tényező szorzatára, akkor a rendszernek nincs valós megoldása.</li>
+  </ol>
+</div>
+<div class="box proof">
+  <p>A $(t - x)(t - y)(t - z)$ szorzat kifejtve $t^3 - \sigma_1 t^2 + \sigma_2 t - \sigma_3$. Két polinom pontosan akkor egyenlő, ha együtthatónként egyenlők, ezért $P(t) = (t - x)(t - y)(t - z)$ azzal egyenértékű, hogy $\sigma_1 = a$, $\sigma_2 = b$, $\sigma_3 = c$. Ez a fő állítás.</p>
+  <p>a) Mivel a $\sigma$-k szimmetrikusak, az $(r_1;\,r_2;\,r_3)$ minden permutációja megoldás. Megfordítva, legyen $(x;\,y;\,z)$ megoldás. Ekkor minden $t$-re
+  $$\begin{gathered}(t - x)(t - y)(t - z)\\ = (t - r_1)(t - r_2)(t - r_3).\end{gathered}$$
+  A $t = x$ helyen a bal oldal $0$, tehát a jobb oldal valamelyik tényezője is $0$: $x$ egyenlő valamelyik $r_i$-vel. Számozzuk át az $r_i$-ket úgy, hogy $x = r_1$ legyen. Ekkor minden $t \ne x$ esetén oszthatunk $(t - x)$-szel:
+  $$(t - y)(t - z) = (t - r_2)(t - r_3).$$
+  A két oldal különbsége legfeljebb elsőfokú polinom (a $t^2$-es tagok kiesnek), amelynek végtelen sok gyöke van, ezért azonosan $0$: az egyenlőség <em>minden</em> $t$-re igaz. Ugyanígy a $t = y$ helyen $y \in \{r_2;\,r_3\}$, mondjuk $y = r_2$, és végül $t - z = t - r_3$, azaz $z = r_3$. Tehát $(x;\,y;\,z)$ az $(r_1;\,r_2;\,r_3)$ egy permutációja.</p>
+  <p>b) Ha volna megoldás, akkor a fő állítás szerint $P(t) = (t - x)(t - y)(t - z)$ éppen ilyen felbontás volna.</p>
+</div>
+
+<p>A gyakorlatban a $P$ gyökeit úgy keressük meg, hogy kitalálunk egy gyököt (egész együtthatóknál a konstans tag osztói között), Horner-elrendezéssel kiemeljük a gyöktényezőt, a maradék másodfokú tényezőt pedig a megoldóképlettel bontjuk tovább.</p>
+
+<div class="box example" data-title="hatványösszegekkel megadott rendszer">
+  <p><strong>Feladat.</strong> Oldjuk meg a valós számhármasok halmazán:
+  $$\begin{gathered}x + y + z = 2,\\ x^2 + y^2 + z^2 = 6,\\ x^3 + y^3 + z^3 = 8.\end{gathered}$$</p>
+  <p><strong>Megoldás.</strong> Fejezzük ki a $\sigma$-kat! $\sigma_1 = 2$. Az $x^2 + y^2 + z^2 = \sigma_1^2 - 2\sigma_2$ azonosságból $6 = 4 - 2\sigma_2$, tehát $\sigma_2 = -1$. A köbösszegre vonatkozó azonosságból:
+  $$\begin{aligned}
+  8 &= 3\sigma_3 + \sigma_1\bigl(x^2 + y^2 + z^2 - \sigma_2\bigr)\\
+  &= 3\sigma_3 + 2\cdot(6 + 1) = 3\sigma_3 + 14,
+  \end{aligned}$$
+  amiből $\sigma_3 = -2$. A tétel szerint $x$, $y$, $z$ a
+  $$P(t) = t^3 - 2t^2 - t + 2$$
+  polinom gyökei. A $2$ osztói között keresgélve $P(1) = 0$, és a gyöktényező kiemelése után (vagy csoportosítással):
+  $$\begin{aligned}
+  P(t) &= t^2(t - 2) - (t - 2)\\
+  &= (t - 2)(t - 1)(t + 1).
+  \end{aligned}$$
+  A megoldások tehát a $(2;\,1;\,-1)$ hármas mind a $6$ permutációja. Ellenőrzés: $2 + 1 - 1 = 2$, $4 + 1 + 1 = 6$, $8 + 1 - 1 = 8$.</p>
+  <p><strong>Mire figyeljünk?</strong> A rendszer nem a $\sigma$-kra vonatkozik, hanem hatványösszegekre. Az első lépés mindig az, hogy a hatványösszegeket a $\sigma$-kkal fejezzük ki. Erre szolgálnak az azonosságok, illetve általában a Newton–Girard-azonosságok.</p>
+</div>
+
+<div class="box example" data-title="ha a négyzetek segítenek (USAMO 1973/4 nyomán)">
+  <p><strong>Feladat.</strong> Oldjuk meg a valós számok körében:
+  $$\begin{gathered}x + y + z = 3,\\ x^2 + y^2 + z^2 = 3,\\ x^3 + y^3 + z^3 = 3.\end{gathered}$$</p>
+  <p><strong>Megoldás $\sigma$-kkal.</strong> $\sigma_1 = 3$, $\sigma_2 = \frac{9 - 3}{2} = 3$, és $3 = 3\sigma_3 + 3\cdot(3 - 3)$, tehát $\sigma_3 = 1$. A segédpolinom $t^3 - 3t^2 + 3t - 1 = (t - 1)^3$, így $x = y = z = 1$.</p>
+  <p><strong>Megoldás négyzetösszeggel.</strong> Valós számokra elég az első két egyenlet:
+  $$\begin{aligned}
+  &(x - 1)^2 + (y - 1)^2 + (z - 1)^2\\
+  &\quad= (x^2 + y^2 + z^2) - 2(x + y + z) + 3\\
+  &\quad= 3 - 6 + 3 = 0,
+  \end{aligned}$$
+  tehát mindhárom négyzet $0$, és $x = y = z = 1$. Ez valóban kielégíti a harmadik egyenletet is.</p>
+  <p>(Az eredeti versenyfeladatban a harmadik egyenlet $x^5 + y^5 + z^5 = 3$ volt. Valós számokra a négyzetösszeg-érv ott is azonnal célba ér. A versenyen azonban a megoldásokat a valós számoknál bővebb, később megismert számkörben is keresni kellett, ahol négyzetek összegéből nem lehet következtetni. A $\sigma$-s út viszont ott is célhoz vezet, a hatványösszegek rekurziójával, amelyet a lecke végén, a $p_k$-s feladatban láthatsz.)</p>
+</div>
+
+<h2>2. Ciklikus egyenletrendszerek</h2>
+<div class="box def" data-title="ciklikus rendszer">
+  <p>Egy $x$, $y$, $z$ ismeretlenes egyenletrendszer <strong>ciklikus</strong>, ha az $x \to y \to z \to x$ csere (vagyis $x$ helyére $y$-t, $y$ helyére $z$-t, $z$ helyére $x$-et írunk) az egyenleteket egymásba viszi, így a rendszer egésze nem változik. Ugyanígy értelmezzük $n$ ismeretlenre, két ismeretlennél pedig a csere egyszerűen $x \leftrightarrow y$.</p>
+</div>
+<p>A bevezető (2) rendszere ciklikus: az $y = \frac{2x^2}{1 + x^2}$ egyenletből a csere után $z = \frac{2y^2}{1 + y^2}$ lesz, abból $x = \frac{2z^2}{1 + z^2}$, abból pedig újra az első. Az egyes egyenletek itt nem szimmetrikusak, ezért a $\sigma$-k nem segítenek. Két másik ötlet viszont igen.</p>
+
+<div class="box method" data-title="ciklikus rendszerek">
+  <ol>
+    <li><strong>Kivonás.</strong> Vonjuk ki egymásból az egyenleteket! A különbségben gyakran kiemelhető $(x - y)$, és a szorzat nulla: vagy $x = y$, vagy a másik tényező $0$.</li>
+    <li><strong>Rendezés feltevése.</strong> Mivel a körbeforgatás a rendszert nem változtatja meg, feltehetjük, hogy például $x$ a legnagyobb (ha nem az, forgassunk!). Ebből az egyenletek egymás után további egyenlőtlenségeket adnak, és sokszor ellentmondáshoz vagy $x = y = z$-hez jutunk.</li>
+  </ol>
+</div>
+
+<div class="box warn">
+  <p>Ciklikus rendszerben <em>nem</em> tehetjük fel, hogy $x \ge y \ge z$! A körbeforgatással csak azt érhetjük el, hogy a legnagyobb ismeretlen kerüljön az első helyre; ezután még két eset marad: $x \ge y \ge z$ vagy $x \ge z \ge y$. A teljes rendezés feltevése csak <em>szimmetrikus</em> szerepű ismeretleneknél jogos, mert ott bármely két ismeretlen felcserélhető.</p>
+</div>
+
+<div class="box example" data-title="kivonás: nem csak az egyenlő ismeretlenek">
+  <p><strong>Feladat.</strong> Oldjuk meg a valós számpárok halmazán:
+  $$x^2 - y = 3, \qquad y^2 - x = 3.$$</p>
+  <p><strong>Megoldás.</strong> A két egyenletet kivonva:
+  $$\begin{aligned}
+  x^2 - y^2 + x - y &= 0,\\
+  (x - y)(x + y + 1) &= 0.
+  \end{aligned}$$
+  Tehát $x = y$ vagy $x + y = -1$.</p>
+  <ul>
+    <li>Ha $x = y$, akkor $x^2 - x - 3 = 0$, azaz $x = y = \frac{1 \pm \sqrt{13}}{2}$.</li>
+    <li>Ha $y = -1 - x$, akkor az első egyenletből $x^2 + x + 1 = 3$, azaz $x^2 + x - 2 = 0$, így $x = 1$ vagy $x = -2$; ekkor $y = -2$, illetve $y = 1$.</li>
+  </ul>
+  <p>Mivel a kivonás után az első egyenletet megtartottuk, a két rendszer ekvivalens: az eredeti rendszer pontosan akkor teljesül, ha az első egyenlet és a különbség is teljesül. Négy megoldás van:
+  $$\begin{gathered}
+  \left(\tfrac{1 + \sqrt{13}}{2};\,\tfrac{1 + \sqrt{13}}{2}\right),\quad \left(\tfrac{1 - \sqrt{13}}{2};\,\tfrac{1 - \sqrt{13}}{2}\right),\\
+  (1;\,-2),\quad (-2;\,1).
+  \end{gathered}$$</p>
+  <p><strong>Mire figyeljünk?</strong> Gyakori hiba, hogy a ciklikus rendszer láttán rögtön $x = y$-t írunk. Itt az $y = x^2 - 3$ függvény nem monoton, és vannak olyan megoldások is, amelyekben az ismeretlenek különböznek. Mikor biztos, hogy minden ismeretlen egyenlő? Erre ad választ a következő tétel.</p>
+</div>
+
+<div class="box thm" data-title="ciklikus rendszer növő függvénnyel">
+  <p>Legyen $f$ szigorúan monoton növő függvény a $H$ halmazon, és legyenek $x_1, x_2, \ldots, x_n \in H$ olyanok, hogy
+  $$\begin{gathered}x_2 = f(x_1),\quad x_3 = f(x_2),\quad \ldots,\\ x_n = f(x_{n-1}),\quad x_1 = f(x_n).\end{gathered}$$
+  Ekkor $x_1 = x_2 = \ldots = x_n$, és a közös $t$ értékre $f(t) = t$.</p>
+</div>
+<div class="box proof">
+  <p>Az indexeket körben értjük: $x_0 = x_n$ és $x_{n+1} = x_1$, így minden $k$-ra $x_{k+1} = f(x_k)$. Legyen $x_k$ a számok közül egy legnagyobb. Mivel $x_{k-1} \le x_k$ és $f$ növő, $f(x_{k-1}) \le f(x_k)$, vagyis
+  $$x_k \le x_{k+1}.$$
+  De $x_k$ a legnagyobb, így $x_{k+1} = x_k$: tehát $x_{k+1}$ is legnagyobb. Ezt megismételve $x_{k+2}$, $x_{k+3}$, … is legnagyobb, így körbeérve mind az $n$ szám egyenlő. A közös $t$ értékre $t = f(t)$.</p>
+  <p>(A bizonyítás csak azt használta, hogy $u \le v$ esetén $f(u) \le f(v)$; nem szigorúan monoton növő függvényre is igaz. Három ismeretlenre egy még rövidebb érv: ha $x_1 \gt x_2$ volna, akkor $f$-et alkalmazva $x_2 \gt x_3$, majd $x_3 \gt x_1$, tehát $x_1 \gt x_2 \gt x_3 \gt x_1$, ami lehetetlen. Ugyanígy $x_1 \lt x_2$ sem lehet.)</p>
+</div>
+
+<div class="box example" data-title="a bevezető (2) rendszere">
+  <p><strong>Feladat</strong> (klasszikus). Oldjuk meg a valós számok körében:
+  $$y = \frac{2x^2}{1 + x^2},\quad z = \frac{2y^2}{1 + y^2},\quad x = \frac{2z^2}{1 + z^2}.$$</p>
+  <p><strong>Megoldás monotonitással.</strong> Legyen $f(t) = \frac{2t^2}{1 + t^2}$. Ez a függvény a valós számokon nem monoton (páros függvény), ezért a tétel közvetlenül nem alkalmazható. Viszont minden értéke nemnegatív, és $x$, $y$, $z$ mindegyike $f$ értéke, ezért $x, y, z \ge 0$. A $\intco{0}{\infty}$ intervallumon $f$ szigorúan növő, mert
+  $$f(t) = 2 - \frac{2}{1 + t^2},$$
+  és $0 \le t_1 \lt t_2$ esetén $1 + t_1^2 \lt 1 + t_2^2$, tehát $\frac{2}{1 + t_1^2} \gt \frac{2}{1 + t_2^2}$, vagyis $f(t_1) \lt f(t_2)$. A tételt a $H = \intco{0}{\infty}$ halmazon alkalmazva $x = y = z = t$, ahol
+  $$\begin{aligned}
+  2t^2 &= t(1 + t^2),\\
+  t(t - 1)^2 &= 0.
+  \end{aligned}$$
+  A megoldások: $(0;\,0;\,0)$ és $(1;\,1;\,1)$.</p>
+  <p><strong>Megoldás becsléssel.</strong> Nemnegatív $x$-re $1 + x^2 \ge 2x$ (számtani–mértani közép). Ha $x \gt 0$, akkor
+  $$y = \frac{2x^2}{1 + x^2} \le \frac{2x^2}{2x} = x,$$
+  ha pedig $x = 0$, akkor $y = 0 = x$. Tehát mindig $y \le x$, és ugyanígy $z \le y$, $x \le z$. Így $x \le z \le y \le x$, azaz $x = y = z$, és ugyanoda jutunk.</p>
+  <p><strong>Hogyan jöhetünk rá?</strong> A legfontosabb jel a <em>ciklikusság</em> és az, hogy minden egyenlet ugyanazzal a függvénnyel „lép tovább”. Ilyenkor először azt kérdezzük: monoton-e ez a függvény ott, ahol az ismeretlenek lehetnek? Ha nem az egész számegyenesen, akkor a lehetséges értékek szűkítése (itt: $x, y, z \ge 0$) gyakran segít.</p>
+</div>
+
+<div class="box example" data-title="a legnagyobb ismeretlen feltevése: két eset">
+  <p><strong>Feladat.</strong> Oldjuk meg a nemnegatív valós számok halmazán:
+  $$\begin{gathered}x^2 + y = z + 1,\\ y^2 + z = x + 1,\\ z^2 + x = y + 1.\end{gathered}$$</p>
+  <p><strong>Hogyan jöhetünk rá?</strong> A rendszer ciklikus: az $x \to y \to z \to x$ csere az első egyenletet a másodikba, a másodikat a harmadikba, a harmadikat az elsőbe viszi. Minden egyenletben mindhárom ismeretlen szerepel, ezért a rendszer nem „$x_{k+1} = f(x_k)$” alakú, a monoton függvényes tétel nem alkalmazható. Írjuk át az egyenleteket így:
+  $$\begin{gathered}x^2 = 1 + (z - y),\\ y^2 = 1 + (x - z),\\ z^2 = 1 + (y - x).\end{gathered}$$
+  Ebből az alakból az ismeretlenek sorrendje alapján leolvasható, melyik négyzet legfeljebb $1$ és melyik legalább $1$.</p>
+  <p><strong>Megoldás.</strong> Ha $(x;\,y;\,z)$ megoldás, akkor a körbeforgatott $(y;\,z;\,x)$ és $(z;\,x;\,y)$ hármas is az: behelyettesítve ugyanazt a három egyenletet kapjuk, csak más sorrendben. Ezért feltehetjük, hogy $x$ a legnagyobb a három szám közül; a kapott megoldásokat a végén körbeforgatjuk. Az $y$ és a $z$ sorrendjéről viszont nem tehetünk fel semmit, mert az $y \leftrightarrow z$ csere a rendszert nem viszi önmagába (az első egyenletből például $x^2 + z = y + 1$ lenne, ez pedig nem egyenlete a rendszernek). Két eset marad.</p>
+  <ul>
+    <li><em>1. eset: $x \ge y \ge z$.</em> Ekkor $z - y \le 0$, ezért $x^2 \le 1$; és $x - z \ge 0$, ezért $y^2 \ge 1$. Tehát $x^2 \le 1 \le y^2$. Másrészt $x \ge y \ge 0$ miatt $x^2 \ge y^2$. Így $x^2 = y^2 = 1$, azaz $x = y = 1$, és az első egyenletből $1 + 1 = z + 1$, vagyis $z = 1$.</li>
+    <li><em>2. eset: $x \ge z \ge y$.</em> Ekkor $y - x \le 0$, ezért $z^2 \le 1$; és $x - z \ge 0$, ezért $y^2 \ge 1$. Tehát $z^2 \le 1 \le y^2$, holott $z \ge y \ge 0$ miatt $z^2 \ge y^2$. Így $y = z = 1$, és a harmadik egyenletből $1 + x = 1 + 1$, vagyis $x = 1$.</li>
+  </ul>
+  <p>Mindkét esetben $x = y = z = 1$, és ez valóban megoldás. A körbeforgatás ezt nem változtatja meg, tehát az egyetlen nemnegatív megoldás az $(1;\,1;\,1)$.</p>
+  <p><strong>Mire figyeljünk?</strong> A két eset nem vezethető vissza egymásra: az 1. esetben az $x$ és az $y$, a 2. esetben az $y$ és a $z$ négyzetét kellett összevetni. Aki rögtön $x \ge y \ge z$-t tételez fel, az a 2. esetet kihagyja, és a megoldása hiányos. (A nemnegativitást csak a négyzetek összevetésénél használtuk. A valós számok körében a $(-1;\,-1;\,-1)$ is megoldás; ugyanezzel a két esettel, néhány további előjelvizsgálattal megmutatható, hogy más valós megoldás nincs.)</p>
+</div>
+
+<h2>3. Becslés haladó szinten</h2>
+<p>A <a href="../4/4-algebra-12.html">nem szokványos egyenletekről szóló leckében</a> megismert kétoldali becslés így szól: ha a $B(x) = J(x)$ egyenletben az értelmezési tartomány minden pontján $B(x) \ge c$ és $J(x) \le c$, akkor a megoldások pontosan azok a számok, amelyekre $B(x) = c$ és $J(x) = c$ egyszerre teljesül. Versenyszinten a becsléshez a közepek közötti egyenlőtlenségeket is bevetjük, és a becslést az egyenlőség helyére kell „hangolni”.</p>
+
+<div class="box example" data-title="a bevezető (3) egyenlete">
+  <p><strong>Feladat.</strong> Oldjuk meg: $\sqrt{x - 1} + \sqrt{3 - x} = x^2 - 4x + 6$.</p>
+  <p><strong>Sejtés.</strong> Az értelmezési tartomány $\intcc{1}{3}$, ennek a közepe a $2$. A bal oldal szimmetrikus a $2$-re (az $x \mapsto 4 - x$ csere a két gyököt felcseréli), és a jobb oldal parabolájának tengelye is az $x = 2$ egyenes. Az $x = 2$ esetén mindkét oldal $2$. Gyanítjuk, hogy a bal oldal legfeljebb $2$, a jobb oldal legalább $2$.</p>
+  <p><strong>A bal oldal becslése.</strong> Legyen $u = \sqrt{x - 1}$ és $v = \sqrt{3 - x}$; ekkor $u, v \ge 0$ és $u^2 + v^2 = 2$. Mivel $2uv \le u^2 + v^2$,
+  $$(u + v)^2 = u^2 + v^2 + 2uv \le 2(u^2 + v^2) = 4,$$
+  tehát $u + v \le 2$. Egyenlőség pontosan akkor van, ha $u = v$, azaz $x - 1 = 3 - x$, vagyis $x = 2$. Ugyanezt mondja a számtani és a négyzetes közép közötti egyenlőtlenség is:
+  $$\frac{u + v}{2} \le \sqrt{\frac{u^2 + v^2}{2}} = 1.$$</p>
+  <p><strong>A jobb oldal becslése.</strong> $x^2 - 4x + 6 = (x - 2)^2 + 2 \ge 2$, egyenlőség csak $x = 2$-nél.</p>
+  <p><strong>Összevetés.</strong> A bal oldal legfeljebb $2$, a jobb oldal legalább $2$, ezért egyenlőség csak ott lehet, ahol mindkettő éppen $2$: ez az $x = 2$. Tehát az egyetlen megoldás $x = 2$.</p>
+</div>
+
+<figure class="svg">
+  <svg viewBox="0 0 380 230" role="img" aria-label="A bal oldal grafikonja az y = 2 egyenes alatt, a jobb oldal parabolája fölötte; a két grafikon az (2; 2) pontban érintkezik">
+    <line x1="56" y1="205" x2="372" y2="205" stroke="var(--fg-muted)" stroke-width="1.5"/>
+    <line x1="60" y1="210" x2="60" y2="28" stroke="var(--fg-muted)" stroke-width="1.5"/>
+    <g stroke="var(--fg-muted)" stroke-width="1.5">
+      <line x1="55" y1="202" x2="65" y2="197"/><line x1="55" y1="198" x2="65" y2="193"/>
+      <line x1="72" y1="211" x2="78" y2="199"/><line x1="77" y1="211" x2="83" y2="199"/>
+    </g>
+    <g stroke="var(--fg-muted)" stroke-width="1.2">
+      <line x1="104" y1="201" x2="104" y2="209"/><line x1="214" y1="201" x2="214" y2="209"/><line x1="324" y1="201" x2="324" y2="209"/>
+      <line x1="56" y1="183.4" x2="64" y2="183.4"/><line x1="56" y1="147.4" x2="64" y2="147.4"/><line x1="56" y1="111.4" x2="64" y2="111.4"/><line x1="56" y1="75.4" x2="64" y2="75.4"/><line x1="56" y1="39.4" x2="64" y2="39.4"/>
+    </g>
+    <g font-size="13" fill="var(--fg-muted)" text-anchor="middle">
+      <text x="104" y="224">1</text><text x="214" y="224">2</text><text x="324" y="224">3</text>
+      <text x="366" y="198" font-style="italic">x</text>
+    </g>
+    <g font-size="13" fill="var(--fg-muted)" text-anchor="end">
+      <text x="51" y="188">1,5</text><text x="51" y="152">2</text><text x="51" y="116">2,5</text><text x="51" y="80">3</text><text x="51" y="44">3,5</text>
+    </g>
+    <line x1="64" y1="147.4" x2="372" y2="147.4" stroke="var(--green)" stroke-width="1.5" stroke-dasharray="5 4"/>
+    <polyline fill="none" stroke="var(--red)" stroke-width="2.6" points="82.0,43.7 88.6,53.8 95.2,63.4 101.8,72.5 108.4,81.0 115.0,89.1 121.6,96.6 128.2,103.6 134.8,110.1 141.4,116.0 148.0,121.5 154.6,126.4 161.2,130.8 167.8,134.7 174.4,138.1 181.0,140.9 187.6,143.3 194.2,145.1 200.8,146.4 207.4,147.1 214.0,147.4 220.6,147.1 227.2,146.4 233.8,145.1 240.4,143.3 247.0,140.9 253.6,138.1 260.2,134.7 266.8,130.8 273.4,126.4 280.0,121.5 286.6,116.0 293.2,110.1 299.8,103.6 306.4,96.6 313.0,89.1 319.6,81.0 326.2,72.5 332.8,63.4 339.4,53.8 346.0,43.7"/>
+    <polyline fill="none" stroke="var(--blue)" stroke-width="2.6" points="104.0,189.6 104.2,186.3 104.9,183.1 106.1,180.1 107.7,177.2 109.8,174.4 112.4,171.7 115.3,169.1 118.7,166.7 122.5,164.4 126.7,162.3 131.3,160.2 136.2,158.4 141.5,156.6 147.0,155.0 152.9,153.6 159.0,152.3 165.3,151.2 171.9,150.2 178.6,149.3 185.5,148.6 192.5,148.1 199.6,147.7 206.8,147.5 214.0,147.4 221.2,147.5 228.4,147.7 235.5,148.1 242.5,148.6 249.4,149.3 256.1,150.2 262.7,151.2 269.0,152.3 275.1,153.6 281.0,155.0 286.5,156.6 291.8,158.4 296.7,160.2 301.3,162.3 305.5,164.4 309.3,166.7 312.7,169.1 315.6,171.7 318.2,174.4 320.3,177.2 321.9,180.1 323.1,183.1 323.8,186.3 324.0,189.6"/>
+    <circle cx="104" cy="189.6" r="3.5" fill="var(--blue)"/><circle cx="324" cy="189.6" r="3.5" fill="var(--blue)"/>
+    <circle cx="214" cy="147.4" r="5" fill="var(--green)"/>
+    <text x="150" y="186" font-size="15" fill="var(--blue)" font-style="italic">B</text>
+    <text x="112" y="62" font-size="15" fill="var(--red)" font-style="italic">J</text>
+    <text x="340" y="141" font-size="13" fill="var(--green)">y = 2</text>
+  </svg>
+  <figcaption>Kék: $B(x) = \sqrt{x - 1} + \sqrt{3 - x}$ az $\intcc{1}{3}$ intervallumon, piros: $J(x) = x^2 - 4x + 6$. A szaggatott $y = 2$ egyenes elválasztja a két grafikont: a kék sehol sincs fölötte, a piros sehol sincs alatta. A két grafikon egyetlen közös pontja a $(2;\,2)$ pont. (A tengelyek nem $0$-tól indulnak, ezt jelzik a kis ferde vonalpárok: a tengelyek metszéspontja nem az origó.)</figcaption>
+</figure>
+
+<div class="box example" data-title="egy egyenlet, három ismeretlen">
+  <p><strong>Feladat</strong> (klasszikus). Oldjuk meg a valós számhármasok halmazán:
+  $$(x^2 + 1)(y^2 + 4)(z^2 + 9) = 48xyz.$$</p>
+  <p><strong>Hogyan jöhetünk rá?</strong> Egyetlen egyenlet három ismeretlennel: ez általában végtelen sok megoldást jelent, kivéve, ha az egyenlet valójában egy egyenlőtlenség egyenlőségi esete. A bal oldal minden tényezője két négyzet összege. A számtani–mértani egyenlőtlenség szerint $x^2 + 1 \ge 2\abs{x}$, $y^2 + 4 \ge 4\abs{y}$, $z^2 + 9 \ge 6\abs{z}$, és $2 \cdot 4 \cdot 6 = 48$, ez éppen a jobb oldal együtthatója. Az egyenlőtlenségeket tehát pontosan erre az esetre hangolták.</p>
+  <p><strong>Megoldás.</strong> A három becslés bal oldalai pozitívak, a jobb oldalak nemnegatívak, ezért összeszorozhatók:
+  $$\begin{aligned}(x^2 + 1)(y^2 + 4)(z^2 + 9) &\ge 48\abs{xyz}\\ &\ge 48xyz.\end{aligned}$$
+  Az egyenlet szerint a két szélső kifejezés egyenlő, ezért mindenhol egyenlőség áll. A szorzatban az egyenlőség csak akkor teljesülhet, ha mindhárom tényezőnél egyenlőség van (egy pozitív tényező szigorú növelése a pozitív szorzatot szigorúan növeli): $\abs{x} = 1$, $\abs{y} = 2$, $\abs{z} = 3$. A második egyenlőtlenségben pedig $\abs{xyz} = xyz$, azaz $xyz \gt 0$: a három szám közül páros sok negatív. A megoldások:
+  $$\begin{gathered}(1;\,2;\,3),\quad (1;\,-2;\,-3),\\ (-1;\,2;\,-3),\quad (-1;\,-2;\,3).\end{gathered}$$</p>
+  <p><strong>Mire figyeljünk?</strong> Az $x^2 + 1 \ge 2x$ alak negatív $x$-re is igaz, de a szorzásnál a jobb oldalak negatívak lehetnek, és negatív számokkal az egyenlőtlenségek nem szorozhatók össze. Ezért kellett az abszolút érték.</p>
+</div>
+
+<h2>4. Monotonitás és injektivitás</h2>
+<p>Ha egy $g$ függvény injektív, akkor különböző helyeken különböző értéket vesz fel, tehát $g(u) = g(v)$ csak $u = v$ esetén lehet. Szigorúan monoton függvény mindig injektív. Ez egyenletmegoldásban így használható: <em>ha az egyenlet $g\bigl(A(x)\bigr) = g\bigl(B(x)\bigr)$ alakra hozható egy injektív $g$-vel, akkor egyenértékű az $A(x) = B(x)$ egyenlettel.</em></p>
+
+<div class="box example" data-title="ugyanaz a függvény két oldalon">
+  <p><strong>Feladat.</strong> Oldjuk meg: $(x^2 + x)^3 + x^2 + x = (2x + 2)^3 + 2x + 2$.</p>
+  <p><strong>Megoldás.</strong> Mindkét oldal $g(u) = u^3 + u$ alakú: a bal oldal $g(x^2 + x)$, a jobb oldal $g(2x + 2)$. A $g$ két szigorúan növő függvény ($u^3$ és $u$) összege, ezért szigorúan növő, tehát injektív. Így az egyenlet egyenértékű az
+  $$x^2 + x = 2x + 2,\quad\text{azaz}\quad x^2 - x - 2 = 0$$
+  egyenlettel, amelynek gyökei $x = 2$ és $x = -1$. (A kifejtés hatodfokú egyenletet adott volna.)</p>
+</div>
+
+<h3>Függvény és inverze: $f(x) = f^{-1}(x)$</h3>
+<p>Az <a href="../5/5-fuggveny-01.html">inverz függvényről szóló leckében</a> láttuk, hogy az $f$ és az $f^{-1}$ grafikonja egymás tükörképe az $y = x$ egyenesre. Ha egy pont az $y = x$ egyenesen van és rajta van az $f$ grafikonján, akkor a tükörképe önmaga, tehát az $f^{-1}$ grafikonján is rajta van. Az $f(x) = f^{-1}(x)$ egyenlet megoldásai között tehát ott vannak az $f(x) = x$ egyenlet megoldásai. Növő függvény esetén nincs is más megoldás.</p>
+
+<div class="box thm" data-title="függvény és inverze">
+  <p>Legyen $f$ a $D$ halmazon értelmezett, szigorúan monoton növő függvény, $R$ az értékkészlete, és $f^{-1}\colon R \to D$ az inverze. Ekkor minden $x \in D \cap R$ esetén
+  $$f(x) = f^{-1}(x) \iff f(x) = x.$$
+  Hasonlóan: ha $x \in D$ és $f(x) \in D$, akkor $f\bigl(f(x)\bigr) = x \iff f(x) = x$.</p>
+</div>
+<div class="box proof">
+  <p>„$\Leftarrow$”: ha $f(x) = x$, akkor az inverz definíciója szerint $f^{-1}(x) = x$, tehát $f(x) = x = f^{-1}(x)$.</p>
+  <p>„$\Rightarrow$”: legyen $y = f(x) = f^{-1}(x)$. Az $y = f^{-1}(x)$ egyenlőség azt jelenti, hogy $f(y) = x$. Kaptuk tehát:
+  $$y = f(x), \qquad x = f(y).$$
+  Ez egy kétismeretlenes ciklikus rendszer a növő $f$ függvénnyel, így az előző tétel szerint $x = y$, vagyis $f(x) = x$. (Közvetlenül: ha $x \lt y$ volna, akkor $f(x) \lt f(y)$, azaz $y \lt x$, ellentmondás; ugyanígy $x \gt y$ sem lehet.)</p>
+  <p>A második állítás ugyanez: $y = f(x)$ jelöléssel $f(y) = x$, és ugyanígy következik $x = y$.</p>
+</div>
+
+<p>Csökkenő függvényre a tétel nem igaz: ott a két grafikonnak az $y = x$ egyenesen kívül is lehet közös pontja. Az alábbi ábrán ezt kipróbálhatod.</p>
+
+<figure class="geo" data-bbox="-3.6,4.6,3.6,-3.6" data-hint="Húzd a c csúszkát, és kapcsold be a csökkenő esetet!">
+  <script type="text/geo">
+    const fx = {fixed: true, highlight: false};
+    const M = 3.4;
+    b.create('arrow', [[-3.5, 0], [3.5, 0]], {...fx, strokeColor: C.muted, strokeWidth: 1.5});
+    b.create('arrow', [[0, -3.5], [0, 3.5]], {...fx, strokeColor: C.muted, strokeWidth: 1.5});
+    for (let i = -3; i <= 3; i++) {
+      if (!i) continue;
+      const lab = String(i).replace('-', '−');
+      b.create('segment', [[i, -0.08], [i, 0.08]], {...fx, strokeColor: C.muted, strokeWidth: 1.2});
+      b.create('segment', [[-0.08, i], [0.08, i]], {...fx, strokeColor: C.muted, strokeWidth: 1.2});
+      b.create('text', [i, -0.3, lab], {...fx, fontSize: 12, strokeColor: C.muted, anchorX: 'middle', anchorY: 'middle'});
+      b.create('text', [-0.14, i, lab], {...fx, fontSize: 12, strokeColor: C.muted, anchorX: 'right', anchorY: 'middle'});
+    }
+    b.create('segment', [[-M, -M], [M, M]], {...fx, strokeColor: C.gray, strokeWidth: 1.5, dash: 2});
+    b.create('text', [2.25, 3.25, 'y = x'], {...fx, fontSize: 13, strokeColor: C.muted});
+    const sc = b.create('slider', [[-3.1, 4.1], [0.3, 4.1], [-2, 1, 2]], {
+      name: 'c', snapWidth: 0.1, precision: 1, withTicks: false, label: {fontSize: 14, strokeColor: C.fg}
+    });
+    const cb = b.create('checkbox', [1.25, 4.1, ' csökkenő f'], {...fx, fontSize: 14, strokeColor: C.fg});
+    const dec = () => !!cb.Value();
+    const f = (x) => (dec() ? (sc.Value() - x * x * x) / 2 : (x * x * x + sc.Value()) / 2);
+    const clip = (color, xy) => {
+      const c = b.create('curve', [[0], [0]], {...fx, strokeColor: color, strokeWidth: 3});
+      c.updateDataArray = function () {
+        const X = [], Y = [];
+        for (let i = 0; i <= 700; i++) {
+          const [x, y] = xy(-3.5 + 7 * i / 700);
+          if (Math.abs(x) <= M && Math.abs(y) <= M) { X.push(x); Y.push(y); } else { X.push(NaN); Y.push(NaN); }
+        }
+        this.dataX = X; this.dataY = Y;
+      };
+      return c;
+    };
+    clip(C.blue, (t) => [t, f(t)]);
+    clip(C.red, (t) => [f(t), t]);
+    b.create('text', [-3.3, 3.25, 'f'], {...fx, fontSize: 17, strokeColor: C.blue, cssStyle: 'font-style:italic'});
+    b.create('text', [-3.3, 2.7, () => 'f⁻¹'], {...fx, fontSize: 17, strokeColor: C.red, cssStyle: 'font-style:italic'});
+    // a két grafikon közös pontjai: f(f(t)) = t megoldásai, a pont (t; f(t))
+    let key = '', roots = [];
+    const solve = () => {
+      const h = (t) => f(f(t)) - t;
+      const out = [];
+      const N = 1400, a = -M, w = 2 * M;
+      let t0 = a, h0 = h(t0);
+      for (let i = 1; i <= N; i++) {
+        const t1 = a + w * i / N, h1 = h(t1);
+        if (h0 === 0) out.push(t0);
+        else if (h0 * h1 < 0) {
+          let lo = t0, hi = t1, hl = h0;
+          for (let k = 0; k < 50; k++) { const m = (lo + hi) / 2, hm = h(m); if (hl * hm <= 0) hi = m; else { lo = m; hl = hm; } }
+          out.push((lo + hi) / 2);
+        }
+        t0 = t1; h0 = h1;
+      }
+      return out.filter((t) => Math.abs(f(t)) <= M).map((t) => [t, f(t)]);
+    };
+    const R = () => { const k = sc.Value().toFixed(2) + dec(); if (k !== key) { key = k; roots = solve(); } return roots; };
+    const onDiag = (p) => Math.abs(p[0] - p[1]) < 1e-6;
+    for (let i = 0; i < 9; i++) {
+      b.create('point', [() => (R()[i] ? R()[i][0] : 0), () => (R()[i] ? R()[i][1] : 0)], {
+        ...fx, name: '', size: 5, visible: () => !!R()[i],
+        strokeColor: () => (R()[i] && onDiag(R()[i]) ? C.green : C.orange),
+        fillColor: () => (R()[i] && onDiag(R()[i]) ? C.green : C.orange)
+      });
+    }
+    const fig = b.containerObj.closest('figure');
+    let panel = fig.querySelector('.fv-panel');
+    if (!panel) { panel = document.createElement('div'); panel.className = 'fv-panel'; panel.setAttribute('aria-live', 'polite'); (fig.querySelector('.geo-hint') || b.containerObj).after(panel); }
+    panel.style.cssText = 'margin:.5rem auto .2rem;max-width:32rem;text-align:left;line-height:1.55;';
+    const render = () => {
+      const r = R(), d = r.filter(onDiag).length;
+      const cv = Math.round(sc.Value() * 10) / 10;
+      const ca = String(Math.abs(cv)).replace('.', ',');
+      let fs;
+      if (dec()) fs = 'f(x) = ' + (cv === 0 ? '−x³/2' : '(' + (cv < 0 ? '−' : '') + ca + ' − x³)/2') + ', csökkenő';
+      else fs = 'f(x) = ' + (cv === 0 ? 'x³/2' : '(x³ ' + (cv < 0 ? '− ' : '+ ') + ca + ')/2') + ', növő';
+      panel.innerHTML = fs + '. Közös pontok: ' + r.length + ', ebből az y = x egyenesen ' + d +
+        (r.length > d ? ', azon kívül ' + (r.length - d) + '.' : '.');
+    };
+    render();
+    b.on('update', render);
+  </script>
+  <figcaption>Kék: $f$, piros: $f^{-1}$, szürke szaggatott: az $y = x$ egyenes. A két grafikon közös pontjai közül a zöldek az $y = x$ egyenesen vannak, a narancssárgák nem. Növő $f$ esetén ($c$ bármely értékénél) minden közös pont zöld. Kapcsold be a csökkenő esetet: például $c = 0$-nál az $f(x) = -\frac{x^3}{2}$ függvénynél a $(\sqrt2;\,-\sqrt2)$ és a $(-\sqrt2;\,\sqrt2)$ pont is közös, pedig nincs az egyenesen.</figcaption>
+</figure>
+
+<div class="box example" data-title="a bevezető (1) egyenlete">
+  <p><strong>Feladat</strong> (klasszikus). Oldjuk meg a valós számok halmazán: $x^3 + 1 = 2\sqrt[3]{2x - 1}$.</p>
+  <p><strong>Hogyan jöhetünk rá?</strong> Osszuk el mindkét oldalt $2$-vel: $\frac{x^3 + 1}{2} = \sqrt[3]{2x - 1}$. Vizsgáljuk meg az $f(x) = \frac{x^3 + 1}{2}$ függvényt! Az $y = \frac{x^3 + 1}{2}$ egyenletből $x$-et kifejezve $x^3 = 2y - 1$, azaz $x = \sqrt[3]{2y - 1}$. A jobb oldal tehát éppen $f^{-1}(x)$!</p>
+  <p><strong>1. megoldás (a tétellel).</strong> Az $f$ a valós számokon szigorúan növő, és az előbbi számolás szerint minden valós számot pontosan egyszer vesz fel, tehát $D = R = \R$. A tétel szerint az egyenlet egyenértékű az $f(x) = x$ egyenlettel:
+  $$\begin{aligned}
+  x^3 + 1 &= 2x,\\
+  x^3 - 2x + 1 &= 0,\\
+  (x - 1)(x^2 + x - 1) &= 0.
+  \end{aligned}$$
+  A megoldások: $x = 1$ és $x = \frac{-1 \pm \sqrt5}{2}$.</p>
+  <p><strong>2. megoldás (rendszerrel).</strong> Ha nem vesszük észre az inverzet, akkor is célba érünk. Legyen $y = \sqrt[3]{2x - 1}$. Ekkor
+  $$x^3 + 1 = 2y, \qquad y^3 + 1 = 2x,$$
+  és ez egy (kétismeretlenes) ciklikus rendszer: az $x \leftrightarrow y$ csere a két egyenletet egymásba viszi. A két egyenletet kivonva
+  $$\begin{aligned}
+  x^3 - y^3 &= 2(y - x),\\
+  (x - y)(x^2 + xy + y^2 + 2) &= 0.
+  \end{aligned}$$
+  Mivel $x^2 + xy + y^2 = \left(x + \frac y2\right)^2 + \frac{3y^2}{4} \ge 0$, a második tényező legalább $2$, tehát $x = y$, és ugyanoda jutunk. Ez a megoldás azt is megmutatja, mi a tétel lényege: az $y = f(x)$, $x = f(y)$ rendszer kivonással „szétesik”.</p>
+</div>
+
+<div class="box example" data-title="ahol a monotonitás nem mindenütt érvényes">
+  <p><strong>Feladat.</strong> Oldjuk meg: $\sqrt{x + 6} = x^2 - 6$.</p>
+  <p><strong>Megoldás.</strong> Kikötés: $x \ge -6$, és a bal oldal nemnegatív, ezért $x^2 - 6 \ge 0$ is kell.</p>
+  <p><em>1. eset: $x \ge 0$.</em> Itt az $f(t) = t^2 - 6$ függvény a $D = \intco{0}{\infty}$ halmazon szigorúan növő, értékkészlete $R = \intco{-6}{\infty}$, inverze $f^{-1}(t) = \sqrt{t + 6}$. Minden $x \ge 0$ benne van $D \cap R$-ben, tehát a tétel szerint az egyenlet egyenértékű az $x^2 - 6 = x$ egyenlettel, amelynek gyökei $3$ és $-2$. Ebben az esetben csak $x = 3$ jó.</p>
+  <p><em>2. eset: $x \lt 0$.</em> Itt a tétel nem alkalmazható: a negatív számokon $f(t) = t^2 - 6$ csökkenő, és ott az inverze $-\sqrt{t + 6}$, nem pedig a $\sqrt{t + 6}$. Térjünk vissza a rendszerhez! Legyen $y = \sqrt{x + 6} \ge 0$; ekkor
+  $$y = x^2 - 6, \qquad x = y^2 - 6.$$
+  Kivonva $y - x = x^2 - y^2$, azaz $(x - y)(x + y + 1) = 0$. Mivel $x \lt 0 \le y$, $x \ne y$, ezért $y = -x - 1$, és az első egyenletből
+  $$x^2 + x - 5 = 0, \qquad x = \frac{-1 \pm \sqrt{21}}{2}.$$
+  A negatív gyök $x = \frac{-1 - \sqrt{21}}{2} \approx -2{,}79$. Erre $y = -x - 1 = \frac{\sqrt{21} - 1}{2} \gt 0$, és $y^2 = x + 6$ is teljesül (a második egyenlet), tehát valóban $y = \sqrt{x + 6}$.</p>
+  <p>Két megoldás van: $x = 3$ és $x = \frac{-1 - \sqrt{21}}{2}$.</p>
+</div>
+
+<div class="box warn">
+  <p>Az $f(x) = f^{-1}(x) \iff f(x) = x$ ekvivalencia <em>csak</em> ott használható, ahol a függvény szigorúan növő és az egyenlet tényleg $f$-et és az inverzét tartalmazza. Az előző példában aki „ránézésre” az $x^2 - 6 = x$ egyenletre tér át, az elveszíti a $\frac{-1 - \sqrt{21}}{2}$ megoldást. Csökkenő függvénynél ugyanez a hiba fordul elő, lásd az ábrát.</p>
+</div>
+
+<h2>5. Ügyes helyettesítések gyökös és törtes egyenleteknél</h2>
+<div class="box method" data-title="helyettesítések">
+  <ul>
+    <li><strong>Gyökös kifejezés új ismeretlenként.</strong> Ha két különböző gyök szerepel, mindkettő legyen új ismeretlen ($u$, $v$), és a gyök alatti kifejezésekből írjunk fel egy gyökmentes összefüggést $u$ és $v$ között. Így egyenletrendszert kapunk. Ne felejtsük el a feltételeket (páros gyöknél $v \ge 0$)!</li>
+    <li><strong>Teljes négyzet a gyökjel alatt.</strong> Ha $x \pm k\sqrt{\ldots}$ alakú kifejezés áll a gyökjel alatt, keressük $(\sqrt{\ldots} \pm m)^2$ alakban. Ekkor $\sqrt{(\ldots)^2} = \abs{\ldots}$, és abszolútértékes egyenletet kapunk.</li>
+    <li><strong>Törtek: négyzetösszeg kiegészítése.</strong> $a^2 + b^2 = (a - b)^2 + 2ab$ vagy $(a + b)^2 - 2ab$. Úgy válasszuk, hogy $a - b$ (vagy $a + b$) és $ab$ ugyanannak a kifejezésnek a (konstansszorosa) legyen.</li>
+    <li><strong>Párosítás.</strong> Szorzatokban a tényezőket úgy párosítsuk, hogy a szorzatok közös részt tartalmazzanak, például $(x + 1)(x + 4) = x^2 + 5x + 4$ és $(x + 2)(x + 3) = x^2 + 5x + 6$. Reciprok egyenleteknél az $x + \frac1x$ helyettesítés segít.</li>
+  </ul>
+</div>
+
+<div class="box example" data-title="köbgyök és négyzetgyök együtt">
+  <p><strong>Feladat</strong> (klasszikus). Oldjuk meg: $\sqrt[3]{2 - x} = 1 - \sqrt{x - 1}$.</p>
+  <p><strong>Megoldás.</strong> Kikötés: $x \ge 1$. Legyen $u = \sqrt[3]{2 - x}$ és $v = \sqrt{x - 1} \ge 0$. A gyök alatti kifejezések összege állandó: $(2 - x) + (x - 1) = 1$, ezért
+  $$u + v = 1, \qquad u^3 + v^2 = 1.$$
+  Az elsőből $u = 1 - v$, ezt a másodikba írva:
+  $$\begin{aligned}
+  (1 - v)^3 + v^2 &= 1,\\
+  1 - 3v + 3v^2 - v^3 + v^2 &= 1,\\
+  -v(v^2 - 4v + 3) &= 0,\\
+  -v(v - 1)(v - 3) &= 0.
+  \end{aligned}$$
+  Tehát $v \in \{0;\,1;\,3\}$; mindhárom nemnegatív. Mivel $x = v^2 + 1$, a megoldásjelöltek $x = 1$, $x = 2$, $x = 10$. A helyettesítés ekvivalens volt ($v \ge 0$ esetén $v = \sqrt{x - 1} \iff x = v^2 + 1$, és a köbgyök mindig egyértelmű), de ellenőrizzünk: $\sqrt[3]{1} = 1 - 0$, $\sqrt[3]{0} = 1 - 1$, $\sqrt[3]{-8} = -2 = 1 - 3$. Három megoldás van: $1$, $2$ és $10$.</p>
+  <p><strong>Hogyan jöhetünk rá?</strong> A két gyök alatti kifejezésben az $x$ ellentétes előjellel szerepel, így az összegük (vagy egy alkalmas kombinációjuk) nem függ $x$-től. Ez mindig jelzés arra, hogy a két gyököt érdemes külön ismeretlennek venni.</p>
+</div>
+
+<div class="box example" data-title="IMO 1959/2">
+  <p><strong>Feladat.</strong> Mely valós $x$ számokra teljesül
+  $$\sqrt{x + \sqrt{2x - 1}} + \sqrt{x - \sqrt{2x - 1}} = A,$$
+  ha a) $A = \sqrt2$, b) $A = 1$, c) $A = 2$? (A gyökjel alatt csak nemnegatív szám állhat.)</p>
+  <p><strong>Megoldás.</strong> Kikötés: $x \ge \frac12$. Legyen $t = \sqrt{2x - 1} \ge 0$, ekkor $x = \frac{t^2 + 1}{2}$, és a gyökjelek alatt teljes négyzetek jelennek meg:
+  $$x + t = \frac{(t + 1)^2}{2}, \qquad x - t = \frac{(t - 1)^2}{2}.$$
+  (Így a második gyök is mindig értelmes.) A bal oldal tehát
+  $$\frac{\abs{t + 1} + \abs{t - 1}}{\sqrt2} = \frac{t + 1 + \abs{t - 1}}{\sqrt2}.$$
+  Ha $0 \le t \le 1$, ez $\frac{2}{\sqrt2} = \sqrt2$; ha $t \gt 1$, akkor $\frac{2t}{\sqrt2} = \sqrt2\,t \gt \sqrt2$.</p>
+  <ul>
+    <li>a) $A = \sqrt2$ pontosan akkor, ha $0 \le t \le 1$, azaz $0 \le 2x - 1 \le 1$: minden $\frac12 \le x \le 1$ megoldás.</li>
+    <li>b) A bal oldal mindig legalább $\sqrt2 \gt 1$, tehát nincs megoldás.</li>
+    <li>c) $\sqrt2\,t = 2$, azaz $t = \sqrt2$, $2x - 1 = 2$: az egyetlen megoldás $x = \frac32$.</li>
+  </ul>
+  <p><strong>Mire figyeljünk?</strong> $\sqrt{(t - 1)^2} = \abs{t - 1}$, nem $t - 1$! Aki ezt elrontja, az a) esetben csak egyetlen megoldást talál, pedig egy egész intervallum a megoldás.</p>
+</div>
+
+<div class="box history">
+  <p>Az első Nemzetközi Matematikai Diákolimpiát 1959-ben rendezték Romániában, hét ország részvételével; Magyarország az alapító országok egyike volt. Az első évek feladatai között sok volt az ilyen „ügyes” egyenlet és egyenletrendszer. Az előző példa ennek az első olimpiának a második feladata, a lecke végén szereplő 1961-es feladat pedig paraméteres egyenletrendszer.</p>
+</div>
+
+<div class="box example" data-title="törtes egyenlet négyzetösszeggel">
+  <p><strong>Feladat</strong> (klasszikus). Oldjuk meg: $x^2 + \dfrac{x^2}{(x + 1)^2} = 3$.</p>
+  <p><strong>Hogyan jöhetünk rá?</strong> Közös nevezőre hozva negyedfokú egyenletet kapnánk. A bal oldal két négyzet összege: $a^2 + b^2$, ahol $a = x$ és $b = \frac{x}{x + 1}$. Próbáljuk ki a kiegészítést: $a^2 + b^2 = (a - b)^2 + 2ab$. Itt
+  $$\begin{gathered}a - b = \frac{x(x + 1) - x}{x + 1} = \frac{x^2}{x + 1},\\[2pt] ab = \frac{x^2}{x + 1}\end{gathered}$$
+  ugyanaz a kifejezés! Ez a „szerencse” nem véletlen: a feladatot éppen így szerkesztették.</p>
+  <p><strong>Megoldás.</strong> Kikötés: $x \ne -1$. Legyen $u = \frac{x^2}{x + 1}$. Az egyenlet $u^2 + 2u - 3 = 0$, azaz $(u - 1)(u + 3) = 0$.</p>
+  <ul>
+    <li>$u = 1$: $x^2 = x + 1$, tehát $x = \frac{1 \pm \sqrt5}{2}$ (egyik sem $-1$).</li>
+    <li>$u = -3$: $x^2 + 3x + 3 = 0$, a diszkrimináns $9 - 12 \lt 0$, nincs valós gyök.</li>
+  </ul>
+  <p>A megoldások: $x = \frac{1 + \sqrt5}{2}$ és $x = \frac{1 - \sqrt5}{2}$.</p>
+</div>
+
+<h2>6. Egészrészes egyenletek: $x = n + t$</h2>
+<p>Az egészrészes egyenletek kulcsa egyetlen, a definícióból adódó tény:</p>
+<div class="box lemma" data-title="egészrész és törtrész">
+  <p>Minden valós $x$ egyértelműen felírható
+  $$x = n + t, \qquad n \in \Z,\quad 0 \le t \lt 1$$
+  alakban, és ekkor $n = [x]$, $t = \{x\}$. Másképp: egy $k$ egész számra $[x] = k \iff k \le x \lt k + 1$.</p>
+</div>
+<p>A felbontás létezése a definíció: $n = [x]$ és $t = x - [x]$ megfelel. Egyértelmű is, mert ha $x = n + t$ ($0 \le t \lt 1$), akkor $n \le x \lt n + 1$, így $n$ a legnagyobb $x$-nél nem nagyobb egész.</p>
+
+<div class="box method" data-title="egészrészes egyenletek">
+  <ol>
+    <li>Írjuk be $x = n + t$-t, illetve $[x] = n$-et, $\{x\} = t$-t. Az egyenlet két ismeretlenes lesz, de $n$ egész és $0 \le t \lt 1$.</li>
+    <li>Fejezzük ki $t$-t $n$-nel (vagy $x$-et $n$-nel). A $0 \le t \lt 1$ feltétel egyenlőtlenséget ad $n$-re, ami általában csak véges sok egész $n$-et enged meg.</li>
+    <li>Ha az egyenlet $[A(x)] = B(x)$ alakú, akkor $B(x)$ egész: legyen $B(x) = k$, fejezzük ki $x$-et $k$-val, és írjuk fel a $k \le A(x) \lt k + 1$ feltételt.</li>
+    <li>Minden kapott $n$-hez (vagy $k$-hoz) számoljuk ki $x$-et, és ellenőrizzük.</li>
+  </ol>
+</div>
+
+<div class="box example" data-title="a bevezető (4) egyenlete">
+  <p><strong>Feladat.</strong> Oldjuk meg: $4\{x\} = x + [x]$.</p>
+  <p><strong>Megoldás.</strong> Legyen $x = n + t$ ($n \in \Z$, $0 \le t \lt 1$). Az egyenlet: $4t = (n + t) + n$, azaz $3t = 2n$, így $t = \frac{2n}{3}$. A feltétel:
+  $$0 \le \frac{2n}{3} \lt 1 \iff 0 \le n \lt \frac32,$$
+  tehát $n = 0$ vagy $n = 1$.</p>
+  <ul>
+    <li>$n = 0$: $t = 0$, $x = 0$.</li>
+    <li>$n = 1$: $t = \frac23$, $x = \frac53$. Ellenőrzés: $4 \cdot \frac23 = \frac83$ és $\frac53 + 1 = \frac83$.</li>
+  </ul>
+  <p>A megoldások: $x = 0$ és $x = \frac53$.</p>
+</div>
+
+<div class="box example" data-title="egészrész egyenlő egy kifejezéssel">
+  <p><strong>Feladat.</strong> Oldjuk meg: $\left[\dfrac{2x + 1}{3}\right] = \dfrac{3x - 1}{2}$.</p>
+  <p><strong>Megoldás.</strong> A bal oldal egész, ezért a jobb oldal is: legyen $\frac{3x - 1}{2} = k \in \Z$. Ekkor $x = \frac{2k + 1}{3}$, és
+  $$\frac{2x + 1}{3} = \frac{4k + 5}{9}.$$
+  A lemma szerint az egyenlet azt jelenti, hogy
+  $$k \le \frac{4k + 5}{9} \lt k + 1.$$
+  A bal egyenlőtlenség: $9k \le 4k + 5$, azaz $k \le 1$. A jobb: $4k + 5 \lt 9k + 9$, azaz $k \gt -\frac45$. A két feltételnek az egészek közül a $k = 0$ és a $k = 1$ felel meg, ezekből $x = \frac13$, illetve $x = 1$.</p>
+  <p>Ellenőrzés: $x = \frac13$-ra $\left[\frac59\right] = 0 = \frac{1 - 1}{2}$; $x = 1$-re $[1] = 1 = \frac{3 - 1}{2}$.</p>
+</div>
+
+<div class="box example" data-title="másodfokú egészrészes egyenlet">
+  <p><strong>Feladat.</strong> Oldjuk meg: $x^2 - 2[x] - 3 = 0$.</p>
+  <p><strong>Megoldás.</strong> Legyen $[x] = n$. Ekkor $x^2 = 2n + 3$, és $n \le x \lt n + 1$. Mivel $x^2 \ge 0$, $n \ge -\frac32$, tehát $n \ge -1$.</p>
+  <p><em>Ha $x \ge 0$</em>, akkor $n \ge 0$, és az $n \le x \lt n + 1$ egyenlőtlenség nemnegatív számok között négyzetre emelhető:
+  $$n^2 \le 2n + 3 \lt (n + 1)^2.$$
+  A bal oldali rész: $n^2 - 2n - 3 = (n - 3)(n + 1) \le 0$, azaz $-1 \le n \le 3$. A jobb oldali: $n^2 \gt 2$, azaz $n \ge 2$. Így $n = 2$ vagy $n = 3$, és $x = \sqrt7$, illetve $x = 3$. Valóban $[\sqrt7\,] = 2$, mert $4 \lt 7 \lt 9$.</p>
+  <p><em>Ha $x \lt 0$</em>, akkor $n \le -1$, tehát $n = -1$, $x^2 = 1$, $x = -1$, és valóban $[-1] = -1$.</p>
+  <p>A megoldások: $x = -1$, $x = \sqrt7$ és $x = 3$.</p>
+</div>
+
+<div class="box warn">
+  <p>Három tipikus hiba. (a) Negatív számnál az egészrész nem a „tizedesvessző előtti rész”: $[-2{,}5] = -3$. (b) A $t \lt 1$ feltétel szigorú: ha $t = 1$ jönne ki, az nem megoldás. (c) Az egyenlőtlenségeket csak nemnegatív oldalak esetén szabad négyzetre emelni. Ezért kellett az előző példában külön vizsgálni a negatív $x$-eket.</p>
+</div>
+
+<h2>7. Paraméteres egyenletek: hány megoldás van?</h2>
+<p>A paraméteres feladatokban gyakran nem a megoldásokat kérdezik, hanem azt, hogy a paraméter függvényében <em>hány</em> megoldás van. Ilyenkor a legjobb eszköz a <strong>paraméter leválasztása</strong>: ha az egyenlet $a = g(x)$ alakra hozható, akkor a megoldások száma a $g$ grafikonja és az $y = a$ vízszintes egyenes közös pontjainak száma. A grafikonról leolvassuk a választ, a „kritikus” értékeket (ahol a szám megváltozik) pedig számolással igazoljuk: ezek a $g$ szélsőértékei és a grafikon „töréspontjai”.</p>
+
+<div class="box example" data-title="megoldásszám grafikusan">
+  <p><strong>Feladat.</strong> Az $a$ valós paraméter értékétől függően hány valós megoldása van az
+  $$\bigl|x^2 - 2\abs{x} - 3\bigr| = a$$
+  egyenletnek?</p>
+  <p><strong>Megoldás.</strong> Legyen $g(x) = \bigl|x^2 - 2\abs{x} - 3\bigr|$. A $g$ páros függvény, ezért elég az $x \ge 0$ félegyenest vizsgálni, és utána tükrözni. Ha $x \ge 0$, akkor
+  $$\begin{aligned}x^2 - 2x - 3 &= (x - 1)^2 - 4\\ &= (x - 3)(x + 1).\end{aligned}$$
+  Ez a $\intcc{0}{3}$ intervallumon nem pozitív, ott $g(x) = 4 - (x - 1)^2$: a $g(0) = 3$ értékről az $x = 1$ helyen a $4$ maximumig nő, majd $x = 3$-ig $0$-ra csökken. Az $x \gt 3$ félegyenesen $g(x) = (x - 1)^2 - 4$ szigorúan nő, és minden pozitív értéket felvesz.</p>
+  <p>Az $x \ge 0$ részen tehát egy $a$ értéket ennyiszer vesz fel $g$: $a \lt 0$ esetén sehol; $a = 0$-t egyszer ($x = 3$); $0 \lt a \lt 3$ esetén kétszer (egyszer az $\intoo{1}{3}$, egyszer a $\intoo{3}{\infty}$ intervallumban); $a = 3$-at háromszor ($x = 0$, $x = 2$ és egy $x \gt 3$ helyen); $3 \lt a \lt 4$ esetén háromszor (az $\intoo{0}{1}$, az $\intoo{1}{3}$ és a $\intoo{3}{\infty}$ intervallumban); $a = 4$-et kétszer ($x = 1$ és $x = 1 + 2\sqrt2$); $a \gt 4$ esetén egyszer.</p>
+  <p>Tükrözéskor minden pozitív megoldásnak van egy negatív párja, a $0$ viszont csak egyszer számít. A teljes válasz:</p>
+  <table class="compact">
+    <tr><th>$a$</th><th>a megoldások száma</th></tr>
+    <tr><td>$a \lt 0$</td><td>$0$</td></tr>
+    <tr><td>$a = 0$</td><td>$2$</td></tr>
+    <tr><td>$0 \lt a \lt 3$</td><td>$4$</td></tr>
+    <tr><td>$a = 3$</td><td>$5$</td></tr>
+    <tr><td>$3 \lt a \lt 4$</td><td>$6$</td></tr>
+    <tr><td>$a = 4$</td><td>$4$</td></tr>
+    <tr><td>$a \gt 4$</td><td>$2$</td></tr>
+  </table>
+</div>
+
+<figure class="geo" data-bbox="-5,7,5,-1.7" data-hint="Húzd az a csúszkát, és figyeld a metszéspontok számát!">
+  <script type="text/geo">
+    const fx = {fixed: true, highlight: false};
+    b.create('arrow', [[-4.9, 0], [4.9, 0]], {...fx, strokeColor: C.muted, strokeWidth: 1.5});
+    b.create('arrow', [[0, -0.3], [0, 6.8]], {...fx, strokeColor: C.muted, strokeWidth: 1.5});
+    for (let i = -4; i <= 4; i++) {
+      if (!i) continue;
+      b.create('segment', [[i, -0.08], [i, 0.08]], {...fx, strokeColor: C.muted, strokeWidth: 1.2});
+      b.create('text', [i, -0.35, String(i).replace('-', '−')], {...fx, fontSize: 12, strokeColor: C.muted, anchorX: 'middle', anchorY: 'middle'});
+    }
+    for (let j = 1; j <= 6; j++) {
+      b.create('segment', [[-0.08, j], [0.08, j]], {...fx, strokeColor: C.muted, strokeWidth: 1.2});
+      b.create('text', [-0.15, j, String(j)], {...fx, fontSize: 12, strokeColor: C.muted, anchorX: 'right', anchorY: 'middle'});
+    }
+    b.create('segment', [[-4.8, 3], [4.8, 3]], {...fx, strokeColor: C.gray, strokeWidth: 1, dash: 2});
+    b.create('segment', [[-4.8, 4], [4.8, 4]], {...fx, strokeColor: C.gray, strokeWidth: 1, dash: 2});
+    const g = (x) => Math.abs(x * x - 2 * Math.abs(x) - 3);
+    b.create('functiongraph', [g, -4.25, 4.25], {...fx, strokeColor: C.blue, strokeWidth: 3});
+    const sa = b.create('slider', [[-4.2, -1.05], [2.6, -1.05], [-1, 2, 6]], {
+      name: 'a', snapWidth: 0.25, precision: 2, withTicks: false, label: {fontSize: 14, strokeColor: C.fg}
+    });
+    const A = () => sa.Value();
+    b.create('segment', [[-4.8, A], [4.8, A]], {...fx, strokeColor: C.orange, strokeWidth: 2});
+    const sols = () => {
+      const a = A();
+      if (a < -1e-12) return [];
+      const pos = [];
+      for (const s of (Math.abs(a) < 1e-12 ? [0] : [a, -a])) {
+        const D = 4 + s;
+        if (D < -1e-12) continue;
+        const r = Math.sqrt(Math.max(0, D));
+        for (const x of [1 + r, 1 - r]) if (x > -1e-9 && !pos.some((p) => Math.abs(p - x) < 1e-9)) pos.push(Math.max(0, x));
+      }
+      const all = [];
+      for (const x of pos) { all.push(x); if (x > 1e-9) all.push(-x); }
+      return all;
+    };
+    for (let i = 0; i < 6; i++) {
+      b.create('point', [() => (sols()[i] ?? 0), () => A()], {...fx, name: '', size: 5, color: C.red, visible: () => sols().length > i});
+    }
+    const fig = b.containerObj.closest('figure');
+    let panel = fig.querySelector('.fv-panel');
+    if (!panel) { panel = document.createElement('div'); panel.className = 'fv-panel'; panel.setAttribute('aria-live', 'polite'); (fig.querySelector('.geo-hint') || b.containerObj).after(panel); }
+    panel.style.cssText = 'margin:.5rem auto .2rem;max-width:30rem;text-align:center;line-height:1.55;';
+    const render = () => {
+      const a = A();
+      panel.innerHTML = 'a = ' + String(Math.round(a * 100) / 100).replace('.', ',').replace('-', '−') + ': a megoldások száma ' + sols().length + '.';
+    };
+    render();
+    b.on('update', render);
+  </script>
+  <figcaption>Kék: $g(x) = \bigl|x^2 - 2\abs{x} - 3\bigr|$, narancssárga: az $y = a$ egyenes, piros pontok: a közös pontok. A szürke szaggatott vonalak a kritikus $a = 3$ és $a = 4$ szintet jelölik; ezeken (és $a = 0$-nál) változik meg a megoldások száma.</figcaption>
+</figure>
+
+<div class="box example" data-title="megoldásszám helyettesítéssel">
+  <p><strong>Feladat.</strong> Hány valós megoldása van az $x^4 - 2x^2 = a$ egyenletnek az $a$ paramétertől függően?</p>
+  <p><strong>Megoldás.</strong> Legyen $u = x^2$. Egy $u$ értékhez $u \gt 0$ esetén két $x$ tartozik ($\pm\sqrt u$), $u = 0$ esetén egy, $u \lt 0$ esetén egy sem. Az $u$-ra kapott egyenlet: $u^2 - 2u = a$, azaz $(u - 1)^2 = a + 1$.</p>
+  <ul>
+    <li>$a \lt -1$: nincs $u$, tehát $0$ megoldás.</li>
+    <li>$a = -1$: $u = 1$, tehát $x = \pm1$: $2$ megoldás.</li>
+    <li>$-1 \lt a \lt 0$: $u = 1 \pm \sqrt{a + 1}$, és $0 \lt \sqrt{a + 1} \lt 1$ miatt mindkettő pozitív: $4$ megoldás.</li>
+    <li>$a = 0$: $u = 0$ vagy $u = 2$, tehát $x = 0$ vagy $x = \pm\sqrt2$: $3$ megoldás.</li>
+    <li>$a \gt 0$: $\sqrt{a + 1} \gt 1$, így csak $u = 1 + \sqrt{a + 1}$ pozitív: $2$ megoldás.</li>
+  </ul>
+  <p><strong>Mire figyeljünk?</strong> A helyettesítés után nem az $u$-ra vonatkozó megoldások számát kell megadni, hanem azt, hogy ezekből hány $x$ lesz. A határesetek ($u = 0$, illetve az $u$-egyenlet kétszeres gyöke) mindig külön figyelmet kívánnak.</p>
+</div>
+
+<div class="box example" data-title="IMO 1961/1: paraméteres szimmetrikus rendszer">
+  <p><strong>Feladat.</strong> Oldjuk meg az
+  $$\begin{gathered}x + y + z = a,\\ x^2 + y^2 + z^2 = b^2,\\ xy = z^2\end{gathered}$$
+  egyenletrendszert, ahol $a$ és $b$ adott valós számok! Milyen feltételt kell $a$-nak és $b$-nek teljesítenie ahhoz, hogy $x$, $y$, $z$ különböző pozitív számok legyenek?</p>
+  <p><strong>Megoldás.</strong> A rendszer $x$-ben és $y$-ban szimmetrikus, ezért $x + y$-t és $xy$-t keressük. A második és a harmadik egyenletből
+  $$\begin{aligned}(x + y)^2 &= x^2 + y^2 + 2xy\\ &= (b^2 - z^2) + 2z^2 = b^2 + z^2.\end{aligned}$$
+  Az elsőből $x + y = a - z$, így $(a - z)^2 = b^2 + z^2$, azaz $a^2 - 2az = b^2$. Ha $a = 0$, akkor ebből $b = 0$, és a második egyenlet szerint $x = y = z = 0$ az egyetlen megoldás (ha pedig $a = 0$ és $b \ne 0$, nincs megoldás). Ha $a \ne 0$:
+  $$\begin{aligned}
+  z &= \frac{a^2 - b^2}{2a},\\
+  x + y &= a - z = \frac{a^2 + b^2}{2a},\\
+  xy &= z^2,
+  \end{aligned}$$
+  tehát $x$ és $y$ a $t^2 - (a - z)t + z^2 = 0$ egyenlet gyökei. Fordítva, ezek az értékek kielégítik a rendszert: $x + y + z = a$, $xy = z^2$, és
+  $$\begin{aligned}x^2 + y^2 + z^2 &= (a - z)^2 - z^2\\ &= a^2 - 2az = b^2.\end{aligned}$$
+  Valós $x$, $y$ tehát pontosan akkor van, ha a segédegyenlet diszkriminánsa nemnegatív:
+  $$(a - z)^2 - 4z^2 = (a - 3z)(a + z) \ge 0;$$
+  ekkor $x$ és $y$ a két gyök (tetszőleges sorrendben), különben a rendszernek nincs valós megoldása.</p>
+  <p><strong>A pozitivitás feltétele.</strong> Ha $x, y, z \gt 0$, akkor $a = x + y + z \gt 0$, és $z \gt 0$ miatt $a^2 \gt b^2$. Az $x$ és az $y$ akkor különböző valós szám, ha a segédegyenlet diszkriminánsa pozitív:
+  $$(a - z)^2 - 4z^2 = (a - 3z)(a + z) \gt 0.$$
+  Mivel $a + z \gt 0$, ez azt jelenti, hogy $a \gt 3z = \frac{3(a^2 - b^2)}{2a}$, azaz (a pozitív $2a$-val szorozva) $a^2 \lt 3b^2$. Ekkor $x + y = a - z \gt 2z \gt 0$ és $xy = z^2 \gt 0$, tehát $x$ és $y$ is pozitív. Végül $z$ különbözik $x$-től és $y$-tól: ha például $z = x$ volna, akkor $xy = x^2$-ből $y = x$ következne, holott $x \ne y$.</p>
+  <p>A feltétel tehát: $a \gt 0$ és $b^2 \lt a^2 \lt 3b^2$. (Például $a = 5$, $b = 4$ esetén $z = 0{,}9$, $x + y = 4{,}1$, $xy = 0{,}81$.)</p>
+</div>
+
+<h2>Feladatok</h2>
+
+<div class="exercise" data-difficulty="1">
+  <p>Oldd meg a valós számpárok halmazán: $x + y = 5$, $x^3 + y^3 = 65$. Add meg az $x$ összes lehetséges értékét!</p>
+  <div class="check" data-type="set" data-answer="1;4" data-label="$x \in$"></div>
+  <details class="hint"><p>Írd fel $x^3 + y^3$-t $s = x + y$ és $p = xy$ segítségével!</p></details>
+  <details class="solution"><p>Legyen $s = x + y = 5$ és $p = xy$. Ekkor $x^3 + y^3 = s^3 - 3sp = 125 - 15p = 65$, tehát $p = 4$. Az $x$ és az $y$ a $t^2 - 5t + 4 = 0$ egyenlet gyökei, azaz $1$ és $4$. A megoldások: $(1;\,4)$ és $(4;\,1)$, tehát $x \in \{1;\,4\}$. Ellenőrzés: $1 + 64 = 65$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="1">
+  <p>Oldd meg: $6\{x\} = x + 2[x]$.</p>
+  <div class="check" data-type="set" data-answer="0;8/5" data-label="$x \in$"></div>
+  <details class="hint"><p>Írd $x$-et $n + t$ alakban, és fejezd ki $t$-t $n$-nel!</p></details>
+  <details class="solution"><p>Legyen $x = n + t$, $n \in \Z$, $0 \le t \lt 1$. Az egyenlet: $6t = n + t + 2n$, azaz $5t = 3n$, $t = \frac{3n}{5}$. A $0 \le \frac{3n}{5} \lt 1$ feltétel szerint $0 \le n \lt \frac53$, tehát $n = 0$ vagy $n = 1$. Ezekből $x = 0$, illetve $x = 1 + \frac35 = \frac85$. Ellenőrzés: $x = \frac85$-re $6 \cdot \frac35 = \frac{18}{5}$ és $\frac85 + 2 = \frac{18}{5}$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="1" data-tag="OKTV 2016/17, I. kat., 1. ford.">
+  <p>Oldd meg a valós számpárok halmazán:
+  $$\begin{gathered}5x + 8\sqrt{xy} + 5y = 113,\\ \bigl(2\sqrt x + \sqrt y\bigr)\bigl(\sqrt x + 2\sqrt y\bigr) = 56.\end{gathered}$$
+  Add meg az $x$ összes lehetséges értékét!</p>
+  <div class="check" data-type="set" data-answer="4;9" data-label="$x \in$"></div>
+  <details class="hint"><p>Végezd el a szorzást a második egyenletben! Mindkét egyenlet felírható $x + y$ és $\sqrt{xy}$ segítségével.</p></details>
+  <details class="solution"><p>Kikötés: $x \ge 0$ és $y \ge 0$. Ekkor $\sqrt x \cdot \sqrt y = \sqrt{xy}$, így a második egyenlet kifejtve $2x + 5\sqrt{xy} + 2y = 56$. Legyen $a = x + y$ és $b = \sqrt{xy} \ge 0$:
+  $$5a + 8b = 113, \qquad 2a + 5b = 56.$$
+  Az első egyenlet kétszereséből a második ötszörösét kivonva $16b - 25b = 226 - 280$, azaz $b = 6$, és ebből $a = 13$. Tehát $x + y = 13$ és $xy = 36$, így $x$ és $y$ a $t^2 - 13t + 36 = 0$ egyenlet gyökei: $4$ és $9$. Ezek nemnegatívak, és $\sqrt{xy} = 6$ valóban teljesül, tehát a megoldások: $(4;\,9)$ és $(9;\,4)$. Ellenőrzés: $20 + 48 + 45 = 113$ és $(4 + 3)(2 + 6) = 56$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Oldd meg: $x^2 - 4[x] + 3 = 0$. (A gyökös számot <code>sqrt(…)</code> alakban írhatod.)</p>
+  <div class="check" data-type="set" data-answer="1;sqrt(5);3" data-label="$x \in$"></div>
+  <details class="hint"><p>Legyen $[x] = n$. Miért pozitív $x$? Ezután emeld négyzetre az $n \le x \lt n + 1$ egyenlőtlenséget!</p></details>
+  <details class="solution"><p>Legyen $[x] = n$; ekkor $x^2 = 4n - 3$. Mivel $x^2 \ge 0$, $n \ge \frac34$, tehát $n \ge 1$, és így $x \ge n \ge 1 \gt 0$. Pozitív számok között az $n \le x \lt n + 1$ egyenlőtlenség négyzetre emelhető:
+  $$n^2 \le 4n - 3 \lt n^2 + 2n + 1.$$
+  A bal oldali rész: $n^2 - 4n + 3 = (n - 1)(n - 3) \le 0$, azaz $1 \le n \le 3$. A jobb oldali rész: $n^2 - 2n + 4 = (n - 1)^2 + 3 \gt 0$, ez mindig igaz. Tehát $n \in \{1;\,2;\,3\}$, és $x = \sqrt{4n - 3}$: $x = 1$, $x = \sqrt5$, $x = 3$. Ellenőrzés: $[\sqrt5\,] = 2$, mert $4 \lt 5 \lt 9$, és $5 - 8 + 3 = 0$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Oldd meg a valós számok halmazán: $x^3 - 6 = \sqrt[3]{x + 6}$.</p>
+  <div class="check" data-answer="2" data-label="$x =$"></div>
+  <details class="hint"><p>Mi az $f(x) = x^3 - 6$ függvény inverze?</p></details>
+  <details class="solution"><p>Az $f(x) = x^3 - 6$ függvény a valós számokon szigorúan növő, és $y = x^3 - 6 \iff x = \sqrt[3]{y + 6}$, tehát $f$ bijekció $\R$-ről $\R$-re, és $f^{-1}(x) = \sqrt[3]{x + 6}$. Az egyenlet $f(x) = f^{-1}(x)$, ami a tétel szerint egyenértékű az $f(x) = x$ egyenlettel:
+  $$\begin{gathered}x^3 - x - 6 = 0\\ \iff (x - 2)(x^2 + 2x + 3) = 0.\end{gathered}$$
+  Az $x^2 + 2x + 3 = (x + 1)^2 + 2$ sosem $0$, ezért az egyetlen megoldás $x = 2$. Ellenőrzés: $8 - 6 = 2 = \sqrt[3]{8}$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Oldd meg: $x^2 + \dfrac{4x^2}{(x + 2)^2} = 5$.</p>
+  <div class="check" data-type="set" data-answer="2;-1" data-label="$x \in$"></div>
+  <details class="hint"><p>A bal oldal $a^2 + b^2$, ahol $a = x$ és $b = \frac{2x}{x + 2}$. Számold ki $a - b$-t és $ab$-t!</p></details>
+  <details class="solution"><p>Kikötés: $x \ne -2$. Legyen $a = x$, $b = \frac{2x}{x + 2}$. Ekkor
+  $$\begin{gathered}a - b = \frac{x(x + 2) - 2x}{x + 2} = \frac{x^2}{x + 2},\\[2pt] ab = \frac{2x^2}{x + 2}.\end{gathered}$$
+  Az $u = \frac{x^2}{x + 2}$ jelöléssel $a^2 + b^2 = (a - b)^2 + 2ab = u^2 + 4u$, tehát $u^2 + 4u - 5 = 0$, azaz $u = 1$ vagy $u = -5$.</p>
+  <ul>
+    <li>$u = 1$: $x^2 = x + 2$, $x = 2$ vagy $x = -1$.</li>
+    <li>$u = -5$: $x^2 + 5x + 10 = 0$, a diszkrimináns $25 - 40 \lt 0$, nincs valós gyök.</li>
+  </ul>
+  <p>Ellenőrzés: $x = 2$-re $4 + \frac{16}{16} = 5$, $x = -1$-re $1 + \frac{4}{1} = 5$. A megoldások: $2$ és $-1$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Hány valós $(x;\,y;\,z)$ számhármasra teljesül egyszerre $x + y = 2$ és $xy - z^2 = 1$?</p>
+  <div class="check" data-answer="1"></div>
+  <details class="hint"><p>Mekkora lehet legfeljebb $xy$, ha $x + y = 2$? Mekkora legalább, ha $xy = 1 + z^2$?</p></details>
+  <details class="solution"><p>Minden valós $x$, $y$ esetén $(x + y)^2 - 4xy = (x - y)^2 \ge 0$, tehát $xy \le \frac{(x + y)^2}{4} = 1$. Másrészt a második egyenletből $xy = 1 + z^2 \ge 1$. Így $xy = 1$ és $z^2 = 0$. Az $xy = 1$ egyenlőség az első becslésben $(x - y)^2 = 0$-t jelenti, azaz $x = y = 1$. Egyetlen megoldás van: $(1;\,1;\,0)$. (Ez kétoldali becslés egy egyenletrendszerben: $xy$ egyszerre legfeljebb $1$ és legalább $1$.)</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="OKTV 2017/18, II. kat., 1. ford.">
+  <p>Oldd meg a valós számok halmazán:
+  $$\begin{gathered}\sqrt{2 + 4x - 2x^2} + \sqrt{6 + 6x - 3x^2}\\ = x^2 - 2x + 6.\end{gathered}$$</p>
+  <div class="check" data-answer="1" data-label="$x =$"></div>
+  <details class="hint"><p>Alakítsd teljes négyzetté mindhárom másodfokú kifejezést! Mekkora lehet legfeljebb a bal oldal, és mekkora legalább a jobb oldal?</p></details>
+  <details class="solution"><p>Teljes négyzetté alakítva:
+  $$\begin{aligned}
+  2 + 4x - 2x^2 &= 2\bigl(2 - (x - 1)^2\bigr) \le 4,\\
+  6 + 6x - 3x^2 &= 3\bigl(3 - (x - 1)^2\bigr) \le 9,\\
+  x^2 - 2x + 6 &= (x - 1)^2 + 5 \ge 5,
+  \end{aligned}$$
+  és mindhárom helyen egyenlőség pontosan $x = 1$-nél van. Ahol a bal oldal értelmes, ott tehát legfeljebb $\sqrt4 + \sqrt9 = 5$, a jobb oldal pedig mindenhol legalább $5$. Egyenlőség csak ott lehet, ahol mindkét oldal $5$, ez pedig csak az $x = 1$ helyen teljesül. Ellenőrzés: $\sqrt4 + \sqrt9 = 5 = 1 - 2 + 6$. Az egyetlen megoldás $x = 1$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Az $a$ paraméter mely értékére van az $\bigl|x^2 - 4x + 3\bigr| = a$ egyenletnek pontosan $3$ valós megoldása?</p>
+  <div class="check" data-answer="1" data-label="$a =$"></div>
+  <details class="hint"><p>Rajzold fel az $x^2 - 4x + 3 = (x - 2)^2 - 1$ parabolát, majd tükrözd az $x$-tengely alatti részét!</p></details>
+  <details class="solution"><p>Legyen $g(x) = \bigl|(x - 2)^2 - 1\bigr|$. Az $\intcc{1}{3}$ intervallumon $g(x) = 1 - (x - 2)^2$, ez egy lefelé nyíló „púp”, amelynek maximuma $g(2) = 1$; ezen kívül $g(x) = (x - 2)^2 - 1$, ami az $x \lt 1$ félegyenesen szigorúan csökken, az $x \gt 3$ félegyenesen szigorúan nő, és minden pozitív értéket felvesz. Így $a \lt 0$ esetén $0$, $a = 0$ esetén $2$, $0 \lt a \lt 1$ esetén $4$ (kettő a púpon, kettő kívül), $a = 1$ esetén $3$ (a púp csúcsa, $x = 2$, és kívül $x = 2 \pm \sqrt2$), $a \gt 1$ esetén $2$ megoldás van. Pontosan $3$ megoldás tehát csak $a = 1$-nél van.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="OKTV 2013/14, II. kat., 1. ford.">
+  <p>A $p$ valós paraméter értékétől függően hány valós megoldása van az
+  $$\Bigl|\sqrt{\abs{x - 3}} - 2\Bigr| - 1 = p$$
+  egyenletnek? Add meg azt a $p$ értéket, amelyre pontosan $3$ megoldás van!</p>
+  <div class="check" data-answer="1" data-label="$p =$"></div>
+  <details class="hint"><p>Legyen $w = \sqrt{\abs{x - 3}}$. Hány $x$ tartozik egy-egy $w \ge 0$ értékhez? Milyen egyenletet kapsz $w$-re?</p></details>
+  <details class="solution"><p>Legyen $w = \sqrt{\abs{x - 3}}$. Ez minden nemnegatív értéket felvesz: egy $w \gt 0$ értékhez két $x$ tartozik ($\abs{x - 3} = w^2$, azaz $x = 3 \pm w^2$), a $w = 0$ értékhez pedig csak egy, az $x = 3$. Az egyenlet $w$-re:
+  $$\abs{w - 2} = p + 1, \qquad w \ge 0.$$</p>
+  <ul>
+    <li>$p \lt -1$: nincs ilyen $w$, tehát $0$ megoldás.</li>
+    <li>$p = -1$: $w = 2$, ebből $x = -1$ vagy $x = 7$: $2$ megoldás.</li>
+    <li>$-1 \lt p \lt 1$: $w = 3 + p$ vagy $w = 1 - p$, két különböző pozitív szám: $4$ megoldás.</li>
+    <li>$p = 1$: $w = 4$ vagy $w = 0$, ebből $x = 19$, $x = -13$ vagy $x = 3$: $3$ megoldás.</li>
+    <li>$p \gt 1$: csak $w = 3 + p$ nemnegatív (mert $1 - p \lt 0$): $2$ megoldás.</li>
+  </ul>
+  <p>Pontosan $3$ megoldás tehát csak $p = 1$ esetén van. (Grafikusan: a bal oldal grafikonja egy „W” betűhöz hasonlít, a középső csúcsa a $(3;\,1)$ pont, a két alsó csúcsa a $(-1;\,-1)$ és a $(7;\,-1)$ pont; az $y = p$ egyenes $p = 1$-nél éppen a középső csúcson megy át.)</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Melyik állítás igaz a $\sqrt{x + 3 - 4\sqrt{x - 1}} + \sqrt{x + 8 - 6\sqrt{x - 1}} = 1$ egyenletre?</p>
+  <ul class="mc">
+    <li>Nincs megoldása.</li>
+    <li>Pontosan egy megoldása van.</li>
+    <li>Pontosan két megoldása van: $5$ és $10$.</li>
+    <li data-correct>Minden $5 \le x \le 10$ szám megoldás, és más nem.</li>
+  </ul>
+  <details class="hint"><p>Legyen $t = \sqrt{x - 1}$. Írd fel a gyökjelek alatti kifejezéseket $t$-vel, teljes négyzetként!</p></details>
+  <details class="solution"><p>Kikötés: $x \ge 1$. Legyen $t = \sqrt{x - 1} \ge 0$, ekkor $x = t^2 + 1$, és
+  $$\begin{gathered}x + 3 - 4t = (t - 2)^2,\\ x + 8 - 6t = (t - 3)^2.\end{gathered}$$
+  (Így a gyökjelek alatt mindig nemnegatív szám áll.) Az egyenlet tehát $\abs{t - 2} + \abs{t - 3} = 1$. A számegyenesen ez azt jelenti, hogy a $t$ pont távolsága a $2$-től és a $3$-tól összesen $1$, vagyis éppen a két pont távolsága. Ez pontosan akkor teljesül, ha $t$ a két pont között van: $2 \le t \le 3$. (Ha $t \lt 2$ vagy $t \gt 3$, akkor a két távolság összege nagyobb $1$-nél.) Ebből $4 \le x - 1 \le 9$, azaz $5 \le x \le 10$. Az egyenletnek tehát végtelen sok megoldása van: az $\intcc{5}{10}$ intervallum minden pontja.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="bizonyítás">
+  <p>a) Legyen $f$ szigorúan monoton <em>csökkenő</em> függvény, és tegyük fel, hogy az $x$, $y$, $z$ valós számokra $y = f(x)$, $z = f(y)$, $x = f(z)$. Bizonyítsd be, hogy $x = y = z$!</p>
+  <p>b) Mutasd meg példával, hogy két ismeretlennel ($y = f(x)$, $x = f(y)$) az állítás nem igaz!</p>
+  <details class="hint"><p>a) Tegyük fel, hogy $x \gt y$, és alkalmazd $f$-et többször egymás után! Figyelj arra, hogy a csökkenő függvény megfordítja az egyenlőtlenséget.</p></details>
+  <details class="solution"><p>a) Tegyük fel, hogy $x \gt y$. Mivel $f$ csökkenő, $f(x) \lt f(y)$, azaz $y \lt z$. Ebből $f(y) \gt f(z)$, azaz $z \gt x$. Ebből $f(z) \lt f(x)$, azaz $x \lt y$. Ez ellentmond a feltevésnek. Ugyanígy az $x \lt y$ feltevésből $y \gt z$, $z \lt x$, végül $x \gt y$ következne, ami szintén ellentmondás. Tehát $x = y$, és ekkor $z = f(y) = f(x) = y$.</p>
+  <p>(Az ok: három lépés után a csökkenő függvény páratlan sokszor fordította meg az egyenlőtlenséget. Általában páratlan sok ismeretlenre igaz az állítás, párosra nem.)</p>
+  <p>b) Legyen $f(t) = -t$. Ekkor az $(x;\,y) = (1;\,-1)$ pár kielégíti az $y = f(x)$, $x = f(y)$ rendszert, pedig $x \ne y$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="3">
+  <p>(Klasszikus.) Oldd meg a valós számhármasok halmazán:
+  $$\begin{aligned}
+  x^3 &= 9(y^2 - 3y + 3),\\
+  y^3 &= 9(z^2 - 3z + 3),\\
+  z^3 &= 9(x^2 - 3x + 3).
+  \end{aligned}$$
+  Add meg $x$ értékét!</p>
+  <div class="check" data-answer="3" data-label="$x =$"></div>
+  <details class="hint"><p>Először mutasd meg, hogy mindhárom ismeretlen nagyobb $\frac32$-nél! Hol monoton a $t^2 - 3t + 3$ függvény?</p></details>
+  <details class="solution"><p>Mivel $t^2 - 3t + 3 = \left(t - \frac32\right)^2 + \frac34 \ge \frac34$, az első egyenletből $x^3 \ge \frac{27}{4} \gt \frac{27}{8} = \left(\frac32\right)^3$, tehát $x \gt \frac32$. Ugyanígy $y, z \gt \frac32$.</p>
+  <p>Legyen $H = \intoo{\frac32}{\infty}$ és $h(t) = \sqrt[3]{9(t^2 - 3t + 3)}$. A $H$-n a $\left(t - \frac32\right)^2$ szigorúan nő, a köbgyök is szigorúan növő, így $h$ szigorúan növő $H$-n. A rendszer: $x = h(y)$, $y = h(z)$, $z = h(x)$, azaz
+  $$z = h(x),\quad y = h(z),\quad x = h(y).$$
+  Ez a ciklikus rendszerekről szóló tétel helyzete az $(x;\,z;\,y)$ sorrendben, ezért $x = y = z = t$, ahol
+  $$\begin{aligned}&t^3 = 9t^2 - 27t + 27\\ \iff\ &t^3 - 9t^2 + 27t - 27 = 0\\ \iff\ &(t - 3)^3 = 0.\end{aligned}$$
+  Tehát $t = 3$, és az egyetlen megoldás $(3;\,3;\,3)$. Ellenőrzés: $27 = 9 \cdot (9 - 9 + 3)$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="3">
+  <p>A valós $x$, $y$, $z$ számokra
+  $$\begin{gathered}x + y + z = 2,\\ x^2 + y^2 + z^2 = 6,\\ x^5 + y^5 + z^5 = 32.\end{gathered}$$
+  Határozd meg $xyz$ értékét, és oldd meg a rendszert!</p>
+  <div class="check" data-answer="-2" data-label="$xyz =$"></div>
+  <details class="hint"><p>$\sigma_1$ és $\sigma_2$ azonnal kijön, $\sigma_3 = c$ legyen ismeretlen. Mivel $x$, $y$, $z$ gyöke a $t^3 - \sigma_1 t^2 + \sigma_2 t - \sigma_3$ polinomnak, $t^3 = \sigma_1 t^2 - \sigma_2 t + \sigma_3$. Szorozd meg $t^{k-3}$-nal, és add össze a három gyökre!</p></details>
+  <details class="solution"><p>$\sigma_1 = 2$, és $6 = \sigma_1^2 - 2\sigma_2 = 4 - 2\sigma_2$-ből $\sigma_2 = -1$. Legyen $\sigma_3 = c$ és $p_k = x^k + y^k + z^k$. Mindhárom szám gyöke a $t^3 - 2t^2 - t - c$ polinomnak, azaz $t^3 = 2t^2 + t + c$. Ezt $t^{k-3}$-nal szorozva és a három számra összeadva
+  $$p_k = 2p_{k-1} + p_{k-2} + c\,p_{k-3} \qquad (k \ge 3),$$
+  ahol $p_0 = 3$, $p_1 = 2$, $p_2 = 6$. Innen
+  $$\begin{aligned}
+  p_3 &= 12 + 2 + 3c = 14 + 3c,\\
+  p_4 &= 2(14 + 3c) + 6 + 2c = 34 + 8c,\\
+  p_5 &= 2(34 + 8c) + (14 + 3c) + 6c\\
+  &= 82 + 25c.
+  \end{aligned}$$
+  A $p_5 = 32$ feltételből $c = -2$, tehát $xyz = -2$. A segédpolinom $t^3 - 2t^2 - t + 2 = (t - 2)(t - 1)(t + 1)$, így a megoldások a $(2;\,1;\,-1)$ hármas $6$ permutációja. Ellenőrzés: $32 + 1 - 1 = 32$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="3">
+  <p>Az $a$ valós paramétertől függően hány valós megoldása van az
+  $$x = \sqrt{a + \sqrt{a + x}}$$
+  egyenletnek? Add meg a megoldások számát $a = -\frac18$ esetén!</p>
+  <div class="check" data-answer="2"></div>
+  <details class="hint"><p>Az egyenlet $x = f\bigl(f(x)\bigr)$ alakú, ahol $f(t) = \sqrt{a + t}$. Milyen ez a függvény?</p></details>
+  <details class="solution"><p>Legyen $f(t) = \sqrt{a + t}$, ez a $D = \intco{-a}{\infty}$ halmazon értelmezett és szigorúan növő. Az egyenlet $x = f\bigl(f(x)\bigr)$, ahol $x \in D$ és $f(x) \in D$ (különben a jobb oldal nem értelmes). A tétel második része szerint ez egyenértékű az $f(x) = x$ egyenlettel:
+  $$\begin{gathered}\sqrt{a + x} = x\\ \iff\ x \ge 0 \ \text{ és } \ x^2 - x - a = 0.\end{gathered}$$
+  (Ekkor $a + x = x^2 \ge 0$, tehát az értelmezési feltételek is teljesülnek.) Az $x^2 - x - a = 0$ egyenlet diszkriminánsa $1 + 4a$, gyökei $x_{1,2} = \frac{1 \pm \sqrt{1 + 4a}}{2}$. A nagyobbik gyök mindig pozitív (ha létezik); a kisebbik akkor nemnegatív, ha $\sqrt{1 + 4a} \le 1$, azaz $a \le 0$.</p>
+  <ul>
+    <li>$a \lt -\frac14$: nincs megoldás.</li>
+    <li>$a = -\frac14$: egy megoldás, $x = \frac12$.</li>
+    <li>$-\frac14 \lt a \le 0$: két megoldás.</li>
+    <li>$a \gt 0$: egy megoldás, $x = \frac{1 + \sqrt{1 + 4a}}{2}$.</li>
+  </ul>
+  <p>Az $a = -\frac18$ esetben tehát $2$ megoldás van: $x = \frac{2 \pm \sqrt2}{4}$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="IMO 1968/3">
+  <p>Legyenek $a \ne 0$, $b$, $c$ valós számok, $n \ge 2$, és tekintsük az
+  $$\begin{aligned}
+  ax_1^2 + bx_1 + c &= x_2,\\
+  ax_2^2 + bx_2 + c &= x_3,\\
+  &\;\;\vdots\\
+  ax_{n-1}^2 + bx_{n-1} + c &= x_n,\\
+  ax_n^2 + bx_n + c &= x_1
+  \end{aligned}$$
+  ciklikus egyenletrendszert. Legyen $\Delta = (b - 1)^2 - 4ac$. Bizonyítsd be, hogy $\Delta \lt 0$ esetén a rendszernek nincs valós megoldása, $\Delta = 0$ esetén pontosan egy, $\Delta \gt 0$ esetén pedig egynél több valós megoldása van!</p>
+  <details class="hint"><p>Add össze az összes egyenletet! A jobb oldalak összege ugyanaz, mint az ismeretlenek összege. Mi a $g(t) = at^2 + (b - 1)t + c$ függvény diszkriminánsa?</p></details>
+  <details class="solution"><p>Legyen $g(t) = at^2 + (b - 1)t + c$; ennek diszkriminánsa éppen $\Delta$. Az egyenleteket összeadva a jobb oldalon $x_2 + x_3 + \ldots + x_n + x_1$ áll, ami az ismeretlenek összege. Átrendezve:
+  $$g(x_1) + g(x_2) + \ldots + g(x_n) = 0. \tag{$*$}$$</p>
+  <p><em>$\Delta \lt 0$.</em> Ekkor $g$-nek nincs valós gyöke, ezért minden valós helyen ugyanolyan előjelű (az $a$ előjele). Így $(*)$ bal oldala $n$ darab azonos előjelű, nem nulla szám összege, ami nem lehet $0$. Nincs megoldás.</p>
+  <p><em>$\Delta = 0$.</em> Ekkor $g(t) = a(t - t_0)^2$, ahol $t_0 = \frac{1 - b}{2a}$. A $(*)$ szerint $a\bigl((x_1 - t_0)^2 + \ldots + (x_n - t_0)^2\bigr) = 0$, és mivel $a \ne 0$, a négyzetösszeg $0$: $x_1 = \ldots = x_n = t_0$. Ez valóban megoldás, mert $g(t_0) = 0$ azt jelenti, hogy $at_0^2 + bt_0 + c = t_0$, így minden egyenlet teljesül. Pontosan egy megoldás van.</p>
+  <p><em>$\Delta \gt 0$.</em> Ekkor $g$-nek két különböző valós gyöke van, $u$ és $v$. Mivel $g(u) = 0$, azaz $au^2 + bu + c = u$, az $x_1 = \ldots = x_n = u$ megoldás; ugyanígy az $x_1 = \ldots = x_n = v$ is. Tehát legalább két megoldás van.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="IMO 1968/6">
+  <p>a) Bizonyítsd be, hogy minden valós $x$-re $\left[x + \frac12\right] = [2x] - [x]$.</p>
+  <p>b) Számítsd ki minden pozitív egész $n$-re az alábbi összeget (a tagok egy idő után mind $0$-k):
+  $$\begin{gathered}\sum_{k=0}^{\infty} \left[\frac{n + 2^k}{2^{k+1}}\right]\\ = \left[\frac{n + 1}{2}\right] + \left[\frac{n + 2}{4}\right] + \left[\frac{n + 4}{8}\right] + \ldots\end{gathered}$$</p>
+  <details class="hint"><p>a) Legyen $x = m + t$, és válaszd szét a $t \lt \frac12$ és a $t \ge \frac12$ esetet. b) Írd a $k$-adik tagot $\left[y + \frac12\right]$ alakban, ahol $y = \frac{n}{2^{k+1}}$, és használd az a) részt!</p></details>
+  <details class="solution"><p>a) Legyen $x = m + t$, $m \in \Z$, $0 \le t \lt 1$. Ekkor $[x] = m$ és $2x = 2m + 2t$.</p>
+  <ul>
+    <li>Ha $0 \le t \lt \frac12$: $x + \frac12 = m + \left(t + \frac12\right)$, ahol $0 \le t + \frac12 \lt 1$, tehát $\left[x + \frac12\right] = m$. Továbbá $0 \le 2t \lt 1$, így $[2x] = 2m$, és $[2x] - [x] = m$.</li>
+    <li>Ha $\frac12 \le t \lt 1$: $x + \frac12 = (m + 1) + \left(t - \frac12\right)$, ahol $0 \le t - \frac12 \lt \frac12$, tehát $\left[x + \frac12\right] = m + 1$. Továbbá $1 \le 2t \lt 2$, így $[2x] = 2m + 1$, és $[2x] - [x] = m + 1$.</li>
+  </ul>
+  <p>Mindkét esetben a két oldal egyenlő.</p>
+  <p>b) A $k$-adik tag $\left[\frac{n}{2^{k+1}} + \frac12\right]$. Az a) részt $x = \frac{n}{2^{k+1}}$-re alkalmazva:
+  $$\left[\frac{n + 2^k}{2^{k+1}}\right] = \left[\frac{n}{2^k}\right] - \left[\frac{n}{2^{k+1}}\right].$$
+  Válasszunk olyan $K$-t, amelyre $2^{K} \gt n$. Ha $k \ge K$, akkor $n \lt 2^k$, így
+  $$0 \lt \frac{n + 2^k}{2^{k+1}} \lt \frac{2^k + 2^k}{2^{k+1}} = 1,$$
+  tehát a tag $0$. Az első $K$ tag összege „teleszkópos”: az egymás utáni különbségekben minden $\left[\frac{n}{2^j}\right]$ ($1 \le j \le K - 1$) egyszer pozitív, egyszer negatív előjellel szerepel, ezért kiesik:
+  $$\begin{aligned}
+  &\sum_{k=0}^{K-1} \left(\left[\frac{n}{2^k}\right] - \left[\frac{n}{2^{k+1}}\right]\right)\\
+  &\quad= [n] - \left[\frac{n}{2^K}\right] = n - 0 = n.
+  \end{aligned}$$
+  Az összeg tehát minden $n$-re $n$. (Például $n = 5$: $3 + 1 + 1 + 0 + \ldots = 5$.)</p></details>
+</div>
+
+<div class="box summary">
+  <ul>
+    <li><strong>Szimmetrikus rendszer:</strong> új ismeretlenek $x + y$, $xy$, illetve $\sigma_1$, $\sigma_2$, $\sigma_3$. Az ismeretlenek a $t^2 - st + p$, illetve a $t^3 - \sigma_1 t^2 + \sigma_2 t - \sigma_3$ polinom gyökei; a megoldások ezek permutációi. Két ismeretlennél a valós megoldás feltétele $s^2 \ge 4p$.</li>
+    <li><strong>Ciklikus rendszer:</strong> kivonás és szorzattá alakítás, vagy a legnagyobb ismeretlen feltevése (teljes rendezés nem tehető fel!). Ha minden egyenlet ugyanazzal a növő függvénnyel „lép tovább”, akkor minden ismeretlen egyenlő.</li>
+    <li><strong>Becslés:</strong> ha a bal oldal legfeljebb $c$, a jobb legalább $c$, akkor a megoldás a két egyenlőségi eset közös része. A becslést a sejtett megoldásra kell hangolni (A–G, négyzetes közép, teljes négyzet).</li>
+    <li><strong>Monotonitás:</strong> injektív $g$ esetén $g(A) = g(B) \iff A = B$. Szigorúan növő $f$-re $f(x) = f^{-1}(x) \iff f(x) = x$ és $f\bigl(f(x)\bigr) = x \iff f(x) = x$. Csökkenő vagy nem monoton függvényre ez nem igaz!</li>
+    <li><strong>Helyettesítés:</strong> gyökök mint új ismeretlenek (rendszer), teljes négyzet a gyökjel alatt ($\sqrt{u^2} = \abs{u}$), $a^2 + b^2 = (a - b)^2 + 2ab$ törteknél. Az új ismeretlen feltételeit és a visszahelyettesítést ellenőrizni kell.</li>
+    <li><strong>Egészrész:</strong> $x = n + t$, $n \in \Z$, $0 \le t \lt 1$; vagy $[A] = k \iff k \le A \lt k + 1$. A $t$-re vonatkozó feltétel véges sok $n$-et hagy meg.</li>
+    <li><strong>Paraméter:</strong> leválasztás, $a = g(x)$, és az $y = a$ egyenes metszéspontjait számoljuk a $g$ grafikonjával; a kritikus értékek a szélsőértékek és a töréspontok. Helyettesítésnél azt számoljuk, hány eredeti ismeretlen tartozik egy-egy új ismeretlenhez.</li>
+  </ul>
+</div>
+
+</main>
+</body>
+</html>

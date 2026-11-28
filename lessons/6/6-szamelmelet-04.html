@@ -1,0 +1,656 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Az Euler-féle φ-függvény és az Euler-tétel</title>
+<link rel="stylesheet" href="../../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../vendor/jsxgraph/jsxgraph.css">
+<link rel="stylesheet" href="../../assets/css/main.css">
+<script defer src="../../vendor/katex/katex.min.js"></script>
+<script defer src="../../vendor/katex/contrib/auto-render.min.js"></script>
+<script defer src="../../vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../../curriculum/curriculum.js"></script>
+<script defer src="../../assets/js/app.js"></script>
+</head>
+<body data-lesson="6-szamelmelet-04">
+<main class="lesson">
+
+<h1>Az Euler-féle φ-függvény és az Euler-tétel</h1>
+<p class="lead">A kis Fermat-tétel csak prím modulusra mond valamit. Ebben a leckében megszámoljuk, hány szám relatív prím egy adott $n$-hez – ez az Euler-féle $\varphi(n)$ –, képletet adunk rá a prímtényezős felbontásból, és bebizonyítjuk az Euler–Fermat-tételt: $a^{\varphi(m)} \equiv 1 \pmod m$ minden $m$-hez relatív prím $a$-ra. Az eszközt rögtön versenyfeladatokon próbáljuk ki.</p>
+
+<h2>Miért érdekes?</h2>
+<p>A <a href="../6/6-szamelmelet-02.html">kis Fermat-tétel</a> szerint ha $p$ prím és $p \nmid a$, akkor $a^{p-1} \equiv 1 \pmod p$. Ez nagyszerű eszköz – de a versenyfeladatokban gyakran nem prím a modulus. Az utolsó két jegyhez $100$-zal, az utolsó háromhoz $1000$-rel kell számolnunk. Az <a href="../5/5-szamelmelet-01.html">5. szinten</a> a $7^{7^7}$ két utolsó jegyét úgy kaptuk meg, hogy <em>észrevettük</em>: $7^4 = 2401 \equiv 1 \pmod{100}$. De mi van, ha nem veszünk észre ilyen szerencsés hatványt? Van-e minden modulushoz egy <em>garantáltan működő</em> kitevő?</p>
+<p>Kísérletezzünk! Modulo $10$ nézzük azoknak a számoknak a hatványait, amelyek relatív prímek $10$-hez (a táblázatban a maradékok állnak):</p>
+<table class="compact">
+  <thead><tr><th>$a$</th><th>$a^1$</th><th>$a^2$</th><th>$a^3$</th><th>$a^4$</th></tr></thead>
+  <tbody>
+    <tr><td>$1$</td><td>$1$</td><td>$1$</td><td>$1$</td><td>$1$</td></tr>
+    <tr><td>$3$</td><td>$3$</td><td>$9$</td><td>$7$</td><td>$1$</td></tr>
+    <tr><td>$7$</td><td>$7$</td><td>$9$</td><td>$3$</td><td>$1$</td></tr>
+    <tr><td>$9$</td><td>$9$</td><td>$1$</td><td>$9$</td><td>$1$</td></tr>
+  </tbody>
+</table>
+<p>A negyedik hatvány mindegyiknél $1$. Az első ötlet, hogy a Fermat-tétel mintájára „$a^{m-1}$” legyen a jó kitevő, nem válik be: $3^9 \equiv 3 \pmod{10}$. A $4$ viszont éppen annyi, ahány $10$-hez relatív prím maradék van ($1, 3, 7, 9$). Nézzünk még két modulust:</p>
+<ul>
+  <li>modulo $9$ hat maradék relatív prím a modulushoz ($1, 2, 4, 5, 7, 8$), és mindegyikre $a^6 \equiv 1 \pmod 9$ (például $2^6 = 64 = 7 \cdot 9 + 1$);</li>
+  <li>modulo $12$ négy ilyen maradék van ($1, 5, 7, 11$), és mindegyikre már $a^2 \equiv 1 \pmod{12}$, így persze $a^4 \equiv 1$ is.</li>
+</ul>
+<p>A sejtés: ha $a$ relatív prím $m$-hez, akkor $a$-nak az „$m$-hez relatív prím maradékok száma”-adik hatványa $1$-gyel kongruens modulo $m$. Prím modulusra ez éppen a kis Fermat-tétel, hiszen modulo $p$ a $p-1$ nem nulla maradék mind relatív prím $p$-hez. A lecke két feladata tehát: (1) <strong>megszámolni</strong> ezeket a maradékokat, (2) <strong>bebizonyítani</strong> a sejtést.</p>
+
+<h2>Az Euler-féle φ-függvény</h2>
+<div class="box def" data-title="Euler-féle $\varphi$-függvény">
+  <p>Egy $n$ pozitív egészre $\varphi(n)$ jelöli azoknak a $k$ egészeknek a számát, amelyekre
+  $$1 \le k \le n \quad\text{és}\quad \lnko(k;\,n) = 1.$$
+  A $\varphi$ betű neve „fí”; a függvényt Euler-féle $\varphi$-függvénynek (néha totiensfüggvénynek) nevezik.</p>
+</div>
+<p>Ez éppen az a szám, amelyet a <a href="../6/6-szamelmelet-01.html">lineáris kongruenciákról szóló leckében</a> ideiglenesen $k_m$-mel jelöltünk (a redukált maradékrendszer elemszáma) – most megkapja a saját nevét: $k_m = \varphi(m)$.</p>
+<p>Például $\varphi(12) = 4$, mert $1$ és $12$ között az $1, 5, 7, 11$ a $12$-höz relatív prím számok. $\varphi(1) = 1$, mert $\lnko(1;\,1) = 1$. Ha $n \ge 2$, akkor maga az $n$ sosem számít bele ($\lnko(n;\,n) = n \gt 1$), így ilyenkor elég az $1, 2, \ldots, n-1$ számokat vizsgálni; az $1 \le k \le n$ megállapodás csak azért kell, hogy $\varphi(1) = 1$ legyen.</p>
+
+<div class="box note">
+  <p><strong>Kapcsolat a redukált maradékrendszerrel.</strong> Ha $k \equiv k' \pmod n$, akkor $\lnko(k;\,n) = \lnko(k';\,n)$ (ez az euklideszi algoritmus $\lnko(a;\,b) = \lnko(b;\,r)$ lépése). Az, hogy egy szám relatív prím-e $n$-hez, tehát csak a maradékosztályán múlik. Ezért <em>minden</em> redukált maradékrendszer modulo $n$ pontosan $\varphi(n)$ elemű: az $1 \le k \le n$, $\lnko(k;\,n) = 1$ számok egy ilyen rendszert alkotnak, és bármely másik ugyanazokból a maradékosztályokból választ egy-egy elemet. Modulo $12$ például $\{1, 5, 7, 11\}$ és $\{-5, -1, 1, 5\}$ is redukált maradékrendszer.</p>
+</div>
+
+<p>Az első értékek:</p>
+<table class="compact">
+  <tbody>
+    <tr><th>$n$</th><td>$1$</td><td>$2$</td><td>$3$</td><td>$4$</td><td>$5$</td><td>$6$</td><td>$7$</td><td>$8$</td><td>$9$</td><td>$10$</td><td>$11$</td><td>$12$</td></tr>
+    <tr><th>$\varphi(n)$</th><td>$1$</td><td>$1$</td><td>$2$</td><td>$2$</td><td>$4$</td><td>$2$</td><td>$6$</td><td>$4$</td><td>$6$</td><td>$4$</td><td>$10$</td><td>$4$</td></tr>
+    <tr><th>$n$</th><td>$13$</td><td>$14$</td><td>$15$</td><td>$16$</td><td>$17$</td><td>$18$</td><td>$19$</td><td>$20$</td><td>$21$</td><td>$22$</td><td>$23$</td><td>$24$</td></tr>
+    <tr><th>$\varphi(n)$</th><td>$12$</td><td>$6$</td><td>$8$</td><td>$8$</td><td>$16$</td><td>$6$</td><td>$18$</td><td>$8$</td><td>$12$</td><td>$10$</td><td>$22$</td><td>$8$</td></tr>
+  </tbody>
+</table>
+<p>Mit veszünk észre a táblázatból?</p>
+<ul>
+  <li>Prímre $\varphi(p) = p - 1$, hiszen $1, \ldots, p-1$ mind relatív prím $p$-hez. Megfordítva: ha $n \ge 2$ és $\varphi(n) = n - 1$, akkor $n$ prím, mert egy összetett $n$ egy $1 \lt d \lt n$ osztója nem relatív prím $n$-hez.</li>
+  <li>$n \ge 3$ esetén $\varphi(n)$ mindig páros (ezt az egyik feladatban bebizonyítod).</li>
+  <li>Néhol a $\varphi$ „szorzódik”: $\varphi(12) = 4 = \varphi(3) \cdot \varphi(4)$, $\varphi(15) = 8 = \varphi(3) \cdot \varphi(5)$, $\varphi(20) = 8 = \varphi(4)\cdot\varphi(5)$. Máshol nem: $\varphi(4) = 2$, de $\varphi(2) \cdot \varphi(2) = 1$. Mi a különbség? A $3$ és $4$, a $3$ és $5$, a $4$ és $5$ relatív prímek, a $2$ és $2$ nem.</li>
+</ul>
+<p>Az utolsó megfigyelés lesz a kulcs: a $\varphi(n)$ kiszámítását visszavezetjük prímhatványokra.</p>
+
+<h2>Prímhatványok</h2>
+<div class="box thm" data-title="$\varphi$ prímhatványra">
+  <p>Ha $p$ prím és $k \ge 1$ egész, akkor
+  $$\varphi(p^k) = p^k - p^{k-1} = p^{k-1}(p-1).$$</p>
+</div>
+<div class="box proof">
+  <p>A $p^k$ osztói a számelmélet alaptétele szerint $1, p, p^2, \ldots, p^k$. Egy $j$ szám és $p^k$ legnagyobb közös osztója is ezek közül való, és pontosan akkor nagyobb $1$-nél, ha osztható $p$-vel. Tehát $\lnko(j;\,p^k) \gt 1 \iff p \mid j$.</p>
+  <p>Az $1, 2, \ldots, p^k$ számok közül a $p$-vel oszthatók: $1\cdot p,\allowbreak\ 2\cdot p,\allowbreak\ \ldots,\allowbreak\ p^{k-1}\cdot p$, ez $p^{k-1}$ darab. A többi $p^k - p^{k-1}$ szám relatív prím $p^k$-hoz.</p>
+</div>
+<p>Például $\varphi(8) = 8 - 4 = 4$ (a páratlan számok: $1, 3, 5, 7$), $\varphi(27) = 27 - 9 = 18$, $\varphi(125) = 125 - 25 = 100$, $\varphi(2^{10}) = 2^{10} - 2^9 = 512$.</p>
+<div class="box warn">
+  <p>$\varphi(p^k)$ <strong>nem</strong> $(p-1)^k$ és nem $\varphi(p)^k$: például $\varphi(9) = 6$, nem $2^2 = 4$. A helyes alakban a $(p-1)$ tényező csak egyszer szerepel: $\varphi(p^k) = p^{k-1}(p-1)$.</p>
+</div>
+
+<h2>A φ multiplikatív</h2>
+<p>A bizonyításhoz egy egyszerű segédtétel kell arról, hogyan viselkedik a relatív prímség szorzatokra.</p>
+<div class="box lemma" data-title="relatív prímség és szorzat">
+  <p>Legyenek $a$, $b$, $x$ egészek, $m$, $n$ pozitív egészek. Ekkor</p>
+  <ol>
+    <li>$\lnko(ab;\,m) = 1 \iff \lnko(a;\,m) = 1$ és $\lnko(b;\,m) = 1$;</li>
+    <li>$\lnko(x;\,mn) = 1 \iff \lnko(x;\,m) = 1$ és $\lnko(x;\,n) = 1$.</li>
+  </ol>
+</div>
+<div class="box proof">
+  <p>Mindkét állítás a prímtulajdonságon múlik: ha egy $q$ prím osztja egy szorzatot, akkor osztja valamelyik tényezőt.</p>
+  <p>1. Ha $\lnko(ab;\,m) \gt 1$, akkor van olyan $q$ prím, amely osztja $ab$-t és $m$-et is. Ekkor $q \mid a$ vagy $q \mid b$, tehát $\lnko(a;\,m)$ vagy $\lnko(b;\,m)$ nagyobb $1$-nél. Megfordítva: $a$ és $m$ minden közös osztója $ab$-nek és $m$-nek is közös osztója, tehát ha $\lnko(a;\,m) \gt 1$, akkor $\lnko(ab;\,m) \gt 1$; ugyanígy $b$-re.</p>
+  <p>2. Ugyanez a gondolatmenet a második tényezőben: ha egy $q$ prím osztja $x$-et és $mn$-et, akkor $q \mid m$ vagy $q \mid n$; és $x$-nek és $m$-nek (vagy $n$-nek) minden közös osztója $x$-nek és $mn$-nek is közös osztója.</p>
+</div>
+<p>Figyeljük meg, hogy a segédtételben nem kellett feltenni, hogy $m$ és $n$ relatív prím. Erre csak a következő tételben lesz szükség – a kínai maradéktétel miatt.</p>
+
+<div class="box thm" data-title="a $\varphi$ multiplikativitása">
+  <p>Ha $m$ és $n$ relatív prím pozitív egészek, akkor
+  $$\varphi(mn) = \varphi(m) \cdot \varphi(n).$$</p>
+</div>
+<div class="box proof">
+  <p><strong>A szerkezet.</strong> A <a href="../6/6-szamelmelet-03.html">kínai maradéktétel</a> szerint, mivel $\lnko(m;\,n) = 1$, minden $(r;\,s)$ maradékpárhoz ($0 \le r \lt m$, $0 \le s \lt n$) pontosan egy olyan $x$ van az $1, 2, \ldots, mn$ számok között, amelyre
+  $$x \equiv r \pmod m \quad\text{és}\quad x \equiv s \pmod n.$$
+  Más szóval az $x \mapsto (x \bmod m;\ x \bmod n)$ hozzárendelés bijekció az $\{1, 2, \ldots, mn\}$ halmaz és a maradékpárok halmaza között (mindkettő $mn$ elemű).</p>
+  <p><strong>Mi történik a relatív prím számokkal?</strong> A segédtétel 2. része szerint $\lnko(x;\,mn) = 1$ pontosan akkor, ha $\lnko(x;\,m) = 1$ és $\lnko(x;\,n) = 1$. Mivel a relatív prímség csak a maradékon múlik, ez azt jelenti: $\lnko(r;\,m) = 1$ és $\lnko(s;\,n) = 1$. A bijekció tehát az $mn$-hez relatív prím $x$-eket pontosan azokra a párokra viszi, amelyeknek az első tagja $m$-hez, a második tagja $n$-hez relatív prím.</p>
+  <p><strong>Leszámolás.</strong> A $0 \le r \lt m$ maradékok közül $\varphi(m)$ darab relatív prím $m$-hez (ezek egy redukált maradékrendszert alkotnak), és hasonlóan $\varphi(n)$ darab $s$ jó. A jó párok száma a szorzási szabály szerint $\varphi(m)\cdot\varphi(n)$. Mivel a bijekció a relatív prím $x$-eket és a jó párokat kölcsönösen egyértelműen megfelelteti egymásnak, $\varphi(mn) = \varphi(m)\cdot\varphi(n)$.</p>
+</div>
+
+<p>Az ábrán a bizonyítás „látszik”. Az $1, \ldots, mn$ számokat egy $m$ sorból és $n$ oszlopból álló táblázatba írjuk: az $x$ szám az $(x \bmod m)$-edik sorba és az $(x \bmod n)$-edik oszlopba kerül (a számozás $0$-tól indul). A kínai maradéktétel miatt minden cellába pontosan egy szám jut. Az $mn$-hez relatív prím számok (zöld cellák) pontosan a kék sorok és a narancssárga oszlopok kereszteződéseiben vannak.</p>
+
+<figure class="geo" data-bbox="-1.2,9.6,9.4,-0.7" data-hint="Húzd a csúszkákat! Próbálj ki nem relatív prím m-et és n-et is (pl. 4 és 6).">
+  <script type="text/geo">
+    const g = (x, y) => { while (y) { const t = x % y; x = y; y = t; } return x; };
+    const sm = b.create('slider', [[0, 0.2], [2.6, 0.2], [2, 4, 6]], {name: 'm', snapWidth: 1, precision: 0, withLabel: false});
+    const sn = b.create('slider', [[5, 0.2], [7.6, 0.2], [2, 9, 9]], {name: 'n', snapWidth: 1, precision: 0, withLabel: false});
+    b.create('text', [2.95, 0.2, () => 'm = ' + Math.round(sm.Value())], {anchorY: 'middle', fontSize: 15, fixed: true, highlight: false});
+    b.create('text', [7.95, 0.2, () => 'n = ' + Math.round(sn.Value())], {anchorY: 'middle', fontSize: 15, fixed: true, highlight: false});
+    let key = '', T = [], M = 0, N = 0;
+    const tab = () => {
+      const m = Math.round(sm.Value()), n = Math.round(sn.Value());
+      if (m + ',' + n !== key) {
+        key = m + ',' + n; M = m; N = n; T = [];
+        for (let r = 0; r < m; r++) T.push(new Array(n).fill(0));
+        for (let x = m * n; x >= 1; x--) T[x % m][x % n] = x; // a legkisebb szám marad a cellában
+      }
+      return T;
+    };
+    const cell = (r, s) => { const t = tab(); return (r < M && s < N) ? t[r][s] : -1; };
+    const phi = (n) => { let c = 0; for (let k = 1; k <= n; k++) if (g(k, n) === 1) c++; return c; };
+    for (let r = 0; r < 6; r++) {
+      for (let s = 0; s < 9; s++) {
+        const inside = () => { tab(); return r < M && s < N; };
+        const good = () => { const x = cell(r, s); return x > 0 && g(x, M * N) === 1; };
+        b.create('polygon', [[s, 7 - r], [s + 1, 7 - r], [s + 1, 6 - r], [s, 6 - r]], {
+          fixed: true, hasInnerPoints: false, highlight: false, withLines: true,
+          vertices: {visible: false},
+          borders: {strokeColor: C.grid, strokeWidth: 1, highlight: false, visible: inside},
+          fillColor: C.green, fillOpacity: () => (good() ? 0.4 : 0), visible: inside
+        });
+        b.create('text', [s + 0.5, 6.5 - r, () => { const x = cell(r, s); return x > 0 ? String(x) : ''; }], {
+          anchorX: 'middle', anchorY: 'middle', fontSize: 14, fixed: true, highlight: false,
+          strokeColor: () => (good() ? C.fg : C.muted)
+        });
+      }
+    }
+    for (let r = 0; r < 6; r++) {
+      b.create('text', [-0.5, 6.5 - r, () => { tab(); return r < M ? String(r) : ''; }], {
+        anchorX: 'middle', anchorY: 'middle', fontSize: 14, fixed: true, highlight: false,
+        strokeColor: () => { tab(); return g(r, M) === 1 ? C.blue : C.muted; }, cssStyle: 'font-weight:bold'
+      });
+    }
+    for (let s = 0; s < 9; s++) {
+      b.create('text', [s + 0.5, 7.45, () => { tab(); return s < N ? String(s) : ''; }], {
+        anchorX: 'middle', anchorY: 'middle', fontSize: 14, fixed: true, highlight: false,
+        strokeColor: () => { tab(); return g(s, N) === 1 ? C.orange : C.muted; }, cssStyle: 'font-weight:bold'
+      });
+    }
+    b.create('text', [-1.0, 9.0, () => {
+      tab(); const d = g(M, N);
+      return d === 1 ? 'lnko(' + M + '; ' + N + ') = 1: minden cellában pontosan egy szám'
+                     : 'lnko(' + M + '; ' + N + ') = ' + d + ': vannak üres cellák!';
+    }], {fontSize: 14, fixed: true, highlight: false, strokeColor: () => { tab(); return g(M, N) === 1 ? C.fg : C.red; }});
+    b.create('text', [-1.0, 8.3, () => {
+      tab();
+      return 'φ(' + (M * N) + ') = ' + phi(M * N) + ',   φ(' + M + ') · φ(' + N + ') = ' + phi(M) + ' · ' + phi(N) + ' = ' + (phi(M) * phi(N));
+    }], {fontSize: 14, fixed: true, highlight: false});
+  </script>
+  <figcaption>Az $x$ szám helye: sor $= x \bmod m$, oszlop $= x \bmod n$. Kék sorszám: $m$-hez relatív prím maradék, narancssárga oszlopszám: $n$-hez relatív prím maradék. A zöld cellák számai relatív prímek $mn$-hez. Nem relatív prím $m$, $n$ esetén egyes cellák üresek maradnak (a cellában ilyenkor a legkisebb odakerülő szám áll), és a két szám ilyenkor mindig eltér ($\varphi(mn)$ a nagyobb).</figcaption>
+</figure>
+
+<p>Az ábra alapállása: $m = 4$, $n = 9$. A kék sorok az $1$ és a $3$ (ez $\varphi(4) = 2$ sor), a narancssárga oszlopok az $1, 2, 4, 5, 7, 8$ (ez $\varphi(9) = 6$ oszlop), és a $2 \cdot 6 = 12$ kereszteződésben éppen a $36$-hoz relatív prím számok állnak: $\varphi(36) = 12$.</p>
+
+<div class="box cor" data-title="több tényező">
+  <p>Ha $n_1, n_2, \ldots, n_r$ páronként relatív prím pozitív egészek, akkor
+  $$\varphi(n_1 n_2 \cdots n_r) = \varphi(n_1)\,\varphi(n_2) \cdots \varphi(n_r).$$</p>
+</div>
+<div class="box proof">
+  <p>Indukció $r$ szerint; $r = 1$-re nincs mit bizonyítani. Az $n_1$ relatív prím az $n_2 \cdots n_r$ szorzathoz: a segédtétel 1. része szerint (a szorzat tényezőit egyenként leválasztva) egy szorzat pontosan akkor relatív prím $n_1$-hez, ha minden tényezője az. Így a tétel szerint $\varphi(n_1 \cdot n_2\cdots n_r) = \varphi(n_1)\,\varphi(n_2 \cdots n_r)$, a második tényezőre pedig az indukciós feltevés alkalmazható.</p>
+</div>
+
+<div class="box warn">
+  <p>A relatív prímség feltétele nem hagyható el: $\varphi(2 \cdot 4) = \varphi(8) = 4$, de $\varphi(2) \cdot \varphi(4) = 1 \cdot 2 = 2$. A bizonyításban ilyenkor a kínai maradéktétel nem érvényes: modulo $2$ és modulo $4$ a maradékok nem függetlenek (egy $4$-gyel $1$ maradékot adó szám $2$-vel osztva is $1$ maradékot ad), így nem minden pár fordul elő. Próbáld ki az ábrán $m = 2$, $n = 4$ vagy $m = 4$, $n = 6$ beállítással!</p>
+</div>
+
+<h2>A szorzatjel</h2>
+<p>A $\varphi$ képletéhez hasznos lesz egy új jelölés. Az összegeknél már megismertük a $\sum$ jelet: $\sum_{i=1}^{k} a_i = a_1 + a_2 + \cdots + a_k$. Ugyanezt szorzásra is bevezetjük.</p>
+<div class="box def" data-title="szorzatjel ($\prod$)">
+  <p>Az $a_1, a_2, \ldots, a_k$ számok szorzatát így jelöljük:
+  $$\prod_{i=1}^{k} a_i = a_1 \cdot a_2 \cdots a_k.$$
+  A $\prod$ a görög nagy pí betű („produktum”, azaz szorzat). Alatta a futóindex és a kezdőérték, fölötte a végérték áll; az index helyett feltétel is állhat. Például $\prod_{p \mid n} a_p$ azt jelenti: vegyük $a_p$-t az $n$ <em>összes különböző prímosztójára</em>, és szorozzuk össze. Ha a szorzatban egyetlen tényező sincs (<strong>üres szorzat</strong>), az értéke megállapodás szerint $1$ (hasonlóan az üres összeget $0$-nak tekintjük).</p>
+</div>
+<p>Néhány példa:</p>
+<ul>
+  <li>$\prod_{i=1}^{n} i = 1 \cdot 2 \cdots n = n!$ és $\prod_{i=1}^{n} 2 = 2^n$;</li>
+  <li>$\prod_{p \mid 360} p = 2 \cdot 3 \cdot 5 = 30$ (a $360 = 2^3 \cdot 3^2 \cdot 5$ prímosztói, mindegyik egyszer!);</li>
+  <li>$\prod_{p \mid 1} p = 1$, mert az $1$-nek nincs prímosztója: üres szorzat.</li>
+</ul>
+<p>A szorzás felcserélhetősége és csoportosíthatósága miatt a $\sum$ szabályainak megvannak a „szorzatos” párjai:
+$$\prod_{i=1}^{k} a_i b_i = \prod_{i=1}^{k} a_i \cdot \prod_{i=1}^{k} b_i, \qquad \prod_{i=1}^{k} c\,a_i = c^k \prod_{i=1}^{k} a_i.$$</p>
+<div class="box example" data-title="teleszkopikus szorzat">
+  <p><strong>Feladat.</strong> Számítsuk ki a $\prod_{k=2}^{n} \left(1 - \frac{1}{k}\right)$ szorzatot!</p>
+  <p><strong>Megoldás.</strong> Minden tényező $\frac{k-1}{k}$, így
+  $$\prod_{k=2}^{n} \frac{k-1}{k} = \frac{1}{2} \cdot \frac{2}{3} \cdot \frac{3}{4} \cdots \frac{n-1}{n} = \frac{1}{n},$$
+  mert minden számláló egyszerűsíthető az előző tényező nevezőjével. Az ilyen szorzatot, amelyben a szomszédos tényezők egyszerűsítik egymást, <em>teleszkopikus szorzatnak</em> nevezzük (összegeknél ugyanígy beszélünk teleszkopikus összegről, ha a szomszédos tagok kiejtik egymást).</p>
+</div>
+<div class="box warn">
+  <p>A szorzatjel az összeadásra nem „szedhető szét”: $\prod (a_i + b_i) \ne \prod a_i + \prod b_i$ általában (például $(1+1)(1+1) = 4 \ne 1\cdot 1 + 1 \cdot 1$). És vigyázz: $\prod_{p \mid n}$ a <em>különböző</em> prímosztókon fut, nem a prímtényezős felbontás tényezőin multiplicitással.</p>
+</div>
+
+<h2>φ(n) képlete</h2>
+<div class="box thm" data-title="$\varphi(n)$ a prímtényezős felbontásból">
+  <p>Ha $n = p_1^{a_1} p_2^{a_2} \cdots p_r^{a_r}$ az $n \ge 1$ szám prímtényezős felbontása (különböző $p_i$ prímekkel, $a_i \ge 1$), akkor
+  $$\varphi(n) = \prod_{i=1}^{r} p_i^{a_i - 1}(p_i - 1) = n \prod_{p \mid n} \left(1 - \frac{1}{p}\right).$$</p>
+</div>
+<div class="box proof">
+  <p>A $p_1^{a_1}, \ldots, p_r^{a_r}$ prímhatványok páronként relatív prímek (nincs közös prímosztójuk), ezért a következmény szerint
+  $$\varphi(n) = \prod_{i=1}^{r} \varphi(p_i^{a_i}) = \prod_{i=1}^{r} p_i^{a_i-1}(p_i - 1).$$
+  A második alakhoz minden tényezőt átírunk: $p_i^{a_i-1}(p_i-1) = p_i^{a_i}\left(1 - \frac{1}{p_i}\right)$, és a $\prod p_i^{a_i} = n$ szorzatot kiemeljük. Az $n = 1$ esetben ($r = 0$) mindkét oldalon üres szorzat áll, és valóban $\varphi(1) = 1 = 1 \cdot 1$.</p>
+</div>
+<p>Példák:</p>
+$$\begin{aligned}
+\varphi(100) &= 100 \cdot \tfrac{1}{2} \cdot \tfrac{4}{5} = 40,\\
+\varphi(360) &= 360 \cdot \tfrac{1}{2} \cdot \tfrac{2}{3} \cdot \tfrac{4}{5} = 96,\\
+\varphi(1001) &= \varphi(7 \cdot 11 \cdot 13) = 6 \cdot 10 \cdot 12 = 720,\\
+\varphi(2026) &= \varphi(2 \cdot 1013) = 1 \cdot 1012 = 1012.
+\end{aligned}$$
+<p>(Az utolsónál tudni kell, hogy $1013$ prím: nem osztható a $\sqrt{1013} \lt 32$ alatti prímek egyikével sem.)</p>
+
+<div class="box note">
+  <p><strong>Hogyan érdemes gondolni a képletre?</strong> Az $n \prod_{p \mid n}(1 - \frac1p)$ alak szemléletesen azt mondja: az $1, \ldots, n$ számok $\frac1p$ része osztható $p$-vel; ha ezeket kihúzzuk, $1 - \frac1p$ rész marad, és a különböző prímekre ez a kihúzás „független”, így az arányok összeszorzódnak. A függetlenség pontos tartalma éppen a kínai maradéktétel. (A <a href="../6/6-kombinatorika-02.html">szita-formula</a> leckéjében ugyanezt a képletet egy másik úton, a bennfoglalás–kizárás elvével is levezetjük.)</p>
+</div>
+
+<p>A képlet néhány gyakran használt következménye:</p>
+<ul>
+  <li>$\varphi(n)/n$ csak $n$ különböző prímosztóin múlik, a kitevőkön nem: $\varphi(6)/6 = \varphi(12)/12 = \varphi(72)/72 = \frac13$.</li>
+  <li>Ha $p^a$ az $n$ felbontásában szereplő prímhatvány, akkor $\varphi(p^a) = p^{a-1}(p-1)$ osztója $\varphi(n)$-nek. Speciálisan $p \mid n \Rightarrow (p-1) \mid \varphi(n)$. Ez a $\varphi(n) = k$ típusú egyenletek fő eszköze.</li>
+  <li>$\varphi(n) \lt n$, ha $n \ge 2$, és $\varphi(n) = n - 1$ pontosan a prímekre.</li>
+</ul>
+
+<h2>Az Euler–Fermat-tétel</h2>
+<p>Most már pontosan ki tudjuk mondani és be tudjuk bizonyítani a bevezető sejtését.</p>
+<div class="box thm" data-title="Euler–Fermat-tétel">
+  <p>Ha $m$ pozitív egész, és $a$ olyan egész, amelyre $\lnko(a;\,m) = 1$, akkor
+  $$a^{\varphi(m)} \equiv 1 \pmod m.$$</p>
+</div>
+<div class="box proof">
+  <p>Legyen $r_1, r_2, \ldots, r_k$ egy redukált maradékrendszer modulo $m$; tudjuk, hogy $k = \varphi(m)$.</p>
+  <p><strong>1. lépés: szorzás $a$-val.</strong> Mivel $\lnko(a;\,m) = 1$, az <a href="../6/6-szamelmelet-01.html">előző leckékből</a> tudjuk, hogy $a r_1, a r_2, \ldots, a r_k$ is redukált maradékrendszer (ott $k_m$ elemű rendszerre bizonyítottuk, és $k_m = \varphi(m)$). Ez azt jelenti: minden $a r_i$ kongruens pontosan egy $r_j$-vel, és különböző $i$-khez különböző $j$ tartozik. A két számsor tehát ugyanazokat a maradékokat tartalmazza, csak más sorrendben.</p>
+  <p><strong>2. lépés: a szorzatok összevetése.</strong> A kongruenciákat összeszorozva (a sorrend a szorzatban nem számít)
+  $$\prod_{i=1}^{k} (a r_i) \equiv \prod_{j=1}^{k} r_j \pmod m,$$
+  azaz $R = r_1 r_2 \cdots r_k$ jelöléssel
+  $$a^k R \equiv R \pmod m.$$</p>
+  <p><strong>3. lépés: egyszerűsítés.</strong> Minden $r_j$ relatív prím $m$-hez, így a segédtétel 1. része szerint (ismételten alkalmazva) $R$ is az. Ezért a kongruencia $R$-rel egyszerűsíthető: $a^k \equiv 1 \pmod m$, vagyis $a^{\varphi(m)} \equiv 1 \pmod m$.</p>
+</div>
+
+<div class="box method" data-title="miért működik a bizonyítás?">
+  <p>Ugyanaz a trükk, mint a kis Fermat-tétel maradékrendszeres bizonyításában: <em>egy halmaz elemeinek szorzata nem változik, ha az elemeket összekeverjük</em>. Az $a$-val való szorzás összekeveri a redukált maradékokat, de közben minden tényezőhöz hozzátesz egy $a$-t – így a szorzat $a^{\varphi(m)}$-szeresére változik, miközben modulo $m$ ugyanaz marad. Prím modulusnál a redukált maradékrendszer az $1, \ldots, p-1$, most pedig – és ez az egyetlen új gondolat – a nem relatív prím maradékokat egyszerűen kihagyjuk, mert ezekkel nem lehetne egyszerűsíteni.</p>
+</div>
+
+<p>Prím modulusra $\varphi(p) = p - 1$, így az Euler–Fermat-tétel speciális esete a kis Fermat-tétel. A tétel közvetlen következményei:</p>
+<div class="box cor" data-title="a kitevő redukálása">
+  <p>Ha $\lnko(a;\,m) = 1$ és $N \equiv N' \pmod{\varphi(m)}$ ($N, N' \ge 0$), akkor $a^{N} \equiv a^{N'} \pmod m$. A kitevőt tehát modulo $\varphi(m)$ szabad redukálni.</p>
+</div>
+<div class="box cor" data-title="inverz hatvánnyal">
+  <p>Ha $\lnko(a;\,m) = 1$ és $m \ge 2$, akkor $a^{\varphi(m)-1}$ az $a$ inverze modulo $m$, hiszen $a \cdot a^{\varphi(m)-1} = a^{\varphi(m)} \equiv 1$.</p>
+</div>
+<p>Az első következmény az 5. szinten tanult kitevőredukálás tétele $p = \varphi(m)$ periódussal: ezután nem kell periódust keresgélni, az Euler–Fermat-tétel minden relatív prím alapra ad egyet. A második az euklideszi algoritmus mellett egy újabb módja az inverz kiszámításának (kis modulusra kényelmes, nagyra az euklideszi algoritmus gyorsabb).</p>
+
+<div class="box warn">
+  <ul>
+    <li><strong>A feltétel nélkül hamis.</strong> $2^{\varphi(10)} = 2^4 = 16 \equiv 6 \pmod{10}$. Ha $\lnko(a;\,m) \gt 1$, akkor egyetlen pozitív kitevős hatvány sem lehet $1$-gyel kongruens (a közös osztó osztaná $a^k - (a^k - 1) = 1$-et). Ilyenkor bontsuk a modulust relatív prím részekre (lásd a $2^{1000}$ példát).</li>
+    <li><strong>Nem $a^{m-1}$.</strong> Összetett $m$-re $a^{m-1} \equiv 1$ általában nem igaz ($3^9 \equiv 3 \pmod{10}$).</li>
+    <li><strong>A $\varphi(m)$ nem mindig a legkisebb jó kitevő.</strong> Modulo $12$ már $a^2 \equiv 1$, modulo $100$ a $7$-re már $7^4 \equiv 1$. Ez nem ellentmondás: a tétel csak azt állítja, hogy a $\varphi(m)$ <em>jó</em> kitevő (és így minden többszöröse is).</li>
+  </ul>
+</div>
+
+<div class="box history">
+  <p>Fermat 1640-ben egy levélben mondta ki a róla elnevezett kis tételt, bizonyítás nélkül. Az első közölt bizonyítás Euleré (1736-ban mutatta be, 1741-ben jelent meg; Leibniz korábbi bizonyítása kéziratban maradt), aki 1763-ban az általános modulusra is kiterjesztette – ehhez vezette be a $\varphi$-függvényt (ő még nem így jelölte). A $\varphi(n)$ jelölés Gausstól származik (<em>Disquisitiones Arithmeticae</em>, 1801), és ugyanott szerepel a lecke végén tárgyalt $\sum_{d \mid n}\varphi(d) = n$ azonosság is. Az angol <em>totient</em> elnevezést Sylvester adta 1879-ben.</p>
+</div>
+
+<details class="more"><summary>Kitekintés: az RSA-titkosítás</summary>
+  <p>Az internetes titkosítás egyik alapja az Euler–Fermat-tételre épül. Választunk két nagy $p$, $q$ prímet, $n = pq$, ekkor $\varphi(n) = (p-1)(q-1)$. Választunk egy $\varphi(n)$-hez relatív prím $e$ számot, és kiszámítjuk az inverzét modulo $\varphi(n)$: $ed \equiv 1 \pmod{\varphi(n)}$. Az $(n;\,e)$ pár nyilvános. Egy $x$ üzenet titkosítása $y \equiv x^e \pmod n$, a visszafejtés $y^d \equiv x^{ed} \equiv x \pmod n$, mert $ed = 1 + t\varphi(n)$ és (ha $\lnko(x;\,n) = 1$) $x^{t\varphi(n)} \equiv 1$. A $d$ kiszámításához $\varphi(n)$ kellene, ahhoz pedig $n$ prímtényezős felbontása – és nagy számokat felbontani ma nem tudunk gyorsan.</p>
+</details>
+
+<h2>Kidolgozott példák</h2>
+
+<div class="box example" data-title="$7^{7^7}$ két utolsó jegye">
+  <p><strong>Feladat.</strong> Mi a $7^{7^7}$ két utolsó jegye?</p>
+  <p><strong>Hogyan jöhetünk rá?</strong> A $100$-zal vett maradék kell. A kitevő óriási ($7^7 = 823\,543$), ezért a kitevőt kell kisebbre cserélni – az Euler–Fermat-tétel szerint modulo $\varphi(100)$. Most nem kell „észrevennünk” semmit, a módszer garantáltan működik.</p>
+  <p><strong>1. lépés: a modulus.</strong> $\lnko(7;\,100) = 1$ és $\varphi(100) = 40$, ezért $7^{40} \equiv 1 \pmod{100}$, és a kitevő modulo $40$ redukálható.</p>
+  <p><strong>2. lépés: a kitevő maradéka modulo $40$.</strong> Ez maga is hatvány maradéka: $7^7 \bmod 40$. Itt $7^2 = 49 \equiv 9$ és $7^4 \equiv 81 \equiv 1 \pmod{40}$, így
+  $$\begin{aligned}7^7 &= 7^4 \cdot 7^2 \cdot 7 \equiv 1 \cdot 9 \cdot 7\\ &= 63 \equiv 23 \pmod{40}.\end{aligned}$$
+  (Ha nem vesszük észre, hogy $7^4 \equiv 1$, akkor sincs baj: a $7$-es kitevő már kisebb $\varphi(40) = 16$-nál, itt nincs mit redukálni, és $7^7$ néhány szorzással kiszámolható modulo $40$. Nagyobb kitevőnél ezen a ponton lépne be ismét az Euler–Fermat-tétel, a $\varphi(40) = 16$ modulussal.)</p>
+  <p><strong>3. lépés: összerakás.</strong> A kitevő $\equiv 23 \pmod{40}$, ezért
+  $$7^{7^7} \equiv 7^{23} \pmod{100}.$$
+  Ismételt négyzetre emeléssel: $7^2 = 49$, $7^4 = 49^2 = 2401 \equiv 1 \pmod{100}$, így $7^{23} = (7^4)^5 \cdot 7^3 \equiv 343 \equiv 43 \pmod{100}$.</p>
+  <p>A két utolsó jegy: $43$ – egyezik azzal, amit az 5. szinten „szerencsés észrevétellel” kaptunk.</p>
+</div>
+
+<div class="box method" data-title="hatványtorony maradéka">
+  <p>Az $a^{b^c}$ maradékát modulo $m$ (ha $\lnko(a;\,m) = 1$) <strong>fentről lefelé</strong> számoljuk:</p>
+  <ol>
+    <li>számítsd ki $\varphi(m)$-et;</li>
+    <li>határozd meg a $b^c$ kitevő maradékát modulo $\varphi(m)$ – ez ugyanilyen feladat a kisebb $\varphi(m)$ modulussal (ha $\lnko(b;\,\varphi(m)) = 1$, ismét az Euler–Fermat-tétellel, különben a modulust bontva);</li>
+    <li>a kitevőt helyettesítsd ezzel a maradékkal.</li>
+  </ol>
+  <p>Mivel $\varphi(m) \lt m$, a modulusok lánca ($100 \to 40 \to 16 \to \ldots$) gyorsan elfogy.</p>
+</div>
+
+<div class="box example" data-title="$2^{1000}$ három utolsó jegye">
+  <p><strong>Feladat.</strong> Mi a $2^{1000}$ három utolsó jegye?</p>
+  <p><strong>Hogyan jöhetünk rá?</strong> Most $\lnko(2;\,1000) = 2$, az Euler–Fermat-tétel modulo $1000$ <em>nem</em> alkalmazható. A modulust két relatív prím részre bontjuk: $1000 = 8 \cdot 125$. Modulo $8$ a $2$ hatványai hamar $0$-vá válnak, modulo $125$ pedig a $2$ már relatív prím a modulushoz. A két eredményt a kínai maradéktétel rakja össze.</p>
+  <p><strong>Modulo $8$:</strong> $2^{1000} = 2^3 \cdot 2^{997} \equiv 0 \pmod 8$.</p>
+  <p><strong>Modulo $125$:</strong> $\varphi(125) = 100$ és $\lnko(2;\,125) = 1$, így $2^{1000} = (2^{100})^{10} \equiv 1 \pmod{125}$.</p>
+  <p><strong>Összerakás.</strong> Olyan $x$-et keresünk $0$ és $999$ között, amelyre $x \equiv 0 \pmod 8$ és $x \equiv 1 \pmod{125}$. Az utóbbi szerint $x \in \{1, 126, 251, 376, 501, 626, 751, 876\}$; ezek közül csak $376 = 8 \cdot 47$ osztható $8$-cal. (Rendszeresen: $x = 125t + 1 \equiv 5t + 1 \equiv 0 \pmod 8$, azaz $5t \equiv 7$, és $5$ inverze modulo $8$ önmaga, így $t \equiv 35 \equiv 3 \pmod 8$, $x = 376$.)</p>
+  <p>A három utolsó jegy: $376$.</p>
+  <p><strong>Mire figyeljünk?</strong> Hibás volna a kitevőt modulo $\varphi(1000) = 400$ redukálni: $1000 \equiv 200 \pmod{400}$, de ebből semmi sem következik a $2^{1000}$ és $2^{200}$ kapcsolatáról, mert a tétel feltétele nem teljesül. (Itt a két maradék valójában egyenlő, de ezt nem az Euler–Fermat-tétel mutatja: a fenti bontásból látszik, hogy $N \ge 3$ esetén $2^N \equiv 0 \pmod 8$, modulo $125$ pedig $2^N$ maradéka csak $N$ $100$-zal vett maradékán múlik, így $2^N$ maradéka modulo $1000$ is csak ezen. A gépies redukció viszont hibához vezethet: például $2^{400}$ helyett $2^0 = 1$-et kapnánk, ami nyilván rossz, hiszen $2^{400}$ páros.)</p>
+</div>
+
+<div class="box example" data-title="jobb kitevő a kínai maradéktétellel">
+  <p><strong>Feladat.</strong> Bizonyítsuk be, hogy ha $\lnko(a;\,10) = 1$, akkor $a^{100}$ három utolsó jegye $001$.</p>
+  <p><strong>Hogyan jöhetünk rá?</strong> Az Euler–Fermat-tétel modulo $1000$ csak $a^{400} \equiv 1$-et adja. A $100$-as kitevőhöz a modulust bontjuk: $1000 = 8 \cdot 125$, és a két részre <em>külön</em> nézzük a tételt.</p>
+  <p><strong>Megoldás.</strong> Mivel $a$ páratlan és nem osztható $5$-tel, $\lnko(a;\,8) = \lnko(a;\,125) = 1$.</p>
+  <ul>
+    <li>Modulo $125$: $\varphi(125) = 100$, így $a^{100} \equiv 1 \pmod{125}$.</li>
+    <li>Modulo $8$: $\varphi(8) = 4$, így $a^4 \equiv 1$, és $a^{100} = (a^4)^{25} \equiv 1 \pmod 8$.</li>
+  </ul>
+  <p>Tehát $125 \mid a^{100} - 1$ és $8 \mid a^{100} - 1$, és mivel $\lnko(8;\,125) = 1$, a szorzatuk is osztja: $1000 \mid a^{100} - 1$.</p>
+  <p><strong>Tanulság.</strong> Ha $m = m_1 m_2$ relatív prím tényezőkkel, akkor minden olyan kitevő jó, amely $\varphi(m_1)$-nek és $\varphi(m_2)$-nek is többszöröse – elég tehát $\lkkt(\varphi(m_1);\,\varphi(m_2))$, ami sokszor jóval kisebb $\varphi(m) = \varphi(m_1)\varphi(m_2)$-nél (itt $\lkkt(4;\,100) = 100$, szemben a $400$-zal).</p>
+</div>
+
+<div class="box example" data-title="csupa egyesből álló többszörös">
+  <p><strong>Feladat</strong> (klasszikus). Bizonyítsuk be, hogy minden $2$-höz és $5$-höz relatív prím $n$ pozitív egésznek van olyan többszöröse, amely csupa $1$-es számjegyből áll.</p>
+  <p><strong>Hogyan jöhetünk rá?</strong> A $k$ darab egyesből álló szám $\underbrace{11\ldots1}_{k} = \frac{10^k - 1}{9}$. Azt kell tehát elérni, hogy $10^k - 1$ osztható legyen $9n$-nel. Ez „$10^k \equiv 1$” alakú – Euler–Fermat-szag!</p>
+  <p><strong>Megoldás.</strong> Mivel $n$ nem osztható sem $2$-vel, sem $5$-tel, $\lnko(10;\,n) = 1$; és $\lnko(10;\,9) = 1$, így a segédtétel szerint $\lnko(10;\,9n) = 1$. Az Euler–Fermat-tétel szerint $k = \varphi(9n)$ választással
+  $$10^k \equiv 1 \pmod{9n},$$
+  azaz $10^k - 1 = 9n \cdot t$ valamilyen $t$ pozitív egészre. Ekkor $\underbrace{11\ldots1}_{k} = \frac{10^k-1}{9} = n \cdot t$, tehát a $k$ jegyű, csupa egyesből álló szám osztható $n$-nel.</p>
+  <p><strong>Mire figyeljünk?</strong> A $9$-es tényező nem hagyható el: $n \mid 10^k - 1$-ből csak $n \mid 9 \cdot \underbrace{11\ldots1}_{k}$ következne, ami $3 \mid n$ esetén kevés. (Például $n = 3$-ra $3 \mid 10^2 - 1 = 99$, de $3 \nmid 11$.) Az $n = 7$-re a bizonyítás $\varphi(63) = 36$ jegyű számot ad; a legkisebb ilyen a $111\,111 = 7 \cdot 15\,873$ – a tétel létezést garantál, a legkisebb megoldást nem.</p>
+</div>
+
+<div class="box example" data-title="a $\varphi(n) = 12$ egyenlet">
+  <p><strong>Feladat.</strong> Határozzuk meg az összes olyan $n$ pozitív egészet, amelyre $\varphi(n) = 12$!</p>
+  <p><strong>Hogyan jöhetünk rá?</strong> A $\varphi(n)$ a prímhatvány-tényezők $\varphi$-jének szorzata, és mindegyik ilyen tényező osztja $\varphi(n)$-et. Ez erősen korlátozza, milyen prímek és kitevők jöhetnek szóba.</p>
+  <p><strong>1. lépés: a lehetséges prímhatványok.</strong> Ha $p^a$ szerepel $n$ felbontásában, akkor $p^{a-1}(p-1) \mid 12$. Ebből $p - 1 \mid 12$, azaz $p - 1 \in \{1, 2, 3, 4, 6, 12\}$, a prímek közül $p \in \{2, 3, 5, 7, 13\}$. A $p^{a-1} \mid 12$ feltétel a kitevőt korlátozza: $2^{a-1} \mid 12$ miatt $a \le 3$; $3^{a-1} \mid 12$ miatt $a \le 2$; $5$, $7$, $13$ csak az első hatványon szerepelhet. A lehetséges tényezők:</p>
+  <table class="compact">
+    <thead><tr><th>$p^a$</th><td>$2$</td><td>$4$</td><td>$8$</td><td>$3$</td><td>$9$</td><td>$5$</td><td>$7$</td><td>$13$</td></tr></thead>
+    <tbody><tr><th>$\varphi(p^a)$</th><td>$1$</td><td>$2$</td><td>$4$</td><td>$2$</td><td>$6$</td><td>$4$</td><td>$6$</td><td>$12$</td></tr></tbody>
+  </table>
+  <p><strong>2. lépés: esetszétválasztás a legnagyobb prím szerint.</strong> Prímenként legfeljebb egy tényezőt választhatunk, és a $\varphi$-értékek szorzatának $12$-nek kell lennie.</p>
+  <ul>
+    <li>$13 \mid n$: a többi tényező szorzata $1$, tehát legfeljebb a $2$ szerepelhet még: $n = 13$ vagy $n = 26$.</li>
+    <li>$13 \nmid n$, $7 \mid n$: a maradék szorzat $2$; ez a $3$ (esetleg még a $2$-vel), vagy a $4$: $n = 21,\ 42,\ 28$.</li>
+    <li>$13, 7 \nmid n$, $5 \mid n$: a maradék szorzatnak $3$-nak kellene lennie, de a $2$-es és $3$-as tényezők $\varphi$-értékei ($1, 2, 4$ és $2, 6$) szorzataként $3$ nem áll elő. Nincs megoldás.</li>
+    <li>$n = 2^a 3^b$: a szorzat $12$ csak $\varphi(4)\cdot\varphi(9) = 2 \cdot 6$ lehet: $n = 36$.</li>
+  </ul>
+  <p><strong>Válasz:</strong> $n \in \{13, 21, 26, 28, 36, 42\}$. (Ellenőrzés: $\varphi(21) = 2 \cdot 6$, $\varphi(28) = 2 \cdot 6$, $\varphi(42) = 1 \cdot 2 \cdot 6$, $\varphi(36) = 2 \cdot 6$.)</p>
+</div>
+
+<h2>A Gauss-azonosság</h2>
+<p>Írjuk fel a $12$ osztóit és a $\varphi$-értékeiket: $\varphi(1) + \varphi(2) + \varphi(3) + \varphi(4) + \varphi(6) + \varphi(12) = 1 + 1 + 2 + 2 + 2 + 4 = 12$. Véletlen? Próbáljuk ki $n = 10$-re: $1 + 1 + 4 + 4 = 10$; $n = 9$-re: $1 + 2 + 6 = 9$. Úgy tűnik, az osztók $\varphi$-értékeinek összege mindig maga a szám. Hogy miért, azt egy szép ötlet mutatja meg: írjuk fel a $\frac{1}{12}, \frac{2}{12}, \ldots, \frac{12}{12}$ törteket, és egyszerűsítsük őket!</p>
+
+<figure class="svg">
+  <svg viewBox="4 0 394 160" role="img" aria-label="A k/12 törtek egyszerűsítve a 0 és 1 közötti számegyenesen, a nevező szerint színezve: 1/12, 1/6, 1/4, 1/3, 5/12, 1/2, 7/12, 2/3, 3/4, 5/6, 11/12, 1/1">
+    <line x1="20" y1="34" x2="380" y2="34" stroke="currentColor" stroke-width="1.5"/>
+    <g stroke="currentColor" stroke-width="1.5">
+      <line x1="20" y1="28" x2="20" y2="40"/><line x1="50" y1="28" x2="50" y2="40"/><line x1="80" y1="28" x2="80" y2="40"/><line x1="110" y1="28" x2="110" y2="40"/><line x1="140" y1="28" x2="140" y2="40"/><line x1="170" y1="28" x2="170" y2="40"/><line x1="200" y1="28" x2="200" y2="40"/><line x1="230" y1="28" x2="230" y2="40"/><line x1="260" y1="28" x2="260" y2="40"/><line x1="290" y1="28" x2="290" y2="40"/><line x1="320" y1="28" x2="320" y2="40"/><line x1="350" y1="28" x2="350" y2="40"/><line x1="380" y1="28" x2="380" y2="40"/>
+    </g>
+    <g font-size="14" fill="var(--fg-muted)" text-anchor="middle">
+      <text x="20" y="20">0</text><text x="50" y="20">1</text><text x="80" y="20">2</text><text x="110" y="20">3</text><text x="140" y="20">4</text><text x="170" y="20">5</text><text x="200" y="20">6</text><text x="230" y="20">7</text><text x="260" y="20">8</text><text x="290" y="20">9</text><text x="320" y="20">10</text><text x="350" y="20">11</text><text x="380" y="20">12</text>
+    </g>
+    <g font-size="16" text-anchor="middle">
+      <g fill="var(--purple)"><text x="50" y="60">1</text><text x="50" y="84">12</text></g>
+      <g fill="var(--orange)"><text x="80" y="60">1</text><text x="80" y="84">6</text></g>
+      <g fill="var(--green)"><text x="110" y="60">1</text><text x="110" y="84">4</text></g>
+      <g fill="var(--blue)"><text x="140" y="60">1</text><text x="140" y="84">3</text></g>
+      <g fill="var(--purple)"><text x="170" y="60">5</text><text x="170" y="84">12</text></g>
+      <g fill="var(--red)"><text x="200" y="60">1</text><text x="200" y="84">2</text></g>
+      <g fill="var(--purple)"><text x="230" y="60">7</text><text x="230" y="84">12</text></g>
+      <g fill="var(--blue)"><text x="260" y="60">2</text><text x="260" y="84">3</text></g>
+      <g fill="var(--green)"><text x="290" y="60">3</text><text x="290" y="84">4</text></g>
+      <g fill="var(--orange)"><text x="320" y="60">5</text><text x="320" y="84">6</text></g>
+      <g fill="var(--purple)"><text x="350" y="60">11</text><text x="350" y="84">12</text></g>
+      <g fill="currentColor"><text x="380" y="60">1</text><text x="380" y="84">1</text></g>
+    </g>
+    <g stroke-width="1.5">
+      <line x1="39" y1="66" x2="61" y2="66" stroke="var(--purple)"/><line x1="71" y1="66" x2="89" y2="66" stroke="var(--orange)"/><line x1="101" y1="66" x2="119" y2="66" stroke="var(--green)"/><line x1="131" y1="66" x2="149" y2="66" stroke="var(--blue)"/><line x1="159" y1="66" x2="181" y2="66" stroke="var(--purple)"/><line x1="191" y1="66" x2="209" y2="66" stroke="var(--red)"/><line x1="219" y1="66" x2="241" y2="66" stroke="var(--purple)"/><line x1="251" y1="66" x2="269" y2="66" stroke="var(--blue)"/><line x1="281" y1="66" x2="299" y2="66" stroke="var(--green)"/><line x1="311" y1="66" x2="329" y2="66" stroke="var(--orange)"/><line x1="339" y1="66" x2="361" y2="66" stroke="var(--purple)"/><line x1="371" y1="66" x2="389" y2="66" stroke="currentColor"/>
+    </g>
+    <g font-size="15">
+      <text x="8" y="120" fill="currentColor">nevező 1: 1 db</text>
+      <text x="138" y="120" fill="var(--red)">nevező 2: 1 db</text>
+      <text x="268" y="120" fill="var(--blue)">nevező 3: 2 db</text>
+      <text x="8" y="148" fill="var(--green)">nevező 4: 2 db</text>
+      <text x="138" y="148" fill="var(--orange)">nevező 6: 2 db</text>
+      <text x="268" y="148" fill="var(--purple)">nevező 12: 4 db</text>
+    </g>
+  </svg>
+  <figcaption>Fent a $k$ számláló, alatta a $\frac{k}{12}$ tört egyszerűsített alakja. Minden $d \mid 12$ nevező pontosan $\varphi(d)$-szer fordul elő: a $d$ nevezőjű tovább nem egyszerűsíthető törtek számlálói éppen a $d$-hez relatív prím $1 \le a \le d$ számok. Összesen $1 + 1 + 2 + 2 + 2 + 4 = 12$ tört.</figcaption>
+</figure>
+
+<div class="box thm" data-title="Gauss-azonosság">
+  <p>Minden $n$ pozitív egészre
+  $$\sum_{d \mid n} \varphi(d) = n,$$
+  ahol az összegzés $n$ összes pozitív osztóján fut.</p>
+</div>
+<div class="box proof">
+  <p><strong>1. bizonyítás (törtekkel).</strong> Tekintsük az $n$ darab $\frac{k}{n}$ törtet, $k = 1, 2, \ldots, n$, és mindegyiket egyszerűsítsük tovább nem egyszerűsíthető alakra: $\frac{k}{n} = \frac{a}{d}$, ahol $\lnko(a;\,d) = 1$. Ekkor:</p>
+  <ul>
+    <li>$d \mid n$, hiszen az egyszerűsítés a nevezőt $n$ egy osztójával, $\lnko(k;\,n)$-nel osztja: $d = n / \lnko(k;\,n)$;</li>
+    <li>$1 \le a \le d$, mert $0 \lt \frac{k}{n} \le 1$.</li>
+  </ul>
+  <p>Megfordítva: ha $d \mid n$, $1 \le a \le d$ és $\lnko(a;\,d) = 1$, akkor $\frac{a}{d} = \frac{a \cdot (n/d)}{n}$ a listán szerepel, $k = a \cdot \frac{n}{d}$-vel. Mivel egy tört tovább nem egyszerűsíthető alakja egyértelmű, a $\frac{k}{n}$ törtek és az ilyen $(a;\,d)$ párok között kölcsönösen egyértelmű megfeleltetés van. Adott $d$-hez $\varphi(d)$ darab megfelelő $a$ tartozik, ezért a párok száma $\sum_{d \mid n}\varphi(d)$, a törteké pedig $n$.</p>
+  <p><strong>2. bizonyítás (a legnagyobb közös osztó szerint csoportosítva).</strong> Osszuk csoportokra az $1, 2, \ldots, n$ számokat aszerint, hogy mennyi az $n$-nel vett legnagyobb közös osztójuk! Ez az érték $n$ valamelyik $g$ osztója. Melyik $k$-kra lesz $\lnko(k;\,n) = g$? Ekkor $k = g j$, ahol $1 \le j \le \frac{n}{g}$, és
+  $$\lnko(gj;\,n) = g \cdot \lnko\!\left(j;\,\tfrac{n}{g}\right),$$
+  így $\lnko(gj;\,n) = g$ pontosan akkor, ha $\lnko\!\left(j;\,\frac{n}{g}\right) = 1$.
+  (Az első egyenlőség: legyen $e = \lnko\!\left(j;\,\frac ng\right)$. Ekkor $ge$ közös osztója $gj$-nek és $n = g \cdot \frac ng$-nek. Másrészt az lnko lineáris kombinációként való előállítása szerint $e = jx + \frac ng\, y$ alkalmas $x$, $y$ egészekkel, így $ge = (gj)x + ny$; ezért $gj$ és $n$ minden közös osztója osztja $ge$-t. Tehát $ge$ a legnagyobb közös osztó.) Tehát a $g$-hez tartozó csoport $\varphi(n/g)$ elemű, és
+  $$n = \sum_{g \mid n} \varphi\!\left(\frac{n}{g}\right) = \sum_{d \mid n} \varphi(d),$$
+  mert amikor $g$ befutja $n$ osztóit, $d = n/g$ is pontosan egyszer befutja őket.</p>
+</div>
+<div class="box note">
+  <p>A második bizonyítás egy gyakran használható általános elvet mutat: <em>az $1, \ldots, n$ számokat az $\lnko(k;\,n)$ szerint csoportosítva a $g$-hez tartozó csoport elemszáma $\varphi(n/g)$.</em> Ezzel számos „$\lnko$-os összeg” kiszámítható (lásd a feladatokat). A Gauss-azonosság a primitív gyökök létezésének bizonyításában is kulcsszerepet kap majd (7. szint).</p>
+</div>
+
+<h2>Gyakori hibák</h2>
+<div class="box warn">
+  <ul>
+    <li><strong>$\varphi(mn) = \varphi(m)\varphi(n)$ feltétel nélkül.</strong> Csak relatív prím $m$, $n$ esetén igaz: $\varphi(4) = 2 \ne \varphi(2)^2$.</li>
+    <li><strong>$\varphi(p^k)$ elszámolása.</strong> $\varphi(p^k) = p^{k-1}(p-1)$, nem $(p-1)^k$ és nem $p^k - 1$.</li>
+    <li><strong>A kitevő redukálása rossz modulussal.</strong> Modulo $m$ a kitevőt modulo $\varphi(m)$ (vagy egy másik bizonyítottan jó kitevő szerint) szabad redukálni, nem modulo $m$.</li>
+    <li><strong>Euler–Fermat nem relatív prím alapra.</strong> Ha $\lnko(a;\,m) \gt 1$, a tétel nem alkalmazható – bontsd a modulust relatív prím tényezőkre, és a kínai maradéktétellel rakd össze.</li>
+    <li><strong>A $\prod_{p \mid n}$ félreolvasása.</strong> A szorzat $n$ különböző prímosztóin fut: $\varphi(8) = 8 \cdot \frac12 = 4$, nem $8 \cdot (\frac12)^3$.</li>
+  </ul>
+</div>
+
+<h2>Feladatok</h2>
+
+<div class="exercise" data-difficulty="1">
+  <p>Melyik állítás igaz? (Több is lehet.)</p>
+  <ul class="mc">
+    <li>Minden $m$, $n$ pozitív egészre $\varphi(mn) = \varphi(m)\varphi(n)$.</li>
+    <li data-correct>Minden $p$ prímre $\varphi(p^2) = p^2 - p$.</li>
+    <li data-correct>Ha $\lnko(a;\,15) = 1$, akkor $a^8 \equiv 1 \pmod{15}$.</li>
+    <li>$2^{\varphi(12)} \equiv 1 \pmod{12}$.</li>
+    <li data-correct>Ha $n \ge 2$ és $\varphi(n) = n - 1$, akkor $n$ prím.</li>
+  </ul>
+  <details class="solution">
+    <p>1. Hamis: $\varphi(2 \cdot 2) = 2 \ne 1 = \varphi(2)\varphi(2)$; a szorzási szabályhoz relatív prím tényezők kellenek.</p>
+    <p>2. Igaz: $\varphi(p^2) = p^{2-1}(p-1) = p^2 - p$.</p>
+    <p>3. Igaz: $\varphi(15) = \varphi(3)\varphi(5) = 2 \cdot 4 = 8$, és az Euler–Fermat-tétel alkalmazható.</p>
+    <p>4. Hamis: $\varphi(12) = 4$, és $2^4 = 16 \equiv 4 \pmod{12}$. A tétel feltétele ($\lnko(2;\,12) = 1$) nem teljesül.</p>
+    <p>5. Igaz: ha $n$ összetett, $n = de$ ($1 \lt d \lt n$), akkor a $d$ szám nem relatív prím $n$-hez, így $\varphi(n) \le n - 2$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="1">
+  <p>Számítsd ki $\varphi(10!)$ értékét!</p>
+  <div class="check" data-answer="829440" data-label="$\varphi(10!) =$"></div>
+  <details class="hint"><p>A $10!$ prímosztói pontosan a $10$-nél nem nagyobb prímek. A képlet $n\prod(1 - \frac1p)$ alakja itt kényelmesebb, mint a prímtényezős felbontás felírása.</p></details>
+  <details class="solution">
+    <p>$10! = 3\,628\,800$, prímosztói $2, 3, 5, 7$. A képlet szerint
+    $$\begin{aligned}\varphi(10!) &= 10! \cdot \frac12 \cdot \frac23 \cdot \frac45 \cdot \frac67\\ &= 3\,628\,800 \cdot \frac{48}{210}\\ &= 17\,280 \cdot 48 = 829\,440.\end{aligned}$$
+    (Ellenőrzésként a felbontásból: $10! = 2^8 \cdot 3^4 \cdot 5^2 \cdot 7$, így $\varphi(10!) = 2^7 \cdot (3^3 \cdot 2) \cdot (5 \cdot 4) \cdot 6 = 128 \cdot 54 \cdot 20 \cdot 6 = 829\,440$.)</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="1">
+  <p>Számítsd ki a $\displaystyle\prod_{k=2}^{100}\left(1 - \frac{1}{k^2}\right)$ szorzatot!</p>
+  <div class="check" data-answer="101/200"></div>
+  <details class="hint"><p>$1 - \frac{1}{k^2} = \frac{(k-1)(k+1)}{k \cdot k}$. Bontsd a szorzatot két teleszkopikus szorzatra!</p></details>
+  <details class="solution">
+    <p>A nevezetes azonosság szerint $1 - \frac{1}{k^2} = \frac{k^2 - 1}{k^2} = \frac{k-1}{k} \cdot \frac{k+1}{k}$. A szorzatjel szabálya szerint
+    $$\prod_{k=2}^{n}\left(1 - \frac{1}{k^2}\right) = \prod_{k=2}^{n} \frac{k-1}{k} \cdot \prod_{k=2}^{n} \frac{k+1}{k}.$$
+    Az első tényező (a kidolgozott példa szerint) $\frac1n$, a második $\frac32 \cdot \frac43 \cdots \frac{n+1}{n} = \frac{n+1}{2}$. Így a szorzat $\frac{n+1}{2n}$, $n = 100$-ra $\frac{101}{200}$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="1">
+  <p>Mi a $3^{2026}$ két utolsó jegye? (Kétjegyű számként írd be.)</p>
+  <div class="check" data-answer="29"></div>
+  <details class="solution">
+    <p>$\lnko(3;\,100) = 1$ és $\varphi(100) = 40$, így a kitevő modulo $40$ redukálható: $2026 = 50 \cdot 40 + 26$, tehát $3^{2026} \equiv 3^{26} \pmod{100}$. Ismételt szorzással: $3^5 = 243 \equiv 43$, $3^{10} \equiv 43^2 = 1849 \equiv 49$, $3^{20} \equiv 49^2 = 2401 \equiv 1 \pmod{100}$. Így $3^{26} = 3^{20} \cdot 3^6 \equiv 729 \equiv 29 \pmod{100}$. A két utolsó jegy: $29$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Oldd meg a $7x \equiv 3 \pmod{40}$ kongruenciát az Euler–Fermat-tétel segítségével (a $7$ inverzét hatványként keresd)! Add meg a megoldás legkisebb nemnegatív képviselőjét!</p>
+  <div class="check" data-answer="29" data-label="$x \equiv$" data-unit="(mod 40)"></div>
+  <details class="solution">
+    <p>$\varphi(40) = \varphi(8)\varphi(5) = 4 \cdot 4 = 16$, és $\lnko(7;\,40) = 1$, így a $7$ inverze $7^{15}$. Modulo $40$: $7^2 = 49 \equiv 9$, $7^4 \equiv 81 \equiv 1$, tehát $7^{15} = (7^4)^3 \cdot 7^3 \equiv 343 \equiv 23 \pmod{40}$. (Ellenőrzés: $7 \cdot 23 = 161 = 4 \cdot 40 + 1$.) A kongruenciát $23$-mal szorozva
+    $$x \equiv 3 \cdot 23 = 69 \equiv 29 \pmod{40}.$$
+    Ellenőrzés: $7 \cdot 29 = 203 = 5 \cdot 40 + 3$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="bizonyítás">
+  <p>a) Mennyi az $1$ és $100$ közötti, $100$-hoz relatív prím számok összege?<br>
+  b) Bizonyítsd be, hogy $n \ge 2$ esetén az $1, \ldots, n$ számok közül az $n$-hez relatív prímek összege $\frac{n\,\varphi(n)}{2}$, és hogy $n \ge 3$ esetén $\varphi(n)$ páros!</p>
+  <div class="check" data-answer="2000" data-label="a)"></div>
+  <details class="hint"><p>Ha $k$ relatív prím $n$-hez, akkor $n - k$ is. Párosítsd össze őket!</p></details>
+  <details class="solution">
+    <p>b) Ha $1 \le k \le n - 1$, akkor $\lnko(n - k;\,n) = \lnko(k;\,n)$ (egy szám pontosan akkor osztója $k$-nak és $n$-nek, ha $n-k$-nak és $n$-nek). Ezért a $k \mapsto n - k$ párosítás az $n$-hez relatív prím számokat egymásba viszi, és minden párban az összeg $n$.</p>
+    <p>Lehet-e $k = n - k$, azaz $k = \frac n2$? Ekkor $\lnko(\frac n2;\,n) = \frac n2$, ami csak $n = 2$-re $1$. Tehát $n \ge 3$ esetén a relatív prím számok valódi párokra bomlanak: $\varphi(n)$ páros, és az összeg $\frac{\varphi(n)}{2}$ pár, mindegyik $n$ összegű, azaz $\frac{n\,\varphi(n)}{2}$. Az $n = 2$ esetben az egyetlen szám az $1$, és $\frac{2 \cdot 1}{2} = 1$, így a képlet ekkor is igaz.</p>
+    <p>a) $n = 100$, $\varphi(100) = 40$: az összeg $\frac{100 \cdot 40}{2} = 2000$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Mely $n$ pozitív egészekre teljesül $\varphi(2n) = \varphi(n)$?</p>
+  <ul class="mc">
+    <li data-correct>pontosan a páratlan $n$-ekre</li>
+    <li>pontosan a páros $n$-ekre</li>
+    <li>pontosan a prímekre</li>
+    <li>egyetlen $n$-re sem</li>
+  </ul>
+  <details class="solution">
+    <p>Írjuk $n$-et $n = 2^a u$ alakba, ahol $u$ páratlan és $a \ge 0$.</p>
+    <p>Ha $a = 0$ ($n$ páratlan), akkor $\lnko(2;\,n) = 1$, így $\varphi(2n) = \varphi(2)\varphi(n) = \varphi(n)$.</p>
+    <p>Ha $a \ge 1$, akkor a multiplikativitás szerint $\varphi(2n) = \varphi(2^{a+1})\varphi(u) = 2^a \varphi(u)$, míg $\varphi(n) = \varphi(2^a)\varphi(u) = 2^{a-1}\varphi(u)$. Tehát $\varphi(2n) = 2\varphi(n) \ne \varphi(n)$, mert $\varphi(n) \ge 1$.</p>
+    <p>Az egyenlőség tehát pontosan a páratlan $n$-ekre teljesül.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="bizonyítás">
+  <p>Bizonyítsd be, hogy ha $n$ pozitív egész és $\lnko(a;\,n) = 1$, akkor $n \mid a^{n!} - 1$. Speciálisan minden páratlan $n$ osztója $2^{n!} - 1$-nek.</p>
+  <details class="hint"><p>Milyen kapcsolatban áll $\varphi(n)$ és $n!$?</p></details>
+  <details class="solution">
+    <p>$1 \le \varphi(n) \le n$, tehát $\varphi(n)$ az $1, 2, \ldots, n$ számok egyike, így osztója $n! = 1 \cdot 2 \cdots n$-nek: $n! = \varphi(n) \cdot t$ valamilyen $t$ pozitív egészre. Az Euler–Fermat-tétel szerint
+    $$a^{n!} = \left(a^{\varphi(n)}\right)^{t} \equiv 1^t = 1 \pmod n.$$
+    Páratlan $n$-re $\lnko(2;\,n) = 1$, ebből a második állítás.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Mi a $7^{7^7}$ <em>három</em> utolsó jegye? (Háromjegyű számként írd be.)</p>
+  <div class="check" data-answer="343"></div>
+  <details class="hint"><p>Két út is van: $\varphi(1000) = 400$, és ehhez a $7^7$ maradéka modulo $400$ kell; vagy a kidolgozott példa szerint $7^{100} \equiv 1 \pmod{1000}$, és akkor a kitevő maradéka modulo $100$ elég.</p></details>
+  <details class="solution">
+    <p><strong>A kitevő.</strong> A kidolgozott példa szerint $7^{100} \equiv 1 \pmod{1000}$ (mert $\lnko(7;\,10) = 1$), ezért a kitevőt modulo $100$ redukálhatjuk. $7^7 \bmod 100$: $7^4 = 2401 \equiv 1 \pmod{100}$, így $7^7 \equiv 7^3 = 343 \equiv 43 \pmod{100}$. Tehát $7^{7^7} \equiv 7^{43} \pmod{1000}$.</p>
+    <p><strong>A kis hatvány.</strong> $7^4 = 2401 \equiv 401 \pmod{1000}$. A binomiális tétel szerint $401^k = (1 + 400)^k = 1 + 400k + \binom{k}{2}400^2 + \ldots$, és $400^2 = 160\,000$ osztható $1000$-rel, ezért $401^k \equiv 1 + 400k \pmod{1000}$. Így $7^{20} = (7^4)^5 \equiv 1 + 2000 \equiv 1 \pmod{1000}$, és
+    $$7^{43} = (7^{20})^2 \cdot 7^3 \equiv 343 \pmod{1000}.$$</p>
+    <p>A három utolsó jegy: $343$. (A $\varphi(1000) = 400$ úton: $7^7 = 823\,543 \equiv 343 \pmod{400}$, és $7^{343} = (7^{20})^{17}\cdot 7^3 \equiv 343$ – ugyanaz.)</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="klasszikus">
+  <p>Bizonyítsd be, hogy a $\varphi(n) = 14$ egyenletnek nincs megoldása a pozitív egészek körében! (A $14$ a legkisebb páros szám, amely nem értéke a $\varphi$-függvénynek.)</p>
+  <details class="hint"><p>A $7$ prím osztja $\varphi(n)$-et. Melyik prímhatvány-tényező $\varphi$-je „hozhatja be” a $7$-et?</p></details>
+  <details class="solution">
+    <p>Tegyük fel, hogy $\varphi(n) = 14$, és legyen $n = \prod p_i^{a_i}$. Ekkor $14 = \prod \varphi(p_i^{a_i}) = \prod p_i^{a_i-1}(p_i - 1)$. Mivel $7$ prím és osztja ezt a szorzatot, osztja valamelyik tényezőjét: van olyan $p^a$ tényező, amelyre $7 \mid p^{a-1}(p-1)$. Két eset van.</p>
+    <ul>
+      <li>$7 \mid p^{a-1}$: ekkor $p = 7$ és $a \ge 2$. De akkor $\varphi(7^a) = 7^{a-1} \cdot 6$ osztója volna $14$-nek, ami lehetetlen, mert $6 \nmid 14$.</li>
+      <li>$7 \mid p - 1$: mivel $\varphi(p^a)$ osztja $14$-et, $p - 1 \mid 14$ is igaz. Így $p - 1$ olyan osztója $14$-nek, amely osztható $7$-tel: $p - 1 \in \{7, 14\}$, azaz $p \in \{8, 15\}$ – egyik sem prím.</li>
+    </ul>
+    <p>Mindkét eset ellentmondásra vezet, tehát nincs megoldás. (A $\varphi$ kisebb páros értékei: $2 = \varphi(3)$, $4 = \varphi(5)$, $6 = \varphi(7)$, $8 = \varphi(15)$, $10 = \varphi(11)$, $12 = \varphi(13)$.)</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="klasszikus">
+  <p>Határozd meg az összes olyan $n$ pozitív egészet, amelyre $\varphi(n) \mid n$!</p>
+  <details class="hint"><p>Hasonlítsd össze, hányszor szerepel a $2$ prímtényezőként $n$-ben és $\varphi(n)$-ben! Minden páratlan $p$ prímosztó egy páros $p-1$ tényezőt ad $\varphi(n)$-hez.</p></details>
+  <details class="solution">
+    <p><strong>Sejtés kis esetekből:</strong> $1, 2, 4, 6, 8, 12, 16, 18, 24, \ldots$ – úgy tűnik, a $2$-hatványok és a $2^a3^b$ alakú számok.</p>
+    <p><strong>Páratlan $n$.</strong> $n = 1$ jó ($\varphi(1) = 1$). Ha $n \ge 3$ páratlan, akkor $\varphi(n)$ páros (lásd a korábbi feladatot), páros szám pedig nem osztója páratlannak. Nincs több páratlan megoldás.</p>
+    <p><strong>Páros $n$.</strong> Legyen $n = 2^a u$, $a \ge 1$, $u$ páratlan, és legyen $u$-nak $r$ különböző prímosztója. Ekkor
+    $$\varphi(n) = 2^{a-1} \cdot \prod_{p \mid u} p^{b_p - 1}(p - 1),$$
+    ahol $b_p$ a $p$ kitevője. Minden $p - 1$ páros, így $\varphi(n)$-ben a $2$ kitevője legalább $a - 1 + r$, $n$-ben pontosan $a$. A $\varphi(n) \mid n$ feltételből $a - 1 + r \le a$, azaz $r \le 1$.</p>
+    <ul>
+      <li>$r = 0$: $n = 2^a$, $\varphi(n) = 2^{a-1} \mid 2^a$. Minden ilyen $n$ jó.</li>
+      <li>$r = 1$: $n = 2^a p^b$, $\varphi(n) = 2^{a-1}p^{b-1}(p-1)$, így $\frac{n}{\varphi(n)} = \frac{2p}{p-1}$. Ez akkor egész, ha $p - 1 \mid 2p$. Mivel $\lnko(p - 1;\,p) = 1$, ebből $p - 1 \mid 2$, és $p$ páratlan prím, tehát $p = 3$. Ekkor $\frac{n}{\varphi(n)} = 3$, valóban egész.</li>
+    </ul>
+    <p><strong>Válasz:</strong> $n = 1$, $n = 2^a$ ($a \ge 1$) és $n = 2^a 3^b$ ($a, b \ge 1$).</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="bizonyítás">
+  <p>Bizonyítsd be, hogy minden $n$ pozitív egészre $\varphi(n) \ge \sqrt{n/2}$. Ennek alapján indokold meg, hogy a $\varphi(n) = 14$ egyenlet megoldásait elég lenne $n \le 392$ között keresni!</p>
+  <details class="hint"><p>Elég prímhatványokra belátni, hogy $\varphi(p^a) \ge \sqrt{p^a}$, egyetlen kivétellel. Melyikkel?</p></details>
+  <details class="solution">
+    <p><strong>Prímhatványokra.</strong> Megmutatjuk, hogy $\varphi(p^a) = p^{a-1}(p-1) \ge \sqrt{p^a}$, kivéve ha $p^a = 2$. Mindkét oldal pozitív, így négyzetre emelve az állítás: $p^{2a-2}(p-1)^2 \ge p^a$, azaz $p^{a-2}(p-1)^2 \ge 1$.</p>
+    <ul>
+      <li>Ha $a \ge 2$, akkor $p^{a-2} \ge 1$ és $(p-1)^2 \ge 1$, kész.</li>
+      <li>Ha $a = 1$, a feltétel $(p - 1)^2 \ge p$, azaz $p^2 - 3p + 1 \ge 0$, vagyis $p(p - 3) + 1 \ge 0$. Ez $p \ge 3$-ra igaz; $p = 2$-re hamis: $\varphi(2) = 1 \lt \sqrt 2$. Ekkor viszont $\varphi(2) = 1 = \sqrt{2/2}$.</li>
+    </ul>
+    <p><strong>Összeszorozva.</strong> A multiplikativitás szerint $\varphi(n) = \prod \varphi(p_i^{a_i})$. Ha a $2$ nem pontosan az első hatványon szerepel $n$-ben, akkor minden tényező legalább $\sqrt{p_i^{a_i}}$, így $\varphi(n) \ge \sqrt n \ge \sqrt{n/2}$. Ha $n = 2u$, $u$ páratlan, akkor $\varphi(n) = \varphi(2)\varphi(u) \ge 1 \cdot \sqrt{u} = \sqrt{n/2}$.</p>
+    <p><strong>Alkalmazás.</strong> Ha $\varphi(n) = 14$, akkor $14 \ge \sqrt{n/2}$, azaz $n \le 2 \cdot 14^2 = 392$. A $\varphi(n) = k$ egyenletnek tehát mindig csak véges sok megoldása van, és ezek számítógéppel (vagy türelemmel) végigpróbálhatók.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="3">
+  <p>Számítsd ki az $\displaystyle\sum_{k=1}^{100} \lnko(k;\,100)$ összeget!</p>
+  <div class="check" data-answer="520"></div>
+  <details class="hint"><p>Csoportosítsd a $k$ számokat az $\lnko(k;\,100)$ értéke szerint, ahogy a Gauss-azonosság második bizonyításában! Hány $k$-ra lesz $\lnko(k;\,100) = g$?</p></details>
+  <details class="solution">
+    <p>A Gauss-azonosság második bizonyítása szerint pontosan $\varphi(n/g)$ olyan $k$ van ($1 \le k \le n$), amelyre $\lnko(k;\,n) = g$. Ezért általában
+    $$\sum_{k=1}^{n} \lnko(k;\,n) = \sum_{g \mid n} g \cdot \varphi\!\left(\frac{n}{g}\right).$$
+    A $100$ osztói és a hozzájuk tartozó értékek:</p>
+    <table class="compact">
+      <thead><tr><th>$g$</th><td>$1$</td><td>$2$</td><td>$4$</td><td>$5$</td><td>$10$</td><td>$20$</td><td>$25$</td><td>$50$</td><td>$100$</td></tr></thead>
+      <tbody>
+        <tr><th>$\varphi(100/g)$</th><td>$40$</td><td>$20$</td><td>$20$</td><td>$8$</td><td>$4$</td><td>$4$</td><td>$2$</td><td>$1$</td><td>$1$</td></tr>
+        <tr><th>szorzat</th><td>$40$</td><td>$40$</td><td>$80$</td><td>$40$</td><td>$40$</td><td>$80$</td><td>$50$</td><td>$50$</td><td>$100$</td></tr>
+      </tbody>
+    </table>
+    <p>Az összeg $40 + 40 + 80 + 40 + 40 + 80 + 50 + 50 + 100 = 520$. (A második sor összege $40 + 20 + 20 + 8 + 4 + 4 + 2 + 1 + 1 = 100$ – éppen a Gauss-azonosság.)</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="IMO 1971/3">
+  <p>Bizonyítsd be, hogy a $2^k - 3$ ($k = 2, 3, 4, \ldots$) alakú számok között van végtelen sok olyan, amelyek közül bármely kettő relatív prím!</p>
+  <details class="hint"><p>Építsd a halmazt lépésenként! Ha már megvan néhány páronként relatív prím elem, legyen $N$ a szorzatuk. Milyen $k$-ra lesz $2^k \equiv 1 \pmod N$, és mit jelent ez $2^k - 3$-ra?</p></details>
+  <details class="solution">
+    <p>Lépésenként konstruálunk egy végtelen sorozatot. Kezdjük az $a_1 = 2^3 - 3 = 5$ számmal ($k_1 = 3$).</p>
+    <p><strong>Az indukciós lépés.</strong> Tegyük fel, hogy már megvannak az $a_1 = 2^{k_1} - 3, \ldots, a_r = 2^{k_r} - 3$ számok, amelyek páronként relatív prímek, és $3 \le k_1 \lt \ldots \lt k_r$. Mindegyik páratlan (páros szám mínusz $3$), így a szorzatuk, $N = a_1 a_2 \cdots a_r$ is páratlan, tehát $\lnko(2;\,N) = 1$. Az Euler–Fermat-tétel szerint $2^{\varphi(N)} \equiv 1 \pmod N$, így minden $k = t\,\varphi(N)$ ($t \ge 1$) kitevőre is $2^k \equiv 1 \pmod N$. Válasszunk ilyen $k$-t, amely nagyobb $k_r$-nél, és legyen $a_{r+1} = 2^k - 3$.</p>
+    <p>Ekkor $a_{r+1} \equiv 1 - 3 = -2 \pmod N$, tehát $a_{r+1} = -2 + qN$ valamilyen $q$ egészre. Ha $d$ közös osztója $a_{r+1}$-nek és $N$-nek, akkor $d \mid qN - a_{r+1} = 2$; de $N$ páratlan, így $d = 1$. Vagyis $\lnko(a_{r+1};\,N) = 1$, és a segédtétel szerint $a_{r+1}$ minden $a_i$-hez relatív prím ($i \le r$), hiszen $a_i \mid N$. Mivel $k \gt k_r$, az új szám nagyobb az eddigieknél, tehát valóban új elem.</p>
+    <p>Az eljárás soha nem akad el, így végtelen sok, páronként relatív prím $2^k - 3$ alakú számot kapunk.</p>
+    <p><strong>Hogyan jöhetünk rá?</strong> Azt akarjuk, hogy az új szám minden eddigivel relatív prím legyen – ehhez elég, ha modulo $N$ „kicsi és ártalmatlan” maradékot ad. A $2^k$ maradékát az Euler–Fermat-tétellel tudjuk $1$-re állítani; ekkor $2^k - 3 \equiv -2$, ami páratlan $N$-hez relatív prím.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="USAMO 1991/3">
+  <p>Bizonyítsd be, hogy tetszőleges rögzített $n$ pozitív egészre a
+  $$2,\quad 2^2,\quad 2^{2^2},\quad 2^{2^{2^2}},\quad \ldots$$
+  hatványtorony-sorozat tagjainak $n$-nel vett maradéka egy idő után állandó!</p>
+  <details class="hint"><p>Dolgozz legkisebb ellenpéldával: tegyük fel, hogy minden $n$-nél kisebb modulusra már igaz az állítás. Írd $n$-et $2^a u$ alakba, ahol $u$ páratlan. Modulo $2^a$ a tagok egy idő után $0$ maradékot adnak; modulo $u$ a $2$ hatványának maradéka csak a kitevő $\varphi(u)$-val vett maradékán múlik – és $\varphi(u) \lt n$.</p></details>
+  <details class="hint"><p>A két részt a kínai maradéktétel (pontosabban: ha két relatív prím szám mindegyike osztja a különbséget, akkor a szorzatuk is) rakja össze.</p></details>
+  <details class="solution">
+    <p>Jelölje a sorozatot $t_1 = 2$, $t_{k+1} = 2^{t_k}$. Mivel $2^x \gt x$ minden pozitív egész $x$-re, a sorozat szigorúan nő, és indukcióval $t_k \ge k + 1$ (hiszen $t_{k+1} \gt t_k \ge k + 1$).</p>
+    <p>Tegyük fel indirekt, hogy van olyan $n$, amelyre az állítás hamis, és legyen $n$ a legkisebb ilyen. Az $n = 1$ nem ilyen (minden maradék $0$), tehát $n \ge 2$, és minden $n$-nél kisebb modulusra az állítás igaz. Írjuk $n$-et $n = 2^a u$ alakba, ahol $a \ge 0$ és $u$ páratlan.</p>
+    <p><strong>Modulo $2^a$.</strong> Ha $k \ge 2$ és $k \ge a + 1$, akkor $t_{k-1} \ge k \gt a$, ezért $t_k = 2^{t_{k-1}}$ osztható $2^a$-nal. Egy idő után tehát minden tag $0$ maradékot ad modulo $2^a$.</p>
+    <p><strong>Modulo $u$.</strong> Ha $u = 1$, nincs mit vizsgálni. Ha $u \ge 3$, akkor $\varphi(u) \lt u \le n$, így $n$ minimalitása miatt a $t_k$ maradéka modulo $\varphi(u)$ egy $K$ indextől kezdve állandó: $t_k \equiv t_K \pmod{\varphi(u)}$, ha $k \ge K$. Mivel $u$ páratlan, $\lnko(2;\,u) = 1$, és a kitevő redukálásáról szóló következmény szerint
+    $$t_{k+1} = 2^{t_k} \equiv 2^{t_K} \pmod u \qquad (k \ge K).$$
+    A $(K+1)$-edik tagtól kezdve tehát a maradék modulo $u$ is állandó.</p>
+    <p><strong>Összerakás.</strong> Van olyan $L$, hogy $k, l \ge L$ esetén $t_k - t_l$ osztható $2^a$-nal is és $u$-val is. Mivel $\lnko(2^a;\,u) = 1$, a szorzatuk, $n$ is osztja $t_k - t_l$-et, vagyis a maradék modulo $n$ az $L$-edik tagtól állandó. Ez ellentmond $n$ választásának, tehát nincs ellenpélda.</p>
+    <p><strong>Hogyan jöhetünk rá?</strong> Ez a „hatványtorony fentről lefelé” módszer általános változata: modulo $u$ a torony maradékához a kitevő – egy eggyel alacsonyabb torony – maradéka kell modulo $\varphi(u)$, ami kisebb modulus. A páros rész azért kell külön, mert a $2$ nem relatív prím $2^a$-hoz; ott viszont a hatványok gyorsan $0$-vá válnak, mint a $2^{1000}$ példában.</p>
+  </details>
+</div>
+
+<h2>Összefoglalás</h2>
+<div class="box summary">
+  <ul>
+    <li>$\varphi(n)$: az $1, \ldots, n$ számok közül az $n$-hez relatív prímek száma; ennyi eleme van minden redukált maradékrendszernek modulo $n$.</li>
+    <li>Prímhatványra $\varphi(p^k) = p^k - p^{k-1} = p^{k-1}(p-1)$.</li>
+    <li>Relatív prím $m$, $n$ esetén $\varphi(mn) = \varphi(m)\varphi(n)$ – a kínai maradéktétel bijekciója a relatív prím számokat a relatív prím maradékpárokra viszi.</li>
+    <li>A szorzatjel: $\prod_{i=1}^{k} a_i = a_1 \cdots a_k$; az üres szorzat $1$. A képlet: $\varphi(n) = n\prod_{p \mid n}\left(1 - \frac1p\right)$.</li>
+    <li>Euler–Fermat-tétel: ha $\lnko(a;\,m) = 1$, akkor $a^{\varphi(m)} \equiv 1 \pmod m$. Bizonyítás: a redukált maradékrendszert $a$-val szorozva ugyanazt a rendszert kapjuk, a szorzatokat összevetjük és egyszerűsítünk.</li>
+    <li>Alkalmazás: a kitevő modulo $\varphi(m)$ redukálható (hatványtornyok fentről lefelé); nem relatív prím alapnál a modulust bontjuk, és a kínai maradéktétellel rakjuk össze; a kínai maradéktétellel gyakran a $\varphi(m)$-nél kisebb jó kitevő is található.</li>
+    <li>Gauss-azonosság: $\sum_{d \mid n}\varphi(d) = n$; az $1, \ldots, n$ számok közül $\varphi(n/g)$ darabnak az $n$-nel vett legnagyobb közös osztója $g$.</li>
+  </ul>
+</div>
+
+</main>
+</body>
+</html>

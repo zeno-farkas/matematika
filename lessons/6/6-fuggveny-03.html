@@ -1,0 +1,809 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Folytonos és differenciálható függvények tételei</title>
+<link rel="stylesheet" href="../../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../vendor/jsxgraph/jsxgraph.css">
+<link rel="stylesheet" href="../../assets/css/main.css">
+<script defer src="../../vendor/katex/katex.min.js"></script>
+<script defer src="../../vendor/katex/contrib/auto-render.min.js"></script>
+<script defer src="../../vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../../curriculum/curriculum.js"></script>
+<script defer src="../../assets/js/app.js"></script>
+</head>
+<body data-lesson="6-fuggveny-03">
+<main class="lesson">
+
+<h1>Folytonos és differenciálható függvények tételei</h1>
+<p class="lead">A folytonosság <em>létezést</em> biztosít: van gyök, van fixpont, van olyan pillanat, amikor… A differenciálhatóság <em>korlátot</em> ad: legfeljebb ennyi gyök van, a függvény legfeljebb ennyit változhat. Ebben a leckében a Bolzano-, a Rolle- és a Lagrange-tételt versenyfeladatok eszközeként használjuk: gyökök létezését és számát állapítjuk meg, és egyenlőtlenségeket bizonyítunk.</p>
+
+<h2>Miért érdekes?</h2>
+<p><strong>1. kérdés.</strong> Egy szerzetes reggel $6$-kor elindul a hegy lábától, és egy kanyargós ösvényen este $6$-ra felér a csúcson lévő kolostorba. Közben tetszése szerint pihen, gyorsít, lassít. Másnap reggel $6$-kor ugyanazon az ösvényen elindul lefelé, és este $6$-ra leér. Igaz-e, hogy van az ösvénynek olyan pontja, amelyen a szerzetes <em>mindkét nap ugyanabban az időpontban</em> haladt át?</p>
+<p><strong>2. kérdés.</strong> Hány valós gyöke van az $x^5-5x+1$ polinomnak? Néhány helyettesítéssel könnyű három előjelváltást találni, így a Bolzano-tétel szerint legalább három gyök van. De honnan tudjuk, hogy nincs több? Egy ötödfokú polinomnak öt gyöke is lehetne, és kiszámolni egyiket sem tudjuk.</p>
+<p>Az első kérdés a folytonosságról szól, a második a deriváltról. A lecke végére mindkettőre teljes, szigorú választ adunk – és megtanuljuk azokat a fogásokat (segédfüggvény, „szorzótrükk”, ismételt Rolle-tétel, Lagrange-becslés), amelyekkel a versenyfeladatok ilyen típusai megoldhatók.</p>
+
+<h2>Ismétlés: a folytonos függvények két alaptétele</h2>
+<p>A <a href="../5/5-fuggveny-11.html">folytonosságról szóló leckében</a> két tételt ismertünk meg. Mindkettő a valós számok „hézagmentességén” múlik, és mindkettő csak létezést állít.</p>
+<div class="box thm" data-title="Bolzano-tétel">
+  <p>Ha $f$ folytonos az $\intcc{a}{b}$ zárt intervallumon, és $f(a)\cdot f(b)\lt 0$, akkor van olyan $c\in\intoo{a}{b}$, amelyre $f(c)=0$.</p>
+</div>
+<div class="box cor" data-title="közbülsőérték-tétel">
+  <p>Intervallumon folytonos függvény bármely két felvett értéke között minden értéket felvesz.</p>
+</div>
+<div class="box thm" data-title="Weierstrass-tétel">
+  <p>Ha $f$ folytonos az $\intcc{a}{b}$ korlátos, zárt intervallumon, akkor ott felveszi a legnagyobb és a legkisebb értékét.</p>
+</div>
+<p>Versenyfeladatban gyakran nem szigorú, hanem gyenge előjelfeltétel adódik. Ezért érdemes megjegyezni a tétel következő, „zárt” változatát.</p>
+<div class="box lemma" data-title="Bolzano-tétel gyenge előjelfeltétellel">
+  <p>Ha $f$ folytonos az $\intcc{a}{b}$-n és $f(a)\cdot f(b)\le 0$, akkor van olyan $c\in\intcc{a}{b}$, amelyre $f(c)=0$.</p>
+</div>
+<div class="box proof">
+  <p>Ha $f(a)\cdot f(b)=0$, akkor $a$ vagy $b$ maga zérushely. Ha $f(a)\cdot f(b)\lt 0$, a Bolzano-tétel még egy belső zérushelyet is ad.</p>
+</div>
+<div class="box method" data-title="a Bolzano-tétel alkalmazása">
+  <ol>
+    <li><strong>Átfogalmazás.</strong> Írd a bizonyítandót „$g(c)=0$” alakba egy alkalmas $g$ segédfüggvénnyel! Ha két mennyiség egyenlőségét kell elérni ($f(c)=c$, „ugyanott, ugyanakkor”), $g$ legtöbbször a <em>különbségük</em>.</li>
+    <li><strong>Folytonosság.</strong> Ellenőrizd, hogy $g$ egy <em>intervallumon</em> folytonos!</li>
+    <li><strong>Előjelek.</strong> Keress két pontot, ahol $g$ előjele ellentétes. Gyakran a végpontok jók; máskor az segít, hogy néhány $g$-érték összege $0$, így köztük van nemnegatív és nempozitív is.</li>
+  </ol>
+</div>
+
+<h2>Alkalmazás: gyök és fixpont létezése</h2>
+
+<div class="box example" data-title="a szerzetes">
+  <p><strong>Megoldás.</strong> Mérjük az időt reggel $6$ órától órákban, $t\in\intcc{0}{12}$, és az ösvény pontjait a hegy lábától mért úthosszal: $0$ a hegy lába, $L$ a kolostor. Legyen $u(t)$ a szerzetes helye az első napon, $d(t)$ a második napon a $t$ időpontban. Mivel a mozgás folytonos (nem tud ugrani), $u$ és $d$ folytonos függvény, és
+  $$\begin{gathered}u(0)=0,\quad u(12)=L,\\ d(0)=L,\quad d(12)=0.\end{gathered}$$
+  Legyen $g(t)=u(t)-d(t)$. Ez folytonos a $\intcc{0}{12}$-n, $g(0)=-L\lt 0$ és $g(12)=L\gt 0$. A Bolzano-tétel szerint van $t_0\in\intoo{0}{12}$, amelyre $g(t_0)=0$, vagyis $u(t_0)=d(t_0)$: a $t_0$ időpontban a két napon ugyanott járt.</p>
+  <p><strong>Hogyan jöhetünk rá?</strong> Képzeljük el, hogy a két nap <em>egyszerre</em> zajlik: az egyik szerzetes felfelé, a „másik” lefelé indul. Egy ösvényen szemben haladva biztosan találkoznak. A $g=u-d$ függvény ennek az ötletnek a képlete. Figyeljük meg: a tétel nem mondja meg, <em>hol</em> és <em>mikor</em> van a találkozás, és azt sem, hogy egyetlen ilyen pont van – csak azt, hogy van.</p>
+</div>
+
+<figure class="svg">
+  <svg viewBox="0 0 380 222" role="img" aria-label="A szerzetes helye az idő függvényében: a felfelé út görbéje 0-ból L-be nő, a lefelé út görbéje L-ből 0-ba csökken, és a két görbe egy pontban metszi egymást">
+    <g stroke="var(--fg-muted)" stroke-width="1.2" fill="none">
+      <line x1="50" y1="185" x2="352" y2="185"/><line x1="50" y1="185" x2="50" y2="18"/>
+      <polyline points="345,180.5 352,185 345,189.5"/><polyline points="45.5,25 50,18 54.5,25"/>
+    </g>
+    <line x1="50" y1="40" x2="320" y2="40" stroke="var(--fg-faint)" stroke-width="1" stroke-dasharray="3 4"/>
+    <line x1="320" y1="40" x2="320" y2="185" stroke="var(--fg-faint)" stroke-width="1" stroke-dasharray="3 4"/>
+    <path d="M50.0,185.0 L56.8,172.7 L63.5,164.5 L70.3,157.4 L77.0,151.0 L83.8,145.0 L90.5,139.5 L97.3,134.4 L104.0,129.7 L110.8,125.4 L117.5,121.4 L124.3,117.7 L131.0,114.3 L137.8,111.2 L144.5,108.4 L151.3,105.9 L158.0,103.5 L164.8,101.4 L171.5,99.4 L178.3,97.5 L185.0,95.7 L191.8,94.0 L198.5,92.3 L205.3,90.5 L212.0,88.7 L218.8,86.8 L225.5,84.8 L232.3,82.6 L239.0,80.3 L245.8,77.8 L252.5,75.1 L259.3,72.3 L266.0,69.2 L272.8,66.0 L279.5,62.6 L286.3,59.1 L293.0,55.4 L299.8,51.7 L306.5,47.8 L313.3,43.9 L320.0,40.0" fill="none" stroke="var(--blue)" stroke-width="2.6"/>
+    <path d="M50.0,40.0 L56.8,40.4 L63.5,41.2 L70.3,42.3 L77.0,43.6 L83.8,45.2 L90.5,47.0 L97.3,48.9 L104.0,51.0 L110.8,53.3 L117.5,55.8 L124.3,58.4 L131.0,61.1 L137.8,64.0 L144.5,67.0 L151.3,70.2 L158.0,73.5 L164.8,76.9 L171.5,80.4 L178.3,84.1 L185.0,87.8 L191.8,91.7 L198.5,95.7 L205.3,99.8 L212.0,104.0 L218.8,108.4 L225.5,112.8 L232.3,117.3 L239.0,121.9 L245.8,126.7 L252.5,131.5 L259.3,136.4 L266.0,141.5 L272.8,146.6 L279.5,151.8 L286.3,157.1 L293.0,162.5 L299.8,168.0 L306.5,173.6 L313.3,179.2 L320.0,185.0" fill="none" stroke="var(--orange)" stroke-width="2.6"/>
+    <line x1="194.5" y1="93.3" x2="194.5" y2="185" stroke="var(--red)" stroke-width="1.4" stroke-dasharray="4 3"/>
+    <circle cx="194.5" cy="93.3" r="4.5" fill="var(--red)"/>
+    <g font-size="15" fill="currentColor">
+      <text x="42" y="44" text-anchor="end" font-style="italic">L</text>
+      <text x="42" y="189" text-anchor="end">0</text>
+      <text x="50" y="203" text-anchor="middle">0</text>
+      <text x="320" y="203" text-anchor="middle">12</text>
+      <text x="194.5" y="204" text-anchor="middle" fill="var(--red)" font-style="italic">t₀</text>
+      <text x="358" y="189" font-style="italic">t</text>
+      <text x="58" y="16">hely</text>
+    </g>
+    <g font-size="14">
+      <text x="120" y="143" fill="var(--blue)">1. nap: felfelé, u(t)</text>
+      <text x="98" y="33" fill="var(--orange)">2. nap: lefelé, d(t)</text>
+    </g>
+  </svg>
+  <figcaption>A szerzetes helye az idő függvényében a két napon. Akárhogyan is halad, a növekvő (kék) és a csökkenő (narancs) folytonos görbe valahol metszi egymást – a metszéspont időpontja $t_0$.</figcaption>
+</figure>
+
+<p>Ugyanez a gondolat adja a folytonos függvények egyik leghasznosabb tételét. Az $x_0$ szám az $f$ függvény <strong>fixpontja</strong>, ha $f(x_0)=x_0$; geometriailag a grafikon itt metszi az $y=x$ egyenest.</p>
+<div class="box thm" data-title="fixponttétel intervallumra">
+  <p>Ha $f$ folytonos az $\intcc{a}{b}$-n, és minden értéke ugyanebbe az intervallumba esik ($f(x)\in\intcc{a}{b}$ minden $x\in\intcc{a}{b}$-re), akkor $f$-nek van fixpontja az $\intcc{a}{b}$-ben.</p>
+</div>
+<div class="box proof">
+  <p>Legyen $g(x)=f(x)-x$; ez folytonos az $\intcc{a}{b}$-n. Mivel $f(a)\ge a$ és $f(b)\le b$, ezért $g(a)\ge 0$ és $g(b)\le 0$, így $g(a)\cdot g(b)\le 0$. A gyenge előjelfeltételes Bolzano-tétel szerint van $c\in\intcc{a}{b}$, amelyre $g(c)=0$, azaz $f(c)=c$.</p>
+</div>
+
+<figure class="geo" data-bbox="-0.2,1.2,1.2,-0.16" data-axis="true" data-hint="Húzd a kék pontokat függőlegesen! A grafikon a négyzetben marad – és mindig metszi az átlót.">
+  <script type="text/geo">
+    const xs = [0, 0.25, 0.5, 0.75, 1], ys0 = [0.82, 0.95, 0.3, 0.92, 0.55];
+    b.create('curve', [[0, 1, 1, 0, 0], [0, 0, 1, 1, 0]], {strokeColor: C.muted, strokeWidth: 1.2, dash: 2, fixed: true, highlight: false});
+    b.create('functiongraph', [(x) => x, 0, 1], {strokeColor: C.orange, strokeWidth: 2, dash: 2, highlight: false});
+    b.create('text', [1.02, 1.06, 'y = x'], {fontSize: 14, strokeColor: C.orange, fixed: true, highlight: false});
+    const P = xs.map((x, i) => {
+      const s = b.create('segment', [[x, 0], [x, 1]], {visible: false, fixed: true});
+      return b.create('glider', [x, ys0[i], s], {name: '', size: 4});
+    });
+    for (let i = 0; i < 4; i++) b.create('segment', [P[i], P[i + 1]], {strokeColor: C.blue, strokeWidth: 2.5, highlight: false});
+    const fps = () => {
+      const r = [];
+      let line = false;
+      for (let i = 0; i < 4; i++) {
+        const x1 = P[i].X(), y1 = P[i].Y(), x2 = P[i + 1].X(), y2 = P[i + 1].Y();
+        const h1 = y1 - x1, h2 = y2 - x2;
+        if (Math.abs(h1) < 1e-9 && Math.abs(h2) < 1e-9) { line = true; r.push(x1, x2); continue; }
+        if (h1 * h2 <= 0) r.push(x1 + h1 / (h1 - h2) * (x2 - x1));
+      }
+      r.sort((u, v) => u - v);
+      const d = r.filter((v, k) => k === 0 || Math.abs(v - r[k - 1]) > 1e-7);
+      return {d, line};
+    };
+    for (let k = 0; k < 4; k++) {
+      b.create('point', [() => { const d = fps().d; return k < d.length ? d[k] : NaN; }, () => { const d = fps().d; return k < d.length ? d[k] : NaN; }],
+        {name: '', fixed: true, size: 4, strokeColor: C.red, fillColor: C.red, highlight: false});
+    }
+    b.create('text', [0.02, 1.14, () => {
+      const o = fps();
+      return o.line ? 'végtelen sok fixpont' : 'fixpontok száma: ' + o.d.length;
+    }], {fontSize: 14, fixed: true, highlight: false, cssStyle: 'white-space:nowrap'});
+  </script>
+  <figcaption>Egy $\intcc{0}{1}\to\intcc{0}{1}$ folytonos (töröttvonalas) függvény grafikonja. Mozgasd a pontokat! A grafikon a bal oldali $x=0$ éltől a jobb oldali $x=1$ élig halad, közben nem hagyhatja el a négyzetet, ezért az átló „alatti” és „feletti” részt összekötve valahol átmetszi az $y=x$ átlót. A piros pontok a fixpontok.</figcaption>
+</figure>
+
+<div class="box warn">
+  <p>A tétel egyik feltétele sem hagyható el.</p>
+  <ul>
+    <li><strong>Az intervallum legyen zárt:</strong> az $f(x)=\frac x2$ a $\intoc{0}{1}$-et önmagába képezi, de egyetlen fixpontja, a $0$, nincs az intervallumban.</li>
+    <li><strong>Az $f$ legyen folytonos:</strong> ha $f(x)=1$ az $x\le\frac12$ helyeken és $f(x)=0$ máshol, akkor $f$ a $\intcc{0}{1}$-et önmagába képezi, de nincs fixpontja.</li>
+    <li><strong>Az értékek az intervallumban maradjanak:</strong> az $f(x)=x+1$ folytonos a $\intcc{0}{1}$-en, de nincs fixpontja.</li>
+  </ul>
+</div>
+
+<div class="box example" data-title="két gyök elhelyezkedése">
+  <p><strong>Feladat.</strong> Legyen $a\lt b\lt c$. Bizonyítsuk be, hogy az
+  $$\begin{aligned}&(x-a)(x-b)+(x-b)(x-c)\\&\quad+(x-c)(x-a)=0\end{aligned}$$
+  egyenletnek két különböző valós gyöke van, az egyik az $\intoo{a}{b}$, a másik a $\intoo{b}{c}$ intervallumban.</p>
+  <p><strong>Ötlet.</strong> A bal oldalt jelölje $q(x)$. A kifejezést nem kell kibontani: az $a$, $b$, $c$ helyeken a három tag közül kettő eltűnik.
+  $$\begin{aligned}
+  q(a)&=(a-b)(a-c)\gt 0,\\
+  q(b)&=(b-c)(b-a)\lt 0,\\
+  q(c)&=(c-a)(c-b)\gt 0,
+  \end{aligned}$$
+  hiszen $q(a)$ két negatív, $q(b)$ egy negatív és egy pozitív, $q(c)$ két pozitív tényező szorzata.</p>
+  <p><strong>Megoldás.</strong> $q$ polinom, tehát folytonos. Az $\intcc{a}{b}$-n és a $\intcc{b}{c}$-n is előjelet vált, így a Bolzano-tétel szerint van gyöke az $\intoo{a}{b}$-ben és a $\intoo{b}{c}$-ben is. A két nyílt intervallum diszjunkt, tehát ez két különböző gyök. Mivel $q$ másodfokú (főegyütthatója $3$), több gyöke nincs.</p>
+  <p><strong>Miért jó ez?</strong> A megoldóképlettel is célba érnénk, de csúnya számolással. A „helyettesítsük be a nevezetes pontokat” ötlet sokszor egy csapásra megmutatja az előjeleket. (A valós gyökök számáról szóló szakaszban egy második bizonyítást is adunk: $q$ éppen az $(x-a)(x-b)(x-c)$ szorzat deriváltja.)</p>
+</div>
+
+<p>A következő tétel a versenyfeladatok egyik klasszikusa. Azt mondja, hogy egy „körbeérő” folytonos függvény grafikonjának mindig van bizonyos hosszúságú vízszintes húrja.</p>
+<div class="box thm" data-title="vízszintes húrok tétele">
+  <p>Legyen $f$ folytonos a $\intcc{0}{1}$-en, és $f(0)=f(1)$. Ekkor minden $n$ pozitív egészhez van olyan $x\in\intcc{0}{1-\frac1n}$, amelyre
+  $$f\Big(x+\frac1n\Big)=f(x).$$</p>
+</div>
+<div class="box proof">
+  <p>Legyen $h=\frac1n$ és $g(x)=f(x+h)-f(x)$; ez folytonos a $\intcc{0}{1-h}$ intervallumon. Írjuk fel $g$ értékét az $n$ darab $0,\ h,\ 2h,\ \dots,\ (n-1)h$ pontban, és adjuk össze őket:
+  $$\begin{aligned}
+  &g(0)+g(h)+\dots+g\big((n-1)h\big)\\
+  &\quad=\big(f(h)-f(0)\big)+\big(f(2h)-f(h)\big)\\
+  &\qquad+\dots+\big(f(nh)-f((n-1)h)\big)\\
+  &\quad=f(1)-f(0)=0.
+  \end{aligned}$$
+  (Az összeg „teleszkópos”: a közbülső tagok kiejtik egymást.) Ha $n$ szám összege $0$, akkor nem lehet mind pozitív és nem lehet mind negatív: van köztük egy $g(kh)\ge 0$ és egy $g(lh)\le 0$. A $kh$ és az $lh$ pont által határolt (esetleg egypontú) intervallumon a gyenge előjelfeltételes Bolzano-tétel ad egy $x$ zérushelyet; erre $f(x+h)=f(x)$.</p>
+</div>
+<p>Például $n=2$ esetén: ha egy hegyi út a kiindulóponttal azonos magasságban ér véget, akkor van rajta két, a teljes vízszintes táv felével egymástól elhelyezkedő pont, amelyek egyforma magasan vannak.</p>
+<details class="more"><summary>Kitekintés: más húrhosszra a tétel nem igaz</summary>
+  <p>Meglepő módon a tétel csak az $\frac1n$ alakú hosszakra igaz. Legyen $0\lt h\lt 1$ olyan, hogy $\frac1h$ nem egész, és
+  $$f(x)=\sin^2\frac{\pi x}{h}-x\sin^2\frac{\pi}{h}.$$
+  Ekkor $f(0)=0$ és $f(1)=\sin^2\frac\pi h-\sin^2\frac\pi h=0$. Mivel a $\sin^2$ függvény $\pi$ szerint periodikus ($\sin(t+\pi)=-\sin t$), azért
+  $$f(x+h)-f(x)=-h\sin^2\frac{\pi}{h}.$$
+  Ez nem $0$, mert $\frac\pi h$ nem egész számú többszöröse $\pi$-nek. Tehát a grafikonnak nincs $h$ hosszú vízszintes húrja. Például $h=\frac25$ esetén nincs olyan $x$, amelyre $f\big(x+\frac25\big)=f(x)$.</p>
+</details>
+
+<h2>A Rolle-tétel</h2>
+<p>A derivált a <a href="../5/5-fuggveny-15.html">függvényvizsgálatról szóló leckében</a> a monotonitáshoz és a szélsőértékekhez vezetett. Ott a Lagrange-féle középértéktételt bizonyítás nélkül fogadtuk el, és csak vázoltuk az okát. Most pontosan felépítjük – egy speciális esetből kiindulva.</p>
+<p>Ha egy differenciálható függvény kétszer ugyanazt az értéket veszi fel, akkor közben valahol „megfordul”, és a fordulópontban az érintő vízszintes. Ezt mondja ki pontosan a következő tétel.</p>
+<div class="box thm" data-title="Rolle-tétel">
+  <p>Ha az $f$ függvény</p>
+  <ul>
+    <li>folytonos az $\intcc{a}{b}$ zárt intervallumon,</li>
+    <li>differenciálható az $\intoo{a}{b}$ nyílt intervallumon, és</li>
+    <li>$f(a)=f(b)$,</li>
+  </ul>
+  <p>akkor van olyan $\xi\in\intoo{a}{b}$, amelyre $f'(\xi)=0$.</p>
+</div>
+<div class="box proof">
+  <p>A Weierstrass-tétel szerint $f$ felveszi az $\intcc{a}{b}$-n a legnagyobb értékét, $M$-et, és a legkisebbet, $m$-et.</p>
+  <p><em>1. eset: $M=m$.</em> Ekkor $f$ állandó az $\intcc{a}{b}$-n, így deriváltja az $\intoo{a}{b}$ minden pontjában $0$; bármely $\xi$ megfelel.</p>
+  <p><em>2. eset: $M\gt m$.</em> A két szám közül legalább az egyik különbözik a közös $f(a)=f(b)$ értéktől; legyen ez mondjuk $M$ (ha $m$, ugyanígy megy). Az $M$-et $f$ egy $\xi$ helyen veszi fel, és $\xi$ nem végpont, hiszen ott az érték $f(a)\ne M$. Tehát $\xi\in\intoo{a}{b}$. Mivel $\xi$ belső pont, egy alkalmas $\intoo{\xi-\delta}{\xi+\delta}$ környezete is az $\intcc{a}{b}$-ben van, és ott is $f(x)\le M=f(\xi)$: a $\xi$-ben helyi maximum van. Az $f$ itt differenciálható, így a helyi szélsőérték szükséges feltétele szerint $f'(\xi)=0$.</p>
+</div>
+<p>A bizonyítás két korábbi tételt kapcsol össze: a Weierstrass-tétel adja a szélsőérték <em>létezését</em>, a helyi szélsőérték szükséges feltétele pedig a vízszintes érintőt. A tétel – mint a Bolzano-tétel – csak létezést állít; $\xi$ helyét nem adja meg, és több ilyen hely is lehet.</p>
+
+<div class="box warn">
+  <p>Mindhárom feltétel lényeges:</p>
+  <ul>
+    <li>$f(x)=\abs{x}$ a $\intcc{-1}{1}$-en: folytonos, $f(-1)=f(1)$, de a $0$-ban nem differenciálható, és $f'(x)=\pm1$ sehol sem $0$.</li>
+    <li>$f(x)=x$, ha $0\le x\lt 1$, és $f(1)=0$: az $\intoo{0}{1}$-en differenciálható, $f(0)=f(1)$, de az $1$-ben nem folytonos, és $f'(x)=1$ mindenütt.</li>
+    <li>$f(x)=x$ a $\intcc{0}{1}$-en: minden szép, de $f(0)\ne f(1)$, és $f'=1$.</li>
+  </ul>
+</div>
+
+<div class="box example" data-title="gyök az együtthatók feltételéből">
+  <p><strong>Feladat.</strong> Az $a_0, a_1, \dots, a_n$ valós számokra
+  $$a_0+\frac{a_1}{2}+\frac{a_2}{3}+\dots+\frac{a_n}{n+1}=0.$$
+  Bizonyítsuk be, hogy a $p(x)=a_0+a_1x+\dots+a_nx^n$ polinomnak van gyöke a $\intoo{0}{1}$ intervallumban!</p>
+  <p><strong>Hogyan jöhetünk rá?</strong> A Bolzano-tételhez $p$ előjeleit kellene ismernünk, de $p(0)=a_0$ és $p(1)=a_0+\dots+a_n$ előjeléről semmit sem tudunk. A Rolle-tétel viszont <em>derivált</em> zérushelyét adja. Keressünk tehát olyan $F$ polinomot, amelynek deriváltja $p$! Mivel $(x^{k+1})'=(k+1)x^k$, az $\frac{a_k}{k+1}x^{k+1}$ deriváltja $a_kx^k$. A feltételben szereplő törtek éppen ezek együtthatói – ez erős jel, hogy jó nyomon járunk.</p>
+  <p><strong>Megoldás.</strong> Legyen
+  $$F(x)=a_0x+\frac{a_1}{2}x^2+\dots+\frac{a_n}{n+1}x^{n+1}.$$
+  Ekkor $F'(x)=a_0+a_1x+\dots+a_nx^n=p(x)$, továbbá $F(0)=0$, és a feltétel szerint $F(1)=0$. Az $F$ polinom, tehát mindenütt folytonos és differenciálható. A Rolle-tétel szerint van $\xi\in\intoo{0}{1}$, amelyre $F'(\xi)=p(\xi)=0$.</p>
+</div>
+
+<p>A Rolle-tétel ereje a jól megválasztott segédfüggvényben rejlik. Ha egy $\xi$-re vonatkozó egyenlőséget kell bizonyítani, olyan $F$-et keresünk, amelyre $F(a)=F(b)$, és amelynek deriváltja a kívánt kifejezés – vagy annak egy sehol sem nulla függvénnyel vett szorzata.</p>
+<div class="box method" data-title="segédfüggvény a Rolle-tételhez">
+  <ol>
+    <li>Rendezd a bizonyítandó egyenlőséget $E(\xi)=0$ alakba!</li>
+    <li>Keress olyan $F$-et, amelyre $F'(x)=E(x)$, vagy $F'(x)=u(x)\cdot E(x)$, ahol $u(x)\ne 0$ a belső pontokban. Tipikus szorzók: $e^{\lambda x}$ (ha $f'$ és $f$ együtt szerepel), $x^k$ (ha $x f'(x)$ és $f(x)$ szerepel).</li>
+    <li>Ellenőrizd, hogy $F(a)=F(b)$, és alkalmazd a Rolle-tételt.</li>
+  </ol>
+</div>
+
+<div class="box example" data-title="a szorzótrükk">
+  <p><strong>Feladat.</strong> Az $f$ folytonos az $\intcc{a}{b}$-n, differenciálható az $\intoo{a}{b}$-n, és $f(a)=f(b)=0$. Bizonyítsuk be, hogy van olyan $\xi\in\intoo{a}{b}$, amelyre $f'(\xi)=f(\xi)$.</p>
+  <p><strong>Hogyan jöhetünk rá?</strong> A cél: $f'(\xi)-f(\xi)=0$. Az $f'-f$ önmagában nem írható fel egy „szép” függvény deriváltjaként, de egy alkalmas szorzóval azzá tehető. A szorzatszabály szerint $\big(u\cdot f\big)'=u'f+uf'$; azt akarjuk, hogy ez $u\cdot(f'-f)$ legyen, azaz $u'=-u$. Ilyen az $u(x)=e^{-x}$.</p>
+  <p><strong>Megoldás.</strong> Legyen $F(x)=e^{-x}f(x)$. Ez folytonos az $\intcc{a}{b}$-n, differenciálható az $\intoo{a}{b}$-n, $F(a)=F(b)=0$, és
+  $$\begin{aligned}F'(x)&=-e^{-x}f(x)+e^{-x}f'(x)\\&=e^{-x}\big(f'(x)-f(x)\big).\end{aligned}$$
+  A Rolle-tétel szerint van $\xi\in\intoo{a}{b}$, amelyre $F'(\xi)=0$. Mivel $e^{-\xi}\gt 0$, ebből $f'(\xi)=f(\xi)$.</p>
+  <p><strong>Általánosítás.</strong> Ugyanígy, $F(x)=e^{-\lambda x}f(x)$-szel, bármely $\lambda$ valós számhoz van olyan $\xi$, amelyre $f'(\xi)=\lambda f(\xi)$. Szemléletesen: két zérushely között a grafikon „meredeksége” valahol a függvényérték bármely előírt többszöröse.</p>
+</div>
+
+<h2>A Lagrange-féle középértéktétel bizonyítása</h2>
+<p>A Rolle-tételben a húr vízszintes. Ha a grafikont „megdöntjük”, a vízszintes húrból ferde húr lesz, a vízszintes érintőből pedig a húrral párhuzamos érintő. A bizonyítás ezt a megdöntést visszafelé végzi el: a függvényből kivonjuk a húr egyenesét.</p>
+<div class="box thm" data-title="Lagrange-féle középértéktétel">
+  <p>Ha $f$ folytonos az $\intcc{a}{b}$-n és differenciálható az $\intoo{a}{b}$-n, akkor van olyan $\xi\in\intoo{a}{b}$, amelyre
+  $$f'(\xi)=\frac{f(b)-f(a)}{b-a}.$$</p>
+</div>
+<div class="box proof">
+  <p>Legyen $m=\frac{f(b)-f(a)}{b-a}$ a húr meredeksége. A húr egyenesének egyenlete $y=f(a)+m(x-a)$. Vonjuk ki ezt $f$-ből:
+  $$g(x)=f(x)-f(a)-m(x-a).$$
+  A $g$ folytonos az $\intcc{a}{b}$-n és differenciálható az $\intoo{a}{b}$-n (függvények különbsége), továbbá
+  $$\begin{aligned}
+  g(a)&=f(a)-f(a)-0=0,\\
+  g(b)&=f(b)-f(a)-m(b-a)=0.
+  \end{aligned}$$
+  A Rolle-tétel szerint van $\xi\in\intoo{a}{b}$, amelyre $g'(\xi)=0$. Mivel $g'(x)=f'(x)-m$, ez éppen $f'(\xi)=m$.</p>
+</div>
+<p>A $g(x)$ érték a grafikon és a húr közötti előjeles függőleges távolság. A bizonyításban a Rolle-tétel a $g$ szélsőértékhelyét adja – vagyis a grafikonnak azt a pontját, amely a húrtól (függőlegesen) a legtávolabb van. Ott az érintő párhuzamos a húrral.</p>
+
+<figure class="geo" data-bbox="-4.6,6.0,4.6,-2.2" data-hint="Húzd az A és B pontot a grafikonon! Alul a g = f − húr segédfüggvény látszik.">
+  <script type="text/geo">
+    const f = (x) => 3.9 + 0.7 * Math.sin(1.3 * x) + 0.12 * x;
+    const df = (x) => 0.91 * Math.cos(1.3 * x) + 0.12, d2f = (x) => -1.183 * Math.sin(1.3 * x);
+    const G = b.create('functiongraph', [f, -4.4, 4.4], {strokeColor: C.fg, strokeWidth: 2.5, highlight: false});
+    const A = b.create('glider', [-2.2, f(-2.2), G], {name: 'A', size: 4, label: {offset: [-16, -10]}});
+    const B = b.create('glider', [1.3, f(1.3), G], {name: 'B', size: 4, label: {offset: [8, 14]}});
+    const lo = () => Math.min(A.X(), B.X()), hi = () => Math.max(A.X(), B.X());
+    const m = () => (B.Y() - A.Y()) / (B.X() - A.X());
+    const g = (x) => f(x) - A.Y() - m() * (x - A.X());
+    const xi = () => {
+      const a = lo(), c = hi();
+      if (c - a < 0.05) return NaN;
+      let best = a, bv = -1;
+      for (let i = 1; i < 400; i++) { const x = a + (c - a) * i / 400, v = Math.abs(g(x)); if (v > bv) { bv = v; best = x; } }
+      for (let k = 0; k < 4; k++) { const d2 = d2f(best); if (Math.abs(d2) > 1e-6) best -= (df(best) - m()) / d2; }
+      return (best > a && best < c) ? best : NaN;
+    };
+    b.create('segment', [A, B], {strokeColor: C.orange, strokeWidth: 2.5, highlight: false});
+    b.create('functiongraph', [(x) => { const s = xi(); return isNaN(s) ? NaN : f(s) + m() * (x - s); }, -4.4, 4.4],
+      {strokeColor: C.red, strokeWidth: 2, dash: 3, highlight: false});
+    b.create('segment', [[lo, 0], [hi, 0]], {strokeColor: C.muted, strokeWidth: 1.5, fixed: true, highlight: false});
+    b.create('functiongraph', [(x) => (x >= lo() && x <= hi() ? g(x) : NaN), -4.4, 4.4], {strokeColor: C.teal, strokeWidth: 2.5, highlight: false});
+    const pt = {fixed: true, size: 3, highlight: false};
+    b.create('point', [lo, 0], Object.assign({name: '', strokeColor: C.teal, fillColor: C.teal}, pt));
+    b.create('point', [hi, 0], Object.assign({name: '', strokeColor: C.teal, fillColor: C.teal}, pt));
+    b.create('segment', [[xi, () => g(xi())], [xi, () => f(xi())]], {strokeColor: C.red, strokeWidth: 1.5, dash: 2, fixed: true, highlight: false});
+    b.create('point', [xi, () => f(xi())], Object.assign({name: 'ξ', strokeColor: C.red, fillColor: C.red, label: {offset: [6, 16], strokeColor: C.red}}, pt));
+    b.create('point', [xi, () => g(xi())], Object.assign({name: '', strokeColor: C.red, fillColor: C.red}, pt));
+    b.create('text', [-4.4, -1.55, 'g = f − (húr): g(a) = g(b) = 0'], {fontSize: 13, strokeColor: C.teal, fixed: true, highlight: false});
+    const fmt = (v) => v.toFixed(2).replace('.', ',').replace('-', '−');
+    b.create('text', [-4.4, 5.9, () => {
+      const s = xi();
+      return 'húr meredeksége: ' + fmt(m()) + (isNaN(s) ? '' : ',  f′(ξ) = ' + fmt(df(s)));
+    }], {fontSize: 13, anchorY: 'top', fixed: true, highlight: false, cssStyle: 'white-space:nowrap'});
+  </script>
+  <figcaption>Fent: a grafikon, az $AB$ húr (narancs) és a vele párhuzamos érintő (piros, szaggatott). Lent: a $g$ segédfüggvény (türkiz) az $\intcc{a}{b}$-n; két végpontjában $0$. Ahol $\abs{g}$ a legnagyobb, ott $g'=0$ – és éppen ott párhuzamos az érintő a húrral.</figcaption>
+</figure>
+
+<p>A tételt gyakran „szorzatos” alakban használjuk, amelyben $a\gt b$ is lehet (ekkor $\xi$ a $b$ és $a$ között van):
+$$f(b)-f(a)=f'(\xi)\,(b-a).$$
+Ebből azonnal adódik a versenyfeladatok egyik legfontosabb becslése.</p>
+<div class="box cor" data-title="Lagrange-becslés">
+  <p>Legyen $f$ folytonos az $\intcc{a}{b}$-n és differenciálható az $\intoo{a}{b}$-n. Ha az $\intoo{a}{b}$ minden pontjában $m\le f'(x)\le M$, akkor
+  $$m(b-a)\le f(b)-f(a)\le M(b-a).$$
+  Ha az egyenlőtlenségek szigorúak ($m\lt f'\lt M$), akkor a következtetés is szigorú. Speciálisan, ha $\abs{f'(x)}\le K$, akkor $\abs{f(b)-f(a)}\le K\abs{b-a}$.</p>
+</div>
+<div class="box proof">
+  <p>A középértéktétel szerint $f(b)-f(a)=f'(\xi)(b-a)$ valamely $\xi\in\intoo{a}{b}$-re; itt $m\le f'(\xi)\le M$ és $b-a\gt 0$.</p>
+</div>
+<p>Például $(\sin x)'=\cos x$ és $\abs{\cos x}\le 1$, ezért minden $x$, $y$ valós számra
+$$\abs{\sin x-\sin y}\le\abs{x-y}.$$
+A szinuszfüggvény tehát „nem nyújt”: két szám szinuszai legfeljebb annyira vannak egymástól, mint maguk a számok.</p>
+
+<div class="box example" data-title="becslés középértéktétellel">
+  <p><strong>Feladat.</strong> Becsüljük meg $\sqrt{101}$-et két tizedesjegy pontossággal, számológép nélkül!</p>
+  <p><strong>Megoldás.</strong> Az $f(x)=\sqrt x$ függvényre $f'(x)=\frac{1}{2\sqrt x}$. A középértéktétel szerint van $\xi\in\intoo{100}{101}$, amelyre
+  $$\sqrt{101}-\sqrt{100}=\frac{1}{2\sqrt\xi}\cdot(101-100)=\frac{1}{2\sqrt\xi}.$$
+  Mivel $10\lt\sqrt\xi\lt\sqrt{101}$, ezért
+  $$\frac{1}{2\sqrt{101}}\lt\sqrt{101}-10\lt\frac{1}{20}=0{,}05.$$
+  A jobb oldalból $\sqrt{101}\lt 10{,}05$; ezt a bal oldalba visszaírva $\sqrt{101}-10\gt\frac{1}{20{,}1}\gt 0{,}0497$. Tehát
+  $$10{,}0497\lt\sqrt{101}\lt 10{,}05.$$
+  (A valódi érték $10{,}04988\ldots$)</p>
+  <p><strong>Miért jó ez?</strong> A középértéktétel a függvény <em>növekményét</em> a derivált egy közbülső értékével fejezi ki. Ha a derivált egy kis intervallumon alig változik, a becslés nagyon pontos.</p>
+</div>
+
+<details class="more"><summary>Kitekintés: a Cauchy-féle középértéktétel</summary>
+  <p>Ha $f$ és $g$ folytonos az $\intcc{a}{b}$-n, differenciálható az $\intoo{a}{b}$-n, és $g'(x)\ne 0$ az $\intoo{a}{b}$-n, akkor van olyan $\xi\in\intoo{a}{b}$, amelyre
+  $$\frac{f(b)-f(a)}{g(b)-g(a)}=\frac{f'(\xi)}{g'(\xi)}.$$
+  <em>Bizonyítás.</em> A Rolle-tétel szerint $g(b)\ne g(a)$ (különben $g'$-nek volna zérushelye). Legyen
+  $$\begin{aligned}h(x)&=\big(f(b)-f(a)\big)g(x)\\&\quad-\big(g(b)-g(a)\big)f(x).\end{aligned}$$
+  Behelyettesítéssel $h(a)=f(b)g(a)-g(b)f(a)=h(b)$, így a Rolle-tétel szerint van $\xi$, ahol $h'(\xi)=0$; átrendezve ez az állítás. A $g(x)=x$ választás visszaadja a Lagrange-tételt. Ezen a tételen alapul a határértékszámítás egyik hatékony eszköze, a L’Hospital-szabály.</p>
+</details>
+
+<div class="box history">
+  <p>Michel Rolle francia matematikus 1691-ben polinomokra mondta ki a róla elnevezett állítást – érdekes módon éppen ő volt a korai differenciálszámítás egyik leghangosabb bírálója, és a tételt algebrai úton, derivált nélkül fogalmazta meg. A „Rolle-tétel” elnevezés csak a 19. században terjedt el. Joseph-Louis Lagrange 1797-ben, Augustin-Louis Cauchy 1823-ban közölte a róluk elnevezett középértéktételt. A vízszintes húrok tételét Paul Lévy francia matematikus bizonyította 1934-ben, a szerzetes feladványa pedig Karl Duncker gestaltpszichológus problémamegoldásról szóló könyvéből vált ismertté.</p>
+</div>
+
+<h2>Valós gyökök száma</h2>
+<p>A Bolzano-tétel <em>alsó</em> becslést ad a gyökök számára: ahány diszjunkt intervallumon előjelet vált a függvény, legalább annyi gyöke van. A Rolle-tétel <em>felső</em> becslést ad: két gyök között a deriváltnak is van gyöke, tehát $f$-nek nem lehet sokkal több gyöke, mint $f'$-nek.</p>
+<div class="box thm" data-title="a Rolle-tétel következménye a gyökök számáról">
+  <p>Legyen $f$ differenciálható az $I$ intervallumon. Ha $f$-nek $I$-ben $n$ különböző zérushelye van, akkor $f'$-nek legalább $n-1$ különböző zérushelye van $I$-ben, mégpedig $f$ bármely két szomszédos zérushelye között legalább egy.</p>
+  <p>Másképp: ha $f'$-nek $I$-ben legfeljebb $k$ zérushelye van, akkor $f$-nek legfeljebb $k+1$.</p>
+</div>
+<div class="box proof">
+  <p>Legyenek $x_1\lt x_2\lt\dots\lt x_n$ az $f$ zérushelyei. Minden $i=1,\ \dots,\ n-1$ esetén $f$ folytonos az $\intcc{x_i}{x_{i+1}}$-en (mert differenciálható), differenciálható a belsejében, és $f(x_i)=f(x_{i+1})=0$. A Rolle-tétel szerint van $\xi_i\in\intoo{x_i}{x_{i+1}}$, amelyre $f'(\xi_i)=0$. Az $\intoo{x_i}{x_{i+1}}$ intervallumok diszjunktak, így a $\xi_1,\ \dots,\ \xi_{n-1}$ számok különbözők. A második mondat az első kontrapozíciója.</p>
+</div>
+
+<figure class="svg">
+  <svg viewBox="0 0 380 210" role="img" aria-label="Egy görbe három zérushellyel; két szomszédos zérushely között egy-egy vízszintes érintőjű pont van">
+    <line x1="14" y1="110" x2="366" y2="110" stroke="var(--fg-muted)" stroke-width="1.2"/>
+    <polyline points="359,105.5 366,110 359,114.5" fill="none" stroke="var(--fg-muted)" stroke-width="1.2"/>
+    <path d="M33.6,193.6 L41.5,168.4 L49.4,146.4 L57.4,127.4 L65.3,111.3 L73.2,97.9 L81.1,87.0 L89.0,78.5 L97.0,72.2 L104.9,67.9 L112.8,65.5 L120.7,64.7 L128.6,65.5 L136.6,67.7 L144.5,71.0 L152.4,75.4 L160.3,80.6 L168.2,86.5 L176.2,93.0 L184.1,99.8 L192.0,106.8 L199.9,113.8 L207.8,120.7 L215.8,127.3 L223.7,133.4 L231.6,138.8 L239.5,143.5 L247.4,147.2 L255.4,149.7 L263.3,150.9 L267.2,151.0 L271.2,150.7 L279.1,148.8 L287.0,145.0 L295.0,139.3 L302.9,131.5 L310.8,121.4 L318.7,108.7 L326.6,93.5 L334.6,75.4 L342.5,54.3 L350.4,30.1" fill="none" stroke="currentColor" stroke-width="2.6"/>
+    <g stroke="var(--red)" stroke-width="2">
+      <line x1="92" y1="64.7" x2="149" y2="64.7"/>
+      <line x1="237" y1="151" x2="295" y2="151"/>
+    </g>
+    <g stroke="var(--red)" stroke-width="1.2" stroke-dasharray="3 3">
+      <line x1="120.4" y1="64.7" x2="120.4" y2="110"/>
+      <line x1="266" y1="110" x2="266" y2="151"/>
+    </g>
+    <g fill="var(--blue)">
+      <circle cx="66" cy="110" r="4.5"/><circle cx="195.6" cy="110" r="4.5"/><circle cx="318" cy="110" r="4.5"/>
+    </g>
+    <g fill="var(--red)">
+      <circle cx="120.4" cy="64.7" r="4"/><circle cx="266" cy="151" r="4"/>
+    </g>
+    <g font-size="15" font-style="italic">
+      <text x="74" y="129" fill="var(--blue)">x₁</text>
+      <text x="189" y="129" fill="var(--blue)" text-anchor="end">x₂</text>
+      <text x="327" y="129" fill="var(--blue)">x₃</text>
+      <text x="120.4" y="52" fill="var(--red)" text-anchor="middle">ξ₁</text>
+      <text x="266" y="174" fill="var(--red)" text-anchor="middle">ξ₂</text>
+      <text x="358" y="128" fill="currentColor">x</text>
+    </g>
+  </svg>
+  <figcaption>Ha $f$-nek három zérushelye van ($x_1$, $x_2$, $x_3$), akkor bármely két szomszédos között van vízszintes érintő ($\xi_1$, $\xi_2$): $f'$-nek legalább két zérushelye van.</figcaption>
+</figure>
+
+<p><strong>Visszatérve a 2. példára</strong> (két gyök elhelyezkedése). Legyen $P(x)=(x-a)(x-b)(x-c)$. A szorzatszabállyal
+$$\begin{aligned}P'(x)&=(x-b)(x-c)+(x-a)(x-c)\\&\quad+(x-a)(x-b)=q(x).\end{aligned}$$
+A $P$ zérushelyei $a\lt b\lt c$, így a gyökök számáról szóló tétel szerint $P'=q$-nak van zérushelye az $\intoo{a}{b}$-ben és a $\intoo{b}{c}$-ben is – ez a második bizonyítás, előjelvizsgálat nélkül.</p>
+
+<p>A tétel ismételten is alkalmazható. Az $f''$ a deriváltfüggvény deriváltja; ugyanígy értelmezzük a <strong>harmadik deriváltat</strong>, $f'''=(f'')'$-t, és általában a $k$-adik deriváltat, $f^{(k)}$-t (a $(k-1)$-edik derivált deriváltját).</p>
+<div class="box cor" data-title="ismételt Rolle-tétel">
+  <p>Ha $f$ az $I$ intervallumon $k$-szor differenciálható, és $f^{(k)}$-nak $I$-ben legfeljebb $m$ zérushelye van, akkor $f$-nek legfeljebb $m+k$ zérushelye van $I$-ben. Speciálisan, ha $f^{(k)}$ sehol sem nulla, akkor $f$-nek legfeljebb $k$ zérushelye van.</p>
+</div>
+<div class="box proof">
+  <p>A tételt $k$-szor alkalmazzuk: $f^{(k-1)}$-nek legfeljebb $m+1$, $f^{(k-2)}$-nek legfeljebb $m+2$, …, $f$-nek legfeljebb $m+k$ zérushelye van.</p>
+</div>
+<p>Ebből például újra adódik, hogy egy $n$-edfokú polinomnak legfeljebb $n$ valós gyöke van: minden deriválás eggyel csökkenti a fokszámot, így az $n$-edik derivált egy nem nulla állandó (a főegyüttható $1\cdot2\cdots n$-szerese), amelynek nincs zérushelye.</p>
+
+<div class="box method" data-title="valós gyökök megszámlálása">
+  <ol>
+    <li><strong>Alsó becslés (Bolzano):</strong> keress pontokat, amelyek között a függvény előjelet vált; vedd figyelembe a $\pm\infty$-beli határértékeket is.</li>
+    <li><strong>Felső becslés (Rolle):</strong> számold meg $f'$ zérushelyeit (ha ez nehéz, $f''$-ét vagy $f'''$-ét), és alkalmazd az ismételt Rolle-tételt.</li>
+    <li>Ha a kettő egyezik, kész vagy. Ha nem, a szélsőértékek <em>értékei</em> döntenek: $f'$ zérushelyei monoton szakaszokra bontják az intervallumot, és mindegyiken legfeljebb egy gyök van.</li>
+    <li>Figyelj arra, hogy mindig <em>intervallumon</em> dolgozz: ahol $f$ nincs értelmezve vagy nem differenciálható, ott a tételt külön-külön kell alkalmazni.</li>
+  </ol>
+</div>
+
+<div class="box example" data-title="az $x^5-5x+1$ gyökei">
+  <p><strong>Feladat.</strong> Hány valós gyöke van a $p(x)=x^5-5x+1$ polinomnak?</p>
+  <p><strong>Alsó becslés.</strong> Néhány érték:
+  $$\begin{gathered}
+  p(-2)=-21,\quad p(-1)=5,\quad p(0)=1,\\
+  p(1)=-3,\quad p(2)=23.
+  \end{gathered}$$
+  Előjelváltás van a $\intcc{-2}{-1}$, a $\intcc{0}{1}$ és az $\intcc{1}{2}$ intervallumon, ezért a Bolzano-tétel szerint legalább három gyök van.</p>
+  <p><strong>Felső becslés.</strong> $p'(x)=5x^4-5=5(x^2+1)(x-1)(x+1)$, ennek csak két valós zérushelye van, a $\pm1$. A Rolle-tétel következménye szerint $p$-nek legfeljebb $2+1=3$ valós gyöke van.</p>
+  <p><strong>Válasz.</strong> Pontosan $3$ valós gyök van (közelítőleg $-1{,}542$, $0{,}200$ és $1{,}441$).</p>
+  <p><strong>Mire figyeljünk?</strong> A felső becsléshez nem kellett a monotonitási intervallumokat végigvizsgálni: elég volt megszámolni $p'$ zérushelyeit. A paraméteres változatnál viszont már a szélsőértékek értéke is számít – ezt mutatja az ábra.</p>
+</div>
+
+<figure class="geo" data-bbox="-2.4,14,2.4,-14" data-keepaspect="false" data-ratio="1.15" data-axis="true" data-hint="Állítsd a c csúszkát! Figyeld, mikor tűnik el két gyök.">
+  <script type="text/geo">
+    const s = b.create('slider', [[-2.15, 11.2], [-0.75, 11.2], [-6, 1, 6]], {name: 'c', snapWidth: 0.5});
+    const c = () => s.Value();
+    const p = (x) => x ** 5 - 5 * x + c();
+    b.create('functiongraph', [p, -2.4, 2.4], {strokeColor: C.blue, strokeWidth: 2.5, highlight: false});
+    const roots = () => {
+      const r = [], N = 960, a = -2.4, h = 4.8 / N;
+      for (let i = 0; i < N; i++) {
+        let u = a + i * h, v = u + h;
+        const pu = p(u), pv = p(v);
+        if (pu === 0) { r.push(u); continue; }
+        if (pu * pv < 0) { for (let k = 0; k < 60; k++) { const mm = (u + v) / 2; if (p(u) * p(mm) <= 0) v = mm; else u = mm; } r.push((u + v) / 2); }
+      }
+      for (const z of [-1, 1]) if (Math.abs(p(z)) < 1e-9) r.push(z);
+      r.sort((x, y) => x - y);
+      return r.filter((v, k) => k === 0 || Math.abs(v - r[k - 1]) > 1e-6);
+    };
+    for (let k = 0; k < 3; k++) {
+      b.create('point', [() => { const r = roots(); return k < r.length ? r[k] : NaN; }, 0],
+        {name: '', fixed: true, size: 4, strokeColor: C.red, fillColor: C.red, highlight: false});
+    }
+    const opt = (name, off) => ({name, fixed: true, size: 3, strokeColor: C.fg, fillColor: C.fg, highlight: false, label: {offset: off, fontSize: 13}});
+    b.create('point', [-1, () => 4 + c()], opt('max', [-12, -14]));
+    b.create('point', [1, () => c() - 4], opt('min', [-10, -16]));
+    const fmt = (v) => String(v).replace('.', ',').replace('-', '−');
+    const tx = {fontSize: 13, anchorY: 'middle', fixed: true, highlight: false, cssStyle: 'white-space:nowrap'};
+    b.create('text', [0.15, 12.7, () => 'max = ' + fmt(4 + c())], tx);
+    b.create('text', [0.15, 11.2, () => 'min = ' + fmt(c() - 4)], tx);
+    b.create('text', [0.15, 9.7, () => 'gyökök: ' + roots().length], Object.assign({}, tx, {strokeColor: C.red}));
+    const xt = b.defaultAxes.x.defaultTicks, gen = xt.generateLabelText;
+    xt.generateLabelText = function (t, z, v) { return Math.abs(Math.abs(this.getDistanceFromZero(z, t)) - 1.5) < 1e-6 ? '' : gen.call(this, t, z, v); };
+  </script>
+  <figcaption>A $p_c(x)=x^5-5x+c$ grafikonja (a tengelyek különböző léptékűek). A helyi maximum $p_c(-1)=4+c$, a helyi minimum $p_c(1)=c-4$. Ha $\abs{c}\lt 4$, a maximum pozitív, a minimum negatív: három gyök van. Ha $\abs{c}=4$, két gyök (az egyik kétszeres), ha $\abs{c}\gt 4$, csak egy.</figcaption>
+</figure>
+
+<p>A Rolle-tétel ereje igazán akkor látszik, amikor a függvény nem polinom, és a gyököket semmilyen képlettel nem tudnánk kiszámolni.</p>
+<div class="box example" data-title="a $2^x=x^2$ egyenlet">
+  <p><strong>Feladat.</strong> Hány valós megoldása van a $2^x=x^2$ egyenletnek?</p>
+  <p><strong>Hogyan jöhetünk rá?</strong> Próbálgatással két megoldás azonnal adódik: $2^2=4=2^2$ és $2^4=16=4^2$. A negatív oldalon a bal oldal $0$ és $1$ közötti, a jobb oldal $x\to-\infty$ esetén minden határon túl nő, a $0$-ban viszont $2^0=1\gt 0$: itt is lesz egy metszéspont. Több valószínűleg nincs – de ezt be kell bizonyítani.</p>
+  <p><strong>Megoldás.</strong> Legyen $g(x)=2^x-x^2$, és jelölje $\ell=\ln 2\gt 0$. Ekkor
+  $$\begin{aligned}
+  g'(x)&=\ell\cdot 2^x-2x,\\
+  g''(x)&=\ell^2\cdot 2^x-2,\\
+  g'''(x)&=\ell^3\cdot 2^x\gt 0.
+  \end{aligned}$$
+  A harmadik derivált sehol sem nulla, így az ismételt Rolle-tétel szerint $g$-nek legfeljebb $3$ zérushelye van $\R$-en. Másrészt $g(2)=g(4)=0$, továbbá $g(-1)=\frac12-1\lt 0$ és $g(0)=1\gt 0$, tehát a Bolzano-tétel szerint a $\intoo{-1}{0}$-ban is van zérushely. Összesen pontosan $3$ megoldás van; a negatív közelítőleg $-0{,}767$.</p>
+  <p><strong>Miért jó ez?</strong> A $g'$ és a $g''$ zérushelyeit nem tudnánk kiszámolni, de nincs is rá szükség: elég, hogy a deriválás „egyszerűsíti” a függvényt, és a harmadik deriváltnál már nyilvánvaló az előjel.</p>
+</div>
+
+<div class="box warn">
+  <p>A Rolle-tételes számlálás csak <em>intervallumon</em> működik. A $\tg x$ deriváltja, $\frac{1}{\cos^2x}$, sehol sem nulla, a függvénynek mégis végtelen sok zérushelye van ($k\pi$, $k\in\Z$). Nincs ellentmondás: a $\tg$ értelmezési tartománya nem intervallum, és két szomszédos zérushely között ott van a $\frac\pi2+k\pi$ szakadási hely. Egy-egy $\intoo{-\frac\pi2+k\pi}{\frac\pi2+k\pi}$ intervallumban valóban csak egy zérushely van.</p>
+</div>
+
+<h2>Egyenlőtlenségek bizonyítása függvényvizsgálattal</h2>
+<p>Az előző szinten egy módszert már megismertünk: ha $f(x)\ge g(x)$-et kell bizonyítani, megvizsgáljuk a $h=f-g$ különbségfüggvény monotonitását egy olyan pont két oldalán, ahol $h=0$. Ennek az <em>érintkezési pontnak</em> a megtalálása a legfontosabb lépés: rendszerint ott van az egyenlőség. A középértéktétel egy második, sokszor rövidebb utat is ad: a függvény növekményét a derivált egy közbülső értékével fejezzük ki, és a deriváltat becsüljük.</p>
+<div class="box method" data-title="egyenlőtlenség deriválttal: két út">
+  <ol>
+    <li><strong>Monotonitás:</strong> $h=f-g$, $h(x_0)=0$; $h'$ előjeléből $h$ az $x_0$-ig csökken, onnan nő (vagy fordítva). Ha $h'$ előjele nem látszik, „lépcsőzz”: $h''$ előjeléből $h'$ monotonitása, abból $h'$ előjele következik.</li>
+    <li><strong>Középértéktétel:</strong> $f(x)-f(x_0)=f'(\xi)(x-x_0)$, és $f'(\xi)$-t becsüljük a $\xi$ lehetséges helyei alapján. Ez egyszerre alsó és felső becslést is adhat.</li>
+  </ol>
+</div>
+
+<div class="box thm" data-title="logaritmus-becslés">
+  <p>Minden $x\gt -1$, $x\ne 0$ esetén
+  $$\frac{x}{1+x}\lt\ln(1+x)\lt x.$$</p>
+</div>
+<div class="box proof">
+  <p>Alkalmazzuk a középértéktételt az $f(t)=\ln(1+t)$ függvényre a $0$ és az $x$ által határolt intervallumon. Mivel $f'(t)=\frac{1}{1+t}$ és $f(0)=0$, van olyan $\xi$ a $0$ és az $x$ között, amelyre
+  $$\ln(1+x)=\frac{x}{1+\xi}.$$</p>
+  <p><em>Ha $x\gt 0$:</em> $0\lt\xi\lt x$, így $1\lt 1+\xi\lt 1+x$, és
+  $$\frac{1}{1+x}\lt\frac{1}{1+\xi}\lt 1.$$
+  Az $x\gt 0$ számmal szorozva éppen az állítás adódik.</p>
+  <p><em>Ha $-1\lt x\lt 0$:</em> $x\lt\xi\lt 0$, így $0\lt 1+x\lt 1+\xi\lt 1$, és
+  $$1\lt\frac{1}{1+\xi}\lt\frac{1}{1+x}.$$
+  A negatív $x$-szel szorozva a relációk megfordulnak: $x\gt\frac{x}{1+\xi}\gt\frac{x}{1+x}$, ami ismét az állítás.</p>
+</div>
+
+<figure class="svg">
+  <svg viewBox="0 0 460 225" role="img" aria-label="Az y = x egyenes, az y = ln(1 + x) görbe és az y = x/(1 + x) görbe; a logaritmus a másik kettő között halad, és a 0-ban mindhárom érinti egymást">
+    <g stroke="var(--fg-muted)" stroke-width="1.2" fill="none">
+      <line x1="40" y1="150" x2="440" y2="150"/><line x1="108" y1="218" x2="108" y2="10"/>
+      <polyline points="433,145.5 440,150 433,154.5"/><polyline points="103.5,17 108,10 112.5,17"/>
+    </g>
+    <g stroke="var(--fg-muted)" stroke-width="1">
+      <line x1="188" y1="146" x2="188" y2="154"/><line x1="268" y1="146" x2="268" y2="154"/><line x1="348" y1="146" x2="348" y2="154"/>
+      <line x1="104" y1="110" x2="112" y2="110"/><line x1="104" y1="70" x2="112" y2="70"/>
+    </g>
+    <path d="M60.0,174.0 L348.0,30.0" fill="none" stroke="var(--orange)" stroke-width="2.4"/>
+    <path d="M60.0,186.7 L63.6,182.4 L67.2,178.5 L70.8,175.0 L74.4,171.8 L78.0,168.8 L81.6,166.0 L85.2,163.4 L88.8,161.0 L92.4,158.7 L96.0,156.5 L99.6,154.4 L103.2,152.5 L106.8,150.6 L110.4,148.8 L114.0,147.1 L117.6,145.5 L121.2,143.9 L124.8,142.4 L128.4,140.9 L132.0,139.5 L135.6,138.1 L139.2,136.8 L142.8,135.6 L146.4,134.3 L150.0,133.1 L157.2,130.8 L164.4,128.7 L171.6,126.6 L178.8,124.6 L186.0,122.8 L193.2,121.0 L200.4,119.3 L207.6,117.7 L214.8,116.1 L222.0,114.6 L229.2,113.1 L236.4,111.7 L243.6,110.3 L250.8,109.0 L258.0,107.8 L265.2,106.5 L272.4,105.3 L279.6,104.2 L286.8,103.0 L294.0,101.9 L301.2,100.9 L308.4,99.8 L315.6,98.8 L322.8,97.8 L330.0,96.9 L337.2,95.9 L344.4,95.0 L348.0,94.5" fill="none" stroke="var(--blue)" stroke-width="2.6"/>
+    <path d="M60.0,210.0 L63.6,199.9 L67.2,191.6 L70.8,184.8 L74.4,179.0 L78.0,174.0 L81.6,169.7 L85.2,165.9 L88.8,162.6 L92.4,159.7 L96.0,157.1 L99.6,154.7 L103.2,152.6 L106.8,150.6 L110.4,148.8 L114.0,147.2 L117.6,145.7 L121.2,144.3 L124.8,143.1 L128.4,141.9 L132.0,140.8 L135.6,139.7 L139.2,138.8 L142.8,137.9 L146.4,137.0 L150.0,136.2 L157.2,134.8 L164.4,133.5 L171.6,132.3 L178.8,131.2 L186.0,130.3 L193.2,129.4 L200.4,128.6 L207.6,127.8 L214.8,127.1 L222.0,126.5 L229.2,125.9 L236.4,125.4 L243.6,124.8 L250.8,124.4 L258.0,123.9 L265.2,123.5 L272.4,123.1 L279.6,122.7 L286.8,122.4 L294.0,122.0 L301.2,121.7 L308.4,121.4 L315.6,121.1 L322.8,120.9 L330.0,120.6 L337.2,120.3 L344.4,120.1 L348.0,120.0" fill="none" stroke="var(--green)" stroke-width="2.4" stroke-dasharray="7 4"/>
+    <g font-size="14" fill="var(--fg-muted)">
+      <text x="188" y="168" text-anchor="middle">1</text><text x="268" y="168" text-anchor="middle">2</text><text x="348" y="168" text-anchor="middle">3</text>
+      <text x="100" y="114" text-anchor="end">1</text><text x="100" y="74" text-anchor="end">2</text>
+      <text x="114" y="167">0</text>
+      <text x="432" y="168" font-style="italic">x</text>
+    </g>
+    <g font-size="15">
+      <text x="356" y="34" fill="var(--orange)">y = x</text>
+      <text x="356" y="98" fill="var(--blue)">y = ln(1 + x)</text>
+      <text x="356" y="124" fill="var(--green)">y = x/(1 + x)</text>
+    </g>
+  </svg>
+  <figcaption>A logaritmus-becslés: az $\ln(1+x)$ grafikonja (kék) az $y=x$ egyenes (narancs) alatt és az $y=\frac{x}{1+x}$ görbe (zöld, szaggatott) fölött halad. Az origóban mindhárom grafikon érinti egymást – itt van az egyenlőség esete.</figcaption>
+</figure>
+
+<div class="box example" data-title="a harmonikus sorozat részletösszegei">
+  <p><strong>Feladat.</strong> Becsüljük meg a $H_n=1+\frac12+\frac13+\dots+\frac1n$ összeget!</p>
+  <p><strong>Ötlet.</strong> A logaritmus-becslést $x=\frac1k$-ra írjuk fel ($k$ pozitív egész). Ekkor $1+x=\frac{k+1}{k}$ és $\frac{x}{1+x}=\frac{1}{k+1}$, így
+  $$\frac{1}{k+1}\lt\ln(k+1)-\ln k\lt\frac1k.$$
+  A középső tag különbség: összegezve „teleszkópos” összeget kapunk.</p>
+  <p><strong>Megoldás.</strong> A jobb oldali becslést $k=1,\ 2,\ \dots,\ n$-re összeadva
+  $$\ln(n+1)-\ln 1\lt 1+\frac12+\dots+\frac1n,$$
+  a bal oldalit $k=1,\ \dots,\ n-1$-re összeadva
+  $$\frac12+\frac13+\dots+\frac1n\lt\ln n.$$
+  Tehát minden $n\ge 2$ egészre
+  $$\ln(n+1)\lt H_n\lt 1+\ln n.$$
+  Például $n=100$-ra $4{,}61\lt H_{100}\lt 5{,}61$ (valójában $H_{100}\approx 5{,}187$).</p>
+  <p><strong>Következmény.</strong> Mivel $\ln(n+1)\to\infty$, a $H_n$ sorozat nem korlátos (ezt a <a href="../5/5-fuggveny-05.html">sorozatokról szóló leckében</a> más úton már láttuk; most a növekedés ütemét is megkapjuk): elég sok tagot összeadva az $1+\frac12+\frac13+\dots$ összeg bármely számot meghalad – igaz, nagyon lassan, nagyjából logaritmikus ütemben. Ahhoz például, hogy $H_n\gt 10$ legyen, a felső becslés szerint $1+\ln n\gt 10$, azaz $n\gt e^9\approx 8103$ kell.</p>
+</div>
+
+<p>A szinuszra is két úton bizonyíthatunk. Az $x\gt 0$ esetén érvényes $\sin x\lt x$ egyenlőtlenséget az előző szinten monotonitással igazoltuk; a középértéktétellel rövidebb az út:</p>
+<div class="box example" data-title="$\sin x\le x$ középértéktétellel">
+  <p>Ha $0\lt x\le 1$, akkor van $\xi\in\intoo{0}{x}$, amelyre $\sin x=\sin x-\sin 0=x\cos\xi$, és mivel $0\lt\xi\lt 1\lt\frac\pi2$, itt $0\lt\cos\xi\lt 1$, így $0\lt x\cos\xi\lt x$, azaz $0\lt\sin x\lt x$. Ha $x\gt 1$, akkor $\abs{\sin x}\le 1\lt x$. Tehát minden $x\gt 0$-ra $\abs{\sin x}\lt x$ (speciálisan $\sin x\lt x$), és mivel $\abs{\sin x}$ és $\abs{x}$ is páros függvény, $\abs{\sin x}\le\abs{x}$ minden valós $x$-re (egyenlőség csak $x=0$-nál).</p>
+  <p><strong>Mire figyeljünk?</strong> A $\cos\xi\le 1$ becslésből csak $\sin x\le x$ jönne. A szigorú egyenlőtlenséghez ki kellett zárni a $\cos\xi=1$ esetet – ezért választottuk szét a két esetet.</p>
+</div>
+
+<h3>A Bernoulli-egyenlőtlenség valós kitevőre</h3>
+<p>A <a href="../5/5-fuggveny-05.html">sorozatokról szóló leckében</a> teljes indukcióval bizonyítottuk, hogy $(1+h)^n\ge 1+nh$, ha $h\ge -1$ és $n$ pozitív egész. Deriválással az állítást tetszőleges valós kitevőre kiterjeszthetjük – és kiderül, mi történik $0$ és $1$ közötti kitevőnél.</p>
+<p>Az <a href="../5/5-fuggveny-14.html">elemi függvények deriváltjáról szóló leckében</a> láttuk, hogy $x\gt 0$ esetén $x^\alpha=e^{\alpha\ln x}$ miatt $\big(x^\alpha\big)'=\alpha x^{\alpha-1}$ minden valós $\alpha$-ra; a láncszabállyal ugyanígy $\big((1+x)^\alpha\big)'=\alpha(1+x)^{\alpha-1}$ ($x\gt -1$). Szükségünk lesz arra is, hogy $\beta\gt 0$ esetén $t\mapsto t^\beta=e^{\beta\ln t}$ szigorúan nő, $\beta\lt 0$ esetén szigorúan csökken a $\intoo{0}{\infty}$-en (szigorúan monoton függvények kompozíciója), és $1^\beta=1$.</p>
+
+<div class="box thm" data-title="Bernoulli-egyenlőtlenség valós kitevőre">
+  <p>Legyen $x\gt -1$, $x\ne 0$, és $\alpha$ valós szám.</p>
+  <ul>
+    <li>Ha $\alpha\gt 1$ vagy $\alpha\lt 0$, akkor $(1+x)^\alpha\gt 1+\alpha x$.</li>
+    <li>Ha $0\lt\alpha\lt 1$, akkor $(1+x)^\alpha\lt 1+\alpha x$.</li>
+  </ul>
+  <p>(Az $\alpha=0$ és $\alpha=1$ esetben, valamint $x=0$-ra egyenlőség áll fenn.)</p>
+</div>
+<div class="box proof">
+  <p>Legyen $h(x)=(1+x)^\alpha-1-\alpha x$ az $\intoo{-1}{\infty}$-en. Ekkor $h(0)=0$ és
+  $$h'(x)=\alpha\big((1+x)^{\alpha-1}-1\big).$$
+  Vizsgáljuk a zárójel előjelét a $\beta=\alpha-1$ kitevővel. Ha $x\gt 0$, akkor $1+x\gt 1$; ha $-1\lt x\lt 0$, akkor $0\lt 1+x\lt 1$.</p>
+  <ul>
+    <li><em>$\alpha\gt 1$:</em> $\beta\gt 0$, a $t^\beta$ szigorúan nő, ezért a zárójel előjele az $x$ előjele; $\alpha\gt 0$ miatt $h'$ előjele is az $x$ előjele.</li>
+    <li><em>$\alpha\lt 0$:</em> $\beta\lt 0$, a $t^\beta$ szigorúan csökken, ezért a zárójel előjele az $x$ előjelének ellentettje; a negatív $\alpha$-val szorozva $h'$ előjele ismét az $x$ előjele.</li>
+    <li><em>$0\lt\alpha\lt 1$:</em> $\beta\lt 0$, a zárójel előjele az $x$ előjelének ellentettje, és $\alpha\gt 0$, így $h'$ előjele az $x$ előjelének ellentettje.</li>
+  </ul>
+  <p>Az első két esetben $h$ szigorúan csökken a $\intoc{-1}{0}$-n és szigorúan nő a $\intco{0}{\infty}$-en, így $x\ne 0$ esetén $h(x)\gt h(0)=0$. A harmadik esetben fordítva: $h$-nak a $0$-ban szigorú maximuma van, így $h(x)\lt 0$.</p>
+</div>
+<p>Geometriailag: az $y=1+\alpha x$ egyenes a $(1+x)^\alpha$ grafikonjának $(0;\,1)$-beli érintője. Ha $\alpha\gt 1$ vagy $\alpha\lt 0$, a grafikon az érintő fölött, ha $0\lt\alpha\lt 1$, alatta halad.</p>
+
+<div class="box example" data-title="melyik a nagyobb?">
+  <p><strong>Feladat.</strong> Melyik a nagyobb: $\sqrt[10]{1{,}1}$ vagy $1{,}01$?</p>
+  <p><strong>Megoldás.</strong> $\sqrt[10]{1{,}1}=(1+0{,}1)^{1/10}$. Az $\alpha=\frac{1}{10}\in\intoo{0}{1}$ kitevőre a Bernoulli-egyenlőtlenség fordított irányú:
+  $$(1+0{,}1)^{1/10}\lt 1+\frac{1}{10}\cdot 0{,}1=1{,}01.$$
+  Tehát $1{,}01$ a nagyobb. (Valójában $\sqrt[10]{1{,}1}\approx 1{,}00958$.)</p>
+  <p><strong>Miért jó ez?</strong> Az egyenlőtlenség azt mondja: kis $x$-re $(1+x)^\alpha\approx 1+\alpha x$, és megmondja azt is, merre tévedünk. Ez a „lineáris közelítés” előjeles változata.</p>
+</div>
+
+<h2>Versenyfeladatok: a tételek együtt</h2>
+<p>A versenyfeladatokban a tételek ritkán szerepelnek „tisztán”. Tipikus, hogy a Bolzano-tétel egy ügyesen választott osztópontot ad, és azután a középértéktételt a két részintervallumra külön alkalmazzuk. Az OKTV III. kategóriájában (speciális matematika tantervű osztályok) rendszeresen szerepelnek ilyen típusú feladatok; a folytonos függvényekre vonatkozó függvényegyenletekkel a 7. szinten foglalkozunk.</p>
+
+<div class="box example" data-title="két derivált szorzata">
+  <p><strong>Feladat.</strong> Az $f$ függvény folytonos a $\intcc{0}{1}$-en, differenciálható a $\intoo{0}{1}$-en, $f(0)=0$ és $f(1)=1$. Bizonyítsuk be, hogy van két különböző $a, b\in\intoo{0}{1}$ szám, amelyekre $f'(a)\cdot f'(b)=1$.</p>
+  <p><strong>Hogyan jöhetünk rá?</strong> Egyetlen középértéktétel a $\intcc{0}{1}$-en egy $\xi$-t ad, $f'(\xi)=1$-gyel – de nekünk két különböző pont kell. Osszuk ketté az intervallumot egy egyelőre ismeretlen $c$ ponttal, és alkalmazzuk a tételt mindkét részre:
+  $$f'(a)=\frac{f(c)}{c},\qquad f'(b)=\frac{1-f(c)}{1-c}.$$
+  A szorzat akkor $1$, ha $f(c)\big(1-f(c)\big)=c(1-c)$. Ez teljesül, ha $f(c)=c$ vagy ha $f(c)=1-c$. Az első nem mindig érhető el a belső pontokban (például $f(x)=x^2$-re csak $c=0$ és $c=1$ jó), a második viszont mindig: az $f(x)$ és az $1-x$ „kereszteződik”.</p>
+  <p><strong>Megoldás.</strong> Legyen $g(x)=f(x)-1+x$. Ez folytonos a $\intcc{0}{1}$-en, $g(0)=-1\lt 0$, $g(1)=1\gt 0$, így a Bolzano-tétel szerint van $c\in\intoo{0}{1}$, amelyre $f(c)=1-c$. A középértéktételt a $\intcc{0}{c}$ és a $\intcc{c}{1}$ intervallumon alkalmazva van $a\in\intoo{0}{c}$ és $b\in\intoo{c}{1}$, amelyekre
+  $$\begin{aligned}
+  f'(a)&=\frac{f(c)-f(0)}{c}=\frac{1-c}{c},\\
+  f'(b)&=\frac{f(1)-f(c)}{1-c}=\frac{c}{1-c}.
+  \end{aligned}$$
+  A két szám különböző, hiszen $a\lt c\lt b$, és $f'(a)\cdot f'(b)=1$.</p>
+</div>
+
+<h2>Gyakori hibák</h2>
+<div class="box warn">
+  <ul>
+    <li><strong>Hiányzó folytonosság.</strong> Az $\frac1x$ a $\intcc{-1}{1}$ két végpontjában különböző előjelű, mégsincs zérushelye: nem folytonos az egész intervallumon. Bolzano-, Rolle- és Lagrange-tétel előtt mindig ellenőrizd, hogy a függvény a <em>teljes zárt intervallumon</em> folytonos!</li>
+    <li><strong>A $\xi$ „kiszámolása”.</strong> A középértéktétel $\xi$-je az $a$-tól és $b$-től is függ, és általában nem a felezőpont. A bizonyításokban csak annyit használhatunk, hogy $a\lt\xi\lt b$.</li>
+    <li><strong>A Rolle-tétel megfordítása.</strong> Ha $f'(\xi)=0$, abból nem következik, hogy $f$ két helyen egyenlő értéket vesz fel: az $x^3$ deriváltja $0$-ban nulla, de a függvény szigorúan nő.</li>
+    <li><strong>Felső becslés mint pontos szám.</strong> A Rolle-tétel csak azt mondja, hogy <em>legfeljebb</em> $k+1$ gyök van. Az $x^4+1$ deriváltjának egy zérushelye van, mégsincs egyetlen valós gyöke sem. A gyökök létezését mindig külön (Bolzano-tétellel) kell igazolni.</li>
+    <li><strong>Ugyanaz a $\xi$ két függvényre.</strong> Ha két függvényre külön-külön alkalmazzuk a középértéktételt, a két $\xi$ általában különböző. Közös $\xi$-hez a Cauchy-féle tétel (vagy egy közös segédfüggvény) kell.</li>
+  </ul>
+</div>
+
+<h2>Feladatok</h2>
+
+<div class="exercise" data-difficulty="1">
+  <p>Melyik függvény teljesíti a Rolle-tétel <em>összes</em> feltételét a megadott intervallumon? (Több helyes válasz is lehet.)</p>
+  <ul class="mc">
+    <li>$\abs{x}$ a $\intcc{-1}{1}$-en</li>
+    <li data-correct>$\sqrt{1-x^2}$ a $\intcc{-1}{1}$-en</li>
+    <li>a törtrészfüggvény, $\{x\}$, a $\intcc{0}{1}$-en</li>
+    <li data-correct>$x^3-x$ a $\intcc{-1}{1}$-en</li>
+    <li>$\tg x$ a $\intcc{0}{\pi}$-n</li>
+  </ul>
+  <details class="solution">
+    <p>$\abs{x}$: a $0$-ban nem differenciálható, és valóban $f'=\pm 1$ sehol sem nulla. Nem jó.</p>
+    <p>$\sqrt{1-x^2}$: folytonos a zárt $\intcc{-1}{1}$-en, a nyílt $\intoo{-1}{1}$-en differenciálható ($f'(x)=\frac{-x}{\sqrt{1-x^2}}$; a végpontokban nem, de ott nem is kell), és $f(-1)=f(1)=0$. Jó; a $\xi=0$ helyen $f'(0)=0$.</p>
+    <p>$\{x\}$: $\{0\}=\{1\}=0$, de az $1$-ben nem folytonos (balról $1$-hez tart). A belsejében $f'=1$. Nem jó.</p>
+    <p>$x^3-x$: polinom, $f(-1)=f(1)=0$. Jó; $f'(x)=3x^2-1=0$ a $\pm\frac{1}{\sqrt3}$ helyeken.</p>
+    <p>$\tg x$: a $\frac\pi2$-ben nincs értelmezve, így nem folytonos a $\intcc{0}{\pi}$-n, pedig $\tg 0=\tg\pi=0$. A deriváltja, $\frac{1}{\cos^2x}$, sehol sem nulla. Nem jó.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="1">
+  <p>Az $f(x)=x^3$ függvényre a $\intcc{0}{3}$ intervallumon alkalmazzuk a Lagrange-féle középértéktételt. Melyik $\xi\in\intoo{0}{3}$ számra teljesül az állítás? (Gyökös alakban is beírhatod, pl. <code>sqrt(2)</code>.)</p>
+  <div class="check" data-answer="sqrt(3)" data-tol="1e-4" data-label="$\xi=$"></div>
+  <details class="solution">
+    <p>A húr meredeksége $\frac{f(3)-f(0)}{3-0}=\frac{27}{3}=9$. Az $f'(\xi)=3\xi^2=9$ egyenletből $\xi^2=3$, és az $\intoo{0}{3}$-beli megoldás $\xi=\sqrt3\approx 1{,}732$. (Figyeljük meg: ez nem az intervallum felezőpontja.)</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="1" data-tag="bizonyítás">
+  <p>Az $f\colon\intcc{0}{1}\to\intcc{0}{1}$ függvény folytonos. Bizonyítsd be, hogy van olyan $c\in\intcc{0}{1}$, amelyre $f(c)=c^2$!</p>
+  <details class="hint"><p>Vizsgáld a $g(x)=f(x)-x^2$ függvény előjelét a végpontokban!</p></details>
+  <details class="solution">
+    <p>A $g(x)=f(x)-x^2$ folytonos a $\intcc{0}{1}$-en. Mivel $f$ értékei $\intcc{0}{1}$-ben vannak: $g(0)=f(0)\ge 0$ és $g(1)=f(1)-1\le 0$. Így $g(0)\cdot g(1)\le 0$, és a gyenge előjelfeltételes Bolzano-tétel szerint van $c\in\intcc{0}{1}$, amelyre $g(c)=0$, azaz $f(c)=c^2$. (Ugyanez az érvelés bármely olyan folytonos $u$ függvényre működik, amelyre $u(0)=0$ és $u(1)=1$: mindig van $c$, amelyre $f(c)=u(c)$.)</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="1">
+  <p>Hány valós gyöke van az $x^4-4x+1$ polinomnak?</p>
+  <div class="check" data-answer="2"></div>
+  <details class="solution">
+    <p>Legyen $p(x)=x^4-4x+1$. Ekkor $p'(x)=4x^3-4=4(x-1)(x^2+x+1)$. Az $x^2+x+1$ diszkriminánsa negatív, így $p'$ egyetlen valós zérushelye az $x=1$. A Rolle-tétel következménye szerint $p$-nek legfeljebb $2$ valós gyöke van.</p>
+    <p>Másrészt $p(0)=1\gt 0$, $p(1)=-2\lt 0$, $p(2)=9\gt 0$, így a Bolzano-tétel szerint van gyök a $\intoo{0}{1}$-ben és az $\intoo{1}{2}$-ben is. Pontosan $2$ valós gyök van (közelítőleg $0{,}251$ és $1{,}493$).</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="bizonyítás">
+  <p>Egy futó $30$ perc alatt $10$ km-t tett meg (közben tetszőlegesen változtatta a sebességét, akár meg is állt). Bizonyítsd be, hogy volt olyan $15$ perces időszak, amely alatt pontosan $5$ km-t futott!</p>
+  <details class="hint"><p>Legyen $s(t)$ a $t$ percig megtett út, és vizsgáld a $g(t)=s(t+15)-s(t)-5$ függvényt a $\intcc{0}{15}$-ön! Mennyi $g(0)+g(15)$?</p></details>
+  <details class="solution">
+    <p>Legyen $s(t)$ a rajttól a $t$-edik percig megtett út km-ben ($0\le t\le 30$). A mozgás folytonos, így $s$ folytonos, $s(0)=0$, $s(30)=10$. Legyen
+    $$g(t)=s(t+15)-s(t)-5$$ a $t\in\intcc{0}{15}$ helyeken.
+    Ez folytonos, és
+    $$\begin{aligned}
+    &g(0)+g(15)\\
+    &\ =\big(s(15)-s(0)\big)\\
+    &\qquad+\big(s(30)-s(15)\big)-10\\
+    &\ =s(30)-s(0)-10=0.
+    \end{aligned}$$
+    Így $g(0)$ és $g(15)$ közül az egyik nemnegatív, a másik nempozitív, és a gyenge előjelfeltételes Bolzano-tétel szerint van $t_0\in\intcc{0}{15}$, amelyre $g(t_0)=0$: a $\intcc{t_0}{t_0+15}$ időszakban pontosan $5$ km-t tett meg. Ez a vízszintes húrok tételének $n=2$ esete az $s(t)-\frac{t}{3}$ függvényre.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="verseny">
+  <p>Mennyi az
+  $$S=1+\frac{1}{\sqrt2}+\frac{1}{\sqrt3}+\dots+\frac{1}{\sqrt{1\,000\,000}}$$
+  összeg egészrésze?</p>
+  <div class="check" data-answer="1998" data-label="$[S]=$"></div>
+  <details class="hint"><p>Alkalmazd a középértéktételt az $f(x)=\sqrt x$ függvényre a $\intcc{k}{k+1}$ és a $\intcc{k-1}{k}$ intervallumon, és összegezz!</p></details>
+  <details class="solution">
+    <p>Az $f(x)=\sqrt{x}$ deriváltja $\frac{1}{2\sqrt x}$, ami szigorúan csökken. A középértéktétel szerint $\sqrt{k+1}-\sqrt{k}=\frac{1}{2\sqrt\xi}$ valamely $\xi\in\intoo{k}{k+1}$-re, és itt $\frac{1}{2\sqrt\xi}\lt\frac{1}{2\sqrt k}$. Hasonlóan $\sqrt k-\sqrt{k-1}\gt\frac{1}{2\sqrt k}$ ($k\ge 1$). Tehát
+    $$\begin{aligned}2\big(\sqrt{k+1}-\sqrt k\big)&\lt\frac{1}{\sqrt k},\\ \frac{1}{\sqrt k}&\lt 2\big(\sqrt k-\sqrt{k-1}\big).\end{aligned}$$
+    Legyen $n=10^6$. A bal oldali becslést $k=1,\ \dots,\ n$-re összeadva (teleszkópos összeg):
+    $$\begin{aligned}S&\gt 2\big(\sqrt{n+1}-1\big)\\&\gt 2(1000-1)=1998.\end{aligned}$$
+    A jobb oldalit $k=2,\ \dots,\ n$-re összeadva, és az első tagot ($1$) külön hozzávéve:
+    $$\begin{aligned}S&\lt 1+2\big(\sqrt n-1\big)\\&=2\sqrt n-1=1999.\end{aligned}$$
+    Így $1998\lt S\lt 1999$, az egészrész $1998$. (Valójában $S\approx 1998{,}54$.)</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Melyik az az $a\gt 0$ szám, amelyre az $a^x\ge 1+x$ egyenlőtlenség minden valós $x$-re teljesül? (Az $e$ számot <code>e</code>-vel írhatod.)</p>
+  <div class="check" data-answer="e" data-label="$a=$"></div>
+  <details class="hint"><p>Ha az egyenlőtlenség mindig igaz, akkor a $h(x)=a^x-1-x$ függvénynek hol van minimuma?</p></details>
+  <details class="solution">
+    <p>Legyen $h(x)=a^x-1-x$. Ekkor $h(0)=0$. Ha $h(x)\ge 0$ minden $x$-re, akkor $h$-nak a $0$-ban (abszolút, így helyi) minimuma van. A $h$ differenciálható, $h'(x)=a^x\ln a-1$, és a szükséges feltétel szerint $h'(0)=\ln a-1=0$, azaz $a=e$.</p>
+    <p>Megfordítva, $a=e$ esetén az $e^x\ge 1+x$ egyenlőtlenség az előző szinten bizonyított tétel. Tehát egyetlen ilyen szám van: $a=e$. (Szemléletesen: az $y=1+x$ egyenes csak az $e^x$ grafikonjának érintője a $(0;\,1)$ pontban; más alapnál az egyenes átmetszi a grafikont.)</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="bizonyítás">
+  <p>Az $x^3+ax^2+bx+c$ polinomnak ($a, b, c$ valós) három különböző valós gyöke van. Bizonyítsd be, hogy $a^2\gt 3b$! Igaz-e a megfordítás?</p>
+  <details class="solution">
+    <p>Legyen $p(x)=x^3+ax^2+bx+c$. Ha $p$-nek három különböző valós gyöke van, a Rolle-tétel következménye szerint $p'(x)=3x^2+2ax+b$-nek legalább két különböző valós zérushelye van. Egy másodfokú polinomnak pontosan akkor van két különböző valós gyöke, ha a diszkriminánsa pozitív: $4a^2-12b\gt 0$, azaz $a^2\gt 3b$.</p>
+    <p>A megfordítás nem igaz. Például $p(x)=x^3-x+10$ esetén $a=0$, $b=-1$, így $a^2=0\gt -3=3b$. De $p'(x)=3x^2-1$ zérushelyei $\pm\frac{1}{\sqrt3}$, és a helyi minimum értéke $p\big(\frac{1}{\sqrt3}\big)=10-\frac{2}{3\sqrt3}\gt 0$, a helyi maximum ennél is nagyobb. Így $p$ a $\intco{-\frac{1}{\sqrt3}}{\infty}$-en pozitív. A $\intoo{-\infty}{-\frac{1}{\sqrt3}}$-ban $p$ szigorúan nő, így ott legfeljebb egy gyöke van – vagyis nincs három különböző valós gyöke. (Egy gyöke valóban van: $p(-3)=-14\lt 0\lt p\big(-\frac{1}{\sqrt3}\big)$, és a Bolzano-tétel szerint köztük $p$ zérushelyet vesz fel.) Az $a^2\gt 3b$ tehát csak szükséges feltétel: a <em>helyi szélsőértékek létezését</em> biztosítja, de azok előjelét nem.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="bizonyítás">
+  <p>Az $f$ folytonos a $\intcc{0}{1}$-en, differenciálható a $\intoo{0}{1}$-en, $f(0)=0$ és $f(1)=1$. Bizonyítsd be, hogy</p>
+  <p>a) van két különböző $x_1, x_2\in\intoo{0}{1}$, amelyekre $f'(x_1)+f'(x_2)=2$;</p>
+  <p>b) van két különböző $y_1, y_2\in\intoo{0}{1}$, amelyekre $f'(y_1)\ne 0$, $f'(y_2)\ne 0$ és
+  $$\frac{1}{f'(y_1)}+\frac{1}{f'(y_2)}=2.$$</p>
+  <details class="hint"><p>Mindkét esetben bontsd két részre az intervallumot, és mindkét részen alkalmazd a középértéktételt. Az a) részben az <em>$x$-tengelyt</em> felezd, a b) részben az <em>értékkészletet</em>: keress $c$-t, amelyre $f(c)=\frac12$!</p></details>
+  <details class="solution">
+    <p>a) A középértéktétel a $\intcc{0}{\frac12}$ és a $\intcc{\frac12}{1}$ intervallumon: van $x_1\in\intoo{0}{\frac12}$ és $x_2\in\intoo{\frac12}{1}$, hogy
+    $$\begin{aligned}f'(x_1)&=\frac{f(\frac12)-0}{1/2}=2f\big(\tfrac12\big),\\ f'(x_2)&=\frac{1-f(\frac12)}{1/2}=2-2f\big(\tfrac12\big).\end{aligned}$$
+    Összegük $2$, és $x_1\lt\frac12\lt x_2$.</p>
+    <p>b) A közbülsőérték-tétel szerint van $c\in\intoo{0}{1}$, amelyre $f(c)=\frac12$ (hiszen $f(0)\lt\frac12\lt f(1)$). A középértéktétel a $\intcc{0}{c}$-n és a $\intcc{c}{1}$-en: van $y_1\in\intoo{0}{c}$ és $y_2\in\intoo{c}{1}$, hogy
+    $$f'(y_1)=\frac{1/2}{c},\qquad f'(y_2)=\frac{1/2}{1-c}.$$
+    Mindkettő pozitív, és
+    $$\frac{1}{f'(y_1)}+\frac{1}{f'(y_2)}=2c+2(1-c)=2.$$</p>
+    <p><strong>A tanulság:</strong> ha a deriváltak összege a kérdés, a nevezők (az intervallumhosszak) legyenek egyenlők; ha a reciprokaik összege, a számlálók (a függvény növekményei).</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Hány valós megoldása van az
+  $$e^x=1+x+\frac{x^2}{2}+\frac{x^3}{6}$$
+  egyenletnek?</p>
+  <div class="check" data-answer="1"></div>
+  <details class="hint"><p>Legyen $g$ a két oldal különbsége. Számold ki $g'$-t és $g''$-t, és használd az $e^x\ge 1+x$ egyenlőtlenséget!</p></details>
+  <details class="solution">
+    <p>Legyen $g(x)=e^x-1-x-\frac{x^2}{2}-\frac{x^3}{6}$. Ekkor
+    $$\begin{aligned}
+    g'(x)&=e^x-1-x-\frac{x^2}{2},\\
+    g''(x)&=e^x-1-x.
+    \end{aligned}$$
+    Az ismert egyenlőtlenség szerint $g''(x)\ge 0$, és egyenlőség csak $x=0$-ban van. Így $g'$ szigorúan nő $\R$-en (a derivált csak elszigetelt pontban nulla), és $g'(0)=0$; tehát $g'(x)\lt 0$, ha $x\lt 0$, és $g'(x)\gt 0$, ha $x\gt 0$. Ebből $g$ szigorúan csökken a $\intoc{-\infty}{0}$-n és szigorúan nő a $\intco{0}{\infty}$-en, vagyis $x\ne 0$ esetén $g(x)\gt g(0)=0$. Egyetlen megoldás van: $x=0$.</p>
+    <p>(Az ismételt Rolle-tétel önmagában csak annyit adna, hogy legfeljebb $1+2=3$ megoldás van, hiszen $g''$-nek egy zérushelye van; a pontos számhoz itt a monotonitási vizsgálat kellett.)</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="klasszikus">
+  <p>Legyen $n\ge 2$ egész, $a$ és $b$ valós számok. Bizonyítsd be, hogy az $x^n+ax+b$ polinomnak legfeljebb $3$ valós gyöke van! Mely $n$ és $a$ esetén van biztosan (minden $b$-re) legfeljebb $2$ valós gyöke?</p>
+  <details class="hint"><p>Hány valós megoldása lehet az $nx^{n-1}=-a$ egyenletnek? Válaszd szét a páros és a páratlan $n-1$ esetét!</p></details>
+  <details class="solution">
+    <p>Legyen $p(x)=x^n+ax+b$, ekkor $p'(x)=nx^{n-1}+a$, és $p'(x)=0\iff x^{n-1}=-\frac{a}{n}$.</p>
+    <ul>
+      <li>Ha $n-1$ páratlan ($n$ páros): az $x\mapsto x^{n-1}$ szigorúan nő $\R$-en, így minden értéket legfeljebb egyszer vesz fel: $p'$-nek legfeljebb egy zérushelye van, $p$-nek legfeljebb $2$ gyöke.</li>
+      <li>Ha $n-1$ páros ($n$ páratlan): az $x^{n-1}$ páros függvény, a $\intco{0}{\infty}$-en szigorúan nő, így egy adott értéket legfeljebb két helyen ($\pm$) vesz fel: $p'$-nek legfeljebb két zérushelye van, $p$-nek legfeljebb $3$ gyöke.</li>
+    </ul>
+    <p>Tehát mindig legfeljebb $3$ valós gyök van.</p>
+    <p><strong>Mikor biztosan legfeljebb $2$?</strong> Páros $n$ esetén mindig, ezt fent láttuk. Páratlan $n$ esetén $x^{n-1}\ge 0$, és csak az $x=0$-ban nulla.</p>
+    <ul>
+      <li>Ha $a\gt 0$, akkor $p'(x)=nx^{n-1}+a\gt 0$ mindenütt; ha $a=0$, akkor $p'(x)=nx^{n-1}$ csak az $x=0$-ban nulla. Mindkét esetben $p$ szigorúan nő $\R$-en, így legfeljebb $1$ gyöke van (sőt pontosan $1$, mert páratlan fokú).</li>
+      <li>Ha $a\lt 0$, akkor $3$ gyök is lehet: $b=0$ választással $p(x)=x\big(x^{n-1}+a\big)$, ennek gyökei a $0$ és az $x^{n-1}=-a\gt 0$ egyenlet két megoldása, $\pm\sqrt[n-1]{-a}$. Például $a=-1$-re az $x^n-x=x\big(x^{n-1}-1\big)$ gyökei $0$ és $\pm1$.</li>
+    </ul>
+    <p>Összefoglalva: minden $b$-re legfeljebb $2$ valós gyök van, ha $n$ páros, vagy ha $n$ páratlan és $a\ge 0$; $3$ gyök csak páratlan $n$ és $a\lt 0$ esetén lehetséges (és ott el is érhető). Figyelemre méltó, hogy a fokszám akármilyen nagy lehet: a középső együtthatók hiánya „korlátozza” a valós gyököket.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="bizonyítás">
+  <p>Az $f$ folytonos a $\intcc{0}{1}$-en, differenciálható a $\intoo{0}{1}$-en, és $f(0)=f(1)=0$. Bizonyítsd be, hogy van olyan $\xi\in\intoo{0}{1}$, amelyre
+  $$\xi f'(\xi)+2f(\xi)=0.$$</p>
+  <details class="hint"><p>Szorozd meg a bizonyítandó egyenlőség bal oldalát $\xi$-vel. Minek a deriváltja az $x^2f'(x)+2xf(x)$?</p></details>
+  <details class="solution">
+    <p><strong>Ötlet.</strong> A szorzatszabály szerint $\big(x^2f(x)\big)'=2xf(x)+x^2f'(x)=x\big(xf'(x)+2f(x)\big)$: a kívánt kifejezés az $x$ szorzótól eltekintve egy derivált.</p>
+    <p><strong>Megoldás.</strong> Legyen $F(x)=x^2f(x)$. Ez folytonos a $\intcc{0}{1}$-en, differenciálható a $\intoo{0}{1}$-en, és $F(0)=0$, $F(1)=f(1)=0$. A Rolle-tétel szerint van $\xi\in\intoo{0}{1}$, amelyre
+    $$F'(\xi)=\xi\big(\xi f'(\xi)+2f(\xi)\big)=0.$$
+    Mivel $\xi\gt 0$, ebből $\xi f'(\xi)+2f(\xi)=0$.</p>
+    <p>(Általában: $x^kf(x)$-szel bármely $k\gt 0$-ra kapunk olyan $\xi$-t, amelyre $\xi f'(\xi)+kf(\xi)=0$.)</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="bizonyítás">
+  <p>a) Bizonyítsd be, hogy $\tg x\gt x$ minden $x\in\intoo{0}{\frac\pi2}$ esetén!</p>
+  <p>b) Bizonyítsd be a <em>Jordan-egyenlőtlenséget:</em> minden $x\in\intcc{0}{\frac\pi2}$ esetén
+  $$\sin x\ge\frac{2}{\pi}\,x.$$
+  Mikor áll fenn egyenlőség?</p>
+  <details class="hint"><p>A b) részben vizsgáld az $s(x)=\frac{\sin x}{x}$ függvény monotonitását a $\intoc{0}{\frac\pi2}$-en, és használd az a) részt!</p></details>
+  <details class="solution">
+    <p>a) Legyen $h(x)=\tg x-x$ a $\intco{0}{\frac\pi2}$-en. Ekkor $h(0)=0$ és
+    $$\begin{aligned}h'(x)&=\frac{1}{\cos^2x}-1\\&=\frac{1-\cos^2x}{\cos^2x}=\tg^2x\gt 0\end{aligned}$$
+    az $\intoo{0}{\frac\pi2}$-n. A $h$ folytonos a $0$-ban, így szigorúan nő a $\intco{0}{\frac\pi2}$-en, és $x\gt 0$ esetén $h(x)\gt 0$.</p>
+    <p>b) Az $x=0$ esetben mindkét oldal $0$. Legyen $s(x)=\frac{\sin x}{x}$ a $\intoc{0}{\frac\pi2}$-en. A hányadosszabállyal
+    $$\begin{aligned}s'(x)&=\frac{x\cos x-\sin x}{x^2}\\&=\frac{\cos x\,(x-\tg x)}{x^2}.\end{aligned}$$
+    Az $\intoo{0}{\frac\pi2}$-n $\cos x\gt 0$, és az a) rész szerint $x-\tg x\lt 0$, így $s'(x)\lt 0$. Mivel $s$ folytonos a $\frac\pi2$-ben, szigorúan csökken a $\intoc{0}{\frac\pi2}$-n, ezért
+    $$\frac{\sin x}{x}\ge s\big(\tfrac\pi2\big)=\frac{1}{\pi/2}=\frac2\pi,$$
+    és egyenlőség csak $x=\frac\pi2$-ben van. Átszorozva: $\sin x\ge\frac2\pi x$. Egyenlőség tehát $x=0$-ban és $x=\frac\pi2$-ben áll fenn. Geometriailag: a $\sin$ grafikonja a $\intcc{0}{\frac\pi2}$-en a $(0;\,0)$ és a $\big(\frac\pi2;\,1\big)$ pontot összekötő húr fölött halad.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="klasszikus">
+  <p>Bizonyítsd be, hogy minden $x, y\gt 0$ esetén
+  $$x^y+y^x\gt 1.$$</p>
+  <details class="hint"><p>Ha $x\ge 1$ vagy $y\ge 1$, az állítás nyilvánvaló. Ha $0\lt x, y\lt 1$, írd fel $x^{-y}$-t $\big(1+t\big)^y$ alakban, ahol $t=\frac1x-1\gt 0$, és használd a Bernoulli-egyenlőtlenséget $0$ és $1$ közötti kitevőre!</p></details>
+  <details class="solution">
+    <p><strong>Egyszerű eset.</strong> Ha $x\ge 1$, akkor $x^y=e^{y\ln x}\ge e^0=1$ (mert $y\gt 0$ és $\ln x\ge 0$), és $y^x\gt 0$, így az összeg nagyobb $1$-nél. Ugyanígy, ha $y\ge 1$.</p>
+    <p><strong>A lényeges eset: $0\lt x, y\lt 1$.</strong> Legyen $t=\frac1x-1=\frac{1-x}{x}\gt 0$. A Bernoulli-egyenlőtlenség szerint a $0\lt y\lt 1$ kitevőre
+    $$\frac{1}{x^y}=(1+t)^y\lt 1+yt=\frac{x+y-xy}{x}.$$
+    Mindkét oldal pozitív, a reciprokokra:
+    $$x^y\gt\frac{x}{x+y-xy}\gt\frac{x}{x+y},$$
+    ahol a második lépésben azt használtuk, hogy $xy\gt 0$ miatt a nevező kisebb $x+y$-nál. A szerepeket felcserélve ugyanígy $y^x\gt\frac{y}{x+y}$. Összeadva
+    $$x^y+y^x\gt\frac{x}{x+y}+\frac{y}{x+y}=1.$$</p>
+    <p><strong>Megjegyzés.</strong> Az $1$ a lehető legjobb alsó korlát. Rögzítsük például $x=\frac12$-et, és tartson $y$ a $0$-hoz: ekkor $x^y\to\big(\tfrac12\big)^0=1$ és $y^{1/2}=\sqrt y\to 0$, így az összeg tetszőlegesen megközelíti az $1$-et.</p>
+  </details>
+</div>
+
+<div class="box summary">
+  <ul>
+    <li><strong>Bolzano-tétel:</strong> előjelváltó folytonos függvénynek van zérushelye. Alkalmazás: segédfüggvény (gyakran különbség), fixponttétel ($\intcc{a}{b}\to\intcc{a}{b}$ folytonos függvénynek van fixpontja), vízszintes húrok tétele (összeg $=0$ érvvel).</li>
+    <li><strong>Rolle-tétel:</strong> ha $f$ folytonos $\intcc{a}{b}$-n, differenciálható $\intoo{a}{b}$-n és $f(a)=f(b)$, akkor van $\xi\in\intoo{a}{b}$, ahol $f'(\xi)=0$. Bizonyítás: Weierstrass + a helyi szélsőérték szükséges feltétele.</li>
+    <li><strong>Lagrange-tétel:</strong> $f'(\xi)=\frac{f(b)-f(a)}{b-a}$; bizonyítás a Rolle-tétellel a $g=f-\text{húr}$ segédfüggvényre. Következmény: $m\le f'\le M\Rightarrow m(b-a)\le f(b)-f(a)\le M(b-a)$.</li>
+    <li><strong>Segédfüggvény-trükkök:</strong> $F'$ legyen a kívánt kifejezés, vagy annak sehol sem nulla szorzója ($e^{-\lambda x}f$, $x^kf$).</li>
+    <li><strong>Gyökök száma:</strong> alsó becslés Bolzanóval, felső a Rolle-tétellel: ha $f^{(k)}$-nak legfeljebb $m$ zérushelye van egy intervallumon, akkor $f$-nek legfeljebb $m+k$. Pl. $x^5-5x+1$: pontosan $3$; $2^x=x^2$: pontosan $3$ megoldás.</li>
+    <li><strong>Egyenlőtlenségek:</strong> $\frac{x}{1+x}\le\ln(1+x)\le x$; $\abs{\sin x}\le\abs{x}$; Bernoulli: $(1+x)^\alpha\ge 1+\alpha x$, ha $\alpha\ge 1$ vagy $\alpha\le 0$, és fordítva, ha $0\le\alpha\le 1$ ($x\gt -1$).</li>
+  </ul>
+</div>
+
+</main>
+</body>
+</html>

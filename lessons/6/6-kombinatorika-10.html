@@ -1,0 +1,704 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rekurziók és a Catalan-számok</title>
+<link rel="stylesheet" href="../../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../vendor/jsxgraph/jsxgraph.css">
+<link rel="stylesheet" href="../../assets/css/main.css">
+<script defer src="../../vendor/katex/katex.min.js"></script>
+<script defer src="../../vendor/katex/contrib/auto-render.min.js"></script>
+<script defer src="../../vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../../curriculum/curriculum.js"></script>
+<script defer src="../../assets/js/app.js"></script>
+</head>
+<body data-lesson="6-kombinatorika-10">
+<main class="lesson">
+
+<h1>Rekurziók és a Catalan-számok</h1>
+<p class="lead">Négy, egymáshoz semmiben sem hasonlító összeszámlálási feladatnak – zárójelek, rácsutak, szorzatok, sokszögek háromszögekre bontása – ugyanaz a válasza: $1, 1, 2, 5, 14, 42, \ldots$ Ebben a leckében megértjük, miért: közös rekurziót írunk fel rájuk, a tükrözési elvvel zárt képletet adunk, és bijekciókkal közvetlenül is átvisszük őket egymásba. Közben a versenyfeladatok egyik legfontosabb eszközét gyakoroljuk: a rekurzió rendszeres felírását.</p>
+
+<h2>Miért érdekes?</h2>
+<p>Tegyünk fel négy kérdést, mindegyiket egy kis esetre!</p>
+<ol>
+  <li><strong>Zárójelek.</strong> Hányféleképpen lehet $3$ nyitó és $3$ záró zárójelet úgy sorba írni, hogy „helyes” zárójelezést kapjunk, vagyis minden záró zárójelnek legyen előtte álló, még le nem zárt párja? A $()(())$ ilyen, a $())(()$ nem.</li>
+  <li><strong>Rácsutak.</strong> Hány olyan, jobbra és felfelé lépésekből álló út vezet a $(0;\,0)$ pontból a $(3;\,3)$ pontba, amely sehol sem kerül az $y = x$ főátló fölé?</li>
+  <li><strong>Szorzatok.</strong> Az $a - b - c - d$ kifejezésben a kivonások sorrendjét zárójelekkel adjuk meg, például $(a - b) - (c - d)$ vagy $a - ((b - c) - d)$. Hányféle zárójelezés van? (A kivonás nem csoportosítható, így ezek általában különböző értéket adnak.)</li>
+  <li><strong>Sokszögek.</strong> Hányféleképpen bontható egy konvex ötszög egymást nem metsző átlóival háromszögekre?</li>
+</ol>
+<p>Mind a négy válasz $5$. Ha a méretet eggyel növeljük ($4$ pár zárójel, $(4;\,4)$ végpont, öt tényező, hatszög), mind a négy válasz $14$; a következő lépésben $42$. Ez nem lehet véletlen. A lecke végére látni fogjuk, hogy a négy feladat <em>ugyanannak a szerkezetnek</em> négy ruhája, és hogy a közös válasz zárt alakban is felírható:
+$$C_n = \frac{1}{n+1}\binom{2n}{n}.$$</p>
+
+<h2>Négy ruha, egy sorozat</h2>
+
+<h3>Helyes zárójelsorozatok és Dyck-utak</h3>
+<div class="box def" data-title="helyes zárójelsorozat">
+  <p>Egy $n$ nyitó és $n$ záró zárójelből álló sorozat <strong>helyes zárójelsorozat</strong>, ha minden kezdőszeletében (az első néhány jelben) legalább annyi nyitó zárójel van, mint záró.</p>
+</div>
+<p>A feltétel azt fejezi ki, hogy balról jobbra olvasva sosem zárunk be olyan zárójelet, amelyet még nem nyitottunk ki; a végén pedig az egyenlő darabszám miatt minden zárójel be van zárva. A $())(()$ azért nem helyes, mert a $())$ kezdőszeletben két záró és csak egy nyitó zárójel van.</p>
+
+<p>A zárójelek helyett írhatunk betűket is: legyen a nyitó zárójel J, a záró F. Ekkor a feltétel egy <strong>J–F szóról</strong> szól, és a szót – ahogy a <a href="../6/6-kombinatorika-01.html">bijekciókról szóló leckében</a> – rácsútként rajzolhatjuk: J egy jobbra, F egy felfelé lépés. Egy kezdőszeletben a J-k száma az $x$, az F-ek száma az $y$ koordináta, így a feltétel minden érintett pontban $y \le x$: az út nem kerül a főátló fölé.</p>
+
+<div class="box def" data-title="Dyck-út, Catalan-szám">
+  <p>Egy $2n$ lépéses <strong>Dyck-út</strong> olyan J–F szó, amelyben $n$ darab J és $n$ darab F van, és minden kezdőszeletben legalább annyi J van, mint F. (Rácsútként: a $(0;\,0)$ pontból az $(n;\,n)$ pontba vezető, a főátló fölé sehol sem kerülő út.)</p>
+  <p>A $2n$ lépéses Dyck-utak számát $C_n$-nel jelöljük, és $n$-edik <strong>Catalan-számnak</strong> nevezzük. Megállapodás szerint $C_0 = 1$: az üres szó az egyetlen $0$ lépéses Dyck-út.</p>
+</div>
+
+<p>Gyakran még szemléletesebb egy harmadik rajz, a <strong>hegyvonulat</strong>: J esetén egyet lépünk jobbra-fel ($\nearrow$), F esetén egyet jobbra-le ($\searrow$). Egy kezdőszelet után a <em>magasság</em> a J-k és az F-ek számának különbsége, $x - y$, vagyis a rácsúton a főátlótól való „távolság”. Dyck-útnál a hegyvonulat az alapvonalról indul, oda érkezik, és közben sosem süllyed alá. (A hegyvonulatot a rácsútból elforgatással, tükrözéssel és nagyítással kapjuk; a főátlóból lesz az alapvonal.)</p>
+
+<figure class="svg">
+<svg viewBox="0 0 560 150" role="img" aria-label="Az öt háromlépéses hegyvonulat a hozzájuk tartozó zárójelsorozattal és J–F szóval">
+  <line x1="4" y1="84" x2="108" y2="84" stroke="var(--fg-muted)" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <line x1="4" y1="68" x2="108" y2="68" stroke="var(--border)" stroke-width="1"/>
+  <line x1="4" y1="52" x2="108" y2="52" stroke="var(--border)" stroke-width="1"/>
+  <line x1="4" y1="36" x2="108" y2="36" stroke="var(--border)" stroke-width="1"/>
+  <polyline points="8,84 24,68 40,52 56,36 72,52 88,68 104,84" fill="none" stroke="var(--blue)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+  <circle cx="8" cy="84" r="2.6" fill="var(--blue)"/>
+  <circle cx="24" cy="68" r="2.6" fill="var(--blue)"/>
+  <circle cx="40" cy="52" r="2.6" fill="var(--blue)"/>
+  <circle cx="56" cy="36" r="2.6" fill="var(--blue)"/>
+  <circle cx="72" cy="52" r="2.6" fill="var(--blue)"/>
+  <circle cx="88" cy="68" r="2.6" fill="var(--blue)"/>
+  <circle cx="104" cy="84" r="2.6" fill="var(--blue)"/>
+  <text x="56" y="114" text-anchor="middle" font-size="19" font-family="monospace" fill="currentColor">((()))</text>
+  <text x="56" y="140" text-anchor="middle" font-size="17" font-family="monospace" fill="var(--fg-muted)">JJJFFF</text>
+  <line x1="116" y1="84" x2="220" y2="84" stroke="var(--fg-muted)" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <line x1="116" y1="68" x2="220" y2="68" stroke="var(--border)" stroke-width="1"/>
+  <line x1="116" y1="52" x2="220" y2="52" stroke="var(--border)" stroke-width="1"/>
+  <line x1="116" y1="36" x2="220" y2="36" stroke="var(--border)" stroke-width="1"/>
+  <polyline points="120,84 136,68 152,52 168,68 184,52 200,68 216,84" fill="none" stroke="var(--blue)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+  <circle cx="120" cy="84" r="2.6" fill="var(--blue)"/>
+  <circle cx="136" cy="68" r="2.6" fill="var(--blue)"/>
+  <circle cx="152" cy="52" r="2.6" fill="var(--blue)"/>
+  <circle cx="168" cy="68" r="2.6" fill="var(--blue)"/>
+  <circle cx="184" cy="52" r="2.6" fill="var(--blue)"/>
+  <circle cx="200" cy="68" r="2.6" fill="var(--blue)"/>
+  <circle cx="216" cy="84" r="2.6" fill="var(--blue)"/>
+  <text x="168" y="114" text-anchor="middle" font-size="19" font-family="monospace" fill="currentColor">(()())</text>
+  <text x="168" y="140" text-anchor="middle" font-size="17" font-family="monospace" fill="var(--fg-muted)">JJFJFF</text>
+  <line x1="228" y1="84" x2="332" y2="84" stroke="var(--fg-muted)" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <line x1="228" y1="68" x2="332" y2="68" stroke="var(--border)" stroke-width="1"/>
+  <line x1="228" y1="52" x2="332" y2="52" stroke="var(--border)" stroke-width="1"/>
+  <line x1="228" y1="36" x2="332" y2="36" stroke="var(--border)" stroke-width="1"/>
+  <polyline points="232,84 248,68 264,52 280,68 296,84 312,68 328,84" fill="none" stroke="var(--blue)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+  <circle cx="232" cy="84" r="2.6" fill="var(--blue)"/>
+  <circle cx="248" cy="68" r="2.6" fill="var(--blue)"/>
+  <circle cx="264" cy="52" r="2.6" fill="var(--blue)"/>
+  <circle cx="280" cy="68" r="2.6" fill="var(--blue)"/>
+  <circle cx="296" cy="84" r="2.6" fill="var(--blue)"/>
+  <circle cx="312" cy="68" r="2.6" fill="var(--blue)"/>
+  <circle cx="328" cy="84" r="2.6" fill="var(--blue)"/>
+  <text x="280" y="114" text-anchor="middle" font-size="19" font-family="monospace" fill="currentColor">(())()</text>
+  <text x="280" y="140" text-anchor="middle" font-size="17" font-family="monospace" fill="var(--fg-muted)">JJFFJF</text>
+  <line x1="340" y1="84" x2="444" y2="84" stroke="var(--fg-muted)" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <line x1="340" y1="68" x2="444" y2="68" stroke="var(--border)" stroke-width="1"/>
+  <line x1="340" y1="52" x2="444" y2="52" stroke="var(--border)" stroke-width="1"/>
+  <line x1="340" y1="36" x2="444" y2="36" stroke="var(--border)" stroke-width="1"/>
+  <polyline points="344,84 360,68 376,84 392,68 408,52 424,68 440,84" fill="none" stroke="var(--blue)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+  <circle cx="344" cy="84" r="2.6" fill="var(--blue)"/>
+  <circle cx="360" cy="68" r="2.6" fill="var(--blue)"/>
+  <circle cx="376" cy="84" r="2.6" fill="var(--blue)"/>
+  <circle cx="392" cy="68" r="2.6" fill="var(--blue)"/>
+  <circle cx="408" cy="52" r="2.6" fill="var(--blue)"/>
+  <circle cx="424" cy="68" r="2.6" fill="var(--blue)"/>
+  <circle cx="440" cy="84" r="2.6" fill="var(--blue)"/>
+  <text x="392" y="114" text-anchor="middle" font-size="19" font-family="monospace" fill="currentColor">()(())</text>
+  <text x="392" y="140" text-anchor="middle" font-size="17" font-family="monospace" fill="var(--fg-muted)">JFJJFF</text>
+  <line x1="452" y1="84" x2="556" y2="84" stroke="var(--fg-muted)" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <line x1="452" y1="68" x2="556" y2="68" stroke="var(--border)" stroke-width="1"/>
+  <line x1="452" y1="52" x2="556" y2="52" stroke="var(--border)" stroke-width="1"/>
+  <line x1="452" y1="36" x2="556" y2="36" stroke="var(--border)" stroke-width="1"/>
+  <polyline points="456,84 472,68 488,84 504,68 520,84 536,68 552,84" fill="none" stroke="var(--blue)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+  <circle cx="456" cy="84" r="2.6" fill="var(--blue)"/>
+  <circle cx="472" cy="68" r="2.6" fill="var(--blue)"/>
+  <circle cx="488" cy="84" r="2.6" fill="var(--blue)"/>
+  <circle cx="504" cy="68" r="2.6" fill="var(--blue)"/>
+  <circle cx="520" cy="84" r="2.6" fill="var(--blue)"/>
+  <circle cx="536" cy="68" r="2.6" fill="var(--blue)"/>
+  <circle cx="552" cy="84" r="2.6" fill="var(--blue)"/>
+  <text x="504" y="114" text-anchor="middle" font-size="19" font-family="monospace" fill="currentColor">()()()</text>
+  <text x="504" y="140" text-anchor="middle" font-size="17" font-family="monospace" fill="var(--fg-muted)">JFJFJF</text>
+</svg>
+  <figcaption>A $C_3 = 5$ darab hatlépéses Dyck-út hegyvonulatként, alattuk a megfelelő helyes zárójelsorozat és J–F szó. A zárójelsorozat és a Dyck-út <em>ugyanaz</em> az objektum: a „(” jelből J, a „)” jelből F lesz.</figcaption>
+</figure>
+
+<p>A kis esetek: $C_1 = 1$ (JF), $C_2 = 2$ (JJFF és JFJF), $C_3 = 5$ (az ábrán). A legegyszerűbb módszer, a felsorolás, már $n = 4$-nél is fárasztó, $n = 10$-nél reménytelen – rekurzió kell.</p>
+
+<h3>Szorzatok teljes zárójelezése</h3>
+<p>Képzeljünk el egy olyan „szorzást”, amely nem csoportosítható (mint a kivonás, az osztás vagy a hatványozás). Ilyenkor az $x_0 x_1 \cdots x_n$ kifejezés csak akkor értelmes, ha zárójelekkel megmondjuk, milyen sorrendben végezzük a műveleteket.</p>
+<div class="box def" data-title="teljes zárójelezés">
+  <p>Egyetlen tényező teljes zárójelezése önmaga. Az $x_0 x_1 \cdots x_n$ ($n \ge 1$) szorzat egy <strong>teljes zárójelezése</strong> $(U)(V)$ alakú, ahol valamely $0 \le k \lt n$ esetén $U$ az $x_0 \cdots x_k$, $V$ pedig az $x_{k+1} \cdots x_n$ egy teljes zárójelezése. Az $U \cdot V$ az <em>utolsó szorzás</em>. Az egyetlen betű körüli és a legkülső zárójelet nem írjuk ki.</p>
+  <p>Az $n + 1$ tényezős szorzat teljes zárójelezéseinek számát $Z_n$-nel jelöljük; $Z_0 = 1$.</p>
+</div>
+<p>Például $Z_1 = 1$ ($ab$), $Z_2 = 2$ ($(ab)c$ és $a(bc)$), a négytényezős szorzat zárójelezései pedig
+$$\begin{gathered}((ab)c)d,\quad (a(bc))d,\quad (ab)(cd),\\ a((bc)d),\quad a(b(cd)),\end{gathered}$$
+tehát $Z_3 = 5$. Egy $n + 1$ tényezős szorzatban mindig pontosan $n$ szorzás van – a zárójelezés csak a sorrendjüket határozza meg.</p>
+
+<h3>Konvex sokszögek háromszögelései</h3>
+<div class="box def" data-title="háromszögelés">
+  <p>Egy konvex sokszög <strong>háromszögelése</strong> néhány átlójának olyan kiválasztása, hogy a kiválasztott átlók közül semelyik kettőnek ne legyen közös belső pontja (közös végpont megengedett), és a sokszöget háromszögekre bontsák. A konvex $(n+2)$-szög háromszögeléseinek számát $T_n$-nel jelöljük. Megállapodás szerint $T_0 = 1$: a „kétszög” egy szakasz, ennek egyetlen (üres) háromszögelése van.</p>
+</div>
+<p>$T_1 = 1$ (a háromszög önmaga), $T_2 = 2$ (a négyszög két átlója közül bármelyik), és az ötszögnél $T_3 = 5$: bármelyik csúcsból kiinduló két átló jó, és más nincs. Hasznos tudni, hány darabból áll egy háromszögelés.</p>
+
+<div class="box lemma" data-title="a háromszögelés részei">
+  <p>A konvex $(n+2)$-szög minden háromszögelésében pontosan $n$ háromszög és $n - 1$ átló van.</p>
+</div>
+<div class="box proof">
+  <p>A háromszögek csúcsai a sokszög csúcsai közül kerülnek ki, és a háromszögek szögei együtt pontosan kitöltik a sokszög szögeit. Ha $t$ háromszög van, a szögösszegek: $t \cdot 180° = (n + 2 - 2)\cdot 180°$, tehát $t = n$.</p>
+  <p>A háromszögek oldalait összeszámolva $3n$-et kapunk. Ebben a sokszög minden oldala egyszer szerepel (egy háromszöghöz tartozik), minden kiválasztott átló kétszer (két oldalán egy-egy háromszög van). Ha $d$ átló van, akkor $3n = (n+2) + 2d$, azaz $d = n - 1$.</p>
+</div>
+
+<h2>Rekurzió az első visszatérés szerint</h2>
+<p>A rekurzív összeszámlálás alapötletét már <a href="../4/4-kombinatorika-03.html">ismerjük</a>: egy objektumot egy jól választott kitüntetett elem szerint kisebb, ugyanolyan típusú objektumokra bontunk. A lépcsőzésnél ez az első lépés volt. A Dyck-útnál az első lépés mindig J, ez önmagában nem árul el semmit. Ennél sokkal beszédesebb, <em>hol tér vissza először</em> az út az alapvonalra.</p>
+
+<div class="box thm" data-title="a Catalan-számok rekurziója">
+  <p>$C_0 = 1$, és minden $n \ge 0$ egészre
+  $$\begin{aligned}C_{n+1} &= \sum_{k=0}^{n} C_k\, C_{n-k}\\ &= C_0 C_n + C_1 C_{n-1} + \dots + C_n C_0.\end{aligned}$$</p>
+</div>
+<div class="box proof">
+  <p>Legyen $w$ egy $2n + 2$ lépéses Dyck-út, és jelölje $h_i$ a magasságot az első $i$ lépés után; $h_0 = 0$, $h_{2n+2} = 0$, és minden $h_i \ge 0$. Legyen $2m$ a legkisebb pozitív index, amelyre $h_{2m} = 0$ – ez az <strong>első visszatérés</strong>. (A magasság minden lépésben $1$-gyel változik, ezért páros sok lépés után lehet $0$.)</p>
+  <p>Az első lépés J ($h_1 \ge 0$ miatt), és a $2m$-edik lépés F: $h_{2m-1}$ az $1$ vagy a $-1$ lehetne, de nem negatív. A kettő közötti $2m - 2$ lépésben a magasság legalább $1$ (ha $0$ lenne, az korábbi visszatérés volna). Így $w$ egyértelműen
+  $$w = \text{J}\; A\; \text{F}\; B$$
+  alakba írható, ahol $A$ a $2.$–$(2m-1)$-edik lépés, $B$ a $2m$-edik utáni rész. Az $A$-t egy szinttel lejjebb tolva Dyck-utat kapunk, hiszen az $1$-es szintről indul, oda érkezik, és nem megy alá; legyen $A$ hossza $2k$, ahol $k = m - 1 \in \{0, 1, \ldots, n\}$. A $B$ az alapvonalról indul és oda érkezik, közben nem megy alá, tehát $2n - 2k$ lépéses Dyck-út.</p>
+  <p>Megfordítva: ha $0 \le k \le n$, $A$ tetszőleges $2k$ lépéses és $B$ tetszőleges $2(n-k)$ lépéses Dyck-út, akkor $\mathrm{J}A\mathrm{F}B$ egy $2n + 2$ lépéses Dyck-út, amelynek első visszatérése éppen a $(2k+2)$-edik lépés után van (az $A$ alatt a magasság legalább $1$). A két hozzárendelés egymás megfordítása, tehát a $(2k+2)$-edik lépésnél először visszatérő utak száma $C_k C_{n-k}$. Mivel minden útnak pontosan egy első visszatérése van, ezeket $k = 0, 1, \ldots, n$-re összeadva megkapjuk $C_{n+1}$-et.</p>
+</div>
+
+<figure class="geo" data-bbox="-0.8,7.3,16.8,-3.3" data-hint="A „Véletlen út” gomb új utat rajzol, a „k + 1” gomb az első visszatérés helyét lépteti; a csúszkával az út hosszát állíthatod.">
+  <script type="text/geo">
+    const narrow = b.canvasWidth < 440, fs = narrow ? 12 : 15;
+    const fx = {fixed: true, highlight: false, showInfobox: false};
+    const H = 5, NMAX = 8, sw = narrow ? 3 : 4.5;
+    const sub = (k) => String(k).split('').map((d) => '₀₁₂₃₄₅₆₇₈₉'[+d]).join('');
+    const Cat = [1];
+    for (let n = 0; n < 12; n++) { let s = 0; for (let k = 0; k <= n; k++) s += Cat[k] * Cat[n - k]; Cat.push(s); }
+    for (let h = 1; h <= H; h++) b.create('segment', [[0, h], [2 * NMAX, h]], {...fx, strokeColor: C.grid, strokeWidth: 1});
+    for (let x = 0; x <= 2 * NMAX; x++) b.create('segment', [[x, 0], [x, H]], {...fx, strokeColor: C.grid, strokeWidth: 1, dash: 1});
+    b.create('segment', [[-0.4, 0], [2 * NMAX + 0.4, 0]], {...fx, strokeColor: C.muted, strokeWidth: 2});
+    const sl = b.create('slider', [[narrow ? 9.4 : 10.4, 6.5], [narrow ? 12.8 : 13.4, 6.5], [1, 6, NMAX]], {name: 'n', snapWidth: 1, precision: 0, withLabel: false});
+    b.create('text', [narrow ? 13.4 : 13.9, 6.5, () => 'n = ' + Math.round(sl.Value())], {...fx, fontSize: fs, anchorY: 'middle'});
+    const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+    const height = (w) => { let h = 0, m = 0; for (const c of w) { h += c === 'J' ? 1 : -1; if (h < 0) return -1; m = Math.max(m, h); } return m; };
+    const rnd = (k, cap) => { if (k === 0) return []; for (;;) { const w = shuffle([...Array(k).fill('J'), ...Array(k).fill('F')]); const h = height(w); if (h >= 0 && h <= cap) return w; } };
+    let st = {n: 6, k: 2, A: 'JJFF'.split(''), B: 'JFJJFF'.split('')};
+    const decompose = (w, n) => { let h = 0, r = 0; for (let i = 0; i < w.length; i++) { h += w[i] === 'J' ? 1 : -1; if (h === 0) { r = i + 1; break; } } return {n, k: (r - 2) / 2, A: w.slice(1, r - 1), B: w.slice(r)}; };
+    const fresh = (n) => { st = decompose(rnd(n, H), n); };
+    const cur = () => { const n = Math.round(sl.Value()); if (n !== st.n) fresh(n); return st; };
+    const pts = () => { const s = cur(), w = ['J', ...s.A, 'F', ...s.B]; let x = 0, y = 0; const P = [[0, 0]]; for (const c of w) { x++; y += c === 'J' ? 1 : -1; P.push([x, y]); } return P; };
+    const kind = (i) => { const s = cur(), r = 2 * s.k + 2; if (i >= 2 * s.n) return 'none'; if (i === 0 || i === r - 1) return 'red'; return i < r - 1 ? 'orange' : 'blue'; };
+    for (let i = 0; i < 2 * NMAX; i++) for (const col of ['red', 'orange', 'blue']) {
+      const q = (j, d) => () => { const P = pts(); return P[Math.min(i + j, P.length - 1)][d]; };
+      b.create('segment', [[q(0, 0), q(0, 1)], [q(1, 0), q(1, 1)]], {...fx, strokeColor: C[col], strokeWidth: sw, lineCap: 'round', visible: () => kind(i) === col});
+    }
+    b.create('point', [() => 2 * cur().k + 2, 0], {...fx, name: 'V', size: narrow ? 4 : 5, color: C.red, label: {offset: [-4, -16], fontSize: fs + 1, strokeColor: C.red}});
+    const span = (col, t) => '<span style="color:' + col + '">' + t + '</span>';
+    b.create('text', [-0.6, -0.95, () => { const s = cur(); return 'Út: ' + span(C.red, 'J') + span(C.orange, s.A.join('')) + span(C.red, 'F') + span(C.blue, s.B.join('')); }],
+      {...fx, fontSize: fs, anchorY: 'middle', cssStyle: 'font-family:monospace'});
+    b.create('text', [-0.6, -1.85, () => { const s = cur(); return 'első visszatérés (V): ' + (2 * s.k + 2) + '. lépés, k = ' + s.k; }], {...fx, fontSize: fs, anchorY: 'middle'});
+    b.create('text', [-0.6, -2.75, () => { const s = cur(), a = s.k, c = s.n - 1 - s.k; return 'ilyen út: C' + sub(a) + '·C' + sub(c) + ' = ' + Cat[a] + '·' + Cat[c] + ' = ' + Cat[a] * Cat[c] + ' (összesen C' + sub(s.n) + ' = ' + Cat[s.n] + ')'; }], {...fx, fontSize: fs, anchorY: 'middle'});
+    b.create('button', [-0.6, 6.5, 'Véletlen út', () => { fresh(Math.round(sl.Value())); b.update(); }], {fixed: true, fontSize: fs});
+    b.create('button', [narrow ? 4.6 : 4.2, 6.5, 'k + 1', () => { const s = cur(), k = (s.k + 1) % s.n; st = {n: s.n, k, A: rnd(k, H - 1), B: rnd(s.n - 1 - k, H)}; b.update(); }], {fixed: true, fontSize: fs});
+  </script>
+  <figcaption>Az első visszatérés szerinti felbontás. A piros J lépés és a hozzá tartozó piros F lépés (a $V$ pontban érünk vissza először az alapvonalra) közrefog egy narancs $A$ Dyck-utat, ezután jön a kék $B$ Dyck-út. A zárójelek nyelvén: az első nyitó zárójel párja $(A)B$ alakra bontja a sorozatot. Az ábrán az út $2n$ lépéses, ezért itt a rekurzió $C_n = \sum_{k=0}^{n-1} C_kC_{n-1-k}$ alakban jelenik meg (a tételbeli $n+1$ helyén $n$ áll).</figcaption>
+</figure>
+
+<p>A rekurzióval a Catalan-számok gyorsan számolhatók. Például
+$$\begin{aligned}C_4 &= C_0C_3 + C_1C_2 + C_2C_1 + C_3C_0\\ &= 5 + 2 + 2 + 5 = 14,\\ C_5 &= 14 + 5 + 4 + 5 + 14 = 42.\end{aligned}$$
+A szimmetria ($C_kC_{n-k}$ és $C_{n-k}C_k$ ugyanaz) a munkát felére csökkenti.</p>
+
+<table class="compact">
+  <tr><th>$n$</th><td>$0$</td><td>$1$</td><td>$2$</td><td>$3$</td><td>$4$</td><td>$5$</td><td>$6$</td><td>$7$</td><td>$8$</td><td>$9$</td><td>$10$</td></tr>
+  <tr><th>$C_n$</th><td>$1$</td><td>$1$</td><td>$2$</td><td>$5$</td><td>$14$</td><td>$42$</td><td>$132$</td><td>$429$</td><td>$1430$</td><td>$4862$</td><td>$16\,796$</td></tr>
+</table>
+
+<h3>Ugyanaz a rekurzió a szorzatokra és a sokszögekre</h3>
+<div class="box thm" data-title="három sorozat, egy rekurzió">
+  <p>$Z_0 = T_0 = 1$, és minden $n \ge 0$ esetén
+  $$Z_{n+1} = \sum_{k=0}^{n} Z_k Z_{n-k}, \qquad T_{n+1} = \sum_{k=0}^{n} T_k T_{n-k}.$$
+  Következésképpen minden $n$-re $Z_n = T_n = C_n$.</p>
+</div>
+<div class="box proof">
+  <p><strong>Szorzatok.</strong> Az $x_0 x_1 \cdots x_{n+1}$ szorzat ($n + 2$ tényező) minden teljes zárójelezésében az utolsó szorzás $(x_0\cdots x_k)(x_{k+1}\cdots x_{n+1})$ alakú valamely $0 \le k \le n$ esetén. A bal oldali $k + 1$ tényezős rész $Z_k$-féle, a jobb oldali $n - k + 1$ tényezős rész $Z_{n-k}$-féle módon zárójelezhető, egymástól függetlenül, és különböző $k$ különböző zárójelezést ad. Így $Z_{n+1} = \sum_k Z_kZ_{n-k}$.</p>
+  <p><strong>Sokszögek.</strong> Legyenek a konvex $(n+3)$-szög csúcsai sorban $P_0, P_1, \ldots, P_{n+2}$, és nevezzük a $P_0P_{n+2}$ oldalt <em>alapnak</em>. Egy háromszögelésben az alap pontosan egy háromszög oldala; ennek harmadik csúcsa $P_{k+1}$ valamely $0 \le k \le n$ esetén. Ez a háromszög a sokszöget két részre vágja: a $P_0P_1\ldots P_{k+1}$ $(k+2)$-szögre és a $P_{k+1}\ldots P_{n+2}$ $(n-k+2)$-szögre (ha $k = 0$ vagy $k = n$, az egyik rész csak egy oldal, ezt fejezi ki a $T_0 = 1$ megállapodás). A többi átló egyiket sem metszheti a $P_0P_{k+1}$ és $P_{k+1}P_{n+2}$ szakaszok közül, ezért mindegyik az egyik részben fut, és a két rész háromszögelését kapjuk. Megfordítva, a két rész bármely háromszögeléséből a $P_0P_{k+1}P_{n+2}$ háromszöggel együtt háromszögelés lesz. Így a $P_{k+1}$ harmadik csúcsú háromszögelések száma $T_kT_{n-k}$, és $T_{n+1} = \sum_k T_kT_{n-k}$.</p>
+  <p><strong>Egyenlőség.</strong> A $C_n$, $Z_n$, $T_n$ sorozatoknak ugyanaz a kezdőtagja és ugyanaz a rekurziója. Teljes indukcióval: ha $Z_j = C_j$ minden $j \le n$ esetén, akkor $Z_{n+1} = \sum_k Z_kZ_{n-k} = \sum_k C_kC_{n-k} = C_{n+1}$; az indukciós lépésben az <em>összes</em> kisebb indexre szükség van, ezért az összes korábbi tag egyezését tesszük fel. Ugyanígy $T_n = C_n$.</p>
+</div>
+
+<div class="box method" data-title="összeszámlálás rekurzióval – rendszeresen">
+  <ol>
+    <li><strong>Paraméter.</strong> Nevezd el a keresett számot ($a_n$), és döntsd el pontosan, mit jelent $n$ (lépések fele? tényezők száma mínusz egy? csúcsok száma mínusz kettő?).</li>
+    <li><strong>Kitüntetett elem.</strong> Keress egy olyan elemet, amely minden objektumban <em>egyértelműen</em> létezik, és amelynek ismeretében az objektum kisebb, ugyanolyan típusú darabokra esik: az első visszatérés, az utolsó szorzás, az alap háromszöge, az első pont párja.</li>
+    <li><strong>Bijekció ellenőrzése.</strong> Minden lehetséges kitüntetett elemhez és darabokhoz tartozzon pontosan egy objektum, és fordítva. Az „első” és „utolsó” szavak teszik egyértelművé a felbontást.</li>
+    <li><strong>Kezdőértékek.</strong> A határesetek ($k = 0$, $k = n$) gyakran „üres” darabot adnak: legyen az ilyen objektumok száma $1$.</li>
+    <li><strong>Táblázat, sejtés, bizonyítás.</strong> Számold ki a rekurzióval az első néhány tagot, ismerd fel a sorozatot vagy sejtsd meg a zárt alakot, majd bizonyítsd (indukcióval vagy bijekcióval).</li>
+  </ol>
+</div>
+
+<h2>Zárt képlet tükrözéssel</h2>
+<p><strong>Hogyan jöhetünk rá?</strong> Hasonlítsuk össze a Catalan-számokat a $(0;\,0)$-ból $(n;\,n)$-be vezető <em>összes</em> rácsút számával, $\binom{2n}{n}$-nel:</p>
+<table class="compact">
+  <tr><th>$n$</th><td>$0$</td><td>$1$</td><td>$2$</td><td>$3$</td><td>$4$</td><td>$5$</td><td>$6$</td></tr>
+  <tr><th>$\binom{2n}{n}$</th><td>$1$</td><td>$2$</td><td>$6$</td><td>$20$</td><td>$70$</td><td>$252$</td><td>$924$</td></tr>
+  <tr><th>$C_n$</th><td>$1$</td><td>$1$</td><td>$2$</td><td>$5$</td><td>$14$</td><td>$42$</td><td>$132$</td></tr>
+  <tr><th>hányados</th><td>$1$</td><td>$2$</td><td>$3$</td><td>$4$</td><td>$5$</td><td>$6$</td><td>$7$</td></tr>
+</table>
+<p>A hányados mindig éppen $n + 1$. A sejtés tehát $C_n = \binom{2n}{n}/(n+1)$. A bizonyításhoz a rossz utakat számoljuk meg, ahogy a <a href="../6/6-kombinatorika-01.html">tükrözési elvnél</a> tanultuk.</p>
+
+<div class="box thm" data-title="a Catalan-számok zárt alakja">
+  <p>Minden $n \ge 1$ egészre
+  $$C_n = \binom{2n}{n} - \binom{2n}{n-1} = \frac{1}{n+1}\binom{2n}{n},$$
+  és a jobb oldali képlet $n = 0$-ra is igaz.</p>
+</div>
+<div class="box proof">
+  <p>A $(0;\,0)$-ból $(n;\,n)$-be vezető rácsutak száma $\binom{2n}{n}$ (a $2n$ lépés közül kell kiválasztani az $n$ felfelé lépést). Egy út <em>rossz</em>, ha valahol a főátló fölé kerül, vagyis valamelyik pontjában $y - x \ge 1$. Mivel $y - x$ lépésenként $1$-gyel változik és $0$-ról indul, egy út pontosan akkor rossz, ha van közös pontja az $L\colon y = x + 1$ egyenessel.</p>
+  <p>Egy rossz útnál legyen $T$ az első közös pont $L$-lel, és tükrözzük az út $(0;\,0)$ és $T$ közötti szakaszát $L$-re (a J és F lépések felcserélődnek), a $T$ utáni részt hagyjuk változatlanul. A $(0;\,0)$ tükörképe $A'(-1;\,1)$, így $A'$-ből $(n;\,n)$-be vezető utat kapunk. Visszafelé: minden $A'$-ből induló út elején $y - x = 2$, a végén $0$, tehát valahol $1$, vagyis metszi $L$-et; az első közös pontig visszatükrözve rossz utat kapunk. A két szabály egymás megfordítása (a tükrözött kezdőszakasznak sincs korábbi közös pontja $L$-lel), így a rossz utak száma az $A'$-ből $(n;\,n)$-be vezető utak száma. Ezekben $n + 1$ jobbra és $n - 1$ felfelé lépés van: $\binom{2n}{n-1}$ darab.</p>
+  <p>Tehát $C_n = \binom{2n}{n} - \binom{2n}{n-1}$. Végül
+  $$\begin{aligned}\binom{2n}{n-1} &= \frac{(2n)!}{(n-1)!\,(n+1)!}\\ &= \frac{n}{n+1}\binom{2n}{n},\end{aligned}$$
+  amiből
+  $$C_n = \binom{2n}{n}\left(1 - \frac{n}{n+1}\right) = \frac{1}{n+1}\binom{2n}{n}.$$
+  Az $n = 0$ eset: $\binom00 / 1 = 1 = C_0$.</p>
+</div>
+
+<figure class="svg small">
+<svg viewBox="0 0 380 310" role="img" aria-label="Rossz rácsút tükrözése az y = x + 1 egyenesre az első közös pontig">
+  <line x1="60" y1="270" x2="60" y2="70" stroke="var(--border)" stroke-width="1.2"/>
+  <line x1="110" y1="270" x2="110" y2="70" stroke="var(--border)" stroke-width="1.2"/>
+  <line x1="160" y1="270" x2="160" y2="70" stroke="var(--border)" stroke-width="1.2"/>
+  <line x1="210" y1="270" x2="210" y2="70" stroke="var(--border)" stroke-width="1.2"/>
+  <line x1="260" y1="270" x2="260" y2="70" stroke="var(--border)" stroke-width="1.2"/>
+  <line x1="310" y1="270" x2="310" y2="70" stroke="var(--border)" stroke-width="1.2"/>
+  <line x1="60" y1="270" x2="310" y2="270" stroke="var(--border)" stroke-width="1.2"/>
+  <line x1="60" y1="220" x2="310" y2="220" stroke="var(--border)" stroke-width="1.2"/>
+  <line x1="60" y1="170" x2="310" y2="170" stroke="var(--border)" stroke-width="1.2"/>
+  <line x1="60" y1="120" x2="310" y2="120" stroke="var(--border)" stroke-width="1.2"/>
+  <line x1="60" y1="70" x2="310" y2="70" stroke="var(--border)" stroke-width="1.2"/>
+  <line x1="95" y1="285" x2="325" y2="55" stroke="var(--fg-muted)" stroke-width="1.5" stroke-dasharray="5 4"/>
+  <line x1="45" y1="285" x2="275" y2="55" stroke="var(--red)" stroke-width="2" stroke-dasharray="7 4"/>
+  <text x="327.5" y="49" font-size="15" fill="var(--fg-muted)" font-style="italic">y = x</text>
+  <text x="270" y="49" text-anchor="end" font-size="15" fill="var(--red)" font-style="italic">y = x + 1</text>
+  <polyline points="110,270 160,270 160,220 160,170 210,170 260,170 260,120 310,120 310,70" fill="none" stroke="var(--blue)" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+  <polyline points="60,220 60,170 110,170 160,170" fill="none" stroke="var(--orange)" stroke-width="4" stroke-dasharray="8 5" stroke-linejoin="round" stroke-linecap="round"/>
+  <circle cx="110" cy="270" r="5" fill="var(--blue)"/>
+  <text x="118" y="290" text-anchor="start" font-size="16" fill="var(--blue)" font-style="italic">A</text>
+  <circle cx="60" cy="220" r="5" fill="var(--orange)"/>
+  <text x="50" y="226" text-anchor="end" font-size="16" fill="var(--orange)" font-style="italic">A′</text>
+  <circle cx="310" cy="70" r="5" fill="currentColor"/>
+  <text x="319" y="88" text-anchor="start" font-size="16" fill="currentColor" font-style="italic">B</text>
+  <circle cx="160" cy="170" r="5" fill="var(--red)"/>
+  <text x="169" y="188" text-anchor="start" font-size="16" fill="var(--red)" font-style="italic">T</text>
+</svg>
+  <figcaption>A kék JFFJJFJF út rossz: a $T(1;\,2)$ pontban éri el először a piros $y = x + 1$ egyenest. Az $A$-tól $T$-ig tartó JFF szakasz tükörképe a narancs FJJ szakasz, amely $A'(-1;\,1)$-ből indul; $T$-től a két út közös.</figcaption>
+</figure>
+
+<div class="box cor" data-title="két ajándék">
+  <p>a) Minden $n \ge 0$ esetén $n + 1$ osztója $\binom{2n}{n}$-nek – hiszen a hányados egy összeszámlálás eredménye, tehát egész.</p>
+  <p>b) $C_{n+1} = \dfrac{2(2n+1)}{n+2}\, C_n$. (A bizonyítás az egyik feladat.) Ezzel egyetlen szorzással lépünk tovább: $C_6 = \frac{22}{7}\cdot 42 = 132$.</p>
+</div>
+
+<div class="box history">
+  <p>A sorozat sokszor felbukkant, mielőtt nevet kapott. Leonhard Euler $1751$-ben Goldbachnak írt levelében a konvex sokszögek háromszögeléseit számolta meg, és megsejtette a zárt képletet; a háromszögelések rekurzióját Johann Andreas von Segner közölte $1758$-ban. Eugène Catalan francia–belga matematikus $1838$-ban a szorzatok zárójelezéseivel kapcsolatban foglalkozott velük – a név tőle ered. Richard Stanley $2015$-ben megjelent könyve már több mint kétszáz különböző objektumcsaládot sorol fel, amelyeket a Catalan-számok számlálnak.</p>
+</div>
+
+<h2>Bijekciók Catalan-objektumok között</h2>
+<p>Az, hogy a három sorozat ugyanazt a rekurziót teljesíti, már bizonyítja, hogy egyenlők. Szebb – és versenyen gyakran szükséges – azonban <em>közvetlen</em> megfeleltetést adni. A kulcs ugyanaz, mint a rekurziónál:</p>
+<div class="box method" data-title="rekurzív bijekció">
+  <p>Ha két objektumcsalád ugyanúgy bomlik kisebb darabokra (ugyanazzal a „gyártási szabállyal”), akkor bijekciót kapunk, ha a felbontás lépéseit egymásnak feleltetjük meg, és a darabokra ugyanezt a szabályt alkalmazzuk. Hogy a hozzárendelés bijekció, az a darabok méretére vonatkozó indukcióval adódik.</p>
+</div>
+
+<h3>Háromszögelések és zárójelezések</h3>
+<p>Legyen a konvex sokszög $P_0, P_1, \ldots, P_{n+1}$, az alap $P_0P_{n+1}$, és írjuk a többi oldalra sorban a szorzat tényezőit: a $P_iP_{i+1}$ oldal címkéje $x_i$ ($i = 0, \ldots, n$).</p>
+<div class="box thm" data-title="háromszögelés $\leftrightarrow$ zárójelezés">
+  <p>Címkézzük meg a háromszögelés szakaszait lépésenként: ha egy háromszög két, az alaptól távolabbi oldala már $U$ és $V$ címkét kapott (balról jobbra ebben a sorrendben), akkor harmadik oldalának címkéje legyen $(U)(V)$. Az eljárás végén az alap címkéje az $x_0x_1\cdots x_n$ egy teljes zárójelezése, és ez a hozzárendelés kölcsönösen egyértelmű a konvex $(n+2)$-szög háromszögelései és az $n+1$ tényezős szorzat teljes zárójelezései között.</p>
+  <p>Közvetlenül: a háromszögelés egy $P_iP_{j+1}$ átlójának a zárójelezés $x_i \cdots x_j$ részszorzata felel meg; a háromszögeknek pedig a szorzások.</p>
+</div>
+<div class="box proof">
+  <p>Indukció a csúcsok számára. A $P_iP_{i+1}$ „kétszög” címkéje $x_i$, ez rendben van. Egy $P_i\ldots P_j$ sokszögben ($j \ge i + 2$) az alap háromszöge $P_iP_{k}P_j$ valamely $i \lt k \lt j$ esetén; ez az alapot az $(U)(V)$ címkéhez juttatja, ahol $U$ a $P_i\ldots P_k$ rész alapjának (a $P_iP_k$ szakasznak), $V$ a $P_k\ldots P_j$ rész alapjának (a $P_kP_j$ szakasznak) a címkéje. Az indukciós feltevés szerint $U$ az $x_i\cdots x_{k-1}$, $V$ az $x_k\cdots x_{j-1}$ egy teljes zárójelezése, és mindkét részen kölcsönösen egyértelmű a megfeleltetés. Az alap háromszögének harmadik csúcsa ($k$) pontosan az utolsó szorzás helyét határozza meg, tehát az egész sokszögön is bijekciót kapunk. Ez éppen a rekurzió két felbontásának egymáshoz rendelése.</p>
+</div>
+
+<figure class="svg">
+<svg viewBox="0 0 480 330" role="img" aria-label="Az ötszög öt háromszögelése a megfelelő szorzatzárójelezéssel és Dyck-szóval">
+  <polygon points="53,99.2 123.7,47.8 107,99.2" fill="var(--def-soft)" stroke="none"/>
+  <polygon points="53,99.2 36.3,47.8 80,16 123.7,47.8 107,99.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+  <line x1="53" y1="99.2" x2="107" y2="99.2" stroke="var(--red)" stroke-width="3"/>
+  <line x1="53" y1="99.2" x2="80" y2="16" stroke="var(--blue)" stroke-width="2.5"/>
+  <line x1="53" y1="99.2" x2="123.7" y2="47.8" stroke="var(--blue)" stroke-width="2.5"/>
+  <text x="32.2" y="82.5" text-anchor="middle" font-size="17" font-style="italic" fill="currentColor">a</text>
+  <text x="50.5" y="26.4" text-anchor="middle" font-size="17" font-style="italic" fill="currentColor">b</text>
+  <text x="109.5" y="26.4" text-anchor="middle" font-size="17" font-style="italic" fill="currentColor">c</text>
+  <text x="127.8" y="82.5" text-anchor="middle" font-size="17" font-style="italic" fill="currentColor">d</text>
+  <text x="80" y="132" text-anchor="middle" font-size="18" fill="var(--red)">((<tspan font-style="italic">a</tspan><tspan font-style="italic">b</tspan>)<tspan font-style="italic">c</tspan>)<tspan font-style="italic">d</tspan></text>
+  <text x="80" y="155" text-anchor="middle" font-size="16" font-family="monospace" fill="var(--fg-muted)">JJJFFF</text>
+  <polygon points="213,99.2 283.7,47.8 267,99.2" fill="var(--def-soft)" stroke="none"/>
+  <polygon points="213,99.2 196.3,47.8 240,16 283.7,47.8 267,99.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+  <line x1="213" y1="99.2" x2="267" y2="99.2" stroke="var(--red)" stroke-width="3"/>
+  <line x1="196.3" y1="47.8" x2="283.7" y2="47.8" stroke="var(--blue)" stroke-width="2.5"/>
+  <line x1="213" y1="99.2" x2="283.7" y2="47.8" stroke="var(--blue)" stroke-width="2.5"/>
+  <text x="192.2" y="82.5" text-anchor="middle" font-size="17" font-style="italic" fill="currentColor">a</text>
+  <text x="210.5" y="26.4" text-anchor="middle" font-size="17" font-style="italic" fill="currentColor">b</text>
+  <text x="269.5" y="26.4" text-anchor="middle" font-size="17" font-style="italic" fill="currentColor">c</text>
+  <text x="287.8" y="82.5" text-anchor="middle" font-size="17" font-style="italic" fill="currentColor">d</text>
+  <text x="240" y="132" text-anchor="middle" font-size="18" fill="var(--red)">(<tspan font-style="italic">a</tspan>(<tspan font-style="italic">b</tspan><tspan font-style="italic">c</tspan>))<tspan font-style="italic">d</tspan></text>
+  <text x="240" y="155" text-anchor="middle" font-size="16" font-family="monospace" fill="var(--fg-muted)">JJFJFF</text>
+  <polygon points="373,99.2 400,16 427,99.2" fill="var(--def-soft)" stroke="none"/>
+  <polygon points="373,99.2 356.3,47.8 400,16 443.7,47.8 427,99.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+  <line x1="373" y1="99.2" x2="427" y2="99.2" stroke="var(--red)" stroke-width="3"/>
+  <line x1="373" y1="99.2" x2="400" y2="16" stroke="var(--blue)" stroke-width="2.5"/>
+  <line x1="400" y1="16" x2="427" y2="99.2" stroke="var(--blue)" stroke-width="2.5"/>
+  <text x="352.2" y="82.5" text-anchor="middle" font-size="17" font-style="italic" fill="currentColor">a</text>
+  <text x="370.5" y="26.4" text-anchor="middle" font-size="17" font-style="italic" fill="currentColor">b</text>
+  <text x="429.5" y="26.4" text-anchor="middle" font-size="17" font-style="italic" fill="currentColor">c</text>
+  <text x="447.8" y="82.5" text-anchor="middle" font-size="17" font-style="italic" fill="currentColor">d</text>
+  <text x="400" y="132" text-anchor="middle" font-size="18" fill="var(--red)">(<tspan font-style="italic">a</tspan><tspan font-style="italic">b</tspan>)(<tspan font-style="italic">c</tspan><tspan font-style="italic">d</tspan>)</text>
+  <text x="400" y="155" text-anchor="middle" font-size="16" font-family="monospace" fill="var(--fg-muted)">JJFFJF</text>
+  <polygon points="133,264.2 116.3,212.8 187,264.2" fill="var(--def-soft)" stroke="none"/>
+  <polygon points="133,264.2 116.3,212.8 160,181 203.7,212.8 187,264.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+  <line x1="133" y1="264.2" x2="187" y2="264.2" stroke="var(--red)" stroke-width="3"/>
+  <line x1="116.3" y1="212.8" x2="187" y2="264.2" stroke="var(--blue)" stroke-width="2.5"/>
+  <line x1="116.3" y1="212.8" x2="203.7" y2="212.8" stroke="var(--blue)" stroke-width="2.5"/>
+  <text x="112.2" y="247.5" text-anchor="middle" font-size="17" font-style="italic" fill="currentColor">a</text>
+  <text x="130.5" y="191.4" text-anchor="middle" font-size="17" font-style="italic" fill="currentColor">b</text>
+  <text x="189.5" y="191.4" text-anchor="middle" font-size="17" font-style="italic" fill="currentColor">c</text>
+  <text x="207.8" y="247.5" text-anchor="middle" font-size="17" font-style="italic" fill="currentColor">d</text>
+  <text x="160" y="297" text-anchor="middle" font-size="18" fill="var(--red)"><tspan font-style="italic">a</tspan>((<tspan font-style="italic">b</tspan><tspan font-style="italic">c</tspan>)<tspan font-style="italic">d</tspan>)</text>
+  <text x="160" y="320" text-anchor="middle" font-size="16" font-family="monospace" fill="var(--fg-muted)">JFJJFF</text>
+  <polygon points="293,264.2 276.3,212.8 347,264.2" fill="var(--def-soft)" stroke="none"/>
+  <polygon points="293,264.2 276.3,212.8 320,181 363.7,212.8 347,264.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+  <line x1="293" y1="264.2" x2="347" y2="264.2" stroke="var(--red)" stroke-width="3"/>
+  <line x1="320" y1="181" x2="347" y2="264.2" stroke="var(--blue)" stroke-width="2.5"/>
+  <line x1="276.3" y1="212.8" x2="347" y2="264.2" stroke="var(--blue)" stroke-width="2.5"/>
+  <text x="272.2" y="247.5" text-anchor="middle" font-size="17" font-style="italic" fill="currentColor">a</text>
+  <text x="290.5" y="191.4" text-anchor="middle" font-size="17" font-style="italic" fill="currentColor">b</text>
+  <text x="349.5" y="191.4" text-anchor="middle" font-size="17" font-style="italic" fill="currentColor">c</text>
+  <text x="367.8" y="247.5" text-anchor="middle" font-size="17" font-style="italic" fill="currentColor">d</text>
+  <text x="320" y="297" text-anchor="middle" font-size="18" fill="var(--red)"><tspan font-style="italic">a</tspan>(<tspan font-style="italic">b</tspan>(<tspan font-style="italic">c</tspan><tspan font-style="italic">d</tspan>))</text>
+  <text x="320" y="320" text-anchor="middle" font-size="16" font-family="monospace" fill="var(--fg-muted)">JFJFJF</text>
+</svg>
+  <figcaption>Az ötszög öt háromszögelése. A tényezők a felső oldalak ($a, b, c, d$ balról jobbra), az alap piros, az alap háromszöge (az utolsó szorzás) színezett. Például az $(ab)(cd)$ zárójelezésben az $ab$ és a $cd$ részszorzat egy-egy átló. Alul a következő szakaszban leírt Dyck-szó.</figcaption>
+</figure>
+
+<h3>Zárójelezések és Dyck-utak</h3>
+<p>A Dyck-utak $\mathrm{J}A\mathrm{F}B$ felbontása és az $(U)(V)$ felbontás ugyanaz a szerkezet: egy $k + 1$ tényezős $U$-nak egy $2k$ lépéses $A$ felel meg. A rekurzív bijekció tehát:
+$$\begin{gathered}\psi(x_i) = \text{üres szó},\\ \psi\big((U)(V)\big) = \text{J}\,\psi(U)\,\text{F}\,\psi(V).\end{gathered}$$
+Például $\psi\big(((ab)c)d\big) = \text{J}\,\psi\big((ab)c\big)\,\text{F} = \text{J}\,\text{J}\psi(ab)\text{F}\,\text{F} = \text{JJJFFF}$, és $\psi\big(a(b(cd))\big) = \text{JFJFJF}$.</p>
+
+<div class="box note" data-title="rekurzió nélkül is">
+  <p>Írjuk ki a szorzatot úgy, hogy <em>minden</em> részszorzat (a legkülső is) zárójelben legyen, töröljük a záró zárójeleket, a nyitó zárójeleket írjuk át J-re, a betűket F-re, végül hagyjuk el az utolsó F-et. Például $(ab)(cd)$-ből $((ab)(cd))$, majd $((ab(cd$, ebből JJFFJFF, végül JJFFJF – ugyanaz, mint $\psi$ értéke. (Indukcióval belátható, hogy ez az eljárás mindig $\psi$-t adja: a törlés előtti szó $\psi(U)$-hoz egy F-fel hosszabb.)</p>
+</div>
+
+<figure class="geo" data-bbox="-4.2,4.95,4.2,-3.75" data-hint="A ◀ ▶ gombokkal lapozhatsz a háromszögelések között, a csúszkával a sokszög csúcsainak számát állíthatod.">
+  <script type="text/geo">
+    const narrow = b.canvasWidth < 440, fs = narrow ? 12 : 15, fsd = narrow ? 11 : 13;
+    const fx = {fixed: true, highlight: false, showInfobox: false};
+    const R = 2.45, cy = 0.95, L = 'abcdef';
+    const sub = (k) => String(k).split('').map((d) => '₀₁₂₃₄₅₆₇₈₉'[+d]).join('');
+    const wrap = (t) => (t.single ? t.p : '(' + t.p + ')');
+    const build = (i, j) => {
+      if (j === i + 1) return [{d: [], p: L[i], single: true, w: '', apex: -1}];
+      const res = [];
+      for (let k = i + 1; k < j; k++) for (const l of build(i, k)) for (const r of build(k, j)) {
+        const d = [...l.d, ...r.d];
+        if (k > i + 1) d.push([i, k, l.p]);
+        if (j > k + 1) d.push([k, j, r.p]);
+        res.push({d, p: wrap(l) + wrap(r), single: false, w: 'J' + l.w + 'F' + r.w, apex: k});
+      }
+      return res;
+    };
+    const lists = {}; for (let n = 3; n <= 5; n++) lists[n] = build(0, n + 1);
+    const sl = b.create('slider', [[-3.9, 4.45], [-2.3, 4.45], [3, 4, 5]], {name: 'n', snapWidth: 1, precision: 0, withLabel: false});
+    b.create('text', [-1.95, 4.45, () => 'n = ' + Math.round(sl.Value())], {...fx, fontSize: fs, anchorY: 'middle'});
+    let idx = 0;
+    const N = () => Math.round(sl.Value()), M = () => N() + 2;
+    const cur = () => { const l = lists[N()]; if (idx >= l.length) idx = 0; return l[idx]; };
+    const ang = (t) => (-90 - 180 / M() - 360 / M() * t) * Math.PI / 180;
+    const V = (k, rr = R) => [rr * Math.cos(ang(k)), cy + rr * Math.sin(ang(k))];
+    // alap háromszöge
+    const tp = [() => V(0), () => V(cur().apex), () => V(M() - 1)].map((f) => b.create('point', [() => f()[0], () => f()[1]], {...fx, visible: false}));
+    b.create('polygon', tp, {...fx, fillColor: C.red, fillOpacity: C.fill, borders: {visible: false}, vertices: {visible: false}});
+    for (let k = 0; k < 6; k++) {
+      b.create('segment', [[() => V(k)[0], () => V(k)[1]], [() => V(k + 1)[0], () => V(k + 1)[1]]], {...fx, strokeColor: C.fg, strokeWidth: 2, visible: () => k < M() - 1});
+      const rr = () => R * Math.cos(Math.PI / M()) + 0.32;
+      b.create('text', [() => rr() * Math.cos(ang(k + 0.5)), () => cy + rr() * Math.sin(ang(k + 0.5)), L[k]],
+        {...fx, fontSize: fs + 2, anchorX: 'middle', anchorY: 'middle', cssStyle: 'font-style:italic', visible: () => k < M() - 1});
+    }
+    b.create('segment', [[() => V(0)[0], () => V(0)[1]], [() => V(M() - 1)[0], () => V(M() - 1)[1]]], {...fx, strokeColor: C.red, strokeWidth: 3.5});
+    for (let k = 0; k < 7; k++) {
+      b.create('point', [() => V(k)[0], () => V(k)[1]], {...fx, name: '', size: 2.5, color: C.fg, visible: () => k < M()});
+      b.create('text', [() => V(k, R + 0.42)[0], () => V(k, R + 0.42)[1], 'P' + sub(k)], {...fx, fontSize: fsd, strokeColor: C.muted, anchorX: 'middle', anchorY: 'middle', visible: () => k < M()});
+    }
+    for (let d = 0; d < 4; d++) {
+      const g = () => cur().d[d];
+      const e = (t, c) => () => (g() ? V(g()[t])[c] : 0);
+      b.create('segment', [[e(0, 0), e(0, 1)], [e(1, 0), e(1, 1)]], {...fx, strokeColor: C.blue, strokeWidth: 2.5, visible: () => !!g()});
+      b.create('text', [() => (g() ? (V(g()[0])[0] + V(g()[1])[0]) / 2 : 0), () => (g() ? (V(g()[0])[1] + V(g()[1])[1]) / 2 : 0), () => (g() ? g()[2] : '')],
+        {...fx, fontSize: fsd, strokeColor: C.blue, anchorX: 'middle', anchorY: 'middle', cssStyle: 'font-style:italic;padding:0 2px;border-radius:3px;background:' + C.bg, visible: () => !!g()});
+    }
+    b.create('text', [-4.0, -2.15, () => 'szorzat: <span style="color:' + C.red + ';font-style:italic">' + cur().p + '</span>'], {...fx, fontSize: fs, anchorY: 'middle'});
+    b.create('text', [-4.0, -2.85, () => 'Dyck-szó: <span style="font-family:monospace">' + cur().w + '</span>'], {...fx, fontSize: fs, anchorY: 'middle'});
+    b.create('text', [-4.0, -3.5, () => 'alap háromszöge: P₀P' + sub(cur().apex) + 'P' + sub(M() - 1)], {...fx, fontSize: fs, anchorY: 'middle', strokeColor: C.muted});
+    b.create('text', [0.05, 4.45, () => (idx + 1) + '. / ' + lists[N()].length], {...fx, fontSize: fs, anchorY: 'middle'});
+    b.create('button', [narrow ? 2.15 : 2.35, 4.45, '◀', () => { const l = lists[N()].length; idx = (idx + l - 1) % l; b.update(); }], {fixed: true, fontSize: fs});
+    b.create('button', [narrow ? 3.2 : 3.25, 4.45, '▶', () => { idx = (idx + 1) % lists[N()].length; b.update(); }], {fixed: true, fontSize: fs});
+  </script>
+  <figcaption>A konvex $(n+2)$-szög háromszögelései ($n = 3, 4, 5$ esetén $5$, $14$, illetve $42$ darab). Minden átlón a neki megfelelő részszorzat áll; az alap (piros) a teljes szorzatot kapja, az alap háromszöge az utolsó szorzás. Alul a $\psi$ bijekcióval kapott Dyck-szó.</figcaption>
+</figure>
+
+<h2>Kidolgozott példák</h2>
+
+<div class="box example" data-title="kézfogás a kerek asztalnál">
+  <p>Egy kerek asztal körül $2n$ ember ül. Egyszerre párokba állva kezet fognak, mindenki pontosan egy szomszédjával vagy távolabbi társával, de úgy, hogy semelyik két kar ne keresztezze egymást (az asztal fölött a kezek egyenes vonalban nyúlnak egymáshoz). Hányféleképpen tehetik ezt meg? Konkrétan: $8$ ember esetén?</p>
+  <figure class="svg small">
+<svg viewBox="0 0 240 210" role="img" aria-label="Nyolc pont egy körön, négy egymást nem metsző húrral párba állítva">
+  <circle cx="120" cy="105" r="72" fill="none" stroke="var(--fg-muted)" stroke-width="1.5"/>
+  <line x1="120" y1="33" x2="170.9" y2="155.9" stroke="var(--red)" stroke-width="2.5"/>
+  <line x1="170.9" y1="54.1" x2="192" y2="105" stroke="var(--orange)" stroke-width="2.5"/>
+  <line x1="120" y1="177" x2="69.1" y2="54.1" stroke="var(--blue)" stroke-width="2.5"/>
+  <line x1="69.1" y1="155.9" x2="48" y2="105" stroke="var(--blue)" stroke-width="2.5"/>
+  <circle cx="120" cy="33" r="4" fill="currentColor"/>
+  <text x="120" y="21" text-anchor="middle" font-size="15" fill="currentColor">1</text>
+  <circle cx="170.9" cy="54.1" r="4" fill="currentColor"/>
+  <text x="182.9" y="47.1" text-anchor="middle" font-size="15" fill="currentColor">2</text>
+  <circle cx="192" cy="105" r="4" fill="currentColor"/>
+  <text x="209" y="110" text-anchor="middle" font-size="15" fill="currentColor">3</text>
+  <circle cx="170.9" cy="155.9" r="4" fill="currentColor"/>
+  <text x="182.9" y="172.9" text-anchor="middle" font-size="15" fill="currentColor">4</text>
+  <circle cx="120" cy="177" r="4" fill="currentColor"/>
+  <text x="120" y="199" text-anchor="middle" font-size="15" fill="currentColor">5</text>
+  <circle cx="69.1" cy="155.9" r="4" fill="currentColor"/>
+  <text x="57.1" y="172.9" text-anchor="middle" font-size="15" fill="currentColor">6</text>
+  <circle cx="48" cy="105" r="4" fill="currentColor"/>
+  <text x="31" y="110" text-anchor="middle" font-size="15" fill="currentColor">7</text>
+  <circle cx="69.1" cy="54.1" r="4" fill="currentColor"/>
+  <text x="57.1" y="47.1" text-anchor="middle" font-size="15" fill="currentColor">8</text>
+</svg>
+    <figcaption>Egy jó párosítás $8$ emberre. Az $1$-es párja a $4$-es: a kettő között ülő $2$ ember egymás között fog kezet, a másik oldalon ülő $4$ ember szintén.</figcaption>
+  </figure>
+  <p><strong>Ötlet.</strong> Kitüntetett elem: az $1$-es ember párja. Legyen ez $p$. Az $1$–$p$ húr a többi embert két ívre osztja; ha valaki az egyik ívről a másikon ülővel fogna kezet, keresztezné az $1$–$p$ húrt. Így mindkét íven ülők egymás között párosodnak, tehát mindkét íven páros sok ember ül: az $1$ és a $p$ között $2k$, a másik oldalon $2(n-1-k)$, ahol $0 \le k \le n-1$.</p>
+  <p><strong>Rekurzió.</strong> Ha $h_n$ a jó párosítások száma $2n$ emberre ($h_0 = 1$), akkor a két ív egymástól függetlenül $h_k$-, illetve $h_{n-1-k}$-féleképpen párosítható, és az egyik ív húrjai sem egymást, sem a másik ív húrjait, sem az $1$–$p$ húrt nem keresztezik – vagyis bármely két jó részpárosítás együtt jó párosítást ad. Tehát
+  $$h_n = \sum_{k=0}^{n-1} h_k\, h_{n-1-k},$$
+  ugyanaz a rekurzió és kezdőérték, mint a Catalan-számoké, így $h_n = C_n$. Nyolc emberre $h_4 = C_4 = 14$.</p>
+  <p><strong>Közvetlen bijekció.</strong> Járjuk körbe az asztalt az $1$-estől kezdve, és mindenkinél írjunk „(” jelet, ha a párjával itt találkozunk először, „)” jelet, ha másodszor. Az ábrán: $(())(())$. A nem keresztező húrok éppen úgy egymásba ágyazódnak, mint a zárójelpárok.</p>
+</div>
+
+<div class="box example" data-title="nem mindenki fog kezet – egy másik rekurzió">
+  <p>Egy körvonalon $n$ pont van. Hányféleképpen húzhatunk be közöttük néhány (akár nulla) húrt úgy, hogy a húroknak se közös belső pontja, se közös végpontja ne legyen? Jelölje a számot $M_n$; $M_0 = M_1 = 1$.</p>
+  <p><strong>Kitüntetett elem:</strong> az $1$-es pont sorsa. Két eset van.</p>
+  <ul>
+    <li>Az $1$-es pontból nem indul húr: a többi $n - 1$ pont tetszőleges jó rendszert alkothat, ez $M_{n-1}$ lehetőség.</li>
+    <li>Az $1$-es a $p$ ponttal van összekötve ($2 \le p \le n$): a két íven $p - 2$, illetve $n - p$ pont van, ezek egymástól függetlenül, $M_{p-2}\,M_{n-p}$-féleképpen rendezhetők. Ha $k = p - 2$, ez $M_k M_{n-2-k}$.</li>
+  </ul>
+  <p>Tehát $n \ge 2$ esetén
+  $$M_n = M_{n-1} + \sum_{k=0}^{n-2} M_k\,M_{n-2-k}.$$
+  Táblázattal: $M_2 = 1 + 1 = 2$, $M_3 = 2 + (1 + 1) = 4$, $M_4 = 4 + (2 + 1 + 2) = 9$, $M_5 = 9 + (4 + 2 + 2 + 4) = 21$, $M_6 = 21 + (9 + 4 + 4 + 4 + 9) = 51$. (Ezek a <strong>Motzkin-számok</strong>.)</p>
+  <p><strong>Tanulság.</strong> A sorozat eleje $1, 1, 2, 4$ – az első három tag egyezik a Catalan-számokéval, a negyedik már nem. Néhány kezdőtag egyezése tehát semmit sem bizonyít; a rekurziót vagy a bijekciót kell megtalálni.</p>
+</div>
+
+<div class="box example" data-title="tükrözés, ha a végpont szabad">
+  <p>Hány olyan $2n$ hosszú J–F szó van, amelynek minden kezdőszeletében legalább annyi J van, mint F – de a végén a J-k és F-ek száma nem feltétlenül egyenlő?</p>
+  <p><strong>Kis esetek.</strong> $n = 1$: JJ, JF, tehát $2$. $n = 2$: JJJJ, JJJF, JJFJ, JJFF, JFJJ, JFJF, tehát $6$. Ez $\binom21$ és $\binom42$ – sejthetjük, hogy a válasz $\binom{2n}{n}$.</p>
+  <p><strong>Bizonyítás.</strong> A hegyvonulat nyelvén a szó egy alapvonal alá nem süllyedő, $2n$ lépéses út; a végmagassága páros, legyen $2j$ ($0 \le j \le n$). Ilyenkor $n + j$ darab J és $n - j$ darab F van. Az összes ilyen szó száma $\binom{2n}{n+j}$. Rossz a szó, ha valahol $-1$ magasságra ér; az első ilyen helyig cseréljük fel a J és F betűket (ez a $-1$ szintre való tükrözés). A kapott szó a $-2$ szintről indulna, és ugyanúgy $2j$ magasságra érne, tehát $2j + 2$-vel több benne a J, mint az F: $n + j + 1$ darab J van benne. Ahogy a tükrözési elvnél, ez bijekció a rossz szavak és az összes $n + j + 1$ J-t tartalmazó $2n$ hosszú szó között. Így a $2j$ végmagasságú jó szavak száma
+  $$\binom{2n}{n+j} - \binom{2n}{n+j+1}.$$
+  Ezeket $j = 0, 1, \ldots, n$-re összeadva az összeg <em>teleszkopikus</em>: minden tag kivonandója a következő tag kisebbítendője, így csak $\binom{2n}{n} - \binom{2n}{2n+1} = \binom{2n}{n}$ marad.</p>
+  <p>Például $n = 3$-ra $20$ ilyen szó van, közülük $C_3 = 5$ ér vissza az alapvonalra ($j = 0$).</p>
+</div>
+
+<details class="more"><summary>Kitekintés: más rekurziók – a Stirling-féle partíciós számok</summary>
+  <p>Egy $n$ elemű halmaz <strong>$k$ részre osztása</strong> olyan felbontása $k$ darab nemüres, páronként diszjunkt részhalmazra, amelyek egyesítése az egész halmaz; a részek sorrendje nem számít. Ezek számát $S(n,\,k)$ jelöli, ezek a <strong>másodfajú Stirling-számok</strong>. Például az $\{1, 2, 3, 4\}$ két részre osztásai:
+  $$\begin{gathered}\{1\}\{2,3,4\},\ \{2\}\{1,3,4\},\ \{3\}\{1,2,4\},\\ \{4\}\{1,2,3\},\ \{1,2\}\{3,4\},\\ \{1,3\}\{2,4\},\ \{1,4\}\{2,3\},\end{gathered}$$
+  tehát $S(4,\,2) = 7$.</p>
+  <p><strong>Rekurzió a legnagyobb elem szerint.</strong> Az $\{1, \ldots, n\}$ egy $k$ részre osztásában az $n$ elem vagy egyedül alkot egy részt – ekkor a többi $n - 1$ elem $k - 1$ részre oszlik, $S(n-1,\,k-1)$-féleképpen –, vagy egy legalább kételemű részben van – ekkor $n$-et elhagyva az $\{1, \ldots, n-1\}$ egy $k$ részre osztását kapjuk, és $n$ ennek $k$ részéhez csatlakozhatott, ez $k \cdot S(n-1,\,k)$ lehetőség. Tehát
+  $$S(n,\,k) = S(n-1,\,k-1) + k\,S(n-1,\,k),$$
+  ahol $S(0,\,0) = 1$, és $S(n,\,0) = 0$, ha $n \ge 1$.</p>
+  <table class="compact">
+    <tr><th>$n \backslash k$</th><td>$1$</td><td>$2$</td><td>$3$</td><td>$4$</td><td>$5$</td><td>$6$</td><td>összeg</td></tr>
+    <tr><th>$1$</th><td>$1$</td><td></td><td></td><td></td><td></td><td></td><td>$1$</td></tr>
+    <tr><th>$2$</th><td>$1$</td><td>$1$</td><td></td><td></td><td></td><td></td><td>$2$</td></tr>
+    <tr><th>$3$</th><td>$1$</td><td>$3$</td><td>$1$</td><td></td><td></td><td></td><td>$5$</td></tr>
+    <tr><th>$4$</th><td>$1$</td><td>$7$</td><td>$6$</td><td>$1$</td><td></td><td></td><td>$15$</td></tr>
+    <tr><th>$5$</th><td>$1$</td><td>$15$</td><td>$25$</td><td>$10$</td><td>$1$</td><td></td><td>$52$</td></tr>
+    <tr><th>$6$</th><td>$1$</td><td>$31$</td><td>$90$</td><td>$65$</td><td>$15$</td><td>$1$</td><td>$203$</td></tr>
+  </table>
+  <p>A rekurzió a Pascal-háromszöghöz hasonló, csak a táblázatban közvetlenül fölötte álló $S(n-1,\,k)$ tagot szorozzuk $k$-val (a bal felső $S(n-1,\,k-1)$ tagot nem). Néhány könnyen igazolható tény: $S(n,\,2) = 2^{n-1} - 1$ (az $n$-et tartalmazó rész kiegészítője, vagyis a másik rész, az $\{1, \ldots, n-1\}$ tetszőleges nemüres részhalmaza lehet); egy $n$ elemű halmazról egy $k$ elemű halmazra menő szürjektív leképezések száma $k!\,S(n,\,k)$ (a részek az egyes elemek ősképei, és a $k$ részt $k!$-féleképpen rendelhetjük a $k$ képelemhez). A sorok összege, az $n$ elemű halmaz összes felosztásainak száma a <strong>Bell-szám</strong> ($1, 2, 5, 15, 52, 203, \ldots$). Az eleje itt is $1, 2, 5$, mint a Catalan-számoknál, de $15 \ne 14$: a négyelemű halmaz $15$ felosztása közül egyedül az $\{1,3\}\{2,4\}$ „keresztező” (ha az elemeket egy körön sorban felrajzoljuk, a két rész húrjai metszik egymást), és a nem keresztező felosztásokat – ez is ismert tény – éppen a Catalan-számok számlálják. A Catalan-, Motzkin- és Stirling-számok rekurzióinak „gépies” megoldására a generátorfüggvények adnak általános módszert – ez egy későbbi lecke témája.</p>
+</details>
+
+<h2>Gyakori hibák</h2>
+<div class="box warn" data-title="eltolt indexek">
+  <p>$C_n$ a $2n$ lépéses Dyck-utakat, az $n + 1$ tényezős szorzatokat és az $n + 2$ csúcsú sokszögeket számlálja. A hatszög háromszögeléseinek száma tehát $C_4 = 14$, nem $C_6$; a $10$ ember kézfogásainak száma $C_5$, nem $C_{10}$. Mindig ellenőrizd egy kis esettel (háromszög: $C_1 = 1$)!</p>
+</div>
+<div class="box warn" data-title="„valamelyik” visszatérés">
+  <p>Ha a felbontást nem az <em>első</em>, hanem egy tetszőleges visszatérés szerint végezzük, ugyanazt az utat többször számoljuk (minden visszatérésénél egyszer). A rekurzió csak akkor helyes, ha a kitüntetett elem minden objektumban egyértelmű.</p>
+</div>
+<div class="box warn" data-title="az üres darab">
+  <p>A $C_{n+1} = \sum C_kC_{n-k}$ összegben a $k = 0$ és a $k = n$ tag (amikor $A$ vagy $B$ üres) is szerepel, és $C_0 = 1$. Aki $C_0 = 0$-val számol, vagy kihagyja ezeket a tagokat, rossz sorozatot kap.</p>
+</div>
+<div class="box warn" data-title="rossz egyenesre tükrözés">
+  <p>A „sosem kerül az átló fölé” ($y \le x$) feltételnél a tiltott egyenes $y = x + 1$, a tükörkép $(-1;\,1)$, a rossz utak száma $\binom{2n}{n-1}$. Ha az $y = x$ egyenesre tükröznénk, minden út „rossz” lenne, hiszen a $(0;\,0)$ már rajta van.</p>
+</div>
+
+<h2>Feladatok</h2>
+
+<div class="exercise" data-difficulty="1">
+  <p>Melyik helyes zárójelsorozat?</p>
+  <ul class="mc">
+    <li>$\texttt{(()))(()}$</li>
+    <li data-correct>$\texttt{(()(()))}$</li>
+    <li>$\texttt{())(()}$</li>
+    <li data-correct>$\texttt{()(())()}$</li>
+    <li>$\texttt{((())}$</li>
+  </ul>
+  <details class="solution"><p>Balról jobbra haladva a nyitó zárójeleknél $1$-et adunk hozzá, a záró zárójeleknél $1$-et vonunk le; a sorozat akkor helyes, ha a részösszeg sosem negatív és a végén $0$.</p>
+  <ul>
+    <li>$\texttt{(()))(()}$: $1, 2, 1, 0, -1$ – az ötödik jelnél negatív, nem helyes.</li>
+    <li>$\texttt{(()(()))}$: $1, 2, 1, 2, 3, 2, 1, 0$ – helyes.</li>
+    <li>$\texttt{())(()}$: $1, 0, -1$ – nem helyes.</li>
+    <li>$\texttt{()(())()}$: $1, 0, 1, 2, 1, 0, 1, 0$ – helyes.</li>
+    <li>$\texttt{((())}$: három nyitó, két záró – a végén nem $0$, nem helyes.</li>
+  </ul></details>
+</div>
+
+<div class="exercise" data-difficulty="1">
+  <p>Hányféleképpen bontható egy konvex nyolcszög egymást nem metsző átlóival háromszögekre?</p>
+  <div class="check" data-answer="132" data-unit="féleképpen"></div>
+  <details class="hint"><p>A nyolcszögnek $8 = n + 2$ csúcsa van. Melyik $n$?</p></details>
+  <details class="solution"><p>A konvex $(n+2)$-szög háromszögeléseinek száma $C_n$, itt $n = 6$. A rekurzióval a táblázatból:
+  $$\begin{aligned}C_6 &= 2\,(C_0C_5 + C_1C_4 + C_2C_3)\\ &= 2\,(42 + 14 + 10) = 132.\end{aligned}$$
+  (A $C_6 = \sum_{k=0}^{5} C_kC_{5-k}$ összeg hat tagja párosával egyenlő: $C_0C_5 = C_5C_0$ stb.) Vagy a zárt képlettel: $\frac17\binom{12}{6} = \frac{924}{7} = 132$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="1">
+  <p>Egy kerek asztal körül $14$ ember ül. Hányféleképpen foghatnak egyszerre kezet párokban úgy, hogy senki ne maradjon ki, és semelyik két kar ne keresztezze egymást?</p>
+  <div class="check" data-answer="429" data-unit="féleképpen"></div>
+  <details class="solution"><p>A kidolgozott példa szerint $2n$ emberre a válasz $C_n$; itt $2n = 14$, $n = 7$. A zárt képlettel $C_7 = \frac18\binom{14}{7} = \frac{3432}{8} = 429$, vagy a rekurzióval $C_7 = 2\,(C_0C_6 + C_1C_5 + C_2C_4) + C_3^2 = 2\,(132 + 42 + 28) + 25 = 429$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Bizonyítsd be, hogy minden $n \ge 0$ esetén $C_{n+1} = \dfrac{2(2n+1)}{n+2}\, C_n$, és ennek segítségével számold ki $C_{10}$ értékét ($C_9 = 4862$)!</p>
+  <div class="check" data-answer="16796"></div>
+  <details class="solution"><p>A zárt képletből
+  $$\frac{C_{n+1}}{C_n} = \frac{(2n+2)!}{(n+1)!\,(n+2)!}\cdot\frac{n!\,(n+1)!}{(2n)!}.$$
+  Itt
+  $$\begin{gathered}\frac{(2n+2)!}{(2n)!} = (2n+2)(2n+1),\\ \frac{n!}{(n+2)!} = \frac{1}{(n+1)(n+2)},\end{gathered}$$
+  tehát
+  $$\frac{C_{n+1}}{C_n} = \frac{2(n+1)(2n+1)}{(n+1)(n+2)} = \frac{2(2n+1)}{n+2}.$$
+  $n = 9$: $C_{10} = \frac{38}{11}\cdot 4862 = 38 \cdot 442 = 16\,796$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Hány olyan $12$ lépéses Dyck-út van, amely a kezdő- és a végpontján kívül <em>pontosan egyszer</em> érinti az alapvonalat? Mutasd meg azt is, hogy ugyanannyi van belőlük, mint azokból, amelyek a végpontokon kívül egyszer sem érintik!</p>
+  <div class="check" data-answer="42"></div>
+  <details class="hint"><p>Bontsd fel az utat az alapvonal érintései mentén! Egy olyan út, amely közben nem érinti az alapvonalat, $\mathrm{J}A\mathrm{F}$ alakú.</p></details>
+  <details class="solution"><p>Legyen az út hossza $2n$ ($n = 6$). Egy közben az alapvonalat nem érintő út első visszatérése a végén van, tehát $\mathrm{J}A\mathrm{F}$ alakú, ahol $A$ tetszőleges $2n - 2$ lépéses Dyck-út; ilyen út $C_{n-1}$ darab van.</p>
+  <p>Ha az út a végpontokon kívül pontosan egyszer érinti az alapvonalat, akkor az érintés két részre vágja, és mindkét rész közben nem érinti az alapvonalat: az út $\mathrm{J}A\mathrm{F}\mathrm{J}B\mathrm{F}$ alakú, ahol $A$ egy $2k$, $B$ egy $2(n-2-k)$ lépéses tetszőleges Dyck-út ($0 \le k \le n-2$). Megfordítva, minden ilyen szó jó út. A darabszám tehát
+  $$\sum_{k=0}^{n-2} C_k\, C_{n-2-k} = C_{n-1}$$
+  a Catalan-rekurzió szerint (a $C_{(n-2)+1}$-re felírva). A két szám egyenlő, és $n = 6$ esetén $C_5 = 42$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="bijekció">
+  <p>$12$ különböző magasságú gyereket két, $6$ fős sorba állítunk úgy, hogy mindkét sorban balról jobbra nőjön a magasság, és a hátsó sor minden gyereke magasabb legyen a közvetlenül előtte állónál. Hány ilyen elrendezés van?</p>
+  <div class="check" data-answer="132" data-unit="elrendezés"></div>
+  <details class="hint"><p>Szólítsd a gyerekeket sorra, a legalacsonyabbal kezdve, és írj J betűt, ha az első sorba áll, F betűt, ha a hátsóba!</p></details>
+  <details class="solution"><p>Legyen $2n$ gyerek ($n = 6$). Egy elrendezéshez rendeljük hozzá azt a $2n$ hosszú szót, amelynek $i$-edik betűje J, ha az $i$-edik legalacsonyabb gyerek az első sorban áll, és F, ha a hátsóban. A szóban $n$ J és $n$ F van.</p>
+  <p><strong>Dyck-út.</strong> Tegyük fel, hogy az $i$-edik legalacsonyabb gyerek a hátsó sor $j$-edik helyén áll. A hátsó sorban előtte álló $j - 1$ gyerek alacsonyabb nála (a sor nő), és az első sor $1., \ldots, j.$ helyén álló gyerekek is: a $j$-edik közvetlenül előtte áll, a többi még nála is alacsonyabb. Így az első $i$ betű között legalább $j$ darab J és pontosan $j$ darab F van. Mivel egy kezdőszeletben a J-k és F-ek különbsége csak F betűnél csökken, és ott sem negatív, a szó Dyck-út.</p>
+  <p><strong>Visszafelé.</strong> Egy Dyck-útból a J-hez tartozó gyerekeket növekvő magasság szerint az első sorba, az F-hez tartozókat a hátsóba állítjuk. A sorok nőnek. A hátsó sor $j$-edik gyereke a $j$-edik F; előtte a szóban legalább $j$ darab J van, így az első sor $j$-edik gyereke alacsonyabb nála. A két hozzárendelés egymás megfordítása (a sorok tartalma és a magasság szerinti rendezés egyértelműen meghatározza az elrendezést), tehát az elrendezések száma $C_6 = 132$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="bijekció">
+  <p>Hány olyan $a_1, a_2, \ldots, a_7$ pozitív egészekből álló sorozat van, amelyre $a_1 = 1$, és minden $i$-re $a_{i+1} \le a_i + 1$?</p>
+  <div class="check" data-answer="429"></div>
+  <details class="hint"><p>Egy Dyck-útban minden J lépéshez írd fel, milyen magasságból indul, és adj hozzá $1$-et!</p></details>
+  <details class="solution"><p>Megmutatjuk, hogy az $n$ hosszú ilyen sorozatok és a $2n$ lépéses Dyck-utak kölcsönösen megfeleltethetők; $n = 7$-re a válasz így $C_7 = 429$.</p>
+  <p><strong>Útból sorozat.</strong> Legyen $a_i$ az $i$-edik J lépés kiindulási magassága plusz $1$. Az első J a $0$ magasságról indul, így $a_1 = 1$; minden magasság nemnegatív, így $a_i \ge 1$. Az $i$-edik J után a magasság $a_i$; a következő J-ig csak F lépések jönnek, amelyek csökkentik a magasságot, így az $(i+1)$-edik J kiindulási magassága legfeljebb $a_i$, azaz $a_{i+1} \le a_i + 1$.</p>
+  <p><strong>Sorozatból út.</strong> Az $i$-edik J után a magasság $a_i$, a következő J előtt $a_{i+1} - 1$ legyen; ehhez a két J közé $a_i - a_{i+1} + 1 \ge 0$ darab F-et írunk, az utolsó J után pedig $a_n$ darabot, hogy az út a $0$ szintre érjen. A magasság mindig legalább $a_{i+1} - 1 \ge 0$, az F-ek száma összesen
+  $$\begin{aligned}&\sum_{i=1}^{n-1}(a_i - a_{i+1} + 1) + a_n\\ &\quad= a_1 + (n - 1) = n,\end{aligned}$$
+  tehát Dyck-utat kaptunk. A két szabály egymás megfordítása, hiszen a J-k kiindulási magasságai és a köztük lévő F-ek száma kölcsönösen meghatározzák egymást.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Hány olyan $16$ lépéses Dyck-út van, amely sehol sem éri el a $3$ magasságot (azaz a hegyvonulat legmagasabb pontja legfeljebb $2$)?</p>
+  <div class="check" data-answer="128"></div>
+  <details class="hint"><p>Használd az első visszatérés szerinti $\mathrm{J}A\mathrm{F}B$ felbontást! Milyen lehet $A$?</p></details>
+  <details class="solution"><p>Jelölje $g_n$ a legfeljebb $2$ magasságú $2n$ lépéses Dyck-utak számát, $g_0 = 1$. A $\mathrm{J}A\mathrm{F}B$ felbontásban $A$ egy szinttel feljebb fut, így az út magassága pontosan akkor legfeljebb $2$, ha $A$ magassága legfeljebb $1$, $B$-é legfeljebb $2$. A legfeljebb $1$ magasságú $2k$ lépéses Dyck-út csak a $\mathrm{JFJF}\ldots\mathrm{JF}$ lehet (minden J után azonnal F jön), ebből $1$ van. Tehát
+  $$g_{n+1} = \sum_{k=0}^{n} 1 \cdot g_{n-k} = g_0 + g_1 + \dots + g_n.$$
+  Innen $g_1 = 1$, és $n \ge 1$ esetén $g_{n+1} = g_n + (g_0 + \dots + g_{n-1}) = g_n + g_n = 2g_n$. Így $g_n = 2^{n-1}$ ($n \ge 1$), és a $16$ lépéses ($n = 8$) utak száma $2^7 = 128$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="IMO 2011/4">
+  <p>Van egy kétkarú mérlegünk és $n$ súlyunk: $2^0, 2^1, \ldots, 2^{n-1}$ grammosak. A súlyokat egyenként tesszük fel a mérlegre: minden lépésben kiválasztunk egy még fel nem tett súlyt, és a bal vagy a jobb serpenyőbe tesszük, amíg mindegyik fel nem került. Közben a jobb serpenyő soha nem lehet nehezebb a balnál. Hányféleképpen tehetjük ezt meg? Konkrétan: hány lehetőség van $n = 5$ esetén?</p>
+  <div class="check" data-answer="945" data-unit="lehetőség"></div>
+  <details class="hint"><p>Hagyd ki az eljárásból az $1$ grammos súlyt! Mi marad? És fordítva: egy jó eljárásba hová és hogyan illeszthető be az $1$ grammos súly?</p></details>
+  <details class="solution"><p>Jelölje $f(n)$ a lehetőségek számát; $f(1) = 1$, hiszen az egyetlen súly csak a bal serpenyőbe kerülhet. Minden lépés után jelölje $D$ a bal serpenyőben lévő súlyok összegéből a jobb serpenyőben lévők összegét kivonva kapott különbséget; a feltétel az, hogy mindig $D \ge 0$.</p>
+  <p><strong>Segédállítás.</strong> Ha a serpenyőkön legalább egy súly van, de az $1$ grammos nincs köztük, akkor $D$ páros és nem $0$, tehát $D \ge 2$ vagy $D \le -2$. A párosság világos, mert minden fent lévő súly páros. A fent lévő legnehezebb súly, $2^k$, nehezebb az összes többinél együtt: azok összege legfeljebb $2^1 + 2^2 + \dots + 2^{k-1} = 2^k - 2$ (ha ehhez $2$-t adunk, a tagok sorra összeolvadnak: $2 + 2 = 4$, $4 + 4 = 8$, …). Így $D$ előjelét az dönti el, melyik serpenyőben van $2^k$, és $D \ne 0$.</p>
+  <p><strong>Elhagyás.</strong> Legyen $n \ge 2$, és hagyjuk ki egy jó eljárásból az $1$ grammos súly feltevését. Az $1$ feltevése előtti állapotok nem változnak. Utána minden állapotban az új különbség a régi $\pm 1$, tehát legalább $-1$; a segédállítás szerint viszont páros és nem $0$, így legalább $2$. A $2, 4, \ldots, 2^{n-1}$ súlyok egy jó eljárását kaptuk, és ha minden súlyt felére cserélünk, ez az $n - 1$ súlyos feladat egy jó eljárása: ilyenből $f(n-1)$ van.</p>
+  <p><strong>Beszúrás.</strong> Megfordítva, a $2, 4, \ldots, 2^{n-1}$ súlyok egy jó eljárásába ($n - 1$ lépés) illesszük be az $1$ grammos súlyt. Ha legelsőként tesszük fel, csak a bal serpenyőbe kerülhet: $1$ lehetőség. Ha a $j$-edik lépés után ($1 \le j \le n-1$), akkor addig semmi sem változik, onnantól pedig minden állapotban a különbség a régi (amely nemnegatív, páros és nem $0$, tehát legalább $2$) $\pm 1$, vagyis legalább $1$: mindkét serpenyő jó, ez $2(n-1)$ lehetőség. Összesen $1 + 2(n-1) = 2n - 1$ lehetőség.</p>
+  <p>A két művelet egymás megfordítása, ezért $f(n) = (2n-1)\, f(n-1)$, és
+  $$f(n) = 1 \cdot 3 \cdot 5 \cdots (2n-1).$$
+  $n = 5$ esetén $1 \cdot 3 \cdot 5 \cdot 7 \cdot 9 = 945$. (Ellenőrzés $n = 2$-re: ha a $2$ grammos megy fel először, a bal serpenyőbe kell tenni, utána az $1$ grammos bárhová mehet; ha az $1$ grammos az első, mindkettő balra kerül – összesen $3$.)</p></details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="Knuth, 1968">
+  <p>Egy vasúti tolatóállomáson az $1, 2, \ldots, n$ számú kocsik ebben a sorrendben érkeznek egy zsákvágányhoz. Kétféle művelet van: „be” – a soron következő érkező kocsit betoljuk a zsákvágányra; „ki” – a zsákvágányon legelöl (a kijárathoz legközelebb) álló kocsit kihúzzuk és a kimenő szerelvény végére kapcsoljuk. A végén minden kocsi a kimenő szerelvényben van. Hány különböző kimenő sorrend állítható elő $n = 6$ esetén? (Például $n = 3$-ra a $3, 1, 2$ sorrend nem állítható elő.)</p>
+  <div class="check" data-answer="132" data-unit="sorrend"></div>
+  <details class="hint"><p>A műveletsorozat egy J–F szó (be = J, ki = F). Mikor megengedett? És vajon két különböző műveletsorozat adhatja-e ugyanazt a kimenő sorrendet?</p></details>
+  <details class="solution"><p><strong>Műveletsorozatok.</strong> A zsákvágányon lévő kocsik száma a „be” és a „ki” műveletek számának különbsége; „ki” csak akkor lehet, ha ez pozitív. A végére mindegyik kocsi bement és kijött. A megengedett műveletsorozatok tehát éppen a $2n$ lépéses Dyck-utak (be = J, ki = F), számuk $C_n$.</p>
+  <p><strong>Különböző sorozatok különböző sorrendet adnak.</strong> Legyen két különböző megengedett műveletsorozat, és nézzük az első eltérést: addig ugyanaz történt, tehát a zsákvágány tartalma is ugyanaz. Az egyikben itt „ki” jön, a másikban „be”. A „ki” a legelöl álló $t$ kocsit húzza ki, a „be” egy új, $s$ számú kocsit tol be, ahol $s$ még nem érkezett meg az első sorozatban, tehát az első sorozat kimenetében $t$ megelőzi $s$-et. A második sorozatban viszont $s$ a $t$ elé kerül a zsákvágányon (a $t$ még bent van, és $s$ a kijárat felől áll), így $s$-nek előbb kell kijönnie, mint $t$-nek: a kimenetben $s$ megelőzi $t$-t. A két kimenet tehát különbözik.</p>
+  <p>Így a műveletsorozatok és az előállítható sorrendek között bijekció van, a sorrendek száma $C_n$, $n = 6$ esetén $132$. ($n = 3$-ra $C_3 = 5$ a $3! = 6$ sorrendből: a $3, 1, 2$ hiányzik, mert ha a $3$ jön ki először, az $1$ és a $2$ addigra mind bent van, és a $2$ áll elöl.)</p></details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="Putnam 2003, A5">
+  <p>Egy Dyck-út <em>leérkezése</em> csupa F lépésből álló, az alapvonalon végződő, a lehető leghosszabb összefüggő szakasz (előtte J lépés áll); hossza a benne lévő F lépések száma. Például a JJFFJF út leérkezései $2$ és $1$ hosszúak. Bizonyítsd be, hogy $n \ge 1$ esetén azoknak a $2n$ lépéses Dyck-utaknak a száma, amelyeknek minden leérkezése páratlan hosszú, éppen $C_{n-1}$. Hány ilyen $12$ lépéses Dyck-út van?</p>
+  <div class="check" data-answer="42"></div>
+  <details class="hint"><p>Bontsd fel a jó utat az első visszatérés szerint: $\mathrm{J}A\mathrm{F}B$. Milyen hosszú az első leérkezés, ha ismered $A$ utolsó leérkezését? Fordítva: egy $2n - 2$ lépéses Dyck-útban hol érdemes elvágni, hogy két ilyen darabot kapj?</p></details>
+  <details class="solution"><p>Egy nemüres Dyck-út utolsó leérkezésének hosszát jelölje $\ell$; az üres útra legyen $\ell = 0$.</p>
+  <p><strong>A jó utak szerkezete.</strong> Legyen $Q$ egy $2n$ lépéses Dyck-út, első visszatérés szerint $Q = \mathrm{J}A\mathrm{F}B$. Az első leérkezés a kiemelt F lépésből és az egy szinttel feljebb futó $A$ végén álló F lépésekből áll, ezek $A$ utolsó leérkezését alkotják; előttük J áll. Az első leérkezés hossza tehát $1 + \ell(A)$. A további leérkezések éppen a $B$ leérkezései (a $B$ J-vel kezdődik, így semmi sem olvad össze). Vagyis $Q$ pontosan akkor jó, ha $\ell(A)$ páros, és $B$ minden leérkezése páratlan.</p>
+  <p><strong>A hozzárendelés.</strong> Rendeljük $Q$-hoz a $P = AB$ szót. Ez egy $2n - 2$ lépéses Dyck-út: két Dyck-út egymás után írva. $P$ leérkezései az $A$ leérkezései, majd a $B$ leérkezései (a határon nem olvadnak össze, mert $B$ J-vel kezdődik). Mivel $B$ leérkezései mind páratlanok, és $A$ utolsó leérkezése páros (ha $A$ nemüres), az $A$ éppen $P$-nek az utolsó páros leérkezése végéig tartó kezdőszelete, illetve üres, ha $P$-nek nincs páros leérkezése.</p>
+  <p><strong>Visszafelé.</strong> Legyen $P$ tetszőleges $2n - 2$ lépéses Dyck-út. Vágjuk el az utolsó páros hosszú leérkezése után (ha nincs ilyen, a legelején): $P = AB$. Itt $A$ és $B$ Dyck-út (az alapvonalon vágtunk), $\ell(A)$ páros (vagy $A$ üres, $\ell = 0$), és $B$ minden leérkezése páratlan. Így $Q = \mathrm{J}A\mathrm{F}B$ jó $2n$ lépéses Dyck-út. A két szabály egymás megfordítása, tehát a jó utak száma a $2n - 2$ lépéses Dyck-utak száma, $C_{n-1}$.</p>
+  <p>$12$ lépéses utakra ($n = 6$) a válasz $C_5 = 42$. (Ellenőrzés $n = 3$-ra: a JJJFFF és a JFJFJF jó, a másik három Dyck-útnak van $2$ hosszú leérkezése; $C_2 = 2$.)</p></details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="klasszikus">
+  <p>Bizonyítsd be, hogy $C_n$ pontosan akkor páratlan, ha $n + 1$ a $2$ egy hatványa! Hány olyan $n$ van, amelyre $1 \le n \le 1000$ és $C_n$ páratlan?</p>
+  <div class="check" data-answer="9"></div>
+  <details class="hint"><p>A $C_{n+1} = \sum_k C_kC_{n-k}$ összegben a $k$-adik és az $(n-k)$-adik tag egyenlő. Mi marad meg, ha párosával összevonod őket?</p></details>
+  <details class="solution"><p><strong>Paritás a rekurzióból.</strong> A $C_{n+1}$ összegében a $k$-adik és az $(n-k)$-adik tag egyenlő. Ha $n$ páratlan, akkor $k \ne n - k$ mindig, a tagok egyenlő párokba rendeződnek, így $C_{n+1}$ páros. Ha $n$ páros, a párokon kívül megmarad a középső $C_{n/2}^2$ tag, így $C_{n+1}$ és $C_{n/2}^2$ paritása egyezik, tehát $C_{n+1}$ és $C_{n/2}$ paritása is. Átírva $m = n + 1$-re:</p>
+  <ul>
+    <li>ha $m \ge 2$ páros, akkor $C_m$ páros;</li>
+    <li>ha $m = 2j + 1$ páratlan, akkor $C_m$ és $C_j$ paritása megegyezik.</li>
+  </ul>
+  <p><strong>Indukció $m$ szerint.</strong> $m = 0$: $C_0 = 1$ páratlan, és $0 + 1 = 2^0$. Ha $m \ge 2$ páros, akkor $C_m$ páros, és $m + 1 \ge 3$ páratlan, tehát nem $2$-hatvány – az állítás igaz. Ha $m = 2j + 1$, akkor $C_m$ pontosan akkor páratlan, ha $C_j$; az indukciós feltevés szerint ez pontosan akkor teljesül, ha $j + 1$ a $2$ hatványa, ami ekvivalens azzal, hogy $m + 1 = 2(j + 1)$ is az.</p>
+  <p><strong>Számolás.</strong> $n + 1 \in \{2, 4, 8, \ldots, 512\}$, azaz $n = 1, 3, 7, 15, 31, 63, 127, 255, 511$: összesen $9$ ilyen $n$ van.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="Dvoretzky–Motzkin, 1947">
+  <p>(Ciklikus lemma.) Egy szóban $n + 1$ darab J és $n$ darab F betű van. A szó <em>ciklikus eltolásai</em> azok a szavak, amelyeket úgy kapunk, hogy az elejéről néhány ($0, 1, \ldots, 2n$ darab) betűt a végére teszünk át.</p>
+  <p>a) Bizonyítsd be, hogy a $2n + 1$ ciklikus eltolás közül pontosan egy olyan van, amelynek minden nemüres kezdőszeletében <em>több</em> J van, mint F!</p>
+  <p>b) Vezesd le ebből a Catalan-számok egy újabb képletét: $C_n = \dfrac{1}{2n+1}\dbinom{2n+1}{n}$.</p>
+  <details class="hint"><p>Rajzold fel a szót hegyvonulatként (a végpont $1$ magasan lesz), és nézd meg, hol van a legmélyebb pontja! Ha több legmélyebb pont van, melyiket érdemes választani?</p></details>
+  <details class="solution"><p><strong>a)</strong> Legyen $w = w_1w_2\cdots w_{2n+1}$, és $h_i$ a magasság az első $i$ betű után ($h_0 = 0$, J: $+1$, F: $-1$); $h_{2n+1} = 1$. Folytassuk a szót periodikusan: $w_{i+2n+1} = w_i$; ekkor $h_{i+2n+1} = h_i + 1$. Az $s$ betűvel való eltolás ($0 \le s \le 2n$) a $w_{s+1}w_{s+2}\cdots w_{s+2n+1}$ szó, amelynek $t$ hosszú kezdőszeletében a J-k és F-ek különbsége $h_{s+t} - h_s$. Az eltolás tehát pontosan akkor jó, ha
+  $$h_{s+t} \gt h_s \quad (t = 1, 2, \ldots, 2n+1).$$</p>
+  <p><em>Létezés.</em> Legyen $\mu$ a $h_0, \ldots, h_{2n}$ értékek minimuma, és $s$ az <em>utolsó</em> olyan index $\{0, \ldots, 2n\}$-ben, ahol $h_s = \mu$. Ha $s + t \le 2n$, akkor $h_{s+t} \ge \mu$, és egyenlőség nem lehet, mert $s$ az utolsó minimumhely: $h_{s+t} \gt h_s$. Ha $s + t \ge 2n + 1$, akkor $h_{s+t} = h_{s+t-2n-1} + 1 \ge \mu + 1 \gt h_s$. Tehát az $s$-sel való eltolás jó.</p>
+  <p><em>Egyértelműség.</em> Legyen $s' \ne s$ egy másik index $\{0, \ldots, 2n\}$-ben. Ha $s' \lt s$, akkor $t = s - s'$ esetén $h_{s'+t} = h_s = \mu \le h_{s'}$ – rossz. Ha $s' \gt s$, akkor $h_{s'} \ge \mu + 1$ (mert $s'$ nem minimumhely, $s$ az utolsó), és $t = s + 2n + 1 - s' \in \{1, \ldots, 2n\}$ esetén $h_{s'+t} = h_s + 1 = \mu + 1 \le h_{s'}$ – rossz. Tehát csak egy jó eltolás van.</p>
+  <p><strong>b)</strong> Számoljuk meg kétféleképpen azokat a $(w,\,s)$ párokat, ahol $w$ egy $n + 1$ J-t és $n$ F-et tartalmazó szó, $0 \le s \le 2n$, és $w$ $s$-sel való eltolása jó. Az a) szerint minden $w$-hez pontosan egy $s$ tartozik: $\binom{2n+1}{n}$ pár. Másrészt minden jó $g$ szóhoz és minden $s$-hez pontosan egy olyan $w$ van, amelynek $s$-sel való eltolása $g$ (a $g$ végéről kell $s$ betűt visszatenni az elejére): ez $(2n+1)$-szer a jó szavak száma. A jó szavak első betűje J, és utána a maradék $2n$ betű minden kezdőszeletében legalább annyi J van, mint F, és összesen $n$-$n$ van belőlük: a jó szavak tehát éppen a J betűvel kezdődő, utána egy $2n$ lépéses Dyck-utat tartalmazó szavak, számuk $C_n$. Tehát $(2n+1)\,C_n = \binom{2n+1}{n}$. (Ellenőrzés: $\frac{1}{2n+1}\binom{2n+1}{n} = \frac{(2n)!}{n!\,(n+1)!} = \frac{1}{n+1}\binom{2n}{n}$.)</p></details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="háromszögelés">
+  <p>Egy konvex sokszög háromszögelésében egy háromszöget <em>belsőnek</em> nevezünk, ha egyik oldala sem oldala a sokszögnek. Hány olyan háromszögelése van a konvex nyolcszögnek, amelyben nincs belső háromszög?</p>
+  <div class="check" data-answer="64"></div>
+  <details class="hint"><p>Egy háromszögnek legfeljebb két oldala lehet a sokszög oldala. Számold össze a sokszögoldalakat: hány háromszögnek van két sokszögoldala? Utána „hámozd le” a háromszögelést az egyik ilyen háromszögtől kezdve!</p></details>
+  <details class="solution"><p>Legyen a sokszög $m$-szög ($m \ge 5$), $m - 2$ háromszöggel. Hívjuk <em>fülnek</em> azt a háromszöget, amelynek két oldala sokszögoldal (háromnak nem lehet, mert $m \gt 3$). Ha nincs belső háromszög, akkor minden háromszögnek $1$ vagy $2$ sokszögoldala van; ha $e$ a fülek száma, a sokszög $m$ oldalát összeszámolva $2e + (m - 2 - e) = m$, azaz <strong>pontosan két fül</strong> van.</p>
+  <p><strong>Lehámozás.</strong> Induljunk ki egy fülből: ha a fül csúcsa (a két sokszögoldal közös csúcsa) $w$, a fül a $w$ két szomszédjával alkotott háromszög, és a $w$-vel szemközti oldala egy átló. Általában tegyük fel, hogy már lehámoztunk néhány háromszöget, és a maradék sokszög $Q$, amelynek a legutóbbi átló, $uv$ egyik oldala. A $Q$ háromszögelésében az $uv$-re illeszkedő háromszög harmadik csúcsa $c$. Ennek a háromszögnek van sokszögoldala, de az $uv$ nem az, így $uc$ vagy $vc$ az: $c$ a $Q$-ban vagy $u$-nak, vagy $v$-nek a szomszédja. Ha $Q$ legalább négyszög, ez két különböző lehetőség, és a választott háromszögnek ekkor pontosan egy sokszögoldala van (a másik új oldala átló). Ha $Q$ háromszög, ez a második fül, és vége.</p>
+  <p><strong>Számolás.</strong> A fül után $m - 4$ „középső” háromszöget hámozunk le, mindegyiknél két lehetőséggel, majd a második fül következik. Különböző választások különböző háromszögelést adnak (az első eltérésnél más háromszög kerül a háromszögelésbe), és minden jó háromszögelés előáll. A fül csúcsa $m$-féle lehet, így $m \cdot 2^{m-4}$ (háromszögelés, kezdő fül) párt kapunk. Minden jó háromszögelést kétszer számoltunk, a két füle szerint, tehát a számuk $m \cdot 2^{m-5}$.</p>
+  <p>Nyolcszögre: $8 \cdot 2^3 = 64$. (Ellenőrzés: a hatszögnél $6 \cdot 2 = 12$, és valóban a $14$ háromszögelésből csak a két „csillagos” – a $P_0P_2P_4$, illetve a $P_1P_3P_5$ belső háromszöget tartalmazó – rossz.)</p></details>
+</div>
+
+<div class="box summary">
+  <ul>
+    <li><strong>Catalan-számok:</strong> $C_n$ a $2n$ lépéses Dyck-utak (főátló alatti rácsutak, hegyvonulatok), az $n$ párból álló helyes zárójelsorozatok, az $n + 1$ tényezős szorzatok teljes zárójelezései, a konvex $(n+2)$-szög háromszögelései és a kör $2n$ pontjának nem metsző párosításai száma: $1, 1, 2, 5, 14, 42, 132, 429, \ldots$</li>
+    <li><strong>Rekurzió az első visszatérés szerint:</strong> egy Dyck-út egyértelműen $\mathrm{J}A\mathrm{F}B$ alakú, ezért $C_{n+1} = \sum_{k=0}^{n} C_kC_{n-k}$, $C_0 = 1$. A szorzatoknál az utolsó szorzás, a sokszögeknél az alap háromszöge játssza ugyanezt a szerepet.</li>
+    <li><strong>Zárt képlet tükrözéssel:</strong> a rossz utak az első $y = x + 1$-gyel közös pontig tükrözve a $(-1;\,1)$-ből induló utaknak felelnek meg, így $C_n = \binom{2n}{n} - \binom{2n}{n-1} = \frac{1}{n+1}\binom{2n}{n}$.</li>
+    <li><strong>Bijekciók:</strong> ugyanolyan rekurzív felbontás $\Rightarrow$ rekurzív bijekció. Háromszögelés $\leftrightarrow$ zárójelezés: a $P_iP_{j+1}$ átló az $x_i\cdots x_j$ részszorzat; zárójelezés $\leftrightarrow$ Dyck-út: $(U)(V) \mapsto$ $\mathrm{J}\,\psi(U)\,\mathrm{F}\,\psi(V)$.</li>
+    <li><strong>Rekurzió rendszeresen:</strong> pontos paraméter, egyértelmű kitüntetett elem, bijektív felbontás, üres esetek ($=1$), táblázat, majd bizonyítás. Néhány egyező kezdőtag nem bizonyíték (Motzkin: $1, 1, 2, 4, 9$).</li>
+    <li><strong>Kitekintés:</strong> a másodfajú Stirling-számok $S(n,\,k) = S(n-1,\,k-1) + k\,S(n-1,\,k)$ rekurziója a legnagyobb elem helye szerinti felbontásból jön.</li>
+  </ul>
+</div>
+
+</main>
+</body>
+</html>

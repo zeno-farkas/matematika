@@ -1,0 +1,665 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A kínai maradéktétel</title>
+<link rel="stylesheet" href="../../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../vendor/jsxgraph/jsxgraph.css">
+<link rel="stylesheet" href="../../assets/css/main.css">
+<script defer src="../../vendor/katex/katex.min.js"></script>
+<script defer src="../../vendor/katex/contrib/auto-render.min.js"></script>
+<script defer src="../../vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../../curriculum/curriculum.js"></script>
+<script defer src="../../assets/js/app.js"></script>
+</head>
+<body data-lesson="6-szamelmelet-03">
+<main class="lesson">
+
+<h1>A kínai maradéktétel</h1>
+<p class="lead">Ha egy számnak előírjuk a maradékát $3$-mal, $5$-tel és $7$-tel osztva, akkor mindig van ilyen szám, és a $0, 1, \ldots, 104$ számok között pontosan egy. Ez a kínai maradéktétel: bebizonyítjuk, megtanuljuk kétféleképpen kiszámolni a megoldást, megnézzük, mi a helyzet, ha a modulusoknak van közös osztójuk, és versenyfeladatokban alkalmazzuk. Az egyik ilyen feladat: van $1000$ egymást követő egész szám, amelyek mindegyike osztható egy $1$-nél nagyobb négyzetszámmal.</p>
+
+<h2>Miért érdekes?</h2>
+<p>Szun-ce (Sun Zi) mester kínai számtankönyvében (<em>Szun-ce szuancsing</em>, i. sz. 3–5. század) olvasható a következő feladat:</p>
+<blockquote><p><em>Van valahány tárgyunk, nem tudjuk, hány. Ha hármasával számoljuk meg őket, kettő marad; ha ötösével, három marad; ha hetesével, kettő marad. Hány tárgy van?</em></p></blockquote>
+<p>A mai jelöléssel olyan $x$ egészet keresünk, amelyre
+$$\begin{aligned}
+x &\equiv 2 \pmod 3,\\
+x &\equiv 3 \pmod 5,\\
+x &\equiv 2 \pmod 7.
+\end{aligned}$$
+A <a href="6-szamelmelet-01.html">lineáris kongruenciákról szóló leckében</a> ezt a rendszert behelyettesítéssel már megoldottuk; most azt akarjuk megérteni, miért működik ez mindig. Kis modulusoknál próbálgatással is gyorsan célba érünk: a $7$-tel osztva $2$ maradékot adó számok $2, 9, 16, 23, \ldots$; ezek $5$-tel osztva rendre $2$, $4$, $1$, $3$ maradékot adnak, tehát a $23$ már a második feltételnek is megfelel. Az elsőnek is: $23 = 7 \cdot 3 + 2$, tehát $3$-mal osztva is $2$ a maradék. Tehát $x = 23$ megoldás. Itt azonban több kérdés is felmerül.</p>
+<ul>
+  <li><strong>Mindig van megoldás?</strong> Ha a $3, 5, 7$ helyett más modulusokat és más maradékokat írunk elő, akkor is? (Nem mindig: páros szám nem adhat $4$-gyel osztva $1$ maradékot. Mi a pontos feltétel?)</li>
+  <li><strong>Hány megoldás van?</strong> A $23 + 105 = 128$ is jó, hiszen a $105$ osztható $3$-mal, $5$-tel és $7$-tel. Van-e más is, ami nem ilyen alakú?</li>
+  <li><strong>Hogyan találjuk meg gyorsan?</strong> Ha a modulusok $101$, $103$ és $107$, a próbálgatás már reménytelen.</li>
+</ul>
+<p>A lecke végére egy meglepő alkalmazásra is választ kapunk. A négyzetszámmal (az $1$-en kívül) nem osztható számok, például $1, 2, 3, 5, 6, 7, 10, 11, \ldots$ nagyon sűrűn vannak: az egészeknek körülbelül $61$%-a ilyen. Ennek ellenére van $1000$ <em>egymást követő</em> egész szám, amelyek mindegyike osztható egy $1$-nél nagyobb négyzetszámmal. Ezt nem próbálgatással találjuk meg, hanem néhány sorban bebizonyítjuk, hogy léteznek.</p>
+
+<div class="box history">
+  <p>Szun-ce könyve csak ezt az egy feladatot oldja meg, de a módszere általános: a megoldás $2 \cdot 70 + 3 \cdot 21 + 2 \cdot 15 = 233$, amiből $105$-öt, amíg lehet, levonva $23$ adódik. Hogy miért éppen $70$, $21$ és $15$, azt hamarosan megértjük. Tetszőleges (nem feltétlenül relatív prím) modulusokra Qin Jiushao (Csin Csiu-sao) adott általános eljárást 1247-ben. Európában Euler és Gauss dolgozta ki az elméletet; Gauss 1801-ben megjelent számelméleti főművében már a mai alakjában szerepel.</p>
+</div>
+
+<h2>Ismétlés: amire építünk</h2>
+<p>A lecke a <a href="6-szamelmelet-01.html">Lineáris kongruenciák és a moduláris inverz</a> és a <a href="../5/5-logika-01.html">Leképezések: injektív, szürjektív, bijektív</a> című leckékre épül. A következő tényeket fogjuk felhasználni.</p>
+<ul>
+  <li><strong>Bézout-tulajdonság</strong> (<a href="../4/4-szamelmelet-01.html">euklideszi algoritmus</a>): ha $\lnko(a;\,m) = 1$, akkor vannak olyan $u$, $v$ egészek, amelyekre $au + mv = 1$. Ebből: ha $a \mid bc$ és $\lnko(a;\,b) = 1$, akkor $a \mid c$.</li>
+  <li><strong>Moduláris inverz:</strong> ha $\lnko(a;\,m) = 1$, akkor van olyan $y$ egész, hogy $ay \equiv 1 \pmod m$ (a Bézout-alakból $y = u$ jó), és ez modulo $m$ egyértelmű. Ezt az $y$-t az $a$ <em>inverzének</em> nevezzük modulo $m$. Kis modulusnál próbálgatással is megtaláljuk: modulo $7$ a $3$ inverze $5$, mert $3 \cdot 5 = 15 \equiv 1$.</li>
+  <li><strong>Lineáris kongruencia:</strong> az $ax \equiv b \pmod m$ kongruencia pontosan akkor oldható meg, ha $d = \lnko(a;\,m)$ osztója $b$-nek; ekkor a megoldások egyetlen maradékosztályt alkotnak modulo $m/d$ (modulo $m$ pedig $d$ darab megoldás van). Speciálisan ha $\lnko(a;\,m) = 1$, akkor a megoldás modulo $m$ egyértelmű: $x \equiv by$, ahol $y$ az $a$ inverze.</li>
+  <li><strong>Leképezések:</strong> ha $A$ és $B$ véges halmazok, $|A| = |B|$, és $f\colon A \to B$ injektív, akkor $f$ bijekció. Továbbá $|A \times B| = |A| \cdot |B|$, és ugyanígy több tényezőre.</li>
+</ul>
+
+<h2>Két kongruencia egyszerre</h2>
+<p>Kezdjük a legegyszerűbb esettel: két kongruencia, relatív prím modulusokkal. A <a href="6-szamelmelet-01.html">lineáris kongruenciákról szóló leckében</a> az ilyen rendszereket már <em>behelyettesítéssel</em> oldottuk meg; most nézzük meg általánosan, mit ad ez a módszer.</p>
+
+<div class="box example" data-title="behelyettesítés">
+  <p>Oldjuk meg: $x \equiv 3 \pmod 4$, $x \equiv 5 \pmod 9$.</p>
+  <p>Az első kongruencia azt jelenti, hogy $x = 3 + 4t$ valamilyen $t$ egészre. Ezt a másodikba írva $3 + 4t \equiv 5 \pmod 9$, azaz
+  $$4t \equiv 2 \pmod 9.$$
+  A $4$ inverze modulo $9$ a $7$ ($4 \cdot 7 = 28 \equiv 1$), tehát $t \equiv 2 \cdot 7 = 14 \equiv 5 \pmod 9$, vagyis $t = 5 + 9s$. Visszaírva
+  $$x = 3 + 4(5 + 9s) = 23 + 36s.$$
+  A megoldások tehát pontosan a $36$-tal osztva $23$ maradékot adó számok. Ellenőrzés: $23 = 5 \cdot 4 + 3 = 2 \cdot 9 + 5$.</p>
+</div>
+
+<p>A gondolatmenet <em>általában</em> is működik. Legyen $\lnko(m;\,n) = 1$, és keressük az $x \equiv a \pmod m$, $x \equiv b \pmod n$ rendszer megoldásait. Az első feltétel szerint $x = a + mt$, a második szerint $mt \equiv b - a \pmod n$. Mivel $\lnko(m;\,n) = 1$, ennek a lineáris kongruenciának $t$-re modulo $n$ pontosan egy megoldása van: $t = t_0 + ns$. Ebből $x = (a + mt_0) + mn\,s$. Tehát:</p>
+<p><em>két relatív prím modulus esetén mindig van megoldás, és a megoldások pontosan egy maradékosztályt alkotnak modulo $mn$.</em></p>
+
+<p>Ezt szemléletesen is láthatjuk. Írjuk be a $0, 1, 2, \ldots$ számokat egy $m$ sorból és $n$ oszlopból álló táblázatba: az $x$ szám abba a sorba kerül, amelyik az $m$-mel vett maradéka, és abba az oszlopba, amelyik az $n$-nel vett maradéka. Minden lépésben egy sorral lejjebb és egy oszloppal jobbra lépünk (a széleken körbefordulva). A kérdés: minden cellába jut-e szám, mielőtt az első ismétlés bekövetkezik?</p>
+
+<figure class="geo" data-bbox="-1.3,10.1,12.6,-2.7" data-hint="Állítsd be az m és n értékét, majd húzd a „db” csúszkát!">
+  <script type="text/geo">
+    const fix = {fixed: true, highlight: false};
+    const lab = {fontSize: 15, strokeColor: C.fg};
+    const mk = (p1, p2, rng, name) => b.create('slider', [p1, p2, rng], {
+      name: name, snapWidth: 1, digits: 0, precision: 0, withTicks: false, label: lab
+    });
+    const SM = mk([0.2, -0.9], [3.4, -0.9], [2, 4, 8], 'm');
+    const SN = mk([6.2, -0.9], [9.4, -0.9], [2, 5, 8], 'n');
+    const SK = mk([0.2, -2.0], [9.4, -2.0], [0, 20, 64], 'db');
+    const m = () => Math.round(SM.Value());
+    const n = () => Math.round(SN.Value());
+    const gcd = (x, y) => { while (y) { [x, y] = [y, x % y]; } return x; };
+    const L = () => m() * n() / gcd(m(), n());
+    const shown = () => Math.min(Math.round(SK.Value()), L());
+    const TOP = 8.4;
+    const rect = (X, Y, i, j) => {
+      X.push(j, j + 1, j + 1, j, j, NaN);
+      Y.push(TOP - i, TOP - i, TOP - i - 1, TOP - i - 1, TOP - i, NaN);
+    };
+    const area = (color, opac, fill) => {
+      const c = b.create('curve', [[0], [0]], {...fix, strokeWidth: 0, strokeOpacity: 0, fillColor: color, fillOpacity: opac});
+      c.updateDataArray = function () { this.dataX = []; this.dataY = []; fill(this.dataX, this.dataY); };
+      return c;
+    };
+    // soha el nem érhető cellák (ha lnko > 1): szürke
+    area(C.gray, C.fill * 2.2, (X, Y) => {
+      const d = gcd(m(), n());
+      for (let i = 0; i < m(); i++) for (let j = 0; j < n(); j++) if ((i - j) % d !== 0) rect(X, Y, i, j);
+    });
+    // már kitöltött cellák: kék
+    area(C.blue, C.fill * 1.6, (X, Y) => {
+      for (let x = 0; x < shown(); x++) rect(X, Y, x % m(), x % n());
+    });
+    // a rács vonalai
+    const grid = b.create('curve', [[0], [0]], {...fix, strokeColor: C.muted, strokeWidth: 1});
+    grid.updateDataArray = function () {
+      const X = [], Y = [];
+      for (let i = 0; i <= m(); i++) { X.push(0, n(), NaN); Y.push(TOP - i, TOP - i, NaN); }
+      for (let j = 0; j <= n(); j++) { X.push(j, j, NaN); Y.push(TOP, TOP - m(), NaN); }
+      this.dataX = X; this.dataY = Y;
+    };
+    // fejlécek
+    b.create('text', [-1.2, TOP + 1.15, 'sor: x mod m, oszlop: x mod n'], {...fix, anchorX: 'left', anchorY: 'middle', fontSize: 13, strokeColor: C.muted});
+    for (let j = 0; j < 8; j++) {
+      b.create('text', [j + 0.5, TOP + 0.45, () => (j < n() ? String(j) : '')], {...fix, anchorX: 'middle', anchorY: 'middle', fontSize: 14, strokeColor: C.muted});
+    }
+    for (let i = 0; i < 8; i++) {
+      b.create('text', [-0.45, TOP - i - 0.5, () => (i < m() ? String(i) : '')], {...fix, anchorX: 'middle', anchorY: 'middle', fontSize: 14, strokeColor: C.muted});
+    }
+    // a számok
+    for (let x = 0; x < 64; x++) {
+      b.create('text', [() => (x % n()) + 0.5, () => TOP - (x % m()) - 0.5, () => (x < shown() ? String(x) : '')], {
+        ...fix, anchorX: 'middle', anchorY: 'middle', fontSize: 14,
+        strokeColor: () => (x === shown() - 1 ? C.red : C.fg),
+        cssStyle: 'font-weight:600'
+      });
+    }
+    // tájékoztató szöveg jobb oldalt
+    const info = (y, f, col) => b.create('text', [8.5, y, f], {...fix, anchorX: 'left', anchorY: 'middle', fontSize: 14, strokeColor: col || C.fg});
+    info(8.0, () => 'lnko = ' + gcd(m(), n()));
+    info(7.2, () => 'lkkt = ' + L());
+    info(6.4, () => 'm·n = ' + m() * n());
+    info(5.2, () => (gcd(m(), n()) === 1 ? 'minden cella' : 'csak ' + L() + ' cella'), C.blue);
+    info(4.5, () => (gcd(m(), n()) === 1 ? 'kitölthető' : 'tölthető ki'), C.blue);
+    info(3.3, () => (Math.round(SK.Value()) > L() ? 'x ≥ ' + L() + ' esetén' : ''), C.red);
+    info(2.6, () => (Math.round(SK.Value()) > L() ? 'ismétlődik' : ''), C.red);
+  </script>
+  <figcaption>Az $x$ szám az $(x \bmod m)$-edik sorba és az $(x \bmod n)$-edik oszlopba kerül ($x = 0, 1, \ldots$; a legutóbb beírt piros). Ha $\lnko(m;\,n) = 1$, az első $mn$ szám minden cellát pontosan egyszer tölt ki. Próbáld ki az $m = 4$, $n = 6$ esetet: a szürke cellákba soha nem jut szám, és az $x = 12$ számtól kezdve minden ismétlődik (a $12$ ugyanabba a cellába kerül, mint a $0$).</figcaption>
+</figure>
+
+<p>Az ábrán két jelenséget láthatunk. Ha $\lnko(m;\,n) = 1$, akkor a $0, 1, \ldots, mn - 1$ számok mind különböző cellába kerülnek, és mivel ugyanannyi szám van, mint cella, minden cellába jut pontosan egy. Ez maga a tétel két modulusra: minden $(a;\,b)$ maradékpárhoz pontosan egy $x$ tartozik $0$ és $mn - 1$ között. Ha viszont $d = \lnko(m;\,n) \gt 1$, akkor a vándorlás már $\lkkt(m;\,n) \lt mn$ lépés után visszaér a kiindulópontba, és csak azokat a cellákat járja be, amelyek sor- és oszlopindexe $d$-vel osztva ugyanazt a maradékot adja. A lecke két fő tétele éppen ezt a két megfigyelést fogalmazza meg pontosan.</p>
+
+<h2>A kínai maradéktétel</h2>
+<p>Több modulusnál a döntő feltétel az, hogy közülük <em>bármely kettő</em> relatív prím legyen.</p>
+
+<div class="box def" data-title="páronként relatív prím számok">
+  <p>Az $m_1, m_2, \ldots, m_k$ pozitív egészek <strong>páronként relatív prímek</strong>, ha közülük bármely kettő relatív prím: $\lnko(m_i;\,m_j) = 1$ minden $i \ne j$ esetén.</p>
+</div>
+<p>Például $3, 5, 7$ vagy $4, 9, 25$ páronként relatív prímek. A $6, 10, 15$ számoknak viszont nincs mindhármukat osztó közös prímtényezőjük (a három szám legnagyobb közös osztója $1$), mégsem páronként relatív prímek, mert $\lnko(6;\,10) = 2$. A tételhez az erősebb, páronkénti feltétel kell.</p>
+
+<p>Két egyszerű segédtétellel kezdünk; ezekre a bizonyításokban többször szükség lesz.</p>
+
+<div class="box lemma" data-title="relatív prím szorzat, közös többszörös">
+  <ol type="a">
+    <li>Ha $\lnko(a;\,c) = 1$ és $\lnko(b;\,c) = 1$, akkor $\lnko(ab;\,c) = 1$. Ennek következményeként, ha az $a_1, \ldots, a_r$ számok mindegyike relatív prím $c$-hez, akkor a szorzatuk is.</li>
+    <li>Ha $m_1, \ldots, m_k$ páronként relatív prímek, és mindegyikük osztója az $x$ egésznek, akkor a szorzatuk, $M = m_1 m_2 \cdots m_k$ is osztója $x$-nek.</li>
+  </ol>
+</div>
+<div class="box proof">
+  <p>a) A Bézout-tulajdonság szerint van olyan $u, v, u', v'$, amelyre $au + cv = 1$ és $bu' + cv' = 1$. A két egyenlőséget összeszorozva
+  $$\begin{aligned}
+  1 &= (au + cv)(bu' + cv')\\
+  &= ab \cdot uu' + c\,(auv' + bu'v + cvv').
+  \end{aligned}$$
+  Ha tehát $g$ közös osztója $ab$-nek és $c$-nek, akkor $g$ osztja a jobb oldalt, vagyis az $1$-et. Így $\lnko(ab;\,c) = 1$. Több tényezőre ebből $r$ szerinti indukcióval következik: $a_1 \cdots a_{r-1}$ relatív prím $c$-hez, $a_r$ is, tehát a szorzatuk is.</p>
+  <p>b) Indukció $k$ szerint; $k = 1$-re nincs mit bizonyítani. Tegyük fel, hogy $P = m_1 \cdots m_{k-1}$ osztója $x$-nek, azaz $x = Pt$. Mivel $m_k \mid x = Pt$, és az a) rész szerint $\lnko(m_k;\,P) = 1$ (hiszen $m_k$ relatív prím $m_1$-hez, …, $m_{k-1}$-hez), ezért $m_k \mid t$. Így $t = m_k s$ és $x = P m_k s = Ms$.</p>
+</div>
+
+<div class="box warn">
+  <p>A b) rész páronkénti relatív prímség nélkül hamis: a $12$ osztható $4$-gyel és $6$-tal is, de $4 \cdot 6 = 24$-gyel nem. Ilyenkor csak a legkisebb közös többszörösről, $12$-ről mondhatunk hasonlót (ezt később látjuk).</p>
+</div>
+
+<div class="box thm" data-title="kínai maradéktétel">
+  <p>Legyenek $m_1, m_2, \ldots, m_k$ páronként relatív prím pozitív egészek, $M = m_1 m_2 \cdots m_k$, és $a_1, a_2, \ldots, a_k$ tetszőleges egészek. Ekkor az
+  $$\begin{aligned}
+  x &\equiv a_1 \pmod{m_1}\\
+  x &\equiv a_2 \pmod{m_2}\\
+  &\;\;\vdots\\
+  x &\equiv a_k \pmod{m_k}
+  \end{aligned}$$
+  kongruenciarendszernek van megoldása, és bármely két megoldása kongruens modulo $M$. Ha tehát $x_0$ egy megoldás, akkor az összes megoldás halmaza
+  $$\{x_0 + tM : t \in \Z\},$$
+  azaz pontosan egy maradékosztály modulo $M$. Speciálisan a $0, 1, \ldots, M - 1$ számok között pontosan egy megoldás van.</p>
+</div>
+
+<p>A tételt két részben bizonyítjuk: először az egyértelműséget, utána a létezést, ez utóbbit kétféleképpen. Az első létezési bizonyítás rövid, de nem mondja meg, hogyan találjuk meg a megoldást. A második konstrukciós bizonyítás képletet is ad rá.</p>
+
+<div class="box proof" data-title="egyértelműség">
+  <p>Ha $x_0$ megoldás és $t$ egész, akkor $x_0 + tM$ is megoldás, mert $m_i \mid M$ miatt $x_0 + tM \equiv x_0 \equiv a_i \pmod{m_i}$ minden $i$-re.</p>
+  <p>Megfordítva, ha $x$ és $x'$ is megoldás, akkor minden $i$-re $x \equiv a_i \equiv x' \pmod{m_i}$, azaz $m_i \mid x - x'$. A segédtétel b) része szerint ekkor $M \mid x - x'$, vagyis $x \equiv x' \pmod M$. Tehát ha $x_0$ megoldás, akkor minden megoldás $x_0 + tM$ alakú.</p>
+</div>
+
+<div class="box proof" data-title="létezés leszámlálással">
+  <p>Jelölje $R_i = \{0, 1, \ldots, m_i - 1\}$ a lehetséges maradékok halmazát modulo $m_i$, és tekintsük az
+  $$f\colon \{0, 1, \ldots, M - 1\} \to R_1 \times R_2 \times \cdots \times R_k$$
+  leképezést, amely minden $x$-hez a maradékainak $k$-asát rendeli: $f(x) = (r_1;\,r_2;\,\ldots;\,r_k)$, ahol $r_i$ az $x$ maradéka $m_i$-vel osztva.</p>
+  <p>Az $f$ injektív: ha $f(x) = f(x')$, akkor $x \equiv x' \pmod{m_i}$ minden $i$-re, így az előbbi gondolatmenet szerint $M \mid x - x'$. De $0 \le x, x' \le M - 1$ miatt $\abs{x - x'} \lt M$, tehát $x - x' = 0$.</p>
+  <p>Az értelmezési tartománynak $M$ eleme van, és a képhalmaznak is $|R_1| \cdot |R_2| \cdots |R_k| = m_1 m_2 \cdots m_k = M$. Egy injektív leképezés két egyenlő elemszámú véges halmaz között bijekció, tehát $f$ szürjektív is. Az $(a_1 \bmod m_1;\,\ldots;\,a_k \bmod m_k)$ $k$-asnak tehát van ősképe, és ez az $x$ megoldása a rendszernek.</p>
+</div>
+
+<p>Ez a bizonyítás pontosan az ábra érvelése: <em>különböző számok különböző cellákba kerülnek, és ugyanannyi szám van, mint cella</em>. Szép és rövid, de nem mondja meg, <em>melyik</em> szám kerül egy adott cellába. Erre ad választ a következő ötlet.</p>
+
+<h3>A konstrukció: „bázisszámok”</h3>
+<p>Hogyan jöhetünk rá a képletre? Vegyük észre, hogy a feladat <em>lineáris</em>: ha $e$ megoldja a rendszert az $(a_1;\,\ldots;\,a_k)$ jobb oldalakkal, $e'$ pedig az $(a'_1;\,\ldots;\,a'_k)$ jobb oldalakkal, akkor $ce + c'e'$ a $(ca_1 + c'a'_1;\,\ldots)$ jobb oldalakkal oldja meg, hiszen a kongruenciákat szabad szorozni és összeadni. Elég tehát a legegyszerűbb jobb oldalakra megoldani a rendszert: amikor egyetlen $a_i$ értéke $1$, a többié $0$.</p>
+<p>Keressünk tehát olyan $e_i$ számot, amely
+$$\begin{aligned}
+  e_i &\equiv 1 \pmod{m_i},\\
+  e_i &\equiv 0 \pmod{m_j}\ \text{ minden } j \ne i \text{ esetén.}
+\end{aligned}$$
+A második feltétel szerint $e_i$-nek többszöröse kell legyen az összes többi modulusnak, tehát (a segédtétel b) része szerint) az
+$$M_i = \frac{M}{m_i} = m_1 \cdots m_{i-1}\, m_{i+1} \cdots m_k$$
+számnak: $e_i = M_i y_i$. Az első feltétel pedig azt mondja, hogy $M_i y_i \equiv 1 \pmod{m_i}$, vagyis $y_i$ az $M_i$ <em>inverze modulo $m_i$</em>. Ilyen van, mert $M_i$ olyan számok szorzata, amelyek mind relatív prímek $m_i$-hez, így a segédtétel a) része szerint $\lnko(M_i;\,m_i) = 1$.</p>
+
+<div class="box thm" data-title="a megoldás képlete">
+  <p>A kínai maradéktétel jelöléseivel legyen $M_i = M/m_i$, és legyen $y_i$ az $M_i$ inverze modulo $m_i$ ($i = 1, \ldots, k$). Ekkor
+  $$x = \sum_{i=1}^{k} a_i M_i y_i = a_1 M_1 y_1 + \cdots + a_k M_k y_k$$
+  megoldása a rendszernek.</p>
+</div>
+<div class="box proof" data-title="létezés konstrukcióval">
+  <p>Rögzítsünk egy $j$ indexet, és nézzük az összeg tagjait modulo $m_j$. Ha $i \ne j$, akkor $m_j$ az $M_i$ szorzat egyik tényezője, tehát $a_i M_i y_i \equiv 0 \pmod{m_j}$. Az $i = j$ tagra $M_j y_j \equiv 1 \pmod{m_j}$, így $a_j M_j y_j \equiv a_j$. Összeadva $x \equiv a_j \pmod{m_j}$, és ez minden $j$-re igaz.</p>
+</div>
+
+<p>Az $e_i = M_i y_i$ számokat nevezzük a modulusokhoz tartozó <strong>bázisszámoknak</strong>. Ezek csak a modulusoktól függnek, a maradékoktól nem: ha ugyanazokkal a modulusokkal sok rendszert kell megoldani, egyszer kell kiszámolni őket. Szun-ce rendszerénél $M = 105$, és
+$$\begin{aligned}
+M_1 &= 35 \equiv 2 \pmod 3, & y_1 &= 2, & e_1 &= 70,\\
+M_2 &= 21 \equiv 1 \pmod 5, & y_2 &= 1, & e_2 &= 21,\\
+M_3 &= 15 \equiv 1 \pmod 7, & y_3 &= 1, & e_3 &= 15.
+\end{aligned}$$
+Ezek éppen Szun-ce számai! A $70$ hárommal osztva $1$ maradékot ad, $5$-tel és $7$-tel osztható; a $21$ öttel osztva $1$ maradékot ad, $3$-mal és $7$-tel osztható; a $15$ héttel osztva $1$ maradékot ad, $3$-mal és $5$-tel osztható.</p>
+
+<h2>Kidolgozott példák</h2>
+
+<div class="box example" data-title="Szun-ce feladata bázisszámokkal">
+  <p><strong>Bázisszámokkal.</strong> A fenti $e_1 = 70$, $e_2 = 21$, $e_3 = 15$ számokkal
+  $$\begin{aligned}
+x &= 2 \cdot 70 + 3 \cdot 21 + 2 \cdot 15 = 233\\
+&\equiv 233 - 2 \cdot 105 = 23 \pmod{105}.
+\end{aligned}$$
+  <strong>Összevetés a behelyettesítéssel.</strong> Ezt a rendszert a <a href="6-szamelmelet-01.html">lineáris kongruenciákról szóló leckében</a> behelyettesítéssel már megoldottuk, és ugyanezt kaptuk: $x = 105t + 23$. A bázisszámos út előnye, hogy a $70$, $21$, $15$ számokat egyszer kiszámolva bármely más maradékhármasra azonnal megkapjuk a választ: például a $3$-mal, $5$-tel, $7$-tel osztva rendre $1$, $1$, $3$ maradékot adó számok $70 + 21 + 3 \cdot 15 = 136 \equiv 31 \pmod{105}$.</p>
+  <p><strong>Válasz:</strong> a tárgyak száma $105$-tel osztva $23$ maradékot ad; a legkisebb lehetőség $23$.</p>
+</div>
+
+<div class="box example" data-title="nem egyes együtthatók">
+  <p>Oldjuk meg: $4x \equiv 3 \pmod 7$, $5x \equiv 2 \pmod 9$, $3x \equiv 1 \pmod 4$.</p>
+  <p><strong>Ötlet:</strong> a kínai maradéktétel $x \equiv a_i$ alakú kongruenciákról szól, ezért először mindegyik kongruenciát egyenként „megoldjuk”. Mindhárom együttható relatív prím a saját modulusához, így szorozhatunk az inverzével:</p>
+  <ul>
+    <li>$4 \cdot 2 = 8 \equiv 1 \pmod 7$, tehát $x \equiv 2 \cdot 3 = 6 \pmod 7$;</li>
+    <li>$5 \cdot 2 = 10 \equiv 1 \pmod 9$, tehát $x \equiv 2 \cdot 2 = 4 \pmod 9$;</li>
+    <li>$3 \cdot 3 = 9 \equiv 1 \pmod 4$, tehát $x \equiv 3 \cdot 1 = 3 \pmod 4$.</li>
+  </ul>
+  <p>A $7, 9, 4$ modulusok páronként relatív prímek, $M = 252$. A bázisszámok:
+  $$\begin{aligned}
+  M_1 &= 36 \equiv 1 \pmod 7, & e_1 &= 36,\\
+  M_2 &= 28 \equiv 1 \pmod 9, & e_2 &= 28,\\
+  M_3 &= 63 \equiv 3 \pmod 4, & e_3 &= 189.
+  \end{aligned}$$
+  (Modulo $4$ a $3$ önmaga inverze, ezért $e_3 = 63 \cdot 3$.) Így
+  $$\begin{aligned}
+  x &= 6 \cdot 36 + 4 \cdot 28 + 3 \cdot 189\\
+  &= 216 + 112 + 567 = 895\\
+  &\equiv 895 - 3 \cdot 252 = 139 \pmod{252}.
+  \end{aligned}$$
+  <strong>Ellenőrzés</strong> az eredeti kongruenciákon: $4 \cdot 139 = 556 = 79 \cdot 7 + 3$; $5 \cdot 139 = 695 = 77 \cdot 9 + 2$; $3 \cdot 139 = 417 = 104 \cdot 4 + 1$. Minden megoldás $x = 139 + 252t$ alakú.</p>
+</div>
+
+<div class="box method" data-title="melyik módszert válasszuk?">
+  <ul>
+    <li><strong>Behelyettesítés</strong> (lépésenként): kézi számolásnál általában ez a leggyorsabb. A legnagyobb modulussal kezdjünk, és minden lépésben egy lineáris kongruenciát oldunk meg.</li>
+    <li><strong>Bázisszámok</strong> ($x = \sum a_i M_i y_i$): akkor jó, ha ugyanazokkal a modulusokkal több rendszert kell megoldani, vagy ha általános állítást bizonyítunk (például megmutatjuk, hogy a megoldás „lineárisan függ” a maradékoktól).</li>
+    <li><strong>Leszámlálás:</strong> ha csak a <em>létezés</em> a kérdés, akkor nem kell kiszámolni semmit: elég hivatkozni a tételre. Versenyfeladatokban ez a leggyakoribb eset.</li>
+    <li>A végén mindig <strong>ellenőrizzünk</strong> behelyettesítéssel: egy elszámolt inverz azonnal kiderül.</li>
+  </ul>
+</div>
+
+<h2>Szerkezet: $\Z_{mn}$ és $\Z_m \times \Z_n$</h2>
+<p>A kínai maradéktétel valójában azt mondja, hogy modulo $mn$ számolni ugyanaz, mint egyszerre modulo $m$ és modulo $n$ számolni. Ezt a <a href="../4/4-szamelmelet-03.html">maradékosztályok</a> nyelvén lehet pontosan kimondani. Emlékeztetőül: $[x]_m$ az $x$ maradékosztálya modulo $m$, és $\Z_m = \{[0]_m, \ldots, [m - 1]_m\}$.</p>
+
+<div class="box thm" data-title="$\Z_{mn}$ szerkezete">
+  <p>Legyen $\lnko(m;\,n) = 1$. Ekkor a
+  $$\begin{gathered}
+  \Phi\colon \Z_{mn} \to \Z_m \times \Z_n,\\
+  [x]_{mn} \mapsto \big([x]_m;\,[x]_n\big)
+  \end{gathered}$$
+  leképezés jól definiált bijekció, és felcserélhető a műveletekkel. Ha $\Z_m \times \Z_n$ elemeit tagonként adjuk össze és szorozzuk, akkor bármely $X, Y \in \Z_{mn}$ esetén
+  $$\begin{aligned}
+  \Phi(X + Y) &= \Phi(X) + \Phi(Y),\\
+  \Phi(X \cdot Y) &= \Phi(X) \cdot \Phi(Y).
+  \end{aligned}$$</p>
+</div>
+<div class="box proof">
+  <p><strong>Jól definiált:</strong> a képet egy képviselő segítségével adtuk meg, ezért meg kell nézni, hogy nem függ-e a képviselő választásától. Ha $[x]_{mn} = [x']_{mn}$, azaz $mn \mid x - x'$, akkor $m \mid x - x'$ és $n \mid x - x'$ is, tehát $[x]_m = [x']_m$ és $[x]_n = [x']_n$.</p>
+  <p><strong>Bijekció:</strong> a kínai maradéktétel szerint minden $([a]_m;\,[b]_n)$ párhoz van olyan $x$, amelyre $x \equiv a \pmod m$ és $x \equiv b \pmod n$ (szürjektív), és ez az $x$ modulo $mn$ egyértelmű (injektív).</p>
+  <p><strong>Műveletek:</strong> a maradékosztályok összegét és szorzatát képviselőkkel számoljuk: $[x]_{mn} + [y]_{mn} = [x + y]_{mn}$, ennek képe $([x + y]_m;\,[x + y]_n) = ([x]_m + [y]_m;\,[x]_n + [y]_n)$. A szorzásnál ugyanígy.</p>
+</div>
+
+<p>A $\Phi$ tehát a modulo $mn$ számolást „szétszedi” két független, kisebb számolásra. Több, páronként relatív prím modulusra ugyanígy: $\Z_{m_1 \cdots m_k}$ és $\Z_{m_1} \times \cdots \times \Z_{m_k}$ elemei kölcsönösen egyértelműen megfelelnek egymásnak, a műveletekkel együtt. A legfontosabb következmény: <strong>egy polinomiális kongruencia modulo $mn$ pontosan akkor teljesül, ha modulo $m$ és modulo $n$ is teljesül</strong>, és a megoldások összerakhatók.</p>
+
+<div class="box example" data-title="$x^2 \equiv 1 \pmod{15}$">
+  <p>Hány megoldása van az $x^2 \equiv 1 \pmod{15}$ kongruenciának modulo $15$?</p>
+  <p>A segédtétel b) része szerint $15 \mid x^2 - 1$ pontosan akkor, ha $3 \mid x^2 - 1$ és $5 \mid x^2 - 1$. Modulo $3$ a megoldások $x \equiv 1, 2$; modulo $5$ pedig $x \equiv 1, 4$ (a $0, 1, 2, 3, 4$ négyzete rendre $0, 1, 4, 4, 1$ modulo $5$). A négy párosítás mindegyikéhez a kínai maradéktétel pontosan egy maradékot ad modulo $15$:</p>
+  <table class="compact">
+    <thead><tr><th>$x \bmod 3$</th><th>$x \bmod 5$</th><th>$x \bmod 15$</th></tr></thead>
+    <tbody>
+      <tr><td>$1$</td><td>$1$</td><td>$1$</td></tr>
+      <tr><td>$1$</td><td>$4$</td><td>$4$</td></tr>
+      <tr><td>$2$</td><td>$1$</td><td>$11$</td></tr>
+      <tr><td>$2$</td><td>$4$</td><td>$14$</td></tr>
+    </tbody>
+  </table>
+  <p>Tehát $4$ megoldás van: $x \equiv 1, 4, 11, 14 \pmod{15}$. Érdekes, hogy páratlan $p$ prím modulusnál az $x^2 \equiv 1$ kongruenciának csak két megoldása van ($\pm 1$): $p \mid (x - 1)(x + 1)$ miatt $p \mid x - 1$ vagy $p \mid x + 1$, és $1 \not\equiv -1 \pmod p$ (lásd a 12. feladatot is). Összetett modulusnál viszont több is lehet: $4^2 = 16 \equiv 1$, pedig $4 \not\equiv \pm 1 \pmod{15}$.</p>
+</div>
+
+<div class="box example" data-title="önmagukra végződő négyzetek">
+  <p>Mely számjegyekre végződhet $x$, ha $x^2$ ugyanarra a számjegyre végződik?</p>
+  <p>A feltétel: $x^2 \equiv x \pmod{10}$, azaz $10 \mid x(x - 1)$. Modulo $2$ minden $x$ jó (két egymást követő szám szorzata páros). Modulo $5$: $5 \mid x(x - 1)$ pontosan akkor, ha $x \equiv 0$ vagy $x \equiv 1 \pmod 5$ (prímszám csak akkor osztja a szorzatot, ha valamelyik tényezőt osztja). A párok: $(0;\,0) \to 0$, $(1;\,1) \to 1$, $(0;\,1) \to 6$, $(1;\,0) \to 5$. Tehát a $0, 1, 5, 6$ végű számok ilyenek, és csak azok: például $25^2 = 625$, $76^2 = 5776$. (Egy feladatban ugyanezt három utolsó jegyre is megnézzük.)</p>
+</div>
+
+<div class="box warn">
+  <p>Ha $\lnko(m;\,n) \gt 1$, a $[x]_{mn} \mapsto ([x]_m;\,[x]_n)$ leképezés ugyan jól definiált, de nem bijekció. Például $\Z_4 \to \Z_2 \times \Z_2$ esetén a képek: $[0] \mapsto ([0];\,[0])$, $[1] \mapsto ([1];\,[1])$, $[2] \mapsto ([0];\,[0])$, $[3] \mapsto ([1];\,[1])$. A $([0];\,[1])$ párt egyetlen szám sem éri el (páros szám nem lehet páratlan). Ezért <em>nem</em> igaz, hogy modulo $4$ számolni ugyanaz, mint „kétszer modulo $2$”.</p>
+</div>
+
+<h2>Nem relatív prím modulusok: összeférhetőség</h2>
+<p>Mi a helyzet, ha a modulusoknak van közös osztójuk? Az ábrán láttuk, hogy ilyenkor nem minden maradékpár érhető el. Vegyük például az $x \equiv 5 \pmod{12}$, $x \equiv 8 \pmod{18}$ rendszert. Mindkét modulus osztható $6$-tal, így az első feltételből $x \equiv 5 \pmod 6$, a másodikból $x \equiv 8 \equiv 2 \pmod 6$ következne. Ez ellentmondás, tehát nincs megoldás. A két kongruencia „ugyanarról a közös részről” mást állít. Ha a közös részen nincs ellentmondás, akkor van megoldás.</p>
+
+<div class="box thm" data-title="két kongruencia, tetszőleges modulusok">
+  <p>Legyenek $m, n$ pozitív egészek, $d = \lnko(m;\,n)$ és $L = \lkkt(m;\,n)$. Az
+  $$x \equiv a \pmod m, \qquad x \equiv b \pmod n$$
+  rendszer pontosan akkor oldható meg, ha $d \mid a - b$. Ekkor a megoldások pontosan egy maradékosztályt alkotnak modulo $L$.</p>
+</div>
+<div class="box proof">
+  <p><strong>Szükségesség:</strong> ha $x$ megoldás, akkor $d \mid m$ miatt $x \equiv a \pmod d$, és $d \mid n$ miatt $x \equiv b \pmod d$. Így $a \equiv b \pmod d$.</p>
+  <p><strong>Elégségesség és a megoldások alakja:</strong> az első kongruencia szerint $x = a + mt$, és a második feltétel így
+  $$mt \equiv b - a \pmod n.$$
+  Ez $t$-re lineáris kongruencia, amely pontosan akkor oldható meg, ha $\lnko(m;\,n) = d$ osztja $b - a$-t. Ekkor a megoldásai egyetlen maradékosztályt alkotnak modulo $n/d$: $t = t_0 + \frac{n}{d}s$ ($s \in \Z$). Visszaírva
+  $$x = (a + mt_0) + \frac{mn}{d}\, s = x_0 + Ls,$$
+  hiszen $\lnko(m;\,n) \cdot \lkkt(m;\,n) = mn$. A megoldások tehát pontosan az $x_0$ maradékosztályát alkotják modulo $L$.</p>
+</div>
+
+<div class="box example" data-title="összeférő rendszer">
+  <p>Oldjuk meg: $x \equiv 5 \pmod{12}$, $x \equiv 11 \pmod{18}$.</p>
+  <p>Most $d = 6$, és $6 \mid 5 - 11 = -6$, tehát van megoldás, modulo $\lkkt(12;\,18) = 36$ egyértelműen. $x = 5 + 12t$, és $12t \equiv 6 \pmod{18}$. Mindent $6$-tal osztva (a modulust is!) $2t \equiv 1 \pmod 3$, azaz $t \equiv 2 \pmod 3$. Így $t = 2 + 3s$ és $x = 29 + 36s$. Ellenőrzés: $29 = 2 \cdot 12 + 5 = 18 + 11$.</p>
+</div>
+
+<p>Több kongruencia esetén a feltétel ugyanaz, csak minden párra.</p>
+
+<div class="box def" data-title="összeférhető rendszer">
+  <p>Az $x \equiv a_i \pmod{m_i}$ ($i = 1, \ldots, k$) kongruenciarendszer <strong>összeférhető</strong>, ha minden $i \ne j$ párra $\lnko(m_i;\,m_j) \mid a_i - a_j$.</p>
+</div>
+
+<div class="box thm" data-title="általános kínai maradéktétel">
+  <p>Az $x \equiv a_i \pmod{m_i}$ ($i = 1, \ldots, k$) kongruenciarendszer pontosan akkor oldható meg, ha összeférhető. Ekkor a megoldások pontosan egy maradékosztályt alkotnak modulo $L = \lkkt(m_1;\,m_2;\,\ldots;\,m_k)$.</p>
+</div>
+
+<p>A szükségesség ugyanaz, mint két kongruenciánál: bármely két kongruencia együtt is teljesül. Az elégségesség bizonyításának az ötlete versenyfeladatokban is gyakran hasznos: <strong>bontsuk a modulusokat prímhatványokra!</strong></p>
+
+<div class="box proof">
+  <p><strong>1. lépés: egy kongruencia szétbontása.</strong> Ha $m = p_1^{e_1} p_2^{e_2} \cdots p_r^{e_r}$ a prímtényezős felbontás, akkor
+  $$\begin{gathered}
+  x \equiv a \pmod m\\
+  \iff\\
+  x \equiv a \pmod{p_s^{e_s}}\ \ (s = 1, \ldots, r).
+  \end{gathered}$$
+  Balról jobbra azért igaz, mert $p_s^{e_s} \mid m$. Jobbról balra a segédtétel b) részéből következik, mert különböző prímek hatványai páronként relatív prímek, és mindegyikük osztja az $x - a$ számot.</p>
+  <p><strong>2. lépés: prímenként csak a legerősebb feltétel marad.</strong> Bontsuk szét így a rendszer minden kongruenciáját. Rögzítsünk egy $p$ prímet, és nézzük azokat a kongruenciákat, amelyek $p$ hatványára vonatkoznak: $x \equiv a_i \pmod{p^{e_i}}$, ahol $p^{e_i}$ a $p$ legnagyobb hatványa, amely $m_i$-t osztja. Legyen $j$ az az index, amelyre $e_j$ a legnagyobb. Bármely más $i$-re $e_i \le e_j$, ezért $p^{e_i}$ osztja $m_i$-t és $m_j$-t is, így $p^{e_i} \mid \lnko(m_i;\,m_j) \mid a_i - a_j$. Ezért ha $x \equiv a_j \pmod{p^{e_j}}$, akkor
+  $$x \equiv a_j \equiv a_i \pmod{p^{e_i}}$$
+  is teljesül. A $p$ hatványaira vonatkozó feltételek közül tehát elég a $\pmod{p^{e_j}}$ szerintit megtartani, a többi ebből következik.</p>
+  <p><strong>3. lépés: a kínai maradéktétel.</strong> A megmaradt rendszerben minden szóba jövő $p$ prímhez egyetlen kongruencia tartozik, modulo $p^{e(p)}$, ahol $e(p)$ a $p$ legnagyobb kitevője az $m_i$-k felbontásában. Ezek a modulusok páronként relatív prímek, tehát a kínai maradéktétel szerint van megoldás, és az egyértelmű a modulusok szorzata szerint. Ez a szorzat (minden prím a legnagyobb előforduló kitevőn) éppen $\lkkt(m_1;\,\ldots;\,m_k)$.</p>
+  <p>Mivel minden lépésben az eredetivel egyenértékű rendszert kaptunk, az eredeti rendszer megoldásai is pontosan ezek.</p>
+</div>
+
+<div class="box example" data-title="prímhatványokra bontás">
+  <p>Oldjuk meg: $x \equiv 3 \pmod{10}$, $x \equiv 8 \pmod{15}$, $x \equiv 5 \pmod{84}$.</p>
+  <p><strong>Összeférhetőség:</strong> $\lnko(10;\,15) = 5 \mid 3 - 8$; $\lnko(10;\,84) = 2 \mid 3 - 5$; $\lnko(15;\,84) = 3 \mid 8 - 5$. Van tehát megoldás, modulo $\lkkt(10;\,15;\,84) = 420$ egyértelműen.</p>
+  <p><strong>Szétbontás:</strong> $10 = 2 \cdot 5$, $15 = 3 \cdot 5$, $84 = 2^2 \cdot 3 \cdot 7$, tehát</p>
+  <ul>
+    <li>$x \equiv 3 \pmod{10}$ $\iff$ $x \equiv 1 \pmod 2$ és $x \equiv 3 \pmod 5$;</li>
+    <li>$x \equiv 8 \pmod{15}$ $\iff$ $x \equiv 2 \pmod 3$ és $x \equiv 3 \pmod 5$;</li>
+    <li>$x \equiv 5 \pmod{84}$ $\iff$ $x \equiv 1 \pmod 4$, $x \equiv 2 \pmod 3$ és $x \equiv 5 \pmod 7$.</li>
+  </ul>
+  <p>A $2$-es feltételek közül a $\pmod 4$ szerinti a legerősebb (és valóban maga után vonja, hogy $x$ páratlan); a $3$-as és az $5$-ös feltételek egyformák. Marad:
+  $$\begin{aligned}
+  x &\equiv 1 \pmod 4, & x &\equiv 2 \pmod 3,\\
+  x &\equiv 3 \pmod 5, & x &\equiv 5 \pmod 7.
+  \end{aligned}$$
+  <strong>Behelyettesítés:</strong> $x = 7k + 5$; modulo $5$: $2k \equiv -2$, $k \equiv -1 \equiv 4$, így $x = 35\ell + 33$. Modulo $4$: $35\ell + 33 \equiv 3\ell + 1 \equiv 1$, tehát $\ell \equiv 0 \pmod 4$ és $x = 140s + 33$. Modulo $3$: $140s + 33 \equiv 2s \equiv 2$, tehát $s \equiv 1 \pmod 3$, és $x = 420r + 173$.</p>
+  <p><strong>Ellenőrzés:</strong> $173 = 17 \cdot 10 + 3 = 11 \cdot 15 + 8 = 2 \cdot 84 + 5$.</p>
+</div>
+
+<div class="box example" data-title="Ibn al-Haytham tojásai (11. század)">
+  <p>Egy kosárban tojások vannak. Ha kettesével, hármasával, négyesével, ötösével vagy hatosával vesszük ki őket, mindig egy marad; ha hetesével, egy sem marad. Legalább hány tojás van a kosárban?</p>
+  <p>A feltételek: $x \equiv 1 \pmod k$ minden $k = 2, 3, 4, 5, 6$ esetén, és $x \equiv 0 \pmod 7$. Az első öt kongruencia összeférhető (mindegyik jobb oldala $1$), és együtt azt mondják, hogy $x - 1$ osztható $2, 3, 4, 5, 6$ mindegyikével. Ez egyenértékű azzal, hogy $60 \mid x - 1$: egyrészt a páronként relatív prím $3, 4, 5$ számok osztják $x - 1$-et, így a szorzatuk is; másrészt ha $60 \mid x - 1$, akkor $2$, $3$, $4$, $5$ és $6$ is osztja.</p>
+  <p>Marad: $x = 60t + 1 \equiv 0 \pmod 7$. Mivel $60 \equiv 4$, ez $4t \equiv -1 \equiv 6 \pmod 7$, azaz $t \equiv 5$ (mert $4 \cdot 5 = 20 \equiv 6$). Tehát $x = 301 + 420s$, és a legkisebb pozitív megoldás $301$. Ellenőrzés: $300$ osztható $2, 3, 4, 5, 6$ mindegyikével, és $301 = 7 \cdot 43$.</p>
+</div>
+
+<h3>Gyakori hibák</h3>
+<div class="box warn" data-title="a modulusok szorzata helyett lkkt">
+  <p>Nem relatív prím modulusoknál a megoldás <strong>nem</strong> a modulusok szorzata, hanem a legkisebb közös többszörösük szerint egyértelmű. Az $x \equiv 1 \pmod 4$, $x \equiv 1 \pmod 6$ rendszer megoldásai az $x \equiv 1 \pmod{12}$ számok, nem az $x \equiv 1 \pmod{24}$ számok: a $13$ is megoldás.</p>
+</div>
+<div class="box warn" data-title="az inverz kimarad">
+  <p>A képletben $e_i = M_i y_i$ szerepel, nem $M_i$. Szun-ce feladatában az $y_i$ elhagyásával $2 \cdot 35 + 3 \cdot 21 + 2 \cdot 15 = 163$ adódna, és $163 \equiv 1 \pmod 3$, nem $2$. (Az $y_2 = y_3 = 1$ véletlen; az $y_1 = 2$ nem hagyható el.) Az inverzet ráadásul modulo $m_i$ kell venni, nem modulo $M$.</p>
+</div>
+<div class="box warn" data-title="páronként, nem csak együtt">
+  <p>Az, hogy a modulusoknak nincs mindegyiküket osztó közös prímtényezője, kevés. Az $x \equiv 1 \pmod 6$, $x \equiv 0 \pmod{10}$, $x \equiv 0 \pmod{15}$ rendszernek nincs megoldása, pedig $6, 10, 15$ legnagyobb közös osztója $1$: az első kettő paritása ellentmond egymásnak.</p>
+</div>
+<div class="box warn" data-title="minden párt ellenőrizni kell">
+  <p>Az összeférhetőséget <em>minden</em> párra meg kell nézni, nem csak az egymás utániakra. Az $x \equiv 0 \pmod 4$, $x \equiv 1 \pmod 3$, $x \equiv 1 \pmod 6$ rendszerben az első és a második, valamint a második és a harmadik kongruencia összefér, de az első és a harmadik nem: $\lnko(4;\,6) = 2 \nmid 0 - 1$. Nincs megoldás.</p>
+</div>
+
+<h2>Versenyalkalmazás: egymást követő számok</h2>
+<p>A kínai maradéktétel versenyfeladatokban leggyakrabban <em>létezési</em> bizonyítás: olyan számot kell találni, amely egyszerre sok, egymástól független oszthatósági feltételnek felel meg. Tipikusan egymást követő számokról van szó: az $x + 1, x + 2, \ldots, x + n$ számok mindegyikére előírunk valamit.</p>
+
+<div class="box thm" data-title="egymást követő számok négyzetszám osztóval">
+  <p>Minden $n$ pozitív egészhez van $n$ egymást követő pozitív egész, amelyek mindegyike osztható egy $1$-nél nagyobb négyzetszámmal. Speciálisan van $1000$ ilyen egymást követő szám.</p>
+</div>
+
+<p><strong>Hogyan jöhetünk rá?</strong> Egyetlen négyzetszám nem elég: a $4$ csak minden negyedik számot osztja, a $9$ csak minden kilencediket. Mindegyik számhoz <em>saját</em> négyzetszám kell, az $x + 1$-hez az egyik, az $x + 2$-höz egy másik, és így tovább. A feltételek „$x + i$ osztható $q_i$-vel” alakúak, azaz $x \equiv -i \pmod{q_i}$. Ezek egy kongruenciarendszert alkotnak, és ha a $q_i$ modulusok páronként relatív prímek, a kínai maradéktétel szerint biztosan van megoldás. Ehhez a legegyszerűbb választás: <em>különböző prímek négyzetei</em>.</p>
+
+<figure class="svg">
+  <svg viewBox="0 0 420 110" role="img" aria-label="Az x+1, x+2, x+3, …, x+1000 számok, mindegyik alatt a saját prímnégyzete: 2², 3², 5², …, a 1000. prím négyzete">
+    <g font-size="21" fill="currentColor" text-anchor="middle">
+      <rect x="6" y="6" width="82" height="42" rx="6" fill="var(--def-soft)" stroke="currentColor" stroke-width="1.5"/>
+      <text x="47" y="34"><tspan font-style="italic">x</tspan> + 1</text>
+      <rect x="98" y="6" width="82" height="42" rx="6" fill="var(--def-soft)" stroke="currentColor" stroke-width="1.5"/>
+      <text x="139" y="34"><tspan font-style="italic">x</tspan> + 2</text>
+      <rect x="190" y="6" width="82" height="42" rx="6" fill="var(--def-soft)" stroke="currentColor" stroke-width="1.5"/>
+      <text x="231" y="34"><tspan font-style="italic">x</tspan> + 3</text>
+      <text x="292" y="34">…</text>
+      <rect x="310" y="6" width="104" height="42" rx="6" fill="var(--def-soft)" stroke="currentColor" stroke-width="1.5"/>
+      <text x="362" y="34"><tspan font-style="italic">x</tspan> + 1000</text>
+    </g>
+    <g stroke="var(--accent)" stroke-width="1.8">
+      <line x1="47" y1="76" x2="47" y2="52"/>
+      <line x1="139" y1="76" x2="139" y2="52"/>
+      <line x1="231" y1="76" x2="231" y2="52"/>
+      <line x1="362" y1="76" x2="362" y2="52"/>
+    </g>
+    <g font-size="20" fill="var(--accent)" text-anchor="middle" font-weight="600">
+      <text x="47" y="100">2²</text>
+      <text x="139" y="100">3²</text>
+      <text x="231" y="100">5²</text>
+      <text x="292" y="100">…</text>
+      <text x="362" y="98"><tspan font-style="italic">p</tspan><tspan font-size="13" dy="-9">2</tspan><tspan font-size="12" dx="-8" dy="15">1000</tspan></text>
+    </g>
+  </svg>
+  <figcaption>Minden számhoz saját prímnégyzet tartozik; a vonal azt jelzi, hogy a négyzetszám osztja a fölötte álló számot. A feltételek: $x \equiv -i \pmod{p_i^2}$; a modulusok páronként relatív prímek, így a rendszer megoldható.</figcaption>
+</figure>
+
+<div class="box proof">
+  <p>Legyenek $p_1, p_2, \ldots, p_n$ különböző prímek (végtelen sok prím van, tehát választhatunk ennyit, például az első $n$ prímet). A $p_1^2, \ldots, p_n^2$ számok páronként relatív prímek, mert két különböző prím négyzetének nincs közös prímtényezője. A kínai maradéktétel szerint van olyan $x$, amelyre
+  $$x \equiv -i \pmod{p_i^2} \qquad (i = 1, 2, \ldots, n),$$
+  sőt a megoldáshoz $p_1^2 \cdots p_n^2$ többszörösét adva elérhetjük, hogy $x$ pozitív legyen. Ekkor minden $i$-re $p_i^2 \mid x + i$, tehát az $x + 1, x + 2, \ldots, x + n$ egymást követő pozitív egészek mindegyike osztható egy $1$-nél nagyobb négyzetszámmal.</p>
+</div>
+
+<div class="box note">
+  <p>A bizonyítás nem a legkisebb ilyen számsorozatot adja, hanem egy <em>nagyon</em> nagyot: az $x$ akár $p_1^2 \cdots p_n^2$ nagyságú is lehet. Három egymást követő számra a módszer az $x \equiv 0 \pmod 4$, $x \equiv -1 \pmod 9$, $x \equiv -2 \pmod{25}$ rendszert adja (most $x$, $x + 1$, $x + 2$ a három szám), amelynek legkisebb pozitív megoldása $548$: $548 = 4 \cdot 137$, $549 = 9 \cdot 61$, $550 = 25 \cdot 22$. A legkisebb ilyen hármas viszont $48, 49, 50$ (itt $16 \mid 48$, $49 \mid 49$, $25 \mid 50$), a legkisebb négyes $242, 243, 244, 245$. A kínai maradéktétel létezést bizonyít; a legkisebb példa megtalálásához más gondolat kell.</p>
+</div>
+
+<div class="box method" data-title="egymást követő számok: a recept">
+  <ol>
+    <li>Rendeljünk minden $x + i$ számhoz egy $q_i$ modulust, amelynek az oszthatósága biztosítja a kívánt tulajdonságot (négyzetszám, két különböző prímtényező, összetett szám stb.).</li>
+    <li>Válasszuk a $q_i$-ket páronként relatív prímnek – általában különböző prímekből építjük fel őket.</li>
+    <li>Az $x \equiv -i \pmod{q_i}$ rendszer a kínai maradéktétel szerint megoldható; ha kell, az $x$-hez a modulusok szorzatának többszörösét adva pozitívvá vagy elég naggyá tesszük.</li>
+  </ol>
+  <p>Ugyanez a recept működik „két irányban” is: rácspontoknál, ahol az $x$ és az $y$ koordinátára külön-külön írunk elő feltételeket (lásd a feladatokat).</p>
+</div>
+
+<details class="more"><summary>Kitekintés: a bázisszámok és az interpoláció</summary>
+  <p>A konstrukció ötlete – „oldjuk meg először azokra a jobb oldalakra, ahol egy érték $1$, a többi $0$, és rakjuk össze lineárisan” – a matematika sok más területén is előkerül. A polinomoknál ugyanígy lehet olyan polinomot készíteni, amely adott helyeken előre megadott értékeket vesz fel (Lagrange-féle interpoláció; erről egy későbbi leckében lesz szó). Ott a bázisszámok szerepét az olyan polinomok játsszák, amelyek egy helyen $1$, a többin $0$ értéket vesznek fel.</p>
+  <p>A $\Z_M \leftrightarrow \Z_{m_1} \times \cdots \times \Z_{m_k}$ megfeleltetést a számítógépek is használják: nagyon nagy számokkal úgy lehet gyorsan számolni, hogy több kis prím szerinti maradékukkal párhuzamosan dolgozunk, és csak a végén rakjuk össze az eredményt a kínai maradéktétellel.</p>
+</details>
+
+<h2>Feladatok</h2>
+
+<div class="exercise" data-difficulty="1">
+  <p>Oldd meg a következő kongruenciarendszert: $x \equiv 2 \pmod 5$, $x \equiv 3 \pmod 7$, $x \equiv 4 \pmod 9$. Add meg a legkisebb pozitív megoldást!</p>
+  <div class="check" data-answer="157" data-label="$x=$"></div>
+  <details class="hint"><p>Kezdd a $9$-es modulussal: $x = 9u + 4$, és írd be a második feltételbe!</p></details>
+  <details class="solution">
+    <p>A modulusok páronként relatív prímek, $M = 315$. Behelyettesítéssel: $x = 9u + 4$. Modulo $7$: $9u + 4 \equiv 2u + 4 \equiv 3$, azaz $2u \equiv -1 \equiv 6$, így $u \equiv 3 \pmod 7$, és $x = 63w + 31$. Modulo $5$: $63w + 31 \equiv 3w + 1 \equiv 2$, azaz $3w \equiv 1$, így $w \equiv 2 \pmod 5$ (mert $3 \cdot 2 = 6 \equiv 1$). Tehát $x = 315r + 157$.</p>
+    <p>Bázisszámokkal is mehet: $M_1 = 63 \equiv 3 \pmod 5$, inverze $2$, $e_1 = 126$; $M_2 = 45 \equiv 3 \pmod 7$, inverze $5$, $e_2 = 225$; $M_3 = 35 \equiv 8 \pmod 9$, inverze $8$, $e_3 = 280$. Ekkor $2 \cdot 126 + 3 \cdot 225 + 4 \cdot 280 = 2047 = 6 \cdot 315 + 157$.</p>
+    <p>A legkisebb pozitív megoldás $157$. Ellenőrzés: $157 = 31 \cdot 5 + 2 = 22 \cdot 7 + 3 = 17 \cdot 9 + 4$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="1">
+  <p>Melyik kongruenciarendszernek van megoldása? (Több helyes válasz is lehet.)</p>
+  <ul class="mc">
+    <li data-correct>$x \equiv 1 \pmod 6$, $x \equiv 4 \pmod 9$</li>
+    <li>$x \equiv 2 \pmod 4$, $x \equiv 3 \pmod 6$</li>
+    <li data-correct>$x \equiv 5 \pmod 8$, $x \equiv 1 \pmod{12}$</li>
+    <li>$x \equiv 2 \pmod 9$, $x \equiv 4 \pmod{15}$</li>
+  </ul>
+  <details class="solution">
+    <p>A feltétel: $\lnko(m;\,n) \mid a - b$.</p>
+    <ul>
+      <li>$\lnko(6;\,9) = 3 \mid 1 - 4 = -3$: van megoldás (például $13$), modulo $18$ egyértelmű.</li>
+      <li>$\lnko(4;\,6) = 2 \nmid 2 - 3 = -1$: nincs megoldás (az első szerint $x$ páros, a második szerint páratlan).</li>
+      <li>$\lnko(8;\,12) = 4 \mid 5 - 1 = 4$: van megoldás (például $13$), modulo $24$ egyértelmű.</li>
+      <li>$\lnko(9;\,15) = 3 \nmid 2 - 4 = -2$: nincs megoldás (modulo $3$ az első szerint $x \equiv 2$, a második szerint $x \equiv 1$).</li>
+    </ul>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="1" data-tag="szöveges">
+  <p>Egy dobozban $500$-nál több, de $1000$-nél kevesebb golyó van. Ha hetesével rakjuk őket zacskókba, $3$ marad; ha tizenegyesével, $5$ marad; ha tizenhármasával, egy sem marad. Hány golyó van a dobozban?</p>
+  <div class="check" data-answer="962" data-unit="golyó"></div>
+  <details class="hint"><p>Vedd észre, hogy $7 \cdot 11 \cdot 13 = 1001$. Hány megoldás lehet $500$ és $1000$ között?</p></details>
+  <details class="solution">
+    <p>A modulusok páronként relatív prímek, $M = 7 \cdot 11 \cdot 13 = 1001$, tehát $0$ és $1000$ között pontosan egy megoldás van – így a válasz egyértelmű, ha egyáltalán $500$ és $1000$ közé esik.</p>
+    <p>Behelyettesítés: $x = 13u$. Modulo $7$: $13 \equiv -1$, így $-u \equiv 3$, $u \equiv 4 \pmod 7$, $x = 91v + 52$. Modulo $11$: $91 \equiv 3$, $52 \equiv 8$, így $3v + 8 \equiv 5$, $3v \equiv -3$, $v \equiv -1 \equiv 10 \pmod{11}$. Tehát $x = 910 + 52 + 1001r = 962 + 1001r$.</p>
+    <p>A dobozban $962$ golyó van. Ellenőrzés: $962 = 137 \cdot 7 + 3 = 87 \cdot 11 + 5 = 74 \cdot 13$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Melyik a legkisebb pozitív egész, amely $2$-vel osztva $1$, $3$-mal osztva $2$, $4$-gyel osztva $3$, …, $10$-zel osztva $9$ maradékot ad?</p>
+  <div class="check" data-answer="2519"></div>
+  <details class="hint"><p>Mit tudsz az $x + 1$ számról?</p></details>
+  <details class="solution">
+    <p>A feltétel minden $k = 2, \ldots, 10$-re $x \equiv k - 1 \equiv -1 \pmod k$, azaz $k \mid x + 1$. (A rendszer nyilván összeférhető, mert minden jobb oldal $-1$.) Ha $x + 1$ osztható a $2, \ldots, 10$ számokkal, akkor speciálisan a páronként relatív prím $8, 9, 5, 7$ számokkal is, tehát a segédtétel szerint a szorzatukkal, $2520$-szal is. Megfordítva, ha $2520 \mid x + 1$, akkor a $2, \ldots, 10$ számok mindegyike osztja $x + 1$-et, hiszen mindegyik osztója $2520 = 2^3 \cdot 3^2 \cdot 5 \cdot 7$-nek.</p>
+    <p>Tehát a megoldások $x = 2520t - 1$, a legkisebb pozitív $2519$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Oldd meg: $3x \equiv 2 \pmod 5$, $4x \equiv 1 \pmod 7$, $2x \equiv 5 \pmod 9$. Add meg a legkisebb pozitív megoldást!</p>
+  <div class="check" data-answer="79" data-label="$x=$"></div>
+  <details class="solution">
+    <p>Először mindegyik kongruenciát $x$-re „megoldjuk” inverzzel: modulo $5$ a $3$ inverze $2$, így $x \equiv 4$; modulo $7$ a $4$ inverze $2$, így $x \equiv 2$; modulo $9$ a $2$ inverze $5$, így $x \equiv 25 \equiv 7$.</p>
+    <p>A rendszer: $x \equiv 4 \pmod 5$, $x \equiv 2 \pmod 7$, $x \equiv 7 \pmod 9$. Behelyettesítés: $x = 9u + 7$; modulo $7$: $2u + 0 \equiv 2$, így $u \equiv 1$, $x = 63w + 16$; modulo $5$: $3w + 1 \equiv 4$, így $w \equiv 1$, $x = 79 + 315r$.</p>
+    <p>Ellenőrzés: $3 \cdot 79 = 237 = 47 \cdot 5 + 2$; $4 \cdot 79 = 316 = 45 \cdot 7 + 1$; $2 \cdot 79 = 158 = 17 \cdot 9 + 5$. A legkisebb pozitív megoldás $79$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Tekintsük az $x \equiv 7 \pmod{12}$, $x \equiv 13 \pmod{18}$, $x \equiv a \pmod 8$ rendszert, ahol $a \in \{0, 1, \ldots, 7\}$. Mely $a$ értékekre oldható meg? (Pontosvesszővel elválasztva add meg őket.) Mi a megoldás ezekben az esetekben?</p>
+  <div class="check" data-type="set" data-answer="3;7" data-label="$a=$"></div>
+  <details class="solution">
+    <p><strong>Összeférhetőség:</strong> $\lnko(12;\,18) = 6 \mid 7 - 13$ rendben van. $\lnko(12;\,8) = 4$, tehát kell $4 \mid 7 - a$, azaz $a \equiv 3 \pmod 4$. $\lnko(18;\,8) = 2$, tehát kell $2 \mid 13 - a$, azaz $a$ páratlan – ez az előzőből már következik. Így $a = 3$ vagy $a = 7$.</p>
+    <p><strong>Megoldás:</strong> prímhatványokra bontva $x \equiv 7 \pmod{12} \iff x \equiv 3 \pmod 4,\ x \equiv 1 \pmod 3$, és $x \equiv 13 \pmod{18} \iff x \equiv 1 \pmod 2,\ x \equiv 4 \pmod 9$. A $2$ hatványai közül a $\pmod 8$ szerinti a legerősebb, a $3$ hatványai közül a $\pmod 9$ szerinti. Marad: $x \equiv a \pmod 8$, $x \equiv 4 \pmod 9$, modulo $\lkkt(12;\,18;\,8) = 72$.</p>
+    <ul>
+      <li>$a = 3$: $x = 9u + 4 \equiv u + 4 \equiv 3 \pmod 8$, így $u \equiv 7$, $x \equiv 67 \pmod{72}$.</li>
+      <li>$a = 7$: $u + 4 \equiv 7$, így $u \equiv 3$, $x \equiv 31 \pmod{72}$.</li>
+    </ul>
+    <p>Ellenőrzés: $67 = 5 \cdot 12 + 7 = 3 \cdot 18 + 13 = 8 \cdot 8 + 3$ és $31 = 2 \cdot 12 + 7 = 18 + 13 = 3 \cdot 8 + 7$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Melyek azok az $x \in \{0, 1, \ldots, 999\}$ számok, amelyekre $x^2$ ugyanarra a három számjegyre végződik, mint $x$, azaz $x^2 \equiv x \pmod{1000}$? (Pontosvesszővel elválasztva add meg mindet.)</p>
+  <div class="check" data-type="set" data-answer="0;1;376;625"></div>
+  <details class="hint"><p>$1000 = 8 \cdot 125$. Ha $8 \mid x(x - 1)$, mit mondhatunk, felhasználva, hogy $x$ és $x - 1$ közül az egyik páratlan?</p></details>
+  <details class="solution">
+    <p>A feltétel $1000 \mid x(x - 1)$, ami a segédtétel szerint egyenértékű azzal, hogy $8 \mid x(x-1)$ és $125 \mid x(x-1)$.</p>
+    <p>Modulo $8$: $x$ és $x - 1$ közül az egyik páratlan, tehát relatív prím $8$-hoz; így a $8$ a másikat osztja. Tehát $x \equiv 0$ vagy $x \equiv 1 \pmod 8$. Modulo $125$ ugyanígy: $x$ és $x - 1$ közül legfeljebb az egyik osztható $5$-tel, a másik relatív prím $125$-höz, így $x \equiv 0$ vagy $x \equiv 1 \pmod{125}$.</p>
+    <p>A négy kombináció mindegyike pontosan egy maradékot ad modulo $1000$:</p>
+    <ul>
+      <li>$(0;\,0)$: $x = 0$; $(1;\,1)$: $x = 1$;</li>
+      <li>$x \equiv 0 \pmod 8$, $x \equiv 1 \pmod{125}$: $x = 125k + 1 \equiv 5k + 1 \equiv 0 \pmod 8$, $5k \equiv 7$. Az $5$ inverze modulo $8$ önmaga ($25 \equiv 1$), így $k \equiv 35 \equiv 3$ és $x = 376$;</li>
+      <li>$x \equiv 1 \pmod 8$, $x \equiv 0 \pmod{125}$: $x = 125k \equiv 5k \equiv 1 \pmod 8$, $k \equiv 5$, $x = 625$.</li>
+    </ul>
+    <p>Tehát $x \in \{0, 1, 376, 625\}$. Valóban: $376^2 = 141\,376$ és $625^2 = 390\,625$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Add meg az $x^2 \equiv -1 \pmod{65}$ kongruencia összes megoldását a $0, 1, \ldots, 64$ számok között! (Pontosvesszővel elválasztva.)</p>
+  <div class="check" data-type="set" data-answer="8;18;47;57"></div>
+  <details class="solution">
+    <p>$65 = 5 \cdot 13$, és a kongruencia pontosan akkor teljesül, ha modulo $5$ és modulo $13$ is teljesül.</p>
+    <p>Modulo $5$ a négyzetek: $0, 1, 4, 4, 1$; a $-1 \equiv 4$ értéket $x \equiv 2, 3$ adja. Modulo $13$ a $0, 1, \ldots, 12$ négyzetei: $0, 1, 4, 9, 3, 12, 10, 10, 12, 3, 9, 4, 1$; a $-1 \equiv 12$ értéket $x \equiv 5, 8$ adja.</p>
+    <p>A négy párosítás (behelyettesítéssel, $x = 13u + c$ alakban keresve):</p>
+    <ul>
+      <li>$x \equiv 5 \pmod{13}$, $x \equiv 3 \pmod 5$: $13u + 5 \equiv 3u \equiv 3$, $u \equiv 1$, $x = 18$;</li>
+      <li>$x \equiv 5 \pmod{13}$, $x \equiv 2 \pmod 5$: $3u \equiv 2$, $u \equiv 4$, $x = 57$;</li>
+      <li>$x \equiv 8 \pmod{13}$, $x \equiv 3 \pmod 5$: $3u + 3 \equiv 3$, $u \equiv 0$, $x = 8$;</li>
+      <li>$x \equiv 8 \pmod{13}$, $x \equiv 2 \pmod 5$: $3u \equiv 4$, $u \equiv 3$, $x = 47$.</li>
+    </ul>
+    <p>A megoldások: $8, 18, 47, 57$. (Ellenőrzés: $8^2 + 1 = 65$, $18^2 + 1 = 325 = 5 \cdot 65$; és $47 = 65 - 18$, $57 = 65 - 8$, ami nem véletlen: ha $x$ megoldás, akkor $-x$ is.)</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="klasszikus">
+  <p>Keressük a legkisebb olyan $n$ pozitív egészet, amelyre $n/2$ négyzetszám, $n/3$ köbszám és $n/5$ ötödik hatvány (mindhárom egész szám). Ha $n = 2^a 3^b 5^c$, mennyi $a + b + c$? Bizonyítsd be azt is, hogy a legkisebb $n$-nek valóban nincs más prímtényezője!</p>
+  <div class="check" data-answer="31" data-label="$a+b+c=$"></div>
+  <details class="hint"><p>Egy szám pontosan akkor $k$-adik hatvány, ha a prímtényezős felbontásában minden kitevő osztható $k$-val. Írd fel a feltételeket külön az $a$, a $b$ és a $c$ kitevőre!</p></details>
+  <details class="solution">
+    <p>Legyen $n = 2^a 3^b 5^c \cdot N$, ahol $N$ nem osztható $2$-vel, $3$-mal és $5$-tel. Egy pozitív egész pontosan akkor $k$-adik hatvány, ha a prímtényezős felbontásában minden kitevő osztható $k$-val.</p>
+    <ul>
+      <li>$n/2 = 2^{a-1} 3^b 5^c N$ négyzetszám: $a - 1$, $b$, $c$ és $N$ minden kitevője páros.</li>
+      <li>$n/3$ köbszám: $a$, $b - 1$, $c$ és $N$ minden kitevője osztható $3$-mal.</li>
+      <li>$n/5$ ötödik hatvány: $a$, $b$, $c - 1$ és $N$ minden kitevője osztható $5$-tel.</li>
+    </ul>
+    <p>Ez minden kitevőre egy-egy kínai maradéktételes rendszer modulo $2, 3, 5$:</p>
+    <ul>
+      <li>$a \equiv 1 \pmod 2$, $a \equiv 0 \pmod 3$, $a \equiv 0 \pmod 5$;</li>
+      <li>$b \equiv 0 \pmod 2$, $b \equiv 1 \pmod 3$, $b \equiv 0 \pmod 5$;</li>
+      <li>$c \equiv 0 \pmod 2$, $c \equiv 0 \pmod 3$, $c \equiv 1 \pmod 5$.</li>
+    </ul>
+    <p>Ezek éppen a $2, 3, 5$ modulusok bázisszámai! Az $a$ osztható $15$-tel és páratlan: $a \equiv 15 \pmod{30}$. A $b$ osztható $10$-zel és $b \equiv 1 \pmod 3$: $b \equiv 10 \pmod{30}$. A $c$ osztható $6$-tal és $c \equiv 1 \pmod 5$: $c \equiv 6 \pmod{30}$. A legkisebb nemnegatív értékek $a = 15$, $b = 10$, $c = 6$ (és ezek pozitívak, így $n/2$, $n/3$, $n/5$ valóban egész).</p>
+    <p>Az $N$ bármely prímtényezőjének kitevője osztható $2$-vel, $3$-mal és $5$-tel, tehát $30$-cal; a legkisebb $n$-hez ezért $N = 1$ kell. A legkisebb szám $n = 2^{15} \cdot 3^{10} \cdot 5^6$, és $a + b + c = 31$.</p>
+    <p>Ellenőrzés: $n/2 = (2^7 3^5 5^3)^2$, $n/3 = (2^5 3^3 5^2)^3$, $n/5 = (2^3 3^2 5)^5$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="IMO 1989/5">
+  <p>Bizonyítsd be, hogy minden $n$ pozitív egészhez van $n$ egymást követő pozitív egész, amelyek közül egyik sem prímszám (nemnegatív egész kitevős) hatványa!</p>
+  <details class="hint"><p>Melyik tulajdonság garantálja, hogy egy szám nem prímhatvány? Elég, ha két különböző prím osztja.</p></details>
+  <details class="solution">
+    <p><strong>Ötlet:</strong> egy szám biztosan nem prímhatvány (és nem is $1$), ha két különböző prím is osztja. Ezt kell elérnünk mind az $n$ számra, mindegyikre <em>saját</em> prímpárral, hogy a modulusok relatív prímek legyenek.</p>
+    <p>Válasszunk $2n$ különböző prímet: $p_1, q_1, p_2, q_2, \ldots, p_n, q_n$ (végtelen sok prím van). A $p_1 q_1, p_2 q_2, \ldots, p_n q_n$ számok páronként relatív prímek, mert nincs közös prímtényezőjük. A kínai maradéktétel szerint van olyan $x$, amelyre
+    $$x \equiv -i \pmod{p_i q_i} \qquad (i = 1, \ldots, n),$$
+    és a modulusok szorzatának többszörösét hozzáadva $x$ pozitívvá tehető. Ekkor minden $i$-re $p_i \mid x + i$ és $q_i \mid x + i$. Ha $x + i$ egy $r$ prím hatványa volna, $x + i = r^s$, akkor (mivel $x + i \gt 1$, $s \ge 1$) minden prímosztója $r$ lenne, tehát $p_i = r = q_i$, ellentmondás. Tehát az $x + 1, \ldots, x + n$ számok egyike sem prímhatvány.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="klasszikus">
+  <p>A koordinátasík egy $(a;\,b)$ rácspontját (amely nem az origó) <em>takartnak</em> nevezzük, ha az origót vele összekötő szakasz belsejében van másik rácspont.</p>
+  <p>a) Mutasd meg, hogy ha $\lnko(\abs{a};\,\abs{b}) = d \gt 1$, akkor az $(a;\,b)$ pont takart.</p>
+  <p>b) Bizonyítsd be, hogy minden $n$ pozitív egészhez van olyan $n \times n$-es rácspontnégyzet (azaz $n^2$ darab $(x + i;\,y + j)$ pont, $1 \le i, j \le n$), amelynek minden pontja takart!</p>
+  <details class="hint"><p>Rendelj minden $(i;\,j)$ párhoz egy saját $p_{ij}$ prímet, és írd elő, hogy $p_{ij}$ osztója legyen $x + i$-nek és $y + j$-nek is!</p></details>
+  <details class="solution">
+    <p>a) Az $a/d$ és a $b/d$ egész szám, tehát $(a/d;\,b/d)$ rácspont. Megmutatjuk, hogy a szakasz belsejében van. Ha $a \ne 0$, akkor az origón átmenő $y = \frac{b}{a}x$ egyenesen rajta van az $(a;\,b)$ és az $(a/d;\,b/d)$ pont is, hiszen $\frac{b}{a} \cdot \frac{a}{d} = \frac{b}{d}$. A szakasz ennek az egyenesnek az a része, ahol az első koordináta $0$ és $a$ közé esik, és $d \gt 1$ miatt $a/d$ szigorúan $0$ és $a$ között van. Ha $a = 0$, akkor mindkét pont az $y$ tengelyen van, és $0 \lt \abs{b/d} \lt \abs{b}$, ugyanolyan előjellel, mint $b$. Mindkét esetben $(a/d;\,b/d)$ az origótól és $(a;\,b)$-től különböző rácspont a szakasz belsejében, tehát $(a;\,b)$ takart.</p>
+    <p>b) Válasszunk $n^2$ különböző prímet, $p_{ij}$-t minden $1 \le i, j \le n$ párra, és legyen
+    $$\begin{aligned}
+    A_i &= p_{i1} p_{i2} \cdots p_{in},\\
+    B_j &= p_{1j} p_{2j} \cdots p_{nj}.
+    \end{aligned}$$
+    Az $A_i$ az $i$-edik „sor” prímeinek szorzata, a $B_j$ a $j$-edik „oszlopé”. Különböző sorok különböző prímeket tartalmaznak, ezért $A_1, \ldots, A_n$ páronként relatív prímek; ugyanígy $B_1, \ldots, B_n$ is. A kínai maradéktétel szerint van olyan $x$ és olyan $y$, amelyre
+    $$\begin{aligned}
+    x &\equiv -i \pmod{A_i},\\
+    y &\equiv -j \pmod{B_j}
+    \end{aligned}$$
+    minden $i$-re, illetve $j$-re. (A két rendszer egymástól független: az egyik csak $x$-re, a másik csak $y$-ra vonatkozik.) Ekkor $p_{ij} \mid A_i \mid x + i$ és $p_{ij} \mid B_j \mid y + j$, tehát $p_{ij}$ közös osztója a két koordinátának. Az $x$-hez az $A_1 \cdots A_n$, az $y$-hoz a $B_1 \cdots B_n$ szorzat többszörösét adva elérhetjük, hogy $x$ és $y$ pozitív legyen; ekkor minden koordináta pozitív, $\lnko(x + i;\,y + j) \ge p_{ij} \gt 1$, és az a) rész szerint az $(x + i;\,y + j)$ pont takart.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="bizonyítás">
+  <p>Legyen $f$ egész együtthatós polinom, és jelölje $N(m)$ az $f(x) \equiv 0 \pmod m$ kongruencia megoldásainak számát a $0, 1, \ldots, m - 1$ számok között.</p>
+  <p>a) Bizonyítsd be, hogy ha $\lnko(m;\,n) = 1$, akkor $N(mn) = N(m) \cdot N(n)$.</p>
+  <p>b) Hány megoldása van az $x^2 \equiv 1 \pmod{120}$ kongruenciának a $0, 1, \ldots, 119$ számok között?</p>
+  <div class="check" data-answer="16" data-label="b) "></div>
+  <details class="hint"><p>Ha $x \equiv x' \pmod m$, akkor $f(x) \equiv f(x') \pmod m$. Használd a $\Z_{mn} \to \Z_m \times \Z_n$ bijekciót!</p></details>
+  <details class="solution">
+    <p>a) A kongruenciák szorozhatók és összeadhatók, ezért ha $x \equiv x' \pmod m$, akkor $f(x) \equiv f(x') \pmod m$: a megoldás-tulajdonság csak a maradékosztálytól függ. Jelölje $S_m \subseteq \{0, \ldots, m - 1\}$ a megoldások halmazát modulo $m$, hasonlóan $S_n$ és $S_{mn}$.</p>
+    <p>Tekintsük a $g\colon S_{mn} \to S_m \times S_n$, $x \mapsto (x \bmod m;\ x \bmod n)$ leképezést. Ez jól definiált: ha $mn \mid f(x)$, akkor $m \mid f(x)$, tehát $f(x \bmod m) \equiv f(x) \equiv 0 \pmod m$, és ugyanígy $n$-re. Injektív, mert a kínai maradéktétel szerint a két maradék modulo $mn$ egyértelműen meghatározza $x$-et. Szürjektív: ha $r \in S_m$, $s \in S_n$, akkor a kínai maradéktétel ad olyan $x \in \{0, \ldots, mn - 1\}$ számot, amelyre $x \equiv r \pmod m$ és $x \equiv s \pmod n$; ekkor $f(x) \equiv f(r) \equiv 0 \pmod m$ és $f(x) \equiv f(s) \equiv 0 \pmod n$, tehát a segédtétel szerint $mn \mid f(x)$, azaz $x \in S_{mn}$. Így $g$ bijekció, és $N(mn) = |S_m \times S_n| = N(m)\, N(n)$.</p>
+    <p>b) $120 = 8 \cdot 3 \cdot 5$, páronként relatív prím tényezőkkel, így $N(120) = N(8)\, N(3)\, N(5)$ (az a) részt kétszer alkalmazva). Modulo $8$ minden páratlan szám négyzete $1$: $1^2 = 1$, $3^2 = 9$, $5^2 = 25$, $7^2 = 49$, mind $\equiv 1$, a páros számoké pedig páros; tehát $N(8) = 4$. Ha $p$ páratlan prím, akkor $p \mid (x - 1)(x + 1)$ pontosan akkor, ha $p \mid x - 1$ vagy $p \mid x + 1$, és $1 \not\equiv -1 \pmod p$, így $N(p) = 2$. Ezért $N(120) = 4 \cdot 2 \cdot 2 = 16$.</p>
+  </details>
+</div>
+
+<h2>Összefoglalás</h2>
+<div class="box summary">
+  <ul>
+    <li><strong>Kínai maradéktétel:</strong> ha $m_1, \ldots, m_k$ páronként relatív prímek, akkor az $x \equiv a_i \pmod{m_i}$ rendszernek mindig van megoldása, és az modulo $M = m_1 \cdots m_k$ egyértelmű.</li>
+    <li><strong>Egyértelműség:</strong> ha páronként relatív prím számok mindegyike osztja $x - x'$-t, akkor a szorzatuk is.</li>
+    <li><strong>Létezés leszámlálással:</strong> az $x \mapsto$ (maradékok) leképezés $\{0, \ldots, M - 1\}$-en injektív, és ugyanannyi elem van mindkét oldalon, tehát bijekció.</li>
+    <li><strong>Konstrukció:</strong> $x = \sum a_i M_i y_i$, ahol $M_i = M/m_i$ és $y_i$ az $M_i$ inverze modulo $m_i$. Az $e_i = M_i y_i$ bázisszám modulo $m_i$ $1$-et, a többi modulus szerint $0$-t ad. Kézzel gyakran gyorsabb a lépésenkénti behelyettesítés.</li>
+    <li><strong>Szerkezet:</strong> $\lnko(m;\,n) = 1$ esetén $\Z_{mn} \leftrightarrow \Z_m \times \Z_n$ bijekció, amely felcserélhető az összeadással és a szorzással. Ezért a polinomiális kongruenciák megoldásszáma szorzódik.</li>
+    <li><strong>Nem relatív prím modulusok:</strong> a rendszer pontosan akkor oldható meg, ha minden párra $\lnko(m_i;\,m_j) \mid a_i - a_j$; ekkor a megoldás modulo $\lkkt(m_1;\,\ldots;\,m_k)$ egyértelmű. Módszer: bontás prímhatványokra, prímenként a legerősebb feltétel marad.</li>
+    <li><strong>Versenyrecept:</strong> egymást követő $x + i$ számokhoz saját, páronként relatív prím modulusokat rendelünk, és az $x \equiv -i \pmod{q_i}$ rendszert oldjuk meg. Így kapunk például $1000$ egymást követő, négyzetszámmal osztható számot.</li>
+  </ul>
+</div>
+
+</main>
+</body>
+</html>

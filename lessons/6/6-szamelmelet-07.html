@@ -1,0 +1,715 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Diofantoszi egyenletek módszerei</title>
+<link rel="stylesheet" href="../../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../vendor/jsxgraph/jsxgraph.css">
+<link rel="stylesheet" href="../../assets/css/main.css">
+<script defer src="../../vendor/katex/katex.min.js"></script>
+<script defer src="../../vendor/katex/contrib/auto-render.min.js"></script>
+<script defer src="../../vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../../curriculum/curriculum.js"></script>
+<script defer src="../../assets/js/app.js"></script>
+</head>
+<body data-lesson="6-szamelmelet-07">
+<main class="lesson">
+
+<h1>Diofantoszi egyenletek módszerei</h1>
+<p class="lead">A versenyeken előkerülő nemlineáris diofantoszi egyenletekhez nincs általános recept, de van egy jól bevált eszköztár: szorzattá alakítás, maradékvizsgálat magasabb hatványokkal, becslés, két szomszédos hatvány közé szorítás, relatív prím tényezők, végtelen leszállás és a számjegyes feladatok fogásai. Ebben a leckében mindegyiket klasszikus feladatokon gyakoroljuk, és azt is megnézzük, hogyan jöhetünk rá, melyiket kell elővenni.</p>
+
+<h2>Miért érdekes?</h2>
+<p>Nézzük meg ezt a három egyenletet, amelyek ránézésre nagyon hasonlók:</p>
+$$\begin{gathered}
+\text{(a)}\;\; x^2 + x + 1 = y^2,\\
+\text{(b)}\;\; x^2 + y^2 = 3z^2,\\
+\text{(c)}\;\; x^2 + y^2 = 2z^2.
+\end{gathered}$$
+<p>Mindhárom másodfokú, két vagy három ismeretlenes, kis együtthatós. A megoldásaik viselkedése mégis egészen különböző:</p>
+<ul>
+  <li>Az (a) egyenletnek pontosan négy egész megoldása van: $(0;\,\pm1)$ és $(-1;\,\pm1)$. Ennek oka, hogy pozitív $x$-re a bal oldal mindig két szomszédos négyzetszám, $x^2$ és $(x+1)^2$ közé esik.</li>
+  <li>A (b) egyenletnek csak a $(0;\,0;\,0)$ a megoldása. Ha volna más megoldás, akkor a $3$-mal való oszthatóság miatt mindhárom számot el lehetne osztani $3$-mal, és újra megoldást kapnánk – a végtelenségig. Ez a végtelen leszállás.</li>
+  <li>A (c) egyenletnek végtelen sok megoldása van, például $1^2 + 1^2 = 2\cdot 1^2$, $1^2 + 7^2 = 2\cdot 5^2$, $7^2 + 17^2 = 2\cdot 13^2$.</li>
+</ul>
+<p>Egy apró változtatás (a $3$ helyett $2$) tehát mindent megváltoztat. Ez nem véletlen: a diofantoszi egyenletek világában nincs olyan módszer, amely minden egyenletet megold. Ehelyett néhány erős ötletet kell ismerni, és felismerni, mikor melyik működik. A <a href="../4/4-szamelmelet-05.html">Nemlineáris diofantoszi egyenletek elemi módszerei</a> című leckében az alapokat már láttuk (osztópárok, paritás, egyszerű becslés, diszkrimináns). Most ezeket fejlesztjük tovább versenyszintre, és új eszközökkel egészítjük ki.</p>
+
+<div class="box history">
+  <p>David Hilbert 1900-ban a matematika $23$ nagy megoldatlan problémája közé sorolta azt a kérdést, hogy van-e olyan eljárás, amely bármely diofantoszi egyenletről véges sok lépésben eldönti, hogy van-e egész megoldása (ez a <em>10. Hilbert-probléma</em>). 1970-ben Jurij Matyijaszevics – Julia Robinson, Martin Davis és Hilary Putnam munkájára építve – bebizonyította, hogy ilyen általános eljárás <strong>nem létezik</strong>. Ezért nincs „a” módszer: csak módszerek vannak.</p>
+</div>
+
+<div class="box method" data-title="a diofantoszi eszköztár">
+  <ol>
+    <li><strong>Szorzattá alakítás:</strong> az egyenletet „szorzat $=$ állandó” alakra hozzuk, és végignézzük az osztópárokat.</li>
+    <li><strong>Maradékvizsgálat (moduláris kizárás):</strong> olyan modulust keresünk, amely szerint a két oldal maradéka sosem egyezik.</li>
+    <li><strong>Becslés:</strong> rendezéssel ($x \le y \le z$) és egyenlőtlenségekkel véges sok esetre szűkítünk.</li>
+    <li><strong>Szorítás:</strong> megmutatjuk, hogy egy kifejezés két szomszédos négyzetszám (köbszám…) közé esik, tehát maga nem lehet az.</li>
+    <li><strong>Relatív prím tényezők:</strong> ha két relatív prím pozitív szám szorzata négyzetszám, akkor mindkettő négyzetszám.</li>
+    <li><strong>Végtelen leszállás:</strong> egy megoldásból egy „kisebb” megoldást gyártunk; ez a legkisebb megoldásnál ellentmondásra vezet.</li>
+    <li><strong>Számjegyes fogások:</strong> a $10$-es alapú felírás, $S(n) \equiv n \pmod 9$, a csupa egyesből álló számok.</li>
+  </ol>
+  <p>A nehezebb feladatokban ezek ritkán szerepelnek egyedül: tipikusan egy maradékvizsgálat vagy szorzattá alakítás szűkíti a lehetőségeket, és egy becslés vagy szorítás zárja le a maradékot.</p>
+</div>
+
+<h2>Szorzattá alakítás: haladó kiegészítések</h2>
+<p>Kezdjük egy ismétlő példával, mert ugyanaz az ötlet tér vissza a nehezebb esetekben is: <em>egészítsük ki a kifejezést úgy, hogy szorzat legyen belőle</em>.</p>
+
+<div class="box example" data-title="$xy - 2x - 3y = 5$ (ismétlés)">
+  <p><strong>Feladat.</strong> Oldjuk meg az egészek körében: $xy - 2x - 3y = 5$.</p>
+  <p><strong>Hogyan jöhetünk rá?</strong> Az $(x - a)(y - b) = xy - bx - ay + ab$ szorzatban az $x$ együtthatója $-b$, az $y$-é $-a$. Nekünk $-2x$ és $-3y$ kell, tehát $b = 2$, $a = 3$, és a hiányzó $ab = 6$ tagot mindkét oldalhoz hozzáadjuk:</p>
+  $$\begin{gathered}
+  xy - 2x - 3y + 6 = 11\\
+  \iff (x - 3)(y - 2) = 11.
+  \end{gathered}$$
+  <p><strong>Megoldás.</strong> A $11$ prím, így $x - 3$ a $\pm1$, $\pm 11$ számok valamelyike, és $y - 2 = 11/(x-3)$:</p>
+  <table class="compact">
+    <tr><th>$x - 3$</th><td>$1$</td><td>$11$</td><td>$-1$</td><td>$-11$</td></tr>
+    <tr><th>$y - 2$</th><td>$11$</td><td>$1$</td><td>$-11$</td><td>$-1$</td></tr>
+    <tr><th>$(x;\,y)$</th><td>$(4;\,13)$</td><td>$(14;\,3)$</td><td>$(2;\,-9)$</td><td>$(-8;\,1)$</td></tr>
+  </table>
+  <p>Négy megoldás van. (Ellenőrzés, pl. $(4;\,13)$: $52 - 8 - 39 = 5$.)</p>
+</div>
+
+<p>A szorzattá alakításnak szemléletes jelentése is van. Ha $N \ne 0$, akkor az $(x-3)(y-2) = N$ egyenletből $x \ne 3$ és $y = 2 + N/(x-3)$, tehát a megoldások ponthalmaza a síkon ennek a függvénynek a grafikonja. Ezt a görbét <em>hiperbolának</em> nevezzük: két ágból áll (egyik az $x \gt 3$, másik az $x \lt 3$ tartományban), és az ágak az $x = 3$ és az $y = 2$ egyenest egyre jobban megközelítik, de sohasem érik el. Az egész megoldások a hiperbola <em>rácspontjai</em>, és ezek száma pontosan az $N$ (pozitív és negatív) osztóinak száma.</p>
+
+<figure class="geo" data-bbox="-16,15.5,17,-11" data-axis="true" data-grid="true" data-hint="Húzd a csúszkát! A piros pontok a hiperbola rácspontjai, azaz az egyenlet egész megoldásai.">
+  <script type="text/geo">
+    const fx = {fixed: true, highlight: false};
+    const s = b.create('slider', [[-15.2, 14], [-8.5, 14], [-12, 11, 12]], {
+      name: 'N', snapWidth: 1, digits: 0, precision: 0, withTicks: false,
+      label: {fontSize: 15, strokeColor: C.fg}
+    });
+    const N = () => Math.round(s.Value());
+    const divs = () => { const n = Math.abs(N()); let c = 0; for (let d = 1; d <= n; d++) if (n % d === 0) c++; return c; };
+    b.create('line', [[3, 0], [3, 1]], {...fx, strokeColor: C.gray, dash: 2, strokeWidth: 1.5});
+    b.create('line', [[0, 2], [1, 2]], {...fx, strokeColor: C.gray, dash: 2, strokeWidth: 1.5});
+    b.create('functiongraph', [x => 2 + N() / (x - 3), -16, 2.995], {...fx, strokeColor: C.blue, strokeWidth: 2.5});
+    b.create('functiongraph', [x => 2 + N() / (x - 3), 3.005, 17], {...fx, strokeColor: C.blue, strokeWidth: 2.5});
+    b.create('segment', [[3, -11], [3, 15.5]], {...fx, strokeColor: C.blue, strokeWidth: 2.5, visible: () => N() === 0});
+    for (let d = -12; d <= 12; d++) {
+      if (d === 0) continue;
+      b.create('point', [() => 3 + d, () => 2 + N() / d], {...fx, name: '', size: 4, color: C.red, showInfobox: false,
+        visible: () => N() !== 0 && N() % d === 0});
+    }
+    b.create('text', [-15.4, -6.2, () => '(x-3)(y-2) = ' + N()], {...fx, useKatex: true, anchorY: 'middle', fontSize: 14, strokeColor: C.blue});
+    b.create('text', [-15.4, -8, () => 'xy - 2x - 3y = ' + (N() - 6)], {...fx, useKatex: true, anchorY: 'middle', fontSize: 14, strokeColor: C.fg});
+    b.create('text', [-15.4, -9.8, () => N() === 0 ? 'végtelen sok rácspont' : (2 * divs()) + ' egész megoldás'], {...fx, anchorY: 'middle', fontSize: 14, strokeColor: C.red});
+  </script>
+  <figcaption>Az $(x-3)(y-2) = N$ hiperbola és rácspontjai. Az $N = 11$ helyzet a fenti példa. Figyeld meg, hogy prím $N$ esetén mindig $4$ rácspont van, $N = 12$-nél viszont $12$, mert a $12$-nek $6$ pozitív osztója van. $N = 0$-nál a „hiperbola” két egyenesre esik szét.</figcaption>
+</figure>
+
+<h3>Kiegészítés teljes négyzetté, majd két négyzet különbsége</h3>
+<p>Ha azt kérdezik, mikor négyzetszám egy $n^2 + bn + c$ alakú kifejezés, a szorzattá alakítás nem látszik rögtön. Az ötlet: írjuk fel, hogy $n^2 + bn + c = m^2$, és alakítsuk át a bal oldalt teljes négyzetté. A törtek elkerülésére előbb szorozzunk $4$-gyel:</p>
+$$4m^2 = (2n + b)^2 + (4c - b^2).$$
+<p>Ebből $(2m)^2 - (2n+b)^2 = 4c - b^2$, és a bal oldal két négyzet különbsége, tehát szorzattá alakítható. A jobb oldalon egy <em>állandó</em> marad – és erre már jöhetnek az osztópárok.</p>
+
+<div class="box example" data-title="mikor négyzetszám $n^2 + 19n + 92$?">
+  <p><strong>Feladat.</strong> Mely $n$ egész számokra négyzetszám az $n^2 + 19n + 92$? (Klasszikus feladat.)</p>
+  <p><strong>Megoldás.</strong> Legyen $n^2 + 19n + 92 = m^2$, ahol $m \ge 0$ egész. Szorozzunk $4$-gyel, és egészítsük ki teljes négyzetté (a $(2n+19)^2 = 4n^2 + 76n + 361$ azonosság alapján):</p>
+  $$\begin{aligned}
+  4m^2 &= 4n^2 + 76n + 368\\
+  &= (2n + 19)^2 + 7.
+  \end{aligned}$$
+  <p>Jelölje $k = 2n + 19$. Ekkor $(2m)^2 - k^2 = 7$, azaz</p>
+  $$(2m - k)(2m + k) = 7.$$
+  <p>A két tényező összege $4m \ge 0$, és a szorzatuk pozitív, ezért mindkettő pozitív: $\{2m - k,\ 2m + k\} = \{1,\ 7\}$. Összeadva $4m = 8$, tehát $m = 2$, és $k = \pm 3$. Ebből $2n + 19 = 3$ vagy $2n + 19 = -3$, azaz $n = -8$ vagy $n = -11$.</p>
+  <p><strong>Ellenőrzés.</strong> $n = -8$: $64 - 152 + 92 = 4 = 2^2$; $n = -11$: $121 - 209 + 92 = 4$. Más megoldás nincs.</p>
+  <p><strong>Mire figyeljünk?</strong> A $4$-gyel való szorzás nélkül a teljes négyzet $\left(n + \tfrac{19}{2}\right)^2$ lenne, törtekkel. A szorzás után minden egész marad. Érdemes megfigyelni azt is, hogy a módszer egyben <em>szorítást</em> is ad: nagy $|k|$-ra ($|k| \ge 4$) ugyanis $k^2 \lt k^2 + 7 \lt (|k|+1)^2$, tehát $k^2 + 7 = (2m)^2$ nem lehet négyzetszám; ezért csak $|k| \le 3$ jöhet szóba.</p>
+</div>
+
+<p>A kiegészítés másik fajtája, amikor egy kifejezéshez hozzáadunk és el is veszünk egy tagot, hogy két négyzet különbsége jöjjön ki. A leghíresebb ilyen azonosság <em>Sophie Germain azonossága</em>:</p>
+$$\begin{aligned}
+a^4 + 4b^4 &= (a^2 + 2b^2)^2 - (2ab)^2\\
+&= (a^2 - 2ab + 2b^2)(a^2 + 2ab + 2b^2).
+\end{aligned}$$
+
+<div class="box example" data-title="mikor prím $n^4 + 4$?">
+  <p><strong>Feladat.</strong> Mely pozitív egész $n$-re prím az $n^4 + 4$?</p>
+  <p><strong>Hogyan jöhetünk rá?</strong> Kis esetek: $n = 1$: $5$ (prím); $n = 2$: $20$; $n = 3$: $85 = 5 \cdot 17$; $n = 5$: $629 = 17 \cdot 37$. Úgy tűnik, hogy a szám mindig szorzattá bomlik – keressük meg a felbontást képletben is.</p>
+  <p><strong>Megoldás.</strong> Sophie Germain azonossága $a = n$, $b = 1$ választással:</p>
+  $$n^4 + 4 = (n^2 - 2n + 2)(n^2 + 2n + 2).$$
+  <p>A nagyobbik tényező $n \ge 1$-re legalább $5$, a kisebbik $n^2 - 2n + 2 = (n-1)^2 + 1 \ge 1$. Ha $n \ge 2$, akkor $(n-1)^2 + 1 \ge 2$, tehát mindkét tényező legalább $2$, és a szám összetett. Ha $n = 1$, a kisebbik tényező $1$, és $n^4 + 4 = 5$ prím. A válasz: csak $n = 1$.</p>
+</div>
+
+<h3>Osztópárok rendszeresen</h3>
+<p>Ha a szorzattá alakítás után a jobb oldalon egy nagyobb szám áll, a megoldások száma az osztók számából adódik, és nem kell egyenként felsorolni őket. A <a href="../4/4-szamelmelet-02.html">számelmélet alaptétele</a> szerint ha $N = p_1^{\alpha_1} \cdots p_r^{\alpha_r}$, akkor $N$ pozitív osztóinak száma $d(N) = (\alpha_1 + 1) \cdots (\alpha_r + 1)$.</p>
+
+<div class="box thm" data-title="$\dfrac1x + \dfrac1y = \dfrac1n$">
+  <p>Legyen $n$ pozitív egész. Az $\dfrac1x + \dfrac1y = \dfrac1n$ egyenlet pozitív egész megoldásainak (rendezett $(x;\,y)$ párjainak) száma $d(n^2)$.</p>
+</div>
+<div class="box proof">
+  <p>Ha $x$, $y$ pozitív megoldás, akkor $\frac1x \lt \frac1n$ és $\frac1y \lt \frac1n$, tehát $x \gt n$ és $y \gt n$. A nevezőkkel szorozva $ny + nx = xy$, azaz $xy - nx - ny = 0$, és $n^2$-et hozzáadva</p>
+  $$(x - n)(y - n) = n^2.$$
+  <p>Itt $x - n$ és $y - n$ pozitív egészek, tehát $x - n = t$ az $n^2$ egy pozitív osztója, és $y - n = n^2/t$. Megfordítva, minden $t \mid n^2$ pozitív osztó megoldást ad: $x = n + t$, $y = n + n^2/t$. A megfeleltetés kölcsönösen egyértelmű, így a megoldások száma $n^2$ pozitív osztóinak száma.</p>
+</div>
+<p>Például $n = 6$-ra $n^2 = 36 = 2^2 \cdot 3^2$, $d(36) = 3 \cdot 3 = 9$ megoldás van. Mivel $d(n^2)$ mindig páratlan (minden kitevő páros, így minden $\alpha_i + 1$ páratlan), pontosan egy olyan megoldás van, amelyben $x = y$: ez a $t = n$ osztóhoz tartozó $x = y = 2n$.</p>
+
+<div class="box note">
+  <p>Ha <em>minden</em> egész megoldás kell, a negatív osztópárokat is számba kell venni, és ki kell zárni azokat, amelyekben $x = 0$ vagy $y = 0$ lenne (ott az eredeti egyenlet értelmetlen). Ugyanígy, ha egy tényező csak páratlan lehet (például $2x + 1$), akkor csak a páratlan osztókat kell nézni. Az ilyen megszorításokat a táblázat felírása <em>előtt</em> érdemes végiggondolni – ez rengeteg esetet megspórol.</p>
+</div>
+
+<h2>Moduláris kizárás magasabb hatványokkal</h2>
+<p>A <a href="../5/5-szamelmelet-01.html">Kongruenciák a versenyfeladatokban</a> című leckében láttuk, hogy a négyzetszámok modulo $8$ csak $0$, $1$, $4$ maradékot adnak, a köbszámok pedig modulo $7$ és modulo $9$ is csak $0$, $1$ vagy $-1$ maradékot. A versenyfeladatokban gyakran negyedik, ötödik hatványok szerepelnek – ezekhez más modulus kell.</p>
+
+<div class="box thm" data-title="negyedik hatványok modulo $16$">
+  <p>Minden $x$ egész számra $x^4 \equiv 0$ vagy $1 \pmod{16}$. Pontosabban: ha $x$ páros, akkor $16 \mid x^4$; ha $x$ páratlan, akkor $x^4 \equiv 1 \pmod{16}$.</p>
+</div>
+<div class="box proof">
+  <p>Ha $x = 2k$, akkor $x^4 = 16k^4$. Ha $x$ páratlan, akkor – a négyzetszámok modulo $8$ vizsgálata szerint – $x^2 = 8l + 1$ valamilyen $l$ egészre, így</p>
+  $$\begin{aligned}
+  x^4 &= (8l + 1)^2 = 64l^2 + 16l + 1\\
+  &\equiv 1 \pmod{16}.
+  \end{aligned}$$
+</div>
+
+<p>Figyeljük meg: a $16$ lehetséges maradék közül a negyedik hatványok csak kettőt vesznek fel! Hasonlóan „szegény” maradékhalmazok más hatványoknál is előfordulnak. Az alábbi táblázatban azokat a modulusokat gyűjtöttük össze, amelyeket érdemes elsőként kipróbálni. (Mindegyik ellenőrizhető a teljes maradékrendszer végigpróbálásával.)</p>
+
+<table class="compact">
+  <tr><th>hatvány</th><th>modulus</th><th>lehetséges maradékok</th></tr>
+  <tr><td>$x^2$</td><td>$3$; $4$; $8$</td><td>$\{0, 1\}$; $\{0, 1\}$; $\{0, 1, 4\}$</td></tr>
+  <tr><td>$x^2$</td><td>$5$</td><td>$\{0, \pm 1\}$</td></tr>
+  <tr><td>$x^3$</td><td>$7$; $9$</td><td>$\{0, \pm 1\}$; $\{0, \pm 1\}$</td></tr>
+  <tr><td>$x^4$</td><td>$5$; $16$</td><td>$\{0, 1\}$; $\{0, 1\}$</td></tr>
+  <tr><td>$x^5$</td><td>$11$</td><td>$\{0, \pm 1\}$</td></tr>
+  <tr><td>$x^6$</td><td>$7$; $9$</td><td>$\{0, 1\}$; $\{0, 1\}$</td></tr>
+</table>
+
+<div class="box method" data-title="melyik modulust válasszuk?">
+  <ul>
+    <li>Olyan modulust keress, amely szerint az egyenletben szereplő hatványok <strong>kevés</strong> maradékot vesznek fel. A táblázat mintázata: $k$-adik hatványokhoz jó a $2k+1$ alakú prím (köbhöz a $7$, ötödikhez a $11$), a $k+1$ alakú prím (négyzethez a $3$, negyedikhez az $5$), valamint a $2$ és a $3$ megfelelő hatványai ($8$, $16$, $9$).</li>
+    <li>Ha az egyenletben <em>különböző</em> hatványok szerepelnek (például $y^2$ és $x^5$), olyan modulus kell, amely mindkettőt megszorítja: $y^2 = x^5 - 4$ esetén a $11$ (lásd a feladatokat).</li>
+    <li>Ha egy együttható „zavar” (pl. $7y^3$), válaszd a modulust úgy, hogy az a tag eltűnjön.</li>
+    <li>Sok tag összegénél a modulus legyen olyan, hogy a maradékok összege „ne érje el” a jobb oldal maradékát: $14$ negyedik hatvány összege modulo $16$ legfeljebb $14$ lehet.</li>
+  </ul>
+</div>
+
+<details class="more"><summary>Kitekintés: miért éppen ezek a modulusok?</summary>
+  <p>A táblázat mintázata nem véletlen. Később, a kis Fermat-tételnél látni fogjuk, hogy ha $p$ prím és $p \nmid x$, akkor $x^{p-1} \equiv 1 \pmod p$. Ebből következik, hogy például $p = 2k + 1$ prím esetén $\left(x^k\right)^2 \equiv 1$, tehát $x^k \equiv \pm 1 \pmod p$ – innen a $\{0, \pm1\}$ maradékhalmaz. Ebben a leckében erre nincs szükség: a táblázat minden sora egyszerű végigpróbálással is igazolható.</p>
+</details>
+
+<div class="box example" data-title="USAMO 1979/1">
+  <p><strong>Feladat.</strong> Van-e olyan $n_1, n_2, \ldots, n_{14}$ egész szám, amelyre</p>
+  $$n_1^4 + n_2^4 + \ldots + n_{14}^4 = 1599?$$
+  <p><strong>Hogyan jöhetünk rá?</strong> Negyedik hatványok összege szerepel, és a tagok száma, $14$, gyanúsan kevéssel kisebb $16$-nál. A $16$-os modulus a negyedik hatványokat $0$-ra vagy $1$-re viszi, így az összeg maradéka egyszerűen a páratlan tagok száma.</p>
+  <p><strong>Megoldás.</strong> Modulo $16$ minden $n_i^4$ maradéka $0$ vagy $1$, ezért a bal oldal kongruens a páratlan $n_i$-k számával, ami $0$ és $14$ közé esik. A jobb oldal viszont $1599 = 99 \cdot 16 + 15$, azaz $1599 \equiv 15 \pmod{16}$. A $15$ nem esik a $0, 1, \ldots, 14$ számok közé, így nincs megoldás.</p>
+</div>
+
+<div class="box example" data-title="$a^3 + b^3 + 4$ sosem köbszám">
+  <p><strong>Feladat.</strong> Bizonyítsuk be, hogy nincsenek olyan $a$, $b$, $c$ egészek, amelyekre $a^3 + b^3 + 4 = c^3$.</p>
+  <p><strong>Megoldás.</strong> Modulo $9$ minden köbszám maradéka $0$, $1$ vagy $-1$. Ezért</p>
+  $$\begin{gathered}
+  a^3 + b^3 + 4 \equiv 4 + r \pmod 9,\\
+  \text{ahol}\quad r \in \{-2, -1, 0, 1, 2\},
+  \end{gathered}$$
+  <p>vagyis a bal oldal $9$-es maradéka a $2$, $3$, $4$, $5$, $6$ számok egyike. A jobb oldal, $c^3$ maradéka viszont $0$, $1$ vagy $8$. A két maradékhalmaznak nincs közös eleme, tehát nincs megoldás.</p>
+  <p><strong>Mire figyeljünk?</strong> Modulo $7$ ez nem működne: ott $a^3 + b^3 + 4$ lehet $4 + 2 = 6 \equiv -1$, ami köbmaradék. Néha több modulust is ki kell próbálni.</p>
+</div>
+
+<div class="box example" data-title="ha $7 \mid a^3 + b^3 + c^3$, akkor $7 \mid abc$">
+  <p><strong>Feladat.</strong> Bizonyítsuk be, hogy ha az $a$, $b$, $c$ egészekre $7 \mid a^3 + b^3 + c^3$, akkor a három szám közül legalább az egyik osztható $7$-tel.</p>
+  <p><strong>Megoldás (indirekt).</strong> Tegyük fel, hogy egyik sem osztható $7$-tel. Ekkor mindhárom köb maradéka $+1$ vagy $-1$ modulo $7$, így az összeg maradéka három darab $\pm1$ összege: $-3$, $-1$, $1$ vagy $3$ (páratlan szám, abszolút értéke legfeljebb $3$). Ezek egyike sem osztható $7$-tel. Ellentmondás.</p>
+</div>
+
+<h2>Becslés: rendezés és a legkisebb ismeretlen korlátozása</h2>
+<p>Ha az egyenlet szimmetrikus, feltehetjük, hogy az ismeretlenek nagyság szerint rendezettek. Ekkor a legkisebb (vagy legnagyobb) ismeretlenre gyakran azonnal korlátot kapunk, és véges sok esetre jutunk.</p>
+
+<div class="box example" data-title="$\dfrac1x + \dfrac1y + \dfrac1z = 1$">
+  <p><strong>Feladat.</strong> Keressük meg az összes pozitív egész megoldást.</p>
+  <p><strong>Hogyan jöhetünk rá?</strong> Az egyenlet szimmetrikus, ezért a megoldásokat sorrendtől eltekintve keressük, és feltesszük, hogy $x \le y \le z$. Ekkor $\frac1x$ a legnagyobb tag, tehát legalább az összeg harmada.</p>
+  <p><strong>Megoldás.</strong> Mivel $\frac1x \ge \frac1y \ge \frac1z$,</p>
+  $$1 = \frac1x + \frac1y + \frac1z \le \frac3x, \quad\text{azaz}\quad x \le 3.$$
+  <p>Az $x = 1$ nem lehet (akkor $\frac1y + \frac1z = 0$ volna). Két eset marad.</p>
+  <ul>
+    <li>$x = 2$: $\frac1y + \frac1z = \frac12$, és $y \le z$ miatt $\frac12 \le \frac2y$, tehát $y \le 4$; továbbá $\frac1y \lt \frac12$, tehát $y \ge 3$. Az $y = 3$-hoz $z = 6$, az $y = 4$-hez $z = 4$ tartozik.</li>
+    <li>$x = 3$: $\frac1y + \frac1z = \frac23$, és $\frac23 \le \frac2y$, tehát $y \le 3$; de $y \ge x = 3$, így $y = 3$ és $z = 3$.</li>
+  </ul>
+  <p>Sorrendtől eltekintve három megoldás van: $\{2, 3, 6\}$, $\{2, 4, 4\}$, $\{3, 3, 3\}$. Rendezett hármasként $6 + 3 + 1 = 10$ megoldás.</p>
+</div>
+
+<figure class="svg">
+  <svg viewBox="0 0 540 190" role="img" aria-label="Három háromszög: 60-60-60, 90-45-45 és 90-60-30 fokos szögekkel">
+    <!-- (3,3,3): szabályos háromszög -->
+    <polygon points="20,150 160,150 90,28.8" fill="var(--def-soft)" stroke="currentColor" stroke-width="2"/>
+    <text x="90" y="178" text-anchor="middle" font-size="18" fill="currentColor">(3; 3; 3)</text>
+    <text x="34" y="144" font-size="16" fill="var(--fg-muted)">60°</text>
+    <text x="116" y="144" font-size="16" fill="var(--fg-muted)">60°</text>
+    <text x="76" y="64" font-size="16" fill="var(--fg-muted)">60°</text>
+    <!-- (2,4,4): egyenlő szárú derékszögű -->
+    <polygon points="200,150 340,150 200,10" fill="var(--def-soft)" stroke="currentColor" stroke-width="2"/>
+    <polyline points="200,136 214,136 214,150" fill="none" stroke="currentColor" stroke-width="1.5"/>
+    <text x="270" y="178" text-anchor="middle" font-size="18" fill="currentColor">(2; 4; 4)</text>
+    <text x="286" y="144" font-size="16" fill="var(--fg-muted)">45°</text>
+    <text x="204" y="62" font-size="16" fill="var(--fg-muted)">45°</text>
+    <!-- (2,3,6): 30-60-90 -->
+    <polygon points="380,150 520,150 380,69.2" fill="var(--def-soft)" stroke="currentColor" stroke-width="2"/>
+    <polyline points="380,136 394,136 394,150" fill="none" stroke="currentColor" stroke-width="1.5"/>
+    <text x="450" y="178" text-anchor="middle" font-size="18" fill="currentColor">(2; 3; 6)</text>
+    <text x="446" y="145" font-size="16" fill="var(--fg-muted)">30°</text>
+    <text x="383" y="106" font-size="16" fill="var(--fg-muted)">60°</text>
+  </svg>
+  <figcaption>A megoldások geometriai jelentése: $1/x + 1/y + 1/z = 1$ pontosan akkor, ha $180^\circ/x + 180^\circ/y + 180^\circ/z = 180^\circ$, azaz ha van olyan háromszög, amelynek szögei $180^\circ/x$, $180^\circ/y$ és $180^\circ/z$. Csak ez a három ilyen háromszög létezik – és éppen ezekkel lehet a síkot úgy lefedni, hogy a háromszögeket az oldalaikra tükrözzük.</figcaption>
+</figure>
+
+<div class="box method" data-title="a legkisebb ismeretlen korlátozása">
+  <p>Ha $k$ pozitív tag összege adott $A$ szám, akkor a legnagyobb tag legalább $\frac{A}{k}$, a legkisebb legfeljebb $\frac{A}{k}$. Törtes egyenleteknél ($\frac1x + \ldots$) ez a legkisebb nevezőt felülről korlátozza; ha azt rögzítettük, a maradék egyenletre ugyanezt ismételjük. Minden lépés véges sok esetet hagy, így az egész eljárás véges.</p>
+</div>
+
+<h2>Szorítás két szomszédos hatvány közé</h2>
+<p>A becslés egyik leghatékonyabb formája az, amikor nem egy ismeretlent korlátozunk, hanem azt mutatjuk meg, hogy egy kifejezés két <em>szomszédos</em> négyzetszám (vagy köbszám) <em>közé</em> esik. Az alapgondolat egyszerű:</p>
+
+<div class="box lemma" data-title="szorítás">
+  <p>Ha $A \ge 0$ egész, akkor nincs olyan $m$ egész, amelyre $A^2 \lt m^2 \lt (A + 1)^2$. Hasonlóan, ha $A$ egész, nincs olyan $m$ egész, amelyre $A^3 \lt m^3 \lt (A+1)^3$.</p>
+</div>
+<div class="box proof">
+  <p>Ha $A^2 \lt m^2 \lt (A+1)^2$, akkor (nemnegatív számok négyzetgyökét véve) $A \lt |m| \lt A + 1$, de két szomszédos egész között nincs egész. A köbös esetben a köbre emelés szigorúan növő, így $A \lt m \lt A + 1$ következik, ami ugyanígy lehetetlen.</p>
+</div>
+
+<div class="box example" data-title="$x^2 + x + 1 = y^2$">
+  <p><strong>Feladat.</strong> Oldjuk meg az egészek körében: $x^2 + x + 1 = y^2$.</p>
+  <p><strong>Megoldás.</strong> Ha $x \ge 1$, akkor</p>
+  $$x^2 \lt x^2 + x + 1 \lt x^2 + 2x + 1 = (x+1)^2,$$
+  <p>mert a bal egyenlőtlenséghez $x + 1 \gt 0$, a jobbhoz $x \gt 0$ kell. A szorítás szerint ilyenkor nincs megoldás.</p>
+  <p>Ha $x \le -2$, használjuk a szimmetriát: az $x \mapsto -1 - x$ csere nem változtatja a bal oldalt, mert $(-1-x)^2 + (-1-x) + 1 = x^2 + x + 1$. Az $x \le -2$ értékek így az $x' = -1 - x \ge 1$ értékekbe mennek át, és ott már tudjuk, hogy nincs megoldás.</p>
+  <p>Marad $x = 0$ és $x = -1$: mindkettőre a bal oldal $1$, így $y = \pm 1$. A megoldások: $(0;\,1)$, $(0;\,-1)$, $(-1;\,1)$, $(-1;\,-1)$.</p>
+</div>
+
+<figure class="svg">
+  <svg viewBox="0 0 540 120" role="img" aria-label="Számegyenes: n négyzet, n négyzet plusz n plusz 1, n plusz 1 négyzet; a távolságok n plusz 1 és n">
+    <line x1="30" y1="60" x2="510" y2="60" stroke="currentColor" stroke-width="2"/>
+    <line x1="70" y1="50" x2="70" y2="70" stroke="currentColor" stroke-width="2.5"/>
+    <line x1="470" y1="50" x2="470" y2="70" stroke="currentColor" stroke-width="2.5"/>
+    <circle cx="283" cy="60" r="7" fill="var(--warn)"/>
+    <text x="70" y="100" text-anchor="middle" font-size="21" fill="currentColor"><tspan font-style="italic">n</tspan>²</text>
+    <text x="474" y="100" text-anchor="middle" font-size="21" fill="currentColor">(<tspan font-style="italic">n</tspan> + 1)²</text>
+    <text x="283" y="100" text-anchor="middle" font-size="21" fill="var(--warn)"><tspan font-style="italic">n</tspan>² + <tspan font-style="italic">n</tspan> + 1</text>
+    <path d="M 74 46 Q 176 22 279 46" fill="none" stroke="var(--fg-muted)" stroke-width="1.5"/>
+    <path d="M 287 46 Q 378 22 466 46" fill="none" stroke="var(--fg-muted)" stroke-width="1.5"/>
+    <text x="176" y="22" text-anchor="middle" font-size="19" fill="var(--fg-muted)"><tspan font-style="italic">n</tspan> + 1</text>
+    <text x="378" y="22" text-anchor="middle" font-size="19" fill="var(--fg-muted)"><tspan font-style="italic">n</tspan></text>
+  </svg>
+  <figcaption>Két szomszédos négyzetszám távolsága $2n+1$. Az $n^2 + n + 1$ ezt a távolságot $n+1$ és $n$ hosszú részre osztja, tehát $n \ge 1$ esetén szigorúan a két négyzetszám közé esik.</figcaption>
+</figure>
+
+<div class="box example" data-title="$x^4 + x^3 + x^2 + x + 1 = y^2$">
+  <p><strong>Feladat.</strong> Mely $x$ egészekre négyzetszám az $x^4 + x^3 + x^2 + x + 1$? (Klasszikus feladat.)</p>
+  <p><strong>Hogyan jöhetünk rá?</strong> Nagy $x$-re a kifejezés négyzetgyöke körülbelül $x^2 + \frac{x}{2}$, mert $\left(x^2 + \frac x2\right)^2 = x^4 + x^3 + \frac{x^2}{4}$. A tört miatt szorozzunk $4$-gyel: $4y^2 = (2y)^2$ négyzetszám, és $(2x^2 + x)^2 = 4x^4 + 4x^3 + x^2$. A jelöltek a szorításra: $2x^2 + x$ és $2x^2 + x + 1$.</p>
+  <p><strong>Megoldás.</strong> Legyen $y^2 = x^4 + x^3 + x^2 + x + 1$, és $A = 2x^2 + x$. Ekkor $A = x(2x + 1) \ge 0$ minden egész $x$-re, és</p>
+  $$\begin{aligned}
+  4y^2 - A^2 &= 3x^2 + 4x + 4,\\
+  (A+1)^2 - 4y^2 &= x^2 - 2x - 3\\
+  &= (x - 3)(x + 1).
+  \end{aligned}$$
+  <p>Az első különbség mindig pozitív, mert $3x^2 + 4x + 4 = 2x^2 + (x + 2)^2 \gt 0$. A második pozitív, ha $x \gt 3$ vagy $x \lt -1$ (ekkor $(x-3)(x+1) \gt 0$). Ilyenkor $A^2 \lt (2y)^2 \lt (A+1)^2$, ami a szorítás szerint lehetetlen.</p>
+  <p>Már csak $x \in \{-1, 0, 1, 2, 3\}$ marad. Behelyettesítve: $x = -1$: $1$; $x = 0$: $1$; $x = 1$: $5$; $x = 2$: $31$; $x = 3$: $121 = 11^2$. A kifejezés tehát pontosan $x = -1$, $0$, $3$ esetén négyzetszám.</p>
+  <p><strong>Mire figyeljünk?</strong> A szorítás csak „elég nagy” $|x|$-re működik. A kimaradó kis eseteket mindig végig kell próbálni – itt találtuk meg a nem nyilvánvaló $x = 3$ megoldást.</p>
+</div>
+
+<h2>Relatív prím tényezők</h2>
+<p>Ha egy szorzatról tudjuk, hogy négyzetszám, a tényezőkről általában semmit sem mondhatunk ($2 \cdot 8 = 16$). Ha viszont a tényezők relatív prímek, a helyzet egészen más.</p>
+
+<div class="box lemma" data-title="relatív prím tényezők">
+  <p>Legyenek $a$, $b$ pozitív egészek, $\lnko(a;\,b) = 1$, és $k \ge 2$ egész. Ha $ab = c^k$ valamilyen $c$ pozitív egészre, akkor $a$ és $b$ is $k$-adik hatvány. Speciálisan: ha $ab = c^2$ és $\lnko(a;\,b) = 1$, akkor $a$ és $b$ négyzetszám.</p>
+</div>
+<div class="box proof">
+  <p>A pozitivitás nem jelent megszorítást: ha $ab = c^k$ valamilyen $c$ egészre, akkor $c \ne 0$ (mert $ab \gt 0$); páros $k$-ra $c$ helyett $|c|$-t vehetjük, hiszen $|c|^k = c^k$, páratlan $k$-ra pedig $c^k = ab \gt 0$ miatt eleve $c \gt 0$. Ha $c = 1$, akkor $a = b = 1$, és kész. Különben a számelmélet alaptétele szerint írjuk fel $c$ prímtényezős alakját: $c = p_1^{e_1} \cdots p_r^{e_r}$. Ekkor $ab = c^k = p_1^{ke_1} \cdots p_r^{ke_r}$. Egy $p_i$ prím nem oszthatja $a$-t és $b$-t egyszerre, mert $\lnko(a;\,b) = 1$. Ezért a $p_i^{ke_i}$ prímhatvány teljes egészében $a$-ban vagy teljes egészében $b$-ben van. Így $a$ prímtényezős alakjában minden kitevő $k$-val osztható ($a$ néhány $p_i^{ke_i}$ szorzata), tehát $a = u^k$, ahol $u$ a megfelelő $p_i^{e_i}$-k szorzata; ugyanígy $b = v^k$.</p>
+</div>
+
+<div class="box cor" data-title="ha a tényezők nem relatív prímek">
+  <p>Ha $ab = c^2$ ($a, b \gt 0$) és $\lnko(a;\,b) = d$, akkor $a = d\,u^2$ és $b = d\,v^2$ valamilyen relatív prím $u$, $v$ pozitív egészekre.</p>
+</div>
+<div class="box proof">
+  <p>Legyen $a = d a'$, $b = d b'$, ahol $\lnko(a';\,b') = 1$. Ekkor $d^2 a' b' = c^2$, tehát $d^2 \mid c^2$, és a prímtényezős alak kitevőit összevetve $d \mid c$. Így $a'b' = (c/d)^2$, és a lemma szerint $a' = u^2$, $b' = v^2$.</p>
+</div>
+
+<div class="box warn">
+  <p>A lemma pozitív számokról szól. Negatív tényezőknél előjel is kerülhet: $(-1)\cdot(-4) = 4$, és sem $-1$, sem $-4$ nem négyzetszám (csak $-1$-szerese annak). Ha a tényezők előjele nem biztos, külön kell kezelni: $a = \pm u^2$, $b = \pm v^2$ azonos előjellel.</p>
+</div>
+
+<p>A módszer kulcslépése mindig ugyanaz: <strong>bizonyítsuk be, hogy a tényezők relatív prímek</strong>. Ehhez a <a href="../4/4-szamelmelet-01.html">korábban tanult</a> szabályt használjuk: egy közös osztó a tényezők minden egész együtthatós kombinációját is osztja. Például $\lnko(n;\,n+1) = 1$, mert egy közös osztó osztja a különbségüket, $1$-et; és $\lnko(x;\,x^2+1) = 1$, mert egy közös osztó osztja $(x^2 + 1) - x\cdot x = 1$-et.</p>
+
+<div class="box example" data-title="$y^2 = x^3 + x$">
+  <p><strong>Feladat.</strong> Oldjuk meg az egészek körében: $y^2 = x^3 + x$.</p>
+  <p><strong>Megoldás.</strong> A jobb oldal $x(x^2 + 1)$. Ha $x \lt 0$, ez negatív, nem lehet négyzetszám. Ha $x = 0$, akkor $y = 0$. Legyen $x \ge 1$. Ekkor $x$ és $x^2 + 1$ pozitív, relatív prímek (lásd fent), és a szorzatuk négyzetszám, tehát a lemma szerint mindkettő négyzetszám. De $x^2 + 1$ négyzetszám nem lehet, mert $x \ge 1$-re</p>
+  $$x^2 \lt x^2 + 1 \lt (x + 1)^2.$$
+  <p>Az egyetlen megoldás tehát $(0;\,0)$. Figyeljük meg, hogy a lemma után egy szorítás zárta le a bizonyítást.</p>
+</div>
+
+<div class="box example" data-title="három szomszédos szám szorzata nem négyzetszám">
+  <p><strong>Feladat.</strong> Bizonyítsuk be, hogy három egymást követő pozitív egész szorzata sosem négyzetszám.</p>
+  <p><strong>Hogyan jöhetünk rá?</strong> Az $n(n+1)(n+2)$ szorzatban a középső tényező relatív prím a két szélsőhöz. Ha a középsőt „leválasztjuk”, a másik rész $n(n+2) = (n+1)^2 - 1$, és ennek négyzetszám voltát szorítással kizárhatjuk.</p>
+  <p><strong>Megoldás.</strong> Tegyük fel, hogy $n(n+1)(n+2) = m^2$, $n \ge 1$. Mivel $\lnko(n+1;\,n) = 1$ és $\lnko(n+1;\,n+2) = 1$, az $n + 1$ relatív prím az $n(n+2)$ szorzathoz is (egy közös prímosztó osztaná $n$-et vagy $n+2$-t). A lemma szerint $n + 1 = a^2$ és $n(n+2) = b^2$ valamilyen pozitív $a$, $b$ egészekre. De</p>
+  $$n(n+2) = (n+1)^2 - 1,$$
+  <p>és $n \ge 1$-re $n^2 \lt n^2 + 2n \lt (n+1)^2$, tehát $n(n+2)$ két szomszédos négyzetszám közé esik, nem lehet négyzetszám. Ellentmondás.</p>
+</div>
+
+<div class="box history">
+  <p>Paul Erdős és John Selfridge 1975-ben bebizonyította a sokkal mélyebb általánosítást: <em>akárhány</em> (legalább két) egymást követő pozitív egész szorzata sosem teljes hatvány. A két- és háromtényezős esetet, mint láttuk, elemi eszközökkel is el lehet intézni.</p>
+</div>
+
+<h2>Végtelen leszállás</h2>
+<p>Térjünk vissza a bevezető (b) egyenletéhez. A módszer neve Pierre de Fermat-tól származik (<em>descente infinie</em>), aki ezzel több híres tételét bizonyította.</p>
+
+<div class="box example" data-title="$x^2 + y^2 = 3z^2$">
+  <p><strong>Feladat.</strong> Bizonyítsuk be, hogy az $x^2 + y^2 = 3z^2$ egyenletnek a $(0;\,0;\,0)$-n kívül nincs egész megoldása.</p>
+  <p><strong>Hogyan jöhetünk rá?</strong> A jobb oldal osztható $3$-mal. Négyzetszám modulo $3$ csak $0$ vagy $1$, így $x^2 + y^2 \equiv 0 \pmod 3$ csak úgy lehet, ha mindkét tag $0$. Ekkor viszont $9$ osztja a bal oldalt, és ebből $z$ is osztható $3$-mal: a megoldást el lehet osztani $3$-mal.</p>
+  <p><strong>Megoldás.</strong> <em>1. lépés: minden megoldás „osztható” $3$-mal.</em> Legyen $(x;\,y;\,z)$ egész megoldás. Modulo $3$: $x^2 + y^2 \equiv 0$. A lehetséges maradékok $0 + 0$, $0 + 1$, $1 + 1$, ezért csak $x^2 \equiv y^2 \equiv 0$ lehet, azaz $3 \mid x$ és $3 \mid y$. Legyen $x = 3x_1$, $y = 3y_1$. Ekkor $9(x_1^2 + y_1^2) = 3z^2$, tehát $z^2 = 3(x_1^2 + y_1^2)$, azaz $3 \mid z^2$, így $3 \mid z$; legyen $z = 3z_1$. Behelyettesítve és $9$-cel osztva</p>
+  $$x_1^2 + y_1^2 = 3z_1^2.$$
+  <p>Tehát $(x/3;\,y/3;\,z/3)$ is egész megoldás.</p>
+  <p><em>2. lépés: a leszállás.</em> Tegyük fel, hogy van nem csupa nulla megoldás. Ekkor $z \ne 0$ (ha $z = 0$, akkor $x^2 + y^2 = 0$ miatt $x = y = 0$). A nem csupa nulla megoldások közül válasszuk azt, amelyben $|z|$ a legkisebb pozitív egész. Az 1. lépés szerint $(x/3;\,y/3;\,z/3)$ is megoldás, nem csupa nulla, és $0 \lt |z/3| \lt |z|$ – ellentmondás a választással.</p>
+</div>
+
+<div class="box method" data-title="a végtelen leszállás két megfogalmazása">
+  <ul>
+    <li><strong>Legkisebb ellenpélda:</strong> tegyük fel, hogy van (nemtriviális) megoldás; válasszunk egy olyat, amelyben egy jól választott pozitív egész „méret” (pl. $|z|$ vagy $|x| + |y| + |z|$) a lehető legkisebb; mutassunk egy még kisebb méretű megoldást. Ez ellentmondás, mert a pozitív egészek minden nemüres halmazának van legkisebb eleme.</li>
+    <li><strong>Leszálló sorozat:</strong> egy megoldásból végtelen sok megoldást gyártunk, amelyek mérete szigorúan csökkenő pozitív egészekből álló sorozat: $|z| \gt |z/3| \gt |z/9| \gt \ldots \gt 0$. Ilyen végtelen sorozat nincs.</li>
+  </ul>
+  <p>A két forma ugyanazt mondja. A nehéz rész mindig a <em>leszálló lépés</em>: hogyan kapunk egy megoldásból kisebbet. A leggyakoribb eszköz egy maradékvizsgálat, amely megmutatja, hogy minden ismeretlen osztható ugyanazzal a $p$ számmal, és a $p$-vel való osztás után az egyenlet alakja nem változik.</p>
+</div>
+
+<div class="box note">
+  <p>Miért nem működik ugyanez a bevezető (c) egyenletére, $x^2 + y^2 = 2z^2$-re? Mert ott a maradékvizsgálat nem kényszeríti ki az oszthatóságot: modulo $2$ az $x^2 + y^2 \equiv 0$ teljesülhet úgy is, hogy $x$ és $y$ páratlan ($1 + 1 = 2$). A leszálló lépés elakad – és valóban, $(1;\,1;\,1)$ megoldás. A leszállásnál mindig ellenőrizd, hogy a kongruencia <em>tényleg</em> csak az oszthatóságot engedi-e meg.</p>
+</div>
+
+<p>A leszállás egyik közvetlen következménye: az $x^2 = 3z^2$ egyenletnek sincs nemtriviális egész megoldása ($y = 0$ eset), vagyis $\sqrt 3$ nem racionális szám. A $\sqrt2$ irracionalitásának ismert bizonyítása is egyfajta leszállás: ha $x^2 = 2z^2$, akkor $x$ páros, majd $z$ is páros, és a megoldást $2$-vel osztva újabb megoldást kapunk.</p>
+
+<h2>Számjegyes feladatok</h2>
+<p>Sok versenyfeladat egy szám számjegyeiről szól. Ilyenkor a döntő lépés, hogy a számot a <a href="../3/3-szamelmelet-02.html">helyiértékes alakban</a> írjuk fel, és így a számjegyekre vonatkozó feltételből egyenlet lesz.</p>
+
+<div class="box def" data-title="számjegyösszeg, csupa egyesből álló szám">
+  <p>Ha az $n$ pozitív egész tízes számrendszerbeli alakja $\overline{a_k a_{k-1} \ldots a_1 a_0}$, azaz</p>
+  $$n = a_k 10^k + a_{k-1} 10^{k-1} + \ldots + a_1 \cdot 10 + a_0,$$
+  <p>ahol $0 \le a_i \le 9$ és $a_k \ne 0$, akkor $n$ <strong>számjegyösszege</strong> $S(n) = a_k + a_{k-1} + \ldots + a_0$.</p>
+  <p>A $k$ darab $1$-esből álló számot <strong>csupa egyesből álló számnak</strong> (angol szóval <em>repunit</em>-nak) nevezzük, jele $R_k$:</p>
+  $$R_k = \underbrace{11\ldots1}_{k} = \frac{10^k - 1}{9}.$$
+</div>
+<p>A képlet onnan jön, hogy $9R_k = \underbrace{99\ldots9}_{k} = 10^k - 1$. A $10^k = 9R_k + 1$ alak a számjegyes feladatokban a legfontosabb fogás: egy csupa egyforma jegyből álló szám ($\overline{dd\ldots d} = d\,R_k$) és egy $10$-hatvány is $R_k$-val fejezhető ki, és a feladat egy $R_k$-ban algebrai azonossággá válik.</p>
+
+<div class="box thm" data-title="$S(n) \equiv n \pmod 9$">
+  <p>Minden pozitív egész $n$-re $n \equiv S(n) \pmod 9$, tehát $9 \mid n - S(n)$. (Így modulo $3$ is $n \equiv S(n)$.)</p>
+</div>
+<div class="box proof">
+  <p>Mivel $10 \equiv 1 \pmod 9$, a kongruenciák hatványozása szerint $10^i \equiv 1^i = 1 \pmod 9$ minden $i \ge 0$-ra. Így</p>
+  $$\begin{aligned}
+  n &= \sum_{i=0}^{k} a_i 10^i\\
+  &\equiv \sum_{i=0}^{k} a_i \cdot 1 = S(n) \pmod 9.
+  \end{aligned}$$
+</div>
+
+<p>Ez az ismert $9$-es oszthatósági szabály „erősebb” változata: nemcsak az oszthatóságot, hanem a <em>maradékot</em> is megőrzi a számjegyösszeg. Mellette a második fontos eszköz a becslés: egy $k$ jegyű számra</p>
+$$10^{k-1} \le n \lt 10^k \quad\text{és}\quad 1 \le S(n) \le 9k,$$
+<p>vagyis a számjegyösszeg nagyságrendekkel kisebb, mint maga a szám.</p>
+
+<div class="box example" data-title="$n + S(n) + S(S(n)) = 2026$">
+  <p><strong>Feladat.</strong> Van-e olyan pozitív egész $n$, amelyre $n + S(n) + S(S(n)) = 2026$?</p>
+  <p><strong>Megoldás.</strong> A tétel szerint $S(n) \equiv n$ és $S(S(n)) \equiv S(n) \equiv n \pmod 9$, így a bal oldal $\equiv 3n \pmod 9$, tehát mindenképp osztható $3$-mal. A jobb oldal viszont $2026 = 3 \cdot 675 + 1$, nem osztható $3$-mal. Nincs ilyen $n$.</p>
+  <p>(A $2025$-re már van megoldás – lásd a feladatokat.)</p>
+</div>
+
+<div class="box example" data-title="IMO 1975/4">
+  <p><strong>Feladat.</strong> Legyen $A$ a $4444^{4444}$ szám számjegyeinek összege, $B$ pedig az $A$ számjegyeinek összege. Mennyi a $B$ számjegyeinek összege?</p>
+  <p><strong>Hogyan jöhetünk rá?</strong> A számot kiszámolni reménytelen (több mint $16\,000$ jegyű). De a számjegyösszeg minden lépésben megőrzi a $9$-es maradékot, és közben drasztikusan csökkenti a nagyságrendet. Ha a végeredményre elég kicsi felső korlátot találunk, a $9$-es maradék már egyértelműen meghatározza.</p>
+  <p><strong>Megoldás.</strong> <em>Becslés.</em> $4444 \lt 10^4$, ezért $4444^{4444} \lt 10^{17\,776}$, tehát a szám legfeljebb $17\,776$ jegyű, és</p>
+  $$A \le 9 \cdot 17\,776 = 159\,984.$$
+  <p>Az $A$ így legfeljebb hatjegyű, és ha hatjegyű, az első jegye $1$; ezért $B = S(A) \le 1 + 5 \cdot 9 = 46$. A $46$-nál nem nagyobb pozitív egészek közül a legnagyobb számjegyösszegű a $39$, így $S(B) \le 3 + 9 = 12$.</p>
+  <p><em>Maradék.</em> $4444 \equiv 4 + 4 + 4 + 4 = 16 \equiv 7 \pmod 9$, és $7^3 = 343 = 38 \cdot 9 + 1 \equiv 1 \pmod 9$. Mivel $4444 = 3 \cdot 1481 + 1$,</p>
+  $$\begin{aligned}
+  4444^{4444} &\equiv 7^{4444} = (7^3)^{1481} \cdot 7\\
+  &\equiv 7 \pmod 9.
+  \end{aligned}$$
+  <p><em>Összerakás.</em> $S(B) \equiv B \equiv A \equiv 4444^{4444} \equiv 7 \pmod 9$, és $1 \le S(B) \le 12$. Az $1$ és $12$ között csak a $7$ ad $7$ maradékot, így a keresett szám $7$.</p>
+</div>
+
+<div class="box example" data-title="csupa egyesből álló számok">
+  <p><strong>a)</strong> Bizonyítsuk be, hogy $k \ge 2$ esetén $R_k$ nem négyzetszám.</p>
+  <p><strong>Megoldás.</strong> $R_k = 100 \cdot R_{k-2} + 11$ (ha $k = 2$, akkor $R_0 = 0$), és $100$ osztható $4$-gyel, így $R_k \equiv 11 \equiv 3 \pmod 4$. Négyzetszám modulo $4$ csak $0$ vagy $1$ lehet.</p>
+  <p><strong>b)</strong> Bizonyítsuk be, hogy az $\underbrace{11\ldots1}_{n}\underbrace{22\ldots2}_{n}$ szám két szomszédos egész szorzata.</p>
+  <p><strong>Megoldás.</strong> A szám első fele $R_n \cdot 10^n$, a második fele $2R_n$. A $10^n = 9R_n + 1$ helyettesítéssel</p>
+  $$\begin{aligned}
+  R_n \cdot 10^n + 2R_n &= R_n(9R_n + 3)\\
+  &= 3R_n\,(3R_n + 1).
+  \end{aligned}$$
+  <p>Itt $3R_n = \underbrace{33\ldots3}_{n}$, és a szám $\underbrace{33\ldots3}_{n} \cdot \underbrace{33\ldots3}_{n-1}4$. Például $1122 = 33 \cdot 34$ és $111\,222 = 333 \cdot 334$.</p>
+</div>
+
+<div class="box method" data-title="számjegyes feladatok">
+  <ul>
+    <li>Írd fel a számot helyiértékes alakban; az ismeretlen számjegyek $0$ és $9$ közé eső egészek (az első nem $0$).</li>
+    <li>Csupa egyforma jegyből álló szakasz: $d\,R_k$; eltolás: $10^k$-nal szorzás; és $10^k = 9R_k + 1$.</li>
+    <li>Számjegyösszeg: modulo $9$ (és $3$) megőrzi a maradékot; a $11$-es oszthatósághoz a váltakozó összeg kell.</li>
+    <li>Becsüld a jegyek számát: $S(n) \le 9k$, $n \ge 10^{k-1}$. Ez gyakran véges sok esetre szűkít.</li>
+  </ul>
+</div>
+
+<h2>Gyakori hibák</h2>
+<div class="box warn" data-title="relatív prímség nélkül">
+  <p>„$ab$ négyzetszám, tehát $a$ és $b$ is az” – csak akkor igaz, ha $a$, $b$ pozitív és relatív prím. A relatív prímséget mindig <em>bizonyítani</em> kell (közös osztó a kombinációkat is osztja), és ha nem teljesül, a $d\,u^2$, $d\,v^2$ alakot kell használni.</p>
+</div>
+<div class="box warn" data-title="a szorítás kis esetei">
+  <p>A szorítás általában csak elég nagy $|x|$-re igaz. A kimaradó kis értékeket végig kell próbálni – a megoldások éppen ott vannak (mint az $x = 3$ az $x^4 + x^3 + x^2 + x + 1$ példában). Figyelj arra is, hogy mindkét egyenlőtlenség <em>szigorú</em> legyen, és hogy a „szomszédos négyzetek” alapja nemnegatív legyen.</p>
+</div>
+<div class="box warn" data-title="a moduláris vizsgálat iránya">
+  <p>Egy modulus szerinti maradékvizsgálat csak <em>kizárni</em> tud. Ha egy modulus szerint az egyenlet megoldható, abból még nem következik, hogy egészekben is az: $a^3 + b^3 + 4 = c^3$ modulo $7$ „megoldható”, mégsincs egész megoldása.</p>
+</div>
+<div class="box warn" data-title="a végtelen leszállás buktatói">
+  <p>A triviális megoldást (pl. $(0;\,0;\,0)$) külön kell kezelni: ott a „méret” $0$, és a $3$-mal osztás ugyanazt adja. A „méret” legyen pozitív egész, és a leszálló lépésben <em>szigorúan</em> csökkenjen.</p>
+</div>
+<div class="box warn" data-title="számjegyösszeg és maradék">
+  <p>$S(n) \equiv n$ csak modulo $9$ (és $3$) igaz, más modulusra nem: $S(13) = 4$, de $13 \equiv 1 \pmod 4$. Az egyenlőség sem igaz: $S(n)$ és $n$ csak kongruensek.</p>
+</div>
+
+<h2>Feladatok</h2>
+
+<div class="exercise" data-difficulty="1">
+  <p>Hány egész megoldása van a $2xy - 4x + y = 17$ egyenletnek?</p>
+  <div class="check" data-answer="8"></div>
+  <details class="hint"><p>Keresd a $(2x + 1)(y - 2)$ szorzatot: mit kell hozzáadni az egyenlet két oldalához?</p></details>
+  <details class="solution">
+    <p>$(2x + 1)(y - 2) = 2xy - 4x + y - 2$, ezért az egyenlet $(2x + 1)(y - 2) = 15$ alakba írható. A $2x + 1$ páratlan, és a $15$ minden osztója is páratlan, így $2x + 1$ a $15$ bármelyik osztója lehet: $\pm1, \pm3, \pm5, \pm15$. Ez $8$ lehetőség, és mindegyikhez pontosan egy $y$ tartozik:</p>
+    <p>$(x;\,y) = (0;\,17),\allowbreak\ (1;\,7),\allowbreak\ (2;\,5),\allowbreak\ (7;\,3),\allowbreak\ (-1;\,-13),\allowbreak\ (-2;\,-3),\allowbreak\ (-3;\,-1),\allowbreak\ (-8;\,1)$.</p>
+    <p>Például $(7;\,3)$: $42 - 28 + 3 = 17$. Összesen $8$ megoldás.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="1">
+  <p>Legkevesebb hány tagra van szükség, ha a $79$-et pozitív egészek negyedik hatványainak összegeként akarjuk felírni?</p>
+  <div class="check" data-answer="19"></div>
+  <details class="hint"><p>Mely negyedik hatványok kisebbek $79$-nél?</p></details>
+  <details class="solution">
+    <p>A szóba jövő negyedik hatványok: $1$, $16$ ($3^4 = 81 \gt 79$). Ha $a$ darab $16$-ot és $b$ darab $1$-et használunk, akkor $16a + b = 79$, és a tagok száma $a + b = 79 - 15a$. Ez annál kisebb, minél nagyobb $a$; a legnagyobb lehetséges érték $a = 4$ ($16 \cdot 5 = 80 \gt 79$). Ekkor $b = 15$, és a tagok száma $19$:</p>
+    $$79 = 4 \cdot 2^4 + 15 \cdot 1^4.$$
+    <p>Ugyanez modulo $16$ gondolkodva: a páratlan negyedik hatványok $\equiv 1$, a párosak $\equiv 0 \pmod{16}$, és $79 \equiv 15 \pmod{16}$, ezért a páratlan tagok száma $15$, $31$, … lehet – legalább $15$. Ha pontosan $15$, akkor ezek mind $1$-ek, a maradék $64$ pedig $16$-osokból áll: további $4$ tag; ha több, akkor a tagok száma már legalább $31$.</p>
+    <p>Érdekesség (Waring problémája): 1986-ban bebizonyították, hogy minden pozitív egész felírható legfeljebb $19$ negyedik hatvány összegeként; a $79$ mutatja, hogy a $19$ nem javítható.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Hány egész megoldása van az $\dfrac1x + \dfrac1y = \dfrac1{12}$ egyenletnek? (Az $(x;\,y)$ rendezett párokat számoljuk; $x$ és $y$ nem lehet $0$.)</p>
+  <div class="check" data-answer="29"></div>
+  <details class="hint"><p>Alakítsd át $(x - 12)(y - 12) = 144$ alakra, és vedd figyelembe a negatív osztókat is! Melyik osztópár ad $x = 0$-t vagy $y = 0$-t?</p></details>
+  <details class="solution">
+    <p>A nevezőkkel szorozva $12y + 12x = xy$, azaz $(x - 12)(y - 12) = 144$. Megfordítva, ha ez teljesül és $x, y \ne 0$, akkor az eredeti egyenlet is (visszaosztva $12xy$-nal). Az $x - 12 = t$ a $144$ tetszőleges (pozitív vagy negatív) osztója lehet, és $y - 12 = 144/t$.</p>
+    <p>Mivel $144 = 2^4 \cdot 3^2$, a pozitív osztók száma $5 \cdot 3 = 15$, a negatívaké szintén $15$: összesen $30$ osztópár. Ezek közül ki kell zárni azt, amelyben $x = 0$ vagy $y = 0$: $x = 0 \iff t = -12$, és ekkor $y - 12 = -12$, azaz $y = 0$ is. Más rossz pár nincs ($y = 0 \iff 144/t = -12 \iff t = -12$). Tehát $30 - 1 = 29$ megoldás van.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Oldd meg az egészek körében: $y^3 = x^3 + 2x^2 + 1$. Add meg a megoldásokban szereplő $x$ értékeket (pontosvesszővel elválasztva)!</p>
+  <div class="check" data-type="set" data-answer="-3;-2;0"></div>
+  <details class="hint"><p>Szorítsd $y^3$-t az $x^3$ és az $(x+1)^3$ közé! Mely $x$ értékekre nem működik a szorítás?</p></details>
+  <details class="solution">
+    <p>$y^3 - x^3 = 2x^2 + 1 \gt 0$, tehát mindig $y^3 \gt x^3$. Továbbá</p>
+    $$\begin{aligned}
+    (x + 1)^3 - y^3 &= (x^3 + 3x^2 + 3x + 1)\\
+    &\quad - (x^3 + 2x^2 + 1)\\
+    &= x^2 + 3x = x(x + 3).
+    \end{aligned}$$
+    <p>Ez pozitív, ha $x \gt 0$ vagy $x \lt -3$. Ilyenkor $x^3 \lt y^3 \lt (x+1)^3$, ami a szorítás szerint lehetetlen. Marad $x \in \{-3, -2, -1, 0\}$:</p>
+    <ul>
+      <li>$x = 0$: $y^3 = 1$, $y = 1$;</li>
+      <li>$x = -1$: $y^3 = -1 + 2 + 1 = 2$, nem köbszám;</li>
+      <li>$x = -2$: $y^3 = -8 + 8 + 1 = 1$, $y = 1$;</li>
+      <li>$x = -3$: $y^3 = -27 + 18 + 1 = -8$, $y = -2$.</li>
+    </ul>
+    <p>A megoldások: $(0;\,1)$, $(-2;\,1)$, $(-3;\,-2)$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="bizonyítás">
+  <p>Bizonyítsd be, hogy négy egymást követő pozitív egész szorzata sosem négyzetszám!</p>
+  <details class="hint"><p>Párosítsd a tényezőket: $n(n+3)$ és $(n+1)(n+2)$. Mi a kapcsolat a kettő között?</p></details>
+  <details class="solution">
+    <p>Legyen $n \ge 1$ és $u = n^2 + 3n$. Ekkor $n(n+3) = u$ és $(n+1)(n+2) = n^2 + 3n + 2 = u + 2$, így</p>
+    $$\begin{aligned}
+    n(n+1)(n+2)(n+3) &= u(u + 2)\\
+    &= (u + 1)^2 - 1.
+    \end{aligned}$$
+    <p>Mivel $u \ge 4 \gt 0$,</p>
+    $$u^2 \lt u^2 + 2u = (u+1)^2 - 1 \lt (u + 1)^2,$$
+    <p>tehát a szorzat két szomszédos négyzetszám közé esik, és nem lehet négyzetszám. (Egyúttal azt is megkaptuk, hogy a szorzathoz $1$-et adva mindig négyzetszámot kapunk: $(n^2 + 3n + 1)^2$.)</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="bizonyítás">
+  <p>Bizonyítsd be, hogy két egymást követő pozitív egész szorzata sosem köbszám! (Azaz az $y(y+1) = x^3$ egyenletnek nincs pozitív egész megoldása.)</p>
+  <details class="hint"><p>Mi $\lnko(y;\,y+1)$? Alkalmazd a relatív prím tényezőkről szóló lemmát $k = 3$-mal, majd szoríts!</p></details>
+  <details class="solution">
+    <p>Tegyük fel, hogy $y(y+1) = x^3$ valamilyen $y$, $x$ pozitív egészekre. Egy közös osztó osztja a különbséget, $(y + 1) - y = 1$-et, ezért $\lnko(y;\,y+1) = 1$. A két tényező pozitív, relatív prím, és a szorzatuk köbszám, így a relatív prím tényezőkről szóló lemma szerint ($k = 3$) mindkettő köbszám: $y = u^3$ és $y + 1 = v^3$ valamilyen $u$, $v$ pozitív egészekre.</p>
+    <p>Ekkor $v^3 = u^3 + 1$, és mivel $u \ge 1$,</p>
+    $$\begin{aligned}
+    u^3 \lt u^3 + 1 &\lt u^3 + 3u^2 + 3u + 1\\
+    &= (u + 1)^3.
+    \end{aligned}$$
+    <p>Tehát $u^3 \lt v^3 \lt (u+1)^3$, ami a szorítás szerint lehetetlen. Ellentmondás, így két egymást követő pozitív egész szorzata nem lehet köbszám.</p>
+    <p>(Másképp mondva: két pozitív köbszám különbsége sosem $1$. A pozitivitás kell: $y = -1$ vagy $y = 0$ esetén a szorzat $0 = 0^3$.)</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="Balkán MO 1998">
+  <p>Bizonyítsd be, hogy az $y^2 = x^5 - 4$ egyenletnek nincs egész megoldása!</p>
+  <details class="hint"><p>Egy ötödik és egy második hatvány szerepel; a táblázat szerint melyik modulus „szegényíti” az ötödik hatványokat? Nézd meg a négyzetszámokat is ugyanott!</p></details>
+  <details class="solution">
+    <p>Vizsgáljuk modulo $11$. A $0, \pm1, \pm2, \ldots, \pm5$ teljes maradékrendszeren az ötödik hatványok (elég a pozitívakat nézni, mert $(-r)^5 = -r^5$):</p>
+    $$\begin{gathered}
+    1^5 = 1,\quad 2^5 = 32 \equiv -1,\quad 3^5 = 243 \equiv 1,\\
+    4^5 = 1024 \equiv 1,\quad 5^5 = 3125 \equiv 1.
+    \end{gathered}$$
+    <p>(Például $3^5 = 243 = 22 \cdot 11 + 1$, $4^5 = (2^5)^2 \equiv (-1)^2$, $5^5 = 3125 = 284 \cdot 11 + 1$.) Tehát $x^5 \equiv 0$ vagy $\pm 1 \pmod{11}$, és így</p>
+    $$x^5 - 4 \equiv -4,\ -3,\ -5 \equiv 7,\ 8,\ 6 \pmod{11}.$$
+    <p>A négyzetszámok maradékai modulo $11$: $0^2 = 0$, $1$, $4$, $9$, $16 \equiv 5$, $25 \equiv 3$, azaz $\{0, 1, 3, 4, 5, 9\}$. A $6$, $7$, $8$ egyike sincs köztük, így nincs megoldás.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="bizonyítás">
+  <p>Bizonyítsd be, hogy minden $n \ge 1$ egészre a $\underbrace{44\ldots4}_{n}\underbrace{88\ldots8}_{n-1}9$ szám négyzetszám! (Például $49 = 7^2$, $4489 = 67^2$, $444\,889 = 667^2$.)</p>
+  <details class="hint"><p>Írd fel a számot $R_n$ segítségével, és használd a $10^n = 9R_n + 1$ helyettesítést!</p></details>
+  <details class="solution">
+    <p>A szám $2n$ jegyű. Az első $n$ jegy $4R_n \cdot 10^n$-t ad. Az utolsó $n$ jegy $\underbrace{88\ldots8}_{n-1}9 = 8R_n + 1$ (a csupa $8$-as $n$ jegyű számhoz $1$-et adunk). Így a szám</p>
+    $$\begin{aligned}
+    N &= 4R_n \cdot 10^n + 8R_n + 1\\
+    &= 4R_n(9R_n + 1) + 8R_n + 1\\
+    &= 36R_n^2 + 12R_n + 1 = (6R_n + 1)^2.
+    \end{aligned}$$
+    <p>Itt $6R_n + 1 = \underbrace{66\ldots6}_{n-1}7$, összhangban a példákkal.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Mely pozitív egész $n$ számokra teljesül $n + S(n) + S(S(n)) = 2025$? (Pontosvesszővel elválasztva add meg mindet!)</p>
+  <div class="check" data-type="set" data-answer="1989;1995;2007;2013"></div>
+  <details class="hint"><p>Először becsüld meg, mennyivel lehet $n$ kisebb $2025$-nél; aztán használd, hogy a bal oldal $\equiv 3n \pmod 9$.</p></details>
+  <details class="solution">
+    <p><em>Becslés.</em> $n \lt 2025$, így $n \le 2024$. Egy $2024$-nél nem nagyobb pozitív egész számjegyösszege legfeljebb $1 + 9 + 9 + 9 = 28$ (az $1999$-é), és egy $28$-nál nem nagyobb pozitív egészé legfeljebb $1 + 9 = 10$ (a $19$-é). Tehát $S(n) + S(S(n)) \le 38$, és $n \ge 2025 - 38 = 1987$.</p>
+    <p><em>Maradék.</em> A bal oldal $\equiv 3n \pmod 9$, a jobb oldal $2025 = 225 \cdot 9 \equiv 0$. Ebből $9 \mid 3n$, azaz $3 \mid n$.</p>
+    <p><em>Végigpróbálás.</em> A $3$-mal osztható számok $1987$ és $2024$ között:</p>
+    <table class="compact">
+      <tr><th>$n$</th><th>$S(n)$</th><th>$S(S(n))$</th><th>összeg</th></tr>
+      <tr><td>$1989$</td><td>$27$</td><td>$9$</td><td>$\mathbf{2025}$</td></tr>
+      <tr><td>$1992$</td><td>$21$</td><td>$3$</td><td>$2016$</td></tr>
+      <tr><td>$1995$</td><td>$24$</td><td>$6$</td><td>$\mathbf{2025}$</td></tr>
+      <tr><td>$1998$</td><td>$27$</td><td>$9$</td><td>$2034$</td></tr>
+      <tr><td>$2001$</td><td>$3$</td><td>$3$</td><td>$2007$</td></tr>
+      <tr><td>$2004$</td><td>$6$</td><td>$6$</td><td>$2016$</td></tr>
+      <tr><td>$2007$</td><td>$9$</td><td>$9$</td><td>$\mathbf{2025}$</td></tr>
+      <tr><td>$2010$</td><td>$3$</td><td>$3$</td><td>$2016$</td></tr>
+      <tr><td>$2013$</td><td>$6$</td><td>$6$</td><td>$\mathbf{2025}$</td></tr>
+      <tr><td>$2016$</td><td>$9$</td><td>$9$</td><td>$2034$</td></tr>
+      <tr><td>$2019$</td><td>$12$</td><td>$3$</td><td>$2034$</td></tr>
+      <tr><td>$2022$</td><td>$6$</td><td>$6$</td><td>$2034$</td></tr>
+    </table>
+    <p>A megoldások: $n = 1989$, $1995$, $2007$, $2013$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="bizonyítás">
+  <p>Bizonyítsd be, hogy az $x^3 + 2y^3 = 4z^3$ egyenletnek a $(0;\,0;\,0)$-n kívül nincs egész megoldása!</p>
+  <details class="hint"><p>Paritás: melyik ismeretlen biztosan páros? Helyettesítsd be $2x_1$-et, és nézd meg újra!</p></details>
+  <details class="solution">
+    <p><em>Leszálló lépés.</em> Legyen $(x;\,y;\,z)$ egész megoldás. A jobb oldal és $2y^3$ páros, így $x^3$ páros, tehát $x$ páros: $x = 2x_1$. Behelyettesítve $8x_1^3 + 2y^3 = 4z^3$, $2$-vel osztva</p>
+    $$4x_1^3 + y^3 = 2z^3.$$
+    <p>Most $y^3$ páros, tehát $y = 2y_1$, és $4x_1^3 + 8y_1^3 = 2z^3$, azaz $2x_1^3 + 4y_1^3 = z^3$. Így $z$ is páros: $z = 2z_1$, és $2x_1^3 + 4y_1^3 = 8z_1^3$, vagyis</p>
+    $$x_1^3 + 2y_1^3 = 4z_1^3.$$
+    <p>Tehát $(x/2;\,y/2;\,z/2)$ is egész megoldás. (Az egyenlet három „körben”, ciklikusan visszaáll az eredeti alakra.)</p>
+    <p><em>Leszállás.</em> Tegyük fel, hogy van nem csupa nulla megoldás, és válasszuk azt, amelyben $|x| + |y| + |z|$ a legkisebb pozitív egész. Ekkor $(x/2;\,y/2;\,z/2)$ is nem csupa nulla egész megoldás, és a mérete a fele – ellentmondás. Csak a $(0;\,0;\,0)$ marad.</p>
+    <p>(Mellékesen: a $z = 0$ eset szerint $x^3 = -2y^3$-nak sincs nemtriviális egész megoldása, tehát $\sqrt[3]{2}$ irracionális.)</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="IMO 1960/1">
+  <p>Melyek azok a háromjegyű $N$ számok, amelyek oszthatók $11$-gyel, és $N/11$ egyenlő $N$ számjegyei négyzetének összegével? (Pontosvesszővel elválasztva add meg mindet!)</p>
+  <div class="check" data-type="set" data-answer="550;803"></div>
+  <details class="hint"><p>Ha $N = \overline{abc}$, akkor $11 \mid N \iff 11 \mid a - b + c$. Milyen értékeket vehet fel $a - b + c$? Mindkét esetben egy $a$-ban másodfokú egyenletet kapsz; a diszkrimináns előjele korlátozza $c$-t.</p></details>
+  <details class="solution">
+    <p>Legyen $N = 100a + 10b + c$, $1 \le a \le 9$, $0 \le b, c \le 9$. A $11$-es oszthatósági szabály szerint $11 \mid a - b + c$. Mivel $-8 \le a - b + c \le 18$, csak $a - b + c = 0$ vagy $11$ lehet.</p>
+    <p><strong>1. eset: $b = a + c$.</strong> Ekkor $N = 110a + 11c$, $N/11 = 10a + c$, és a feltétel</p>
+    $$\begin{aligned}
+    10a + c &= a^2 + (a + c)^2 + c^2\\
+    &= 2a^2 + 2ac + 2c^2.
+    \end{aligned}$$
+    <p>A jobb oldal páros, így $c$ páros. Rendezve, $a$-ban másodfokú egyenlet: $2a^2 + (2c - 10)a + (2c^2 - c) = 0$. Valós gyök csak akkor van, ha a diszkrimináns negyede nemnegatív:</p>
+    $$\begin{aligned}
+    (c - 5)^2 - 2(2c^2 - c) &= -3c^2 - 8c + 25\\
+    &\ge 0,
+    \end{aligned}$$
+    <p>ami $c \ge 0$ mellett csak $c \le 1$-re teljesül ($c = 2$: $-12 - 16 + 25 \lt 0$). A $c$ páros, tehát $c = 0$, és $2a^2 - 10a = 0$, $a = 5$, $b = 5$: $N = 550$.</p>
+    <p><strong>2. eset: $b = a + c - 11$</strong> (ehhez $a + c \ge 11$ kell). Ekkor $N = 110a + 11c - 110$, $N/11 = 10a + c - 10$, és a feltétel</p>
+    $$10a + c - 10 = a^2 + (a + c - 11)^2 + c^2.$$
+    <p>Paritás: $t^2 \equiv t \pmod 2$ miatt a jobb oldal $\equiv a + (a + c - 11) + c \equiv 1 \pmod 2$, a bal oldal $\equiv c$, tehát $c$ páratlan. Kifejtve és rendezve:</p>
+    $$2a^2 + (2c - 32)a + (2c^2 - 23c + 131) = 0.$$
+    <p>A diszkrimináns negyede: $(c - 16)^2 - 2(2c^2 - 23c + 131) = -3c^2 + 14c - 6$. Ez $c = 0$-ra és $c \ge 5$-re negatív ($c = 5$: $-75 + 70 - 6 \lt 0$, és nagyobb $c$-re még kisebb), így $1 \le c \le 4$, és $c$ páratlan: $c \in \{1, 3\}$.</p>
+    <ul>
+      <li>$c = 1$: $2a^2 - 30a + 110 = 0$, azaz $a^2 - 15a + 55 = 0$, a diszkrimináns $225 - 220 = 5$ nem négyzetszám, nincs egész gyök.</li>
+      <li>$c = 3$: $2a^2 - 26a + 80 = 0$, azaz $a^2 - 13a + 40 = (a - 5)(a - 8) = 0$. Az $a + c \ge 11$ feltétel miatt $a = 8$, és $b = 8 + 3 - 11 = 0$: $N = 803$.</li>
+    </ul>
+    <p><strong>Ellenőrzés.</strong> $550/11 = 50 = 5^2 + 5^2 + 0^2$ és $803/11 = 73 = 8^2 + 0^2 + 3^2$. A megoldások: $550$ és $803$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="3">
+  <p>Keresd meg az összes olyan $x$, $y$, $z$ pozitív egészet, amelyre $2^x + 3^y = z^2$! Add meg $z$ értékét!</p>
+  <div class="check" data-answer="5" data-label="$z=$"></div>
+  <details class="hint"><p>Modulo $3$ és modulo $4$ vizsgálva mutasd meg, hogy $x$ és $y$ is páros. Ezután $2^x = z^2 - 3^y$ két négyzet különbsége!</p></details>
+  <details class="solution">
+    <p><em>$x$ páros.</em> Modulo $3$ (mivel $y \ge 1$): $z^2 \equiv 2^x \equiv (-1)^x$. Négyzetszám modulo $3$ csak $0$ vagy $1$, és $(-1)^x \not\equiv 0$, tehát $(-1)^x = 1$, azaz $x$ páros; így $x \ge 2$.</p>
+    <p><em>$y$ páros.</em> Mivel $x \ge 2$, modulo $4$: $z^2 \equiv 3^y \equiv (-1)^y$. Négyzetszám modulo $4$ csak $0$ vagy $1$, ezért $y$ páros.</p>
+    <p><em>Szorzattá alakítás.</em> Legyen $x = 2a$, $y = 2b$ ($a, b \ge 1$). Ekkor</p>
+    $$2^{2a} = z^2 - 3^{2b} = (z - 3^b)(z + 3^b).$$
+    <p>A két tényező pozitív (a szorzatuk és a második is az), és szorzatuk $2$-hatvány, tehát a számelmélet alaptétele szerint mindkettő $2$-hatvány: $z - 3^b = 2^s$, $z + 3^b = 2^t$, ahol $s \lt t$ és $s + t = 2a$. Kivonva:</p>
+    $$2 \cdot 3^b = 2^t - 2^s = 2^s(2^{t-s} - 1).$$
+    <p>A jobb oldalon $2^{t-s} - 1$ páratlan, a bal oldalon a $2$ kitevője $1$, ezért $s = 1$, és $3^b = 2^{t-1} - 1$, ahol $t = 2a - 1$. Így</p>
+    $$3^b = 2^{2a-2} - 1 = (2^{a-1} - 1)(2^{a-1} + 1).$$
+    <p>A második tényező pozitív, és a szorzat is, így az első is pozitív. A két tényező szorzata $3$-hatvány, tehát mindkettő $3$-hatvány, és a különbségük $2$. A $3$-hatványok közül csak az $1$ és a $3$ különbsége $2$ (ha mindkettő legalább $3$, a különbségük osztható $3$-mal). Tehát $2^{a-1} - 1 = 1$, $a = 2$, és $3^b = 3$, $b = 1$.</p>
+    <p>Az egyetlen megoldás $x = 4$, $y = 2$, $z = 5$: $16 + 9 = 25$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="bizonyítás">
+  <p>Bizonyítsd be, hogy az $x^2 + y^2 + z^2 = 2xyz$ egyenletnek egyetlen egész megoldása a $(0;\,0;\,0)$!</p>
+  <details class="hint"><p>Általánosíts: vizsgáld az $x^2 + y^2 + z^2 = 2^k xyz$ egyenletet ($k \ge 1$), és mutasd meg modulo $4$, hogy minden megoldásban mindhárom szám páros. Mi lesz a $2$-vel osztott számokra az egyenlet?</p></details>
+  <details class="solution">
+    <p><em>Segédállítás.</em> Legyen $k \ge 1$, és $x^2 + y^2 + z^2 = 2^k xyz$. Ekkor $x$, $y$, $z$ mind páros.</p>
+    <p>A jobb oldal páros, így a bal oldal is; ezért a páratlan számok száma $x, y, z$ között $0$ vagy $2$. Ha pontosan kettő páratlan, akkor modulo $4$ a bal oldal $1 + 1 + 0 = 2$, a jobb oldalon viszont $xyz$ páros (van páros tényező), tehát $2^k xyz$ osztható $2^{k+1} \ge 4$-gyel – ellentmondás. Így mindhárom páros.</p>
+    <p><em>Leszálló lépés.</em> Ha $x = 2x_1$, $y = 2y_1$, $z = 2z_1$, akkor $4(x_1^2 + y_1^2 + z_1^2) = 2^k \cdot 8 x_1 y_1 z_1$, azaz</p>
+    $$x_1^2 + y_1^2 + z_1^2 = 2^{k+1} x_1 y_1 z_1.$$
+    <p>Ez ugyanolyan alakú egyenlet, $k + 1$ kitevővel.</p>
+    <p><em>Befejezés.</em> Induljunk egy $(x;\,y;\,z)$ megoldásból ($k = 1$). A segédállítást ismételten alkalmazva $x/2$, $x/4$, $x/8$, … mind egészek, azaz $2^j \mid x$ minden $j$-re. Ez csak $x = 0$ esetén lehetséges (ha $x \ne 0$, akkor $2^j \gt |x|$ esetén $2^j \nmid x$). Ugyanígy $y = z = 0$. (Leszállásként megfogalmazva: a legkisebb pozitív $|x| + |y| + |z|$ méretű megoldás felezésével kisebbet kapnánk.)</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="3">
+  <p>Mely pozitív egész $n$ számokra teljesül $n = S(n)^3$? (Pontosvesszővel elválasztva add meg mindet!)</p>
+  <div class="check" data-type="set" data-answer="1;512;4913;5832;17576;19683"></div>
+  <details class="hint"><p>Becsüld meg a jegyek számát: ha $n$ $k$ jegyű, akkor $10^{k-1} \le n \le (9k)^3$. Aztán: $S \equiv S^3 \pmod 9$ – mit jelent ez $S$-re?</p></details>
+  <details class="solution">
+    <p>Legyen $s = S(n)$, tehát $n = s^3$.</p>
+    <p><em>Becslés.</em> Ha $n$ $k$ jegyű, akkor $10^{k-1} \le n = s^3 \le (9k)^3 = 729k^3$. Ez $k = 7$-re már nem teljesül ($10^6 \gt 729 \cdot 343 = 250\,047$), és nagyobb $k$-ra sem (a bal oldal $k$ minden növelésekor $10$-szeresére nő, a jobb oldal $\left(\frac{k+1}{k}\right)^3 \lt 10$-szeresére). Így $k \le 6$, és $s \le 54$.</p>
+    <p><em>Maradék.</em> $n \equiv S(n) \pmod 9$, azaz $s^3 \equiv s$, vagyis $9 \mid (s - 1)s(s + 1)$. Három egymást követő szám közül pontosan egy osztható $3$-mal, ezért $9$-nek kell azt osztania: $s \equiv 0$, $1$ vagy $8 \pmod 9$.</p>
+    <p><em>Végigpróbálás.</em> A jelöltek $54$-ig: $1, 8, 9,\allowbreak\ 10, 17, 18,\allowbreak\ 19, 26, 27,\allowbreak\ 28, 35, 36,\allowbreak\ 37, 44, 45,\allowbreak\ 46, 53, 54$. Kiszámolva $s^3$-t és annak számjegyösszegét:</p>
+    <table class="compact">
+      <tr><th>$s$</th><td>$1$</td><td>$8$</td><td>$9$</td><td>$10$</td><td>$17$</td><td>$18$</td><td>$19$</td><td>$26$</td><td>$27$</td></tr>
+      <tr><th>$S(s^3)$</th><td>$1$</td><td>$8$</td><td>$18$</td><td>$1$</td><td>$17$</td><td>$18$</td><td>$28$</td><td>$26$</td><td>$27$</td></tr>
+    </table>
+    <table class="compact">
+      <tr><th>$s$</th><td>$28$</td><td>$35$</td><td>$36$</td><td>$37$</td><td>$44$</td><td>$45$</td><td>$46$</td><td>$53$</td><td>$54$</td></tr>
+      <tr><th>$S(s^3)$</th><td>$19$</td><td>$26$</td><td>$27$</td><td>$19$</td><td>$26$</td><td>$18$</td><td>$28$</td><td>$35$</td><td>$27$</td></tr>
+    </table>
+    <p>(Például $17^3 = 4913$, $4 + 9 + 1 + 3 = 17$; $27^3 = 19\,683$, $1 + 9 + 6 + 8 + 3 = 27$.) Egyezés $s = 1, 8, 17, 18, 26, 27$ esetén van, így a megoldások:</p>
+    $$n = 1,\ 512,\ 4913,\ 5832,\ 17\,576,\ 19\,683.$$
+    <p>Ezeket Henry Dudeney angol rejtvényszerző után <em>Dudeney-számoknak</em> nevezik.</p>
+  </details>
+</div>
+
+<div class="box summary">
+  <ul>
+    <li><strong>Szorzattá alakítás:</strong> egészítsd ki a kifejezést szorzattá ($xy + ax + by$ → $(x + b)(y + a)$; négyzetté kiegészítés $4$-gyel szorozva, majd két négyzet különbsége; Sophie Germain: $a^4 + 4b^4$). A megoldások száma az osztók számából jön; figyelj a negatív osztókra és a kizárt értékekre.</li>
+    <li><strong>Magasabb hatványok maradékai:</strong> $x^3 \equiv 0, \pm1$ modulo $7$ és $9$; $x^4 \equiv 0, 1$ modulo $16$ (és $5$); $x^5 \equiv 0, \pm1$ modulo $11$. A modulust úgy válaszd, hogy a hatványok kevés maradékot vegyenek fel.</li>
+    <li><strong>Becslés:</strong> szimmetrikus egyenletnél rendezz ($x \le y \le z$), és korlátozd a legkisebb ismeretlent.</li>
+    <li><strong>Szorítás:</strong> két szomszédos négyzetszám (köbszám) között nincs másik; a kis eseteket külön végig kell próbálni.</li>
+    <li><strong>Relatív prím tényezők:</strong> ha $ab = c^k$, $a, b \gt 0$, $\lnko(a;\,b) = 1$, akkor $a$ és $b$ is $k$-adik hatvány. A relatív prímséget mindig bizonyítani kell.</li>
+    <li><strong>Végtelen leszállás:</strong> egy megoldásból kisebbet gyártunk (tipikusan maradékvizsgálattal: minden ismeretlen osztható $p$-vel); a legkisebb megoldásnál ez ellentmondás.</li>
+    <li><strong>Számjegyek:</strong> helyiértékes felírás, $S(n) \equiv n \pmod 9$, $R_k = \frac{10^k - 1}{9}$, $10^k = 9R_k + 1$, és a jegyek számának becslése.</li>
+  </ul>
+</div>
+
+</main>
+</body>
+</html>

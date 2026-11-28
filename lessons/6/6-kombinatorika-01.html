@@ -1,0 +1,633 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bijekciók és kombinatorikus bizonyítások</title>
+<link rel="stylesheet" href="../../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../vendor/jsxgraph/jsxgraph.css">
+<link rel="stylesheet" href="../../assets/css/main.css">
+<script defer src="../../vendor/katex/katex.min.js"></script>
+<script defer src="../../vendor/katex/contrib/auto-render.min.js"></script>
+<script defer src="../../vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../../curriculum/curriculum.js"></script>
+<script defer src="../../assets/js/app.js"></script>
+</head>
+<body data-lesson="6-kombinatorika-01">
+<main class="lesson">
+
+<h1>Bijekciók és kombinatorikus bizonyítások</h1>
+<p class="lead">Egy halmaz elemeit sokszor nem úgy a legkönnyebb megszámolni, hogy egyenként végigmegyünk rajtuk. Jobban járunk, ha kölcsönösen egyértelmű megfeleltetést találunk egy olyan halmazzal, amelynek az elemszámát már ismerjük. Ebben a leckében a versenyfeladatok négy nagy bijekciós ötletét tanuljuk meg: a $0$–$1$ kódolást, a rácsutak tükrözését, a Ferrers-diagramot és a kétféle megszámlálással bizonyított azonosságokat.</p>
+
+<h2>Miért érdekes?</h2>
+<p>Egy választáson két jelölt indult: $A$ hat, $B$ négy szavazatot kapott. A szavazólapokat egyenként bontják ki, és minden lap után felírják az állást. <strong>Hány olyan bontási sorrend van, amelyben $A$ a számlálás során végig vezet?</strong> (Az első lap után is, a tizedik után is, és közben mindig.)</p>
+<p>A szavazatok lehetséges sorrendjei a $10$ hosszú, hat $A$ betűből és négy $B$ betűből álló szavak: ilyen $\binom{10}{4} = 210$ van. Ezeket egyenként végignézni fárasztó, és ha $6$ és $4$ helyett $60$ és $40$ szavazat volna, reménytelen is. A lecke közepén egyetlen ötlettel, a <em>tükrözéssel</em> megkapjuk a választ: $42$-féle sorrend ilyen. Ez az összes sorrend pontosan ötöde, és az $\frac15 = \frac{6-4}{6+4}$ egyezés nem véletlen.</p>
+<p>Egy másik meglepő tény Eulertől származik. Írjuk fel a $7$-et pozitív egészek összegeként, a tagok sorrendjére való tekintet nélkül! Ha csak <em>páratlan</em> tagokat használhatunk, $5$ felírás van: $7$, $5+1+1$, $3+3+1$, $3+1+1+1+1$ és $1+1+1+1+1+1+1$. Ha a tagoknak <em>különbözőknek</em> kell lenniük, akkor is $5$: $7$, $6+1$, $5+2$, $4+3$, $4+2+1$. A két szám minden pozitív egészre egyenlő. Miért? A két feltétel semmiben sem hasonlít egymásra – mégis van egy egyszerű szabály, amely az egyik fajta felírásokat a másik fajtába viszi, és minden felírást pontosan egyszer talál el.</p>
+<p>Mindkét kérdésben ugyanaz a stratégia segít: ha egy halmazt nem tudunk közvetlenül megszámolni, keressünk egy <strong>bijekciót</strong> egy jobban ismert halmazra. Ennek a stratégiának egy rokona a <strong>kombinatorikus bizonyítás</strong>: ha ugyanazt a halmazt kétféleképpen számoljuk meg, két egyenlő kifejezést kapunk, vagyis egy azonosságot.</p>
+
+<h2>A bijekciós elv</h2>
+<p>A <a href="../5/5-logika-01.html">Leképezések</a> leckében láttuk, hogy két véges halmaz között pontosan akkor van bijekció, ha egyenlő az elemszámuk. A leszámlálásban ezt az irányt használjuk:</p>
+
+<div class="box thm" data-title="bijekciós elv">
+  <p>Ha $A$ és $B$ véges halmazok, és van olyan $f\colon A \to B$ leképezés, amely bijekció, akkor $|A| = |B|$.</p>
+  <p>Ha tehát $|A|$-ra vagyunk kíváncsiak, elég egy olyan $B$ halmazt és egy $A \to B$ bijekciót találni, amelyre $|B|$-t már ismerjük vagy könnyebben kiszámoljuk.</p>
+</div>
+
+<p>Azt, hogy egy hozzárendelés bijekció, a gyakorlatban szinte mindig úgy látjuk be, hogy megadjuk a <strong>visszafelé vezető szabályt</strong> is, és megmutatjuk, hogy a két szabály egymás hatását visszacsinálja.</p>
+
+<div class="box lemma" data-title="oda-vissza szabály">
+  <p>Legyen $f\colon A \to B$ és $g\colon B \to A$ két leképezés. Ha minden $a \in A$ elemre $g(f(a)) = a$, és minden $b \in B$ elemre $f(g(b)) = b$, akkor $f$ bijekció (és $g$ is az).</p>
+</div>
+<div class="box proof">
+  <p><strong>$f$ injektív:</strong> ha $f(a_1) = f(a_2)$, akkor mindkét oldalra $g$-t alkalmazva $a_1 = g(f(a_1)) = g(f(a_2)) = a_2$.</p>
+  <p><strong>$f$ szürjektív:</strong> tetszőleges $b \in B$ esetén $g(b) \in A$, és $f(g(b)) = b$, tehát $b$ a $g(b)$ képe.</p>
+  <p>A $g$-re vonatkozó állítás ugyanígy jön ki, ha a két feltétel szerepét felcseréljük.</p>
+</div>
+
+<div class="box method" data-title="hogyan ellenőrizzünk egy bijekciót?">
+  <ol>
+    <li><strong>Pontos szabály.</strong> Írd le egyértelműen, mit rendelsz $A$ egy eleméhez. Ha a szabályban döntés van („válasszunk egy pontot…”), rögzítsd, melyiket választod (pl. „az első ilyen pontot”).</li>
+    <li><strong>Jó helyre visz.</strong> Mutasd meg, hogy a kép valóban $B$-ben van (teljesíti $B$ minden feltételét).</li>
+    <li><strong>Visszafelé szabály.</strong> Adj meg egy $B \to A$ szabályt, és lásd be, hogy ez is jó helyre visz.</li>
+    <li><strong>Oda-vissza.</strong> Ellenőrizd, hogy a két szabály egymás után alkalmazva mindkét sorrendben mindent a helyén hagy.</li>
+  </ol>
+  <p>Ha csak az injektivitást látjuk be, abból csak $|A| \le |B|$ következik, ha csak a szürjektivitást, abból csak $|A| \ge |B|$. Becsléshez ez is hasznos, de egyenlőséghez mindkét irány kell.</p>
+</div>
+
+<h3>Kódolás $0$–$1$ sorozatokkal</h3>
+<p>A legegyszerűbb, mégis a leggyakrabban használt bijekció a részhalmazokat kódolja. Legyen $H = \{1;\ 2;\ \ldots;\ n\}$. Egy $X \subseteq H$ részhalmazhoz rendeljük hozzá azt az $n$ hosszú $(\varepsilon_1;\,\varepsilon_2;\,\ldots;\,\varepsilon_n)$ sorozatot, amelyben $\varepsilon_i = 1$, ha $i \in X$, és $\varepsilon_i = 0$, ha $i \notin X$. Például $n = 6$ esetén $\{2;\ 3;\ 6\} \mapsto 011001$.</p>
+<p>A visszafelé szabály kézenfekvő: egy $0$–$1$ sorozatból azokat az $i$ indexeket gyűjtjük össze, ahol $1$-es áll. A két szabály egymást visszacsinálja, így a részhalmazok és az $n$ hosszú $0$–$1$ sorozatok között bijekció van. Ebből azonnal következik, hogy</p>
+<ul>
+  <li>$H$-nak $2^n$ részhalmaza van (minden helyre kétféle jegy kerülhet),</li>
+  <li>$H$ $k$ elemű részhalmazainak száma egyenlő a pontosan $k$ darab $1$-est tartalmazó sorozatok számával: mindkettő $\binom{n}{k}$.</li>
+</ul>
+<p>A korábbi leckékben két további ilyen kódolást már használtunk; érdemes most bijekcióként újra ránézni.</p>
+<div class="box note" data-title="ismétlés: két régi kódolás">
+  <p><strong>Rácsutak.</strong> A <a href="../4/4-kombinatorika-02.html">Pascal-háromszögről szóló leckében</a> az $(0;\,0)$ pontból az $(m;\,n)$ pontba jobbra (J) és felfelé (F) lépő rácsutakat az $m$ darab J és $n$ darab F betűből álló szavakkal kódoltuk. Ha a J-t $0$-nak, az F-et $1$-nek írjuk, ez $0$–$1$ sorozat $n$ darab $1$-essel. Az utak száma ezért $\binom{m+n}{n}$.</p>
+  <p><strong>Golyók és pálcikák.</strong> Az <a href="../5/5-kombinatorika-01.html">ismétléses kombinációról szóló leckében</a> az $x_1 + \dots + x_n = k$ egyenlet nemnegatív egész megoldásait így kódoltuk: $x_1$ golyó, pálcika, $x_2$ golyó, pálcika, …, $x_n$ golyó. A golyó $0$, a pálcika $1$: ez $n + k - 1$ hosszú sorozat $n - 1$ darab $1$-essel. A visszafelé szabály: az $1$-esek által elválasztott $0$-csoportok hossza adja az $x_i$-ket. A két szabály egymást visszacsinálja, így a megoldások száma $\binom{n+k-1}{n-1}$.</p>
+</div>
+
+<div class="box example" data-title="kompozíciók">
+  <p>Hányféleképpen írható fel a $10$ pozitív egészek összegeként, ha a tagok <strong>sorrendje számít</strong>? (Az ilyen felírást a $10$ egy <strong>kompozíciójának</strong> nevezzük; például $3 + 1 + 4 + 2$ és $1 + 3 + 4 + 2$ két különböző kompozíció, és maga a $10$ is egy egytagú kompozíció.)</p>
+  <p><strong>Ötlet.</strong> Rakjunk le $10$ golyót egy sorba. A golyók között $9$ rés van. Egy kompozíciót úgy kapunk, hogy néhány résbe „vágást” teszünk: a vágások a golyókat nem üres csoportokra bontják, a csoportok mérete balról jobbra a tagok sorrendjében adja a kompozíciót. Minden résről külön döntünk: vágunk ($1$) vagy nem ($0$).</p>
+</div>
+
+<figure class="svg wide">
+  <svg viewBox="0 0 504 128" role="img" aria-label="Tíz golyó egy sorban, a 3., 4. és 8. rés után vágás: 3 + 1 + 4 + 2; a rések kódja 001100010"><text x="84" y="26" text-anchor="middle" font-size="17" fill="var(--blue)" font-weight="700">3</text><text x="180" y="26" text-anchor="middle" font-size="17" fill="var(--red)" font-weight="700">1</text><text x="300" y="26" text-anchor="middle" font-size="17" fill="var(--green)" font-weight="700">4</text><text x="444" y="26" text-anchor="middle" font-size="17" fill="var(--orange)" font-weight="700">2</text><circle cx="36" cy="62" r="12" fill="var(--blue)" fill-opacity="0.85" stroke="var(--blue)" stroke-width="1.5"/><circle cx="84" cy="62" r="12" fill="var(--blue)" fill-opacity="0.85" stroke="var(--blue)" stroke-width="1.5"/><circle cx="132" cy="62" r="12" fill="var(--blue)" fill-opacity="0.85" stroke="var(--blue)" stroke-width="1.5"/><circle cx="180" cy="62" r="12" fill="var(--red)" fill-opacity="0.85" stroke="var(--red)" stroke-width="1.5"/><circle cx="228" cy="62" r="12" fill="var(--green)" fill-opacity="0.85" stroke="var(--green)" stroke-width="1.5"/><circle cx="276" cy="62" r="12" fill="var(--green)" fill-opacity="0.85" stroke="var(--green)" stroke-width="1.5"/><circle cx="324" cy="62" r="12" fill="var(--green)" fill-opacity="0.85" stroke="var(--green)" stroke-width="1.5"/><circle cx="372" cy="62" r="12" fill="var(--green)" fill-opacity="0.85" stroke="var(--green)" stroke-width="1.5"/><circle cx="420" cy="62" r="12" fill="var(--orange)" fill-opacity="0.85" stroke="var(--orange)" stroke-width="1.5"/><circle cx="468" cy="62" r="12" fill="var(--orange)" fill-opacity="0.85" stroke="var(--orange)" stroke-width="1.5"/><line x1="60" y1="56" x2="60" y2="68" stroke="var(--fg-faint)" stroke-width="2" stroke-dasharray="2 2"/><text x="60" y="116" text-anchor="middle" font-size="18" fill="var(--fg-muted)" font-weight="400">0</text><line x1="108" y1="56" x2="108" y2="68" stroke="var(--fg-faint)" stroke-width="2" stroke-dasharray="2 2"/><text x="108" y="116" text-anchor="middle" font-size="18" fill="var(--fg-muted)" font-weight="400">0</text><line x1="156" y1="40" x2="156" y2="84" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><text x="156" y="116" text-anchor="middle" font-size="18" fill="currentColor" font-weight="700">1</text><line x1="204" y1="40" x2="204" y2="84" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><text x="204" y="116" text-anchor="middle" font-size="18" fill="currentColor" font-weight="700">1</text><line x1="252" y1="56" x2="252" y2="68" stroke="var(--fg-faint)" stroke-width="2" stroke-dasharray="2 2"/><text x="252" y="116" text-anchor="middle" font-size="18" fill="var(--fg-muted)" font-weight="400">0</text><line x1="300" y1="56" x2="300" y2="68" stroke="var(--fg-faint)" stroke-width="2" stroke-dasharray="2 2"/><text x="300" y="116" text-anchor="middle" font-size="18" fill="var(--fg-muted)" font-weight="400">0</text><line x1="348" y1="56" x2="348" y2="68" stroke="var(--fg-faint)" stroke-width="2" stroke-dasharray="2 2"/><text x="348" y="116" text-anchor="middle" font-size="18" fill="var(--fg-muted)" font-weight="400">0</text><line x1="396" y1="40" x2="396" y2="84" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><text x="396" y="116" text-anchor="middle" font-size="18" fill="currentColor" font-weight="700">1</text><line x1="444" y1="56" x2="444" y2="68" stroke="var(--fg-faint)" stroke-width="2" stroke-dasharray="2 2"/><text x="444" y="116" text-anchor="middle" font-size="18" fill="var(--fg-muted)" font-weight="400">0</text><line x1="20" y1="96" x2="484" y2="96" stroke="var(--border)" stroke-width="1"/></svg>
+  <figcaption>A $3 + 1 + 4 + 2$ kompozíció: a vágások a $3.$, a $4.$ és a $8.$ résben vannak. A rések $0$–$1$ kódja $001100010$. Fordítva: minden $9$ hosszú $0$–$1$ sorozat egy vágásmintát, így egy kompozíciót ad.</figcaption>
+</figure>
+
+<div class="box example" data-title="kompozíciók – folytatás">
+  <p><strong>Bijekció.</strong> A kompozíció $\mapsto$ vágásminta hozzárendelés visszafelé szabálya: a vágásmintából leolvassuk a csoportok méretét. A két szabály egymást visszacsinálja, tehát a $10$ kompozíciói és a $9$ hosszú $0$–$1$ sorozatok kölcsönösen egyértelműen megfelelnek egymásnak. A kompozíciók száma $2^9 = 512$.</p>
+  <p>Ugyanezzel a bijekcióval a pontosan $k$ tagú kompozíciók a pontosan $k - 1$ darab $1$-est tartalmazó sorozatoknak felelnek meg, így számuk $\binom{9}{k-1}$. Ez éppen az $x_1 + \dots + x_k = 10$ egyenlet pozitív egész megoldásainak száma – ugyanazt a „réses” érvelést láttuk az ismétléses kombinációnál.</p>
+  <p><strong>Ugyanez más nyelven.</strong> A vágások helye egy részhalmaz: $\{3;\ 4;\ 8\} \subseteq \{1;\ \ldots;\ 9\}$. Ezek éppen a kompozíció <em>részletösszegei</em>: $3$, $3 + 1 = 4$, $3 + 1 + 4 = 8$. Egy kompozíciót tehát a részletösszegeinek halmaza is kódol.</p>
+  <p><strong>Általában:</strong> az $n$ pozitív egész kompozícióinak száma $2^{n-1}$, a $k$ tagúaké $\binom{n-1}{k-1}$.</p>
+</div>
+
+<h2>Rácsutak a főátló alatt: a tükrözési elv</h2>
+<p>Térjünk vissza a bevezető választáshoz! Ha a szavazatokat bontás közben rácsúttal ábrázoljuk – minden $A$ szavazat egy J (jobbra), minden $B$ szavazat egy F (felfelé) lépés –, akkor a bontás állása mindig az a rácspont, ahol éppen állunk: az $x$ koordináta $A$ eddigi, az $y$ koordináta $B$ eddigi szavazatainak száma. $A$ akkor vezet, ha $x \gt y$, vagyis ha az út a koordináta-rendszer <strong>főátlója</strong>, az $y = x$ egyenes <em>alatt</em> van. A kérdés tehát rácsutakról szól: hány út marad végig a főátló alatt?</p>
+<p>Kezdjük a „gyenge” változattal, ahol az átlót érinteni szabad, csak fölé menni nem.</p>
+
+<div class="box def" data-title="főátló alatti út">
+  <p>Legyen $m \ge n \ge 0$ egész. Az $(0;\,0)$ pontból az $(m;\,n)$ pontba vezető (J és F lépésekből álló) rácsút <strong>a főátló alatt marad</strong>, ha minden érintett $(x;\,y)$ rácspontjára $y \le x$.</p>
+</div>
+
+<p>A kulcsmegfigyelés: egy J lépés az $y - x$ különbséget $1$-gyel csökkenti, egy F lépés $1$-gyel növeli. Az $y - x$ értéke tehát egyesével változik, nem tud „átugrani” egy értéket. Ha egy út valahol az átló fölé kerül ($y - x \ge 1$), akkor előtte – a $0$ kezdőértékből indulva – valahol pontosan $y - x = 1$ volt. Vagyis:</p>
+<p class="center"><em>egy út pontosan akkor rossz, ha van közös pontja az $y = x + 1$ egyenessel.</em></p>
+<p>A rossz utakat ezért úgy számoljuk meg, hogy az első közös pontig tartó szakaszukat tükrözzük erre az egyenesre. Próbáld ki!</p>
+
+<figure class="geo" data-bbox="-2.2,6.9,7.4,-1.95" data-hint="Nyomd meg a gombokat: véletlen utat, véletlen rossz utat vagy az A′ pontból induló véletlen utat kapsz.">
+  <script type="text/geo">
+    const m = 6, n = 4;
+    const narrow = b.canvasWidth < 440, fs = narrow ? 12 : 15;
+    const fx = {fixed: true, highlight: false, showInfobox: false};
+    const sw = narrow ? 3.5 : 4.5;
+    for (let x = -1; x <= m; x++) b.create('segment', [[x, 0], [x, n]], {...fx, strokeColor: C.grid, strokeWidth: 1.2});
+    for (let y = 0; y <= n; y++) b.create('segment', [[-1, y], [m, y]], {...fx, strokeColor: C.grid, strokeWidth: 1.2});
+    b.create('segment', [[-0.5, -0.5], [4.55, 4.55]], {...fx, strokeColor: C.muted, strokeWidth: 1.5, dash: 1});
+    b.create('text', [4.65, 4.62, 'y = x'], {...fx, fontSize: fs, strokeColor: C.muted, anchorY: 'middle'});
+    b.create('segment', [[-1.6, -0.6], [3.55, 4.55]], {...fx, strokeColor: C.red, strokeWidth: 2, dash: 2});
+    b.create('text', [3.35, 4.85, 'y = x + 1'], {...fx, fontSize: fs, strokeColor: C.red, anchorX: 'right', anchorY: 'middle'});
+    const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+    const word = (J, F) => shuffle([...Array(J).fill('J'), ...Array(F).fill('F')]);
+    const pts = (s, ws) => { let x = s[0], y = s[1]; const P = [[x, y]]; for (const c of ws) { if (c === 'J') x++; else y++; P.push([x, y]); } return P; };
+    const touch = (P) => P.findIndex(([x, y]) => y - x === 1);
+    const swap = (c) => (c === 'J' ? 'F' : 'J');
+    let w = 'JFFJFJJJJF'.split(''), mode = 'A';
+    const info = () => { const P = pts([0, 0], w), t = touch(P); return {P, t, R: t < 0 ? [] : pts([-1, 1], w.slice(0, t).map(swap))}; };
+    const seg = (get, col) => { for (let i = 0; i < m + n; i++) {
+      const ok = () => get().length > i + 1;
+      const q = (j, d) => () => (ok() ? get()[i + j][d] : 0);
+      b.create('segment', [[q(0, 0), q(0, 1)], [q(1, 0), q(1, 1)]], {...fx, strokeColor: col, strokeWidth: sw, lineCap: 'round', visible: ok});
+    } };
+    seg(() => info().P, C.blue);
+    seg(() => info().R, C.orange);
+    b.create('point', [() => (info().t < 0 ? 0 : info().P[info().t][0]), () => (info().t < 0 ? 0 : info().P[info().t][1])],
+      {...fx, name: 'T', size: narrow ? 4 : 5, color: C.red, visible: () => info().t >= 0,
+       label: {offset: [-18, 10], fontSize: fs + 1, strokeColor: C.red}});
+    b.create('point', [0, 0], {...fx, name: 'A', size: 4, color: C.blue, label: {offset: [4, -14], fontSize: fs + 1, strokeColor: C.blue}});
+    b.create('point', [-1, 1], {...fx, name: "A′", size: 4, color: C.orange, label: {offset: [-24, 4], fontSize: fs + 1, strokeColor: C.orange}});
+    b.create('point', [m, n], {...fx, name: 'B', size: 4, color: C.fg, label: {offset: [6, 10], fontSize: fs + 1, strokeColor: C.fg}});
+    b.create('text', [-2.0, 5.45, () => {
+      const {P, t} = info();
+      if (t < 0) return 'Jó út: sehol sem megy az átló fölé.';
+      return (mode === 'A' ? 'Rossz út' : 'Út A′-ből') + ' – első közös pont: T(' + P[t][0] + '; ' + P[t][1] + ')';
+    }], {...fx, fontSize: fs, anchorY: 'middle'});
+    const split = (ws, t) => (t < 0 ? ws.join('') : ws.slice(0, t).join('') + ' | ' + ws.slice(t).join(''));
+    b.create('text', [-2.0, -0.85, () => 'A → B:   ' + split(w, info().t)], {...fx, fontSize: fs, strokeColor: C.blue, anchorY: 'middle', cssStyle: 'font-family:monospace'});
+    b.create('text', [-2.0, -1.5, () => { const t = info().t; return t < 0 ? '' : 'A′ → B:  ' + split(w.map((c, i) => (i < t ? swap(c) : c)), t); }],
+      {...fx, fontSize: fs, strokeColor: C.orange, anchorY: 'middle', cssStyle: 'font-family:monospace'});
+    const bx = narrow ? [-2.0, 1.35, 4.15] : [-2.0, 1.0, 3.6];
+    b.create('button', [bx[0], 6.3, 'Véletlen út', () => { w = word(m, n); mode = 'A'; b.update(); }], {fixed: true, fontSize: fs});
+    b.create('button', [bx[1], 6.3, 'Rossz út', () => { do { w = word(m, n); } while (touch(pts([0, 0], w)) < 0); mode = 'A'; b.update(); }], {fixed: true, fontSize: fs});
+    b.create('button', [bx[2], 6.3, 'Út A′-ből', () => {
+      const w2 = word(m + 1, n - 1), t = touch(pts([-1, 1], w2));
+      w = w2.map((c, i) => (i < t ? swap(c) : c)); mode = 'A2'; b.update();
+    }], {fixed: true, fontSize: fs});
+  </script>
+  <figcaption>A kék út $A(0;\,0)$-ból $B(6;\,4)$-be megy. Ha valahol átlépi a főátlót, akkor van közös pontja a piros $y = x + 1$ egyenessel; az első ilyen pont $T$. A narancs vonal a kék út $A$ és $T$ közötti szakaszának tükörképe: ez $A'(-1;\,1)$-ből indul, és $T$-től a kék úttal együtt halad $B$-be. A szavakban a $|$ jel előtti betűk cserélődnek fel (J $\leftrightarrow$ F). Az „Út $A'$-ből” gomb fordítva dolgozik: $A'$-ből induló utat választ, és annak kezdőszakaszát tükrözi vissza.</figcaption>
+</figure>
+
+<p>A tükrözés általánosan is működik, tetszőleges $y = x + c$ egyenesre ($c$ egész). Az egyenesre való tükrözés az $(x;\,y)$ pontot az $(x';\,y') = (y - c;\,x + c)$ pontba viszi. (A $c = 0$ esetben ez a két koordináta cseréje; az ábrán is ellenőrizheted, hogy $A(0;\,0)$ képe az $y = x + 1$ egyenesre $A'(-1;\,1)$.) A bizonyításhoz csak a hozzárendelés következő, közvetlenül ellenőrizhető tulajdonságai kellenek. Mivel
+$$\begin{aligned}y' - x' - c &= (x + c) - (y - c) - c\\ &= -(y - x - c),\end{aligned}$$
+a tükrözés az $y - x - c$ előjeles „távolságot” az ellentettjére váltja: az egyenes pontjai (ahol $y - x - c = 0$) helyben maradnak, az egyenesen kívüli pontok egyenesen kívüli pontokba kerülnek, a két oldal ($y - x - c \gt 0$, illetve $y - x - c \lt 0$) pedig helyet cserél. Kétszer alkalmazva visszakapjuk a pontot: $(y - c;\,x + c) \mapsto (x;\,y)$. Rácspont képe rácspont, és az $(x + 1;\,y)$ pont képe $(y - c;\,x + 1 + c)$, az $(x;\,y + 1)$ ponté $(y + 1 - c;\,x + c)$: egy J lépésből F lépés lesz, egy F lépésből J lépés – vagyis rácsút tükörképe is rácsút.</p>
+
+<div class="box thm" data-title="tükrözési elv (André)">
+  <p>Legyen $c$ egész, $L$ az $y = x + c$ egyenes, és legyenek $P$, $Q$ olyan rácspontok, amelyek $L$-nek ugyanazon az oldalán vannak, és egyik sincs rajta $L$-en. Jelölje $P'$ a $P$ tükörképét $L$-re. Ekkor a $P$-ből $Q$-ba vezető, $L$-lel közös pontot tartalmazó rácsutak száma egyenlő a $P'$-ből $Q$-ba vezető <strong>összes</strong> rácsút számával.</p>
+</div>
+<div class="box proof">
+  <p>Jelölje $\mathcal R$ a $P$-ből $Q$-ba vezető, $L$-et érintő utak halmazát, $\mathcal S$ a $P'$-ből $Q$-ba vezető utak halmazát.</p>
+  <p><strong>Oda ($\mathcal R \to \mathcal S$).</strong> Egy $\mathcal R$-beli útnak van közös pontja $L$-lel; legyen $T$ az <em>első</em> ilyen pont. Tükrözzük az út $P$ és $T$ közötti szakaszát $L$-re, a $T$ utáni részt hagyjuk változatlanul. $T$ az $L$-en van, ezért helyben marad, így összefüggő rácsutat kapunk $P'$-ből $Q$-ba.</p>
+  <p><strong>Vissza ($\mathcal S \to \mathcal R$).</strong> $P'$ a fenti azonosság szerint az $L$ másik oldalán van, mint $P$, tehát másik oldalán, mint $Q$. Az $y - x$ különbség lépésenként $1$-gyel változik, és az út elején $c$-nél nagyobb, a végén $c$-nél kisebb (vagy fordítva), így közben valahol pontosan $c$, vagyis az út <em>biztosan</em> metszi $L$-et. Legyen $T$ az első közös pont, és tükrözzük vissza a $P'$ és $T$ közötti szakaszt: egy $P$-ből $Q$-ba vezető, $L$-et (legalább $T$-ben) érintő utat kapunk.</p>
+  <p><strong>Oda-vissza.</strong> A tükrözés $L$ pontjait helyben hagyja, a többi pontot pedig (ugyancsak a fenti azonosság szerint) $L$-en kívüli pontba viszi. Ezért a tükrözött kezdőszakasznak $T$ előtt sincs közös pontja $L$-lel: a kapott út első közös pontja $L$-lel ugyanaz a $T$. A visszafelé lépés tehát pontosan ugyanazt a szakaszt tükrözi vissza, és az eredeti utat kapjuk vissza (és fordítva). Az oda-vissza szabály szerint a hozzárendelés bijekció, így $|\mathcal R| = |\mathcal S|$.</p>
+</div>
+
+<div class="box method" data-title="hogyan jöhetünk rá?">
+  <p>A „rossz” utaknak nincs egyszerű szerkezetük – de van egy kitüntetett pontjuk: ahol <em>először</em> megsértik a feltételt. Ha egy objektumban van ilyen „első hiba”, gyakran érdemes az odáig tartó részt átalakítani (tükrözni, felcserélni, megfordítani). Az „első” szó teszi a hozzárendelést egyértelművé és visszafordíthatóvá; a „valamelyik” nem lenne elég.</p>
+</div>
+
+<div class="box thm" data-title="a főátló alatti utak száma">
+  <p>Ha $m \ge n \ge 0$ egészek, akkor az $(0;\,0)$ pontból az $(m;\,n)$ pontba vezető, a főátló alatt maradó rácsutak száma
+  $$\begin{gathered}\binom{m+n}{n} - \binom{m+n}{n-1}\\ = \frac{m-n+1}{m+1}\binom{m+n}{n}.\end{gathered}$$
+  (Az $n = 0$ esetben $\binom{m}{-1} = 0$, és a válasz $1$.)</p>
+</div>
+<div class="box proof">
+  <p>Az összes út száma $\binom{m+n}{n}$. Láttuk, hogy egy út pontosan akkor rossz, ha van közös pontja az $L\colon y = x + 1$ egyenessel. A $P = (0;\,0)$ pontra $y - x = 0 \lt 1$, a $Q = (m;\,n)$ pontra $y - x = n - m \le 0 \lt 1$: mindkettő $L$ alatt van. $P$ tükörképe a $c = 1$ képlettel $P' = (0 - 1;\,0 + 1) = (-1;\,1)$. A tükrözési elv szerint a rossz utak száma a $(-1;\,1)$-ből $(m;\,n)$-be vezető utak száma. Ezekben $m + 1$ jobbra és $n - 1$ felfelé lépés van, így számuk $\binom{m+n}{n-1}$.</p>
+  <p>A második alak: mivel $n! = n\cdot(n-1)!$ és $(m+1)! = (m+1)\cdot m!$,
+  $$\begin{aligned}\binom{m+n}{n-1} &= \frac{(m+n)!}{(n-1)!\,(m+1)!}\\ &= \frac{n}{m+1}\cdot\frac{(m+n)!}{n!\,m!}\\ &= \frac{n}{m+1}\binom{m+n}{n},\end{aligned}$$
+  így a különbség $\bigl(1 - \frac{n}{m+1}\bigr)\binom{m+n}{n} = \frac{m-n+1}{m+1}\binom{m+n}{n}$.</p>
+</div>
+
+<div class="box example" data-title="ellenőrzés kis eseten">
+  <p>$m = 3$, $n = 2$. A képlet szerint $\binom{5}{2} - \binom{5}{1} = 10 - 5 = 5$ jó út van. Valóban, a jó szavak: $\mathrm{JJJFF}$, $\mathrm{JJFJF}$, $\mathrm{JJFFJ}$, $\mathrm{JFJJF}$, $\mathrm{JFJFJ}$. (Minden jó szó J-vel kezdődik, és minden kezdőszeletében legalább annyi J van, mint F.) A rossz utak száma $5$, ennyi út vezet $(-1;\,1)$-ből $(3;\,2)$-be: $4$ J és $1$ F, $\binom{5}{1} = 5$.</p>
+  <p>Az ábra esetében, $m = 6$, $n = 4$: összesen $\binom{10}{4} = 210$ út, ebből rossz $\binom{10}{3} = 120$, jó $90$.</p>
+</div>
+
+<div class="box note">
+  <p>Az $m = n$ eset különösen fontos: az így kapott számokkal (ezek a Catalan-számok) és a rájuk vezető sokféle leszámlálási feladattal a <em>Rekurziók és a Catalan-számok</em> lecke foglalkozik.</p>
+</div>
+
+<h3>A szavazási probléma</h3>
+<p>Most már a bevezető kérdést is meg tudjuk válaszolni. Ott $A$-nak <em>szigorúan</em> kell vezetnie: döntetlen sem lehet a bontás közben.</p>
+
+<div class="box thm" data-title="Bertrand szavazási tétele">
+  <p>Ha $A$ jelölt $a$, $B$ jelölt $b$ szavazatot kapott, ahol $a \gt b \ge 0$, akkor azon bontási sorrendek száma, amelyekben $A$ minden szavazat felbontása után szigorúan vezet,
+  $$\begin{gathered}\binom{a+b-1}{b} - \binom{a+b-1}{b-1}\\ = \frac{a-b}{a+b}\binom{a+b}{a}.\end{gathered}$$
+  Vagyis a jó sorrendek az összes sorrend $\frac{a-b}{a+b}$ részét teszik ki.</p>
+</div>
+<div class="box proof">
+  <p>A sorrendeket rácsutakként ábrázoljuk ($A$ szavazata J, $B$ szavazata F), az utak $(0;\,0)$-ból $(a;\,b)$-be vezetnek. A feltétel: a kezdőpont után minden érintett pontra $x \gt y$.</p>
+  <p>Az első szavazat csak $A$-é lehet (különben $0 : 1$ lenne az állás), tehát a jó utak első lépése J, az $(1;\,0)$ pontba. Innen olyan út kell $(a;\,b)$-be, amelynek <em>nincs közös pontja</em> az $L\colon y = x$ egyenessel ($c = 0$). Az $(1;\,0)$ és az $(a;\,b)$ pont is $L$ alatt van ($0 \lt 1$, $b \lt a$).</p>
+  <ul>
+    <li>Az $(1;\,0)$-ból $(a;\,b)$-be vezető összes út: $a - 1$ J és $b$ F lépés, $\binom{a+b-1}{b}$ darab.</li>
+    <li>Ezek közül az $L$-et érintők: a tükrözési elv szerint annyi, ahány út $(1;\,0)$ tükörképéből, a $(0;\,1)$ pontból vezet $(a;\,b)$-be. Ezekben $a$ J és $b - 1$ F lépés van: $\binom{a+b-1}{b-1}$ darab.</li>
+  </ul>
+  <p>A jó utak száma a kettő különbsége. Az egyszerűsítés:
+  $$\begin{aligned}&\binom{a+b-1}{b} - \binom{a+b-1}{b-1}\\ &\quad= \frac{(a+b-1)!}{a!\,b!}\bigl(a - b\bigr) = \frac{a-b}{a+b}\binom{a+b}{a},\end{aligned}$$
+  mert
+  $$\begin{aligned}\binom{a+b-1}{b} &= \frac{(a+b-1)!}{b!\,(a-1)!}\\ &= \frac{(a+b-1)!}{a!\,b!}\cdot a,\\[4pt] \binom{a+b-1}{b-1} &= \frac{(a+b-1)!}{(b-1)!\,a!}\\ &= \frac{(a+b-1)!}{a!\,b!}\cdot b,\\[4pt] \frac{(a+b-1)!}{a!\,b!} &= \frac{1}{a+b}\binom{a+b}{a}.\end{aligned}$$</p>
+</div>
+
+<div class="box example" data-title="a bevezető kérdés: $6 : 4$">
+  <p>$a = 6$, $b = 4$. Az első szavazat $A$-é. Az $(1;\,0)$-ból $(6;\,4)$-be vezető utak száma $\binom{9}{4} = 126$; ebből az $y = x$ egyenest érintők száma a $(0;\,1)$-ből induló utak száma, $\binom{9}{3} = 84$. A jó sorrendek száma $126 - 84 = 42$, ami valóban $\frac{6-4}{10}\cdot 210 = 42$.</p>
+  <p><strong>Összevetés a gyenge változattal.</strong> Ha csak azt kérjük, hogy $A$ soha ne kerüljön <em>hátrányba</em> (döntetlen megengedett), akkor a főátló alatti utakat számoljuk: $\binom{10}{4} - \binom{10}{3} = 90$. A két kérdés között nagy a különbség – a feladat szövegét pontosan kell olvasni.</p>
+</div>
+
+<div class="box warn" data-title="mit és hová tükrözünk?">
+  <ul>
+    <li>„Soha nem kerül az átló fölé” ($y \le x$): a tiltott egyenes $y = x + 1$. „Szigorúan az átló alatt” ($y \lt x$): a tiltott egyenes $y = x$. Ha rossz egyenesre tükrözünk, rossz eredményt kapunk.</li>
+    <li>Az utat csak az <strong>első</strong> közös pontig tükrözzük. Ha az egész utat tükröznénk, a végpont is elmozdulna; ha egy tetszőleges közös pontig, a hozzárendelés nem volna egyértelmű.</li>
+    <li>Ugyanilyen jó a fordított változat is: a <em>kezdőszakasz</em> helyett az utolsó közös pont utáni <em>végszakaszt</em> tükrözzük. Ekkor a rossz utak a $P$-ből $Q'$-be vezető utaknak felelnek meg. A kettőt keverni nem szabad.</li>
+  </ul>
+</div>
+
+<h2>Számpartíciók és a Ferrers-diagram</h2>
+<p>A kompozícióknál a tagok sorrendje számított. Ha nem számít, egészen más – és sokkal nehezebb – leszámlálási feladatot kapunk.</p>
+
+<div class="box def" data-title="partíció">
+  <p>Az $n$ pozitív egész egy <strong>partíciója</strong> (felbontása) az $n$ felírása pozitív egészek összegeként, ha a tagok sorrendje <em>nem</em> számít. A tagokat <strong>részeknek</strong> nevezzük, és mindig nem növekvő sorrendben írjuk fel:
+  $$\begin{gathered}n = \lambda_1 + \lambda_2 + \dots + \lambda_k,\\ \lambda_1 \ge \lambda_2 \ge \dots \ge \lambda_k \ge 1.\end{gathered}$$
+  Az $n$ partícióinak számát $p(n)$ jelöli.</p>
+</div>
+<p>Például a $4$ partíciói: $4$, $3+1$, $2+2$, $2+1+1$, $1+1+1+1$, így $p(4) = 5$. Az első néhány érték:</p>
+<table class="compact">
+  <thead><tr><th>$n$</th><td>$1$</td><td>$2$</td><td>$3$</td><td>$4$</td><td>$5$</td><td>$6$</td><td>$7$</td><td>$8$</td><td>$9$</td><td>$10$</td></tr></thead>
+  <tbody><tr><th>$p(n)$</th><td>$1$</td><td>$2$</td><td>$3$</td><td>$5$</td><td>$7$</td><td>$11$</td><td>$15$</td><td>$22$</td><td>$30$</td><td>$42$</td></tr></tbody>
+</table>
+<p>A $p(n)$-re nincs olyan egyszerű zárt képlet, mint a kompozíciók $2^{n-1}$ száma. Annál értékesebbek az olyan tételek, amelyek két partíciófajta számának egyenlőségét mondják ki – ezeket bijekcióval bizonyítjuk.</p>
+
+<div class="box def" data-title="Ferrers-diagram, konjugált partíció">
+  <p>A $\lambda = \lambda_1 + \dots + \lambda_k$ partíció <strong>Ferrers-diagramja</strong> $k$ sor négyzetből (vagy pontból) áll: felülről az $i$-edik sorban $\lambda_i$ négyzet van, a sorok balra igazítva. Mivel a részek nem nőnek, minden sor legfeljebb olyan hosszú, mint a fölötte lévő.</p>
+  <p>Ha a diagramot a bal felső sarokból induló átlójára tükrözzük, a sorokból oszlopok, az oszlopokból sorok lesznek. Az így kapott diagram egy másik partícióé, ezt nevezzük $\lambda$ <strong>konjugáltjának</strong>, jele $\lambda'$. A $\lambda'$ $j$-edik része a $\lambda$ diagramjának $j$-edik oszlopában lévő négyzetek száma, vagyis azoknak a $\lambda_i$ részeknek a száma, amelyekre $\lambda_i \ge j$.</p>
+</div>
+
+<figure class="geo" data-bbox="-0.9,1.15,11.9,-8.35" data-hint="Húzd a csúszkát a tükrözéshez, a gombbal másik partíciót kapsz.">
+  <script type="text/geo">
+    const N = 12;
+    const narrow = b.canvasWidth < 440, fs = narrow ? 12 : 15;
+    const fx = {fixed: true, highlight: false, showInfobox: false};
+    const cols = [C.blue, C.red, C.green, C.orange, C.purple, C.teal, C.yellow];
+    const parts = (k, mx) => { if (k === 0) return [[]]; const o = []; for (let p = Math.min(k, mx); p >= 1; p--) for (const r of parts(k - p, p)) o.push([p, ...r]); return o; };
+    const all = parts(N, 7).filter((l) => l.length <= 7);
+    const conj = (l) => { const r = []; for (let j = 1; j <= l[0]; j++) r.push(l.filter((x) => x >= j).length); return r; };
+    let lam = [5, 3, 3, 1];
+    const cells = [];
+    const assign = () => { let k = 0; lam.forEach((len, r) => { for (let c = 0; c < len; c++) { cells[k].r = r; cells[k].c = c; k++; } }); };
+    b.create('segment', [[-0.75, 0.75], [6.75, -6.75]], {...fx, strokeColor: C.muted, strokeWidth: 1.5, dash: 2});
+    const s = b.create('slider', [[0, -7.6], [4.2, -7.6], [0, 0, 1]], {name: 't', withLabel: false, snapWidth: 0.01});
+    const t = () => s.Value();
+    b.create('text', [4.7, -7.6, () => 'tükrözés: ' + Math.round(100 * t()) + '%'], {...fx, fontSize: fs, anchorY: 'middle'});
+    const h = 0.42;
+    for (let k = 0; k < N; k++) {
+      const cell = {r: 0, c: 0};
+      cells.push(cell);
+      const cx = () => (1 - t()) * cell.c + t() * cell.r;
+      const cy = () => -((1 - t()) * cell.r + t() * cell.c);
+      const cor = (dx, dy) => b.create('point', [() => cx() + dx, () => cy() + dy], {visible: false, withLabel: false, fixed: true});
+      b.create('polygon', [cor(-h, -h), cor(h, -h), cor(h, h), cor(-h, h)],
+        {...fx, fillColor: () => cols[cell.r], fillOpacity: 0.5, vertices: {visible: false},
+         borders: {strokeColor: () => cols[cell.r], strokeWidth: 1.5, highlight: false}});
+    }
+    assign();
+    const X = 7.4;
+    b.create('text', [X, 0.35, 'λ (sorok):'], {...fx, fontSize: fs, strokeColor: C.muted, anchorY: 'middle'});
+    b.create('text', [X, -0.45, () => lam.join(' + ')], {...fx, fontSize: fs + 1, anchorY: 'middle', cssStyle: 'font-weight:700'});
+    b.create('text', [X, -1.55, "λ′ (oszlopok):"], {...fx, fontSize: fs, strokeColor: C.muted, anchorY: 'middle'});
+    b.create('text', [X, -2.35, () => conj(lam).join(' + ')], {...fx, fontSize: fs + 1, anchorY: 'middle', cssStyle: 'font-weight:700'});
+    b.create('text', [X, -3.45, () => (t() > 0.5 ? 'A kép sorai most: λ′' : 'A kép sorai most: λ')], {...fx, fontSize: fs, strokeColor: C.muted, anchorY: 'middle'});
+    b.create('button', [X, -4.6, 'Másik partíció', () => {
+      let nl; do { nl = all[Math.floor(Math.random() * all.length)]; } while (nl.join() === lam.join());
+      lam = nl; assign(); b.update();
+    }], {fixed: true, fontSize: fs});
+  </script>
+  <figcaption>A $12$ egy partíciójának Ferrers-diagramja. Az eredeti sorokat különböző színek jelölik. A csúszkával a diagramot a szaggatott átlóra tükrözzük: a színes sorokból oszlopok lesznek, és a kép sorai a konjugált partíciót adják. Például $5 + 3 + 3 + 1$ konjugáltja $4 + 3 + 3 + 1 + 1$.</figcaption>
+</figure>
+
+<p>A konjugálás tulajdonságai a diagramról leolvashatók:</p>
+<ul>
+  <li>$\lambda'$ is az $n$ partíciója (ugyanazok a négyzetek), és $(\lambda')' = \lambda$ (kétszer tükrözve visszakapjuk a diagramot).</li>
+  <li>$\lambda'$ részeinek száma $\lambda$ oszlopainak száma, azaz $\lambda_1$, a legnagyobb rész. $\lambda'$ legnagyobb része $\lambda$ első oszlopának hossza, azaz $\lambda$ részeinek száma.</li>
+</ul>
+
+<div class="box thm" data-title="konjugálás">
+  <p>Legyen $n$ és $k$ pozitív egész. Az $n$ azon partícióinak száma, amelyeknek <strong>legfeljebb $k$ része</strong> van, egyenlő az $n$ azon partícióinak számával, amelyekben <strong>minden rész legfeljebb $k$</strong>. Ugyanígy: a pontosan $k$ részből álló partíciók száma egyenlő azokénak a számával, amelyekben a legnagyobb rész pontosan $k$.</p>
+</div>
+<div class="box proof">
+  <p>A $\lambda \mapsto \lambda'$ konjugálás az $n$ partícióinak halmazát önmagára képezi, és $(\lambda')' = \lambda$ miatt az oda-vissza szabály ($f = g$ = konjugálás) szerint bijekció. A fenti második tulajdonság szerint $\lambda$ részeinek száma $\lambda'$ legnagyobb része. Így a konjugálás a „legfeljebb $k$ rész” partíciókat pontosan a „legnagyobb rész legfeljebb $k$” partíciókra képezi, és visszafelé is; tehát ezek között is bijekció. A „pontosan $k$” változat ugyanígy adódik.</p>
+</div>
+
+<div class="box example" data-title="a $6$ partíciói">
+  <p>A legfeljebb $2$ részből állók: $6$, $5 + 1$, $4 + 2$, $3 + 3$. A legfeljebb $2$ nagyságú részekből állók: $2 + 2 + 2$, $2 + 2 + 1 + 1$, $2 + 1 + 1 + 1 + 1$, $1 + 1 + 1 + 1 + 1 + 1$. Mindkettőből $4$ van, és a konjugálás párba is állítja őket: $6 \leftrightarrow 1+1+1+1+1+1$, $5+1 \leftrightarrow 2+1+1+1+1$, $4+2 \leftrightarrow 2+2+1+1$, $3+3 \leftrightarrow 2+2+2$.</p>
+  <p><strong>Miért jó ez?</strong> A „legfeljebb $2$ nagyságú részek” partíciót könnyű megszámolni: csak az számít, hány $2$-es van benne ($0$, $1$, $2$ vagy $3$). A konjugálás ezt az egyszerű számolást átviszi a „legfeljebb $2$ rész” feladatra. Általában: ha $n = 2t$ vagy $n = 2t + 1$, akkor a $2$-esek száma $0, 1, \ldots, t$ lehet, így mindkét fajtából $t + 1$ van.</p>
+</div>
+
+<h3>Euler tétele: páratlan és különböző részek</h3>
+<div class="box thm" data-title="Euler tétele">
+  <p>Minden $n$ pozitív egészre az $n$ <strong>csupa páratlan részből</strong> álló partícióinak száma egyenlő az $n$ <strong>páronként különböző részekből</strong> álló partícióinak számával.</p>
+</div>
+<table class="compact">
+  <thead><tr><th>$n$</th><td>$1$</td><td>$2$</td><td>$3$</td><td>$4$</td><td>$5$</td><td>$6$</td><td>$7$</td><td>$8$</td><td>$9$</td><td>$10$</td></tr></thead>
+  <tbody><tr><th>páratlan részek</th><td>$1$</td><td>$1$</td><td>$2$</td><td>$2$</td><td>$3$</td><td>$4$</td><td>$5$</td><td>$6$</td><td>$8$</td><td>$10$</td></tr>
+  <tr><th>különböző részek</th><td>$1$</td><td>$1$</td><td>$2$</td><td>$2$</td><td>$3$</td><td>$4$</td><td>$5$</td><td>$6$</td><td>$8$</td><td>$10$</td></tr></tbody>
+</table>
+
+<p><strong>Hogyan jöhetünk rá a bijekcióra?</strong> Egy különböző részekből álló partíciót kell páratlan részekből állóvá alakítani. A páros részekkel van baj – ezeket kell „szétszedni”. A $6$ szétszedhető két $3$-asra, a $12$ négy $3$-asra, a $8$ nyolc $1$-esre. Fordítva: ha a páratlan részek között sok egyforma van (pl. hét darab $1$-es), azokat kell „összevonni” különböző részekké – de hogyan, egyértelműen? Itt segít a $2$ hatványaival való felírás.</p>
+
+<div class="box lemma" data-title="felírás $2$-hatványokkal">
+  <p>Minden pozitív egész egyértelműen felírható <strong>különböző</strong> $2$-hatványok összegeként (a $2^0 = 1$ is megengedett, a tagok sorrendjétől eltekintve). Például $7 = 4 + 2 + 1$, $12 = 8 + 4$.</p>
+</div>
+<div class="box proof">
+  <p>Először egy segédállítás: a különböző $2$-hatványok $1 + 2 + 4 + \dots + 2^{a-1}$ összege $2^a - 1 \lt 2^a$. (Ez az $x^a - 1 = (x - 1)(x^{a-1} + \dots + x + 1)$ azonosság $x = 2$ esetben.)</p>
+  <p><strong>Létezés.</strong> Tegyük fel, hogy van olyan szám, amely nem írható fel, és legyen $r$ a legkisebb ilyen. Legyen $2^a$ a legnagyobb olyan $2$-hatvány, amelyre $2^a \le r$; ekkor $r \lt 2^{a+1}$, így $0 \le r - 2^a \lt 2^a$. Ha $r = 2^a$, akkor $r$ egytagú felírás – ellentmondás. Különben $r - 2^a$ kisebb, mint $r$, tehát felírható különböző $2$-hatványok összegeként, és ezek mind legfeljebb $r - 2^a \lt 2^a$. Hozzávéve a $2^a$-t, $r$ egy felírását kapjuk különböző $2$-hatványokkal – ellentmondás.</p>
+  <p><strong>Egyértelműség.</strong> Tegyük fel, hogy van olyan szám, amelynek két különböző felírása is van, és legyen $r$ a legkisebb ilyen; legyen $2^a \le r \lt 2^{a+1}$. Bármely felírásában a legnagyobb tag $2^a$: nagyobb nem lehet, mert az már $r$-nél nagyobb; ha pedig minden tag legfeljebb $2^{a-1}$ volna, az összeg a segédállítás szerint legfeljebb $2^a - 1 \lt r$ lenne. A $2^a$ tagot mindkét felírásból elhagyva $r - 2^a$ két felírását kapjuk, és ezek is különbözők. Ha $r - 2^a = 0$, akkor mindkét maradék üres, vagyis a két eredeti felírás egyaránt az egytagú $2^a$ volt – ellentmondás. Ha $r - 2^a \gt 0$, akkor az $r$-nél kisebb $r - 2^a$-nak két különböző felírása van, ez $r$ választásának mond ellent.</p>
+</div>
+<p>(Aki ismeri a kettes számrendszert: ez éppen a szám kettes számrendszerbeli alakja.) A bijekcióhoz még egy tény kell: a prímtényezős felbontás miatt minden pozitív egész egyértelműen írható $2^a \cdot u$ alakba, ahol $a \ge 0$ egész és $u$ páratlan ($a$ a $2$ kitevője a felbontásban, $u$ a többi prímtényező szorzata). Az $u$-t a szám <strong>páratlan részének</strong> nevezzük.</p>
+
+<div class="box proof" data-title="Euler tétele – Glaisher bijekciója">
+  <p>Jelölje $\mathcal K$ az $n$ különböző részekből, $\mathcal P$ a páratlan részekből álló partícióinak halmazát.</p>
+  <p><strong>Szétszedés ($\varphi\colon \mathcal K \to \mathcal P$).</strong> Minden $2^a\cdot u$ alakú részt ($u$ páratlan) cseréljünk ki $2^a$ darab $u$-ra. A részek összege nem változik, és minden új rész páratlan, tehát $\varphi(\lambda) \in \mathcal P$.</p>
+  <p><strong>Összevonás ($\psi\colon \mathcal P \to \mathcal K$).</strong> Ha egy $\mu \in \mathcal P$ partícióban az $u$ páratlan rész $r$-szer szerepel, írjuk fel $r$-et különböző $2$-hatványok összegeként: $r = 2^{a_1} + \dots + 2^{a_j}$, és az $r$ darab $u$ helyére tegyük a $2^{a_1}u, \ldots, 2^{a_j}u$ részeket. Az összeg most sem változik. Az új részek különbözők: azonos $u$ esetén a $2$-hatványok különböznek, különböző $u$ esetén pedig az új részek páratlan része különbözik. Tehát $\psi(\mu) \in \mathcal K$.</p>
+  <p><strong>Oda-vissza.</strong> Ha $\mu \in \mathcal P$, akkor $\varphi(\psi(\mu))$-ben a $2^{a_i}u$ részek visszabomlanak $2^{a_1} + \dots + 2^{a_j} = r$ darab $u$-ra: visszakapjuk $\mu$-t. Ha $\lambda \in \mathcal K$, akkor rögzített $u$ mellett $\lambda$-ban az $u$ páratlan részű részek $2^{b_1}u, \ldots, 2^{b_j}u$ különböző $b_i$-kkel (mert $\lambda$ részei különbözők); $\varphi$ után az $u$ rész $r = 2^{b_1} + \dots + 2^{b_j}$-szer szerepel. A lemma <em>egyértelműségi</em> része szerint $r$ egyetlen felírása különböző $2$-hatványokkal éppen ez, így $\psi$ pontosan a $2^{b_i}u$ részeket állítja vissza: $\psi(\varphi(\lambda)) = \lambda$. Az oda-vissza szabály szerint $\varphi$ bijekció, így $|\mathcal K| = |\mathcal P|$.</p>
+</div>
+
+<div class="box example" data-title="Glaisher bijekciója működés közben">
+  <p><strong>$n = 7$.</strong> A különböző részekből álló partíciók és képük:</p>
+  <table class="compact">
+    <thead><tr><th>$\mathcal K$</th><th>szétszedés</th><th>$\mathcal P$</th></tr></thead>
+    <tbody>
+      <tr><td>$7$</td><td>$7 = 1\cdot 7$</td><td>$7$</td></tr>
+      <tr><td>$6 + 1$</td><td>$6 = 2\cdot 3$</td><td>$3 + 3 + 1$</td></tr>
+      <tr><td>$5 + 2$</td><td>$2 = 2\cdot 1$</td><td>$5 + 1 + 1$</td></tr>
+      <tr><td>$4 + 3$</td><td>$4 = 4\cdot 1$</td><td>$3 + 1 + 1 + 1 + 1$</td></tr>
+      <tr><td>$4 + 2 + 1$</td><td>$4\cdot 1$, $2\cdot 1$, $1\cdot 1$</td><td>$1 + 1 + \dots + 1$ ($7$ tag)</td></tr>
+    </tbody>
+  </table>
+  <p><strong>Egy nagyobb példa, $n = 20$.</strong> A $\lambda = 8 + 6 + 5 + 1$ különböző részekből áll. Szétszedve: $8 = 8\cdot 1$ nyolc darab $1$-es, $6 = 2\cdot 3$ két darab $3$-as, $5$ marad, $1$ marad. Így $\varphi(\lambda) = 5 + 3 + 3 + \underbrace{1 + \dots + 1}_{9}$.</p>
+  <p>Visszafelé: az $1$-es $9$-szer szerepel, $9 = 8 + 1$, ezért a kilenc $1$-esből $8\cdot 1$ és $1\cdot 1$, azaz $8$ és $1$ lesz. A $3$-as kétszer szerepel, $2 = 2$, ebből $2\cdot 3 = 6$. Az $5$ egyszer szerepel, marad $5$. Visszakaptuk a $8 + 6 + 5 + 1$ partíciót.</p>
+</div>
+
+<details class="more"><summary>Kitekintés: Euler eredeti bizonyítása</summary>
+  <p>Euler nem bijekcióval, hanem végtelen szorzatokkal számolt. Formálisan
+  $$\begin{gathered}(1+x)(1+x^2)(1+x^3)\cdots\\ = \frac{1-x^2}{1-x}\cdot\frac{1-x^4}{1-x^2}\cdot\frac{1-x^6}{1-x^3}\cdots\\ = \frac{1}{(1-x)(1-x^3)(1-x^5)\cdots},\end{gathered}$$
+  mert a számlálók ($1 - x^{2j}$) mind kiesnek a nevezők páros kitevős tényezőivel. A bal oldalon $x^n$ együtthatója a különböző részekből álló, a jobb oldalon a páratlan részekből álló partíciók száma. Az ilyen „generátorfüggvényes” módszer a 7. szint anyaga; a kifejezések pontos értelmezéséhez ott térünk vissza. A bijektív bizonyítás előnye, hogy semmilyen végtelen kifejezést nem használ, és meg is mutatja, <em>melyik</em> partíció melyiknek felel meg.</p>
+</details>
+
+<div class="box history">
+  <p>A partíciókról szóló tételt Leonhard Euler $1748$-ban közölte, generátorfüggvényes bizonyítással. A fenti bijekciót James Whitbread Lee Glaisher angol matematikus adta meg $1883$-ban. A diagramos szemlélet James Joseph Sylvester és tanítványai munkájában terjedt el az $1880$-as években; Sylvester a konjugálás ötletét Norman Macleod Ferrersnek tulajdonította, innen a név.</p>
+  <p>A szavazási problémát Joseph Bertrand francia matematikus vetette fel $1887$-ben, és ugyanabban az évben Désiré André bijektív bizonyítást adott rá. A ma tanított tükrözéses érvelés André ötletének egyszerűsített változata – André eredeti megfeleltetése még nem tükrözés volt –, de a név rajta ragadt.</p>
+</div>
+
+<h2>Azonosságok kétféle megszámlálással</h2>
+<p>Az <a href="../5/5-kombinatorika-01.html">ismétléses kombinációról szóló leckében</a> megtanultuk a kombinatorikus bizonyítás receptjét: keressünk egy halmazt, amelynek az elemszáma az azonosság egyik oldala, és számoljuk meg másképp is. Ez is bijekciós elv: ugyanannak a halmaznak két különböző felsorolását vetjük össze. Most két, versenyeken különösen gyakori azonosságot bizonyítunk így, és összevetjük a kombinatorikus és az algebrai utat.</p>
+
+<h3>A hokiütő-azonosság</h3>
+<div class="box thm" data-title="hokiütő-azonosság">
+  <p>Ha $0 \le k \le n$ egészek, akkor
+  $$\binom{k}{k} + \binom{k+1}{k} + \dots + \binom{n}{k} = \binom{n+1}{k+1},$$
+  tömören
+  $$\sum_{i=k}^{n}\binom{i}{k} = \binom{n+1}{k+1}.$$</p>
+</div>
+
+<figure class="svg small">
+  <svg viewBox="80 0 300 288" role="img" aria-label="A Pascal-háromszög 0–6. sora; kiemelve az 1, 3, 6, 10 átlós számsor és alatta a 20"><polyline points="272,92 251,126 230,160 209,194" fill="none" stroke="var(--blue)" stroke-width="22" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.22"/><line x1="209" y1="194" x2="230" y2="228" stroke="var(--orange)" stroke-width="22" stroke-linecap="round" stroke-opacity="0.25"/><text x="230" y="30" text-anchor="middle" font-size="17" fill="var(--fg-muted)" font-weight="400">1</text><text x="209" y="64" text-anchor="middle" font-size="17" fill="var(--fg-muted)" font-weight="400">1</text><text x="251" y="64" text-anchor="middle" font-size="17" fill="var(--fg-muted)" font-weight="400">1</text><text x="188" y="98" text-anchor="middle" font-size="17" fill="var(--fg-muted)" font-weight="400">1</text><text x="230" y="98" text-anchor="middle" font-size="17" fill="var(--fg-muted)" font-weight="400">2</text><text x="272" y="98" text-anchor="middle" font-size="17" fill="var(--blue)" font-weight="700">1</text><text x="167" y="132" text-anchor="middle" font-size="17" fill="var(--fg-muted)" font-weight="400">1</text><text x="209" y="132" text-anchor="middle" font-size="17" fill="var(--fg-muted)" font-weight="400">3</text><text x="251" y="132" text-anchor="middle" font-size="17" fill="var(--blue)" font-weight="700">3</text><text x="293" y="132" text-anchor="middle" font-size="17" fill="var(--fg-muted)" font-weight="400">1</text><text x="146" y="166" text-anchor="middle" font-size="17" fill="var(--fg-muted)" font-weight="400">1</text><text x="188" y="166" text-anchor="middle" font-size="17" fill="var(--fg-muted)" font-weight="400">4</text><text x="230" y="166" text-anchor="middle" font-size="17" fill="var(--blue)" font-weight="700">6</text><text x="272" y="166" text-anchor="middle" font-size="17" fill="var(--fg-muted)" font-weight="400">4</text><text x="314" y="166" text-anchor="middle" font-size="17" fill="var(--fg-muted)" font-weight="400">1</text><text x="125" y="200" text-anchor="middle" font-size="17" fill="var(--fg-muted)" font-weight="400">1</text><text x="167" y="200" text-anchor="middle" font-size="17" fill="var(--fg-muted)" font-weight="400">5</text><text x="209" y="200" text-anchor="middle" font-size="17" fill="var(--blue)" font-weight="700">10</text><text x="251" y="200" text-anchor="middle" font-size="17" fill="var(--fg-muted)" font-weight="400">10</text><text x="293" y="200" text-anchor="middle" font-size="17" fill="var(--fg-muted)" font-weight="400">5</text><text x="335" y="200" text-anchor="middle" font-size="17" fill="var(--fg-muted)" font-weight="400">1</text><text x="104" y="234" text-anchor="middle" font-size="17" fill="var(--fg-muted)" font-weight="400">1</text><text x="146" y="234" text-anchor="middle" font-size="17" fill="var(--fg-muted)" font-weight="400">6</text><text x="188" y="234" text-anchor="middle" font-size="17" fill="var(--fg-muted)" font-weight="400">15</text><text x="230" y="234" text-anchor="middle" font-size="17" fill="var(--orange)" font-weight="700">20</text><text x="272" y="234" text-anchor="middle" font-size="17" fill="var(--fg-muted)" font-weight="400">15</text><text x="314" y="234" text-anchor="middle" font-size="17" fill="var(--fg-muted)" font-weight="400">6</text><text x="356" y="234" text-anchor="middle" font-size="17" fill="var(--fg-muted)" font-weight="400">1</text><text x="230" y="276" text-anchor="middle" font-size="15" fill="currentColor"><tspan fill="var(--blue)" font-weight="700">1 + 3 + 6 + 10</tspan> = <tspan fill="var(--orange)" font-weight="700">20</tspan></text></svg>
+  <figcaption>A Pascal-háromszögben az összeadandók egy átlón állnak (a hokiütő nyele), az összeg pedig ferdén alattuk (a hokiütő pengéje): $\binom22 + \binom32 + \binom42 + \binom52 = \binom63$.</figcaption>
+</figure>
+
+<div class="box proof" data-title="kombinatorikusan: a legnagyobb elem szerint">
+  <p>A jobb oldal az $\{1;\ 2;\ \ldots;\ n+1\}$ halmaz $(k+1)$ elemű részhalmazainak száma. Osszuk csoportokba ezeket a részhalmazokat a <strong>legnagyobb elemük</strong> szerint! Ha a legnagyobb elem $i + 1$, akkor $i + 1 \ge k + 1$ (hiszen alatta még $k$ elemnek kell lennie), és $i + 1 \le n + 1$; tehát $k \le i \le n$. A részhalmaz többi $k$ eleme az $\{1;\ \ldots;\ i\}$ halmazból kerül ki, tetszőlegesen: ez $\binom{i}{k}$ lehetőség. Minden részhalmaz pontosan egy csoportba tartozik, így az összeadási szabály szerint a részhalmazok száma $\sum_{i=k}^{n}\binom{i}{k}$.</p>
+</div>
+<div class="box proof" data-title="algebrailag: indukcióval, a Pascal-szabállyal">
+  <p>Teljes indukció $n$ szerint, rögzített $k$ mellett. Ha $n = k$, mindkét oldal $1$. Ha az állítás igaz $n$-re, akkor az indukciós feltevés és a Pascal-szabály, $\binom{n+1}{k+1} + \binom{n+1}{k} = \binom{n+2}{k+1}$ szerint
+  $$\begin{aligned}\sum_{i=k}^{n+1}\binom{i}{k} &= \binom{n+1}{k+1} + \binom{n+1}{k}\\ &= \binom{n+2}{k+1}.\end{aligned}$$
+  Szemléletesen: a penge melletti szám ($\binom{n+1}{k}$) a pengével ($\binom{n+1}{k+1}$) együtt az alattuk lévő számot adja – a hokiütő egy lépéssel hosszabb lesz.</p>
+</div>
+
+<div class="box note" data-title="a két bizonyítás összevetése">
+  <p>Az algebrai bizonyítás rövid és gépies, de nem mondja meg, <em>miért</em> igaz az állítás. A kombinatorikus bizonyítás egy történetet mesél (legnagyobb elem), és ez a történet újrahasznosítható: ha a részhalmazokat például a második legkisebb elemük szerint csoportosítjuk, új azonosságot kapunk (lásd az IMO 1981/2 feladatot). A szimmetria, $\binom{i}{k} = \binom{i}{i-k}$ miatt a hokiütőnek van egy „másik átlós” változata is:
+  $$\begin{gathered}\binom{m}{0} + \binom{m+1}{1} + \dots + \binom{m+r}{r}\\ = \binom{m+r+1}{r}.\end{gathered}$$</p>
+</div>
+
+<div class="box example" data-title="ágyúgolyó-gúla">
+  <p>Ágyúgolyókat háromszög alapú gúlába rakunk: a legfelső rétegben $1$ golyó van, alatta $3$, aztán $6$, $10$, …; a $j$-edik rétegben $1 + 2 + \dots + j = \binom{j+1}{2}$ golyó. Hány golyó kell egy $10$ rétegű gúlához?</p>
+  <p>A golyók száma $\binom{2}{2} + \binom{3}{2} + \dots + \binom{11}{2}$. A hokiütő-azonosság $k = 2$, $n = 11$ esetén:
+  $$\sum_{i=2}^{11}\binom{i}{2} = \binom{12}{3} = 220.$$
+  Általában az első $N$ háromszögszám összege $\binom{N+2}{3} = \frac{N(N+1)(N+2)}{6}$. Összeadás nélkül kaptuk meg – ehhez korábban indukció kellett volna, és a képletet előre ki kellett volna találni.</p>
+</div>
+
+<h3>Az elemszámok összege: $\sum k\binom{n}{k} = n\cdot 2^{n-1}$</h3>
+<p>Egy $n$ elemű halmaz összes részhalmazának hány eleme van összesen? Kis eseteken: $n = 3$ esetén a részhalmazok elemszáma $0, 1, 1, 1, 2, 2, 2, 3$, összegük $12 = 3\cdot 4$; $n = 4$ esetén $0\cdot 1 + 1\cdot 4 + 2\cdot 6 + 3\cdot 4 + 4\cdot 1 = 32 = 4\cdot 8$.</p>
+
+<div class="box thm" data-title="az elemszámok összege">
+  <p>Minden $n \ge 1$ egészre
+  $$\sum_{k=0}^{n} k\binom{n}{k} = n\cdot 2^{n-1},$$ azaz $1\cdot\binom{n}{1} + 2\cdot\binom{n}{2} + \dots + n\cdot\binom{n}{n} = n\cdot 2^{n-1}$.</p>
+</div>
+<div class="box proof" data-title="1. út: bizottság elnökkel">
+  <p>Egy $n$ fős klubból tetszőleges létszámú (de nem üres) bizottságot választunk, és a bizottság egyik tagját elnöknek nevezzük ki. Számoljuk meg a (bizottság, elnök) párokat kétféleképpen!</p>
+  <ul>
+    <li><strong>Létszám szerint.</strong> A $k$ fős bizottság $\binom{n}{k}$-féle, az elnök $k$-féle: a $k$ fős esetek száma $k\binom{n}{k}$, összesen $\sum_k k\binom{n}{k}$. (A $k = 0$ tag $0$, ez megfelel annak, hogy üres bizottságnak nincs elnöke.)</li>
+    <li><strong>Előbb az elnök.</strong> Az elnök $n$-féle. A bizottság többi tagja a maradék $n - 1$ ember tetszőleges részhalmaza: $2^{n-1}$ lehetőség. Összesen $n\cdot 2^{n-1}$.</li>
+  </ul>
+</div>
+<div class="box proof" data-title="2. út: algebrailag">
+  <p>Az elnökös azonosság, $k\binom{n}{k} = n\binom{n-1}{k-1}$ ($1 \le k \le n$) szerint
+  $$\begin{aligned}\sum_{k=1}^{n} k\binom{n}{k} &= n\sum_{k=1}^{n}\binom{n-1}{k-1}\\ &= n\sum_{j=0}^{n-1}\binom{n-1}{j} = n\cdot 2^{n-1},\end{aligned}$$
+  ahol a végén a Pascal-háromszög $(n-1)$-edik sorának összegét használtuk.</p>
+</div>
+<div class="box proof" data-title="3. út: párosítás a komplementerrel">
+  <p>Jelölje $S$ a keresett összeget. A komplementerképzés bijekció a $k$ elemű és az $(n-k)$ elemű részhalmazok között, ezért $\binom{n}{k} = \binom{n}{n-k}$, és az összeget „hátulról” is felírhatjuk: $S = \sum_{k=0}^{n}(n-k)\binom{n}{k}$. A két felírást összeadva
+  $$2S = \sum_{k=0}^{n} n\binom{n}{k} = n\cdot 2^n,$$
+  azaz $S = n\cdot 2^{n-1}$. Szavakban: minden részhalmazt párba állítunk a komplementerével, egy pár elemszámainak összege mindig $n$, és $2^{n-1}$ pár van.</p>
+</div>
+
+<div class="box note" data-title="melyik bizonyítás mire jó?">
+  <ul>
+    <li>Az <strong>1. út</strong> rögtön általánosítható: ha a bizottságnak elnöke és tőle különböző titkára is van, akkor $\sum_k k(k-1)\binom{n}{k} = n(n-1)2^{n-2}$ jön ki ugyanígy, egyetlen sorban. Ha az elnök és a titkár ugyanaz az ember is lehet, $\sum_k k^2\binom{n}{k}$-t kapjuk (lásd a feladatokat).</li>
+    <li>A <strong>2. út</strong> egy már ismert azonosságra vezeti vissza a feladatot. Ehhez tudni kell, melyik azonosságot vegyük elő – a kombinatorikus történet pontosan ezt sugallja: az elnökös azonosság maga is „előbb az elnök” számolás.</li>
+    <li>A <strong>3. út</strong> azt mutatja meg, hogy egy részhalmaz átlagos elemszáma $\frac{n}{2}$. A szimmetrikus párosítás minden „átlagos érték” típusú feladatnál kipróbálandó.</li>
+  </ul>
+</div>
+
+<h2>Gyakori hibák</h2>
+<div class="box warn" data-title="csak az egyik irány">
+  <p>Ha csak azt mutattuk meg, hogy a hozzárendelés jó helyre visz és különböző elemeket különböző elemekbe visz (injektív), abból csak $|A| \le |B|$ következik. Egyenlőséghez a visszafelé szabály is kell – és annak is ellenőrizni kell, hogy <em>minden</em> $B$-beli elemből jó $A$-beli elemet csinál. A tükrözési elvnél ez az a lépés, ahol kihasználtuk, hogy minden $P'$-ből induló út biztosan metszi az egyenest.</p>
+</div>
+<div class="box warn" data-title="szigorú vagy gyenge feltétel">
+  <p>„$A$ végig vezet” és „$A$ soha nincs hátrányban” két különböző feltétel (a második megengedi a döntetlent). Az elsőnél az $y = x$, a másodiknál az $y = x + 1$ egyenes a tiltott. A $6 : 4$ esetben a két válasz $42$, illetve $90$.</p>
+</div>
+<div class="box warn" data-title="partíció vagy kompozíció?">
+  <p>A partícióban a részek sorrendje nem számít ($3 + 1$ és $1 + 3$ ugyanaz), a kompozícióban számít. A kompozíciók száma $2^{n-1}$, a partícióké $p(n)$ – ez sokkal kisebb: $n = 10$ esetén $512$, illetve $42$. Partíciót mindig nem növekvő sorrendben írjunk fel, hogy egy partíciót ne számoljunk többször.</p>
+</div>
+<div class="box warn" data-title="eltolódott indexek">
+  <p>A hokiütőnél az összeg $\binom{n+1}{k+1}$, nem $\binom{n}{k+1}$ vagy $\binom{n+1}{k}$. A kis esetek gyors ellenőrzése ($k = 0$: $1 + 1 + \dots + 1 = n + 1 = \binom{n+1}{1}$) mindig kiszűri a hibát. Általában is: egy kombinatorikus bizonyítás után számold ki mindkét oldalt $n = 2$ vagy $n = 3$ esetén!</p>
+</div>
+
+<h2>Feladatok</h2>
+
+<div class="exercise" data-difficulty="1">
+  <p>Hány kompozíciója van a $10$-nek (felírás pozitív egészek összegeként, ahol a tagok sorrendje számít)? És ezek közül hány áll pontosan $4$ tagból?</p>
+  <div class="check" data-type="set" data-answer="512;84" data-placeholder="két szám ;-vel elválasztva"></div>
+  <details class="solution"><p>A kompozíciók a $10$ golyó közötti $9$ rés vágásmintáinak felelnek meg (a kidolgozott példa bijekciója), így számuk $2^9 = 512$. A pontosan $4$ tagú kompozíciókban pontosan $3$ vágás van, ezek száma a $9$ résből $3$ kiválasztása: $\binom{9}{3} = 84$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="1">
+  <p>Mi a $6 + 4 + 4 + 2 + 1$ partíció konjugáltja?</p>
+  <ul class="mc">
+    <li>$5 + 4 + 4 + 3 + 1$</li>
+    <li data-correct>$5 + 4 + 3 + 3 + 1 + 1$</li>
+    <li>$5 + 5 + 3 + 2 + 1 + 1$</li>
+    <li>$6 + 4 + 4 + 2 + 1$ (önmaga)</li>
+  </ul>
+  <details class="solution"><p>A konjugált $j$-edik része azoknak a részeknek a száma, amelyek legalább $j$ nagyságúak: $j = 1$: mind az $5$; $j = 2$: $6, 4, 4, 2$, azaz $4$; $j = 3$: $6, 4, 4$, azaz $3$; $j = 4$: szintén $3$; $j = 5$: csak a $6$, azaz $1$; $j = 6$: $1$. Tehát $\lambda' = 5 + 4 + 3 + 3 + 1 + 1$. Ellenőrzés: az összeg $17$, és a részek száma $6$, a legnagyobb rész $5$ – ahogy kell, hiszen $\lambda$ legnagyobb része $6$, részeinek száma $5$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="1" data-tag="Bertrand, 1887">
+  <p>Egy választáson $A$ $7$, $B$ $3$ szavazatot kapott. A szavazatokat egyenként bontják ki. Hány olyan bontási sorrend van (a szavazatokat csak a jelölt szerint megkülönböztetve), amelyben $A$ minden lap felbontása után szigorúan vezet?</p>
+  <div class="check" data-answer="48" data-unit="sorrend"></div>
+  <details class="solution"><p>Bertrand tétele szerint $\frac{7-3}{7+3}\binom{10}{3} = \frac{4}{10}\cdot 120 = 48$.</p>
+  <p>A tükrözéssel közvetlenül: az első szavazat $A$-é. Az $(1;\,0)$-ból $(7;\,3)$-ba vezető utak száma $\binom{9}{3} = 84$; ezek közül az $y = x$ egyenest érintők száma a $(0;\,1)$-ből induló utak száma, $\binom{9}{2} = 36$. A jó sorrendek száma $84 - 36 = 48$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="pénztárprobléma">
+  <p>Egy mozijegy $100$&nbsp;Ft. A pénztár előtt $13$ ember áll sorban: $8$-nak egy $100$ forintos érméje, $5$-nek egy $200$ forintos érméje van, és mindenki egy jegyet vesz. A $200$ forintosnak a pénztáros egy $100$ forintost ad vissza.<br>
+  a) Ha a pénztárban kezdetben nincs pénz, a $13$ ember hányféle sorrendjében (csak azt figyelve, ki milyen pénzzel fizet) tud a pénztáros mindig visszaadni?<br>
+  b) És ha a pénztárban kezdetben egy darab $100$ forintos van?</p>
+  <div class="check" data-type="set" data-answer="572;1001" data-placeholder="a) ; b)"></div>
+  <details class="hint"><p>A $100$ forintos fizetés legyen J, a $200$ forintos F lépés. Mi a feltétel az eddigi J és F lépések számára?</p></details>
+  <details class="solution"><p>A sorrend egy rácsút $(0;\,0)$-ból $(8;\,5)$-be; egy pontban $x$ az eddigi $100$ forintosok, $y$ az eddigi $200$ forintosok száma. A pénztárban ekkor $x - y$ (a b) részben $x - y + 1$) darab $100$ forintos van.</p>
+  <p><strong>a)</strong> A visszaadás akkor lehetséges, ha minden $200$ forintos érkezése előtt van $100$ forintos a kasszában, azaz minden pontban $x - y \ge 0$, vagyis $y \le x$: az út a főátló alatt marad. A tétel szerint ($m = 8$, $n = 5$):
+  $$\binom{13}{5} - \binom{13}{4} = 1287 - 715 = 572.$$</p>
+  <p><strong>b)</strong> Most a feltétel $x - y + 1 \ge 0$, azaz $y \le x + 1$. Rossz az út, ha valahol $y \ge x + 2$; mivel $y - x$ egyesével változik, ez pontosan akkor van, ha az útnak van közös pontja az $y = x + 2$ egyenessel ($c = 2$). A $(0;\,0)$ és a $(8;\,5)$ is alatta van. A $(0;\,0)$ tükörképe $(0 - 2;\,0 + 2) = (-2;\,2)$, onnan $(8;\,5)$-be $10$ J és $3$ F lépés vezet: $\binom{13}{3} = 286$ rossz út. A jó sorrendek száma $1287 - 286 = 1001$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Bizonyítsd be a hokiütő-azonosság segítségével, hogy
+  $$\begin{gathered}1\cdot 2 + 2\cdot 3 + \dots + n(n+1)\\ = \frac{n(n+1)(n+2)}{3},\end{gathered}$$
+  és számold ki az összeget $n = 20$ esetén!</p>
+  <div class="check" data-answer="3080"></div>
+  <details class="hint"><p>$i(i+1) = 2\binom{i+1}{2}$.</p></details>
+  <details class="solution"><p>Mivel $\binom{i+1}{2} = \frac{(i+1)i}{2}$, ezért $i(i+1) = 2\binom{i+1}{2}$. Így a hokiütő-azonosság ($k = 2$, felső határ $n + 1$) szerint
+  $$\begin{aligned}\sum_{i=1}^{n} i(i+1) &= 2\sum_{j=2}^{n+1}\binom{j}{2} = 2\binom{n+2}{3}\\ &= \frac{n(n+1)(n+2)}{3}.\end{aligned}$$
+  $n = 20$ esetén $\frac{20\cdot 21\cdot 22}{3} = 3080$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="bijekció">
+  <p>Bizonyítsd be, hogy az $n \ge 2$ szám azon partícióinak száma, amelyekben nincs $1$-es rész, $p(n) - p(n-1)$! Hány ilyen partíciója van a $10$-nek? ($p(9) = 30$, $p(10) = 42$.)</p>
+  <div class="check" data-answer="12"></div>
+  <details class="solution"><p>Az $n$ partícióit két csoportra osztjuk: amelyekben van $1$-es rész, és amelyekben nincs. Megmutatjuk, hogy az első csoportban $p(n-1)$ partíció van.</p>
+  <p><strong>Bijekció.</strong> Ha $\lambda$-ban van $1$-es rész, hagyjunk el belőle egyet: az $n - 1$ egy partícióját kapjuk. Visszafelé: az $n - 1$ bármely partíciójához írjunk hozzá egy $1$-es részt: az $n$ egy olyan partícióját kapjuk, amelyben van $1$-es. A két szabály egymást visszacsinálja (egy $1$-est elveszünk, majd hozzáteszünk, vagy fordítva), így bijekció. Tehát az $1$-est tartalmazó partíciók száma $p(n-1)$, az $1$-est nem tartalmazóké $p(n) - p(n-1)$.</p>
+  <p>$n = 10$: $42 - 30 = 12$. (Felsorolva: $10$, $8+2$, $7+3$, $6+4$, $6+2+2$, $5+5$, $5+3+2$, $4+4+2$, $4+3+3$, $4+2+2+2$, $3+3+2+2$, $2+2+2+2+2$.)</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Hány olyan partíciója van a $10$-nek, amely legfeljebb $3$ részből áll?</p>
+  <div class="check" data-answer="14"></div>
+  <details class="hint"><p>Konjugálj! A legfeljebb $3$ nagyságú részekből álló partíciókat könnyebb megszámolni.</p></details>
+  <details class="solution"><p>A konjugálásról szóló tétel szerint ugyanannyi van belőlük, mint a $10$ olyan partíciójából, amelyben minden rész legfeljebb $3$. Ezeket a $3$-asok száma szerint számoljuk:</p>
+  <ul>
+    <li>nincs $3$-as: a $10$-et $2$-esekből és $1$-esekből rakjuk össze, a $2$-esek száma $0, 1, \ldots, 5$: $6$ lehetőség;</li>
+    <li>egy $3$-as: a maradék $7$-ben a $2$-esek száma $0, \ldots, 3$: $4$ lehetőség;</li>
+    <li>két $3$-as: a maradék $4$-ben $0, 1, 2$ darab $2$-es: $3$ lehetőség;</li>
+    <li>három $3$-as: a maradék $1$: $1$ lehetőség.</li>
+  </ul>
+  <p>Összesen $6 + 4 + 3 + 1 = 14$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="eltolásos bijekció">
+  <p>a) Legyen $1 \le k \le n$. Bizonyítsd be, hogy az $\{1;\ 2;\ \ldots;\ n\}$ halmaz azon $k$ elemű részhalmazainak száma, amelyekben nincs két szomszédos szám (két egymást követő egész), $\binom{n-k+1}{k}$!<br>
+  b) Az ötöslottón a $90$ számból $5$-öt húznak ki. Hány olyan húzás van, amelyben nincs két szomszédos szám?</p>
+  <div class="check" data-answer="34826302" data-unit="húzás"></div>
+  <details class="hint"><p>Írd a részhalmaz elemeit növekvő sorrendbe: $a_1 \lt a_2 \lt \dots \lt a_k$, és az $i$-edik elemet told el $i - 1$-gyel balra. Mit tudsz mondani a kapott számokról?</p></details>
+  <details class="solution"><p><strong>a)</strong> Egy jó részhalmaz elemei növekvő sorrendben $a_1 \lt a_2 \lt \dots \lt a_k$, ahol a „nincs két szomszédos” feltétel azt jelenti, hogy $a_{i+1} - a_i \ge 2$ minden $i$-re. Rendeljük hozzá a
+  $$b_i = a_i - (i - 1) \qquad (i = 1, 2, \ldots, k)$$
+  számokat. Ekkor $b_{i+1} - b_i = a_{i+1} - a_i - 1 \ge 1$, tehát $b_1 \lt b_2 \lt \dots \lt b_k$; továbbá $b_1 = a_1 \ge 1$ és $b_k = a_k - (k - 1) \le n - k + 1$. Így $\{b_1;\ \ldots;\ b_k\}$ az $\{1;\ \ldots;\ n - k + 1\}$ halmaz egy $k$ elemű részhalmaza.</p>
+  <p><strong>Visszafelé:</strong> az $\{1;\ \ldots;\ n-k+1\}$ egy tetszőleges $b_1 \lt \dots \lt b_k$ részhalmazából legyen $a_i = b_i + (i - 1)$. Ekkor $a_{i+1} - a_i = b_{i+1} - b_i + 1 \ge 2$, $a_1 = b_1 \ge 1$ és $a_k = b_k + k - 1 \le n$: az $\{1;\ \ldots;\ n\}$ egy szomszédos számokat nem tartalmazó $k$ elemű részhalmazát kapjuk. A két szabály nyilván egymást visszacsinálja (az $i$-edik elemet $i - 1$-gyel eltoljuk, majd vissza), így bijekció, és a keresett szám $\binom{n-k+1}{k}$.</p>
+  <p><strong>Ellenőrzés kis eseten:</strong> $n = 5$, $k = 2$: $\{1;\ 3\}$, $\{1;\ 4\}$, $\{1;\ 5\}$, $\{2;\ 4\}$, $\{2;\ 5\}$, $\{3;\ 5\}$ – ez $6 = \binom{4}{2}$.</p>
+  <p><strong>b)</strong> $n = 90$, $k = 5$:
+  $$\begin{aligned}\binom{86}{5} &= \frac{86\cdot 85\cdot 84\cdot 83\cdot 82}{120}\\ &= 34\,826\,302.\end{aligned}$$
+  (Az összes húzás $\binom{90}{5} = 43\,949\,268$, vagyis a húzások közel $80\%$-ában nincs két szomszédos szám.)</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="bizonyítás">
+  <p>Bizonyítsd be kombinatorikusan, hogy minden $n \ge 2$ egészre
+  $$\sum_{k=0}^{n} k^2\binom{n}{k} = n(n+1)\cdot 2^{n-2},$$
+  és számold ki az összeget $n = 10$ esetén!</p>
+  <div class="check" data-answer="28160"></div>
+  <details class="hint"><p>Bizottság elnökkel és titkárral, ahol a két tisztség ugyanahhoz az emberhez is kerülhet.</p></details>
+  <details class="solution"><p>Egy $n$ fős klubból bizottságot választunk, majd a bizottság tagjai közül egy elnököt és egy titkárt; a két tisztséget ugyanaz az ember is betöltheti. Számoljuk meg a (bizottság, elnök, titkár) hármasokat!</p>
+  <p><strong>Létszám szerint:</strong> a $k$ fős bizottság $\binom{n}{k}$-féle, az elnök is, a titkár is $k$-féle: összesen $\sum_k k^2\binom{n}{k}$.</p>
+  <p><strong>Előbb a tisztségek.</strong> Ha az elnök és a titkár ugyanaz: $n$-féle választás, a bizottság többi tagja a maradék $n - 1$ ember tetszőleges részhalmaza, $n\cdot 2^{n-1}$ eset. Ha különbözők: $n(n-1)$-féle, a többiek a maradék $n - 2$ emberből: $n(n-1)\cdot 2^{n-2}$ eset. Összesen
+  $$\begin{aligned}&n\cdot 2^{n-1} + n(n-1)2^{n-2}\\ &\quad= n\cdot 2^{n-2}(2 + n - 1)\\ &\quad= n(n+1)2^{n-2}.\end{aligned}$$
+  $n = 10$ esetén $10\cdot 11\cdot 2^8 = 110\cdot 256 = 28\,160$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="bizonyítás">
+  <p>Bizonyítsd be, hogy minden $n \ge 1$ egészre
+  $$\sum_{k=0}^{n} k\binom{n}{k}^2 = n\binom{2n-1}{n-1},$$
+  és számold ki az összeget $n = 6$ esetén!</p>
+  <div class="check" data-answer="2772"></div>
+  <details class="hint"><p>$n$ fiúból és $n$ lányból $n$ fős csapatot választunk, amelynek a kapitánya fiú.</p></details>
+  <details class="solution"><p>Egy $n$ fiúból és $n$ lányból álló csoportból $n$ fős csapatot választunk, és a csapat egyik <em>fiú</em> tagját kapitánynak nevezzük ki.</p>
+  <p><strong>A fiúk száma szerint:</strong> ha $k$ fiú kerül a csapatba, őket $\binom{n}{k}$-, a mellettük lévő $n - k$ lányt $\binom{n}{n-k} = \binom{n}{k}$-féleképpen választhatjuk, a kapitányt $k$-féleképpen. Összesen $\sum_k k\binom{n}{k}^2$.</p>
+  <p><strong>Előbb a kapitány:</strong> $n$-féle fiú; a csapat többi $n - 1$ tagja a maradék $2n - 1$ ember közül tetszőleges: $\binom{2n-1}{n-1}$. Összesen $n\binom{2n-1}{n-1}$.</p>
+  <p>$n = 6$ esetén $6\cdot\binom{11}{5} = 6\cdot 462 = 2772$. Ellenőrzés: $1\cdot 36 + 2\cdot 225 + 3\cdot 400 + 4\cdot 225 + 5\cdot 36 + 6\cdot 1 = 36 + 450 + 1200 + 900 + 180 + 6 = 2772$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="IMO 1987/1">
+  <p>Az $\{1;\ 2;\ \ldots;\ n\}$ halmaz egy permutációját (sorbarendezését) írjuk fel $(\sigma_1;\,\sigma_2;\,\ldots;\,\sigma_n)$ alakban. Az $i$ szám a permutáció <strong>fixpontja</strong>, ha $\sigma_i = i$, vagyis az $i$ szám a saját, $i$-edik helyén áll. Jelölje $p_n(k)$ azoknak a permutációknak a számát, amelyeknek pontosan $k$ fixpontjuk van ($0 \le k \le n$).<br>
+  a) Bizonyítsd be, hogy $\sum_{k=0}^{n} k\cdot p_n(k) = n!$.<br>
+  b) Bizonyítsd be, hogy $n \ge 2$ esetén $\sum_{k=0}^{n} k^2\cdot p_n(k) = 2\cdot n!$, és számold ki ezt az összeget $n = 5$ esetén!</p>
+  <div class="check" data-answer="240"></div>
+  <details class="hint"><p>Számold meg a (permutáció, fixpont) párokat kétféleképpen – pontosan úgy, mint a (bizottság, elnök) párokat!</p></details>
+  <details class="hint"><p>A b) részben a (permutáció, elnök-fixpont, titkár-fixpont) hármasokat számold, ahol a két fixpont ugyanaz is lehet.</p></details>
+  <details class="solution"><p><strong>a)</strong> Számoljuk meg azokat a $(\sigma;\,i)$ párokat, amelyekben $\sigma$ permutáció és $i$ a $\sigma$ fixpontja.</p>
+  <ul>
+    <li><strong>A permutáció szerint:</strong> egy pontosan $k$ fixpontú permutáció $k$ párban szerepel. A permutációkat a fixpontjaik száma szerint csoportosítva a párok száma $\sum_k k\cdot p_n(k)$.</li>
+    <li><strong>Előbb a fixpont:</strong> az $i$ szám $n$-féle lehet. Ha $i$ a helyén áll, a többi $n - 1$ szám a maradék $n - 1$ helyen tetszőleges sorrendben állhat: $(n-1)!$ lehetőség. A párok száma tehát $n\cdot(n-1)! = n!$.</li>
+  </ul>
+  <p><strong>b)</strong> Most a $(\sigma;\,i;\,j)$ hármasokat számoljuk, ahol $i$ és $j$ is fixpontja $\sigma$-nak (és $i = j$ is lehet). Egy $k$ fixpontú permutáció $k\cdot k = k^2$ hármasban szerepel, így a hármasok száma $\sum_k k^2\cdot p_n(k)$. Előbb a fixpontokat választva:</p>
+  <ul>
+    <li>ha $i = j$: az a) rész szerint $n!$ hármas;</li>
+    <li>ha $i \ne j$: az $(i;\,j)$ rendezett pár $n(n-1)$-féle, a többi $n - 2$ szám tetszőleges sorrendben állhat: $n(n-1)\cdot(n-2)! = n!$ hármas.</li>
+  </ul>
+  <p>Összesen $2\cdot n!$. Ha $n = 5$, akkor ez $2\cdot 120 = 240$.</p>
+  <p><strong>Ellenőrzés $n = 3$ esetén:</strong> az $(1;2;3)$ permutációnak $3$ fixpontja van, az $(1;3;2)$, $(3;2;1)$, $(2;1;3)$ permutációknak $1$-$1$, a $(2;3;1)$ és $(3;1;2)$ permutációknak egy sem. Így $p_3(3) = 1$, $p_3(1) = 3$, $p_3(0) = 2$, $p_3(2) = 0$, és valóban $3\cdot 1 + 1\cdot 3 = 6 = 3!$, illetve $9\cdot 1 + 1\cdot 3 = 12 = 2\cdot 3!$.</p>
+  <p><strong>Értelmezés:</strong> az a) rész szerint a permutációknak átlagosan pontosan $1$ fixpontjuk van, $n$-től függetlenül.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="Sylvester">
+  <p>Egy partíció <strong>önkonjugált</strong>, ha $\lambda' = \lambda$ (a Ferrers-diagramja szimmetrikus az átlóra). Bizonyítsd be, hogy az $n$ önkonjugált partícióinak száma egyenlő az $n$ olyan partícióinak számával, amelyekben a részek páronként különböző páratlan számok! Hány önkonjugált partíciója van a $16$-nak?</p>
+  <div class="check" data-answer="5"></div>
+  <details class="hint"><p>Bontsd fel a szimmetrikus diagramot „horgokra”: az $i$-edik horog az átló $i$-edik négyzetéből, a tőle jobbra lévő sorrészből és az alatta lévő oszloprészből áll.</p></details>
+  <details class="solution"><p>Számozzuk a diagram négyzeteit (sor; oszlop) szerint, felülről és balról $1$-től. Legyen $d$ az átlón lévő négyzetek száma, azaz a legnagyobb $i$, amelyre $\lambda_i \ge i$. Az <strong>$i$-edik horog</strong> ($1 \le i \le d$) az $(i;\,i)$ átlós négyzet, a tőle jobbra lévő $\lambda_i - i$ négyzet az $i$-edik sorban, és az alatta lévő négyzetek az $i$-edik oszlopban. Minden négyzet pontosan egy horogba tartozik: az $(r;\,s)$ négyzet a $\min(r;\,s)$-edikbe.</p>
+  <p><strong>Oda.</strong> Önkonjugált $\lambda$ esetén a diagram szimmetrikus, így az $i$-edik horog „karja” (a sorrész) és „lába” (az oszloprész) egyformán $a_i = \lambda_i - i$ hosszú, a horog mérete $h_i = 2a_i + 1$, páratlan. A karok szigorúan csökkennek: $a_{i+1} = \lambda_{i+1} - i - 1 \le \lambda_i - i - 1 \lt a_i$. Így $h_1 \gt h_2 \gt \dots \gt h_d$ különböző páratlan számok, összegük $n$: ez egy különböző páratlan részekből álló partíció.</p>
+  <p><strong>Vissza.</strong> Legyen $n = h_1 + \dots + h_d$, $h_1 \gt \dots \gt h_d$ páratlan. Legyen $a_i = \frac{h_i - 1}{2}$; ekkor $a_1 \gt a_2 \gt \dots \gt a_d \ge 0$, mert két különböző páratlan szám legalább $2$-vel tér el. Rakjuk az $i$-edik horgot az $(i;\,i)$ négyzetre $a_i$ hosszú karral és lábbal: a kar az $(i;\,i+1), \ldots, (i;\,i+a_i)$, a láb az $(i+1;\,i), \ldots, (i+a_i;\,i)$ négyzetekből áll. A horgok nem fednek át (különböző $i$-k horgaiban a kisebbik koordináta különböző), és az alakzat szimmetrikus az átlóra, mert minden horog az. Meg kell mutatnunk, hogy Ferrers-diagramot kaptunk.</p>
+  <p>Mivel $a_{j+1} \le a_j - 1$, ezért $(j+1) + a_{j+1} \le j + a_j$: a $j + a_j$ érték (a $j$-edik láb alsó végének sorindexe) $j$ növelésével nem nő.</p>
+  <ul>
+    <li><strong>Az $r$-edik sor, $r \le d$.</strong> Ebben a $j \lt r$ horgok lábainak négyzetei (ha $j + a_j \ge r$), az $(r;\,r)$ négyzet és az $r$-edik kar van. Ha $j \lt r$, akkor $j + a_j \ge r + a_r \ge r$, tehát minden ilyen láb leér az $r$-edik sorig. A sor így az $1, 2, \ldots, r + a_r$ oszlopokból áll: balra igazított, hossza $r + a_r$.</li>
+    <li><strong>Az $r$-edik sor, $r \gt d$.</strong> Ebben csak lábnégyzetek vannak: a $j \le d$ oszlopok közül azok, amelyekre $j + a_j \ge r$. Mivel $j + a_j$ nem nő, ezek éppen az $1, 2, \ldots, t$ oszlopok valamilyen $t \le d$ esetén: a sor balra igazított, és $t$ nem nő, ahogy $r$ nő.</li>
+    <li><strong>A sorhosszak nem nőnek.</strong> Az első $d$ sorban $(r+1) + a_{r+1} \le r + a_r$; a $d$-edik sor hossza $d + a_d \ge d \ge t$, vagyis legalább akkora, mint bármelyik alatta lévő sor; az átló alatti sorokban pedig $t$ nem nő.</li>
+  </ul>
+  <p>Ferrers-diagramot kaptunk tehát, és ez szimmetrikus, így önkonjugált partícióé. Az átlóján pontosan $d$ négyzet van: az $(i;\,i)$ négyzet $i \le d$ esetén horogcsúcs, a $(d+1;\,d+1)$ négyzet pedig hiányzik, mert a $(d+1)$-edik sorban legfeljebb $d$ négyzet van. Ezért a megépített diagram $i$-edik horga éppen az, amit lehelyeztünk, mérete $2a_i + 1 = h_i$.</p>
+  <p><strong>Oda-vissza.</strong> Egy $h_1 \gt \dots \gt h_d$ sorozatból építsük fel a diagramot, majd bontsuk horgokra: az előzőek szerint visszakapjuk a $h_i$-ket. Fordítva, ha egy önkonjugált diagramot horgokra bontunk, majd a horgok méreteiből újraépítjük, ugyanazokat a horgokat ugyanoda rakjuk le, és mivel a diagram minden négyzete pontosan egy horogban van, az eredeti diagramot kapjuk vissza. Az oda-vissza szabály szerint a hozzárendelés bijekció.</p>
+  <p><strong>$n = 16$:</strong> a különböző páratlan részekből álló partíciók: páros sok rész kell (az összeg páros). Két rész: $15 + 1$, $13 + 3$, $11 + 5$, $9 + 7$. Négy rész: a legkisebb lehetséges összeg $7 + 5 + 3 + 1 = 16$, ez az egyetlen. Hat vagy több rész összege legalább $1 + 3 + \dots + 11 = 36$. Összesen $5$. (Az önkonjugáltak: $8+2+1+1+1+1+1+1$, $7+3+2+1+1+1+1$, $6+4+2+2+1+1$, $5+5+2+2+2$, $4+4+4+4$.)</p></details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="IMO 1981/2">
+  <p>Legyen $1 \le r \le n$. Tekintsük az $\{1;\ 2;\ \ldots;\ n\}$ halmaz összes $r$ elemű részhalmazát, és mindegyikben a legkisebb elemet. Bizonyítsd be, hogy ezeknek a legkisebb elemeknek a számtani közepe (átlaga) $\frac{n+1}{r+1}$! Mennyi ez az érték $n = 10$, $r = 3$ esetén?</p>
+  <div class="check" data-answer="11/4"></div>
+  <details class="hint"><p>Hány $r$ elemű részhalmaz legkisebb eleme $k$? A kapott $\sum k\binom{n-k}{r-1}$ összeg egy $(r+1)$ elemű részhalmaz-családot számol meg – melyik elem szerint csoportosítva?</p></details>
+  <details class="solution"><p>Az $r$ elemű részhalmazok száma $\binom{n}{r}$. Azoké, amelyeknek a legkisebb eleme $k$: a többi $r - 1$ elem a $\{k+1;\ \ldots;\ n\}$ halmazból kerül ki, ez $\binom{n-k}{r-1}$ lehetőség. A legkisebb elemek összege tehát
+  $$S = \sum_{k=1}^{n-r+1} k\binom{n-k}{r-1}.$$</p>
+  <p><strong>Állítás:</strong> $S = \binom{n+1}{r+1}$. Számoljuk meg az $\{1;\ \ldots;\ n+1\}$ halmaz $(r+1)$ elemű részhalmazait a <strong>második legkisebb</strong> elemük szerint! Ha ez $k + 1$, akkor a legkisebb elem az $\{1;\ \ldots;\ k\}$ halmazból kerül ki ($k$ lehetőség), a többi $r - 1$ elem pedig a $\{k+2;\ \ldots;\ n+1\}$ halmazból, amelynek $n - k$ eleme van ($\binom{n-k}{r-1}$ lehetőség). Mivel a második legkisebb elem $2$ és $n - r + 2$ közé esik, $k$ éppen $1$-től $n - r + 1$-ig fut, és minden részhalmazt pontosan egyszer számoltunk. Tehát $S = \binom{n+1}{r+1}$.</p>
+  <p>(A hokiütővel is megy: $k\binom{n-k}{r-1}$ felírható $k$ darab egyforma tag összegeként; az összeget átrendezve kétszer alkalmazható a hokiütő-azonosság.)</p>
+  <p>A számtani közép:
+  $$\begin{aligned}\frac{S}{\binom{n}{r}} &= \frac{\binom{n+1}{r+1}}{\binom{n}{r}} = \frac{(n+1)!\; r!\,(n-r)!}{(r+1)!\,(n-r)!\; n!}\\ &= \frac{n+1}{r+1}.\end{aligned}$$
+  $n = 10$, $r = 3$ esetén $\frac{11}{4} = 2{,}75$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="klasszikus">
+  <p>Egy $2n$ tagú sorozat minden tagja $+1$ vagy $-1$. Bizonyítsd be, hogy azoknak a sorozatoknak a száma, amelyeknek minden kezdőszelet-összege nemnegatív (az első tag, az első két tag összege, …, az összes tag összege mind $\ge 0$), $\binom{2n}{n}$! Hány ilyen sorozat van $2n = 10$ esetén?</p>
+  <div class="check" data-answer="252"></div>
+  <details class="hint"><p>A $+1$ legyen J, a $-1$ legyen F lépés. Bontsd esetekre a sorozat végösszege szerint, és mindegyik esetben használd a főátló alatti utak számát! Az összeg teleszkopikus lesz (a szomszédos zárójelekben álló tagok kiejtik egymást).</p></details>
+  <details class="solution"><p>A $+1$ tagnak feleljen meg J, a $-1$ tagnak F lépés. Egy kezdőszelet összege az addigi J és F lépések számának különbsége, $x - y$. A feltétel tehát: az út minden pontjában $y \le x$, azaz az út a főátló alatt marad.</p>
+  <p>Ha a teljes összeg $2h$ ($0 \le h \le n$; az összeg páros, mert $2n$ darab páratlan tag összege), akkor $n + h$ darab $+1$ és $n - h$ darab $-1$ van, az út $(n+h;\,n-h)$-ba visz. A főátló alatti utak számáról szóló tétel szerint ($m = n + h \ge n - h$) ezek száma
+  $$\binom{2n}{n-h} - \binom{2n}{n-h-1}.$$
+  Összegezve $h = 0, 1, \ldots, n$-re az összeg teleszkopikus, vagyis a szomszédos zárójelekben álló tagok kiejtik egymást:
+  $$\begin{aligned}&\left[\binom{2n}{n} - \binom{2n}{n-1}\right]\\ &\quad+ \left[\binom{2n}{n-1} - \binom{2n}{n-2}\right]\\ &\quad+ \dots + \left[\binom{2n}{0} - \binom{2n}{-1}\right]\\ &= \binom{2n}{n},\end{aligned}$$
+  mert $\binom{2n}{-1} = 0$. Ha $2n = 10$, akkor a válasz $\binom{10}{5} = 252$.</p></details>
+</div>
+
+<div class="box summary">
+  <ul>
+    <li><strong>Bijekciós elv:</strong> ha $A \to B$ bijekció van, akkor $|A| = |B|$. A bijekciót legegyszerűbb oda-vissza szabállyal igazolni: két leképezés, amely egymás hatását mindkét sorrendben visszacsinálja.</li>
+    <li><strong>$0$–$1$ kódolás:</strong> részhalmazok ($2^n$, $\binom nk$), rácsutak (J/F szavak), golyók és pálcikák, kompozíciók (vágásminták az $n-1$ résben: $2^{n-1}$, $k$ tagúak: $\binom{n-1}{k-1}$).</li>
+    <li><strong>Tükrözési elv:</strong> ha $P$ és $Q$ az $y = x + c$ egyenes ugyanazon oldalán van, és egyik sincs rajta, akkor az egyenest érintő $P \to Q$ utak száma egyenlő a $P' \to Q$ utak számával; az első közös pontig tükrözünk. Főátló alatti utak $(m;\,n)$-be: $\binom{m+n}{n} - \binom{m+n}{n-1}$. Bertrand: $A$ végig vezet $\frac{a-b}{a+b}\binom{a+b}{a}$ sorrendben.</li>
+    <li><strong>Partíciók:</strong> a sorrend nem számít. A Ferrers-diagram tükrözése (konjugálás) a részek számát a legnagyobb részbe viszi. Euler: páratlan részek $\leftrightarrow$ különböző részek (Glaisher: $2^a u \mapsto 2^a$ darab $u$; vissza a $2$-hatványokkal való egyértelmű felírással).</li>
+    <li><strong>Hokiütő:</strong> $\sum_{i=k}^{n}\binom{i}{k} = \binom{n+1}{k+1}$ – a legnagyobb elem szerinti csoportosítással.</li>
+    <li><strong>$\sum k\binom nk = n\,2^{n-1}$:</strong> bizottság elnökkel (előbb az elnök), algebrailag az elnökös azonossággal, vagy a komplementerrel párosítva. A kombinatorikus történet általánosítható (elnök és titkár).</li>
+  </ul>
+</div>
+
+</main>
+</body>
+</html>

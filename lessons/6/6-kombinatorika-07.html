@@ -1,0 +1,654 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kettős leszámlálás</title>
+<link rel="stylesheet" href="../../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../vendor/jsxgraph/jsxgraph.css">
+<link rel="stylesheet" href="../../assets/css/main.css">
+<script defer src="../../vendor/katex/katex.min.js"></script>
+<script defer src="../../vendor/katex/contrib/auto-render.min.js"></script>
+<script defer src="../../vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../../curriculum/curriculum.js"></script>
+<script defer src="../../assets/js/app.js"></script>
+</head>
+<body data-lesson="6-kombinatorika-07">
+<main class="lesson">
+
+<h1>Kettős leszámlálás</h1>
+<p class="lead">Ha egy mennyiséget két különböző úton számolunk össze, a két eredménynek meg kell egyeznie. Ez a magától értetődő megfigyelés a versenykombinatorika egyik legerősebb fegyvere: azonosságokat ad, és – ha az egyik oldalt csak becsülni tudjuk – éles egyenlőtlenségeket. Ebben a leckében a módszer fő arcait tanuljuk meg: táblázatok sor- és oszlopösszegeit, fokszámokat, klubokat és tagjaikat, egyszínű háromszögeket, végül a Cauchy–Schwarz-egyenlőtlenséggel kombinált becsléseket.</p>
+
+<h2>Miért érdekes?</h2>
+<p>Nézzünk három kérdést, amelyek első ránézésre semmiben sem hasonlítanak egymásra.</p>
+<ol>
+  <li><strong>A bizottság.</strong> Egy bizottság egy év alatt $40$ ülést tartott. Minden ülésen pontosan $10$ tag vett részt, és bármely két tag legfeljebb egy ülésen ült együtt. Bizonyítsuk be, hogy a bizottságnak legalább $61$ tagja van!</li>
+  <li><strong>A társaság.</strong> Egy $6$ fős társaságban bármely két ember vagy ismeri egymást, vagy nem. Nevezzünk egy hármast <em>egyneműnek</em>, ha a három ember vagy páronként ismeri, vagy páronként nem ismeri egymást. Hány egynemű hármas van <em>biztosan</em>?</li>
+  <li><strong>A kártyapakli.</strong> Egy $n$ lapos, $1$-től $n$-ig számozott pakli mind az $n!$ sorrendjét felírjuk. Átlagosan hány lap van a saját helyén (a $k$-adik lap a $k$-adik helyen)?</li>
+</ol>
+<p>Mindhárom kérdés megoldható úgy, hogy keresünk egy alkalmas halmazt – üléseken együtt ülő párokat, „kétszínű szögeket”, (sorrend; helyén lévő lap) párokat –, és ennek elemszámát <em>kétféleképpen</em> írjuk fel. A válaszok: a bizottságnak legalább $61$ tagja van; legalább $2$ egynemű hármas van; átlagosan pontosan $1$ lap, bármekkora is $n$. A lecke végére mindhármat bebizonyítjuk.</p>
+
+<h2>Az alapötlet: sor- és oszlopösszegek</h2>
+<p>Képzeljünk el egy táblázatot, amelynek minden mezőjében egy szám áll. Az összes szám összegét kiszámolhatjuk soronként (előbb minden sort összeadunk, majd a sorösszegeket), és oszloponként is. A két eredmény ugyanaz, hiszen ugyanazokat a számokat adtuk össze, csak más csoportosításban. A kombinatorikában a táblázat mezőiben többnyire $0$ és $1$ áll: $1$, ha a sor és az oszlop „kapcsolatban van” egymással, $0$, ha nem.</p>
+
+<div class="box def" data-title="kettős leszámlálás">
+  <p>Legyen $A$ és $B$ két véges halmaz, és $S \subseteq A \times B$ az $(a;\,b)$ párok valamilyen halmaza (az „összetartozó” párok). Egy $a \in A$ elemre jelölje $r(a)$ azoknak a $b \in B$ elemeknek a számát, amelyekre $(a;\,b) \in S$, egy $b \in B$ elemre pedig $o(b)$ azoknak az $a \in A$ elemeknek a számát, amelyekre $(a;\,b) \in S$. <strong>Kettős leszámlálásnak</strong> nevezzük azt a módszert, amikor $|S|$-et egyszer az $A$, egyszer a $B$ elemei szerint csoportosítva számoljuk össze.</p>
+</div>
+
+<div class="box thm" data-title="a kettős leszámlálás elve">
+  <p>A fenti jelölésekkel
+  $$\sum_{a \in A} r(a) \;=\; |S| \;=\; \sum_{b \in B} o(b).$$
+  Táblázatos nyelven: ha egy $0$–$1$ táblázat sorai $A$, oszlopai $B$ elemeinek felelnek meg, és az $(a;\,b)$ mezőben pontosan akkor áll $1$, ha $(a;\,b) \in S$, akkor a sorösszegek összege egyenlő az oszlopösszegek összegével.</p>
+</div>
+<div class="box proof">
+  <p>Bontsuk $S$-et diszjunkt részekre aszerint, hogy egy pár első tagja $A$ melyik eleme. Az $a$-val kezdődő párok száma $r(a)$, és minden pár pontosan egy részbe kerül, ezért az összeadási szabály szerint $|S| = \sum_{a \in A} r(a)$. Ugyanez a második tag szerint csoportosítva a másik egyenlőséget adja.</p>
+</div>
+
+<p>Az elv triviális – az ereje abban rejlik, hogy <em>mit</em> választunk $S$-nek. Egy első, egyszerű alkalmazás:</p>
+
+<div class="box example" data-title="pozitív sorok, negatív oszlopok">
+  <p><strong>Kérdés.</strong> Beírhatók-e egy $5 \times 5$-ös táblázat mezőibe valós számok úgy, hogy minden sor összege pozitív, minden oszlop összege pedig negatív legyen?</p>
+  <p><strong>Megoldás.</strong> Nem. Jelölje $\Sigma$ a $25$ szám összegét. Soronként összeadva $\Sigma$ öt pozitív szám összege, tehát $\Sigma \gt 0$. Oszloponként összeadva öt negatív szám összege, tehát $\Sigma \lt 0$. Ellentmondás.</p>
+  <p><strong>Mire figyeljünk?</strong> Itt nem is $0$–$1$ táblázatról van szó: az elv tetszőleges számokra működik, mert csak az összeadás csoportosíthatóságát és felcserélhetőségét használja.</p>
+</div>
+
+<h3>Egy számelméleti táblázat: az osztók száma</h3>
+<p>Jelölje $t(k)$ a $k$ pozitív egész pozitív osztóinak számát: $t(1) = 1$, $t(2) = 2$, $t(6) = 4$, $t(12) = 6$. Mennyi a $t(1) + t(2) + \dots + t(n)$ összeg? Az egyes tagok szeszélyesen ugrálnak (a prímeknél $2$, a sok osztójú számoknál nagyok), az összegük mégis jól kezelhető.</p>
+<p>Készítsünk táblázatot: a sorok a $d = 1, 2, \ldots, n$ lehetséges osztóknak, az oszlopok a $k = 1, 2, \ldots, n$ számoknak felelnek meg, és a $(d;\,k)$ mezőbe akkor teszünk jelet, ha $d \mid k$. Az $n = 6$ eset:</p>
+
+<table class="compact">
+  <thead><tr><th>$d \backslash k$</th><th>$1$</th><th>$2$</th><th>$3$</th><th>$4$</th><th>$5$</th><th>$6$</th><th>sorösszeg</th></tr></thead>
+  <tbody>
+    <tr><th>$1$</th><td>●</td><td>●</td><td>●</td><td>●</td><td>●</td><td>●</td><td>$6$</td></tr>
+    <tr><th>$2$</th><td></td><td>●</td><td></td><td>●</td><td></td><td>●</td><td>$3$</td></tr>
+    <tr><th>$3$</th><td></td><td></td><td>●</td><td></td><td></td><td>●</td><td>$2$</td></tr>
+    <tr><th>$4$</th><td></td><td></td><td></td><td>●</td><td></td><td></td><td>$1$</td></tr>
+    <tr><th>$5$</th><td></td><td></td><td></td><td></td><td>●</td><td></td><td>$1$</td></tr>
+    <tr><th>$6$</th><td></td><td></td><td></td><td></td><td></td><td>●</td><td>$1$</td></tr>
+    <tr><th>oszlopösszeg</th><td>$1$</td><td>$2$</td><td>$2$</td><td>$3$</td><td>$2$</td><td>$4$</td><td>$14$</td></tr>
+  </tbody>
+</table>
+
+<p>A $k$ oszlopában éppen $t(k)$ jel van. A $d$ sorában annyi, ahány többszöröse van $d$-nek $1$ és $n$ között. Ehhez bevezetjük az <strong>egészrész</strong> jelölését: egy $x$ valós számra $\floor{x}$ a legnagyobb olyan egész, amely nem nagyobb $x$-nél (pl. $\floor{6/4} = 1$, $\floor{7} = 7$). A $d$ többszörösei közül $d, 2d, \ldots, qd$ esik $1$ és $n$ közé, ahol $q$ a legnagyobb olyan egész, amelyre $qd \le n$, vagyis $q = \floor{n/d}$.</p>
+
+<div class="box thm" data-title="az osztószámok összege">
+  <p>Minden $n$ pozitív egészre
+  $$\begin{gathered}t(1) + t(2) + \dots + t(n) ={}\\ \floor{\tfrac{n}{1}} + \floor{\tfrac{n}{2}} + \dots + \floor{\tfrac{n}{n}}.\end{gathered}$$</p>
+</div>
+<div class="box proof">
+  <p>Legyen $S$ az olyan $(d;\,k)$ párok halmaza, amelyekre $1 \le d, k \le n$ és $d \mid k$. A $k$ szerint csoportosítva $|S| = \sum_k t(k)$, a $d$ szerint csoportosítva $|S| = \sum_d \floor{n/d}$.</p>
+</div>
+
+<div class="box example" data-title="$n = 12$">
+  <p>Bal oldal: $t(1), \ldots, t(12)$ rendre $1, 2, 2, 3, 2, 4, 2, 4, 3, 4, 2, 6$, összegük $35$.</p>
+  <p>Jobb oldal: $\floor{12/d}$ értékei $d = 1, \ldots, 12$-re $12, 6, 4, 3, 2, 2, 1, 1, 1, 1, 1, 1$, összegük szintén $35$.</p>
+  <p><strong>Miért jó ez?</strong> A jobb oldal jól becsülhető: mivel $n/d - 1 \lt \floor{n/d} \le n/d$, kapjuk, hogy
+  $$\begin{gathered}n\Bigl(1 + \tfrac12 + \dots + \tfrac1n\Bigr) - n \lt \sum_{k=1}^{n} t(k),\\ \sum_{k=1}^{n} t(k) \le n\Bigl(1 + \tfrac12 + \dots + \tfrac1n\Bigr).\end{gathered}$$
+  Átlagosan tehát egy $n$-nél nem nagyobb számnak „körülbelül $1 + \frac12 + \dots + \frac1n$” osztója van – ezt a tagok egyenkénti vizsgálatából sosem láttuk volna.</p>
+</div>
+
+<div class="box method" data-title="hogyan jöhetünk rá?">
+  <ol>
+    <li><strong>Keresd a párokat!</strong> Ha egy összeg tagjai valaminek a „darabszámai” (osztók száma, ismerősök száma, tagok száma), akkor az összeg egy párhalmaz elemszáma: (szám; osztója), (ember; ismerőse), (klub; tagja).</li>
+    <li><strong>Fordítsd meg a csoportosítást!</strong> Számold meg ugyanezeket a párokat a pár <em>másik</em> tagja szerint. Gyakran az egyik oldal nehéz, a másik egyszerű.</li>
+    <li><strong>Ha nem egyenlőség kell, hanem becslés:</strong> az egyik csoportosításban becsüld felülről, a másikban alulról ugyanazt a mennyiséget. Ebből kapod a kívánt egyenlőtlenséget.</li>
+  </ol>
+</div>
+
+<h2>Fokszámok és élek: a kézfogás-lemma</h2>
+<p>A gráfelmélet legelső tételét, amelyet a <a href="../3/3-kombinatorika-03.html">Gráfok első lépései</a> leckében láttunk, most a kettős leszámlálás tiszta példájaként fogalmazzuk újra. Egy $G$ gráf $v$ csúcsának fokszáma $d(v)$, a csúcsok halmaza $V$, az élek száma $e$.</p>
+
+<div class="box thm" data-title="kézfogás-lemma">
+  <p>Minden véges gráfban
+  $$\sum_{v \in V} d(v) = 2e.$$
+  Következésképpen a páratlan fokú csúcsok száma páros.</p>
+</div>
+<div class="box proof">
+  <p>Számoljuk meg a $(v;\,f)$ <strong>illeszkedő párokat</strong>, ahol $v$ csúcs, $f$ él, és $v$ az $f$ egyik végpontja! Csúcsonként csoportosítva a $v$ csúcshoz $d(v)$ pár tartozik, ez $\sum d(v)$. Élenként csoportosítva minden élnek pontosan két végpontja van, ez $2e$.</p>
+  <p>A második állítás: a páros fokszámok összege páros, és a teljes összeg is páros, ezért a páratlan fokszámok összege is páros. Páratlan sok páratlan szám összege viszont páratlan volna.</p>
+</div>
+
+<p>Az illeszkedő párok (csúcs; él), (ember; klub), (pont; egyenes) leszámlálását <strong>incidenciák megszámlálásának</strong> nevezzük. Ugyanez a gondolat sokféle helyzetben működik: egy test lapjainak és éleinek viszonyában, egy körmérkőzés győzelmeiben és vereségeiben. A gráfokban gyakran szükség van a következő, kevésbé ismert azonosságra is.</p>
+
+<div class="box lemma" data-title="négyzetes fokszámösszeg">
+  <p>Minden véges gráfban
+  $$\sum_{uv \text{ él}} \bigl(d(u) + d(v)\bigr) = \sum_{v \in V} d(v)^2.$$
+  (A bal oldalon minden élre egyszer összeadjuk a két végpontja fokszámát.)</p>
+</div>
+<div class="box proof">
+  <p>A bal oldalon a $v$ csúcs fokszáma annyiszor szerepel tagként, ahány élnek $v$ a végpontja, vagyis $d(v)$-szer. A $v$ csúcs hozzájárulása tehát $d(v) \cdot d(v) = d(v)^2$; csúcsonként összeadva a jobb oldalt kapjuk.</p>
+</div>
+
+<div class="box example" data-title="cseresznyék">
+  <p>Nevezzük <strong>cseresznyének</strong> az olyan élpárt, amelynek két éle egy közös csúcsban találkozik: $xv$ és $vy$, ahol $x \ne y$ (egy kétélű út, középső csúcsa $v$, szélső csúcsai $x$ és $y$). Hány cseresznye van egy gráfban?</p>
+  <p>A középső csúcs szerint csoportosítunk: a $v$ csúcsnál a $d(v)$ darab él közül kell kettőt választani, ezért a cseresznyék száma
+  $$\sum_{v \in V} \binom{d(v)}{2}.$$
+  Ha viszont a cseresznyét a két <em>szélső</em> csúcsa szerint csoportosítjuk, akkor minden $\{x, y\}$ csúcspárra azt kell megszámolni, hány közös szomszédjuk van. Tehát
+  $$\begin{gathered}\sum_{v \in V} \binom{d(v)}{2} ={}\\ \sum_{\{x,\,y\}} \bigl(\text{$x$ és $y$ közös szomszédainak száma}\bigr).\end{gathered}$$
+  Ugyanez a szerkezet – $\sum \binom{r_i}{2}$ alulról a Cauchy–Schwarz-egyenlőtlenséggel, a közös elemek száma felülről a feladat feltételéből – a klubos feladatokban és a lecke végén visszatér; a gráfos változatával (a négyszögmentes gráfok élszámával) a 7. szinten találkozunk.</p>
+</div>
+
+<h2>Klubok és tagok: az incidenciamátrix</h2>
+<p>Egy iskolában $n$ diák és $m$ klub van; minden klub a diákok egy részhalmaza. A diákokat jelölje $x_1, \ldots, x_n$, a klubokat $A_1, \ldots, A_m$. Halmazrendszerekről szóló versenyfeladatokban szinte mindig ezt a „diák–klub” képet érdemes magunk elé rajzolni.</p>
+
+<div class="box def" data-title="incidenciamátrix">
+  <p>Az $A_1, \ldots, A_m \subseteq \{x_1;\ \ldots;\ x_n\}$ halmazrendszer <strong>incidenciamátrixa</strong> az az $n$ sorú, $m$ oszlopú $0$–$1$ táblázat, amelynek $i$-edik sorában és $j$-edik oszlopában $1$ áll, ha $x_i \in A_j$, és $0$, ha $x_i \notin A_j$.</p>
+  <p>Az $i$-edik sorösszeg az $x_i$ diák <strong>fokszáma</strong>, $r_i$: ennyi klubnak tagja. A $j$-edik oszlopösszeg a klub elemszáma, $|A_j|$.</p>
+</div>
+
+<figure class="svg">
+  <svg viewBox="0 0 380 190" role="img" aria-label="Öt diák (a, b, c, d, e) és négy klub (K1–K4) kapcsolata: vonal köti össze a diákot a klubbal, amelynek tagja">
+    <g stroke="var(--fg-muted)" stroke-width="1.6">
+      <line x1="40" y1="40" x2="85" y2="150"/><line x1="40" y1="40" x2="295" y2="150"/>
+      <line x1="115" y1="40" x2="85" y2="150"/><line x1="115" y1="40" x2="155" y2="150"/>
+      <line x1="190" y1="40" x2="85" y2="150"/><line x1="190" y1="40" x2="155" y2="150"/><line x1="190" y1="40" x2="225" y2="150"/>
+      <line x1="265" y1="40" x2="155" y2="150"/><line x1="265" y1="40" x2="295" y2="150"/>
+      <line x1="340" y1="40" x2="225" y2="150"/><line x1="340" y1="40" x2="295" y2="150"/>
+    </g>
+    <g fill="var(--def)">
+      <circle cx="40" cy="40" r="7"/><circle cx="115" cy="40" r="7"/><circle cx="190" cy="40" r="7"/><circle cx="265" cy="40" r="7"/><circle cx="340" cy="40" r="7"/>
+    </g>
+    <g fill="var(--example)">
+      <rect x="75" y="143" width="20" height="14" rx="3"/><rect x="145" y="143" width="20" height="14" rx="3"/><rect x="215" y="143" width="20" height="14" rx="3"/><rect x="285" y="143" width="20" height="14" rx="3"/>
+    </g>
+    <g font-size="16" fill="currentColor" text-anchor="middle" font-style="italic">
+      <text x="40" y="22">a</text><text x="115" y="22">b</text><text x="190" y="22">c</text><text x="265" y="22">d</text><text x="340" y="22">e</text>
+    </g>
+    <g font-size="15" fill="currentColor" text-anchor="middle">
+      <text x="85" y="180"><tspan font-style="italic">K</tspan><tspan font-size="11" dy="3">1</tspan></text>
+      <text x="155" y="180"><tspan font-style="italic">K</tspan><tspan font-size="11" dy="3">2</tspan></text>
+      <text x="225" y="180"><tspan font-style="italic">K</tspan><tspan font-size="11" dy="3">3</tspan></text>
+      <text x="295" y="180"><tspan font-style="italic">K</tspan><tspan font-size="11" dy="3">4</tspan></text>
+    </g>
+  </svg>
+  <figcaption>Öt diák és négy klub: $K_1 = \{a;\ b;\ c\}$, $K_2 = \{b;\ c;\ d\}$, $K_3 = \{c;\ e\}$, $K_4 = \{a;\ d;\ e\}$. Minden vonal egy illeszkedő (diák; klub) pár, vagyis egy $1$-es az alábbi táblázatban.</figcaption>
+</figure>
+
+<table class="compact">
+  <thead><tr><th></th><th>$K_1$</th><th>$K_2$</th><th>$K_3$</th><th>$K_4$</th><th>$r_i$</th><th>$\binom{r_i}{2}$</th></tr></thead>
+  <tbody>
+    <tr><th>$a$</th><td>$1$</td><td>$0$</td><td>$0$</td><td>$1$</td><td>$2$</td><td>$1$</td></tr>
+    <tr><th>$b$</th><td>$1$</td><td>$1$</td><td>$0$</td><td>$0$</td><td>$2$</td><td>$1$</td></tr>
+    <tr><th>$c$</th><td>$1$</td><td>$1$</td><td>$1$</td><td>$0$</td><td>$3$</td><td>$3$</td></tr>
+    <tr><th>$d$</th><td>$0$</td><td>$1$</td><td>$0$</td><td>$1$</td><td>$2$</td><td>$1$</td></tr>
+    <tr><th>$e$</th><td>$0$</td><td>$0$</td><td>$1$</td><td>$1$</td><td>$2$</td><td>$1$</td></tr>
+    <tr><th>$\lvert K_j\rvert$</th><td>$3$</td><td>$3$</td><td>$2$</td><td>$3$</td><td>$11$</td><td>$7$</td></tr>
+  </tbody>
+</table>
+
+<p>A táblázatban az $1$-esek száma kétféleképpen: $2 + 2 + 3 + 2 + 2 = 11 = 3 + 3 + 2 + 3$. A jobb szélső oszlop azt mutatja, hogy egy diák hány <em>klubpárban</em> van benne: ha $c$ három klub tagja, akkor ezek közül bármely kettőnek közös tagja. A klubpárok közös tagjait összeszámolva: $|K_1 \cap K_2| = 2$ ($b$ és $c$), a többi öt klubpárnak egy-egy közös tagja van, összesen $2 + 5 = 7$ – ugyanannyi, mint a jobb szélső oszlop összege. Ez nem véletlen.</p>
+
+<div class="box thm" data-title="az incidenciamátrix két azonossága">
+  <p>Ha az $A_1, \ldots, A_m$ halmazrendszerben az $x_i$ elem fokszáma $r_i$, akkor
+  $$\text{(1)}\qquad \sum_{i=1}^{n} r_i = \sum_{j=1}^{m} |A_j|,$$
+  $$\text{(2)}\qquad \sum_{i=1}^{n} \binom{r_i}{2} = \sum_{1 \le j \lt l \le m} |A_j \cap A_l|.$$</p>
+</div>
+<div class="box proof">
+  <p>(1): mindkét oldal az incidenciamátrix $1$-eseinek száma (sorösszegek, illetve oszlopösszegek).</p>
+  <p>(2): számoljuk meg az $\bigl(x_i;\ \{A_j, A_l\}\bigr)$ hármasokat, ahol $j \ne l$ és $x_i$ mindkét halmaznak eleme! Rögzített $x_i$ mellett az $r_i$ darab őt tartalmazó halmazból kell kettőt választani: $\binom{r_i}{2}$ lehetőség. Rögzített $\{A_j, A_l\}$ halmazpár mellett $x_i$ a metszet tetszőleges eleme lehet: $|A_j \cap A_l|$ lehetőség.</p>
+</div>
+
+<div class="box note" data-title="a kettősség">
+  <p>A táblázatban a sorok és az oszlopok szerepe felcserélhető. Ha a <em>diákpárokat</em> nézzük: egy $\{x, y\}$ diákpár annyi klubban ül együtt, ahány klub mindkettőjüket tartalmazza, és a $j$-edik klubban $\binom{|A_j|}{2}$ diákpár ül együtt. Így
+  $$\begin{gathered}\sum_{j=1}^{m} \binom{|A_j|}{2} ={}\\ \sum_{\{x,\,y\}} \Bigl(\begin{array}{c}\text{$x$-et és $y$-t is}\\ \text{tartalmazó klubok száma}\end{array}\Bigr).\end{gathered}$$
+  A (2) azonosság és ez az egyenlőség ugyanannak a gondolatnak a két iránya: ugyanaz a táblázat, egyszer „oldalról”, egyszer „felülről” nézve.</p>
+</div>
+
+<div class="box example" data-title="a bizottság – a bevezető első kérdése">
+  <p><strong>Feladat.</strong> Egy bizottság $40$ ülést tartott, minden ülésen $10$ tag vett részt, és bármely két tag legfeljebb egy ülésen ült együtt. Bizonyítsuk be, hogy a bizottságnak legalább $61$ tagja van!</p>
+  <p><strong>Ötlet.</strong> Mit számoljunk? A feltétel <em>tagpárokról</em> szól, tehát az (ülés; együtt ülő tagpár) párokat érdemes összeszámolni.</p>
+  <p><strong>Megoldás.</strong> Legyen a tagok száma $n$. Minden ülésen $\binom{10}{2} = 45$ tagpár ül együtt, így az (ülés; ott együtt ülő pár) párok száma $40 \cdot 45 = 1800$. Másrészt minden tagpár legfeljebb egy ülésen ült együtt, így ez a szám legfeljebb az összes tagpár száma: $1800 \le \binom{n}{2}$, azaz $n(n-1) \ge 3600$. Mivel $60 \cdot 59 = 3540 \lt 3600$, és $n(n-1)$ az $n$ növekedtével nő, $n \ge 61$.</p>
+  <p><strong>Mire figyeljünk?</strong> A becslés csak annyit mond, hogy $61$-nél kevesebb tag biztosan nem lehet – azt nem, hogy $61$ tag elég is. Sőt, nem is elég: ha a tagokat egyenként is megvizsgáljuk, kiderül, hogy legalább $64$ tag kell (lásd a <a href="#bizottsag-64">bizottságról szóló feladatot</a> a Feladatok között). Egy „legalább hány?” kérdésre tehát a becslés csak alsó korlátot ad; a teljes válaszhoz konstrukció is kellene.</p>
+</div>
+
+<p>Ugyanez a gondolat általánosan:</p>
+
+<div class="box thm" data-title="legfeljebb egy közös elem">
+  <p>Ha egy $n$ elemű halmaznak $A_1, \ldots, A_m$ olyan $k$ elemű részhalmazai ($k \ge 2$), hogy bármely kettőnek legfeljebb egy közös eleme van, akkor
+  $$m \le \frac{n(n-1)}{k(k-1)}.$$</p>
+</div>
+<div class="box proof">
+  <p>Két különböző elem legfeljebb egy $A_j$-ben szerepelhet együtt, hiszen ha két halmazban is együtt volnának, e két halmaznak két közös eleme lenne. Így a kettősségi azonosság jobb oldalán minden tag legfeljebb $1$, tehát
+  $$m\binom{k}{2} = \sum_{j=1}^{m} \binom{|A_j|}{2} \le \binom{n}{2},$$
+  és ezt átrendezve kapjuk az állítást.</p>
+</div>
+
+<div class="box example" data-title="egyenlőség: a Fano-sík">
+  <p>Legyen $n = 7$, $k = 3$; a tétel szerint $m \le \frac{7 \cdot 6}{3 \cdot 2} = 7$. Hét ilyen hármas létezik is:
+  $$\begin{gathered}\{1;2;3\},\ \{1;4;5\},\ \{1;6;7\},\ \{2;4;6\},\\ \{2;5;7\},\ \{3;4;7\},\ \{3;5;6\}.\end{gathered}$$
+  Bármely két hármasnak pontosan egy közös eleme van, és bármely két szám pontosan egy hármasban szerepel együtt (mind a $21$ pár egyszer). Az ábrán a hármasok az egyenes szakaszok és a kör.</p>
+  <figure class="svg small">
+    <svg viewBox="0 0 240 215" role="img" aria-label="A Fano-sík: háromszög a csúcsaival, oldalfelező pontjaival, súlypontjával és a felezőpontokon átmenő körrel; hét pont, hét egyenes">
+      <g fill="none" stroke="var(--fg-muted)" stroke-width="2">
+        <polygon points="120,22 22,192 218,192"/>
+        <line x1="120" y1="22" x2="120" y2="192"/>
+        <line x1="22" y1="192" x2="169" y2="107"/>
+        <line x1="218" y1="192" x2="71" y2="107"/>
+        <circle cx="120" cy="135.3" r="56.7" stroke="var(--def)"/>
+      </g>
+      <g fill="currentColor">
+        <circle cx="120" cy="135.3" r="5"/>
+        <circle cx="120" cy="192" r="5"/><circle cx="169" cy="107" r="5"/><circle cx="71" cy="107" r="5"/>
+        <circle cx="120" cy="22" r="5"/><circle cx="22" cy="192" r="5"/><circle cx="218" cy="192" r="5"/>
+      </g>
+      <g font-size="15" fill="currentColor" text-anchor="middle">
+        <text x="131" y="157">1</text>
+        <text x="120" y="210">2</text>
+        <text x="138" y="22">3</text>
+        <text x="183" y="103">4</text>
+        <text x="22" y="211">5</text>
+        <text x="57" y="103">6</text>
+        <text x="218" y="211">7</text>
+      </g>
+    </svg>
+    <figcaption>A Fano-sík: $7$ pont, $7$ „egyenes” (hat szakasz és a kör), mindegyiken $3$ pont.</figcaption>
+  </figure>
+</div>
+
+<h2>Átlagolás és becslés</h2>
+<p>A kettős leszámlálás egy összeg pontos értékét adja meg. Ha az összeget elosztjuk a tagok számával, az <em>átlagot</em> kapjuk – és az átlagból létezési állítások következnek.</p>
+
+<div class="box lemma" data-title="átlagelv">
+  <p>Ha $m$ darab valós szám összege $\Sigma$, akkor van köztük legalább $\Sigma/m$ nagyságú, és van legfeljebb $\Sigma/m$ nagyságú is. Ha a számok egészek, akkor van köztük legalább $\ceil{\Sigma/m}$ nagyságú (ahol $\ceil{x}$ a legkisebb, $x$-nél nem kisebb egész).</p>
+</div>
+<div class="box proof">
+  <p>Ha minden szám kisebb volna $\Sigma/m$-nél, az összegük kisebb volna $m \cdot \Sigma/m = \Sigma$-nál – ellentmondás. A másik állítás ugyanígy jön ki. Egész számok esetén a legalább $\Sigma/m$ nagyságú egész szám legalább $\ceil{\Sigma/m}$.</p>
+</div>
+
+<div class="box example" data-title="két klub sok közös taggal">
+  <p><strong>Feladat.</strong> Egy $16$ fős csoportban $8$ szakkör működik, mindegyikbe pontosan $6$ diák jár, és minden diák pontosan $3$ szakkörbe jár. Bizonyítsuk be, hogy van két szakkör, amelynek legalább $2$ közös tagja van!</p>
+  <p><strong>Megoldás.</strong> (Az adatok egyeznek: $16 \cdot 3 = 48 = 8 \cdot 6$.) Az incidenciamátrix (2) azonossága szerint a szakkörpárok közös tagjainak összege
+  $$\sum_{j \lt l} |A_j \cap A_l| = \sum_{i=1}^{16} \binom{3}{2} = 16 \cdot 3 = 48.$$
+  Szakkörpár $\binom{8}{2} = 28$ van, így a közös tagok átlagos száma $48/28 \gt 1$. Az átlagelv szerint van olyan pár, amelynek legalább $\ceil{48/28} = 2$ közös tagja van.</p>
+  <p><strong>Mi van, ha nem mindenki pontosan $3$ szakkörbe jár?</strong> Akkor $\sum \binom{r_i}{2}$-t csak becsülni tudjuk – ezt a lecke végén a Cauchy–Schwarz-egyenlőtlenséggel tesszük meg.</p>
+</div>
+
+<div class="box example" data-title="fixpontok (IMO 1987/1)">
+  <p><strong>Feladat.</strong> Az $\{1;\ 2;\ \ldots;\ n\}$ halmaz egy permutációja egy $\pi$ bijekció a halmazból önmagába; a $k$ elem <strong>fixpont</strong>, ha $\pi(k) = k$. Jelölje $p_n(k)$ azon permutációk számát, amelyeknek pontosan $k$ fixpontjuk van. Bizonyítsuk be, hogy
+  $$\sum_{k=0}^{n} k \cdot p_n(k) = n!.$$</p>
+  <p><strong>Ötlet.</strong> A bal oldalon minden permutáció annyiszor szerepel, ahány fixpontja van. Ez tehát a $(\pi;\ i)$ párok száma, ahol $i$ a $\pi$ fixpontja – csoportosítsunk $i$ szerint!</p>
+  <p><strong>Megoldás.</strong> Legyen $S$ az olyan $(\pi;\ i)$ párok halmaza, amelyekre $\pi(i) = i$.</p>
+  <ul>
+    <li><em>Permutációk szerint:</em> a pontosan $k$ fixpontú permutációk mindegyike $k$ párban szerepel, így $|S| = \sum_k k \cdot p_n(k)$.</li>
+    <li><em>Elemek szerint:</em> rögzített $i$ esetén azok a permutációk jók, amelyek $i$-t helyben hagyják, a többi $n - 1$ elemet pedig tetszőlegesen permutálják: $(n-1)!$ ilyen van. Így $|S| = n \cdot (n-1)! = n!$.</li>
+  </ul>
+  <p>Ezzel a bevezető harmadik kérdését is megválaszoltuk: mivel $n!$ permutáció van, a fixpontok átlagos száma $n!/n! = 1$.</p>
+</div>
+
+<div class="box example" data-title="pontozó bírák (IMO 1998/2)">
+  <p><strong>Feladat.</strong> Egy versenyen $a$ versenyző és $b$ bíró van, ahol $b \ge 3$ páratlan egész. Minden bíró minden versenyzőt „megfelelt” vagy „nem felelt meg” minősítéssel értékel. Tegyük fel, hogy bármely két bíró legfeljebb $k$ versenyző esetében ad azonos minősítést. Bizonyítsuk be, hogy
+  $$\frac{k}{a} \ge \frac{b-1}{2b}.$$</p>
+  <p><strong>Hogyan jöhetünk rá?</strong> A feltétel bíró<em>párokról</em> szól, és arról, hányszor értenek egyet. Számoljuk meg tehát a $\bigl(\text{versenyző};\ \{\text{bíró}_1, \text{bíró}_2\}\bigr)$ hármasokat, ahol a két bíró ugyanazt a minősítést adta a versenyzőnek! Bírópáronként könnyű felülről becsülni (legfeljebb $k$), versenyzőnként alulról.</p>
+  <p><strong>Megoldás.</strong> Legyen $N$ a fenti hármasok száma.</p>
+  <p><em>Felső becslés (bírópárok szerint).</em> $\binom{b}{2}$ bírópár van, mindegyik legfeljebb $k$ versenyzőn ért egyet:
+  $$N \le k\binom{b}{2} = \frac{k\,b(b-1)}{2}.$$</p>
+  <p><em>Alsó becslés (versenyzők szerint).</em> Ha egy versenyzőt $x$ bíró minősített „megfelelt”-re, és $b - x$ „nem felelt meg”-re, akkor a róla egyetértő bírópárok száma
+  $$\binom{x}{2} + \binom{b-x}{2} = \frac{x^2 + (b-x)^2 - b}{2}.$$
+  Teljes négyzetté kiegészítve $x^2 + (b-x)^2 = 2\bigl(x - \tfrac{b}{2}\bigr)^2 + \tfrac{b^2}{2}$. Mivel $b$ páratlan és $x$ egész, $\bigl|x - \tfrac b2\bigr| \ge \tfrac12$, így $x^2 + (b-x)^2 \ge \tfrac12 + \tfrac{b^2}{2}$, és
+  $$\binom{x}{2} + \binom{b-x}{2} \ge \frac{b^2 - 2b + 1}{4} = \frac{(b-1)^2}{4}.$$
+  Ez minden versenyzőre igaz, ezért $$N \ge \frac{a(b-1)^2}{4}.$$</p>
+  <p><em>Összevetés.</em>
+  $$\frac{a(b-1)^2}{4} \le N \le \frac{k\,b(b-1)}{2}.$$
+  Osztva a pozitív $a\,b(b-1)/2$ számmal:$$\frac{b-1}{2b} \le \frac{k}{a}.$$</p>
+  <p><strong>Mire figyeljünk?</strong> A kulcslépés, hogy az egész $x$-re is kihasználtuk, hogy nem lehet pontosan $b/2$: valós $x$-re csak $\frac{b^2 - 2b}{4}$ volna az alsó korlát, ami gyengébb, és nem adja a kívánt állítást.</p>
+</div>
+
+<div class="box method" data-title="egészértékű simítás">
+  <p>Gyakran kell az $f(x_1) + \dots + f(x_n)$ összeg minimumát keresni, ahol $f(x) = \binom{x}{2} = x(x-1)/2$, az $x_i$-k nemnegatív egészek, és az összegük rögzített. Ha két érték legalább $2$-vel eltér, mondjuk $x_i \ge x_j + 2$, akkor az $x_i \to x_i - 1$, $x_j \to x_j + 1$ csere az összeget nem változtatja, $f$-ek összegét viszont $(x_i - 1) - x_j \ge 1$-gyel csökkenti, mert
+  $$f(x) - f(x-1) = x - 1.$$
+  A minimum tehát akkor áll be, ha az $x_i$ értékek legfeljebb $1$-gyel térnek el egymástól. A pontozó bírák feladatában ez $x$ és $b - x$ esetén éppen $\{x, b - x\} = \{(b-1)/2,\ (b+1)/2\}$.</p>
+</div>
+
+<h2>Egyszínű háromszögek a teljes gráfban</h2>
+<p>Térjünk vissza a bevezető második kérdéséhez! A $6$ embert a $K_6$ teljes gráf csúcsainak tekintjük, és minden élt kiszínezünk: <span style="color: var(--red)">piros</span>, ha a két ember ismeri egymást, <span style="color: var(--blue)">kék</span>, ha nem. Egynemű hármasnak az <strong>egyszínű háromszög</strong> felel meg: olyan három csúcs, amelyek közötti három él azonos színű. Hány egyszínű háromszög van biztosan?</p>
+<p>Közvetlenül nehéz egyszínű háromszögeket számolni. A trükk: a <em>nem</em> egyszínű háromszögeket számoljuk, egy segédfogalom révén.</p>
+
+<div class="box def" data-title="kétszínű szög">
+  <p>Egy $2$-színezett teljes gráfban <strong>kétszínű szögnek</strong> nevezzük az olyan, közös csúcsból induló élpárt, amelynek egyik éle piros, a másik kék. Minden kétszínű szög a két él másik végpontjával együtt egy háromszöget határoz meg.</p>
+</div>
+
+<figure class="svg">
+  <svg viewBox="0 0 400 165" role="img" aria-label="Bal oldalon egy egyszínű piros háromszög, kétszínű szöge nincs. Jobb oldalon egy két piros és egy kék élű háromszög, amelynek két kétszínű szöge van, a kék él két végpontjánál">
+    <g stroke-width="3.5" fill="none">
+      <line x1="40" y1="135" x2="160" y2="135" stroke="var(--red)"/>
+      <line x1="40" y1="135" x2="100" y2="30" stroke="var(--red)"/>
+      <line x1="160" y1="135" x2="100" y2="30" stroke="var(--red)"/>
+      <line x1="240" y1="135" x2="360" y2="135" stroke="var(--blue)" stroke-dasharray="9 6"/>
+      <line x1="240" y1="135" x2="300" y2="30" stroke="var(--red)"/>
+      <line x1="360" y1="135" x2="300" y2="30" stroke="var(--red)"/>
+    </g>
+    <g fill="var(--yellow)" fill-opacity="0.55" stroke="var(--orange)" stroke-width="1.5">
+      <path d="M 240 135 L 268 135 A 28 28 0 0 0 254 110.8 Z"/>
+      <path d="M 360 135 L 332 135 A 28 28 0 0 1 346 110.8 Z"/>
+    </g>
+    <g fill="currentColor"><circle cx="40" cy="135" r="5"/><circle cx="160" cy="135" r="5"/><circle cx="100" cy="30" r="5"/>
+      <circle cx="240" cy="135" r="5"/><circle cx="360" cy="135" r="5"/><circle cx="300" cy="30" r="5"/></g>
+    <g font-size="14" fill="currentColor" text-anchor="middle">
+      <text x="100" y="158">egyszínű: 0</text>
+      <text x="300" y="158">nem egyszínű: 2</text>
+    </g>
+  </svg>
+  <figcaption>A számok a kétszínű szögek számát mutatják. Egy egyszínű háromszögnek nincs kétszínű szöge; minden más háromszögnek pontosan kettő van (a kiemelt szögek). A kék éleket szaggatott vonal jelzi.</figcaption>
+</figure>
+
+<div class="box lemma" data-title="kétszínű szögek és háromszögek">
+  <p>Egy egyszínű háromszögnek $0$, minden nem egyszínű háromszögnek pontosan $2$ kétszínű szöge van. Ha tehát $s$ a kétszínű szögek száma a $K_n$ egy $2$-színezésében, akkor a nem egyszínű háromszögek száma $s/2$, az egyszínűeké pedig
+  $$\binom{n}{3} - \frac{s}{2}.$$</p>
+</div>
+<div class="box proof">
+  <p>Egy nem egyszínű háromszögben az egyik szín kétszer, a másik egyszer fordul elő. A két egyforma színű él közös csúcsánál a szög egyszínű; a harmadik él két végpontjánál a szög kétszínű. Egyszínű háromszögben nyilván nincs kétszínű szög.</p>
+  <p>Most számoljuk meg a (háromszög; kétszínű szöge) párokat! Háromszögenként $2 \cdot (\text{nem egyszínű háromszögek száma})$, szögenként pedig $s$, mert minden kétszínű szög pontosan egy háromszögé. A háromszögek összesen $\binom{n}{3}$-an vannak.</p>
+</div>
+
+<p>Mármost a kétszínű szögeket <em>csúcsonként</em> könnyű megszámolni: ha a $v$ csúcsból $p(v)$ piros és $k(v)$ kék él indul, akkor a $v$ csúcsú kétszínű szögek száma $p(v)\,k(v)$, ahol $p(v) + k(v) = n - 1$. Egy rögzített összegű két szám szorzata akkor a legnagyobb, ha a két szám a lehető legközelebb van egymáshoz (számtani–mértani közép, illetve egészekre a fenti simítás).</p>
+
+<div class="box thm" data-title="Goodman tétele, 1959">
+  <p>A $K_n$ éleinek bármely $2$-színezésében az egyszínű háromszögek száma legalább
+  $$\binom{n}{3} - \frac{n}{2}\floor{\frac{(n-1)^2}{4}} \;\ge\; \frac{n(n-1)(n-5)}{24}.$$</p>
+</div>
+<div class="box proof">
+  <p>Ha $p(v) + k(v) = n - 1$, akkor a számtani és mértani közép közötti egyenlőtlenség szerint $p(v)k(v) \le \frac{(n-1)^2}{4}$, és mivel a bal oldal egész, $p(v)k(v) \le \floor{\frac{(n-1)^2}{4}}$. Csúcsonként összeadva $s \le n\floor{\frac{(n-1)^2}{4}}$, és a lemma adja az első becslést. A második egyenlőtlenséghez elhagyjuk az egészrészt (ez csak gyengít):
+  $$\begin{aligned}&\binom{n}{3} - \frac{n(n-1)^2}{8} ={}\\ &= \frac{n(n-1)\bigl(4(n-2) - 3(n-1)\bigr)}{24}\\ &= \frac{n(n-1)(n-5)}{24}.\end{aligned}$$</p>
+</div>
+
+<div class="box example" data-title="a társaság – a bevezető második kérdése">
+  <p>$n = 6$ esetén minden csúcs foka $5$, így $p(v)k(v) \le 3 \cdot 2 = 6$, és $s \le 6 \cdot 6 = 36$. A nem egyszínű háromszögek száma legfeljebb $18$, az egyszínűeké legalább $\binom{6}{3} - 18 = 20 - 18 = 2$.</p>
+  <p>A korlát éles: színezzük pirosra a két „páratlan” hármas, $\{1;3;5\}$ és $\{2;4;6\}$ éleit, a többi kilenc élt pedig kékre! Ekkor pontosan két egyszínű háromszög van (a két piros), kék háromszög nincs, mert minden kék él páratlan és páros sorszámú csúcsot köt össze, három csúcs között viszont mindig van két azonos paritású. Ezt a színezést mutatja az alábbi ábra kezdőállása.</p>
+  <p>Mellékesen: a $2 \gt 0$ eredmény azt is mutatja, hogy $6$ ember között <em>mindig</em> van egynemű hármas – ez a híres „buli-probléma” (Ramsey-típusú állítás), amelynek most egy erősebb, számszerű változatát láttuk.</p>
+</div>
+
+<figure class="geo" data-bbox="-2.45,2.45,2.45,-3.35" data-hint="Kattints (koppints) egy élre: a színe pirosról kékre vált, vagy fordítva. A kitöltött háromszögek az egyszínűek.">
+  <script type="text/geo">
+    const n = 6, R = 1.45;
+    const fs = b.canvasWidth < 450 ? 13 : 15;
+    const T = {fixed: true, highlight: false};
+    const ang = i => Math.PI / 2 - 2 * Math.PI * i / n;
+    const P = [];
+    for (let i = 0; i < n; i++) {
+      P.push(b.create('point', [R * Math.cos(ang(i)), R * Math.sin(ang(i))], Object.assign({name: '', withLabel: false, size: 4, strokeColor: C.fg, fillColor: C.fg, layer: 9}, T)));
+    }
+    const red = [];
+    for (let i = 0; i < n; i++) { red.push([]); for (let j = 0; j < n; j++) red[i].push(false); }
+    const E = [];
+    const start = () => { for (const e of E) { const v = (e.j - e.i) % 2 === 0; red[e.i][e.j] = red[e.j][e.i] = v; } };
+    for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) E.push({i, j});
+    start();
+    const tris = [];
+    for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) for (let k = j + 1; k < n; k++) {
+      const pg = b.create('polygon', [P[i], P[j], P[k]], Object.assign({fillOpacity: 0.16, fillColor: C.red, borders: {visible: false}, visible: false, hasInnerPoints: false}, T));
+      tris.push({i, j, k, pg});
+    }
+    for (const e of E) {
+      e.seg = b.create('segment', [P[e.i], P[e.j]], Object.assign({strokeWidth: 4}, T));
+    }
+    const pk = v => { let p = 0; for (let w = 0; w < n; w++) if (w !== v && red[v][w]) p++; return [p, n - 1 - p]; };
+    const stats = () => {
+      let mr = 0, mb = 0, s = 0;
+      for (const t of tris) { const a = red[t.i][t.j], c = red[t.i][t.k], d = red[t.j][t.k]; if (a === c && c === d) { if (a) mr++; else mb++; } }
+      for (let v = 0; v < n; v++) { const [p, k] = pk(v); s += p * k; }
+      return {mr, mb, s};
+    };
+    const paint = () => {
+      for (const e of E) { const r = red[e.i][e.j]; e.seg.setAttribute({strokeColor: r ? C.red : C.blue, dash: r ? 0 : 2}); }
+      for (const t of tris) {
+        const a = red[t.i][t.j], c = red[t.i][t.k], d = red[t.j][t.k];
+        const mono = a === c && c === d;
+        t.pg.setAttribute({visible: mono, fillColor: a ? C.red : C.blue});
+      }
+      b.update();
+    };
+    for (let v = 0; v < n; v++) {
+      const c = Math.cos(ang(v)), s = Math.sin(ang(v));
+      b.create('text', [1.72 * c, 1.72 * s, String(v + 1)], Object.assign({fontSize: fs + 1, anchorX: 'middle', anchorY: 'middle', strokeColor: C.fg}, T));
+      const side = Math.abs(c) > 0.1;
+      const x = side ? R * c + 0.62 * Math.sign(c) : 0.5;
+      const y = R * s;
+      b.create('text', [x, y, () => { const [p, k] = pk(v); return p + '·' + k; }], Object.assign({fontSize: fs - 1, anchorX: 'middle', anchorY: 'middle', strokeColor: C.muted}, T));
+    }
+    b.create('text', [-2.3, -1.95, () => { const t = stats(); return 'egyszínű háromszögek: ' + (t.mr + t.mb) + ' (piros ' + t.mr + ', kék ' + t.mb + ')'; }], Object.assign({fontSize: fs, strokeColor: C.fg}, T));
+    b.create('text', [-2.3, -2.35, () => 'kétszínű szögek: s = ' + stats().s], Object.assign({fontSize: fs, strokeColor: C.fg}, T));
+    b.create('text', [-2.3, -2.75, () => { const s = stats().s; return 'ellenőrzés: 20 − s/2 = 20 − ' + s / 2 + ' = ' + (20 - s / 2); }], Object.assign({fontSize: fs, strokeColor: C.muted}, T));
+    const btn = (x, label, fn) => {
+      const e = b.create('button', [x, -3.12, label, fn], {fixed: true, fontSize: fs, anchorX: 'middle', anchorY: 'middle'});
+      e.rendNodeButton.className = 'btn';
+      return e;
+    };
+    btn(-1.15, 'Kezdőállás', () => { start(); paint(); });
+    btn(1.15, 'Véletlen', () => { for (const e of E) { const v = Math.random() < 0.5; red[e.i][e.j] = red[e.j][e.i] = v; } paint(); });
+    const dseg = (x, y, e) => {
+      const ax = P[e.i].X(), ay = P[e.i].Y(), bx = P[e.j].X(), by = P[e.j].Y();
+      const dx = bx - ax, dy = by - ay;
+      let t = ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy);
+      t = Math.max(0, Math.min(1, t));
+      return Math.hypot(x - ax - t * dx, y - ay - t * dy);
+    };
+    b.on('down', (evt) => {
+      const c = b.getUsrCoordsOfMouse(evt);
+      const x = c[0], y = c[1];
+      if (y < -1.7) return;
+      let best = null, bd = 0.16;
+      for (const e of E) { const d = dseg(x, y, e); if (d < bd) { bd = d; best = e; } }
+      if (best) { red[best.i][best.j] = red[best.j][best.i] = !red[best.i][best.j]; paint(); }
+    });
+    paint();
+  </script>
+  <figcaption>A $K_6$ egy $2$-színezése. Kattints az élekre, és próbálj meg $2$-nél kevesebb egyszínű háromszöget elérni – nem fog sikerülni. A csúcsok mellett a $p \cdot k$ szorzat (piros·kék fokszám) áll; ezek összege a kétszínű szögek száma, $s$, és mindig $20 - s/2$ egyszínű háromszög van.</figcaption>
+</figure>
+
+<div class="box warn" data-title="a nem egyszínű háromszöget kétszer számoltuk">
+  <p>A leggyakoribb hiba ebben az érvelésben, hogy a kétszínű szögek számát egyenlőnek vesszük a nem egyszínű háromszögek számával. Minden ilyen háromszög <em>két</em> kétszínű szöget tartalmaz, ezért osztani kell $2$-vel. Általános szabály: kettős leszámlálás előtt mindig tisztázd, hogy a csoportosítás egy-egy objektumot hányszor számol.</p>
+</div>
+
+<h2>Becslés a Cauchy–Schwarz-egyenlőtlenséggel</h2>
+<p>Az eddigi becslésekben a fokszámokat <em>egyenként</em> korlátoztuk. Gyakran viszont csak a fokszámok összegét ismerjük (a kettős leszámlálásból!), és a négyzetösszegükre volna szükség. Ezt a <a href="6-algebra-05.html">Cauchy–Schwarz-egyenlőtlenség</a> adja meg: ha az $x_1, \ldots, x_n$ és az $1, \ldots, 1$ sorozatra alkalmazzuk, azt kapjuk, hogy
+$$(x_1 + x_2 + \dots + x_n)^2 \le n\,(x_1^2 + x_2^2 + \dots + x_n^2),$$
+egyenlőséggel pontosan akkor, ha $x_1 = \dots = x_n$.</p>
+
+<div class="box cor" data-title="a párok számának alsó becslése">
+  <p>Ha $r_1, \ldots, r_n$ valós számok, és $r_1 + \dots + r_n = R$, akkor
+  $$\sum_{i=1}^{n} \binom{r_i}{2} \ge \frac{R(R-n)}{2n},$$
+  ahol $\binom{r}{2}$ itt az $\frac{r(r-1)}{2}$ kifejezést jelöli. Egyenlőség pontosan akkor áll, ha minden $r_i = R/n$.</p>
+</div>
+<div class="box proof">
+  <p>$\sum \binom{r_i}{2} = \frac12\bigl(\sum r_i^2 - \sum r_i\bigr) \ge \frac12\bigl(\frac{R^2}{n} - R\bigr) = \frac{R(R-n)}{2n}$.</p>
+</div>
+
+<p>Szemléletesen: ha az $r_i$ értékek átlaga $\bar r = R/n$, akkor a jobb oldal $n \cdot \frac{\bar r(\bar r - 1)}{2}$, vagyis a párok száma legalább annyi, mintha minden $r_i$ az átlaggal volna egyenlő. Az egyenetlen eloszlás csak <em>növeli</em> a párok számát.</p>
+
+<div class="box example" data-title="szakkörök egyenetlen tagsággal">
+  <p><strong>Feladat.</strong> Egy $16$ fős csoportban $8$ szakkör működik, mindegyikbe pontosan $6$ diák jár, de ki-ki tetszőleges számú szakkörbe járhat. Igaz-e most is, hogy van két szakkör legalább $2$ közös taggal?</p>
+  <p><strong>Megoldás.</strong> Igen. A diákok fokszámainak összege $R = 8 \cdot 6 = 48$, így a következmény szerint
+  $$\sum_{j \lt l} |A_j \cap A_l| = \sum_{i=1}^{16} \binom{r_i}{2} \ge \frac{48 \cdot 32}{2 \cdot 16} = 48.$$
+  A $28$ szakkörpár közös tagjainak átlaga tehát legalább $48/28 \gt 1$, és az átlagelv szerint van két szakkör legalább $2$ közös taggal.</p>
+</div>
+
+<div class="box example" data-title="sok él – sok háromszög">
+  <p><strong>Feladat.</strong> Bizonyítsuk be, hogy egy $n$ csúcsú, $e$ élű gráfban a háromszögek száma, $T$, legalább
+  $$\frac{e\,(4e - n^2)}{3n}.$$
+  (Ez a klasszikus becslés csak akkor mond valamit, ha $4e \gt n^2$.)</p>
+  <p><strong>Ötlet.</strong> A háromszögeket élenként számoljuk: egy $uv$ élre épülő háromszögek harmadik csúcsa $u$ és $v$ közös szomszédja. Minden háromszöget három élénél számolunk, ezért
+  $$\begin{gathered}3T ={}\\ \sum_{uv \text{ él}} \bigl(\text{$u$ és $v$ közös szomszédainak száma}\bigr).\end{gathered}$$</p>
+  <p><strong>Megoldás.</strong> Jelölje $N(u)$ az $u$ szomszédainak halmazát. A logikai szita szerint
+  $$\begin{aligned}&|N(u) \cap N(v)| ={}\\ &= d(u) + d(v) - |N(u) \cup N(v)|\\ &\ge d(u) + d(v) - n,\end{aligned}$$
+  hiszen az unió legfeljebb $n$ elemű. Élenként összeadva, a négyzetes fokszámösszegről szóló lemmát, majd a Cauchy–Schwarz-egyenlőtlenséget ($\sum d(v) = 2e$) használva:
+  $$\begin{aligned}3T &\ge \sum_{uv \text{ él}} \bigl(d(u) + d(v)\bigr) - e\,n\\ &= \sum_{v} d(v)^2 - e\,n\\ &\ge \frac{(2e)^2}{n} - e\,n = \frac{e\,(4e - n^2)}{n}.\end{aligned}$$
+  Hárommal osztva kapjuk az állítást.</p>
+  <p><strong>Ellenőrzés.</strong> A $K_n$ teljes gráfra $e = \frac{n(n-1)}{2}$, és a képlet $\frac{n(n-1)(n-2)}{6} = \binom{n}{3}$ értéket ad – ennyi háromszöge valóban van, tehát a becslés itt éles. Számpélda: egy $10$ csúcsú, $30$ élű gráfban legalább $\frac{30 \cdot 20}{30} = 20$ háromszög van.</p>
+  <p><strong>Megjegyzés.</strong> A $T = 0$ eset, vagyis a háromszögmentes gráfok élszáma egy híres tételhez vezet, amellyel a 7. szinten, az extremális gráfelméletről szóló leckében foglalkozunk.</p>
+</div>
+
+<div class="box method" data-title="a recept">
+  <ol>
+    <li>Számolj meg <strong>párokat</strong> (cseresznyéket, közös tagokat, egyetértő bírópárokat) kétféleképpen.</li>
+    <li>Az egyik oldal $\sum \binom{r_i}{2}$ alakú, ahol $\sum r_i$ egy újabb kettős leszámlálásból ismert: becsüld <strong>alulról</strong> Cauchy–Schwarzcal (vagy egész értékeknél simítással).</li>
+    <li>A másik oldalt a feladat feltétele korlátozza <strong>felülről</strong> (legfeljebb $k$ közös elem, legfeljebb egy közös ülés…).</li>
+    <li>Vesd össze a kettőt, és ellenőrizd, mikor áll egyenlőség: ez gyakran a konstrukcióhoz is támpontot ad.</li>
+  </ol>
+</div>
+
+<details class="more"><summary>Kitekintés: Sperner-típusú érvek (a 7. szinten részletesen)</summary>
+  <p>Legyen $H = \{1;\ 2;\ \ldots;\ n\}$, és $\mathcal{F}$ a $H$ részhalmazainak olyan rendszere, amelyben egyik halmaz sem része egy másiknak (az ilyen rendszert <em>antiláncnak</em> nevezik). Legfeljebb hány halmazból állhat $\mathcal{F}$? Emanuel Sperner 1928-ban bebizonyította, hogy legfeljebb $\binom{n}{\floor{n/2}}$-ból – ennyi a „középső réteg” halmazainak száma. Az alábbi bizonyítás (Lubell ötlete) tiszta kettős leszámlálás.</p>
+  <p>Nevezzük <em>teljes láncnak</em> a $\emptyset = C_0 \subset C_1 \subset \dots \subset C_n = H$ halmazsorozatot, ahol $|C_i| = i$. Egy teljes lánc egy permutációnak felel meg (milyen sorrendben kerülnek be az elemek), tehát $n!$ teljes lánc van. Egy rögzített $k$ elemű $X$ halmazon $k!\,(n-k)!$ teljes lánc halad át: előbb $X$ elemei kerülnek be valamilyen sorrendben, aztán a többiek.</p>
+  <p>Számoljuk meg az $(X;\ \text{lánc})$ párokat, ahol $X \in \mathcal{F}$ és a lánc átmegy $X$-en! Egy teljes lánc legfeljebb egy $\mathcal{F}$-beli halmazon megy át, hiszen a lánc bármely két tagja közül az egyik része a másiknak. Így
+  $$\sum_{X \in \mathcal{F}} |X|!\,(n-|X|)! \le n!,$$
+  azaz $n!$-sal osztva
+  $$\sum_{X \in \mathcal{F}} \frac{1}{\binom{n}{|X|}} \le 1.$$
+  Mivel minden $\binom{n}{k} \le \binom{n}{\floor{n/2}}$, a bal oldal legalább $|\mathcal{F}| / \binom{n}{\floor{n/2}}$, ebből $|\mathcal{F}| \le \binom{n}{\floor{n/2}}$. (Az $\binom{n}{k} \le \binom{n}{\floor{n/2}}$ egyenlőtlenség a binomiális együttható képletéből adódik: $\binom{n}{k+1} \big/ \binom{n}{k} = \frac{n-k}{k+1}$, ami pontosan akkor legalább $1$, ha $k \le \frac{n-1}{2}$. A sor tehát a közepéig nő, utána csökken.)</p>
+</details>
+
+<div class="box history">
+  <p>A kétszínű szögek módszerét A. W. Goodman közölte 1959-ben egy „ismerősök és idegenek egy buliban” című cikkben. Emanuel Sperner (1905–1980) német matematikus volt; tételének Lubell-féle bizonyítása 1966-ból való, és ma a kettős leszámlálás egyik iskolapéldája. A pontozó bírák feladata az 1998-as tajpeji Nemzetközi Matematikai Diákolimpia második feladata volt.</p>
+</div>
+
+<h2>Gyakori hibák</h2>
+<div class="box warn" data-title="ki hányszor szerepel?">
+  <p>Egy háromszöget a három éle, egy cseresznyét a két végpontja, egy nem egyszínű háromszöget a két kétszínű szöge „számol”. Ha a csoportosításban egy objektum többször fordul elő, a kapott összeget a megfelelő számmal osztani kell. Mindig írd le pontosan, mi az $S$ halmaz eleme!</p>
+</div>
+<div class="box warn" data-title="rendezett vagy rendezetlen pár?">
+  <p>A $\sum_{j \ne l} |A_j \cap A_l|$ összeg (rendezett párokra) kétszerese a $\sum_{j \lt l} |A_j \cap A_l|$ összegnek. Az incidenciamátrix (2) azonosságában a bal oldalon $\binom{r_i}{2}$ áll, ami rendezetlen párokat számol – a jobb oldalon is rendezetlen párokra kell összegezni.</p>
+</div>
+<div class="box warn" data-title="az átlag nem mindenkinek jár">
+  <p>Az átlagelvből csak <em>létezés</em> következik: van legalább átlagos nagyságú tag. Abból, hogy a közös tagok átlagos száma $1{,}7$, nem következik, hogy <em>minden</em> klubpárnak van közös tagja.</p>
+</div>
+<div class="box warn" data-title="egész számok kerekítése">
+  <p>Egész mennyiségeknél a becsléseket érdemes kerekíteni ($p\,k \le \floor{(n-1)^2/4}$, $\ceil{\Sigma/m}$), különben gyengébb eredményt kapunk. A pontozó bírák feladatában éppen ezen múlt a megoldás. Fordítva: valós számokra érvényes korlátot (pl. $\frac{n(n-1)(n-5)}{24}$) ne tekints automatikusan élesnek.</p>
+</div>
+
+<h2>Feladatok</h2>
+
+<div class="exercise" data-difficulty="1">
+  <p>Egy $9$ fős társaságban lehetséges-e, hogy mindenki pontosan $5$ másik emberrel fogott kezet?</p>
+  <ul class="mc">
+    <li>Igen, például ha mindenki a „szomszédaival” fog kezet egy kör mentén.</li>
+    <li data-correct>Nem, mert a kézfogások száma nem lenne egész.</li>
+    <li>Csak akkor, ha valaki önmagával is kezet foghat.</li>
+  </ul>
+  <details class="solution"><p>Ha mindenki $5$ kézfogásban venne részt, a fokszámok összege $9 \cdot 5 = 45$ lenne. A kézfogás-lemma szerint ez a kézfogások számának kétszerese, tehát páros – ellentmondás. (Másképp: $9$ darab páratlan fokú csúcs volna, ami páratlan sok.)</p></details>
+</div>
+
+<div class="exercise" data-difficulty="1">
+  <p>Egy $0$–$1$ táblázat minden sorában pontosan $3$, minden oszlopában pontosan $5$ darab $1$-es áll. A táblázatnak összesen $16$ sora és oszlopa van. Hány sora van?</p>
+  <div class="check" data-answer="10" data-unit="sor"></div>
+  <details class="solution"><p>Legyen a sorok száma $s$, az oszlopoké $o$. Az $1$-esek száma soronként $3s$, oszloponként $5o$, tehát $3s = 5o$. Mivel $s + o = 16$, $o = 16 - s$, és $3s = 80 - 5s$, azaz $s = 10$, $o = 6$. (Ilyen táblázat létezik is: a $10 \times 6$-os táblázat páratlan sorszámú soraiban az első három, páros sorszámú soraiban az utolsó három oszlopban álljon $1$-es. Így minden sorban $3$, minden oszlopban $5$ darab $1$-es van.)</p></details>
+</div>
+
+<div class="exercise" data-difficulty="1">
+  <p>Egy futball-labda felülete $12$ szabályos ötszögből és $20$ szabályos hatszögből van összevarrva. Minden varrás (él) pontosan két lapot választ el, és minden csúcsban pontosan három lap találkozik. Hány éle és hány csúcsa van a labdának?</p>
+  <div class="check" data-answer="90" data-label="élek:"></div>
+  <div class="check" data-answer="60" data-label="csúcsok:"></div>
+  <details class="solution"><p>Számoljuk meg a (lap; éle) párokat: lapok szerint $12 \cdot 5 + 20 \cdot 6 = 180$, élek szerint $2e$, mert minden él két lapé. Így $e = 90$.</p>
+  <p>A (lap; csúcsa) párok száma lapok szerint szintén $180$ (egy sokszögnek annyi csúcsa van, ahány oldala), csúcsok szerint $3c$. Így $c = 60$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="1" data-tag="klasszikus">
+  <p>Az $1, 2, \ldots, 10$ számokat tetszőleges sorrendben egy kör mentén helyezzük el. Bizonyítsd be, hogy van három egymás után következő szám, amelyek összege legalább $17$!</p>
+  <details class="hint"><p>Hány „egymás után következő hármas” van, és összesen hányszor szerepel bennük egy-egy szám?</p></details>
+  <details class="solution"><p>A kör mentén $10$ darab egymás után következő hármas van (mindegyik kezdőpontból egy). Minden szám pontosan $3$ hármasban szerepel (mint első, középső és utolsó tag). A $10$ hármasösszeg összege tehát $3 \cdot (1 + 2 + \dots + 10) = 3 \cdot 55 = 165$. Az átlagelv szerint van olyan hármas, amelynek összege legalább $165/10 = 16{,}5$, és mivel az összeg egész, legalább $17$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Hány olyan $(a;\,b)$ rendezett pár van, amelyben $a$ és $b$ pozitív egész, $a, b \le 20$, és $a \mid b$?</p>
+  <div class="check" data-answer="66" data-unit="pár"></div>
+  <details class="hint"><p>Rögzített $a$ mellett hány jó $b$ van? Vagy fordítva: rögzített $b$ mellett hány jó $a$?</p></details>
+  <details class="solution"><p>Az osztószámok összegéről szóló tétel szerint a keresett szám $\sum_{a=1}^{20} \floor{20/a}$. A tagok $a = 1, \ldots, 20$ esetén:
+  $$\begin{gathered}20 + 10 + 6 + 5 + 4 + 3 + 2 + 2 + 2 + 2\\ {}+ 10 \cdot 1 = 66.\end{gathered}$$
+  (Az utolsó tíz tag az $a = 11, \ldots, 20$ értékekhez tartozik.) Ellenőrzésként a másik oldal: $t(1) + \dots + t(20) = 66$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="OKTV 1996, II. kat. döntő">
+  <p>Írjuk fel a $H = \{1;\ 2;\ 3;\ 4;\ 5\}$ halmaz minden részhalmazát; mindegyiknek minden részhalmazát írjuk fel egy-egy piros cédulára (ha ugyanaz a halmaz többször adódik, mindegyik példányt megtartjuk). Ezután minden piros cédulán álló halmaz minden részhalmazát írjuk fel egy-egy fehér cédulára, végül minden fehér cédulán álló halmaz minden részhalmazát egy-egy zöld cédulára. Hány zöld cédula lesz?</p>
+  <div class="check" data-answer="3125" data-unit="cédula"></div>
+  <details class="hint"><p>Egy zöld cédula a „története” szerint egy $Z \subseteq F \subseteq P \subseteq G \subseteq H$ halmazlánc, ahol $G$ a kiinduló részhalmaz, $P$ a piros, $F$ a fehér, $Z$ a zöld cédula halmaza. Számold meg a láncokat ne halmazonként, hanem <em>elemenként</em>!</p></details>
+  <details class="solution"><p>Minden zöld cédulához egyértelműen tartozik egy $(G;\ P;\ F;\ Z)$ négyes: a $G \subseteq H$ részhalmaz, amelyből indultunk, a $P \subseteq G$ piros, az $F \subseteq P$ fehér és a $Z \subseteq F$ zöld cédula halmaza. Megfordítva, minden $Z \subseteq F \subseteq P \subseteq G \subseteq H$ lánchoz pontosan egy zöld cédula tartozik. A zöld cédulák száma tehát a láncok száma.</p>
+  <p>A cédulák keletkezésének sorrendjében számolva egymásba ágyazott összeget kapnánk: $G$ szerint, azon belül $P$ szerint stb. Ehelyett csoportosítsunk az elemek szerint! Egy lánc megadásához minden $x \in H$ elemről elég eldönteni, hogy a lánc mely tagjai tartalmazzák. Mivel a lánc egymásba ágyazott, ez csak öt módon lehet: $x \in Z$; vagy $x \in F \setminus Z$; vagy $x \in P \setminus F$; vagy $x \in G \setminus P$; vagy $x \notin G$. Ezt az öt elemre egymástól függetlenül dönthetjük el, és minden döntéssorozat pontosan egy láncot ad. A szorzási szabály szerint a láncok száma $5^5 = 3125$.</p>
+  <p><strong>Megjegyzés.</strong> Ugyanígy egy $n$ elemű $H$-ból indulva és $k$-szor „részhalmazozva” $(k+1)^n$ cédulát kapunk. A $k = 1$ eset a jól ismert $2^n$ (ennyi részhalmaz van).</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Egy permutációban <strong>inverziónak</strong> nevezünk egy $i \lt j$ helypárt, ha $\pi(i) \gt \pi(j)$. Mennyi az $\{1;\ 2;\ 3;\ 4;\ 5\}$ halmaz összes permutációjának inverziószámát összeadva kapott összeg? Általánosítsd $n$ elemre!</p>
+  <div class="check" data-answer="600"></div>
+  <details class="hint"><p>Számold meg a $(\pi;\ \{i, j\})$ párokat a helypár szerint csoportosítva! Egy rögzített helypárnál a permutációk hányadrészében „rossz” a sorrend?</p></details>
+  <details class="solution"><p>Számoljuk meg azokat a $(\pi;\ \{i, j\})$ párokat, amelyekre $i \lt j$ és $\pi(i) \gt \pi(j)$! A permutációk szerint csoportosítva ez éppen a kérdéses összeg.</p>
+  <p>Helypárok szerint: rögzítsünk egy $i \lt j$ helypárt. Ha egy permutációban az $i$-edik és $j$-edik helyen álló értéket felcseréljük, újabb permutációt kapunk; ez a csere önmaga fordítottja, tehát bijekció azon permutációk között, amelyekben $\pi(i) \gt \pi(j)$, és azok között, amelyekben $\pi(i) \lt \pi(j)$. Így a permutációk pontosan felében inverzió az $\{i, j\}$ pár: $n!/2$ permutációban.</p>
+  <p>Mivel $\binom{n}{2}$ helypár van, az összeg $$\binom{n}{2} \cdot \frac{n!}{2} = \frac{n!\,n(n-1)}{4}.$$ Az $n = 5$ esetben $10 \cdot 60 = 600$. (Átlagosan tehát egy permutációnak $n(n-1)/4$ inverziója van.)</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="bizonyítás">
+  <p>Egy körmérkőzéses asztalitenisz-bajnokságon $n$ játékos vesz részt, mindenki mindenkivel egyszer játszik, döntetlen nincs. Az $i$-edik játékos $w_i$ győzelmet és $l_i$ vereséget szerzett. Bizonyítsd be, hogy
+  $$w_1^2 + w_2^2 + \dots + w_n^2 = l_1^2 + l_2^2 + \dots + l_n^2.$$</p>
+  <details class="hint"><p>Mennyi $w_i + l_i$? És mit mond a kettős leszámlálás $\sum w_i$ és $\sum l_i$ viszonyáról?</p></details>
+  <details class="solution"><p>Minden mérkőzésnek pontosan egy győztese és egy vesztese van. A (mérkőzés; győztese) párokat játékosonként számolva $\sum w_i$, mérkőzésenként számolva $\binom{n}{2}$; ugyanígy $\sum l_i = \binom{n}{2}$. Tehát $\sum w_i = \sum l_i$.</p>
+  <p>Mindenki $n - 1$ mérkőzést játszott, így $w_i + l_i = n - 1$. Ezért
+  $$\begin{aligned}&\sum w_i^2 - \sum l_i^2 ={}\\ &= \sum (w_i - l_i)(w_i + l_i)\\ &= (n-1)\Bigl(\sum w_i - \sum l_i\Bigr) = 0.\end{aligned}$$</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="bizonyítás">
+  <p>Egy $30$ fős osztályban $10$ szakkör működik, mindegyikbe pontosan $12$ diák jár (egy diák akárhány szakkörbe járhat, akár egybe sem). Bizonyítsd be, hogy van két szakkör, amelynek legalább $4$ közös tagja van!</p>
+  <details class="hint"><p>Használd az incidenciamátrix (2) azonosságát és a Cauchy–Schwarz-egyenlőtlenségből kapott alsó becslést!</p></details>
+  <details class="solution"><p>A diákok fokszámainak összege $R = 10 \cdot 12 = 120$. Az incidenciamátrix (2) azonossága és a Cauchy–Schwarz-egyenlőtlenség következménye szerint
+  $$\begin{aligned}\sum_{j \lt l} |A_j \cap A_l| &= \sum_{i=1}^{30} \binom{r_i}{2}\\ &\ge \frac{120 \cdot 90}{2 \cdot 30} = 180.\end{aligned}$$
+  Szakkörpár $\binom{10}{2} = 45$ van, így a közös tagok átlagos száma legalább $180/45 = 4$. Az átlagelv szerint van két szakkör legalább $4$ közös taggal.</p>
+  <p><strong>Megjegyzés.</strong> Egyenlőséghez minden diáknak pontosan $4$ szakkörbe kellene járnia, és minden szakkörpárnak pontosan $4$ közös tagja kellene legyen.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="bizonyítás" id="bizottsag-64">
+  <p>A bevezető bizottsága $40$ ülést tartott, minden ülésen pontosan $10$ tag vett részt, és bármely két tag legfeljebb egy ülésen ült együtt. A kidolgozott példában beláttuk, hogy legalább $61$ tagja van. Mutasd meg, hogy valójában legalább $64$ tagja van!</p>
+  <details class="hint"><p>Ha egy tag $r$ ülésen vett részt, hány <em>különböző</em> társsal ült együtt összesen? Mennyi a részvételek száma, $r_1 + r_2 + \dots + r_n$?</p></details>
+  <details class="solution"><p>Legyen a tagok száma $n$, és az $i$-edik tag $r_i$ ülésen vett részt. Egy ülésen a tag mellett $9$ másik tag ült. Két különböző ülésén nem ülhetett ugyanaz a társa, hiszen akkor ők ketten két ülésen is együtt ültek volna. Az $i$-edik tag tehát összesen $9r_i$ különböző társsal ült együtt, ezek mind a többi $n - 1$ tag közül valók: $9r_i \le n - 1$. Mivel $r_i$ egész,
+  $$r_i \le \floor{\frac{n-1}{9}}.$$</p>
+  <p>Másrészt a (tag; ülés) részvételi párokat kétféleképpen számolva (az incidenciamátrix (1) azonossága) $r_1 + \dots + r_n = 40 \cdot 10 = 400$. Összevetve:
+  $$400 = \sum_{i=1}^{n} r_i \le n \floor{\frac{n-1}{9}}.$$
+  Ha $n \le 63$ volna, akkor $\floor{(n-1)/9} \le \floor{62/9} = 6$, és a jobb oldal legfeljebb $63 \cdot 6 = 378 \lt 400$ – ellentmondás. Tehát $n \ge 64$.</p>
+  <p><strong>Miért javult a becslés?</strong> $61$ tag esetén egy tag átlagosan $400/61 \approx 6{,}56$ ülésen venne részt, de az egész $r_i$ értékek a $9r_i \le 60$ feltétel miatt legfeljebb $6$-ok. A párok összeszámolása ezt az egészrész-hatást „elmosta”. (Hogy $64$ tag elég-e, azt ez a becslés sem dönti el – ahhoz konstrukció kellene.)</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="Goodman">
+  <p>Bizonyítsd be, hogy a $K_7$ teljes gráf éleinek bármely $2$-színezésében legalább $4$ egyszínű háromszög van!</p>
+  <details class="hint"><p>Egy csúcsból $6$ él indul. Legfeljebb hány kétszínű szög lehet egy csúcsnál? És mit tudsz $s$ paritásáról?</p></details>
+  <details class="solution"><p>Minden csúcsnál $p + k = 6$, így $p\,k \le 3 \cdot 3 = 9$, és a kétszínű szögek száma $s \le 7 \cdot 9 = 63$. A lemma szerint $s$ a nem egyszínű háromszögek számának kétszerese, tehát páros, így $s \le 62$. A nem egyszínű háromszögek száma legfeljebb $31$, az egyszínűeké legalább $\binom{7}{3} - 31 = 35 - 31 = 4$.</p>
+  <p><strong>Megjegyzés.</strong> A $4$ el is érhető. Számozzuk a csúcsokat $1$-től $7$-ig, és jelölje $ij$ az $i$ és $j$ csúcsot összekötő élt. Legyen piros a következő tíz él: $15$, $16$, $17$, $24$, $26$, $27$, $34$, $35$, $36$, $45$; a többi $11$ él kék. A piros fokszámok rendre $3, 3, 3, 3, 3, 3, 2$, így $s = 6 \cdot (3 \cdot 3) + 2 \cdot 4 = 62$, és a lemma szerint az egyszínű háromszögek száma pontosan $35 - 31 = 4$. Az egyszínű háromszögeket egyenként meg sem kell keresnünk – ez is a kettős leszámlálás haszna.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="IMO 1998/2 jellegű">
+  <p>Egy versenyen $7$ bíró minden versenyzőt „továbbjut” vagy „kiesik” minősítéssel értékel. Bármely két bíró legfeljebb $9$ versenyző esetében ad azonos minősítést. Legfeljebb hány versenyző lehet?</p>
+  <div class="check" data-answer="21" data-unit="versenyző"></div>
+  <details class="hint"><p>Kövesd a pontozó bírák feladatának megoldását ($b = 7$, $k = 9$). A konstrukcióhoz gondolj a Fano-síkra!</p></details>
+  <details class="solution"><p><strong>Felső becslés.</strong> A (versenyző; egyetértő bírópár) hármasok száma bírópáronként legfeljebb $9 \cdot \binom{7}{2} = 189$. Egy versenyzőről, akit $x$ bíró juttat tovább, $\binom{x}{2} + \binom{7-x}{2}$ bírópár ért egyet; ennek minimuma (egész $x$-re) $x \in \{3, 4\}$ esetén $3 + 6 = 9$. Tehát ha $a$ a versenyzők száma, $9a \le 189$, azaz $a \le 21$. (Ugyanez az IMO-feladat képletéből: $a \le \frac{2b}{b-1}k = \frac{14}{6} \cdot 9 = 21$.)</p>
+  <p><strong>Konstrukció.</strong> A bírákat számozzuk $1$-től $7$-ig, és vegyük a Fano-sík hét hármasát. Minden hármashoz tartozzon három versenyző, akit pontosan a hármas bírái juttatnak tovább; ez $21$ versenyző. Rögzítsünk egy $\{i, j\}$ bírópárt. A hét hármas közül pontosan egy tartalmazza mindkettőjüket (az ehhez tartozó versenyzőket mindketten továbbjuttatják), és $7 - 3 - 3 + 1 = 2$ egyiküket sem (ezeket mindketten kiejtik) – logikai szita: $i$-t is, $j$-t is $3$-$3$ hármas tartalmazza, ezek közül $1$ mindkettőt. A maradék négy hármas közül mindegyikben pontosan egyikük szerepel, ott eltér a minősítésük. Így a két bíró $1 + 2 = 3$ hármas versenyzőin, azaz $3 \cdot 3 = 9$ versenyzőn ért egyet. A feltétel teljesül, így a válasz $21$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="Kendall–Babington Smith, 1940">
+  <p>Egy $7$ fős körmérkőzéses bajnokságon (mindenki mindenkivel egyszer játszik, döntetlen nincs) egy játékoshármast <strong>körbeverésnek</strong> nevezünk, ha mindhárman egy-egy győzelmet arattak egymás ellen ($A$ legyőzte $B$-t, $B$ a $C$-t, $C$ az $A$-t). Legfeljebb hány körbeverés lehet?</p>
+  <div class="check" data-answer="14" data-unit="hármas"></div>
+  <details class="hint"><p>Egy hármas pontosan akkor <em>nem</em> körbeverés, ha van benne olyan játékos, aki a másik kettőt legyőzte. Hány ilyen hármas tartozik az $i$-edik játékoshoz?</p></details>
+  <details class="solution"><p>Ha egy hármas nem körbeverés, akkor a hármason belüli három mérkőzés győzelmei nem oszlanak el egyenletesen, így valaki kétszer nyert: ő a másik kettőt legyőzte. Ilyen játékos egy hármasban legfeljebb egy van (ketten nem verhették meg egymást kölcsönösen). Ha az $i$-edik játékos $w_i$ győzelmet aratott, akkor $\binom{w_i}{2}$ olyan hármas van, amelyben ő a másik kettőt legyőzte. A (hármas; benne mindenkit legyőző játékos) párokat kétféleképpen számolva a nem körbeverő hármasok száma $\sum \binom{w_i}{2}$, a körbeverések száma pedig
+  $$\binom{7}{3} - \sum_{i=1}^{7}\binom{w_i}{2}.$$
+  A győzelmek összege $\sum w_i = \binom{7}{2} = 21$ (mérkőzésenként egy győzelem), így a Cauchy–Schwarz-egyenlőtlenség következménye szerint $\sum \binom{w_i}{2} \ge \frac{21 \cdot 14}{2 \cdot 7} = 21$. A körbeverések száma tehát legfeljebb $35 - 21 = 14$.</p>
+  <p>Egyenlőség akkor van, ha mindenki $3$-szor győz. Ilyen bajnokság van: ültessük a játékosokat körbe, $1$-től $7$-ig, és mindenki győzze le az óramutató járása szerint utána következő három játékost (a $7$ után az $1$ jön). Ekkor $w_i = 3$ mindenkire, és pontosan $14$ körbeverés van.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="IMO 1987/1 folytatása">
+  <p>A $p_n(k)$ jelölés a fixpontokról szóló példában szereplő mennyiség. Bizonyítsd be, hogy $n \ge 2$ esetén
+  $$\sum_{k=0}^{n} k^2\, p_n(k) = 2 \cdot n!.$$
+  Mennyi ez az összeg $n = 5$ esetén?</p>
+  <div class="check" data-answer="240"></div>
+  <details class="hint"><p>Írd fel $k^2$-et $k(k-1) + k$ alakban! Mit számol a $\sum k(k-1)\,p_n(k)$ összeg?</p></details>
+  <details class="solution"><p>Mivel $k^2 = k(k-1) + k$, és $\sum k\,p_n(k) = n!$ (IMO 1987/1), elég belátni, hogy $\sum k(k-1)\,p_n(k) = n!$.</p>
+  <p>Számoljuk meg a $(\pi;\ i;\ j)$ hármasokat, ahol $i \ne j$ (rendezett pár), és $i$, $j$ is fixpontja $\pi$-nek. Egy pontosan $k$ fixpontú permutációhoz $k(k-1)$ ilyen rendezett pár tartozik, így a hármasok száma $\sum k(k-1)\,p_n(k)$. Másrészt az $(i;\,j)$ rendezett párt $n(n-1)$-féleképpen választhatjuk, és mindegyikhez $(n-2)!$ permutáció tartozik, amely $i$-t és $j$-t is helyben hagyja (a többi $n - 2$ elem tetszőleges sorrendben). Így a hármasok száma $n(n-1)(n-2)! = n!$.</p>
+  <p>Összesen $\sum k^2 p_n(k) = n! + n! = 2 \cdot n!$; $n = 5$ esetén $240$. (Az $n \ge 2$ feltétel kell: $n = 1$ esetén nincs $i \ne j$ pár, így $\sum k(k-1)\,p_1(k) = 0 \ne 1!$, és az összeg $1$.)</p></details>
+</div>
+
+<div class="box summary">
+  <ul>
+    <li><strong>Kettős leszámlálás:</strong> egy $S \subseteq A \times B$ párhalmaz elemszáma soronként és oszloponként összeszámolva ugyanaz: $\sum_a r(a) = |S| = \sum_b o(b)$.</li>
+    <li><strong>Incidenciák:</strong> (csúcs; él) párokból a kézfogás-lemma ($\sum d(v) = 2e$), (lap; él) párokból testek élszáma, (diák; klub) párokból $\sum r_i = \sum |A_j|$.</li>
+    <li><strong>Párok kétféleképpen:</strong> $\sum \binom{r_i}{2} = \sum_{j \lt l} |A_j \cap A_l|$; gráfban a cseresznyék száma $\sum \binom{d(v)}{2}$, és $\sum_{uv} (d(u) + d(v)) = \sum d(v)^2$.</li>
+    <li><strong>Háromszögek:</strong> egy háromszöget három éle, egy nem egyszínű háromszöget két kétszínű szöge számol. Ebből: $K_n$ $2$-színezésében legalább $\binom n3 - \frac n2\floor{\frac{(n-1)^2}{4}}$ egyszínű háromszög van ($K_6$-ban $2$).</li>
+    <li><strong>Átlagolás:</strong> az összeg ismeretében van legalább átlagos tag – így lesz a pontos számolásból létezési állítás.</li>
+    <li><strong>Becslés:</strong> az egyik oldalt felülről (a feltételből), a másikat alulról (Cauchy–Schwarz: $\sum r_i^2 \ge R^2/n$, ahol $R = \sum r_i$, vagy egészeknél simítás) becsüljük. Mindig ellenőrizzük, mikor éles a becslés.</li>
+  </ul>
+</div>
+
+</main>
+</body>
+</html>

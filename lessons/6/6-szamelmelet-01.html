@@ -1,0 +1,732 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lineáris kongruenciák és a moduláris inverz</title>
+<link rel="stylesheet" href="../../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../vendor/jsxgraph/jsxgraph.css">
+<link rel="stylesheet" href="../../assets/css/main.css">
+<script defer src="../../vendor/katex/katex.min.js"></script>
+<script defer src="../../vendor/katex/contrib/auto-render.min.js"></script>
+<script defer src="../../vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../../curriculum/curriculum.js"></script>
+<script defer src="../../assets/js/app.js"></script>
+</head>
+<body data-lesson="6-szamelmelet-01">
+<main class="lesson">
+
+<h1>Lineáris kongruenciák és a moduláris inverz</h1>
+<p class="lead">Az $ax \equiv b \pmod m$ alakú kongruenciák a maradékok világának „elsőfokú egyenletei”. Pontosan megmondjuk, mikor oldhatók meg és hány megoldásuk van, megismerjük a moduláris inverzt – a maradékok közötti „osztás” eszközét –, végül a teljes és a redukált maradékrendszert, amely a következő leckék (Fermat, Euler) legfontosabb segédeszköze lesz.</p>
+
+<h2>Miért érdekes?</h2>
+<p>Egy egyszerű titkosírás, az <em>affin rejtjel</em> a $26$ betűs angol ábécé betűit számokkal azonosítja: $\mathrm{A} = 0$, $\mathrm{B} = 1$, …, $\mathrm{Z} = 25$. Ezután minden $x$ betűt az $5x + 8$ szám $26$-tal vett maradékának megfelelő betűre cserél. Például $\mathrm{M} = 12$, és $5 \cdot 12 + 8 = 68 = 2 \cdot 26 + 16$, tehát az M helyére Q ($= 16$) kerül. A MATEK szóból így QIZCG lesz.</p>
+<p>Kódolni könnyű. De hogyan fejtjük vissza az üzenetet? Ha a titkos betű $y$, akkor azt az $x$-et keressük, amelyre
+$$\begin{gathered}5x + 8 \equiv y \pmod{26},\\ \text{azaz}\quad 5x \equiv y - 8 \pmod{26}.\end{gathered}$$
+A racionális számok között $5$-tel osztanánk, itt viszont az $\frac{y-8}{5}$ tört általában nem is egész. Látni fogjuk, hogy az osztás helyett egy alkalmas <em>egész</em> számmal kell szorozni – ez az $5$ <em>inverze</em> modulo $26$, és értéke $21$. Egy másik kérdés: miért rossz kulcs a $13x + 8$? (Próbáld ki: az A és a C ugyanarra a betűre képeződik!)</p>
+<p>Versenyfeladatokban ugyanez más ruhában jelenik meg. <em>Mely $n$ egészekre osztható $5n + 2$ a $13$-mal? Mi a legkisebb pozitív $n$, amelyre $2027 \cdot n$ utolsó négy jegye $2026$?</em> Mindkettő egy-egy lineáris kongruencia megoldása. A lecke végére az ilyen kérdésekre rutinszerűen tudunk válaszolni, és azt is megértjük, mi a közös bennük és a fenti rejtjelben.</p>
+
+<h2>Lineáris kongruenciák</h2>
+<p>A leckében $m$ mindig pozitív egész (a modulus), $a$ és $b$ egészek. Emlékeztetőül: $a \equiv b \pmod m$ azt jelenti, hogy $m \mid a - b$. Ha $\lnko(c;\,m) = 1$, akkor egy kongruencia mindkét oldalát szabad $c$-vel egyszerűsíteni, és általában (osztás kongruenciában, általános eset)
+$$ac \equiv bc \pmod m \iff a \equiv b \pmod{m/d},$$
+ahol $d = \lnko(c;\,m)$. Az $a \bmod m$ jelölés az $a$ szám $m$-mel vett osztási maradékát jelenti (ez mindig a $0, 1, \ldots, m-1$ számok egyike).</p>
+
+<div class="box def" data-title="lineáris kongruencia">
+  <p>Az
+  $$ax \equiv b \pmod m$$
+  alakú feltételt (egyismeretlenes) <strong>lineáris kongruenciának</strong> nevezzük. <strong>Megoldása</strong> minden olyan $x$ egész szám, amelyre a kongruencia teljesül.</p>
+</div>
+
+<p>Ha $x_0$ megoldás és $x_1 \equiv x_0 \pmod m$, akkor $x_1$ is megoldás, hiszen $a x_1 \equiv a x_0 \equiv b$. A megoldások halmaza tehát mindig teljes maradékosztályokból áll. Ezért nem az egyes egész megoldásokat számoljuk (azokból vagy nincs egy sem, vagy végtelen sok van), hanem a maradékosztályokat.</p>
+
+<div class="box def" data-title="a megoldások száma modulo $m$">
+  <p>Az $ax \equiv b \pmod m$ kongruencia <strong>megoldásainak száma modulo $m$</strong> azoknak a modulo $m$ maradékosztályoknak a száma, amelyek megoldásokból állnak. Ez ugyanannyi, mint ahány megoldás a $0, 1, \ldots, m - 1$ számok között van.</p>
+</div>
+
+<p>Például a $4x \equiv 12 \pmod{18}$ kongruenciának a $0, \ldots, 17$ számok közül a $3$ és a $12$ a megoldása (ezt a kongruenciákról szóló leckében láttuk), tehát modulo $18$ két megoldása van, bár egész megoldása végtelen sok: $\ldots, -6, 3, 12, 21, 30, \ldots$</p>
+
+<h3>Kapcsolat a lineáris diofantoszi egyenlettel</h3>
+<p>A lineáris kongruencia valójában egy rejtett lineáris diofantoszi egyenlet. A kongruencia definíciója szerint
+$$\begin{aligned}
+&ax \equiv b \pmod m\\
+&\quad\iff m \mid ax - b\\
+&\quad\iff ax - b = -my,\ \ y \in \Z\\
+&\quad\iff ax + my = b,\ \ y \in \Z.
+\end{aligned}$$
+Egy $x$ egész tehát pontosan akkor megoldása a kongruenciának, ha van hozzá olyan $y$ egész, hogy $(x;\,y)$ megoldása az $ax + my = b$ diofantoszi egyenletnek. Fordítva, az $ax + by = c$ egyenlet ($b \ne 0$) megoldásainak $x$ koordinátái éppen az $ax \equiv c \pmod{\abs{b}}$ kongruencia megoldásai. A két feladat ugyanaz, csak a kongruencia „elfelejti” az $y$-t – és ettől gyakran sokkal rövidebb lesz a számolás.</p>
+
+<p>A diofantoszi egyenletekről tanultakból azonnal adódik a lecke első fő tétele.</p>
+
+<div class="box thm" data-title="a lineáris kongruencia megoldhatósága">
+  <p>Legyen $m$ pozitív egész, $a$ és $b$ egész, $d = \lnko(a;\,m)$.</p>
+  <ol>
+    <li>Az $ax \equiv b \pmod m$ kongruencia pontosan akkor oldható meg, ha $d \mid b$.</li>
+    <li>Ha $d \mid b$ és $x_0$ egy megoldás, akkor a megoldások pontosan az
+    $$x \equiv x_0 \pmod{\tfrac{m}{d}}$$
+    feltételt kielégítő egészek. Modulo $m$ ez pontosan $d$ megoldás:
+    $$\begin{gathered}x_0,\quad x_0 + \tfrac{m}{d},\quad x_0 + 2\cdot\tfrac{m}{d},\\ \ldots,\quad x_0 + (d-1)\cdot\tfrac{m}{d}.\end{gathered}$$</li>
+  </ol>
+</div>
+
+<div class="box proof">
+  <p>Ha $a = 0$, akkor $d = \lnko(0;\,m) = m$, és a kongruencia $0 \equiv b \pmod m$ alakú: ha $m \mid b$, minden egész megoldás ($m$ darab modulo $m$), különben egyik sem. Ez megfelel az állításnak. A továbbiakban legyen $a \ne 0$.</p>
+  <p>1. Az előbbi ekvivalencia szerint a kongruencia pontosan akkor oldható meg, ha az $ax + my = b$ diofantoszi egyenletnek van egész megoldása. A lineáris diofantoszi egyenletek tétele szerint ez pontosan akkor van így, ha $\lnko(a;\,m) \mid b$.</p>
+  <p>2. Legyen $x_0$ egy megoldás, és $y_0$ a hozzá tartozó egész, amelyre $a x_0 + m y_0 = b$. A diofantoszi egyenlet összes megoldása
+  $$x = x_0 + \frac{m}{d}\,t, \qquad y = y_0 - \frac{a}{d}\,t \qquad (t \in \Z).$$
+  A kongruencia megoldásai tehát pontosan az $x_0 + \frac{m}{d}\,t$ alakú számok, vagyis az $x_0$ maradékosztálya modulo $\frac{m}{d}$.</p>
+  <p>Most számoljuk meg őket modulo $m$. Osszuk el $t$-t maradékosan $d$-vel: $t = qd + s$, ahol $0 \le s \le d - 1$. Ekkor
+  $$\begin{aligned}x_0 + \frac{m}{d}\,t &= x_0 + \frac{m}{d}\,s + qm\\[6pt] &\equiv x_0 + \frac{m}{d}\,s \pmod m,\end{aligned}$$
+  tehát minden megoldás kongruens a felsorolt $d$ szám valamelyikével. Ezek páronként inkongruensek modulo $m$: két különböző $s_1$, $s_2$ esetén a különbségük $\frac{m}{d}(s_1 - s_2)$, ahol $0 \lt \abs{s_1 - s_2} \lt d$, így $0 \lt \abs{\frac{m}{d}(s_1 - s_2)} \lt m$, és ez nem lehet $m$ többszöröse. A megoldások száma modulo $m$ tehát pontosan $d$.</p>
+</div>
+
+<div class="box cor">
+  <p>Ha $\lnko(a;\,m) = 1$, akkor az $ax \equiv b \pmod m$ kongruenciának <strong>minden</strong> $b$ esetén pontosan egy megoldása van modulo $m$.</p>
+</div>
+
+<p>A gyakorlatban a tétel így használható. Ha $d \mid b$, akkor $a = da'$, $b = db'$, $m = dm'$, és a kongruenciákban való osztás általános tétele szerint (a $c = d$ választással, hiszen $\lnko(d;\,m) = d$)
+$$\begin{gathered}da'x \equiv db' \pmod{dm'}\\ \iff a'x \equiv b' \pmod{m'}.\end{gathered}$$
+<strong>Mindhárom számot elosztjuk $d$-vel, a modulust is.</strong> Mivel $\lnko(a';\,m') = 1$, az új kongruenciának egyetlen megoldása van modulo $m'$, és ez a maradékosztály modulo $m$ éppen $d$ osztályra esik szét.</p>
+
+<p>Az alábbi ábrán a felső sor az $x = 0, 1, \ldots, m - 1$ számokat, az alsó sor a lehetséges maradékokat mutatja, és minden $x$-et összekötünk az $ax \bmod m$ maradékkal. Az $ax \equiv b$ megoldásai azok az $x$-ek, amelyekből vonal fut a $b$-be (pirossal jelölve).</p>
+
+<figure class="geo wide" data-bbox="-1.6,8.3,16.4,-2.9" data-hint="Állítsd be a csúszkákkal m, a és b értékét! Figyeld meg, hogy lnko(a; m) = 1 esetén minden alsó pontba pontosan egy vonal fut.">
+  <script type="text/geo">
+    const fx = {fixed: true, highlight: false};
+    const narrow = b.canvasWidth < 560, fs = narrow ? 11 : 15, ts = narrow ? 12 : 16;
+    const sopt = (name, col) => ({name: name, snapWidth: 1, digits: 0, precision: 0, withTicks: false,
+      fillColor: col, strokeColor: col, highline: {strokeColor: col}, label: {fontSize: ts, strokeColor: C.fg}});
+    const sm = b.create('slider', [[0.3, 7.6], [6.3, 7.6], [2, 12, 16]], sopt('m', C.blue));
+    const sa = b.create('slider', [[0.3, 6.6], [6.3, 6.6], [1, 8, 20]], sopt('a', C.blue));
+    const sb = b.create('slider', [[0.3, 5.6], [6.3, 5.6], [0, 4, 15]], sopt('b', C.red));
+    const M = () => Math.round(sm.Value()), A = () => Math.round(sa.Value()), B = () => Math.round(sb.Value());
+    const mod = (x, m) => ((x % m) + m) % m;
+    const gcd = (x, y) => (y ? gcd(y, x % y) : Math.abs(x));
+    const off = () => (15 - (M() - 1)) / 2;
+    const X = (i) => off() + i;
+    const T = 3.4, L = 0.6;
+    const hit = (i) => mod(A() * i, M()) === mod(B(), M());
+    b.create('text', [-1.3, T, 'x'], {...fx, anchorY: 'middle', fontSize: ts, cssStyle: 'font-style:italic'});
+    b.create('text', [-1.3, L, 'ax'], {...fx, anchorY: 'middle', fontSize: ts, cssStyle: 'font-style:italic'});
+    for (let i = 0; i < 16; i++) {
+      const vis = () => i < M();
+      const P = b.create('point', [() => X(i), T], {...fx, name: '', withLabel: false, visible: vis, size: () => (hit(i) ? 5 : 3),
+        fillColor: () => (hit(i) ? C.red : C.blue), strokeColor: () => (hit(i) ? C.red : C.blue)});
+      const Q = b.create('point', [() => X(mod(A() * i, M())), L], {...fx, visible: false, name: '', withLabel: false});
+      b.create('segment', [P, Q], {...fx, visible: vis, strokeColor: C.gray, strokeOpacity: 0.7, strokeWidth: 1.3});
+      b.create('segment', [P, Q], {...fx, visible: () => vis() && hit(i), strokeColor: C.red, strokeWidth: 3});
+      b.create('text', [() => X(i), T + 0.6, String(i)], {...fx, visible: vis, anchorX: 'middle', anchorY: 'middle', fontSize: fs,
+        strokeColor: () => (hit(i) ? C.red : C.fg)});
+      const reached = () => mod(i, gcd(A(), M())) === 0;
+      const isB = () => i === mod(B(), M());
+      b.create('point', [() => X(i), L], {...fx, name: '', withLabel: false, visible: vis, size: () => (isB() ? 5 : reached() ? 3 : 2),
+        fillColor: () => (isB() ? C.red : reached() ? C.fg : C.gray), strokeColor: () => (isB() ? C.red : reached() ? C.fg : C.gray)});
+      b.create('text', [() => X(i), L - 0.6, String(i)], {...fx, visible: vis, anchorX: 'middle', anchorY: 'middle', fontSize: fs,
+        strokeColor: () => (isB() ? C.red : reached() ? C.fg : C.muted)});
+    }
+    const sols = () => { const r = []; for (let x = 0; x < M(); x++) if (hit(x)) r.push(x); return r; };
+    b.create('text', [-1.3, -1.35, () => {
+      const d = gcd(A(), M());
+      return 'lnko(' + A() + '; ' + M() + ') = ' + d + (d > 1 ? ' — csak a ' + d + ' többszöröseibe fut vonal' : ' — minden maradékba pontosan egy vonal fut');
+    }], {...fx, anchorY: 'middle', fontSize: fs});
+    b.create('text', [-1.3, -2.3, () => {
+      const s = sols(), d = gcd(A(), M()), bb = B();
+      const head = A() + 'x ≡ ' + bb + ' (mod ' + M() + '): ';
+      if (!s.length) return head + 'nincs megoldás, mert ' + d + ' nem osztója ' + bb + '-nek';
+      const list = s.length <= 6 ? s.join(', ') : s.slice(0, 3).join(', ') + ', …, ' + s[s.length - 1];
+      return head + s.length + ' megoldás: x = ' + list;
+    }], {...fx, anchorY: 'middle', fontSize: fs, strokeColor: C.red});
+  </script>
+  <figcaption>Az $x \mapsto ax \bmod m$ hozzárendelés. Ha $\lnko(a;\,m) = 1$, minden alsó pontba pontosan egy vonal fut (például $m = 12$, $a = 5$). Ha $d = \lnko(a;\,m) \gt 1$, csak a $d$ többszöröseibe fut vonal, mindegyikbe pontosan $d$ darab (például $m = 12$, $a = 8$: $d = 4$).</figcaption>
+</figure>
+
+<div class="box example" data-title="több megoldás">
+  <p><strong>Feladat.</strong> Oldjuk meg a $20x \equiv 28 \pmod{72}$ kongruenciát!</p>
+  <p><strong>Megoldás.</strong> $d = \lnko(20;\,72) = 4$, és $4 \mid 28$, tehát van megoldás, mégpedig modulo $72$ pontosan $4$ darab. Mindhárom számot $4$-gyel osztva
+  $$5x \equiv 7 \pmod{18}.$$
+  Itt $5 \cdot 11 = 55 = 3 \cdot 18 + 1$, ezért $11$-gyel szorozva $55x \equiv 77$, azaz $x \equiv 77 \equiv 5 \pmod{18}$. (A $11$-gyel való szorzás nem hoz be hamis megoldást, mert $\lnko(11;\,18) = 1$, így visszafelé is szorozhatnánk az $5$-tel.) Modulo $72$ a megoldások:
+  $$x \equiv 5,\ 23,\ 41,\ 59 \pmod{72}.$$
+  <em>Ellenőrzés:</em> $20 \cdot 5 = 100 = 72 + 28$ ✓, és a többi $18$-cal nagyobb, így $20$-szorosuk $360 = 5 \cdot 72$-vel nő ✓.</p>
+  <p><strong>Mire figyeljünk?</strong> A „$4$-gyel osztás” lépésnél a modulust is el kellett osztani. A végén pedig vissza kell térni az eredeti modulushoz: a kérdés modulo $72$ szólt, ott $4$ megoldás van, nem egy.</p>
+</div>
+
+<div class="box warn" data-title="egyszerűsítés a modulus nélkül">
+  <p>A $6x \equiv 4 \pmod{10}$ kongruenciából <em>nem</em> következik, hogy $3x \equiv 2 \pmod{10}$: az $x = 9$ megoldása az elsőnek ($54 \equiv 4$), de a másodiknak nem ($27 \equiv 7$). Helyesen: $\lnko(6;\,10) = 2$, így $3x \equiv 2 \pmod 5$, azaz $x \equiv 4 \pmod 5$, és modulo $10$ két megoldás van: $4$ és $9$. A $2$-vel csak azért szabad egyszerűsíteni, mert a modulust is $2$-vel osztjuk.</p>
+</div>
+
+<h2>A moduláris inverz</h2>
+<p>A racionális számok között az $ax = b$ egyenletet ($a \ne 0$) úgy oldjuk meg, hogy mindkét oldalt megszorozzuk $\frac1a$-val – azzal a számmal, amelynek $a$-val vett szorzata $1$. A kongruenciák világában ugyanezt keressük, csak egész számok között.</p>
+
+<div class="box def" data-title="moduláris inverz">
+  <p>Az $a'$ egész szám az $a$ <strong>inverze modulo $m$</strong>, ha
+  $$a \cdot a' \equiv 1 \pmod m.$$
+  Ha az inverz létezik, a jele $a^{-1}$ (a modulust a szövegkörnyezet adja meg, vagy kiírjuk: $a^{-1} \bmod m$).</p>
+</div>
+
+<p>Például $5 \cdot 21 = 105 = 4 \cdot 26 + 1$, tehát $5^{-1} \equiv 21 \pmod{26}$ – ezt ígértük a rejtjelnél. Modulo $7$: $3 \cdot 5 = 15 \equiv 1$, így $3^{-1} \equiv 5$ és $5^{-1} \equiv 3$. Modulo $10$ viszont a $4$-nek nincs inverze: $4a'$ mindig páros, a $10$ többszöröseinél $1$-gyel nagyobb számok pedig páratlanok.</p>
+
+<div class="box thm" data-title="az inverz létezése és egyértelműsége">
+  <p>Az $a$ egész számnak pontosan akkor van inverze modulo $m$, ha $\lnko(a;\,m) = 1$. Ilyenkor az inverz modulo $m$ egyértelmű: bármely két inverz kongruens, és egy inverzzel kongruens szám is inverz. Speciálisan pontosan egy inverz van a $0, 1, \ldots, m-1$ számok között.</p>
+</div>
+
+<div class="box proof">
+  <p>Az inverz az $ax \equiv 1 \pmod m$ kongruencia megoldása. Az előző tétel szerint ez pontosan akkor oldható meg, ha $\lnko(a;\,m) \mid 1$, azaz $\lnko(a;\,m) = 1$; ekkor a megoldások száma modulo $m$ éppen $\lnko(a;\,m) = 1$, vagyis a megoldások egyetlen maradékosztályt alkotnak.</p>
+  <p>(Közvetlenül is látszik: ha $\lnko(a;\,m) = 1$, akkor a Bézout-tétel szerint van $au + mv = 1$, így $au \equiv 1$. Ha pedig $aa' \equiv 1$, azaz $aa' + mk = 1$, akkor $a$ és $m$ minden közös osztója osztja az $1$-et.)</p>
+</div>
+
+<p>Az inverz pontosan úgy „oszt”, ahogy szeretnénk:</p>
+
+<div class="box thm" data-title="osztás inverzzel">
+  <p>Ha $\lnko(a;\,m) = 1$, akkor minden $b$ egészre
+  $$\begin{gathered}ax \equiv b \pmod m\\ \iff x \equiv a^{-1} b \pmod m.\end{gathered}$$</p>
+</div>
+
+<div class="box proof">
+  <p>($\Rightarrow$) Szorozzuk a kongruenciát $a^{-1}$-gyel: $a^{-1}a\,x \equiv a^{-1}b$, és $a^{-1}a \equiv 1$, így $x \equiv a^{-1}b$. ($\Leftarrow$) Szorozzuk $a$-val: $ax \equiv a a^{-1} b \equiv b$.</p>
+</div>
+
+<p>Ebből egy sorban újra megkapjuk a már ismert egyszerűsítési szabályt is: ha $ac \equiv bc \pmod m$ és $\lnko(c;\,m) = 1$, akkor $c^{-1}$-gyel szorozva $a \equiv b$. Néhány további, könnyen ellenőrizhető tulajdonság (mindegyik modulo $m$, relatív prím számokra):</p>
+<ul>
+  <li>$(a^{-1})^{-1} \equiv a$, mert $a^{-1} \cdot a \equiv 1$;</li>
+  <li>$(ab)^{-1} \equiv a^{-1} b^{-1}$, mert $ab \cdot a^{-1}b^{-1} = (aa^{-1})(bb^{-1}) \equiv 1$;</li>
+  <li>$(-1)^{-1} \equiv -1$ és $1^{-1} \equiv 1$.</li>
+</ul>
+
+<div class="box warn" data-title="az $a^{-1}$ nem tört">
+  <p>Az $a^{-1}$ jelölés itt <em>nem</em> az $\frac1a$ törtet jelenti, hanem egy egész számot (pontosabban egy maradékosztályt): $5^{-1} \equiv 21 \pmod{26}$, de $5^{-1} \equiv 3 \pmod 7$. Ugyanannak a számnak más modulus szerint más az inverze – vagy nincs is neki: $4^{-1}$ modulo $10$ nem létezik.</p>
+</div>
+
+<h3>Prím modulus</h3>
+<p>Ha $p$ prím és $p \nmid a$, akkor $\lnko(a;\,p) = 1$ (a $p$ pozitív osztói csak $1$ és $p$). Tehát:</p>
+
+<div class="box cor" data-title="prím modulus">
+  <p>Ha $p$ prím, akkor minden $p$-vel nem osztható számnak van inverze modulo $p$. Modulo $p$ tehát minden $0$-val nem kongruens számmal lehet „osztani”, ugyanúgy, mint a racionális számok között.</p>
+</div>
+
+<p>Modulo $11$ az inverzek párokba rendeződnek: $2 \cdot 6 = 12$, $3 \cdot 4 = 12$, $5 \cdot 9 = 45$, $7 \cdot 8 = 56$, és mindegyik szorzat $\equiv 1 \pmod{11}$. Két szám, az $1$ és a $10 \equiv -1$, önmagának az inverze.</p>
+
+<figure class="svg">
+  <svg viewBox="30 0 470 190" role="img" aria-label="Az 1, 2, ..., 10 számok egy sorban; ívek kötik össze a modulo 11 inverz párokat: 2 és 6, 5 és 9 felül, 3 és 4, 7 és 8 alul; az 1 és a 10 bekarikázva, mert önmaguk inverzei">
+    <g fill="none" stroke-width="2.2">
+      <path d="M 104 84 A 80 52 0 0 1 264 84" stroke="var(--blue)"/>
+      <path d="M 224 84 A 80 52 0 0 1 384 84" stroke="var(--blue)"/>
+      <path d="M 144 112 A 20 22 0 0 0 184 112" stroke="var(--orange)"/>
+      <path d="M 304 112 A 20 22 0 0 0 344 112" stroke="var(--orange)"/>
+      <circle cx="64" cy="98" r="15" stroke="var(--red)"/>
+      <circle cx="424" cy="98" r="15" stroke="var(--red)"/>
+    </g>
+    <g font-size="20" fill="currentColor" text-anchor="middle">
+      <text x="64" y="104">1</text><text x="104" y="104">2</text><text x="144" y="104">3</text><text x="184" y="104">4</text><text x="224" y="104">5</text>
+      <text x="264" y="104">6</text><text x="304" y="104">7</text><text x="344" y="104">8</text><text x="384" y="104">9</text><text x="424" y="104">10</text>
+    </g>
+    <g font-size="16" text-anchor="middle">
+      <text x="184" y="24" fill="var(--blue)">2 · 6 = 12</text>
+      <text x="324" y="24" fill="var(--blue)">5 · 9 = 45</text>
+      <text x="164" y="160" fill="var(--orange)">3 · 4 = 12</text>
+      <text x="324" y="160" fill="var(--orange)">7 · 8 = 56</text>
+      <text x="64" y="140" fill="var(--red)">1 · 1</text>
+      <text x="424" y="140" fill="var(--red)">10 · 10 = 100</text>
+    </g>
+    <text x="265" y="186" font-size="15" text-anchor="middle" fill="var(--fg-muted)">mindegyik szorzat 1-gyel kongruens modulo 11</text>
+  </svg>
+  <figcaption>Az inverz párok modulo $11$. Minden $1$ és $10$ közötti szám pontosan egy párban szerepel; az $1$ és a $10 \equiv -1$ önmaga párja.</figcaption>
+</figure>
+
+<h3>Inverz keresése az euklideszi algoritmussal</h3>
+<p>Kis modulusnál az inverz próbálgatással is megvan. Nagyobb számoknál a Bézout-tétel bizonyítása ad receptet: az euklideszi algoritmussal felírjuk az $1$-et $au + mv$ alakban, és $u$ lesz az inverz. Egy fontos egyszerűsítés: <strong>modulo $m$ az $mv$ tag eltűnik</strong>, ezért elég csak az $a$ együtthatóját követni. A lineáris diofantoszi egyenleteknél tanult „előre haladó” táblázatban minden sorba egy $r$ maradékot és egy $v$ együtthatót írunk úgy, hogy
+$$r \equiv v \cdot a \pmod m$$
+teljesüljön. Az első két sor: $m \equiv 0 \cdot a$ és $a \equiv 1 \cdot a$. Ha a következő maradék $r = r' - q\,r''$ (az előző két sorból), akkor az együttható is $v = v' - q\,v''$.</p>
+
+<div class="box example" data-title="inverz az euklideszi algoritmussal">
+  <p><strong>Feladat.</strong> Határozzuk meg a $43$ inverzét modulo $120$, és oldjuk meg a $43x \equiv 7 \pmod{120}$ kongruenciát!</p>
+  <p><strong>Megoldás.</strong> A táblázat (a második oszlop a maradékos osztás, a harmadik az együttható):</p>
+  <table class="compact">
+    <thead><tr><th>$r$</th><th>honnan?</th><th>$v$ (azaz $r \equiv v \cdot 43$)</th></tr></thead>
+    <tbody>
+      <tr><td>$120$</td><td>–</td><td>$0$</td></tr>
+      <tr><td>$43$</td><td>–</td><td>$1$</td></tr>
+      <tr><td>$34$</td><td>$120 - 2 \cdot 43$</td><td>$0 - 2 \cdot 1 = -2$</td></tr>
+      <tr><td>$9$</td><td>$43 - 1 \cdot 34$</td><td>$1 - 1 \cdot (-2) = 3$</td></tr>
+      <tr><td>$7$</td><td>$34 - 3 \cdot 9$</td><td>$-2 - 3 \cdot 3 = -11$</td></tr>
+      <tr><td>$2$</td><td>$9 - 1 \cdot 7$</td><td>$3 - 1 \cdot (-11) = 14$</td></tr>
+      <tr><td>$1$</td><td>$7 - 3 \cdot 2$</td><td>$-11 - 3 \cdot 14 = -53$</td></tr>
+    </tbody>
+  </table>
+  <p>Az utolsó sor szerint $43 \cdot (-53) \equiv 1 \pmod{120}$, tehát $43^{-1} \equiv -53 \equiv 67 \pmod{120}$. <em>Ellenőrzés:</em> $43 \cdot 67 = 2881 = 24 \cdot 120 + 1$ ✓.</p>
+  <p>A kongruencia megoldása az osztási tétel szerint
+  $$x \equiv 67 \cdot 7 = 469 \equiv 109 \pmod{120}.$$
+  <em>Ellenőrzés:</em> $43 \cdot 109 = 4687 = 39 \cdot 120 + 7$ ✓.</p>
+  <p><strong>Mire figyeljünk?</strong> Ha az algoritmus végén nem $1$, hanem egy $d \gt 1$ szám az utolsó nem nulla maradék, akkor $\lnko(a;\,m) = d$, és az inverz nem létezik. A tábla akkor is hasznos: az utolsó sor $d \equiv v \cdot a$ alakú, és ha $d \mid b$, akkor $x \equiv v \cdot \frac{b}{d}$ megoldása az $ax \equiv b$ kongruenciának.</p>
+</div>
+
+<div class="box history">
+  <p>Az $ax - by = 1$ alakú egyenletek euklideszi algoritmusra épülő megoldását Claude-Gaspard Bachet de Méziriac francia matematikus írta le részletesen a 17. század elején, szórakoztató számfeladatokat tartalmazó könyvében. Maga a módszer lényegében már az ókori indiai matematikusoknál (Árjabhata, 5–6. század) megtalálható, „porlasztásnak” (kuttaka) nevezték, mert a nagy számokat lépésről lépésre „porrá zúzza”.</p>
+</div>
+
+<h3>Ügyes rövidítések</h3>
+<p>Versenyen gyakran gyorsabb, ha nem gépiesen futtatjuk az algoritmust, hanem kihasználjuk, hogy a kongruenciában bármelyik számot egy vele kongruensre cserélhetjük.</p>
+
+<div class="box method" data-title="lineáris kongruencia gyors megoldása">
+  <ol>
+    <li><strong>Kis képviselők.</strong> Az $a$ és $b$ helyére írjunk kis abszolút értékű, akár negatív, velük kongruens számot.</li>
+    <li><strong>A $b$ eltolása.</strong> A jobb oldalhoz $m$ többszöröseit adva keressünk olyan számot, amely osztható $a$-val (vagy egy közös tényezőjével), majd egyszerűsítsünk – ezt csak $m$-hez relatív prím tényezővel szabad!</li>
+    <li><strong>Jó szorzó.</strong> Szorozzunk egy $m$-hez relatív prím $c$ számmal, amelyre $ca \equiv \pm 1$ vagy legalább kicsi (keressünk $a$-nak $m$ többszöröséhez közeli többszörösét).</li>
+    <li><strong>Szerepcsere.</strong> $ax \equiv b \pmod m$ pontosan akkor, ha $ax = b + my$; ezt modulo $a$ nézve $my \equiv -b \pmod a$ – egy kisebb modulusú kongruencia $y$-ra. (Ez maga az euklideszi algoritmus egy lépése.)</li>
+    <li><strong>Ellenőrzés</strong> behelyettesítéssel – mindig.</li>
+  </ol>
+</div>
+
+<div class="box example" data-title="három rövidítés">
+  <p><strong>(a)</strong> $7x \equiv 3 \pmod{19}$. A jobb oldalhoz $19$-et adogatva: $3, 22, 41, 60, 79, 98$, és $98 = 7 \cdot 14$. Tehát $7x \equiv 7 \cdot 14$, és mivel $\lnko(7;\,19) = 1$, egyszerűsíthetünk: $x \equiv 14 \pmod{19}$. <em>Ellenőrzés:</em> $7 \cdot 14 = 98 = 5 \cdot 19 + 3$ ✓.</p>
+  <p><strong>(b)</strong> $17x \equiv 5 \pmod{30}$. Észrevesszük, hogy $17 \cdot 7 = 119 = 120 - 1 \equiv -1 \pmod{30}$. A $7$ relatív prím a $30$-hoz, így $7$-tel szorozva ekvivalens kongruenciát kapunk:
+  $$\begin{gathered}-x \equiv 35 \equiv 5 \pmod{30},\\ \text{azaz}\quad x \equiv -5 \equiv 25 \pmod{30}.\end{gathered}$$
+  <em>Ellenőrzés:</em> $17 \cdot 25 = 425 = 14 \cdot 30 + 5$ ✓.</p>
+  <p><strong>(c)</strong> $12x \equiv 9 \pmod{35}$. Mindkét oldal osztható $3$-mal, és $\lnko(3;\,35) = 1$, így egyszerűsíthetünk (a modulus marad!): $4x \equiv 3 \pmod{35}$. A jobb oldalt eltolva $3 + 35 = 38$, $38 + 35 = 73$, $73 + 35 = 108 = 4 \cdot 27$, tehát $x \equiv 27 \pmod{35}$. <em>Ellenőrzés:</em> $12 \cdot 27 = 324 = 9 \cdot 35 + 9$ ✓.</p>
+  <p><strong>Hogyan jöhetünk rá?</strong> A (b) részben a kérdés az volt: a $17$-nek melyik többszöröse esik közel a $30$ egy többszöröséhez? A $17 \cdot 7 = 119$ és a $120$ szomszédok. Az ilyen „majdnem többszörös” keresése sokszor egy lépésben adja az inverzt: $17^{-1} \equiv -7 \equiv 23 \pmod{30}$.</p>
+</div>
+
+<div class="box warn" data-title="csak relatív prím számmal szorozz vagy egyszerűsíts">
+  <p>Ha egy kongruenciát a modulushoz nem relatív prím számmal szorzunk, hamis megoldások jelenhetnek meg. Az $x \equiv 1 \pmod 6$ kongruenciát $2$-vel szorozva $2x \equiv 2 \pmod 6$ lesz, ennek pedig az $x = 4$ is megoldása, az eredetinek nem. A (c) részben a $3$-mal való egyszerűsítés azért volt rendben, mert $\lnko(3;\,35) = 1$; a $12x \equiv 9 \pmod{36}$ esetén ugyanez a lépés már a modulust is megváltoztatná.</p>
+</div>
+
+<h2>Alkalmazások: diofantoszi egyenlet és rejtjel</h2>
+
+<div class="box example" data-title="diofantoszi egyenlet kongruenciával">
+  <p><strong>Feladat.</strong> Oldjuk meg az egész számok halmazán a $47x + 30y = 5$ egyenletet!</p>
+  <p><strong>Megoldás.</strong> Nézzük az egyenletet modulo $30$: a $30y$ tag eltűnik, és $47 \equiv 17$, tehát
+  $$17x \equiv 5 \pmod{30}.$$
+  Ezt az előző példa (b) részében már megoldottuk: $x \equiv 25 \pmod{30}$, azaz $x = 25 + 30t$. Visszahelyettesítve
+  $$\begin{aligned}
+  30y &= 5 - 47(25 + 30t)\\
+  &= -1170 - 1410t,
+  \end{aligned}$$
+  azaz $y = -39 - 47t$. Az összes megoldás tehát $x = 25 + 30t$, $y = -39 - 47t$ ($t \in \Z$).</p>
+  <p><strong>Összevetés.</strong> A lineáris diofantoszi egyenletekről szóló leckében ugyanezt az egyenletet hatsoros visszahelyettesítéssel oldottuk meg, és az $x_0 = -35$, $y_0 = 55$ megoldást kaptuk. Ez is benne van a fenti családban ($t = -2$). A kongruencia azért rövidebb, mert az egyik ismeretlent egyszerűen „kinullázza”, és a megmaradó kongruenciában szabadon cserélhetünk kisebb számokra.</p>
+</div>
+
+<div class="box example" data-title="a rejtjel visszafejtése">
+  <p><strong>Feladat.</strong> Fejtsük vissza a bevezető QIZCG üzenetét, és mutassuk meg, hogy a $13x + 8$ kulcs nem használható!</p>
+  <p><strong>Megoldás.</strong> A titkos $y$ betűhöz tartozó $x$-re $5x \equiv y - 8 \pmod{26}$. Mivel $5^{-1} \equiv 21$, az osztási tétel szerint
+  $$x \equiv 21\,(y - 8) \pmod{26}.$$
+  A betűk:</p>
+  <ul>
+    <li>$\mathrm{Q} = 16$: $21 \cdot 8 = 168 = 6 \cdot 26 + 12$, tehát $x = 12$, azaz M;</li>
+    <li>$\mathrm{I} = 8$: $21 \cdot 0 = 0$, azaz A;</li>
+    <li>$\mathrm{Z} = 25$: $21 \cdot 17 = 357 = 13 \cdot 26 + 19$, azaz T;</li>
+    <li>$\mathrm{C} = 2$: $21 \cdot (-6) = -126 = -5 \cdot 26 + 4$, azaz E;</li>
+    <li>$\mathrm{G} = 6$: $21 \cdot (-2) = -42 = -2 \cdot 26 + 10$, azaz K.</li>
+  </ul>
+  <p>Az üzenet: MATEK.</p>
+  <p>A $13x + 8$ kulcsnál $\lnko(13;\,26) = 13$, és $13x$ maradéka csak $0$ vagy $13$ lehet (páros $x$-re $0$, páratlanra $13$). A $26$ betű így mindössze két betűre képeződik (I és V), a visszafejtés lehetetlen. Általában az $ax + c$ kulcs pontosan akkor jó, ha a kódolás különböző betűket különbözőkbe visz – és ezt a következő szakasz tétele szerint pontosan $\lnko(a;\,26) = 1$ biztosítja.</p>
+</div>
+
+<h2>Teljes és redukált maradékrendszer</h2>
+<p>A kongruenciák egyik legerősebb eszköze az, hogy egy-egy állítást nem az összes egész számra, hanem minden maradékosztályból csak egy-egy képviselőre kell igazolni. Ehhez pontosan meg kell mondanunk, mikor „fed le” egy számhalmaz minden osztályt.</p>
+
+<div class="box def" data-title="teljes maradékrendszer">
+  <p>Egész számok egy $\{r_1, r_2, \ldots, r_m\}$ halmaza <strong>teljes maradékrendszer modulo $m$</strong>, ha minden modulo $m$ maradékosztályból pontosan egy elemet tartalmaz; más szóval, bármely egész szám pontosan egy elemével kongruens modulo $m$.</p>
+</div>
+
+<p>Például modulo $5$ teljes maradékrendszer a $\{0, 1, 2, 3, 4\}$, a $\{0, \pm1, \pm2\}$ és a $\{10, 6, -3, 13, 4\}$ is (a maradékok rendre $0, 1, 2, 3, 4$). Hogy egy halmaz teljes maradékrendszer-e, azt egy egyszerű számolással dönthetjük el:</p>
+
+<div class="box thm" data-title="a teljes maradékrendszer ismérve">
+  <p>Ha $m$ darab egész szám páronként inkongruens modulo $m$, akkor teljes maradékrendszert alkotnak.</p>
+</div>
+
+<div class="box proof">
+  <p>Mindegyik szám egy-egy maradékosztályba tartozik, és a páronkénti inkongruencia miatt ezek az osztályok különbözők. Tehát $m$ különböző osztályt kaptunk. Összesen is csak $m$ osztály van modulo $m$, így mindegyik osztályból pontosan egy szám szerepel.</p>
+</div>
+
+<p>Most jön a lecke egyik legtöbbet használt tétele: egy teljes maradékrendszert relatív prím számmal szorozva (és tetszőleges számmal eltolva) újra teljes maradékrendszert kapunk.</p>
+
+<div class="box thm" data-title="a teljes maradékrendszer lineáris képe">
+  <p>Legyen $\lnko(a;\,m) = 1$, $c$ tetszőleges egész, és $\{r_1, \ldots, r_m\}$ teljes maradékrendszer modulo $m$. Ekkor
+  $$\{a r_1 + c,\ a r_2 + c,\ \ldots,\ a r_m + c\}$$
+  is teljes maradékrendszer modulo $m$. Speciálisan az $x \mapsto (ax + c) \bmod m$ hozzárendelés a $\{0, 1, \ldots, m-1\}$ halmaz <strong>permutációja</strong>: minden maradékot pontosan egyszer vesz fel.</p>
+</div>
+
+<div class="box proof">
+  <p>Az ismérv szerint elég belátni, hogy az $m$ szám páronként inkongruens. Ha $a r_i + c \equiv a r_j + c \pmod m$, akkor $c$-t levonva $a r_i \equiv a r_j$, majd $a^{-1}$-gyel szorozva $r_i \equiv r_j$. Egy teljes maradékrendszer két különböző eleme nem kongruens, tehát $i = j$.</p>
+  <p>A második állításhoz alkalmazzuk ezt a $\{0, 1, \ldots, m-1\}$ rendszerre: az $(ax + c) \bmod m$ maradékok mind különbözők, és mindegyik a $0, \ldots, m - 1$ közül való, tehát éppen ezeket a számokat adják ki, valamilyen sorrendben.</p>
+</div>
+
+<p>Ha $\lnko(a;\,m) = d \gt 1$, akkor a hozzárendelés nem permutáció: az első tétel szerint $ax \equiv b$ csak $d \mid b$ esetén oldható meg, és akkor $d$ megoldása van. Modulo $12$ például:</p>
+
+<table class="compact">
+  <thead><tr><th>$x$</th><th>$0$</th><th>$1$</th><th>$2$</th><th>$3$</th><th>$4$</th><th>$5$</th><th>$6$</th><th>$7$</th><th>$8$</th><th>$9$</th><th>$10$</th><th>$11$</th></tr></thead>
+  <tbody>
+    <tr><th>$5x \bmod 12$</th><td>$0$</td><td>$5$</td><td>$10$</td><td>$3$</td><td>$8$</td><td>$1$</td><td>$6$</td><td>$11$</td><td>$4$</td><td>$9$</td><td>$2$</td><td>$7$</td></tr>
+    <tr><th>$8x \bmod 12$</th><td>$0$</td><td>$8$</td><td>$4$</td><td>$0$</td><td>$8$</td><td>$4$</td><td>$0$</td><td>$8$</td><td>$4$</td><td>$0$</td><td>$8$</td><td>$4$</td></tr>
+  </tbody>
+</table>
+
+<p>Az első sorban minden maradék pontosan egyszer szerepel, a másodikban csak a $4$ többszörösei, mindegyik négyszer. Ez az affin rejtjel jó és rossz kulcsainak titka is.</p>
+
+<h3>Redukált maradékrendszer</h3>
+<p>A relatív prímség a maradékosztály tulajdonsága: ha $x' \equiv x \pmod m$, akkor $x' = x + km$, és az $x$ és $m$ közös osztói ugyanazok, mint az $x + km$ és $m$ közös osztói (egy közös osztó osztja a lineáris kombinációkat). Ezért
+$$\lnko(x + km;\,m) = \lnko(x;\,m).$$
+Van tehát értelme azt mondani, hogy egy maradékosztály <em>relatív prím</em> $m$-hez. Modulo $12$ ilyen az $[1]$, $[5]$, $[7]$ és $[11]$ osztály, a többi nem.</p>
+
+<div class="box def" data-title="redukált maradékrendszer">
+  <p>Egész számok egy halmaza <strong>redukált maradékrendszer modulo $m$</strong>, ha az $m$-hez relatív prím maradékosztályok mindegyikéből pontosan egy elemet tartalmaz, más elemet pedig nem. Másképp: elemei $m$-hez relatív prímek, páronként inkongruensek, és minden $m$-hez relatív prím egész kongruens valamelyikükkel.</p>
+</div>
+
+<p>Egy teljes maradékrendszerből redukáltat kapunk, ha elhagyjuk belőle az $m$-hez nem relatív prím elemeket. Példák:</p>
+<ul>
+  <li>modulo $12$: $\{1, 5, 7, 11\}$, vagy szimmetrikusan $\{\pm 1, \pm 5\}$, vagy akár $\{13, 5, -5, 35\}$;</li>
+  <li>modulo $p$ (prím): $\{1, 2, \ldots, p - 1\}$ – minden nem nulla maradék;</li>
+  <li>modulo $26$: a páratlan számok a $13$ kivételével: $\{1, 3, 5, 7, 9, 11, 15, 17, 19, 21, 23, 25\}$ – éppen az affin rejtjel $12$ jó szorzója.</li>
+</ul>
+<p>Egy redukált maradékrendszer elemszáma mindig ugyanannyi: az $m$-hez relatív prím osztályok száma, azaz azoknak az $1 \le j \le m$ egészeknek a száma, amelyekre $\lnko(j;\,m) = 1$. Ezt a számot most egyszerűen $k_m$-mel jelöljük (például $k_{12} = 4$, $k_{26} = 12$, prímre $k_p = p - 1$). Kiszámításával egy későbbi lecke foglalkozik, ahol saját nevet is kap.</p>
+
+<p>A redukált rendszerre is van egyszerű ismérv és „szorzási” tétel. Ehhez előbb egy segédtétel kell.</p>
+
+<div class="box lemma">
+  <p>Ha $\lnko(a;\,m) = 1$ és $\lnko(r;\,m) = 1$, akkor $\lnko(ar;\,m) = 1$.</p>
+</div>
+
+<div class="box proof">
+  <p>Mindkét számnak van inverze modulo $m$, és $ar \cdot a^{-1} r^{-1} \equiv 1$. Tehát $ar$-nek is van inverze, így az inverz létezéséről szóló tétel szerint $\lnko(ar;\,m) = 1$.</p>
+</div>
+
+<div class="box thm" data-title="a redukált maradékrendszer">
+  <ol>
+    <li>Ha $k_m$ darab egész szám mind relatív prím $m$-hez, és páronként inkongruensek modulo $m$, akkor redukált maradékrendszert alkotnak.</li>
+    <li>Ha $\lnko(a;\,m) = 1$ és $\{r_1, \ldots, r_{k_m}\}$ redukált maradékrendszer modulo $m$, akkor $\{a r_1, \ldots, a r_{k_m}\}$ is az.</li>
+    <li>Ha $\{r_1, \ldots, r_{k_m}\}$ redukált maradékrendszer, akkor az inverzeik, $\{r_1^{-1}, \ldots, r_{k_m}^{-1}\}$ is azt alkotnak.</li>
+  </ol>
+</div>
+
+<div class="box proof">
+  <p>1. A számok $k_m$ különböző, $m$-hez relatív prím osztályba esnek. Ilyen osztályból összesen $k_m$ van, tehát mindegyikből pontosan egy szám jutott.</p>
+  <p>2. A segédtétel szerint minden $a r_i$ relatív prím $m$-hez. Páronként inkongruensek, mert $a r_i \equiv a r_j$-ből $a^{-1}$-gyel szorozva $r_i \equiv r_j$, azaz $i = j$. Az 1. pont szerint redukált maradékrendszert kapunk.</p>
+  <p>3. Minden $r_i^{-1}$ relatív prím $m$-hez (mert neki is van inverze, maga $r_i$). Ha $r_i^{-1} \equiv r_j^{-1}$, akkor mindkét oldal inverzét véve $r_i \equiv r_j$, tehát $i = j$. Ismét az 1. pont fejezi be a bizonyítást.</p>
+</div>
+
+<p>A 2. pont jelentése ugyanaz, mint a teljes rendszernél: ha $\lnko(a;\,m) = 1$, akkor $x \mapsto ax$ az $m$-hez relatív prím maradékokat is <em>permutálja</em>. Modulo $12$: $5 \cdot \{1, 5, 7, 11\} = \{5, 25, 35, 55\}$, a maradékok $\{5, 1, 11, 7\}$ – ugyanaz a négy szám, más sorrendben.</p>
+
+<p>A következő ábrán egy béka ugrál egy $m$ kőből álló körön: a $0$-ról indul, és minden ugrással $k$ kővel lép előre. A $j$-edik ugrás után a $jk \bmod m$ kövön áll, tehát az általa bejárt kövek éppen az $x \mapsto kx \bmod m$ hozzárendelés értékei.</p>
+
+<figure class="geo" data-bbox="-5,6.5,5,-5.4" data-hint="Állítsd be m-et és k-t! Mikor jár be a béka minden követ? Próbáld ki például az m = 12 mellett a k = 5, 8, 9 értékeket.">
+  <script type="text/geo">
+    const fx = {fixed: true, highlight: false};
+    const narrow = b.canvasWidth < 480, fs = narrow ? 11 : 14, ts = narrow ? 12 : 16;
+    const sopt = (name, col) => ({name: name, snapWidth: 1, digits: 0, precision: 0, withTicks: false,
+      fillColor: col, strokeColor: col, highline: {strokeColor: col}, label: {fontSize: ts, strokeColor: C.fg}});
+    const sm = b.create('slider', [[-4.5, 5.9], [0.5, 5.9], [3, 12, 24]], sopt('m', C.blue));
+    const sk = b.create('slider', [[-4.5, 5.1], [0.5, 5.1], [1, 5, 23]], sopt('k', C.red));
+    const M = () => Math.round(sm.Value()), K = () => Math.round(sk.Value());
+    const gcd = (x, y) => (y ? gcd(y, x % y) : Math.abs(x));
+    const D = () => gcd(K(), M());
+    const cx = 0, cy = -0.9, R = 3.25;
+    const th = (i) => Math.PI / 2 - 2 * Math.PI * i / M();
+    const px = (i) => cx + R * Math.cos(th(i)), py = (i) => cy + R * Math.sin(th(i));
+    b.create('circle', [[cx, cy], R], {...fx, strokeColor: C.muted, strokeWidth: 1, dash: 2});
+    for (let j = 0; j < 24; j++) {
+      const s = () => (j * K()) % M(), t = () => ((j + 1) * K()) % M();
+      const P = b.create('point', [() => px(s()), () => py(s())], {...fx, visible: false, name: '', withLabel: false});
+      const Q = b.create('point', [() => px(t()), () => py(t())], {...fx, visible: false, name: '', withLabel: false});
+      b.create('segment', [P, Q], {...fx, visible: () => j < M() / D(), strokeColor: C.blue, strokeWidth: 2});
+    }
+    for (let i = 0; i < 24; i++) {
+      const vis = () => i < M(), on = () => i % D() === 0;
+      b.create('point', [() => px(i), () => py(i)], {...fx, name: '', withLabel: false, visible: vis,
+        size: () => (on() ? 5 : 3), fillColor: () => (on() ? C.red : C.gray), strokeColor: () => (on() ? C.red : C.gray)});
+      b.create('text', [() => cx + (R + 0.55) * Math.cos(th(i)), () => cy + (R + 0.55) * Math.sin(th(i)), String(i)], {...fx,
+        visible: vis, anchorX: 'middle', anchorY: 'middle', fontSize: fs, strokeColor: () => (on() ? C.fg : C.muted)});
+    }
+    b.create('text', [-4.6, 4.2, () => 'lnko(' + K() + '; ' + M() + ') = ' + D() + ', bejárt kövek: ' + (M() / D()) + ' / ' + M()],
+      {...fx, anchorY: 'middle', fontSize: ts, strokeColor: () => (D() === 1 ? C.green : C.red)});
+  </script>
+  <figcaption>A béka útja. Ha $\lnko(k;\,m) = 1$, a béka $m$ ugrás alatt minden követ pontosan egyszer érint (a kék vonalak „csillagot” rajzolnak). Ha $d = \lnko(k;\,m) \gt 1$, csak a $d$ többszöröseire lép, és már $m/d$ ugrás után visszaér a $0$-ra.</figcaption>
+</figure>
+
+<p>A permutáló tulajdonság gyakran úgy használható, hogy egy összeget vagy szorzatot kétféleképpen számolunk ki: egyszer az eredeti, egyszer a „megkevert” rendszeren. Íme egy klasszikus példa, amelyben ráadásul az inverzek permutációja szerepel.</p>
+
+<div class="box example" data-title="a harmonikus összeg számlálója">
+  <p><strong>Feladat.</strong> Legyen $p \ge 3$ prím. Bizonyítsuk be, hogy ha az
+  $$1 + \frac12 + \frac13 + \ldots + \frac{1}{p-1}$$
+  összeget tovább nem egyszerűsíthető tört alakban írjuk fel, akkor a számlálója osztható $p$-vel! (Például $p = 5$: $\frac{25}{12}$; $p = 7$: $\frac{49}{20}$.)</p>
+  <p><strong>Hogyan jöhetünk rá?</strong> A tört számlálójáról akarunk valamit mondani modulo $p$. A törteket nem tudjuk közvetlenül maradékként kezelni, de az $\frac1k$ „szerepét” modulo $p$ a $k^{-1}$ inverz játssza. A $k \mapsto k^{-1}$ pedig a $\{1, \ldots, p-1\}$ redukált rendszer permutációja, tehát az inverzek összege ugyanannyi, mint a számoké.</p>
+  <p><strong>Megoldás.</strong> Legyen $N = 1 \cdot 2 \cdot \ldots \cdot (p - 1)$ a közös nevező. Ekkor
+  $$1 + \frac12 + \ldots + \frac{1}{p-1} = \frac{S}{N}, \qquad S = \sum_{k=1}^{p-1} \frac{N}{k},$$
+  ahol minden $\frac{N}{k}$ egész. Két dolgot mutatunk meg: $p \mid S$, és ebből $p$ a tovább nem egyszerűsíthető alak számlálóját is osztja.</p>
+  <p><em>1. lépés: $p \mid S$.</em> Mivel $k \cdot \frac{N}{k} = N$, ezt $k^{-1}$-gyel (modulo $p$) szorozva $\frac{N}{k} \equiv N \cdot k^{-1} \pmod p$. Összegezve
+  $$S \equiv N \cdot \sum_{k=1}^{p-1} k^{-1} \pmod p.$$
+  Ha minden $k^{-1}$-et az $1, \ldots, p - 1$ számok közül választjuk, akkor a redukált maradékrendszerről szóló tétel 3. pontja szerint az inverzek ugyanezek a számok, más sorrendben. Ezért
+  $$\begin{aligned}\sum_{k=1}^{p-1} k^{-1} &\equiv \sum_{k=1}^{p-1} k = \frac{(p-1)\,p}{2}\\[6pt] &= p \cdot \frac{p-1}{2} \equiv 0 \pmod p,\end{aligned}$$
+  hiszen $p$ páratlan, így $\frac{p-1}{2}$ egész. Tehát $p \mid S$.</p>
+  <p><em>2. lépés: a tovább nem egyszerűsíthető alak.</em> Legyen $\frac{S}{N} = \frac{A}{B}$ a tovább nem egyszerűsíthető alak, ekkor $S \cdot B = A \cdot N$. Mivel $p \mid S$, ezért $p \mid A \cdot N$. Az $N$ minden tényezője kisebb $p$-nél, így prímtényezői is, tehát $\lnko(p;\,N) = 1$. A „ha $p \mid AN$ és $\lnko(p;\,N) = 1$, akkor $p \mid A$” tétel szerint $p \mid A$.</p>
+</div>
+
+<details class="more"><summary>Kitekintés: Wolstenholme tétele</summary>
+  <p>A példák ($\frac{25}{12}$, $\frac{49}{20}$, $p = 11$ esetén $\frac{7381}{2520}$, ahol $7381 = 11^2 \cdot 61$) többet sejtetnek: a számláló $p^2$-tel is osztható. Ez valóban igaz minden $p \ge 5$ prímre – ez Joseph Wolstenholme $1862$-es tétele. A bizonyításhoz az itt tanultaknál finomabb számolás kell (a $\frac{1}{k} + \frac{1}{p-k}$ párosítás és a $\sum k^{-2}$ összeg vizsgálata modulo $p$; utóbbiról szól a feladatsor egyik feladata).</p>
+</details>
+
+<h2>Kongruenciarendszerek egyszerű esetei</h2>
+<p>Gyakran egyszerre több kongruenciának kell teljesülnie. Két egyszerű típussal foglalkozunk: egy ismeretlen különböző modulusokkal, illetve két ismeretlen ugyanazzal a prím modulussal. Mindkettő visszavezethető egyetlen lineáris kongruenciára.</p>
+
+<h3>Egy ismeretlen, több modulus: behelyettesítés</h3>
+<p>Az ötlet: az első kongruencia összes megoldását paraméteresen felírjuk, és ezt helyettesítjük a másodikba. Így a paraméterre egy lineáris kongruenciát kapunk.</p>
+
+<div class="box example" data-title="Szun-ce feladata">
+  <p><strong>Feladat.</strong> Melyik az a szám, amely $3$-mal osztva $2$, $5$-tel osztva $3$, $7$-tel osztva $2$ maradékot ad? (Kínai feladat a <em>Szun-ce szuancsing</em> című könyvből, Kr. u. 3–5. század.)</p>
+  <p><strong>Megoldás.</strong> A feltételek: $x \equiv 2 \pmod 3$, $x \equiv 3 \pmod 5$, $x \equiv 2 \pmod 7$.</p>
+  <p>Az első szerint $x = 3k + 2$ ($k \in \Z$). A másodikba írva $3k + 2 \equiv 3 \pmod 5$, azaz $3k \equiv 1 \pmod 5$. Mivel $3 \cdot 2 = 6 \equiv 1$, ezért $k \equiv 2 \pmod 5$, vagyis $k = 5j + 2$, és
+  $$x = 3(5j + 2) + 2 = 15j + 8.$$
+  Tehát az első két feltétel együtt azt jelenti: $x \equiv 8 \pmod{15}$. A harmadikba írva $15j + 8 \equiv 2 \pmod 7$; itt $15 \equiv 1$ és $8 \equiv 1$, így $j + 1 \equiv 2$, $j \equiv 1 \pmod 7$, azaz $j = 7t + 1$, és
+  $$x = 15(7t + 1) + 8 = 105t + 23.$$
+  A megoldások: $x \equiv 23 \pmod{105}$, a legkisebb pozitív a $23$. <em>Ellenőrzés:</em> $23 = 7 \cdot 3 + 2 = 4 \cdot 5 + 3 = 3 \cdot 7 + 2$ ✓.</p>
+  <p><strong>Mire figyeljünk?</strong> Minden lépésben egy lineáris kongruenciát oldottunk meg, és ehhez kellett, hogy az együttható ($3$, illetve $15$) invertálható legyen a következő modulus szerint. Itt ez teljesült, mert a $3$, $5$, $7$ modulusok páronként relatív prímek. Hogy ez mindig működik, és mi a helyzet, ha a modulusok nem relatív prímek, azt a kínai maradéktételről szóló lecke tárgyalja.</p>
+</div>
+
+<div class="box note">
+  <p>A behelyettesítés azt is kimutatja, ha nincs megoldás. Az $x \equiv 1 \pmod 4$, $x \equiv 2 \pmod 6$ rendszerben $x = 4k + 1$-ből $4k + 1 \equiv 2 \pmod 6$, azaz $4k \equiv 1 \pmod 6$ – ez megoldhatatlan, mert $\lnko(4;\,6) = 2 \nmid 1$. (Közvetlenül: az első feltétel szerint $x$ páratlan, a második szerint páros.)</p>
+</div>
+
+<h3>Két ismeretlen, prím modulus: kiküszöbölés</h3>
+<p>Prím modulus szerint minden nem nulla számnak van inverze, ezért két ismeretlen esetén is kiküszöbölhetjük az egyiket: vagy kifejezzük az egyik kongruenciából, és behelyettesítjük a másikba, vagy a két kongruenciát alkalmas ($p$-vel nem osztható) számokkal szorozva kivonjuk egymásból, hogy az egyik ismeretlen kiessen. Mindkét esetben egyismeretlenes lineáris kongruencia marad. Az egyetlen szabály: egy kongruenciát csak $p$-vel nem osztható számmal szorozzunk, mert csak így fordítható vissza a lépés.</p>
+
+<div class="box example" data-title="kétismeretlenes rendszer">
+  <p><strong>Feladat.</strong> Oldjuk meg modulo $7$ a következő rendszert:
+  $$\begin{aligned}
+  2x + 3y &\equiv 6 \pmod 7,\\
+  5x + y &\equiv 6 \pmod 7.
+  \end{aligned}$$</p>
+  <p><strong>Megoldás.</strong> A második kongruenciából $y \equiv 6 - 5x$. Ezt az elsőbe helyettesítve
+  $$\begin{gathered}2x + 18 - 15x \equiv 6,\\ \text{azaz}\quad {-13}x \equiv -12 \pmod 7.\end{gathered}$$
+  Mivel $-13 \equiv 1$ és $-12 \equiv 2 \pmod 7$, ez $x \equiv 2$. Ebből $y \equiv 6 - 10 = -4 \equiv 3$. A rendszer egyetlen megoldása modulo $7$: $x \equiv 2$, $y \equiv 3$. <em>Ellenőrzés:</em> $4 + 9 = 13 \equiv 6$ ✓, $10 + 3 = 13 \equiv 6$ ✓.</p>
+  <p><strong>Mire figyeljünk?</strong> A kiküszöbölés végén egy $cx \equiv e$ kongruencia marad. Ha $c \not\equiv 0$, egyetlen megoldás van. Ha $c \equiv 0$, a rendszer vagy ellentmondásos, vagy végtelen sok (modulo $7$ hét) megoldása van. Például a $2x + 3y \equiv 1$, $5x + 4y \equiv 2$ rendszerben a második bal oldala az első $6$-szorosával kongruens ($12x + 18y \equiv 5x + 4y$), a jobb oldal viszont nem ($6 \not\equiv 2$): nincs megoldás.</p>
+</div>
+
+<h2>Gyakori hibák</h2>
+
+<div class="box warn" data-title="a megoldások száma">
+  <p>A $20x \equiv 28 \pmod{72}$ kongruenciát $4$-gyel osztva $x \equiv 5 \pmod{18}$ jön ki. Ha a feladat a megoldások számát kérdezi <em>modulo $72$</em>, a válasz $4$ (az $5, 23, 41, 59$), nem $1$. Mindig tisztázd, melyik modulus szerint számolsz.</p>
+</div>
+
+<div class="box warn" data-title="nem létező inverz">
+  <p>Az inverzet csak $\lnko(a;\,m) = 1$ esetén szabad használni. A $4x \equiv 6 \pmod{10}$ kongruenciát nem lehet „$4^{-1}$-gyel szorozni”. Helyesen: $d = 2 \mid 6$, így $2x \equiv 3 \pmod 5$, $x \equiv 4 \pmod 5$, és modulo $10$ két megoldás van: $4$ és $9$.</p>
+</div>
+
+<div class="box warn" data-title="maradékrendszer: minden osztályból pontosan egy">
+  <p>Az $\{1, 5, 13, 17\}$ elemei mind relatív prímek a $12$-höz, mégsem redukált maradékrendszer modulo $12$, mert $13 \equiv 1$ és $17 \equiv 5$, a $7$ és a $11$ osztálya pedig kimaradt. A $0$ (és vele kongruens szám) $m \ge 2$ esetén sosem eleme redukált rendszernek, hiszen $\lnko(0;\,m) = m$. És a $\{2r_1, \ldots, 2r_m\}$ páros $m$ esetén nem teljes rendszer: a szorzó nem relatív prím a modulushoz.</p>
+</div>
+
+<h2>Feladatok</h2>
+
+<div class="exercise" data-difficulty="1">
+  <p>Melyik kongruencia oldható meg? (Több helyes válasz is lehet.)</p>
+  <ul class="mc">
+    <li data-correct>$6x \equiv 9 \pmod{15}$</li>
+    <li>$10x \equiv 4 \pmod{25}$</li>
+    <li data-correct>$14x \equiv 7 \pmod{21}$</li>
+    <li>$12x \equiv 20 \pmod{18}$</li>
+  </ul>
+  <details class="hint"><p>Számold ki mindegyiknél $\lnko(a;\,m)$-et, és nézd meg, osztja-e a jobb oldalt!</p></details>
+  <details class="solution"><p>A tétel szerint a feltétel $\lnko(a;\,m) \mid b$.</p>
+  <ul>
+    <li>$\lnko(6;\,15) = 3 \mid 9$: megoldható, modulo $15$ három megoldása van ($2x \equiv 3 \pmod 5$, azaz $x \equiv 4, 9, 14$).</li>
+    <li>$\lnko(10;\,25) = 5 \nmid 4$: nem oldható meg.</li>
+    <li>$\lnko(14;\,21) = 7 \mid 7$: megoldható, modulo $21$ hét megoldása van ($2x \equiv 1 \pmod 3$, azaz $x \equiv 2 \pmod 3$).</li>
+    <li>$\lnko(12;\,18) = 6 \nmid 20$: nem oldható meg.</li>
+  </ul></details>
+</div>
+
+<div class="exercise" data-difficulty="1">
+  <p>Oldd meg a $7x \equiv 5 \pmod{12}$ kongruenciát! Add meg a $0 \le x \le 11$ megoldást.</p>
+  <div class="check" data-answer="11" data-label="$x =$"></div>
+  <details class="hint"><p>Mennyi $7 \cdot 7$ modulo $12$? Vagy: $7 \equiv -5$.</p></details>
+  <details class="solution"><p>$\lnko(7;\,12) = 1$, tehát egyetlen megoldás van. <em>Első út:</em> $7 \cdot 7 = 49 = 4 \cdot 12 + 1$, így $7^{-1} \equiv 7$, és $x \equiv 7 \cdot 5 = 35 \equiv 11 \pmod{12}$. <em>Második út:</em> $7 \equiv -5$, így a kongruencia $-5x \equiv 5$; mivel $\lnko(5;\,12) = 1$, egyszerűsíthetünk $5$-tel: $-x \equiv 1$, $x \equiv -1 \equiv 11$. <em>Ellenőrzés:</em> $7 \cdot 11 = 77 = 6 \cdot 12 + 5$ ✓.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="1" data-tag="IMO 1959/1">
+  <p>(a) Bizonyítsd be, hogy a $\dfrac{21n + 4}{14n + 3}$ tört semmilyen $n$ természetes számra nem egyszerűsíthető!</p>
+  <p>(b) Melyik szám a $14n + 3$ inverze modulo $21n + 4$? Add meg az $n$-től független, $1$ és $10$ közötti választ.</p>
+  <div class="check" data-answer="3" data-label="inverz:"></div>
+  <details class="hint"><p>Keress olyan egész $u$, $v$ számokat, amelyekkel $u(14n + 3) + v(21n + 4)$-ből kiesik az $n$!</p></details>
+  <details class="solution"><p>(a) A $42$ a $14$ és a $21$ közös többszöröse, ezért érdemes $3$-szor az egyiket, $2$-szer a másikat venni:
+  $$\begin{aligned}&3(14n + 3) - 2(21n + 4)\\ &\quad= 42n + 9 - 42n - 8 = 1.\end{aligned}$$
+  A két szám bármely közös osztója osztja ezt a lineáris kombinációt, azaz az $1$-et, tehát $\lnko(21n + 4;\,14n + 3) = 1$, és a tört nem egyszerűsíthető.</p>
+  <p>(b) Ugyanez az egyenlőség modulo $21n + 4$ olvasva: $3 \cdot (14n + 3) \equiv 1$. Tehát a $14n + 3$ inverze a $3$, minden $n$-re. (Ugyanígy $(21n + 4) \cdot (-2) \equiv 1 \pmod{14n + 3}$.) Az (a) rész lényegében egy inverz megtalálása volt.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>(a) Add meg a $12x \equiv 18 \pmod{30}$ kongruencia összes megoldását a $0 \le x \le 29$ tartományban (pontosvesszővel elválasztva)! (b) Hány megoldása van az $1 \le x \le 1000$ egészek között?</p>
+  <div class="check" data-type="set" data-answer="4;9;14;19;24;29" data-label="(a)"></div>
+  <div class="check" data-answer="200" data-label="(b)"></div>
+  <details class="solution"><p>(a) $d = \lnko(12;\,30) = 6$, és $6 \mid 18$, tehát modulo $30$ hat megoldás van. Mindhárom számot $6$-tal osztva $2x \equiv 3 \pmod 5$. A jobb oldalt eltolva $3 \equiv 8$, így $2x \equiv 8$, és $\lnko(2;\,5) = 1$ miatt $x \equiv 4 \pmod 5$. Modulo $30$: $x \in \{4, 9, 14, 19, 24, 29\}$. <em>Ellenőrzés:</em> $12 \cdot 4 = 48 = 30 + 18$ ✓.</p>
+  <p>(b) A megoldások az $x = 5j + 4$ alakú számok. Az $1 \le 5j + 4 \le 1000$ feltétel $j = 0, 1, \ldots, 199$ esetén teljesül ($5 \cdot 199 + 4 = 999$), tehát $200$ megoldás van.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Határozd meg a $89$ inverzét modulo $233$ (a $0$ és $232$ közötti értéket)!</p>
+  <div class="check" data-answer="144" data-label="$89^{-1} \equiv$"></div>
+  <details class="hint"><p>Futtasd le az euklideszi algoritmust, és csak a $89$ együtthatóját kövesd! Ismerős számok jönnek ki.</p></details>
+  <details class="solution"><p>A táblázat ($r \equiv v \cdot 89 \pmod{233}$):</p>
+  <table class="compact">
+    <thead><tr><th>$r$</th><th>honnan?</th><th>$v$</th></tr></thead>
+    <tbody>
+      <tr><td>$233$</td><td>–</td><td>$0$</td></tr>
+      <tr><td>$89$</td><td>–</td><td>$1$</td></tr>
+      <tr><td>$55$</td><td>$233 - 2 \cdot 89$</td><td>$-2$</td></tr>
+      <tr><td>$34$</td><td>$89 - 55$</td><td>$3$</td></tr>
+      <tr><td>$21$</td><td>$55 - 34$</td><td>$-5$</td></tr>
+      <tr><td>$13$</td><td>$34 - 21$</td><td>$8$</td></tr>
+      <tr><td>$8$</td><td>$21 - 13$</td><td>$-13$</td></tr>
+      <tr><td>$5$</td><td>$13 - 8$</td><td>$21$</td></tr>
+      <tr><td>$3$</td><td>$8 - 5$</td><td>$-34$</td></tr>
+      <tr><td>$2$</td><td>$5 - 3$</td><td>$55$</td></tr>
+      <tr><td>$1$</td><td>$3 - 2$</td><td>$-89$</td></tr>
+    </tbody>
+  </table>
+  <p>Tehát $89 \cdot (-89) \equiv 1$, azaz $89^{-1} \equiv -89 \equiv 144 \pmod{233}$. <em>Ellenőrzés:</em> $89 \cdot 144 = 12\,816 = 55 \cdot 233 + 1$ ✓.</p>
+  <p><em>Megjegyzés.</em> A maradékok és az együtthatók is Fibonacci-számok ($1, 2, 3, 5, 8, 13, 21, 34, 55, 89, 144, 233$). A $233$ és a $89$ között kimaradt a $144 = 233 - 89$, ezért az első hányados $2$; utána minden hányados $1$. Két szomszédos Fibonacci-számra (pl. $144$ és $89$) már az első hányados is $1$: ez az euklideszi algoritmus „legrosszabb esete”, a számok nagyságához képest itt kell a legtöbb lépés. Érdekesség: az eredményből $89^2 \equiv -1 \pmod{233}$ is kiolvasható.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Melyik a legkisebb pozitív egész $n$, amelyre a $2027 \cdot n$ szorzat utolsó négy jegye $2026$?</p>
+  <div class="check" data-answer="5038" data-label="$n =$"></div>
+  <details class="hint"><p>A feltétel: $2027n \equiv 2026 \pmod{10\,000}$. Írd át $2027(n - 1) \equiv -1$ alakba, és keresd meg a $2027$ inverzét!</p></details>
+  <details class="solution"><p>A feltétel $2027 n \equiv 2026 \pmod{10\,000}$. Itt $\lnko(2027;\,10\,000) = 1$ (a $2027$ páratlan, és nem $5$-re végződik), tehát egyetlen megoldás van modulo $10\,000$. Mivel $2026 = 2027 - 1$, a kongruencia
+  $$2027\,(n - 1) \equiv -1 \pmod{10\,000}.$$
+  Az inverz az euklideszi algoritmussal ($r \equiv v \cdot 2027$):</p>
+  <table class="compact">
+    <thead><tr><th>$r$</th><th>honnan?</th><th>$v$</th></tr></thead>
+    <tbody>
+      <tr><td>$10\,000$</td><td>–</td><td>$0$</td></tr>
+      <tr><td>$2027$</td><td>–</td><td>$1$</td></tr>
+      <tr><td>$1892$</td><td>$10\,000 - 4 \cdot 2027$</td><td>$-4$</td></tr>
+      <tr><td>$135$</td><td>$2027 - 1892$</td><td>$5$</td></tr>
+      <tr><td>$2$</td><td>$1892 - 14 \cdot 135$</td><td>$-74$</td></tr>
+      <tr><td>$1$</td><td>$135 - 67 \cdot 2$</td><td>$5 + 67 \cdot 74 = 4963$</td></tr>
+    </tbody>
+  </table>
+  <p>Tehát $2027^{-1} \equiv 4963$, és $n - 1 \equiv -4963 \equiv 5037$, azaz $n \equiv 5038 \pmod{10\,000}$. A legkisebb pozitív megoldás $n = 5038$. <em>Ellenőrzés:</em> $2027 \cdot 5038 = 10\,212\,026$ ✓.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Oldd meg a következő kongruenciarendszert modulo $11$:
+  $$\begin{aligned}
+  3x + 4y &\equiv 5 \pmod{11},\\
+  2x + 7y &\equiv 1 \pmod{11}.
+  \end{aligned}$$
+  Add meg a $0$ és $10$ közötti $x$-et és $y$-t!</p>
+  <div class="check" data-answer="10" data-label="$x =$"></div>
+  <div class="check" data-answer="2" data-label="$y =$"></div>
+  <details class="hint"><p>Szorozd az első kongruenciát $2$-vel, a másodikat $3$-mal, és vond ki őket egymásból!</p></details>
+  <details class="solution"><p>A $2$ és a $3$ nem osztható $11$-gyel, így szorzásuk visszafordítható lépés:
+  $$\begin{aligned}6x + 8y &\equiv 10 \pmod{11},\\ 6x + 21y &\equiv 3 \pmod{11}.\end{aligned}$$
+  Kivonva: $13y \equiv -7$, azaz $2y \equiv 4 \pmod{11}$, és $\lnko(2;\,11) = 1$ miatt $y \equiv 2$. Az első kongruenciába írva $3x + 8 \equiv 5$, $3x \equiv -3$, $x \equiv -1 \equiv 10$. (Az új rendszerből az eredeti visszakapható, mert a $3$-nak van inverze, így más megoldás nincs.) <em>Ellenőrzés:</em> $30 + 8 = 38 = 3 \cdot 11 + 5$ ✓, $20 + 14 = 34 = 3 \cdot 11 + 1$ ✓.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="Eötvös-verseny 1894/1">
+  <p>Bizonyítsd be, hogy ha $x$ és $y$ egészek, akkor $2x + 3y$ pontosan akkor osztható $17$-tel, ha $9x + 5y$ osztható $17$-tel!</p>
+  <details class="hint"><p>Keress olyan $c$ egészet, amelyre $c\,(2x + 3y) \equiv 9x + 5y \pmod{17}$ minden $x$, $y$ esetén! Ehhez $2c \equiv 9$ és $3c \equiv 5$ kell.</p></details>
+  <details class="solution"><p><strong>Hogyan jöhetünk rá?</strong> Ha a $9x + 5y$ kifejezés modulo $17$ a $2x + 3y$ valamelyik $c$-szerese, akkor készen vagyunk, feltéve, hogy $c$ invertálható. A $2c \equiv 9 \pmod{17}$ kongruenciát a $2^{-1} \equiv 9$ inverzzel ($2 \cdot 9 = 18 \equiv 1$) oldjuk meg: $c \equiv 81 \equiv 13$. Szerencsére a másik feltétel is teljesül: $3 \cdot 13 = 39 = 2 \cdot 17 + 5 \equiv 5$.</p>
+  <p><strong>Bizonyítás.</strong> Minden $x$, $y$ egészre
+  $$\begin{aligned}13\,(2x + 3y) &= 26x + 39y\\ &= (9x + 5y) + 17\,(x + 2y),\end{aligned}$$
+  tehát $13\,(2x + 3y) \equiv 9x + 5y \pmod{17}$.</p>
+  <ul>
+    <li>Ha $17 \mid 2x + 3y$, akkor a bal oldal $\equiv 0$, így $17 \mid 9x + 5y$.</li>
+    <li>Ha $17 \mid 9x + 5y$, akkor $13\,(2x + 3y) \equiv 0 \pmod{17}$. Mivel $\lnko(13;\,17) = 1$, a $13$ inverzével ($13 \cdot 4 = 52 = 3 \cdot 17 + 1$, tehát $13^{-1} \equiv 4$) szorozva $2x + 3y \equiv 0$.</li>
+  </ul>
+  <p>(Ez volt a magyar Eötvös-verseny – a mai Kürschák-verseny – legelső feladata.)</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Határozd meg az összes olyan $n$ egészet, amelyre $13 \mid 5n + 2$ és $17 \mid 3n + 1$ egyszerre teljesül! Add meg a legkisebb pozitív ilyen $n$-et.</p>
+  <div class="check" data-answer="62" data-label="$n =$"></div>
+  <details class="solution"><p>Az első feltétel $5n \equiv -2 \pmod{13}$. Mivel $5 \cdot 8 = 40 \equiv 1$, $n \equiv -16 \equiv 10 \pmod{13}$. A második $3n \equiv -1 \pmod{17}$; $3 \cdot 6 = 18 \equiv 1$, így $n \equiv -6 \equiv 11 \pmod{17}$.</p>
+  <p>Behelyettesítéssel: $n = 13k + 10$, és $13k + 10 \equiv 11 \pmod{17}$, azaz $13k \equiv 1$. Mivel $13 \equiv -4$, ez $-4k \equiv 1 \equiv -16$, és $\lnko(4;\,17) = 1$ miatt $k \equiv 4 \pmod{17}$. Tehát $k = 17t + 4$ és
+  $$n = 13(17t + 4) + 10 = 221t + 62.$$
+  A megoldások: $n \equiv 62 \pmod{221}$, a legkisebb pozitív $n = 62$. <em>Ellenőrzés:</em> $5 \cdot 62 + 2 = 312 = 13 \cdot 24$ ✓, $3 \cdot 62 + 1 = 187 = 17 \cdot 11$ ✓.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Mennyi az alábbi összeg, ahol minden tag egy $101$-gyel vett osztási maradék?
+  $$\begin{gathered}(7 \bmod 101) + (14 \bmod 101)\\ + (21 \bmod 101) + \ldots + (700 \bmod 101)\end{gathered}$$
+  (Az összeg $100$ tagú: a $7k$ számok maradékai, $k = 1, \ldots, 100$.)</p>
+  <div class="check" data-answer="5050"></div>
+  <details class="hint"><p>Nem kell egyenként kiszámolni. Milyen számok lesznek a maradékok?</p></details>
+  <details class="solution"><p>A $101$ prím, így $\{1, 2, \ldots, 100\}$ redukált maradékrendszer modulo $101$, és $\lnko(7;\,101) = 1$. A redukált maradékrendszerről szóló tétel szerint $\{7 \cdot 1, 7 \cdot 2, \ldots, 7 \cdot 100\}$ is redukált maradékrendszer, vagyis a maradékaik páronként különbözők, egyik sem $0$ – tehát éppen az $1, 2, \ldots, 100$ számok, más sorrendben. Az összeg
+  $$1 + 2 + \ldots + 100 = \frac{100 \cdot 101}{2} = 5050.$$
+  Általában is: ha $\lnko(a;\,m) = 1$, akkor $\sum_{x=0}^{m-1} (ax \bmod m) = \frac{m(m-1)}{2}$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="bizonyítás">
+  <p>(a) Legyen $p$ prím. Bizonyítsd be, hogy egy $x$ egész pontosan akkor önmaga inverze modulo $p$ (azaz $x^2 \equiv 1 \pmod p$), ha $x \equiv 1$ vagy $x \equiv -1 \pmod p$.</p>
+  <p>(b) Hány olyan $x$ van a $0, 1, \ldots, 23$ számok között, amely modulo $24$ önmaga inverze?</p>
+  <div class="check" data-answer="8" data-label="(b)"></div>
+  <details class="solution"><p>(a) Ha $x \equiv \pm 1$, akkor $x^2 \equiv 1$ nyilván. Fordítva, ha $x^2 \equiv 1$, akkor $p \mid x^2 - 1 = (x - 1)(x + 1)$. Ha $p \nmid x - 1$, akkor $\lnko(p;\,x - 1) = 1$ (mert $p$ prím), és a „relatív prím tényező” tétel szerint $p \mid x + 1$. Tehát $x \equiv 1$ vagy $x \equiv -1$. (Ha $p = 2$, a kettő egybeesik.) Prím modulusnál tehát legfeljebb két szám önmaga inverze – ezt láttuk modulo $11$ az ábrán.</p>
+  <p>(b) Inverze csak a $24$-hez relatív prím számoknak van: ezek az $1, 5, 7, 11, 13, 17, 19, 23$. Megmutatjuk, hogy mind a $8$ önmaga inverze. Ezek a számok páratlanok, ezért (a páratlan négyzetszámokról tanultak szerint) $x^2 \equiv 1 \pmod 8$; és nem oszthatók $3$-mal, ezért $x^2 \equiv 1 \pmod 3$. Így $x^2 - 1 = 8u$, és $3 \mid 8u$, $\lnko(3;\,8) = 1$ miatt $3 \mid u$, tehát $24 \mid x^2 - 1$. A válasz: $8$. (Ellenőrzés például: $5^2 = 25$, $7^2 = 49 = 2 \cdot 24 + 1$, $11^2 = 121 = 5 \cdot 24 + 1$ ✓.) A tanulság: összetett modulusnál az (a) állítás nem igaz.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="3">
+  <p>Egy kör mentén $2026$ kő van, $0$-tól $2025$-ig számozva. Egy béka a $0$-s kőről indul, és minden ugrással $k$ kővel lép előre. Hány olyan $k \in \{1, 2, \ldots, 2026\}$ van, amelyre a béka előbb-utóbb minden kőre rálép?</p>
+  <div class="check" data-answer="1012"></div>
+  <details class="hint"><p>A $j$-edik ugrás után a béka a $jk \bmod 2026$ kövön áll. Mikor fut be $jk$ minden maradékot? Utána: $2026 = 2 \cdot 1013$.</p></details>
+  <details class="solution"><p>A $j$-edik ugrás után a béka a $jk \bmod 2026$ kövön áll. Mivel $jk \bmod 2026$ csak a $j$ maradékától függ, a bejárt kövek halmaza $\{jk \bmod 2026 : 0 \le j \le 2025\}$.</p>
+  <ul>
+    <li>Ha $\lnko(k;\,2026) = 1$, akkor a teljes maradékrendszer lineáris képéről szóló tétel szerint ezek a maradékok mind különbözők, tehát minden kőre rálép.</li>
+    <li>Ha $d = \lnko(k;\,2026) \gt 1$, akkor a $jk \equiv 1 \pmod{2026}$ kongruencia megoldhatatlan ($d \nmid 1$), tehát az $1$-es kőre sosem lép.</li>
+  </ul>
+  <p>A kérdés tehát: hány $k \in \{1, \ldots, 2026\}$ relatív prím a $2026$-hoz? Az $1013$ prím (nem osztható a $\sqrt{1013} \lt 32$ alatti prímek egyikével sem: $2, 3, 5, \ldots, 31$), így $2026 = 2 \cdot 1013$, és $k$ pontosan akkor relatív prím hozzá, ha sem $2$-vel, sem $1013$-mal nem osztható. A logikai szita szerint a $2$-vel oszthatók száma $1013$, az $1013$-mal oszthatóké $2$, mindkettővel ($2026$-tal) oszthatóké $1$, így a keresett szám
+  $$2026 - 1013 - 2 + 1 = 1012.$$</p></details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="B. A. Williams, 1926 – változat">
+  <p>Öt hajótörött egész nap kókuszdiót gyűjt, egy kupacba rakja, majd lefekszik. Éjjel egymás után mind az öten felébrednek (mindig csak egy van ébren). Mindegyik öt egyenlő részre osztja a kupacot; ilyenkor mindig pontosan egy dió marad, ezt odadobja a majomnak, a saját ötödét elrejti, a többi négy ötödöt pedig visszarakja egy kupacba. Reggel a megmaradt diókat öt egyenlő részre osztják – ekkor is egy dió marad, az is a majomé. Legalább hány dió volt eredetileg? (A fejtörőt Ben Ames Williams 1926-os <em>Coconuts</em> című novellája tette híressé; ott a reggeli osztozkodásnál nem marad dió. Ez a régebbi változat.)</p>
+  <div class="check" data-answer="15621" data-unit="dió"></div>
+  <details class="hint"><p>Ha a kupacban $N$ dió van, egy éjszakai osztozkodás után ${4(N - 1)/5}$ marad. Nézd meg, mi történik az $N + 4$ mennyiséggel! (Melyik „dió­szám” nem változna az osztozkodástól?)</p></details>
+  <details class="solution"><p>Legyen $N_0$ az eredeti diószám, és $N_i$ az $i$-edik osztozkodás után maradt mennyiség ($i = 1, \ldots, 5$). A feltételek: $N_i \equiv 1 \pmod 5$ minden $i = 0, 1, \ldots, 5$ esetén (öt éjszakai és egy reggeli osztás), és $N_{i+1} = {4(N_i - 1)/5}$.</p>
+  <p><strong>Hogyan jöhetünk rá?</strong> Az ${N \mapsto 4(N - 1)/5}$ hozzárendelésnek van egy „fixpontja”:
+  $$N = -4:\quad \frac{4\,(-4-1)}{5} = -4.$$
+  Ezért érdemes a $-4$-től mért eltérést figyelni, azaz az $M_i = N_i + 4$ számokat:
+  $$\begin{aligned}M_{i+1} &= \frac{4(N_i - 1)}{5} + 4\\[6pt] &= \frac{4(N_i + 4)}{5} = \frac45\, M_i.\end{aligned}$$
+  A feltétel $N_i \equiv 1 \pmod 5$ pedig azt jelenti, hogy $5 \mid M_i$.</p>
+  <p>Ha a feltételek teljesülnek, akkor minden $M_i$ egész, és
+  $$M_5 = \frac{4^5}{5^5}\,M_0, \quad\text{azaz}\quad 5^5 M_5 = 4^5 M_0.$$
+  Mivel $5 \mid M_5$, a bal oldal osztható $5^6$-nal, tehát $5^6 \mid 4^5 M_0$. A $4^5$ és az $5^6$ prímtényezős felbontásában nincs közös prím, így $\lnko(5^6;\,4^5) = 1$, és ezért $5^6 \mid M_0$. Tehát $N_0 + 4 \ge 5^6 = 15\,625$, azaz $N_0 \ge 15\,621$.</p>
+  <p>Fordítva, $N_0 = 15\,621$ esetén $M_0 = 5^6$, és $M_i = 4^i \cdot 5^{6-i}$ minden $i \le 5$-re egész és $5$-tel osztható, így minden osztozkodás rendben lezajlik. A kupacok mérete: $15\,621 \to 12\,496 \to 9\,996 \to 7\,996 \to 6\,396 \to 5\,116$, és reggel $5\,116 = 5 \cdot 1023 + 1$ ✓. A válasz: legalább $15\,621$ dió volt.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="bizonyítás">
+  <p>Legyen $m \ge 2$ egész, és legyen $\{r_1, \ldots, r_m\}$ és $\{s_1, \ldots, s_m\}$ két teljes maradékrendszer modulo $m$.</p>
+  <p>(a) Bizonyítsd be, hogy ha $m$ páros, akkor az $\{r_1 + s_1, r_2 + s_2, \ldots, r_m + s_m\}$ számok nem alkothatnak teljes maradékrendszert modulo $m$ (akárhogyan is számozzuk meg a két rendszer elemeit)!</p>
+  <p>(b) Mutasd meg, hogy páratlan $m$ esetén alkothatnak!</p>
+  <details class="hint"><p>Mennyi egy teljes maradékrendszer elemeinek összege modulo $m$?</p></details>
+  <details class="solution"><p><em>Segédállítás.</em> Bármely teljes maradékrendszer elemeinek összege modulo $m$ kongruens a $0 + 1 + \ldots + (m-1) = \frac{m(m-1)}{2}$ számmal. Ugyanis minden elem pontosan egy $0$ és $m - 1$ közötti számmal kongruens, és mindegyik ilyen szám pontosan egy elemhez tartozik; a kongruenciákat összeadva adódik az állítás.</p>
+  <p>(a) Legyen $m = 2n$. Ekkor
+  $$\begin{aligned}\frac{m(m-1)}{2} &= n(2n - 1) = 2n^2 - n\\[6pt] &\equiv -n \equiv n \pmod{2n}.\end{aligned}$$
+  Tehát $\sum r_i \equiv n$ és $\sum s_i \equiv n$, így $\sum (r_i + s_i) \equiv 2n \equiv 0 \pmod m$. Ha az $r_i + s_i$ számok teljes maradékrendszert alkotnának, összegük a segédállítás szerint $n$-nel volna kongruens. De $0 \lt n \lt 2n$, így $n \not\equiv 0 \pmod{2n}$ – ellentmondás.</p>
+  <p>(b) Ha $m$ páratlan, legyen $r_i = s_i = i - 1$ ($i = 1, \ldots, m$). Ekkor $r_i + s_i = 2(i - 1)$, és mivel $\lnko(2;\,m) = 1$, a teljes maradékrendszer lineáris képéről szóló tétel szerint $\{0, 2, 4, \ldots, 2(m-1)\}$ teljes maradékrendszer. Például $m = 5$: $\{0, 2, 4, 6, 8\}$, a maradékok $0, 2, 4, 1, 3$ ✓.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="Wolstenholme, 1862">
+  <p>Legyen $p \ge 5$ prím. Bizonyítsd be, hogy ha az
+  $$1 + \frac{1}{2^2} + \frac{1}{3^2} + \ldots + \frac{1}{(p-1)^2}$$
+  összeget tovább nem egyszerűsíthető tört alakban írjuk fel, akkor a számlálója osztható $p$-vel! Miért kell a $p \ge 5$ feltétel?</p>
+  <details class="hint"><p>Kövesd a harmonikus összegről szóló kidolgozott példát! Szükséged lesz az $1^2 + 2^2 + \ldots + n^2 = \frac{n(n+1)(2n+1)}{6}$ képletre.</p></details>
+  <details class="solution"><p>Legyen $N = \left(1 \cdot 2 \cdot \ldots \cdot (p-1)\right)^2$ és $S = \sum_{k=1}^{p-1} \frac{N}{k^2}$; ezek egészek, és az összeg $\frac{S}{N}$. Mivel $k^2 \cdot \frac{N}{k^2} = N$, a $(k^{-1})^2$-nel szorozva $\frac{N}{k^2} \equiv N \cdot (k^{-1})^2 \pmod p$. Így
+  $$S \equiv N \cdot \sum_{k=1}^{p-1} (k^{-1})^2 \pmod p.$$
+  Az inverzek (az $1, \ldots, p - 1$ közül választva) ugyanezek a számok más sorrendben, ezért modulo $p$
+  $$\begin{aligned}\sum_{k=1}^{p-1} (k^{-1})^2 &\equiv \sum_{k=1}^{p-1} k^2\\[6pt] &= \frac{(p-1)\,p\,(2p-1)}{6}.\end{aligned}$$
+  Jelölje $T$ ezt az egész számot. Ekkor $6T = p\,(p-1)(2p-1)$, tehát $p \mid 6T$. Mivel $p \ge 5$ prím, $\lnko(p;\,6) = 1$, így $p \mid T$. Ezért $p \mid S$.</p>
+  <p>Ha $\frac{S}{N} = \frac{A}{B}$ a tovább nem egyszerűsíthető alak, akkor $SB = AN$, így $p \mid AN$. Az $N$ prímtényezői mind kisebbek $p$-nél, tehát $\lnko(p;\,N) = 1$, és ezért $p \mid A$.</p>
+  <p>A $p \ge 5$ feltétel azért kell, mert a $6$-tal való osztásnál használtuk, hogy $p \nmid 6$. Valóban, $p = 3$-ra az összeg $1 + \frac14 = \frac54$, és $3 \nmid 5$. (És $p = 2$-re az összeg egyszerűen $1 = \frac11$, a számláló nem osztható $2$-vel.) ($p = 5$-re $1 + \frac14 + \frac19 + \frac1{16} = \frac{205}{144}$, és $205 = 5 \cdot 41$ ✓.)</p></details>
+</div>
+
+<div class="box summary">
+  <ul>
+    <li>Az $ax \equiv b \pmod m$ <strong>lineáris kongruencia</strong> ugyanaz, mint az $ax + my = b$ diofantoszi egyenlet $x$-re nézve. Pontosan akkor oldható meg, ha $d = \lnko(a;\,m) \mid b$, és ekkor modulo $m$ pontosan <strong>$d$ megoldása</strong> van, amelyek egyetlen maradékosztályt alkotnak modulo $\frac{m}{d}$.</li>
+    <li>Megoldás: osszuk el $a$-t, $b$-t <em>és</em> $m$-et $d$-vel, majd szorozzunk az új együttható inverzével. Csak a modulushoz relatív prím számmal szabad szorozni vagy egyszerűsíteni (a modulus megtartásával).</li>
+    <li>A <strong>moduláris inverz</strong>: $a a^{-1} \equiv 1 \pmod m$. Pontosan akkor létezik, ha $\lnko(a;\,m) = 1$, és modulo $m$ egyértelmű. Prím modulusnál minden nem nulla maradéknak van inverze. Az euklideszi algoritmussal kereshető meg (elég az $a$ együtthatóját követni), kis számoknál ügyes szorzóval vagy a jobb oldal eltolásával.</li>
+    <li><strong>Teljes maradékrendszer:</strong> minden osztályból pontosan egy elem; $m$ páronként inkongruens szám mindig az. <strong>Redukált maradékrendszer:</strong> az $m$-hez relatív prím osztályok mindegyikéből pontosan egy elem.</li>
+    <li>Ha $\lnko(a;\,m) = 1$, akkor $x \mapsto ax + c$ a teljes, $x \mapsto ax$ és $x \mapsto x^{-1}$ a redukált maradékrendszert <strong>permutálja</strong>. Ez összegek, szorzatok kétféle kiszámítására ad lehetőséget.</li>
+    <li><strong>Kongruenciarendszerek:</strong> egy ismeretlen esetén behelyettesítéssel ($x = m_1 k + r_1$), két ismeretlen és prím modulus esetén kiküszöböléssel vezetjük vissza egyetlen lineáris kongruenciára.</li>
+  </ul>
+</div>
+
+</main>
+</body>
+</html>

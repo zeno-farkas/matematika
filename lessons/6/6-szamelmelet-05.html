@@ -1,0 +1,599 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Osztók száma, osztóösszeg, multiplikatív függvények</title>
+<link rel="stylesheet" href="../../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../vendor/jsxgraph/jsxgraph.css">
+<link rel="stylesheet" href="../../assets/css/main.css">
+<script defer src="../../vendor/katex/katex.min.js"></script>
+<script defer src="../../vendor/katex/contrib/auto-render.min.js"></script>
+<script defer src="../../vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../../curriculum/curriculum.js"></script>
+<script defer src="../../assets/js/app.js"></script>
+</head>
+<body data-lesson="6-szamelmelet-05">
+<main class="lesson">
+
+<h1>Osztók száma, osztóösszeg, multiplikatív függvények</h1>
+<p class="lead">Egy szám osztóiról három kérdést teszünk fel: hány van belőlük, mennyi az összegük és mennyi a szorzatuk. Két ötlet visz végig a leckén: az osztók párosítása ($d \leftrightarrow n/d$) és a multiplikativitás, amely minden számolást prímhatványokra vezet vissza. A végén megtaláljuk az összes páros tökéletes számot (Eukleidész–Euler-tétel), és versenyfeladatokat oldunk meg.</p>
+
+<h2>Miért érdekes?</h2>
+<p>A $6$ osztói $1, 2, 3, 6$. A $6$-nál kisebbek összege $1 + 2 + 3 = 6$, éppen maga a szám. A $28$ is ilyen: $1 + 2 + 4 + 7 + 14 = 28$. Az ókori görögök az ilyen számokat <em>tökéletes</em> számoknak nevezték. A következő kettő már jóval nagyobb, a $496$ és a $8128$. Van-e ezekben rendszer? Eukleidész Kr. e. 300 körül talált egy képletet, amely tökéletes számokat állít elő. Több mint kétezer évvel később Euler bebizonyította, hogy <em>minden</em> páros tökéletes szám ilyen alakú. A bizonyításhoz egyetlen eszköz kell: az osztóösszeg-függvény jó tulajdonsága, a multiplikativitás.</p>
+<p>A versenyfeladatokban az osztók gyakran rejtve jelennek meg. „Hány ajtó marad nyitva?” „Melyik szám egyenlő osztói számának négyzetével?” „Mennyi egy szám osztóinak szorzata?” Ezekhez nem kell minden alkalommal újra kitalálni valamit: néhány jól begyakorolt ötlet (párosítás, prímhatványokra bontás, becslés) a legtöbbjüket megoldja.</p>
+
+<h2>Ismétlés: az osztók száma</h2>
+<p>Ebben a leckében minden szám pozitív egész, és „osztó” mindig pozitív osztót jelent. A $\sum_{d \mid n}$ jelölést már az Euler-féle $\varphi$-függvénynél használtuk: az összegzés $n$ összes pozitív osztóján fut végig. A $\prod$ ugyanígy szorzatot jelöl.</p>
+<div class="box def" data-title="$d(n)$">
+  <p>Az $n$ pozitív osztóinak számát $d(n)$ jelöli. Például $d(1) = 1$, $d(7) = 2$, $d(12) = 6$.</p>
+</div>
+<p>A <a href="../4/4-szamelmelet-02.html">számelmélet alaptételénél</a> láttuk: ha $n = p_1^{\alpha_1} p_2^{\alpha_2} \cdots p_k^{\alpha_k}$ a kanonikus alak, akkor $n$ osztói pontosan a $p_1^{\beta_1} \cdots p_k^{\beta_k}$ számok, ahol $0 \le \beta_i \le \alpha_i$. Minden $\beta_i$-t $\alpha_i + 1$-féleképpen választhatunk, és különböző választások különböző osztókat adnak, ezért
+$$\begin{aligned} d(n) &= (\alpha_1 + 1)(\alpha_2 + 1) \cdots (\alpha_k + 1)\\ &= \prod_{i=1}^{k} (\alpha_i + 1). \end{aligned}$$
+Például $360 = 2^3 \cdot 3^2 \cdot 5$, így $d(360) = 4 \cdot 3 \cdot 2 = 24$.</p>
+<p>A képletből kiolvasható egy fontos tulajdonság. Ha $\lnko(m;\,n) = 1$, akkor $m$ és $n$ kanonikus alakjában nincs közös prím, így $mn$ kitevői az $m$ és az $n$ kitevőinek egyesítéséből állnak. Ezért
+$$d(mn) = d(m) \cdot d(n), \quad \text{ha } \lnko(m;\,n) = 1.$$
+Ha $m$ és $n$ nem relatív prímek, ez nem igaz: $d(4) = 3$, de $d(2) \cdot d(2) = 4$.</p>
+
+<table class="compact">
+  <thead><tr><th>$n$</th><th>$1$</th><th>$2$</th><th>$3$</th><th>$4$</th><th>$5$</th><th>$6$</th><th>$7$</th><th>$8$</th><th>$9$</th><th>$10$</th><th>$11$</th><th>$12$</th></tr></thead>
+  <tbody>
+    <tr><td>$d(n)$</td><td>$1$</td><td>$2$</td><td>$2$</td><td>$3$</td><td>$2$</td><td>$4$</td><td>$2$</td><td>$4$</td><td>$3$</td><td>$4$</td><td>$2$</td><td>$6$</td></tr>
+    <tr><td>$\sigma(n)$</td><td>$1$</td><td>$3$</td><td>$4$</td><td>$7$</td><td>$6$</td><td>$12$</td><td>$8$</td><td>$15$</td><td>$13$</td><td>$18$</td><td>$12$</td><td>$28$</td></tr>
+  </tbody>
+</table>
+<p>A második sorban már a lecke másik főszereplője áll: $\sigma(n)$, az osztók összege. (Hamarosan pontosan definiáljuk.) Figyeld meg: $d(n)$ a négyzetszámoknál ($1, 4, 9$) páratlan, máshol páros. Ennek okát az osztók párosítása mutatja meg.</p>
+
+<h2>Az osztók párosítása</h2>
+<p>Ha $d \mid n$, akkor $n/d$ is osztója $n$-nek, mert $d \cdot (n/d) = n$. Az osztókat tehát párba állíthatjuk: $d$ párja $n/d$, és $n/d$ párja megint $d$. A $36$ osztói például így állnak párba:
+$$1 \cdot 36, \quad 2 \cdot 18, \quad 3 \cdot 12, \quad 4 \cdot 9, \quad 6 \cdot 6.$$
+Egy pár két tagja közül az egyik legfeljebb $\sqrt n$, a másik legalább $\sqrt n$. Ha ugyanis $d \lt \sqrt n$, akkor $n/d \gt n/\sqrt n = \sqrt n$, és fordítva. Egy osztó pontosan akkor a saját párja, ha $d = n/d$, azaz $d^2 = n$, vagyis $d = \sqrt n$. Ilyen osztó csak akkor van, ha $n$ négyzetszám.</p>
+
+<div class="box def" data-title="osztók párosítása">
+  <p>Az $n$ osztóinak <strong>párosítása</strong> a $d \mapsto n/d$ hozzárendelés. Ez az osztók halmazának önmagára való bijekciója, és kétszer alkalmazva visszaad mindent: $n/(n/d) = d$. A $\sqrt n$-nél kisebb osztókat a $\sqrt n$-nél nagyobbakba viszi, és fordítva. Ha $n$ négyzetszám, a $\sqrt n$ osztó a helyén marad.</p>
+</div>
+
+<figure class="geo" data-bbox="-3.4,42.5,42.5,-3.4" data-axis="false" data-hint="Húzd a csúszkát! Mikor kerül osztópont a lila átlóra?">
+  <script type="text/geo">
+    const off = {fixed: true, highlight: false};
+    const S = b.create('slider', [[17, 39.5], [32, 39.5], [1, 36, 40]], {name: 'n', snapWidth: 1, precision: 0, withLabel: false});
+    const n = () => Math.round(S.Value());
+    b.create('text', [34, 39.5, () => 'n = ' + n()], Object.assign({fontSize: 15, anchorY: 'middle'}, off));
+    // nagyítás: a tábla mindig a [0; max(12, n)] tartományt mutatja, így kis n-nél sem zsúfolódnak össze a pontok
+    const M = () => Math.max(12, n());
+    const s = () => 36 / M();
+    const X = (v) => v * s();
+    const step = () => (M() <= 15 ? 1 : M() <= 30 ? 2 : 5);
+    // saját tengelyek, n-hez igazodó beosztással
+    b.create('arrow', [[0, 0], [41.8, 0]], Object.assign({strokeColor: C.muted, strokeWidth: 1}, off));
+    b.create('arrow', [[0, 0], [0, 38]], Object.assign({strokeColor: C.muted, strokeWidth: 1}, off));
+    for (let k = 1; k <= 40; k++) {
+      const vis = () => k % step() === 0 && X(k) <= 40.5;
+      const visY = () => vis() && X(k) <= 36.5;
+      b.create('segment', [[() => X(k), 0], [() => X(k), -0.6]], Object.assign({visible: vis, strokeColor: C.muted, strokeWidth: 1}, off));
+      b.create('segment', [[0, () => X(k)], [-0.6, () => X(k)]], Object.assign({visible: visY, strokeColor: C.muted, strokeWidth: 1}, off));
+      b.create('text', [() => X(k), -1.9, String(k)], Object.assign({visible: vis, fontSize: 11, anchorX: 'middle', anchorY: 'middle', strokeColor: C.muted}, off));
+      b.create('text', [-0.9, () => X(k), String(k)], Object.assign({visible: visY, fontSize: 11, anchorX: 'right', anchorY: 'middle', strokeColor: C.muted}, off));
+    }
+    b.create('segment', [[0, 0], [28, 28]], Object.assign({strokeColor: C.purple, strokeWidth: 1.2}, off));
+    b.create('functiongraph', [(x) => s() * s() * n() / x, () => s() * s() * n() / 42, 42], Object.assign({strokeColor: C.green, strokeWidth: 1.5}, off));
+    const R = () => Math.sqrt(n());
+    b.create('segment', [[() => X(R()), 0], [() => X(R()), () => X(R())]], Object.assign({strokeColor: C.red, dash: 1, strokeWidth: 1.5}, off));
+    b.create('text', [() => X(R()) + 0.5, 1.4, '√n'], Object.assign({fontSize: 14, strokeColor: C.red}, off));
+    for (let d = 1; d <= 40; d++) {
+      const isDiv = () => n() % d === 0;
+      const P = [() => X(d), () => X(n() / d)];
+      b.create('segment', [P, [() => X(n() / d), () => X(d)]],
+        Object.assign({visible: () => isDiv() && d * d < n(), strokeColor: C.muted, strokeWidth: 1, dash: 3}, off));
+      b.create('point', P, Object.assign({visible: () => isDiv() && d * d < n(), name: '', size: 3.5, color: C.blue}, off));
+      b.create('point', P, Object.assign({visible: () => isDiv() && d * d > n(), name: '', size: 3.5, color: C.orange}, off));
+      b.create('point', P, Object.assign({visible: () => isDiv() && d * d === n(), name: '', size: 5, color: C.red}, off));
+    }
+    const divs = () => { const r = []; for (let d = 1; d * d <= n(); d++) if (n() % d === 0) r.push(d + '·' + n() / d); return r; };
+    const dn = () => { let c = 0; for (let d = 1; d <= n(); d++) if (n() % d === 0) c++; return c; };
+    const sq = () => Number.isInteger(Math.sqrt(n()));
+    b.create('text', [11, 36.5, () => 'párok: ' + divs().join(', ')], Object.assign({fontSize: 14}, off));
+    b.create('text', [11, 33.5, () => 'd(n) = ' + dn() + (sq() ? ', páratlan' : ', páros')], Object.assign({fontSize: 14, strokeColor: C.blue}, off));
+    b.create('text', [11, 30.5, () => sq() ? n() + ' négyzetszám' : n() + ' nem négyzetszám'], Object.assign({fontSize: 14, strokeColor: C.muted}, off));
+  </script>
+  <figcaption>Az $n$ osztói a zöld $xy = n$ hiperbola rácspontjai: a $d$ osztónak a $(d;\,n/d)$ pont felel meg. A párosítás az $y = x$ átlóra (lila egyenes) való tükrözés; a szaggatott szakaszok az összetartozó párokat kötik össze. Kék: $d \lt \sqrt n$, narancs: $d \gt \sqrt n$, piros: $d = \sqrt n$. A tengelyek beosztása $n$-hez igazodik, így kis $n$-nél is jól látszanak a pontok. Állítsd be a $36$-ot, majd a $35$-öt és a $24$-et: piros pont csak négyzetszámnál van az átlón.</figcaption>
+</figure>
+
+<div class="box thm" data-title="mikor páratlan $d(n)$?">
+  <p>$d(n)$ pontosan akkor páratlan, ha $n$ négyzetszám.</p>
+</div>
+<div class="box proof">
+  <p>A párosítás az osztókat kételemű párokra és (négyzetszám esetén) egyetlen „magányos” osztóra, $\sqrt n$-re bontja. Ha $n$ nem négyzetszám, minden osztó egy kételemű párban van, így $d(n)$ páros. Ha $n$ négyzetszám, a párokon kívül pontosan egy osztó marad, így $d(n)$ páratlan.</p>
+  <p>(A kanonikus alakból is látszik: $\prod (\alpha_i + 1)$ pontosan akkor páratlan, ha minden $\alpha_i$ páros, azaz ha $n$ négyzetszám. A párosításos bizonyítás azonban nem használja a prímtényezős felbontást, és az ötlete sok más feladatban is működik.)</p>
+</div>
+<p>Ez a klasszikus ajtós feladat kulcsa (lásd <a href="../4/4-szamelmelet-02.html">A számelmélet alaptétele</a> leckét). Ott az $n$-edik ajtón $d(n)$-szer változtatnak, így a végén azok maradnak nyitva, amelyeknek a sorszáma négyzetszám. A $100$ ajtóból tehát $10$ marad nyitva.</p>
+
+<div class="box method" data-title="osztók gyors felsorolása">
+  <p>Az $n$ összes osztójának felsorolásához elég a $\sqrt n$-ig terjedő számokat kipróbálni. Minden talált $d \le \sqrt n$ osztó mellé azonnal felírjuk a párját, $n/d$-t is. Például $360$-nál $\sqrt{360} \approx 18{,}97$, így az $1, 2, \ldots, 18$ számokat kell megvizsgálni. A $d = 1, 2, 3, 4, 5, 6, 8, 9, 10, 12, 15, 18$ osztók és párjaik ($360, 180, 120, 90, 72, 60, 45, 40, 36, 30, 24, 20$) együtt kiadják mind a $24$ osztót.</p>
+</div>
+
+<h2>Az osztók szorzata</h2>
+<p>A párosítás az osztók szorzatát is azonnal megadja. A $36$-nál mindegyik pár szorzata $36$. Öt párunk van, de a $6 \cdot 6$ „pár” valójában egyetlen osztó, így az osztók szorzata $36^4 \cdot 6 = 6^9$. A következő tétel általánosan is kimondja ezt.</p>
+
+<div class="box thm" data-title="az osztók szorzata">
+  <p>Jelölje $P(n)$ az $n$ összes pozitív osztójának szorzatát. Ekkor
+  $$P(n)^2 = n^{d(n)},$$
+  azaz
+  $$P(n) = \sqrt{n^{d(n)}} = \bigl(\sqrt n\bigr)^{d(n)}.$$
+  Röviden: $P(n) = n^{d(n)/2}$. Ha $d(n)$ páros, ez közönséges egész kitevős hatvány. Ha $d(n)$ páratlan, akkor $n$ négyzetszám, és a kifejezést $(\sqrt n)^{d(n)}$-ként értjük, ami szintén egész szám.</p>
+</div>
+<div class="box proof">
+  <p>Írjuk fel a szorzatot kétszer: egyszer az osztókkal, egyszer a párjaikkal. Mivel $d \mapsto n/d$ bijekció az osztók halmazán, a két szorzat ugyanazokat a tényezőket tartalmazza, csak más sorrendben:
+  $$P(n) = \prod_{d \mid n} d = \prod_{d \mid n} \frac{n}{d}.$$
+  A kettőt összeszorozva minden $d$ osztóhoz egy $d \cdot \frac nd = n$ tényező tartozik:
+  $$P(n)^2 = \prod_{d \mid n} \Bigl(d \cdot \frac{n}{d}\Bigr) = n^{d(n)}.$$
+  Mivel $P(n) \gt 0$, ebből $P(n) = \sqrt{n^{d(n)}} = (\sqrt n)^{d(n)}$.</p>
+</div>
+<p>Ez a „kétszer összeadjuk, egyszer előre, egyszer visszafelé” fogás Gauss összegzési ötletének szorzatos változata. Ott $1 + 2 + \cdots + n$-et írtuk fel kétszer, itt az osztók szorzatát.</p>
+
+<div class="box example" data-title="osztók szorzata mint köbszám">
+  <p><strong>Feladat.</strong> Mely $n$ számokra igaz, hogy $n$ osztóinak szorzata $n^3$?</p>
+  <p><strong>Hogyan jöhetünk rá?</strong> A tétel a szorzatot $n$ hatványaként adja meg, így a feladat a $d(n)$-re vonatkozó feltétellé alakul.</p>
+  <p><strong>Megoldás.</strong> $P(n) = n^3$ azt jelenti, hogy $P(n)^2 = n^6$, azaz $n^{d(n)} = n^6$. Ha $n = 1$, ez teljesül ($1 = 1$). Ha $n \gt 1$, akkor $n$ különböző egész kitevőjű hatványai különbözők, így a kitevőknek egyezniük kell: $d(n) = 6$. A $6$ szorzat alakjai ($6$, illetve $2 \cdot 3$) szerint $n = p^5$ vagy $n = p^2 q$, ahol $p$ és $q$ különböző prímek.</p>
+  <p>A megoldások tehát: $n = 1$, valamint az $n = p^5$ és $n = p^2 q$ alakú számok. Például $12 = 2^2 \cdot 3$: osztói $1, 2, 3, 4, 6, 12$, a szorzatuk $1728 = 12^3$.</p>
+</div>
+
+<h2>Az osztóösszeg</h2>
+<div class="box def" data-title="$\sigma(n)$">
+  <p>Az $n$ pozitív osztóinak összegét $\sigma(n)$ jelöli (szigma):
+  $$\sigma(n) = \sum_{d \mid n} d.$$
+  Például $\sigma(12) = 1 + 2 + 3 + 4 + 6 + 12 = 28$, és ha $p$ prím, $\sigma(p) = p + 1$.</p>
+</div>
+<p>Nagy számoknál az osztók egyenkénti összeadása fáradságos. A $d(n)$-hez hasonlóan $\sigma(n)$-re is van képlet a kanonikus alakból. Először a prímhatványokat nézzük meg.</p>
+
+<div class="box lemma" data-title="prímhatvány osztóösszege">
+  <p>Ha $p$ prím és $a \ge 0$, akkor
+  $$\sigma(p^a) = 1 + p + p^2 + \cdots + p^a = \frac{p^{a+1} - 1}{p - 1}.$$</p>
+</div>
+<div class="box proof">
+  <p>A $p^a$ osztói a számelmélet alaptétele szerint $1, p, \ldots, p^a$. Az $x^{m} - 1 = (x - 1)(x^{m-1} + \cdots + x + 1)$ azonosság $x = p$, $m = a + 1$ választással
+  $$p^{a+1} - 1 = (p - 1)(1 + p + \cdots + p^a).$$
+  Ezt osztjuk $p - 1 \ge 1$-gyel.</p>
+</div>
+<p>Például $\sigma(8) = 1 + 2 + 4 + 8 = 15 = 2^4 - 1$, és $\sigma(9) = 1 + 3 + 9 = 13 = \dfrac{27 - 1}{2}$.</p>
+
+<h3>Miért szorzódnak az osztóösszegek?</h3>
+<p>Rendezzük táblázatba a $72 = 8 \cdot 9$ osztóit úgy, hogy az oszlopok a $8$ osztói, a sorok a $9$ osztói legyenek. Minden cellába a két fejléc szorzata kerül.</p>
+
+<figure class="svg">
+  <svg viewBox="0 0 440 236" role="img" aria-label="A 72 osztói táblázatban: oszlopok 1, 2, 4, 8, sorok 1, 3, 9; a sorösszegek 15, 45, 135, a teljes összeg 195 = 15 · 13">
+    <rect x="70" y="44" width="240" height="138" rx="4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.5"/>
+    <g stroke="var(--border)" stroke-width="1">
+      <line x1="130" y1="44" x2="130" y2="182"/><line x1="190" y1="44" x2="190" y2="182"/><line x1="250" y1="44" x2="250" y2="182"/>
+      <line x1="70" y1="90" x2="310" y2="90"/><line x1="70" y1="136" x2="310" y2="136"/>
+    </g>
+    <g font-size="17" text-anchor="middle" fill="currentColor">
+      <text x="38" y="28" fill="var(--fg-muted)">·</text>
+      <text x="100" y="30" fill="var(--def)" font-weight="bold">1</text>
+      <text x="160" y="30" fill="var(--def)" font-weight="bold">2</text>
+      <text x="220" y="30" fill="var(--def)" font-weight="bold">4</text>
+      <text x="280" y="30" fill="var(--def)" font-weight="bold">8</text>
+      <text x="38" y="73" fill="var(--thm)" font-weight="bold">1</text>
+      <text x="38" y="119" fill="var(--thm)" font-weight="bold">3</text>
+      <text x="38" y="165" fill="var(--thm)" font-weight="bold">9</text>
+      <text x="100" y="73">1</text><text x="160" y="73">2</text><text x="220" y="73">4</text><text x="280" y="73">8</text>
+      <text x="100" y="119">3</text><text x="160" y="119">6</text><text x="220" y="119">12</text><text x="280" y="119">24</text>
+      <text x="100" y="165">9</text><text x="160" y="165">18</text><text x="220" y="165">36</text><text x="280" y="165">72</text>
+    </g>
+    <g font-size="15" fill="currentColor">
+      <text x="322" y="30" fill="var(--fg-muted)">sorösszeg</text>
+      <text x="322" y="73">1 · 15 = 15</text>
+      <text x="322" y="119">3 · 15 = 45</text>
+      <text x="322" y="165">9 · 15 = 135</text>
+    </g>
+    <text x="220" y="220" font-size="16" text-anchor="middle" fill="var(--def)" font-weight="bold">σ(72) = (1 + 3 + 9) · 15 = 13 · 15 = 195</text>
+  </svg>
+  <figcaption>A $72$ osztói a $8$ és a $9$ egy-egy osztójának szorzatai. Minden sor összege a sor fejlécének ($1$, $3$ vagy $9$) és a $\sigma(8) = 15$-nek a szorzata, így a teljes összeg $\sigma(9) \cdot \sigma(8)$.</figcaption>
+</figure>
+
+<p>A táblázat azért működik, mert a $72$ minden osztója <em>pontosan egyféleképpen</em> áll elő „egy $8$-osztó szorozva egy $9$-osztóval” alakban. Ez a kulcs, ezt mondjuk ki általánosan.</p>
+
+<div class="box lemma" data-title="relatív prímek szorzatának osztói">
+  <p>Legyen $\lnko(m;\,n) = 1$. Ekkor a
+  $$(d_1, d_2) \mapsto d_1 d_2, \qquad d_1 \mid m,\ d_2 \mid n$$
+  hozzárendelés bijekció az $m$ osztóiból és az $n$ osztóiból képzett rendezett párok halmaza (a két osztóhalmaz Descartes-szorzata) és $mn$ osztóinak halmaza között.</p>
+</div>
+<div class="box proof">
+  <p><em>Jól definiált:</em> ha $d_1 \mid m$ és $d_2 \mid n$, akkor $d_1 d_2 \mid mn$.</p>
+  <p><em>Szürjektív:</em> legyen $e \mid mn$. Az $m$ és az $n$ kanonikus alakjában nincs közös prím. Írjuk $e$-t $e = d_1 d_2$ alakba, ahol $d_1$ az $e$ felbontásának az $m$ prímjeihez, $d_2$ pedig az $n$ prímjeihez tartozó része. ($e$ minden prímje osztja $mn$-et, tehát $m$ vagy $n$ prímje, és a kettő közül pontosan az egyiké.) Egy $m$-beli $p$ prím kitevője $e$-ben legfeljebb akkora, mint $mn$-ben, ami ugyanannyi, mint $m$-ben. Így $d_1 \mid m$, és ugyanígy $d_2 \mid n$.</p>
+  <p><em>Injektív:</em> ha $d_1 d_2 = d_1' d_2'$, ahol $d_1, d_1' \mid m$ és $d_2, d_2' \mid n$, akkor a számelmélet alaptétele szerint a két oldalon minden prím kitevője ugyanaz. Az $m$ prímjei csak $d_1$-ben, illetve $d_1'$-ben szerepelnek, így $d_1 = d_1'$, és ugyanígy $d_2 = d_2'$.</p>
+</div>
+
+<div class="box thm" data-title="$\sigma$ multiplikatív">
+  <p>Ha $\lnko(m;\,n) = 1$, akkor $\sigma(mn) = \sigma(m) \cdot \sigma(n)$.</p>
+</div>
+<div class="box proof">
+  <p>A segédtétel szerint $mn$ osztói pontosan a $d_1 d_2$ szorzatok ($d_1 \mid m$, $d_2 \mid n$), mindegyik egyszer. Ezért
+  $$\begin{aligned} \sigma(mn) &= \sum_{d_1 \mid m}\ \sum_{d_2 \mid n} d_1 d_2\\ &= \Bigl(\sum_{d_1 \mid m} d_1\Bigr)\Bigl(\sum_{d_2 \mid n} d_2\Bigr)\\ &= \sigma(m)\,\sigma(n). \end{aligned}$$
+  A középső lépés a széttagolás: két összeg szorzatát kifejtve minden tagot minden taggal szorzunk. Pontosan ezt mutatta a táblázat.</p>
+</div>
+
+<div class="box cor" data-title="$\sigma(n)$ képlete">
+  <p>Ha $n = p_1^{\alpha_1} \cdots p_k^{\alpha_k}$ a kanonikus alak, akkor
+  $$\sigma(n) = \prod_{i=1}^{k} \sigma\bigl(p_i^{\alpha_i}\bigr) = \prod_{i=1}^{k} \frac{p_i^{\alpha_i + 1} - 1}{p_i - 1}.$$</p>
+</div>
+<div class="box proof">
+  <p>A különböző prímek hatványai páronként relatív prímek, így a tételt $k - 1$-szer alkalmazva (indukcióval a prímek számára) $\sigma(n) = \sigma(p_1^{\alpha_1}) \cdots \sigma(p_k^{\alpha_k})$. Ezután a prímhatványok osztóösszegére vonatkozó segédtételt alkalmazzuk.</p>
+</div>
+
+<div class="box example" data-title="$\sigma(360)$">
+  <p>$360 = 2^3 \cdot 3^2 \cdot 5$, így
+  $$\begin{aligned} \sigma(360) &= \frac{2^4 - 1}{1} \cdot \frac{3^3 - 1}{2} \cdot \frac{5^2 - 1}{4}\\ &= 15 \cdot 13 \cdot 6 = 1170. \end{aligned}$$
+  Ellenőrzésként a párosításos felsorolásból: a $12$ kis osztó összege $93$, a $12$ nagyé $1077$, együtt $1170$. A képlet tehát a $24$ osztó összeadása helyett három kis szorzással adja az eredményt.</p>
+</div>
+
+<div class="box warn" data-title="a multiplikativitás csak relatív prímekre igaz">
+  <p>$\sigma(4) = 7$, de $\sigma(2) \cdot \sigma(2) = 9$. A $4 = 2 \cdot 2$ felbontásban a két tényező nem relatív prím, így a segédtétel nem alkalmazható. A $(d_1, d_2)$ párok $(1,1)$, $(1,2)$, $(2,1)$, $(2,2)$, a szorzatuk $1, 2, 2, 4$: a $2$ kétszer is előáll, ezért $\sigma(2)\sigma(2) = 1 + 2 + 2 + 4 = 9$ túlszámol. Az osztóösszeget mindig a <em>prímhatványokra</em> bontásból számoljuk, nem tetszőleges szorzattá bontásból.</p>
+</div>
+
+<h2>Multiplikatív függvények</h2>
+<p>A $d$, a $\sigma$ és az Euler-féle $\varphi$ ugyanazt a viselkedést mutatja: relatív prím számok szorzatán az értékük szorzódik. Ennek a közös tulajdonságnak nevet adunk.</p>
+
+<div class="box def" data-title="multiplikatív függvény">
+  <p>A pozitív egészeken értelmezett $f$ függvény (számelméleti függvény) <strong>multiplikatív</strong>, ha $f(1) = 1$, és minden relatív prím $m, n$ párra
+  $$f(mn) = f(m)\,f(n).$$
+  Ha ez <em>minden</em> $m, n$ párra teljesül (a relatív prímség feltétele nélkül is), akkor $f$ <strong>teljesen multiplikatív</strong>.</p>
+</div>
+<ul>
+  <li>Teljesen multiplikatív például az $f(n) = 1$ állandó függvény, az $f(n) = n$, és általában az $f(n) = n^k$ (rögzített $k$ mellett), mert $(mn)^k = m^k n^k$.</li>
+  <li>Multiplikatív, de nem teljesen multiplikatív a $d$, a $\sigma$ és a $\varphi$: $d(4) = 3 \ne 4$, $\sigma(4) = 7 \ne 9$, $\varphi(4) = 2 \ne 1 = \varphi(2)^2$.</li>
+  <li>Multiplikatív függvények szorzata és hányadosa is multiplikatív (ha a nevező sehol sem nulla). Például $d(n)/n$ vagy $d(n)^2/n$ multiplikatív. Ezt a becsléseknél ki fogjuk használni.</li>
+</ul>
+<p>(Az $f(1) = 1$ feltétel szinte magától teljesül: $\lnko(1;\,1) = 1$, így $f(1) = f(1)^2$, tehát $f(1)$ értéke $0$ vagy $1$. A $0$ esetén $f(n) = f(n \cdot 1) = f(n) f(1) = 0$ minden $n$-re, ezt az érdektelen esetet zárja ki a definíció.)</p>
+
+<div class="box thm" data-title="a prímhatványok döntenek">
+  <p>Egy multiplikatív függvényt egyértelműen meghatároznak a prímhatványokon felvett értékei: ha $n = p_1^{\alpha_1} \cdots p_k^{\alpha_k}$, akkor
+  $$f(n) = f\bigl(p_1^{\alpha_1}\bigr) \cdots f\bigl(p_k^{\alpha_k}\bigr).$$</p>
+</div>
+<div class="box proof">
+  <p>A $p_1^{\alpha_1}$ és a $p_2^{\alpha_2} \cdots p_k^{\alpha_k}$ relatív prímek, így $f(n) = f(p_1^{\alpha_1})\, f(p_2^{\alpha_2} \cdots p_k^{\alpha_k})$. Ezt ismételve (indukcióval $k$-ra) kapjuk az állítást.</p>
+</div>
+
+<p>A $d$ és a $\sigma$ multiplikativitását ugyanazzal az érvvel láttuk be. Ez nem véletlen: mindkettő egy multiplikatív függvény „osztókon vett összege”. A $d(n) = \sum_{d \mid n} 1$ az állandó $1$ függvényből, a $\sigma(n) = \sum_{d \mid n} d$ az $f(n) = n$ függvényből keletkezik. Az általános tétel egyszerre mindkettőt elintézi.</p>
+
+<div class="box thm" data-title="osztókon vett összeg">
+  <p>Ha $f$ multiplikatív, akkor az
+  $$F(n) = \sum_{d \mid n} f(d)$$
+  függvény is multiplikatív.</p>
+</div>
+<div class="box proof">
+  <p>$F(1) = f(1) = 1$. Legyen $\lnko(m;\,n) = 1$. A segédtétel szerint $mn$ osztói pontosan egyszer állnak elő $d_1 d_2$ alakban ($d_1 \mid m$, $d_2 \mid n$). Mivel $d_1 \mid m$ és $d_2 \mid n$, ezek is relatív prímek, így $f(d_1 d_2) = f(d_1) f(d_2)$. Ezért
+  $$\begin{aligned} F(mn) &= \sum_{d_1 \mid m}\ \sum_{d_2 \mid n} f(d_1)\, f(d_2)\\ &= F(m)\, F(n). \end{aligned}$$</p>
+</div>
+<p>Következmények: $f = 1$ esetén $F = d$, $f(n) = n$ esetén $F = \sigma$. Az $f(n) = n^2$ választás új függvényt ad, az osztók négyzetösszegét. Ez is multiplikatív, és $\sum_{d \mid p^a} d^2 = 1 + p^2 + \cdots + p^{2a}$. A $\varphi$-függvénynél tanult $\sum_{d \mid n} \varphi(d) = n$ összefüggés is beleillik a képbe: a bal oldal a tétel szerint multiplikatív, és a jobb oldal, az $n \mapsto n$ függvény is az.</p>
+
+<div class="box method" data-title="multiplikatív függvények a feladatokban">
+  <ol>
+    <li><strong>Bontsd prímhatványokra!</strong> Egy $f(n) = \ldots$ alakú feltétel multiplikatív $f$ esetén a prímhatványokra vonatkozó kis feltételekre esik szét. Ezeket egyenként vizsgáljuk.</li>
+    <li><strong>Számold ki a prímhatványokon!</strong> $d(p^a) = a + 1$, $\sigma(p^a) = 1 + p + \cdots + p^a$, $\varphi(p^a) = p^a - p^{a-1}$.</li>
+    <li><strong>Becsülj tényezőnként!</strong> Ha egy nemnegatív értékű multiplikatív kifejezés minden $p^a$ ($a \ge 1$) prímhatványon legfeljebb $c_p$, ahol $c_p \ge 1$, akkor az egészre a $c_p$ értékek szorzata a korlát. (A $c_p \ge 1$ azért kell, mert az $n$-ben nem szereplő prímek tényezője $f(1) = 1$; elég azokat a prímeket nézni, amelyeknél $c_p \gt 1$.) Az egyenlőség csak akkor áll, ha minden tényezőnél egyenlőség van.</li>
+  </ol>
+</div>
+
+<h2>Tökéletes számok</h2>
+<p>Egy szám önmagánál kisebb osztóinak összege $\sigma(n) - n$. Ezt hasonlítjuk össze $n$-nel.</p>
+<div class="box def" data-title="tökéletes, hiányos, bővelkedő szám">
+  <p>Az $n$ <strong>tökéletes szám</strong>, ha $\sigma(n) = 2n$, azaz ha az $n$-nél kisebb osztóinak összege éppen $n$. Ha $\sigma(n) \lt 2n$, akkor $n$ <strong>hiányos</strong>, ha $\sigma(n) \gt 2n$, akkor <strong>bővelkedő</strong> szám.</p>
+</div>
+<p>Például $\sigma(6) = 12$ és $\sigma(28) = 56$, tehát ezek tökéletesek. A $12$ bővelkedő ($\sigma(12) = 28 \gt 24$), minden prím hiányos ($\sigma(p) = p + 1 \lt 2p$).</p>
+<p>Hasznos átfogalmazás: a párosítás miatt $\sigma(n) = \sum_{d \mid n} \frac{n}{d}$, így
+$$\frac{\sigma(n)}{n} = \sum_{d \mid n} \frac{1}{d}.$$
+Tehát $n$ pontosan akkor tökéletes, ha osztói reciprokainak összege $2$. A $6$-nál: $1 + \frac12 + \frac13 + \frac16 = 2$.</p>
+
+<p>A tökéletes számok mögött egy különleges prímcsalád áll.</p>
+<div class="box lemma" data-title="Mersenne-prímek">
+  <p>Ha $2^m - 1$ prím, akkor $m$ is prím. Az ilyen prímeket <strong>Mersenne-prímeknek</strong> nevezzük.</p>
+</div>
+<div class="box proof">
+  <p>Kontrapozícióval: ha $m = ab$, $1 \lt a \lt m$, akkor az $x^b - 1 = (x - 1)(x^{b-1} + \cdots + 1)$ azonosság $x = 2^a$ választással mutatja, hogy $2^a - 1 \mid 2^{ab} - 1 = 2^m - 1$. Itt $1 \lt 2^a - 1 \lt 2^m - 1$, így $2^m - 1$ összetett. Ha pedig $m = 1$, akkor $2^1 - 1 = 1$ nem prím.</p>
+</div>
+<div class="box warn" data-title="a megfordítás nem igaz">
+  <p>Prím $m$-re $2^m - 1$ nem mindig prím. $2^2 - 1 = 3$, $2^3 - 1 = 7$, $2^5 - 1 = 31$, $2^7 - 1 = 127$ prímek, de $2^{11} - 1 = 2047 = 23 \cdot 89$ összetett.</p>
+</div>
+
+<div class="box thm" data-title="Eukleidész–Euler-tétel">
+  <p>Egy páros $n$ szám pontosan akkor tökéletes, ha
+  $$n = 2^{p-1}\,(2^p - 1),$$
+  ahol $2^p - 1$ prím (és így $p$ is prím).</p>
+</div>
+<div class="box proof" data-title="Eukleidész iránya: a képlet tökéletes számot ad">
+  <p>Legyen $q = 2^p - 1$ prím és $n = 2^{p-1} q$. Mivel $q$ páratlan, $\lnko(2^{p-1};\,q) = 1$, így a multiplikativitás szerint
+  $$\begin{aligned} \sigma(n) &= \sigma\bigl(2^{p-1}\bigr)\,\sigma(q) = (2^p - 1)(q + 1)\\ &= q \cdot 2^p = 2n. \end{aligned}$$</p>
+</div>
+<div class="box proof" data-title="Euler iránya: minden páros tökéletes szám ilyen">
+  <p>Legyen $n$ páros tökéletes szám. Írjuk fel $n = 2^k m$ alakban, ahol $k \ge 1$ és $m$ páratlan. A multiplikativitás szerint
+  $$\sigma(n) = \sigma(2^k)\,\sigma(m) = (2^{k+1} - 1)\,\sigma(m),$$
+  a tökéletesség miatt pedig $\sigma(n) = 2n = 2^{k+1} m$. Így
+  $$(2^{k+1} - 1)\,\sigma(m) = 2^{k+1}\, m.$$
+  A $2^{k+1} - 1$ és a $2^{k+1}$ szomszédos számok, tehát relatív prímek. Mivel $2^{k+1} - 1$ osztja a jobb oldalt, osztja $m$-et is. Legyen $m = (2^{k+1} - 1)\, t$. Visszahelyettesítve és $2^{k+1} - 1$-gyel osztva
+  $$\sigma(m) = 2^{k+1} t = (2^{k+1} - 1)t + t = m + t.$$
+  Most jön a döntő ötlet. Az $m$-nek $m$ és $t$ is osztója, és $t \lt m$, mert $2^{k+1} - 1 \ge 3$. Ha $t \gt 1$ volna, akkor $1$, $t$ és $m$ három különböző osztója lenne $m$-nek, és $\sigma(m) \ge 1 + t + m \gt m + t$ következne, ellentmondás. Tehát $t = 1$, és $\sigma(m) = m + 1$. Ez azt jelenti, hogy $m$-nek csak $1$ és $m$ az osztója, vagyis $m$ prím. Így $m = 2^{k+1} - 1$ prím, és $p = k + 1$ jelöléssel $n = 2^{p-1}(2^p - 1)$.</p>
+</div>
+
+<table class="compact">
+  <thead><tr><th>$p$</th><th>$2^p - 1$</th><th>tökéletes szám</th></tr></thead>
+  <tbody>
+    <tr><td>$2$</td><td>$3$</td><td>$2 \cdot 3 = 6$</td></tr>
+    <tr><td>$3$</td><td>$7$</td><td>$4 \cdot 7 = 28$</td></tr>
+    <tr><td>$5$</td><td>$31$</td><td>$16 \cdot 31 = 496$</td></tr>
+    <tr><td>$7$</td><td>$127$</td><td>$64 \cdot 127 = 8128$</td></tr>
+    <tr><td>$13$</td><td>$8191$</td><td>$4096 \cdot 8191 = 33\,550\,336$</td></tr>
+  </tbody>
+</table>
+
+<div class="box note" data-title="hogyan jöhetünk rá Euler ötletére?">
+  <p>A bizonyítás két lépésből áll, és mindkettő általános módszer. <em>(1) Relatív prím tényezők szétválasztása:</em> az $(2^{k+1} - 1)\sigma(m) = 2^{k+1} m$ egyenletben a bal oldali tényező relatív prím a jobb oldali $2$-hatványhoz, így „át kell mennie” $m$-be. <em>(2) Becslés az osztóösszegre:</em> ha egy számnak ismerünk néhány különböző osztóját, az osztóösszeg legalább ezek összege. Itt a $\sigma(m) = m + t$ egyenlőség azt mondja, hogy $m$-nek az $m$-en és a $t$-n kívül nincs más osztója. Ez csak $t = 1$ és $m$ prím esetén lehet.</p>
+</div>
+
+<div class="box history">
+  <p>Eukleidész az <em>Elemek</em> IX. könyvének 36. tételében bizonyította, hogy a $2^{p-1}(2^p - 1)$ alakú számok tökéletesek, ha $2^p - 1$ prím. A megfordítást Euler bizonyította a 18. században (az írás csak halála után jelent meg). Marin Mersenne francia szerzetes a 17. században listát közölt arról, hogy szerinte mely $p$ kitevőkre prím $2^p - 1$. A lista hibás volt, de a név rajta ragadt ezeken a prímeken. 2024 végéig $52$ Mersenne-prímet (így $52$ páros tökéletes számot) ismertünk. Közülük a legnagyobbat, a $2^{136\,279\,841} - 1$-et, 2024-ben találták meg egy önkéntesekből álló számítógépes hálózattal. Ez egyben az akkor ismert legnagyobb prím volt.</p>
+</div>
+
+<details class="more"><summary>Kitekintés: páratlan tökéletes számok és barátságos számok</summary>
+  <p>Ma sem tudjuk, létezik-e <strong>páratlan</strong> tökéletes szám. Számítógépes keresések szerint ha van, akkor rendkívül nagy, és sok szigorú feltételnek kell megfelelnie. Ezek közül a legrégebbi Euleré, ezt a 12. feladatban magad is bebizonyíthatod. Az sem ismert, hogy végtelen sok Mersenne-prím (vagyis végtelen sok páros tökéletes szám) van-e.</p>
+  <p>Rokon fogalom a <em>barátságos számpár</em>: két szám, amelyek közül mindegyiknek a nála kisebb osztóinak összege a másik szám. Ilyen a $220$ és a $284$, mert $\sigma(220) - 220 = 284$ és $\sigma(284) - 284 = 220$, azaz $\sigma(220) = \sigma(284) = 504$.</p>
+</details>
+
+<h2>Becslések</h2>
+<p>Hány osztója lehet egy számnak legfeljebb? A párosításból egyszerű, de sokszor elegendő korlát adódik.</p>
+<div class="box thm" data-title="$d(n) \le 2\sqrt n$">
+  <p>Minden pozitív egész $n$-re $d(n) \le 2\sqrt n$. Ha $n$ négyzetszám, akkor $d(n) \le 2\sqrt n - 1$.</p>
+</div>
+<div class="box proof">
+  <p>Legyen $k$ a $\sqrt n$-nél nem nagyobb osztók száma. Ezek a pozitív egészek $1, 2, \ldots$ közül valók, és legfeljebb $\sqrt n$ nagyságúak. Legfeljebb $\sqrt n$ darab ilyen pozitív egész van, így $k \le \sqrt n$. A párosítás minden $\sqrt n$-nél nagyobb osztót egy $\sqrt n$-nél kisebbhez rendel, különbözőket különbözőkhöz. Így a nagy osztók száma legfeljebb $k$, és $d(n) \le 2k \le 2\sqrt n$. Ha $n$ négyzetszám, a $\sqrt n$ osztónak nincs nagy párja, ezért a nagy osztók száma $k - 1$, és $d(n) = 2k - 1 \le 2\sqrt n - 1$.</p>
+</div>
+<p>A korlát nem éles, valójában $d(n) \le \sqrt{3n}$ is igaz, egyenlőséggel csak $n = 12$-re (ezt a 11. feladatban bizonyítjuk be). Nagy $n$-re pedig $d(n)$ sokkal kisebb $\sqrt n$-nél: például $d(10^6) = 49$, miközben $\sqrt{10^6} = 1000$. A $2\sqrt n$-es korlát mégis gyakran elég. Arra jó, hogy egy $d(n)$-re felírt egyenletnél véges sok esetre szűkítsük a keresést.</p>
+
+<div class="box example" data-title="$d(n) = n/3$">
+  <p><strong>Feladat.</strong> Mely $n$ pozitív egészekre teljesül $d(n) = \dfrac{n}{3}$?</p>
+  <p><strong>Hogyan jöhetünk rá?</strong> A bal oldal „lassan”, a jobb oldal „gyorsan” nő. Ha a kettőt egy becsléssel szembeállítjuk, csak kis $n$ marad.</p>
+  <p><strong>Megoldás.</strong> A becslés szerint $\dfrac n3 = d(n) \le 2\sqrt n$, azaz $\sqrt n \le 6$, $n \le 36$. Emellett $3 \mid n$. A $36$-ig terjedő $3$-mal osztható számokat végignézve:</p>
+  <table class="compact">
+    <thead><tr><th>$n$</th><th>$3$</th><th>$6$</th><th>$9$</th><th>$12$</th><th>$15$</th><th>$18$</th></tr></thead>
+    <tbody>
+      <tr><td>$n/3$</td><td>$1$</td><td>$2$</td><td>$3$</td><td>$4$</td><td>$5$</td><td>$6$</td></tr>
+      <tr><td>$d(n)$</td><td>$2$</td><td>$4$</td><td>$3$</td><td>$6$</td><td>$4$</td><td>$6$</td></tr>
+    </tbody>
+  </table>
+  <table class="compact">
+    <thead><tr><th>$n$</th><th>$21$</th><th>$24$</th><th>$27$</th><th>$30$</th><th>$33$</th><th>$36$</th></tr></thead>
+    <tbody>
+      <tr><td>$n/3$</td><td>$7$</td><td>$8$</td><td>$9$</td><td>$10$</td><td>$11$</td><td>$12$</td></tr>
+      <tr><td>$d(n)$</td><td>$4$</td><td>$8$</td><td>$4$</td><td>$8$</td><td>$4$</td><td>$9$</td></tr>
+    </tbody>
+  </table>
+  <p>A megoldások: $n = 9$, $18$ és $24$.</p>
+</div>
+
+<p>Az osztóösszegre egy alsó becslés is hasznos. Ha $n \gt 1$, akkor $\sigma(n) \ge n + 1$, mert $1$ és $n$ is osztó. Egyenlőség pontosan akkor áll, ha nincs más osztó, vagyis ha $n$ prím. Ez a „$\sigma(m) = m + 1 \Rightarrow m$ prím” lépés volt Euler bizonyításának utolsó mozzanata.</p>
+
+<h2>Versenyfeladatok osztókkal</h2>
+
+<div class="box example" data-title="megfordított osztóösszeg: $\sigma(n) = 72$">
+  <p><strong>Feladat.</strong> Határozzuk meg az összes olyan $n$-et, amelyre $\sigma(n) = 72$.</p>
+  <p><strong>Hogyan jöhetünk rá?</strong> A $\sigma(n)$ a prímhatvány-tényezők $\sigma$-értékeinek szorzata. Ezért minden $p^a \,\|\, n$ prímhatványra (vagyis $p^a \mid n$, de $p^{a+1} \nmid n$) $\sigma(p^a)$ osztója $72$-nek. Először összegyűjtjük, mely prímhatványok jöhetnek szóba, aztán a $72$-t ezek szorzatára bontjuk.</p>
+  <p><strong>Megoldás.</strong> Keressük azokat a $p^a$ prímhatványokat ($a \ge 1$), amelyekre $\sigma(p^a) \mid 72$.</p>
+  <ul>
+    <li>$a = 1$: $\sigma(p) = p + 1$, és $p + 1$ a $72$ valamelyik osztója: $2, 3, 4, 6, 8, 9, 12, 18, 24, 36, 72$. Ezekből $1$-et levonva prímet kell kapni. Ez a $3, 4, 6, 8, 12, 18, 24, 72$ esetekben teljesül, a megfelelő prímek $p = 2, 3, 5, 7, 11, 17, 23, 71$.</li>
+    <li>$a = 2$: $1 + p + p^2 = 1 + p(p + 1)$ páratlan, mert $p(p+1)$ páros. A $72$ páratlan osztói $1, 3, 9$, de $1 + p + p^2 \ge 7$, és $1 + p + p^2 = 9$-nek nincs prím megoldása ($p = 2$: $7$, $p = 3$: $13$).</li>
+    <li>$a \ge 3$: $\sigma(2^3) = 15$, $\sigma(2^4) = 31$, $\sigma(2^5) = 63$, $\sigma(2^6) = 127 \gt 72$, és ezek közül egyik sem osztja a $72$-t. $\sigma(3^3) = 40 \nmid 72$, $\sigma(3^4) = 121 \gt 72$, $p \ge 5$-re pedig $\sigma(p^3) \ge 156 \gt 72$.</li>
+  </ul>
+  <p>A lehetséges tényezők tehát: $\sigma(2) = 3$, $\sigma(3) = 4$, $\sigma(5) = 6$, $\sigma(7) = 8$, $\sigma(11) = 12$, $\sigma(17) = 18$, $\sigma(23) = 24$, $\sigma(71) = 72$. A $72$-t ezek közül különböző prímekhez tartozó értékek szorzatára kell bontanunk.
+  A $72$ lehetséges felbontásai:
+  $$72,\quad 3 \cdot 24,\quad 4 \cdot 18,\quad 6 \cdot 12,\quad 3 \cdot 4 \cdot 6.$$
+  (A $8 \cdot 9$ nem jó, mert $9$ nincs a listán. A $3 \cdot 3 \cdot 8$ sem jó, mert a $3$-as tényező kétszer ugyanahhoz a $2$-es prímhez tartozna.) A megoldások:
+  $$\begin{gathered} n = 71,\quad 2 \cdot 23 = 46,\quad 3 \cdot 17 = 51,\\ 5 \cdot 11 = 55,\quad 2 \cdot 3 \cdot 5 = 30. \end{gathered}$$</p>
+  <p><strong>Mire figyeljünk?</strong> A felbontásnál a tényezők sorrendje nem számít, de minden tényező <em>más</em> prímhez tartozzon. A teljes listázás ellenőrizhető is: $\sigma(30) = 3 \cdot 4 \cdot 6 = 72$.</p>
+</div>
+
+<div class="box example" data-title="$n = d(n)^2$ (Kanadai Matematikai Olimpia, 1999)">
+  <p><strong>Feladat.</strong> Határozzuk meg az összes olyan $n$ pozitív egészet, amelyre $n = d(n)^2$.</p>
+  <p><strong>Hogyan jöhetünk rá?</strong> Kis esetekben $n = 1$ ($d = 1$) és $n = 9$ ($d = 3$) jó. A feltétel szerint $n$ négyzetszám, így $d(n)$ páratlan. Ezt kell összekapcsolni a $\sqrt n = d(n)$ egyenlettel, amely mindkét oldalon szorzatalakú, és tényezőnként összehasonlítható.</p>
+  <p><strong>Megoldás.</strong> Az $n = d(n)^2$ négyzetszám, ezért $d(n)$ páratlan, és így $n = d(n)^2$ is páratlan. Legyen $n = p_1^{2b_1} \cdots p_k^{2b_k}$ (a kitevők négyzetszámnál párosak), ahol a $p_i$ páratlan prímek és $b_i \ge 1$. Ekkor
+  $$\begin{aligned} \sqrt n &= p_1^{b_1} \cdots p_k^{b_k},\\ d(n) &= (2b_1 + 1) \cdots (2b_k + 1), \end{aligned}$$
+  és a feltétel $\sqrt n = d(n)$.</p>
+  <p><em>Segédállítás:</em> ha $p \ge 3$ prím és $b \ge 1$, akkor $p^b \ge 2b + 1$, és egyenlőség csak $p = 3$, $b = 1$ esetén van. Valóban, $p^b \ge 3^b$ (egyenlőség csak $p = 3$-ra). A $3^b \ge 2b + 1$ egyenlőtlenséget indukcióval látjuk be: $b = 1$-re $3 = 3$, és ha $3^b \ge 2b + 1$, akkor
+  $$\begin{aligned} 3^{b+1} &\ge 3(2b + 1) = 6b + 3\\ &\gt 2b + 3 = 2(b+1) + 1. \end{aligned}$$
+  Az indukciós lépés szigorú egyenlőtlenséget ad, így $b \ge 2$-re már $3^b \gt 2b + 1$.</p>
+  <p>Mindegyik tényezőre $p_i^{b_i} \ge 2b_i + 1 \gt 0$, így a szorzatokra $\sqrt n \ge d(n)$. Egyenlőség csak úgy állhat fenn, ha minden tényezőnél egyenlőség van, vagyis minden $p_i = 3$ és $b_i = 1$. Mivel a $p_i$ különbözők, legfeljebb egy tényező van: $n = 3^2 = 9$, vagy tényező nélkül $n = 1$.</p>
+  <p>A megoldások tehát $n = 1$ és $n = 9$.</p>
+</div>
+
+<div class="box warn" data-title="gyakori hibák">
+  <ul>
+    <li><strong>Nem relatív prím tényezők.</strong> $\sigma(mn) = \sigma(m)\sigma(n)$ és $d(mn) = d(m)d(n)$ csak $\lnko(m;\,n) = 1$ esetén igaz. A $\sigma(12) = \sigma(2) \cdot \sigma(6) = 3 \cdot 12 = 36$ rossz, a helyes érték $\sigma(4)\sigma(3) = 7 \cdot 4 = 28$.</li>
+    <li><strong>Kimarad az $1$ vagy maga a szám.</strong> $\sigma(n)$ tartalmazza $n$-et is. A tökéletesség feltétele ezért $\sigma(n) = 2n$, nem $\sigma(n) = n$.</li>
+    <li><strong>A négyzetszám középső osztóját kétszer számoljuk.</strong> A párosításnál a $\sqrt n$ önmaga párja. A $36$ osztóinak szorzata $6^9$, nem $36^5$.</li>
+    <li><strong>„$p$ prím $\Rightarrow 2^p - 1$ prím.”</strong> Hamis: $2^{11} - 1 = 23 \cdot 89$. Csak a fordított irány igaz.</li>
+    <li><strong>Az Eukleidész–Euler-tétel csak páros számokról szól.</strong> Páratlan tökéletes számról nem állít semmit (ilyet ma sem ismerünk).</li>
+    <li><strong>A $d(n) \le 2\sqrt n$ becslést egyenlőségnek vesszük.</strong> Ez csak felső korlát. Egyenlőség soha nem áll fenn: négyzetszámra $d(n) \le 2\sqrt n - 1$, más számra pedig $2\sqrt n$ nem is egész.</li>
+  </ul>
+</div>
+
+<h2>Feladatok</h2>
+
+<div class="exercise" data-difficulty="1">
+  <p>Számítsd ki a $\sigma(2016)$ értéket a képlettel, majd add meg $d(2016)$-ot és az osztók szorzatát $2016$ hatványaként!</p>
+  <div class="check" data-answer="6552" data-label="$\sigma(2016) =$"></div>
+  <details class="hint"><p>$2016 = 2^5 \cdot 63$.</p></details>
+  <details class="solution"><p>$2016 = 2^5 \cdot 3^2 \cdot 7$. A képlet szerint
+  $$\begin{aligned} \sigma(2016) &= \frac{2^6 - 1}{1} \cdot \frac{3^3 - 1}{2} \cdot \frac{7^2 - 1}{6}\\ &= 63 \cdot 13 \cdot 8 = 6552. \end{aligned}$$
+  Az osztók száma $d(2016) = 6 \cdot 3 \cdot 2 = 36$, így az osztók szorzata $P(2016) = 2016^{36/2} = 2016^{18}$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="1">
+  <p>Az alábbiak közül melyik számnál egyenlő az osztók szorzata a szám négyzetével? (Több helyes válasz is lehet.)</p>
+  <ul class="mc">
+    <li data-correct>$8$</li>
+    <li data-correct>$10$</li>
+    <li>$12$</li>
+    <li>$16$</li>
+    <li data-correct>$15$</li>
+    <li>$49$</li>
+  </ul>
+  <details class="solution"><p>$P(n)^2 = n^{d(n)}$, így $P(n) = n^2$ pontosan akkor, ha $n^{d(n)} = n^4$, azaz (az $n \gt 1$ esetben) $d(n) = 4$. Ez $n = p^3$ vagy $n = pq$ alakú számokra igaz. A felsoroltak közül $8 = 2^3$, $10 = 2 \cdot 5$ és $15 = 3 \cdot 5$ ilyen. $d(12) = 6$, $d(16) = 5$, $d(49) = 3$. (Az $n = 1$ is jó volna, mert $P(1) = 1 = 1^2$, de nem szerepel a listán.)</p></details>
+</div>
+
+<div class="exercise" data-difficulty="1">
+  <p>Az Eukleidész-féle képletbe $p = 11$-et helyettesítve az $n = 2^{10}(2^{11} - 1)$ számot kapjuk. Mutasd meg, hogy ez nem tökéletes, sőt bővelkedő! Mennyi $\sigma(n)$?</p>
+  <div class="check" data-answer="4421520" data-label="$\sigma(n) =$"></div>
+  <details class="hint"><p>$2^{11} - 1 = 2047$ nem prím (lásd fent). Bontsd fel, és használd a multiplikativitást!</p></details>
+  <details class="solution"><p>$2^{11} - 1 = 2047 = 23 \cdot 89$, így $n = 2^{10} \cdot 23 \cdot 89$ a kanonikus alak. A multiplikativitás szerint
+  $$\begin{aligned} \sigma(n) &= (2^{11} - 1) \cdot 24 \cdot 90\\ &= 2047 \cdot 2160 = 4\,421\,520. \end{aligned}$$
+  Másrészt $2n = 2^{11} \cdot 2047 = 2048 \cdot 2047 = 4\,192\,256$. Mivel $\sigma(n) \gt 2n$, az $n$ bővelkedő, tehát nem tökéletes. (Általában is: ha $2^p - 1$ összetett, akkor $\sigma(2^p - 1) \gt 2^p$, mert az $1$-en és önmagán kívül más osztója is van, így $\sigma(n) \gt (2^p - 1) \cdot 2^p = 2n$.)</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Határozd meg az összes olyan $n$ pozitív egészet, amelyre $d(n) = \dfrac n2$! (A megoldásokat pontosvesszővel elválasztva írd be.)</p>
+  <div class="check" data-type="set" data-answer="8;12"></div>
+  <details class="hint"><p>Használd a $d(n) \le 2\sqrt n$ becslést!</p></details>
+  <details class="solution"><p>$\dfrac n2 = d(n) \le 2\sqrt n$, így $\sqrt n \le 4$, azaz $n \le 16$. Emellett $n$ páros. A $2, 4, \ldots, 16$ számokra $d(n)$ rendre $2, 3, 4, 4, 4, 6, 4, 5$, az $n/2$ pedig $1, 2, 3, 4, 5, 6, 7, 8$. Egyezés csak $n = 8$-nál ($4 = 4$) és $n = 12$-nél ($6 = 6$) van. A megoldások: $8$ és $12$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Egy $n$ szám összes pozitív osztójának szorzata $2^{30} \cdot 3^{15}$. Mennyi $n$?</p>
+  <div class="check" data-answer="144" data-label="$n =$"></div>
+  <details class="hint"><p>$n$ prímosztói ugyanazok, mint $P(n)$-éi. Írd fel $n = 2^a 3^b$ alakban, és hasonlítsd össze a kitevőket!</p></details>
+  <details class="solution"><p>$n$ minden prímosztója osztja $P(n)$-et, és fordítva: $P(n)$ prímosztói $n$ osztóinak, így $n$-nek a prímosztói. Ezért $n = 2^a 3^b$, ahol $a, b \ge 1$, és $d(n) = (a+1)(b+1)$. A $P(n)^2 = n^{d(n)}$ összefüggésből
+  $$2^{60} \cdot 3^{30} = 2^{a\,d(n)} \cdot 3^{b\,d(n)}.$$
+  A felbontás egyértelműsége miatt $a\,d(n) = 60$ és $b\,d(n) = 30$, tehát $a = 2b$. Ekkor $d(n) = (2b + 1)(b + 1)$, és a második egyenlet
+  $$b\,(b+1)\,(2b+1) = 30.$$
+  A bal oldal $b$-ben szigorúan nő, $b = 1$-re $6$, $b = 2$-re $30$. Így $b = 2$ és $a = 4$, vagyis $n = 2^4 \cdot 3^2 = 144$. Ellenőrzés: $d(144) = 15$, és $P(144) = 12^{15} = 2^{30} \cdot 3^{15}$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="bizonyítás">
+  <p>Bizonyítsd be, hogy ha $n$ összetett szám, akkor $\sigma(n) \gt n + \sqrt n$!</p>
+  <details class="hint"><p>Egy összetett számnak van $1$ és $n$ közé eső osztója. Párosítással elérheted, hogy ez az osztó legfeljebb $\sqrt n$ legyen. Mekkora a párja?</p></details>
+  <details class="solution"><p>Mivel $n$ összetett, van olyan $e$ osztója, amelyre $1 \lt e \lt n$. Az $e$ és az $n/e$ pár egyik tagja legfeljebb $\sqrt n$, ezt nevezzük $d$-nek. A pár másik tagja is $1$ és $n$ közé esik. Ekkor $1 \lt d \le \sqrt n$, és a párja, $n/d$ is osztó, amelyre $n/d \ge \sqrt n$ és $1 \lt n/d \lt n$. Így $1$, $n/d$ és $n$ három különböző osztó, ezért
+  $$\begin{aligned} \sigma(n) &\ge 1 + \frac nd + n\\ &\ge 1 + \sqrt n + n \gt n + \sqrt n. \end{aligned}$$
+  (Ha $d = n/d$, vagyis $n$ négyzetszám és $d = \sqrt n$, akkor is három különböző osztóról van szó: $1$, $\sqrt n$, $n$.)</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="bizonyítás">
+  <p>a) Bizonyítsd be, hogy ha $m \mid N$ és $m \lt N$, akkor $\dfrac{\sigma(m)}{m} \lt \dfrac{\sigma(N)}{N}$!<br>
+  b) Bizonyítsd be, hogy egy tökéletes szám minden $1$-nél nagyobb többszöröse bővelkedő szám! (Következmény: tökéletes szám valódi, azaz $1$-nél nagyobb szorzóval vett többszöröse nem lehet tökéletes.)<br>
+  c) Bizonyítsd be, hogy prímhatvány nem lehet tökéletes szám!</p>
+  <details class="hint"><p>a) Használd a $\dfrac{\sigma(n)}{n} = \sum_{d \mid n} \dfrac 1d$ átfogalmazást a „Tökéletes számok” szakaszból!</p></details>
+  <details class="solution">
+  <p>a) A „Tökéletes számok” szakasz szerint $\frac{\sigma(n)}{n} = \sum_{d \mid n} \frac 1d$ minden $n$-re. Az $m$ minden osztója osztója $N$-nek is, így az $N$-re felírt reciprokösszeg tartalmazza az $m$-re felírt összes tagot. Ezen felül tartalmazza az $\frac 1N$ tagot is, amely az $m$-nél nincs meg, hiszen $N \gt m$ nem osztója $m$-nek. Ezért
+  $$\frac{\sigma(N)}{N} \ge \frac{\sigma(m)}{m} + \frac 1N \gt \frac{\sigma(m)}{m}.$$</p>
+  <p>b) Legyen $n$ tökéletes és $k \gt 1$. Az a) rész $m = n$, $N = kn$ választással: $\frac{\sigma(kn)}{kn} \gt \frac{\sigma(n)}{n} = 2$, azaz $\sigma(kn) \gt 2kn$, tehát $kn$ bővelkedő. (Közvetlenül is látszik: a $kd$ számok, ahol $d \mid n$, különböző osztói $kn$-nek, összegük $k\,\sigma(n) = 2kn$, és az $1$ is osztó, de nem $kd$ alakú, mert $kd \ge k \gt 1$. Így $\sigma(kn) \ge 2kn + 1$.) Ugyanígy látszik, hogy bővelkedő szám minden többszöröse bővelkedő.</p>
+  <p>c) Legyen $n = p^a$, $a \ge 1$. Ekkor
+  $$\begin{aligned} \sigma(p^a) &= \frac{p^{a+1} - 1}{p - 1} \lt \frac{p^{a+1}}{p - 1}\\ &= p^a \cdot \frac{p}{p - 1} \le 2p^a, \end{aligned}$$
+  mert $p \ge 2$ esetén $\frac{p}{p-1} \le 2$ (ez $p \le 2p - 2$, azaz $p \ge 2$). Tehát $\sigma(p^a) \lt 2p^a$, a prímhatványok hiányosak.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="bizonyítás">
+  <p>Bizonyítsd be, hogy $\sigma(n)$ pontosan akkor páratlan, ha $n$ négyzetszám vagy egy négyzetszám kétszerese!</p>
+  <details class="hint"><p>A $\sigma$ multiplikatív, így $\sigma(n)$ pontosan akkor páratlan, ha minden $\sigma(p^a)$ tényező páratlan. Vizsgáld külön a $p = 2$ és a páratlan $p$ esetét!</p></details>
+  <details class="solution"><p>Legyen $n = 2^a\, q_1^{b_1} \cdots q_r^{b_r}$, ahol a $q_j$ páratlan prímek. A multiplikativitás szerint $\sigma(n) = \sigma(2^a) \prod_j \sigma(q_j^{b_j})$. Egy szorzat pontosan akkor páratlan, ha minden tényezője páratlan.</p>
+  <ul>
+    <li>$\sigma(2^a) = 2^{a+1} - 1$ mindig páratlan.</li>
+    <li>$\sigma(q^b) = 1 + q + \cdots + q^b$ egy $b + 1$ tagú, csupa páratlan tagból álló összeg. Ez pontosan akkor páratlan, ha a tagok száma, $b + 1$ páratlan, azaz $b$ páros.</li>
+  </ul>
+  <p>Tehát $\sigma(n)$ pontosan akkor páratlan, ha minden $b_j$ páros, azaz $n = 2^a m^2$, ahol $m$ páratlan. Ha $a$ páros, akkor $n = (2^{a/2} m)^2$ négyzetszám. Ha $a$ páratlan, akkor $n = 2\,(2^{(a-1)/2} m)^2$ egy négyzetszám kétszerese. Megfordítva, ha $n = k^2$ vagy $n = 2k^2$, akkor $n$ felbontásában minden páratlan prím kitevője páros (mert $k^2$-ben minden kitevő páros). Így $\sigma(n)$ páratlan.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="bizonyítás">
+  <p>Bizonyítsd be, hogy minden páros tökéletes szám $6$-ra vagy $8$-ra végződik!</p>
+  <details class="hint"><p>Az Eukleidész–Euler-tétel szerint $n = 2^{p-1}(2^p - 1)$, ahol $p$ prím. Ha $p \gt 2$, akkor $p$ maradéka $4$-gyel osztva $1$ vagy $3$. Figyeld meg, hogy $16^k \equiv 6 \pmod{10}$, ha $k \ge 1$.</p></details>
+  <details class="solution"><p>Az Eukleidész–Euler-tétel szerint $n = 2^{p-1}(2^p - 1)$, ahol $p$ prím (ez a $2^p - 1$ prímségéből következik). Modulo $10$ számolunk. Mivel $6 \cdot 6 = 36 \equiv 6$, indukcióval $16^k \equiv 6^k \equiv 6 \pmod{10}$ minden $k \ge 1$-re.</p>
+  <ul>
+    <li>$p = 2$: $n = 6$.</li>
+    <li>$p = 4k + 1$ ($k \ge 1$): $2^{p-1} = 16^k \equiv 6$, $2^p = 2 \cdot 16^k \equiv 12 \equiv 2$, így $2^p - 1 \equiv 1$. Tehát $n \equiv 6 \cdot 1 = 6 \pmod{10}$.</li>
+    <li>$p = 4k + 3$ ($k \ge 0$): $2^{p-1} = 4 \cdot 16^k \equiv 4$ (hiszen $k = 0$-ra $4$, $k \ge 1$-re $4 \cdot 6 = 24 \equiv 4$), $2^p = 8 \cdot 16^k \equiv 8$ (ugyanígy $8 \cdot 6 = 48 \equiv 8$), így $2^p - 1 \equiv 7$. Tehát $n \equiv 4 \cdot 7 = 28 \equiv 8 \pmod{10}$.</li>
+  </ul>
+  <p>Ha $p \gt 2$, akkor $p$ páratlan, így a maradéka $4$-gyel osztva $1$ vagy $3$, így más eset nincs. (Valójában az is igaz, hogy a második esetben $n$ $28$-ra végződik. Ehhez modulo $100$ kell számolni.)</p></details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="Balkán MO 1989">
+  <p>Az $n$ pozitív egésznek legalább négy osztója van, és a négy legkisebb osztója $1 = d_1 \lt d_2 \lt d_3 \lt d_4$. Tudjuk, hogy
+  $$n = d_1^2 + d_2^2 + d_3^2 + d_4^2.$$
+  Határozd meg $n$-et! (Balkáni Matematikai Olimpia, 1989.)</p>
+  <div class="check" data-answer="130" data-label="$n =$"></div>
+  <details class="hint"><p>Először paritással mutasd meg, hogy $n$ páros, majd modulo $4$ azt, hogy $4 \nmid n$. Ezután már kitalálható, mi lehet $d_2$, $d_3$ és $d_4$.</p></details>
+  <details class="solution">
+  <p><em>$n$ páros.</em> Ha $n$ páratlan volna, minden osztója páratlan lenne, és négy páratlan szám négyzetének összege páros, ellentmondás. Így $d_2 = 2$.</p>
+  <p><em>$4 \nmid n$.</em> A négyzetszámok maradéka $4$-gyel osztva $0$ vagy $1$. Ha $4 \mid n$ volna, akkor
+  $$\begin{aligned} 0 \equiv n &= 1 + 4 + d_3^2 + d_4^2\\ &\equiv 1 + d_3^2 + d_4^2 \pmod 4. \end{aligned}$$
+  Ehhez $d_3^2 + d_4^2 \equiv 3$ kellene, de két négyzet összegének maradéka csak $0$, $1$ vagy $2$ lehet. Tehát $n = 2m$, ahol $m$ páratlan.</p>
+  <p><em>$d_3$ és $d_4$.</em> A $2$-nél nagyobb páros osztók $2e$ alakúak, ahol $e \gt 1$ az $m$ páratlan osztója. A páratlan osztók $1$-en kívül legalább akkorák, mint $m$ legkisebb prímosztója, $p \ge 3$. Ezért $d_3 = p$. A paritás miatt
+  $$\begin{aligned} n &= 1 + 4 + p^2 + d_4^2\\ &\equiv 1 + 0 + 1 + d_4^2 \equiv d_4^2 \pmod 2, \end{aligned}$$
+  és $n$ páros, tehát $d_4$ is páros. A $p$-nél nagyobb páros osztók közül a legkisebb a $2p$, így $d_4 = 2p$.</p>
+  <p><em>Befejezés.</em> $n = 1 + 4 + p^2 + 4p^2 = 5\,(1 + p^2)$. Mivel $p \mid n$ és $p \nmid 1 + p^2$ (hiszen $1 + p^2 \equiv 1 \pmod p$), a $p$ prím osztja az $5$-öt, így $p = 5$. Ekkor $n = 5 \cdot 26 = 130$.</p>
+  <p><em>Ellenőrzés.</em> $130 = 2 \cdot 5 \cdot 13$, a legkisebb osztói $1, 2, 5, 10$, és $1 + 4 + 25 + 100 = 130$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="bizonyítás">
+  <p>Bizonyítsd be, hogy minden pozitív egész $n$-re $d(n) \le \sqrt{3n}$, és egyenlőség csak $n = 12$-re áll fenn!</p>
+  <details class="hint"><p>A $g(n) = \dfrac{d(n)^2}{n}$ függvény multiplikatív. Becsüld meg a $g(p^a) = \dfrac{(a+1)^2}{p^a}$ értékeket külön $p = 2$, $p = 3$ és $p \ge 5$ esetén!</p></details>
+  <details class="solution">
+  <p>A $g(n) = d(n)^2/n$ multiplikatív függvények szorzata és hányadosa, tehát maga is multiplikatív. Így $g(n) = \prod g(p^a)$ a kanonikus alak prímhatványain. Az állítás $g(n) \le 3$, ezért tényezőnként becsülünk.</p>
+  <p><em>$p \ge 5$:</em> megmutatjuk, hogy $(a+1)^2 \le 5^a$, egyenlőséggel csak $a = 0$-ra. $a = 0$-ra $1 = 1$. Ha $(a+1)^2 \le 5^a$, akkor
+  $$(a+2)^2 \le 4(a+1)^2 \le 4 \cdot 5^a \lt 5^{a+1},$$
+  ahol az első lépés $a + 2 \le 2(a+1)$ miatt igaz. Tehát $a \ge 1$-re $g(p^a) = (a+1)^2/p^a \le (a+1)^2/5^a \lt 1$.</p>
+  <p><em>$p = 3$:</em> $g(3) = 4/3$, $g(3^2) = 9/9 = 1$. Ha $a \ge 2$, akkor
+  $$\frac{g(3^{a+1})}{g(3^a)} = \frac13\Bigl(\frac{a+2}{a+1}\Bigr)^2 \le \frac13 \cdot \frac{16}{9} \lt 1.$$
+  Így $a \ge 2$-re a sorozat csökken, és $g(3^a) \le 1$. A legnagyobb érték $g(3) = 4/3$.</p>
+  <p><em>$p = 2$:</em> $g(2) = 2$, $g(4) = 9/4$, és $a \ge 2$-re
+  $$\frac{g(2^{a+1})}{g(2^a)} = \frac12\Bigl(\frac{a+2}{a+1}\Bigr)^2 \le \frac12 \cdot \frac{16}{9} \lt 1.$$
+  Így a legnagyobb érték $g(4) = 9/4$.</p>
+  <p>Mindent összeszorozva $g(n) \le \frac94 \cdot \frac43 \cdot 1 = 3$, azaz $d(n)^2 \le 3n$, $d(n) \le \sqrt{3n}$. Egyenlőség csak akkor van, ha minden tényező a maximumán áll: a $2$ kitevője $2$, a $3$ kitevője $1$, és más prím nem szerepel ($p \ge 5$-re csak $a = 0$ adja az $1$ értéket). Tehát $n = 4 \cdot 3 = 12$. Ellenőrzés: $d(12) = 6 = \sqrt{36}$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="bizonyítás">
+  <p>(Euler) Bizonyítsd be, hogy ha $n$ páratlan tökéletes szám (ha egyáltalán létezik ilyen), akkor
+  $$n = p^a m^2,$$
+  ahol $p$ prím, $p \nmid m$, és $p \equiv a \equiv 1 \pmod 4$!</p>
+  <details class="hint"><p>$\sigma(n) = 2n$, és $n$ páratlan, ezért $\sigma(n)$ maradéka $4$-gyel osztva $2$. Hány páros tényező lehet a $\prod \sigma(q^b)$ szorzatban? Ezután vizsgáld $1 + p + \cdots + p^a$ maradékát modulo $4$!</p></details>
+  <details class="solution">
+  <p>Legyen $n = q_1^{b_1} \cdots q_r^{b_r}$, ahol minden $q_j$ páratlan prím. Ekkor $\sigma(n) = 2n$, ahol $n$ páratlan, tehát $\sigma(n) \equiv 2 \pmod 4$: $\sigma(n)$ páros, de $4$-gyel nem osztható.</p>
+  <p><em>Egyetlen páratlan kitevő.</em> $\sigma(n) = \prod_j \sigma(q_j^{b_j})$. Ha két tényező is páros volna, a szorzat osztható lenne $4$-gyel. Tehát pontosan egy tényező páros, és az $4$-gyel osztva $2$ maradékot ad. A 8. feladat érve szerint $\sigma(q^b)$ (páratlan $q$-ra) pontosan akkor páros, ha $b$ páratlan. Így pontosan egy prím, legyen ez $p$, szerepel páratlan $a$ kitevővel, a többi kitevő páros. Ezért $n = p^a m^2$, ahol $p \nmid m$.</p>
+  <p><em>$p$ és $a$ maradéka.</em> Tudjuk, hogy $\sigma(p^a) = 1 + p + \cdots + p^a \equiv 2 \pmod 4$, és a tagok száma, $a + 1$, páros.</p>
+  <ul>
+    <li>Ha $p \equiv 3 \equiv -1 \pmod 4$, akkor a tagok maradéka felváltva $1, -1, 1, -1, \ldots$. Páros sok tag esetén az összeg $\equiv 0 \pmod 4$, ellentmondás.</li>
+    <li>Tehát $p \equiv 1 \pmod 4$. Ekkor minden tag $\equiv 1$, így $\sigma(p^a) \equiv a + 1 \pmod 4$. Ennek $2$-nek kell lennie, azaz $a \equiv 1 \pmod 4$.</li>
+  </ul>
+  <p>Ezzel beláttuk: $n = p^a m^2$, ahol $p \equiv a \equiv 1 \pmod 4$ és $p \nmid m$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="IMO 1998/3">
+  <p>Határozd meg az összes olyan $k$ pozitív egészet, amelyhez van olyan $n$ pozitív egész, hogy
+  $$\frac{d(n^2)}{d(n)} = k.$$</p>
+  <details class="hint"><p>Ha $n = \prod p_i^{a_i}$, akkor a hányados $\prod \dfrac{2a_i + 1}{a_i + 1}$. Miért csak páratlan $k$ jöhet szóba?</p></details>
+  <details class="hint"><p>Relatív prím számok hányadosai összeszorzódnak. A $p_1^{a} p_2^{2a} \cdots p_j^{2^{j-1}a}$ alakú számoknál a hányados szorzata „teleszkopikus”. Ezzel teljes indukcióval építsd fel a páratlan $k$-kat, $k + 1 = 2^j m$ ($m$ páratlan) felírással!</p></details>
+  <details class="solution">
+  <p><strong>Válasz:</strong> pontosan a páratlan $k$ számok.</p>
+  <p><em>Csak páratlan $k$ jó.</em> Legyen $n = p_1^{a_1} \cdots p_r^{a_r}$. Ekkor $n^2 = p_1^{2a_1} \cdots p_r^{2a_r}$, így $d(n^2) = \prod (2a_i + 1)$ és $d(n) = \prod (a_i + 1)$. Ha $d(n^2) = k\,d(n)$, akkor a bal oldal páratlan számok szorzata, tehát páratlan, így $k$ sem lehet páros.</p>
+  <p><em>Két észrevétel.</em> (1) Jelölje $h(n) = d(n^2)/d(n)$. Ha $\lnko(n_1;\,n_2) = 1$, akkor $\lnko(n_1^2;\,n_2^2) = 1$ is igaz, így a $d$ multiplikativitása miatt $h(n_1 n_2) = h(n_1)\,h(n_2)$. (2) Legyen $a, j \ge 1$, és $p_1, \ldots, p_j$ különböző prímek. Az $L = p_1^{a} p_2^{2a} \cdots p_j^{2^{j-1}a}$ számra az $i$-edik tényező $(2^i a + 1)/(2^{i-1}a + 1)$, és minden számláló a következő tényező nevezője:
+  $$\begin{aligned} h(L) &= \frac{2a + 1}{a + 1} \cdot \frac{4a + 1}{2a + 1} \cdots \frac{2^j a + 1}{2^{j-1}a + 1}\\ &= \frac{2^j a + 1}{a + 1}. \end{aligned}$$</p>
+  <p><em>Minden páratlan $k$ jó.</em> Teljes indukcióval: $k = 1$-re $n = 1$ megfelel. Legyen $k \gt 1$ páratlan, és tegyük fel, hogy minden $k$-nál kisebb páratlan szám előáll $h$-értékként. Írjuk fel $k + 1 = 2^j m$ alakban, ahol $j \ge 1$ és $m$ páratlan. Ekkor $m \le (k+1)/2 \lt k$, így van olyan $M$, amelyre $h(M) = m$. Válasszuk
+  $$a = (2^j - 1)\,m - 1.$$
+  Ez legalább $1$: ha $j \ge 2$, akkor $2^j - 1 \ge 3$, ha pedig $j = 1$, akkor $m = (k+1)/2 \gt 1$ páratlan, tehát $m \ge 3$. Erre $a + 1 = (2^j - 1)m$, és
+  $$\begin{aligned} 2^j a + 1 &= 2^j (2^j - 1) m - (2^j - 1)\\ &= (2^j - 1)(2^j m - 1)\\ &= (2^j - 1)\,k. \end{aligned}$$
+  Ezért a (2) szerinti $L$ számra
+  $$h(L) = \frac{(2^j - 1)\,k}{(2^j - 1)\,m} = \frac km.$$
+  Az $L$ prímjeit válasszuk úgy, hogy egyik se ossza $M$-et. Ekkor $\lnko(M;\,L) = 1$, és (1) szerint $h(ML) = m \cdot (k/m) = k$.</p>
+  <p><em>Példa.</em> $k = 3$: $k + 1 = 2^2 \cdot 1$, így $j = 2$, $m = 1$, $a = 2$, és $n = 2^2 \cdot 3^4 = 324$. Valóban $d(324) = 3 \cdot 5 = 15$, $d(324^2) = d(2^4 \cdot 3^8) = 5 \cdot 9 = 45$, és $45 : 15 = 3$.</p></details>
+</div>
+
+<div class="box summary">
+  <ul>
+    <li><strong>Osztók párosítása:</strong> $d \leftrightarrow n/d$. Minden párban az egyik tag legfeljebb $\sqrt n$, a másik legalább $\sqrt n$. Önmaga párja csak a $\sqrt n$, ha $n$ négyzetszám.</li>
+    <li><strong>$d(n)$</strong> $= \prod (\alpha_i + 1)$. Pontosan akkor páratlan, ha $n$ négyzetszám. Becslés: $d(n) \le 2\sqrt n$ (sőt $d(n) \le \sqrt{3n}$).</li>
+    <li><strong>Osztók szorzata:</strong> $P(n)^2 = n^{d(n)}$, röviden $P(n) = n^{d(n)/2}$.</li>
+    <li><strong>Osztóösszeg:</strong> $\sigma(p^a) = \dfrac{p^{a+1} - 1}{p - 1}$, és $\sigma(n) = \prod \sigma(p_i^{\alpha_i})$. Az alap: relatív prím $m, n$ esetén $mn$ osztói pontosan egyszer állnak elő $d_1 d_2$ alakban.</li>
+    <li><strong>Multiplikatív függvény:</strong> $f(1) = 1$ és $f(mn) = f(m) f(n)$, ha $\lnko(m;\,n) = 1$. Ilyen a $d$, a $\sigma$ és a $\varphi$. Egy multiplikatív függvényt a prímhatványokon felvett értékei meghatároznak, és $\sum_{d \mid n} f(d)$ is multiplikatív.</li>
+    <li><strong>Tökéletes szám:</strong> $\sigma(n) = 2n$. A páros tökéletes számok pontosan a $2^{p-1}(2^p - 1)$ alakú számok, ahol $2^p - 1$ Mersenne-prím (Eukleidész–Euler).</li>
+    <li><strong>Módszerek:</strong> párosítás, prímhatványokra bontás, tényezőnkénti becslés. Egy $d(n)$-re vagy $\sigma(n)$-re felírt egyenletnél becsléssel véges sok esetre szűkítünk.</li>
+  </ul>
+</div>
+
+</main>
+</body>
+</html>

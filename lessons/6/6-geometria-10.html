@@ -1,0 +1,731 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vektor- és koordinátamódszer versenyfeladatokban</title>
+<link rel="stylesheet" href="../../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../vendor/jsxgraph/jsxgraph.css">
+<link rel="stylesheet" href="../../assets/css/main.css">
+<script defer src="../../vendor/katex/katex.min.js"></script>
+<script defer src="../../vendor/katex/contrib/auto-render.min.js"></script>
+<script defer src="../../vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../../curriculum/curriculum.js"></script>
+<script defer src="../../assets/js/app.js"></script>
+</head>
+<body data-lesson="6-geometria-10">
+<main class="lesson">
+
+<h1>Vektor- és koordinátamódszer versenyfeladatokban</h1>
+<p class="lead">Sok versenyfeladatnál a szintetikus megoldáshoz egy jó ötlet kell, amire nehéz rájönni. Ilyenkor a „megszámolás” is járható út. Ebben a leckében megtanuljuk, hogyan vegyük fel ügyesen a koordináta-rendszert, hogyan számoljunk helyvektorokkal a körülírt kör középpontjából (ahol a magasságpont egyszerűen $\mathbf a + \mathbf b + \mathbf c$), és hogyan fogalmazzuk meg a merőlegességet és a körre illeszkedést egyenlettel. Arról is szó lesz, hogyan tervezzük meg előre a számolást, és mikor <em>nem</em> éri meg számolni.</p>
+
+<h2>Miért érdekes?</h2>
+<p>Nézzünk egy klasszikus feladatot!</p>
+<div class="box note" data-title="a bevezető feladat">
+  <p>Az $ABC$ háromszögben $AB = AC$. A $BC$ oldal felezőpontja $D$, a $D$ pont merőleges vetülete az $AC$ oldalra $E$, a $DE$ szakasz felezőpontja $F$. Bizonyítsuk be, hogy $AF \perp BE$!</p>
+</div>
+<p>A szintetikus megoldáshoz egy segédpont és egy hasonlóság kell: az $ADE$ és a $DCE$ derékszögű háromszög hasonló, és egymáshoz képest $90^\circ$-kal el vannak fordulva. Ezért a megfelelő súlyvonalaik, $AF$ és $DG$ (ahol $G$ az $EC$ felezőpontja) is merőlegesek, a $DG$ pedig a $BCE$ háromszög középvonala, tehát párhuzamos $BE$-vel. Erre az ötletre nem könnyű rájönni. Koordinátákkal viszont a feladat <em>gépies</em>: néhány sor számolás, és egy skaláris szorzatról kiderül, hogy nulla. A <a href="#pelda-egyenlo-szaru">kidolgozott példák</a> között végigszámoljuk.</p>
+<p>A számolásnak persze ára van. Rossz koordináta-rendszerben ugyanez a feladat egy oldalnyi törtes kifejezés, és egy szögfelezős vagy érintő körös feladatnál a számolás gyakran reménytelen. A versenyző ezért két dolgot tanul meg: <strong>hogyan</strong> kell jól számolni, és <strong>mikor</strong> érdemes egyáltalán belekezdeni.</p>
+
+<div class="box note" data-title="ismétlés: amire építünk">
+  <ul>
+    <li>A pontokat nagybetűvel, a helyvektorukat a megfelelő félkövér kisbetűvel jelöljük: $\mathbf a = \vek{OA}$, és $\vek{AB} = \mathbf b - \mathbf a$ („vég mínusz kezdet”).</li>
+    <li>Az $AB$ szakasz felezőpontja $\tfrac12(\mathbf a + \mathbf b)$, a háromszög súlypontja $\tfrac13(\mathbf a + \mathbf b + \mathbf c)$.</li>
+    <li>Skaláris szorzat: $\mathbf u\cdot\mathbf v = u_1v_1 + u_2v_2$, ez disztributív, $\mathbf u\cdot\mathbf u = |\mathbf u|^2$, és két vektor pontosan akkor merőleges, ha a skaláris szorzatuk $0$ (a nullvektort minden vektorra merőlegesnek tekintjük).</li>
+    <li>A $+90^\circ$-os elforgatás: $\mathbf u(u_1;\,u_2)$ képe $\mathbf u'(-u_2;\,u_1)$, ez ugyanolyan hosszú és merőleges $\mathbf u$-ra.</li>
+    <li>A kör egyenlete $(x-u)^2 + (y-v)^2 = r^2$, kifejtve $x^2 + y^2 + Dx + Ey + F = 0$. A bal oldal értéke egy $P$ pontban a $P$ pont körre vonatkozó <em>hatványa</em>.</li>
+    <li>Az Euler-egyenes és a Feuerbach-kör: $O$, $S$, $M$ egy egyenesen van, $SM = 2\,OS$; a Feuerbach-kör középpontja az $OM$ szakasz felezőpontja, sugara $R/2$.</li>
+  </ul>
+  <p>A leckében $O$ a körülírt kör középpontja, $R$ a sugara, $M$ a magasságpont, $S$ a súlypont, $N$ a Feuerbach-kör középpontja; $F_a$, $F_b$, $F_c$ az oldalfelező pontok, $T_a$, $T_b$, $T_c$ a magasságok talppontjai, $K_a$, $K_b$, $K_c$ az $AM$, $BM$, $CM$ szakasz felezőpontja. Az oldalhosszakat a félkövér vektoroktól való megkülönböztetés miatt inkább $BC$, $CA$, $AB$ alakban írjuk.</p>
+</div>
+
+<h2>A koordináta-rendszer ügyes felvétele</h2>
+<p>Egy geometriai állítás nem függ attól, hová tesszük a koordináta-rendszert: az ábrát eltolhatjuk, elforgathatjuk, tükrözhetjük, és ez a távolságokat, szögeket, merőlegességet nem változtatja meg. Ha az állítás ráadásul <strong>hasonlóságtartó</strong> (például merőlegességről, arányokról, körre illeszkedésről vagy hosszak közötti homogén összefüggésről szól), akkor az ábrát nagyíthatjuk is, így egy kiszemelt hosszt $1$-nek (vagy $2$-nek) választhatunk. A jó felvétel ezeket a szabadságokat használja ki, hogy a lehető legtöbb koordináta $0$ legyen, és a kifejezések szimmetrikusak maradjanak.</p>
+
+<figure class="svg">
+  <svg viewBox="0 0 450 200" role="img" aria-label="Három tipikus koordináta-felvétel: egyenlő szárú háromszög a szimmetriatengellyel mint y tengellyel; derékszögű háromszög a derékszögű csúccsal az origóban; tetszőleges háromszög a magasság talppontjával az origóban">
+    <g stroke="var(--fg-muted)" stroke-width="1">
+      <line x1="2" y1="150" x2="138" y2="150"/><line x1="70" y1="168" x2="70" y2="22"/>
+      <line x1="157" y1="150" x2="293" y2="150"/><line x1="172" y1="168" x2="172" y2="22"/>
+      <line x1="312" y1="150" x2="448" y2="150"/><line x1="375" y1="168" x2="375" y2="22"/>
+    </g>
+    <polygon points="70,45 25,150 115,150" fill="var(--def-soft)" stroke="currentColor" stroke-width="2"/>
+    <polygon points="172,150 270,150 172,58" fill="var(--example-soft)" stroke="currentColor" stroke-width="2"/>
+    <polygon points="375,45 330,150 430,150" fill="var(--note-soft)" stroke="currentColor" stroke-width="2"/>
+    <polyline points="172,140 182,140 182,150" fill="none" stroke="currentColor" stroke-width="1.2"/>
+    <line x1="375" y1="45" x2="375" y2="150" stroke="var(--orange)" stroke-width="1.5" stroke-dasharray="5 3"/>
+    <polyline points="375,140 385,140 385,150" fill="none" stroke="currentColor" stroke-width="1.2"/>
+    <g fill="currentColor">
+      <circle cx="70" cy="45" r="3"/><circle cx="25" cy="150" r="3"/><circle cx="115" cy="150" r="3"/>
+      <circle cx="172" cy="150" r="3"/><circle cx="270" cy="150" r="3"/><circle cx="172" cy="58" r="3"/>
+      <circle cx="375" cy="45" r="3"/><circle cx="330" cy="150" r="3"/><circle cx="430" cy="150" r="3"/>
+    </g>
+    <g font-size="16" fill="currentColor">
+      <text x="78" y="40">A(0; <tspan font-style="italic">h</tspan>)</text>
+      <text x="0" y="170">B(−1; 0)</text>
+      <text x="140" y="170" text-anchor="end">C(1; 0)</text>
+      <text x="157" y="170">C(0; 0)</text>
+      <text x="293" y="170" text-anchor="end">A(<tspan font-style="italic">a</tspan>; 0)</text>
+      <text x="180" y="52">B(0; <tspan font-style="italic">b</tspan>)</text>
+      <text x="383" y="40">A(0; <tspan font-style="italic">h</tspan>)</text>
+      <text x="310" y="170">B(<tspan font-style="italic">b</tspan>; 0)</text>
+      <text x="450" y="170" text-anchor="end">C(<tspan font-style="italic">c</tspan>; 0)</text>
+    </g>
+    <g font-size="14" fill="var(--fg-muted)" text-anchor="middle">
+      <text x="70" y="194">szimmetriatengely</text>
+      <text x="225" y="194">derékszögű csúcs</text>
+      <text x="380" y="194">magasság talppontja</text>
+    </g>
+  </svg>
+  <figcaption>Három gyakori felvétel. Balra: egyenlő szárú háromszög, a szimmetriatengely az $y$ tengely, az alap hossza $2$ (egy paraméter: $h$). Középen: derékszögű háromszög, a befogók a tengelyeken (két paraméter). Jobbra: tetszőleges háromszög, az origó az $A$-ból induló magasság talppontja (három paraméter: $b$, $c$, $h$).</figcaption>
+</figure>
+
+<div class="box method" data-title="a felvétel szabályai versenyfeladatban">
+  <ol>
+    <li><strong>Szimmetria → tengely.</strong> Ha az ábrának szimmetriatengelye van (egyenlő szárú háromszög, deltoid, húrtrapéz, két egyforma kör), az legyen az $y$ tengely. A szimmetrikus pontpárok ekkor $(\pm p;\,q)$ alakúak, és a számolás fele megspórolható.</li>
+    <li><strong>Derékszög → origó.</strong> Ha van derékszög, a csúcsa legyen az origó, a szárai a tengelyek. Téglalapnál, négyzetnél a csúcsok $(0;\,0)$, $(a;\,0)$, $(a;\,b)$, $(0;\,b)$, vagy a középpont az origó.</li>
+    <li><strong>Egy kör → a középpont az origó.</strong> Ha egy kör játssza a főszerepet (körülírt kör), a középpontja legyen az origó: ekkor minden $P$ pontjára $|\mathbf p| = R$, és ezt nagyon jól lehet használni (következő szakasz).</li>
+    <li><strong>Magasság → talppont az origóban.</strong> Tetszőleges háromszögnél gyakran a legjobb: $A(0;\,h)$, $B(b;\,0)$, $C(c;\,0)$. Ekkor az $A$-ból induló magasság az $y$ tengely, és a hegyesszögű $B$, $C$ szögek tangense $\frac{h}{|b|}$ és $\frac{h}{|c|}$.</li>
+    <li><strong>Számold a paramétereket!</strong> Egy háromszög egybevágóság erejéig $3$, hasonlóság erejéig $2$ adattal adott. Ha a felvétel után ennél kevesebb szabad paraméter marad, speciális esetet bizonyítasz. Ha több, fölöslegesen bonyolult a számolás.</li>
+    <li><strong>A feltételt építsd be a koordinátákba</strong>, ne egyenletként cipeld magaddal. Ha egy pont egy körön van, vedd fel a kör pontjaként; ha egy szakasz felezőpontja kell, a végpontokat válaszd páros együtthatókkal.</li>
+  </ol>
+</div>
+
+<div class="box warn">
+  <p>Egységnyi hosszt csak akkor választhatsz, ha az állítás nagyításra nem érzékeny. Ha a feladat konkrét számadatot ad (például „$AB = 5$, $AC = 7$; mekkora a terület?”), a nagyítás megváltoztatja a választ, ezért ott a megadott hosszakkal kell számolni. A hosszak közötti <em>homogén</em> összefüggés (például $AM^2 + BC^2 = 4R^2$, ahol minden tag hossz négyzete) viszont nagyításkor mindkét oldalon ugyanúgy $\lambda^2$-szeresére változik, tehát hasonlóságtartó. Ilyenkor $R = 1$ választható, és a végén a homogenitás adja vissza az általános alakot.</p>
+</div>
+
+<h2>Vektorok a körülírt kör középpontjából</h2>
+<p>A háromszöghöz kötött feladatok egyik legerősebb eszköze: vegyük a <strong>körülírt kör középpontját</strong> kezdőpontnak (origónak)! Ekkor
+$$|\mathbf a| = |\mathbf b| = |\mathbf c| = R,$$
+és ez az egyetlen, de nagyon hatékony feltétel. Koordinátákra sincs szükség: csak a vektorműveleteket és a skaláris szorzatot használjuk.</p>
+
+<div class="box thm" data-title="a magasságpont helyvektora">
+  <p>Ha az $ABC$ háromszög körülírt körének középpontja az origó, akkor a magasságpont helyvektora
+  $$\mathbf m = \mathbf a + \mathbf b + \mathbf c.$$</p>
+</div>
+<div class="box proof">
+  <p>Legyen $M'$ az a pont, amelynek helyvektora $\mathbf a + \mathbf b + \mathbf c$. Ekkor $\vek{AM'} = \mathbf b + \mathbf c$ és $\vek{CB} = \mathbf b - \mathbf c$, ezért
+  $$\begin{aligned}\vek{AM'}\cdot\vek{CB} &= (\mathbf b + \mathbf c)\cdot(\mathbf b - \mathbf c)\\ &= |\mathbf b|^2 - |\mathbf c|^2 = R^2 - R^2 = 0.\end{aligned}$$
+  Tehát $M'$ rajta van az $A$-ból induló magasságvonalon. A számolás $A$, $B$, $C$ szerepét felcserélve ugyanígy megy, így $M'$ a $B$-ből és a $C$-ből induló magasságvonalon is rajta van. Ebből egyszerre következik, hogy <strong>a három magasságvonal egy ponton megy át</strong>, és hogy ez a pont $M'$, vagyis $M = M'$.</p>
+</div>
+
+<p>Figyeljük meg, hogy itt a merőlegességet egyetlen nevezetes azonosság, $(\mathbf b + \mathbf c)\cdot(\mathbf b - \mathbf c) = |\mathbf b|^2 - |\mathbf c|^2$, intézte el. Geometriailag: $\mathbf b + \mathbf c$ és $\mathbf b - \mathbf c$ az $\mathbf b$, $\mathbf c$ vektorok által kifeszített <em>rombusz</em> két átlója, és a rombusz átlói merőlegesek.</p>
+
+<div class="box warn">
+  <p>Az $\mathbf m = \mathbf a + \mathbf b + \mathbf c$ képlet <strong>csak akkor</strong> igaz, ha a kezdőpont a körülírt kör középpontja! Tetszőleges kezdőpontból a helyes alak $\mathbf m - \mathbf o = (\mathbf a - \mathbf o) + (\mathbf b - \mathbf o) + (\mathbf c - \mathbf o)$, azaz $\mathbf m = \mathbf a + \mathbf b + \mathbf c - 2\mathbf o$. A súlypont képlete, $\tfrac13(\mathbf a + \mathbf b + \mathbf c)$, ezzel szemben bármely kezdőpontból érvényes.</p>
+</div>
+
+<h3>Az Euler-egyenes és a Feuerbach-kör egy sorban</h3>
+<div class="box cor" data-title="Euler-egyenes, $AM = 2\,OF_a$, Feuerbach-kör">
+  <p>Ha $O$ az origó, akkor</p>
+  <ol>
+    <li>$\mathbf s = \tfrac13(\mathbf a + \mathbf b + \mathbf c) = \tfrac13\,\mathbf m$, vagyis $\vek{OS} = \frac13\vek{OM}$: az $O$, $S$, $M$ pontok egy egyenesen vannak, és $SM = 2\,OS$;</li>
+    <li>$\vek{AM} = \mathbf b + \mathbf c = 2\,\mathbf f_a = 2\,\vek{OF_a}$: tehát $AM = 2\,OF_a$, sőt a két szakasz párhuzamos is;</li>
+    <li>az $N$ pont, amelynek helyvektora $\mathbf n = \tfrac12(\mathbf a + \mathbf b + \mathbf c)$ (az $OM$ felezőpontja), az oldalfelező pontoktól, a magasságpontot a csúcsokkal összekötő szakaszok felezőpontjaitól és a magasságok talppontjaitól is $\frac R2$ távolságra van.</li>
+  </ol>
+</div>
+<div class="box proof">
+  <p>Az 1. és a 2. pont a képletből azonnal adódik. A 3. pontban az $AM$ szakasz $K_a$ felezőpontjával számolva:
+  $$\begin{aligned}\mathbf n - \mathbf f_a &= \tfrac12(\mathbf a+\mathbf b+\mathbf c) - \tfrac12(\mathbf b+\mathbf c) = \tfrac12\mathbf a,\\ \mathbf k_a &= \tfrac12(\mathbf a + \mathbf m) = \mathbf a + \tfrac12(\mathbf b+\mathbf c),\\ \mathbf k_a - \mathbf n &= \tfrac12\mathbf a.\end{aligned}$$</p>
+  <ul>
+    <li>Az első sor szerint $NF_a = \frac R2$, a harmadik szerint $NK_a = \frac R2$.</li>
+    <li>A két sorból $\mathbf n = \tfrac12(\mathbf k_a + \mathbf f_a)$: $N$ a $K_aF_a$ szakasz felezőpontja, és $K_aF_a = R$. A $T_a$ talppont az $A$-ból induló magasságvonalon (amelyen $K_a$ is rajta van) és a $BC$ egyenesen (amelyen $F_a$ rajta van) fekszik, és ez a két egyenes merőleges. Ha $T_a$ különbözik $K_a$-tól és $F_a$-tól, akkor $\angle K_aT_aF_a = 90^\circ$, így Thalész tételének megfordítása szerint $T_a$ a $K_aF_a$ átmérőjű körön, vagyis az $N$ középpontú, $\frac R2$ sugarú körön van. Ha egybeesik valamelyikkel, akkor ez nyilvánvaló.</li>
+  </ul>
+  <p>A $b$ és $c$ betűs pontokra ugyanígy. Ez a kilenc pont tehát egy körön van.</p>
+</div>
+
+<figure class="geo" data-bbox="-5,5,5,-4.6" data-hint="Húzd az A, B, C pontokat a körön!">
+  <script type="text/geo">
+    const R = 3, rad = Math.PI / 180;
+    const O = b.create('point', [0, 0], {name: 'O', fixed: true, color: C.fg, size: 2, label: {offset: [6, 12]}});
+    const kor = b.create('circle', [O, R], {strokeColor: C.gray, strokeWidth: 1.5, fixed: true, highlight: false});
+    const g = (t, n, off) => b.create('glider', [R * Math.cos(t * rad), R * Math.sin(t * rad), kor], {name: n, label: {offset: off}});
+    const A = g(100, 'A', [-4, 16]), B = g(220, 'B', [-18, -6]), Cc = g(320, 'C', [8, -10]);
+    const tri = b.create('polygon', [A, B, Cc], {fillColor: C.blue, fillOpacity: 0.06, highlight: false,
+      borders: {strokeColor: C.fg, strokeWidth: 1.5, highlight: false}});
+    [A, B, Cc].forEach(P => b.create('arrow', [O, P], {strokeColor: C.blue, strokeWidth: 2, highlight: false}));
+    const dash = {strokeColor: C.gray, strokeWidth: 1, dash: 2, highlight: false};
+    const D = b.create('point', [() => B.X() + Cc.X(), () => B.Y() + Cc.Y()], {name: 'b + c', size: 2, color: C.gray, fixed: true, label: {offset: [6, -8], strokeColor: C.gray}});
+    b.create('segment', [B, D], dash); b.create('segment', [Cc, D], dash);
+    const M = b.create('point', [() => A.X() + D.X(), () => A.Y() + D.Y()], {name: 'M', color: C.red, fixed: true, size: 3, label: {offset: [-6, 14]}});
+    b.create('segment', [D, M], dash);
+    const alt = {strokeColor: C.orange, strokeWidth: 1, dash: 1, highlight: false};
+    b.create('perpendicular', [tri.borders[1], A], alt);
+    b.create('perpendicular', [tri.borders[2], B], alt);
+    b.create('perpendicular', [tri.borders[0], Cc], alt);
+    b.create('line', [O, M], {strokeColor: C.purple, strokeWidth: 1.5, dash: 3, highlight: false});
+    const S = b.create('point', [() => (A.X() + B.X() + Cc.X()) / 3, () => (A.Y() + B.Y() + Cc.Y()) / 3], {name: 'S', color: C.green, fixed: true, size: 3, label: {offset: [2, -14]}});
+    const N = b.create('midpoint', [O, M], {name: 'N', color: C.purple, size: 3, label: {offset: [-6, 14]}});
+    b.create('circle', [N, R / 2], {strokeColor: C.teal, strokeWidth: 1.5, highlight: false});
+    const fm = v => v.toFixed(2).replace('.', ',');
+    b.create('text', [-4.8, 4.5, () => {
+      const os = O.Dist(S);
+      return os < 1e-3 ? 'M = S = O (szabályos háromszög)' : 'OM : OS = ' + fm(O.Dist(M) / os);
+    }], {fontSize: 14, fixed: true});
+  </script>
+  <figcaption>A kék nyilak az $\mathbf a$, $\mathbf b$, $\mathbf c$ helyvektorok a körülírt kör $O$ középpontjából. A szürke szaggatott rombusz csúcsa $\mathbf b + \mathbf c$, ehhez $\mathbf a$-t hozzáadva kapjuk az $M$ pontot – és ez mindig a három (narancssárga) magasságvonal közös pontja. A lila egyenes az Euler-egyenes, rajta $S$ és $N$; a türkiz kör a Feuerbach-kör ($N$ középpontú, $R/2$ sugarú). Tompaszögű háromszögnél $M$ a körön kívülre kerül.</figcaption>
+</figure>
+
+<div class="box example" data-title="az $OM$ távolság">
+  <p><strong>Feladat.</strong> Fejezzük ki az $OM$ távolságot a körülírt kör sugarával és az oldalakkal! (Klasszikus összefüggés, gyakran Euler nevéhez kötik.)</p>
+  <p><em>Terv.</em> $OM^2 = |\mathbf a + \mathbf b + \mathbf c|^2$ kifejtésében a $|\mathbf a|^2$ típusú tagok $R^2$-et adnak, a vegyes $\mathbf a\cdot\mathbf b$ tagokat pedig az oldalakkal kell kifejezni. Ehhez:
+  $$\begin{aligned}AB^2 &= |\mathbf a - \mathbf b|^2\\ &= |\mathbf a|^2 - 2\,\mathbf a\cdot\mathbf b + |\mathbf b|^2\\ &= 2R^2 - 2\,\mathbf a\cdot\mathbf b,\end{aligned}$$
+  azaz $\mathbf a\cdot\mathbf b = R^2 - \frac{AB^2}{2}$.</p>
+  <p><em>Számolás.</em> A három vegyes tag összege $3R^2 - \tfrac12\left(AB^2 + BC^2 + CA^2\right)$, ezért
+  $$\begin{aligned}
+  OM^2 &= |\mathbf a|^2 + |\mathbf b|^2 + |\mathbf c|^2\\
+  &\quad + 2(\mathbf a\cdot\mathbf b + \mathbf b\cdot\mathbf c + \mathbf c\cdot\mathbf a)\\
+  &= 3R^2 + 6R^2 - \left(AB^2 + BC^2 + CA^2\right)\\
+  &= 9R^2 - \left(AB^2 + BC^2 + CA^2\right).
+  \end{aligned}$$</p>
+  <p><em>Ellenőrzés speciális esetekkel.</em> Szabályos háromszögben az oldal $R\sqrt3$, így a zárójel $9R^2$, és $OM = 0$ – valóban, ott $M = O$. Derékszögű háromszögben (derékszög $C$-nél) $M = C$, tehát $OM = R$ kell. Itt $AB = 2R$ (Thalész), és Pitagorasz tételével
+  $$AB^2 + BC^2 + CA^2 = 2\,AB^2 = 8R^2,$$
+  így a képlet valóban $OM^2 = R^2$-et ad. A képlet homogén is: mindkét oldal hossz négyzete.</p>
+  <p><em>Következmény.</em> Mivel $OM^2 \ge 0$, minden háromszögre
+  $$AB^2 + BC^2 + CA^2 \le 9R^2,$$
+  és egyenlőség pontosan akkor van, ha $M = O$. Ekkor a magasságvonalak átmennek $O$-n, tehát egybeesnek az oldalfelező merőlegesekkel, így $A$ egyenlő távol van $B$-től és $C$-től, és hasonlóan a többi csúcs – a háromszög szabályos. Ráadásul $OS = \frac13 OM$, így ingyen kijött az is, hogy
+  $$OS^2 = R^2 - \frac{AB^2 + BC^2 + CA^2}{9}.$$</p>
+</div>
+
+<h2>Skaláris szorzat: merőlegességi feltételek</h2>
+<p>A versenyfeladatokban a „merőleges” szó a leggyakoribb jel, hogy érdemes számolni: egy merőlegesség egyetlen egyenlet, $\mathbf u\cdot\mathbf v = 0$. A skaláris szorzat ráadásul a hosszakkal is kapcsolatban van, hiszen $|\mathbf u|^2 = \mathbf u\cdot\mathbf u$. Ebből kapjuk a legtöbbet használt átalakítást:
+$$\mathbf u\cdot\mathbf v = \frac{|\mathbf u|^2 + |\mathbf v|^2 - |\mathbf u - \mathbf v|^2}{2},$$
+amit $|\mathbf u - \mathbf v|^2 = |\mathbf u|^2 - 2\,\mathbf u\cdot\mathbf v + |\mathbf v|^2$ átrendezésével kapunk. (Ha $\mathbf u = \vek{CA}$ és $\mathbf v = \vek{CB}$, ez éppen azt mondja meg, hogyan függ a $C$-nél lévő szög koszinusza a három oldaltól.)</p>
+
+<div class="box lemma" data-title="négyzetes merőlegességi feltétel">
+  <p>Legyen $A \ne B$ és $C \ne D$. Az $AB$ és a $CD$ egyenes pontosan akkor merőleges, ha
+  $$AC^2 - AD^2 = BC^2 - BD^2.$$</p>
+</div>
+<div class="box proof">
+  <p>Tetszőleges kezdőpontból számolva, $|\mathbf x - \mathbf y|^2 = |\mathbf x|^2 - 2\,\mathbf x\cdot\mathbf y + |\mathbf y|^2$ alapján
+  $$\begin{aligned}
+  &AC^2 - AD^2 - BC^2 + BD^2\\
+  &\quad= -2\,\mathbf a\cdot\mathbf c + 2\,\mathbf a\cdot\mathbf d + 2\,\mathbf b\cdot\mathbf c - 2\,\mathbf b\cdot\mathbf d\\
+  &\quad= 2(\mathbf a - \mathbf b)\cdot(\mathbf d - \mathbf c) = 2\,\vek{BA}\cdot\vek{CD},
+  \end{aligned}$$
+  mert a $|\mathbf a|^2$, $|\mathbf b|^2$, $|\mathbf c|^2$, $|\mathbf d|^2$ tagok kiesnek. A bal oldal tehát pontosan akkor $0$, ha $\vek{BA}\cdot\vek{CD} = 0$.</p>
+</div>
+<p>Az érdekessége, hogy a merőlegességet <em>csak távolságokkal</em> fogalmazza meg, és szögek, koordináták nélkül használható. Speciális eset: ha $D$ a $C$ pontból az $AB$ egyenesre bocsátott merőleges talppontja ($C \notin AB$), akkor $CA^2 - CB^2 = DA^2 - DB^2$.</p>
+
+<div class="box thm" data-title="Euler négypontos azonossága">
+  <p>Bármely négy $A$, $B$, $C$, $D$ pontra
+  $$\vek{AB}\cdot\vek{CD} + \vek{AC}\cdot\vek{DB} + \vek{AD}\cdot\vek{BC} = 0.$$</p>
+</div>
+<div class="box proof">
+  <p>Vegyük $A$-t kezdőpontnak, ekkor $\mathbf a = \mathbf 0$, és a bal oldal
+  $$\mathbf b\cdot(\mathbf d - \mathbf c) + \mathbf c\cdot(\mathbf b - \mathbf d) + \mathbf d\cdot(\mathbf c - \mathbf b),$$
+  ami kibontva $\mathbf b\cdot\mathbf d - \mathbf b\cdot\mathbf c + \mathbf c\cdot\mathbf b - \mathbf c\cdot\mathbf d + \mathbf d\cdot\mathbf c - \mathbf d\cdot\mathbf b = 0$.</p>
+</div>
+<p><strong>Alkalmazás.</strong> Legyen $D$ az $A$-ból és a $B$-ből induló magasságvonal metszéspontja. Ekkor $\vek{AD}\cdot\vek{BC} = 0$ és $\vek{DB}\cdot\vek{AC} = 0$, így az azonosság miatt $\vek{AB}\cdot\vek{CD} = 0$ is: a $CD$ egyenes is merőleges $AB$-re. Ez annak a harmadik bizonyítása, hogy a magasságvonalak egy ponton mennek át – és a módszer általánosan is működik: <em>ha a négy pont három „szemközti” párjából kettő merőleges, a harmadik is az.</em></p>
+
+<div class="box lemma" data-title="Thalész tétele vektorokkal">
+  <p>Legyen $F$ az $AB$ szakasz felezőpontja. Bármely $P$ pontra
+  $$\vek{PA}\cdot\vek{PB} = PF^2 - \left(\frac{AB}{2}\right)^2.$$
+  Ezért $P$ pontosan akkor van az $AB$ átmérőjű körön, ha $\vek{PA}\cdot\vek{PB} = 0$; a körön belül ez negatív, kívül pozitív.</p>
+</div>
+<div class="box proof">
+  <p>Legyen $\mathbf u = \vek{FP}$ és $\mathbf w = \vek{FB} = \vek{AF}$. Ekkor $\vek{AP} = \mathbf u + \mathbf w$ és $\vek{BP} = \mathbf u - \mathbf w$, így
+  $$\begin{aligned}\vek{PA}\cdot\vek{PB} &= \vek{AP}\cdot\vek{BP}\\ &= (\mathbf u + \mathbf w)\cdot(\mathbf u - \mathbf w)\\ &= |\mathbf u|^2 - |\mathbf w|^2.\end{aligned}$$</p>
+</div>
+<p>A jobb oldal éppen a $P$ pont hatványa az $AB$ átmérőjű körre. Ez az azonosság sokszor kiváltja egy kör egyenletének felírását: ha egy kör átmérőjének két végpontja ismert, a körre illeszkedés egyetlen skaláris szorzat.</p>
+
+<div class="box example" data-title="négyzetek a háromszög két oldalán">
+  <p><strong>Feladat</strong> (klasszikus). Az $ABC$ háromszög $AB$ és $AC$ oldalára kifelé az $ABDE$ és az $ACFG$ négyzetet rajzoljuk. Bizonyítsuk be, hogy az $A$-ból induló $AF_a$ súlyvonal merőleges az $EG$ szakaszra, és $EG = 2\,AF_a$!</p>
+  <figure class="svg small">
+    <svg viewBox="28 -14 296 344" role="img" aria-label="Az ABC háromszög AB és AC oldalára kifelé rajzolt két négyzet; az A-ból induló súlyvonal meghosszabbítása merőlegesen metszi az EG szakaszt">
+      <polygon points="150,150 295.6,165.6 280,311.2 134.4,295.6" fill="var(--example-soft)" stroke="currentColor" stroke-width="1.5"/>
+      <polygon points="150,150 196.8,51.2 98,4.4 51.2,103.2" fill="var(--example-soft)" stroke="currentColor" stroke-width="1.5"/>
+      <polygon points="150,150 295.6,165.6 196.8,51.2" fill="var(--def-soft)" stroke="currentColor" stroke-width="2"/>
+      <line x1="150" y1="150" x2="246.2" y2="108.4" stroke="var(--red)" stroke-width="2.2"/>
+      <line x1="150" y1="150" x2="83.8" y2="178.6" stroke="var(--red)" stroke-width="1.4" stroke-dasharray="5 3"/>
+      <line x1="134.4" y1="295.6" x2="51.2" y2="103.2" stroke="var(--blue)" stroke-width="2.2"/>
+      <polyline points="91.1,175.4 88,168.1 80.6,171.3" fill="none" stroke="currentColor" stroke-width="1.2"/>
+      <g fill="currentColor">
+        <circle cx="150" cy="150" r="3"/><circle cx="295.6" cy="165.6" r="3"/><circle cx="196.8" cy="51.2" r="3"/>
+        <circle cx="134.4" cy="295.6" r="3"/><circle cx="280" cy="311.2" r="3"/><circle cx="51.2" cy="103.2" r="3"/>
+        <circle cx="98" cy="4.4" r="3"/><circle cx="246.2" cy="108.4" r="3"/>
+      </g>
+      <g font-size="16" fill="currentColor">
+        <text x="126" y="176">A</text><text x="302" y="168">B</text><text x="202" y="48">C</text>
+        <text x="116" y="310">E</text><text x="286" y="326">D</text><text x="34" y="106">G</text>
+        <text x="82" y="2">F</text><text x="252" y="104">F<tspan font-size="12" dy="4">a</tspan></text>
+      </g>
+    </svg>
+    <figcaption>Az $AF_a$ súlyvonal (piros) meghosszabbítása derékszögben metszi az $EG$ szakaszt (kék).</figcaption>
+  </figure>
+  <p><em>Hogyan jöhetünk rá?</em> Négyzet = egy oldal és a $90^\circ$-kal elforgatottja. A két négyzet az $A$ csúcsban találkozik, ezért $A$ legyen a kezdőpont. Jelölje $\rho(\mathbf u)$ az $\mathbf u$ vektor $+90^\circ$-os elforgatottját: $\rho(u_1;\,u_2) = (-u_2;\,u_1)$. Ez a koordinátákból láthatóan összegtartó és számszorostartó: $\rho(\mathbf u + \mathbf v) = \rho(\mathbf u) + \rho(\mathbf v)$, $\rho(\lambda\mathbf u) = \lambda\rho(\mathbf u)$.</p>
+  <p><em>Megoldás.</em> Az ábrát szükség esetén tükrözve feltehetjük, hogy az $A \to B \to C$ körüljárás pozitív (az óramutató járásával ellentétes). Ekkor $C$ az $\vek{AB}$ vektortól balra, a $\rho(\mathbf b)$ felőli oldalon van, a kifelé rajzolt négyzet tehát a másik oldalra kerül: $\mathbf e = -\rho(\mathbf b)$. Az $AC$ oldalnál fordítva, $B$ van az $\vek{AC}$-től jobbra, így $\mathbf g = \rho(\mathbf c)$. Ezért
+  $$\begin{aligned}\vek{EG} &= \mathbf g - \mathbf e = \rho(\mathbf c) + \rho(\mathbf b)\\ &= \rho(\mathbf b + \mathbf c) = 2\,\rho\big(\vek{AF_a}\big),\end{aligned}$$
+  hiszen $\vek{AF_a} = \frac{\mathbf b + \mathbf c}{2}$. Az $\vek{EG}$ vektor tehát az $\vek{AF_a}$ kétszeresének elforgatottja: merőleges rá, és kétszer olyan hosszú.</p>
+  <p><em>Mire figyeljünk?</em> A „kifelé” szó az előjelet dönti el. Ha az egyik négyzetet befelé rajzolnánk, $\vek{EG} = \rho(\mathbf c - \mathbf b)$ lenne, ami a $BC$ oldallal lenne kapcsolatban, nem a súlyvonallal. Az ilyen irány- és előjelkérdéseket mindig külön meg kell indokolni.</p>
+</div>
+
+<h2>Kör egyenlete, pont körre illeszkedése</h2>
+<p>Ha egy $K(u;\,v)$ középpontú, $r$ sugarú kör egyenletét kifejtjük, $x^2 + y^2 + Dx + Ey + F = 0$ alakot kapunk, ahol $D = -2u$, $E = -2v$, $F = u^2 + v^2 - r^2$. Az $F$ szám tehát az origó hatványa a körre. A körre illeszkedés a kifejtett alakban <em>lineáris</em> feltétel a $D$, $E$, $F$ ismeretlenekben, ezért három pontból a kört egy lineáris egyenletrendszer adja meg. Versenyfeladatban azonban érdemes úgy felvenni a rendszert, hogy ezt az egyenletrendszert meg se kelljen oldani.</p>
+
+<div class="box lemma" data-title="a kör és a tengelyek">
+  <p>Ha az $x^2 + y^2 + Dx + Ey + F = 0$ kör az $x$ tengelyt az $x_1$, $x_2$, az $y$ tengelyt az $y_1$, $y_2$ helyen metszi, akkor
+  $$x_1x_2 = F = y_1y_2.$$
+  Megfordítva: ha $P_1(p;\,0)$, $P_2(q;\,0)$, $Q_1(0;\,r)$, $Q_2(0;\,s)$ négy különböző, az origótól különböző pont, akkor ezek pontosan akkor vannak egy körön, ha $pq = rs$.</p>
+</div>
+<div class="box proof">
+  <p>Az $y = 0$ helyettesítéssel $x^2 + Dx + F = 0$ adódik, amelynek gyökei $x_1$ és $x_2$, így a Viète-formula szerint $x_1x_2 = F$. Az $x = 0$ helyettesítéssel ugyanígy $y_1y_2 = F$.</p>
+  <p>A megfordításhoz: $P_1$, $P_2$, $Q_1$ nincs egy egyenesen (az $x$ tengely egyetlen pontja sem $Q_1$), ezért van rajtuk át kör. Ennek egyenletében az előző rész szerint $F = pq$, és az $y$ tengellyel való metszéspontjait az $y^2 + Ey + pq = 0$ egyenlet adja, amelynek egyik gyöke $r$. A Viète-formula szerint a másik gyök $\frac{pq}{r}$. Ez pontosan akkor $s$, ha $pq = rs$, és $Q_2$ pontosan ekkor illeszkedik erre a körre.</p>
+</div>
+<p>A lemma a húrok és szelők szakaszainak tétele, csak <em>előjelesen</em>: ha az origó a körön belül van, $F \lt 0$, és mindkét tengelyen a két metszéspont az origó két oldalára esik. Nincs szükség esetszétválasztásra, a számolás az előjeleket magától kezeli.</p>
+
+<figure class="geo" data-bbox="-4.8,5,6.2,-2.8" data-axis="true" data-hint="Mozgasd a K középpontot és a kör kék pontját (ez állítja a sugarat)!">
+  <script type="text/geo">
+    const K = b.create('point', [1.8, 1.2], {name: 'K', label: {offset: [8, 8]}});
+    const P = b.create('point', [1.8 + 3 * Math.cos(0.6), 1.2 + 3 * Math.sin(0.6)], {name: '', size: 3});
+    b.create('circle', [K, P], {strokeColor: C.blue, strokeWidth: 2, highlight: false});
+    const r2 = () => K.Dist(P) ** 2;
+    const dx = () => r2() - K.Y() ** 2, dy = () => r2() - K.X() ** 2;
+    const sq = (d, s) => (d >= 0 ? s * Math.sqrt(d) : NaN);
+    const X1 = b.create('point', [() => K.X() + sq(dx(), -1), 0], {name: 'x₁', fixed: true, color: C.red, size: 3, label: {offset: [-20, 12], strokeColor: C.red}});
+    const X2 = b.create('point', [() => K.X() + sq(dx(), 1), 0], {name: 'x₂', fixed: true, color: C.red, size: 3, label: {offset: [4, 12], strokeColor: C.red}});
+    const Y1 = b.create('point', [0, () => K.Y() + sq(dy(), -1)], {name: 'y₁', fixed: true, color: C.green, size: 3, label: {offset: [6, -12], strokeColor: C.green}});
+    const Y2 = b.create('point', [0, () => K.Y() + sq(dy(), 1)], {name: 'y₂', fixed: true, color: C.green, size: 3, label: {offset: [6, 12], strokeColor: C.green}});
+    const fm = v => (Math.abs(v) < 0.005 ? 0 : v).toFixed(2).replace('.', ',').replace('-', '−');
+    b.create('text', [-4.6, 4.55, () => dx() >= 0 ? 'x₁ · x₂ = ' + fm(X1.X() * X2.X()) : 'x tengely: nincs közös pont'], {fontSize: 14, strokeColor: C.red, fixed: true});
+    b.create('text', [-4.6, 3.95, () => dy() >= 0 ? 'y₁ · y₂ = ' + fm(Y1.Y() * Y2.Y()) : 'y tengely: nincs közös pont'], {fontSize: 14, strokeColor: C.green, fixed: true});
+    b.create('text', [-4.6, 3.35, () => 'OK² − r² = ' + fm(K.X() ** 2 + K.Y() ** 2 - r2())], {fontSize: 14, fixed: true});
+  </script>
+  <figcaption>A kör és a két tengely metszéspontjai: a két szorzat mindig egyenlő, és mindkettő az origó hatványa ($OK^2 - r^2$). Ha az origó a körön kívülre kerül, a szorzatok pozitívak lesznek.</figcaption>
+</figure>
+
+<div class="box method" data-title="négy pont egy körön – számolással">
+  <ul>
+    <li><strong>Két pontpár két egyenesen:</strong> ha a négy pontból kettő-kettő két merőleges egyenesen van, legyenek ezek a tengelyek, és elég a $pq = rs$ feltétel. (Nem merőleges egyeneseknél ugyanezt a hatvány szakaszos alakja adja.)</li>
+    <li><strong>Ismert átmérő:</strong> ha a kör egy átmérője ismert, a vektoros Thalész-tétel: $\vek{PA}\cdot\vek{PB} = 0$.</li>
+    <li><strong>Ismert középpont:</strong> a jelölt középpont mind a négy ponttól egyenlő távolságra van – négyzetes távolságokat hasonlítunk össze.</li>
+    <li><strong>Általános eset:</strong> a három ponton átmenő kör $D$, $E$, $F$ együtthatóit kiszámoljuk, és a negyedik pontot behelyettesítjük. Ez a legdrágább út; ha lehet, kerüljük.</li>
+  </ul>
+</div>
+
+<h2>Kidolgozott példák</h2>
+
+<div class="box example" data-title="a bevezető feladat" id="pelda-egyenlo-szaru">
+  <p><strong>Feladat</strong> (klasszikus). Az $ABC$ háromszögben $AB = AC$, $D$ a $BC$ felezőpontja, $E$ a $D$ vetülete az $AC$ oldalra, $F$ a $DE$ felezőpontja. Bizonyítsuk be, hogy $AF \perp BE$!</p>
+  <figure class="svg small">
+    <svg viewBox="15 12 270 215" role="img" aria-label="Egyenlő szárú ABC háromszög, D az alap felezőpontja, E a D vetülete AC-re, F a DE felezőpontja; az AF és BE egyenesek merőlegesen metszik egymást">
+      <polygon points="150,37.5 45,195 255,195" fill="var(--def-soft)" stroke="currentColor" stroke-width="2"/>
+      <line x1="150" y1="37.5" x2="150" y2="195" stroke="var(--fg-muted)" stroke-width="1.2" stroke-dasharray="5 4"/>
+      <line x1="150" y1="195" x2="222.7" y2="146.5" stroke="currentColor" stroke-width="1.5"/>
+      <line x1="150" y1="37.5" x2="186.3" y2="170.8" stroke="var(--red)" stroke-width="2"/>
+      <line x1="45" y1="195" x2="244" y2="140.7" stroke="var(--blue)" stroke-width="2"/>
+      <polyline points="215.2,151.5 220.2,159 227.7,154" fill="none" stroke="currentColor" stroke-width="1.2"/>
+      <polyline points="180.6,149.7 188.3,147.6 190.4,155.3" fill="none" stroke="currentColor" stroke-width="1.2"/>
+      <polyline points="150,187 158,187 158,195" fill="none" stroke="currentColor" stroke-width="1.2"/>
+      <g fill="currentColor">
+        <circle cx="150" cy="37.5" r="3"/><circle cx="45" cy="195" r="3"/><circle cx="255" cy="195" r="3"/>
+        <circle cx="150" cy="195" r="3"/><circle cx="222.7" cy="146.5" r="3"/><circle cx="186.3" cy="170.8" r="3"/>
+      </g>
+      <g font-size="16" fill="currentColor">
+        <text x="145" y="30">A</text><text x="28" y="214">B</text><text x="258" y="214">C</text>
+        <text x="145" y="216">D</text><text x="230" y="143">E</text><text x="191" y="187">F</text>
+      </g>
+    </svg>
+    <figcaption>A szimmetriatengely (szaggatott) lesz az $y$ tengely, $D$ az origó.</figcaption>
+  </figure>
+  <p><em>Hogyan jöhetünk rá?</em> Az ábra szimmetrikus az $AD$ egyenesre, és $D$-nél derékszög van: $D$ legyen az origó, $AD$ az $y$ tengely. Az állítás hasonlóságtartó (merőlegességről szól), ezért $BC = 2$ választható. Így $B(-1;\,0)$, $C(1;\,0)$, $A(0;\,h)$ egyetlen $h \gt 0$ paraméterrel – a háromszög hasonlóság erejéig valóban egy adattal adott. A cél: $\vek{AF}\cdot\vek{BE} = 0$.</p>
+  <p><em>Az $E$ pont.</em> Az $AC$ egyenes pontjai $\mathbf a + t(\mathbf c - \mathbf a) = (t;\; h - th)$ alakúak. Az $E$ pontra $\vek{DE}\perp\vek{AC}$, és $\vek{AC}(1;\,-h)$, ezért
+  $$t\cdot 1 + (h - th)(-h) = 0 \;\Longleftrightarrow\; t = \frac{h^2}{1 + h^2}.$$
+  Legyen $k = 1 + h^2$. Ekkor $E\left(\frac{h^2}{k};\,\frac{h}{k}\right)$, és mivel $D$ az origó, $F\left(\frac{h^2}{2k};\,\frac{h}{2k}\right)$.</p>
+  <p><em>A skaláris szorzat.</em>
+  $$\begin{aligned}
+  \vek{AF} &= \left(\frac{h^2}{2k};\ \frac{h - 2kh}{2k}\right),\\
+  \vek{BE} &= \left(\frac{h^2 + k}{k};\ \frac{h}{k}\right),
+  \end{aligned}$$
+  így
+  $$\begin{aligned}
+  \vek{AF}\cdot\vek{BE} &= \frac{h^2(h^2 + k) + h^2(1 - 2k)}{2k^2}\\
+  &= \frac{h^2\,(h^2 + 1 - k)}{2k^2} = 0,
+  \end{aligned}$$
+  mert $k = 1 + h^2$. Tehát $AF \perp BE$. ∎</p>
+  <p><em>Ellenőrzés speciális esettel.</em> $h = 1$ esetén (derékszögű egyenlő szárú háromszög) $E\left(\frac12;\,\frac12\right)$, $F\left(\frac14;\,\frac14\right)$, $\vek{AF}\left(\frac14;\,-\frac34\right)$, $\vek{BE}\left(\frac32;\,\frac12\right)$, és $\frac38 - \frac38 = 0$. A számolás közben érdemes egy ilyen számpéldával is ellenőrizni a részeredményeket: ha $E$ koordinátái hibásak lennének, $h = 1$-re ez azonnal kiderülne.</p>
+</div>
+
+<div class="box example" data-title="négy pont egy körön a derékszögű háromszögben">
+  <p><strong>Feladat.</strong> Az $ABC$ háromszögben $C$-nél derékszög van, a $C$-ből induló magasság talppontja $T$. A $T$ pont merőleges vetülete a $CA$ befogóra $P$, a $CB$ befogóra $Q$. Bizonyítsuk be, hogy $A$, $B$, $P$, $Q$ egy körön van!</p>
+  <figure class="svg small">
+    <svg viewBox="10 -14 272 256" role="img" aria-label="Derékszögű háromszög a C csúccsal az origóban; a T talppont vetületei a befogókra P és Q; az A, P, B, Q pontokon átmenő kör">
+      <circle cx="154.2" cy="111.7" r="116.5" fill="none" stroke="var(--blue)" stroke-width="1.8"/>
+      <polygon points="40,215 208,215 40,89" fill="var(--def-soft)" stroke="currentColor" stroke-width="2"/>
+      <line x1="40" y1="215" x2="100.5" y2="134.4" stroke="currentColor" stroke-width="1.3" stroke-dasharray="5 3"/>
+      <line x1="100.5" y1="134.4" x2="100.5" y2="215" stroke="var(--fg-muted)" stroke-width="1.2" stroke-dasharray="4 3"/>
+      <line x1="100.5" y1="134.4" x2="40" y2="134.4" stroke="var(--fg-muted)" stroke-width="1.2" stroke-dasharray="4 3"/>
+      <polyline points="49,215 49,206 40,206" fill="none" stroke="currentColor" stroke-width="1.2"/>
+      <polyline points="95.7,140.8 102.1,145.6 106.9,139.2" fill="none" stroke="currentColor" stroke-width="1.2"/>
+      <g fill="currentColor">
+        <circle cx="40" cy="215" r="3"/><circle cx="208" cy="215" r="3"/><circle cx="40" cy="89" r="3"/>
+        <circle cx="100.5" cy="134.4" r="3"/><circle cx="100.5" cy="215" r="3"/><circle cx="40" cy="134.4" r="3"/>
+      </g>
+      <g font-size="16" fill="currentColor">
+        <text x="24" y="233">C</text><text x="212" y="233">A</text><text x="22" y="90">B</text>
+        <text x="106" y="128">T</text><text x="95" y="233">P</text><text x="22" y="140">Q</text>
+      </g>
+    </svg>
+    <figcaption>A derékszögű csúcs az origó, a befogók a tengelyek. A kék kör átmegy $A$-n, $P$-n, $B$-n és $Q$-n.</figcaption>
+  </figure>
+  <p><em>Hogyan jöhetünk rá?</em> Derékszög van $C$-nél, és a négy pontból kettő-kettő a két befogón van: $C$ legyen az origó, a befogók a tengelyek. Ekkor $A(a;\,0)$, $B(0;\,b)$, $a, b \gt 0$, és a <em>kör és a tengelyek</em> lemmája szerint elég belátni, hogy $CA\cdot CP = CB\cdot CQ$, vagyis $a\cdot p = b\cdot q$, ahol $P(p;\,0)$, $Q(0;\,q)$.</p>
+  <p><em>Számolás.</em> Az $AB$ egyenes irányvektora $(-a;\,b)$, normálvektora $(b;\,a)$, egyenlete $bx + ay = ab$. A $CT$ egyenes merőleges $AB$-re, tehát iránya $(b;\,a)$, így $T = \lambda\,(b;\,a)$ valamilyen $\lambda$-val. Az $AB$ egyenletébe írva $\lambda(b^2 + a^2) = ab$, azaz
+  $$T\left(\frac{ab^2}{a^2 + b^2};\ \frac{a^2b}{a^2 + b^2}\right).$$
+  A vetületek: $p = \frac{ab^2}{a^2 + b^2}$ és $q = \frac{a^2b}{a^2 + b^2}$, ezért
+  $$a\cdot p = \frac{a^2b^2}{a^2 + b^2} = b\cdot q.$$
+  A négy pont különböző és egyik sem az origó ($0 \lt p \lt a$, $0 \lt q \lt b$), így a lemma szerint egy körön vannak. ∎</p>
+  <p><em>Megjegyzés.</em> A szintetikus megoldás is rövid (hasonló derékszögű háromszögekkel $CP\cdot CA = CT^2 = CQ\cdot CB$, és ez a szelőtétel megfordítása), de a számolásos út semmilyen ötletet nem igényel – csak a jó koordináta-rendszert.</p>
+</div>
+
+<h2>Számolási terv és ellenőrzés</h2>
+<p>A koordinátás megoldás versenyen akkor sikeres, ha a számolás <em>befejezhető</em> és <em>hibátlan</em>. Mindkettő tervezés kérdése: mielőtt egyetlen képletet felírnál, döntsd el, mit és milyen sorrendben számolsz ki.</p>
+
+<div class="box method" data-title="számolási terv">
+  <ol>
+    <li><strong>A cél egyenletként.</strong> Fordítsd le a bizonyítandót: merőlegesség → skaláris szorzat $= 0$; egyenlő szakaszok → négyzetük egyenlő; körre illeszkedés → egyenlet vagy $pq = rs$; párhuzamosság → a vektorok egymás számszorosai; egy egyenesre esés → $\vek{AC} = \lambda\vek{AB}$.</li>
+    <li><strong>Eszköz és rendszer.</strong> Koordináták, ha sok a derékszög és a tengelyekre eső pont; vektorok egy jól választott kezdőpontból ($O$, $A$, $S$), ha az ábra „szimmetrikus” a csúcsokban. Számold meg a szabad paramétereket.</li>
+    <li><strong>Sorrend.</strong> Írd fel, melyik pontot miből számolod ki (például: $E$ vetület → $F$ felezőpont → két vektor → skaláris szorzat). Becsüld meg, mekkora nevezők jönnek; ha túl bonyolult, keress jobb rendszert.</li>
+    <li><strong>Ellenőrzés közben.</strong> Minden részeredményt nézz meg:
+      <ul>
+        <li><em>szimmetria</em> – ha az ábra szimmetrikus, a képlet is az legyen (például $B$ és $C$ cseréjére);</li>
+        <li><em>homogenitás</em> – minden tag ugyanannyiadfokú legyen a hosszakban;</li>
+        <li><em>speciális esetek</em> – szabályos, egyenlő szárú, derékszögű, elfajuló háromszög;</li>
+        <li><em>számpélda</em> – egy kényelmes konkrét értékkel helyettesítve.</li>
+      </ul></li>
+    <li><strong>Visszaírás.</strong> Értelmezd az eredményt geometriailag, és ellenőrizd a feltételeket: nem osztottál-e nullával, nem tettél-e fel hallgatólagosan valamit (például hogy egy pont a szakaszon belül van).</li>
+  </ol>
+</div>
+
+<div class="box example" data-title="mikor párhuzamos az Euler-egyenes az oldallal?">
+  <p><strong>Feladat</strong> (klasszikus). Bizonyítsuk be, hogy egy nem szabályos $ABC$ háromszög Euler-egyenese pontosan akkor párhuzamos a $BC$ oldallal, ha $\tg\beta\cdot\tg\gamma = 3$!</p>
+  <p><em>Terv.</em> A $\beta$ és $\gamma$ tangense a legkönnyebben akkor olvasható le, ha az $A$-ból induló magasság talppontja az origó: $A(0;\,h)$, $B(b;\,0)$, $C(c;\,0)$, $h \gt 0$, $b \lt c$. A párhuzamosság $BC$-vel, azaz az $x$ tengellyel: az Euler-egyenes két pontjának, $S$-nek és $M$-nek ugyanaz a második koordinátája (és $S \ne M$). Tehát $S$ és $M$ második koordinátája kell.</p>
+  <p><em>Számolás.</em> $S\left(\frac{b+c}{3};\,\frac h3\right)$. A magasságpont az $y$ tengelyen van, $M(0;\,y)$, és $\vek{BM}\perp\vek{AC}$:
+  $$(-b;\,y)\cdot(c;\,-h) = -bc - hy = 0,$$
+  azaz $y = -\frac{bc}{h}$.
+  Így a feltétel:
+  $$-\frac{bc}{h} = \frac h3 \quad\Longleftrightarrow\quad h^2 = -3bc.$$</p>
+  <p><em>Értelmezés.</em> Ha $\beta$ és $\gamma$ hegyesszög, a talppont a $BC$ szakasz belsejében van, azaz $b \lt 0 \lt c$, és a derékszögű $ABT_a$, $ACT_a$ háromszögekből $\tg\beta = \frac{h}{-b}$, $\tg\gamma = \frac hc$. Ekkor
+  $$\tg\beta\cdot\tg\gamma = \frac{h^2}{-bc},$$
+  ami pontosan akkor $3$, ha $h^2 = -3bc$. Ha viszont $\beta$ vagy $\gamma$ derékszög vagy tompaszög, akkor $b$ és $c$ nem ellentétes előjelű, $-3bc \le 0 \lt h^2$, így a feltétel nem teljesülhet (és a $\tg\beta\cdot\tg\gamma = 3$ sem: derékszögnek nincs tangense, egy tompaszög tangense negatív, a másik szögé pozitív). Végül $S = M$ csak $b + c = 0$ és $h^2 = -3bc$ (azaz $h^2 = 3c^2$) esetén lehet, vagyis a szabályos háromszögben – ezt a feladat kizárta. ∎</p>
+  <p><em>Ellenőrzés.</em> Egyenlő szárú háromszögnél ($b = -c$) a feltétel $h^2 = 3c^2$, ami a szabályos háromszög. Ez rendben van: egyenlő szárú háromszög Euler-egyenese a szimmetriatengely, ami merőleges $BC$-re, nem párhuzamos. Számpélda: $b = -1$, $c = 3$, $h = 3$ esetén $h^2 = 9 = -3bc$, és valóban $M(0;\,1)$, $S\left(\frac23;\,1\right)$, továbbá $\tg\beta\cdot\tg\gamma = 3\cdot 1 = 3$.</p>
+</div>
+
+<h3>Mikor éri meg számolni?</h3>
+<div class="box method" data-title="jó és rossz jelek">
+  <p><strong>Érdemes számolni, ha</strong></p>
+  <ul>
+    <li>sok a merőlegesség, a felezőpont, a négyzet, a téglalap, a vetület;</li>
+    <li>a nevezetes pontok közül $S$, $M$, $O$, $N$ szerepel (ezek vektorosan egyszerűek);</li>
+    <li>egy kör a főszereplő (középpont az origó), vagy egyenesek és tengelyek metszéspontjai szerepelnek;</li>
+    <li>a bizonyítandó hosszak négyzeteiről, merőlegességről, körre illeszkedésről szól;</li>
+    <li>az ábra kevés szabad paraméterrel leírható.</li>
+  </ul>
+  <p><strong>Óvatosan, vagy inkább ne, ha</strong></p>
+  <ul>
+    <li>általános szögfeltételek vannak („$\angle B = 2\angle C$”, „$45^\circ$-os szög”): a szögek a koordinátákban csak gyökös, törtes kifejezésekkel írhatók le;</li>
+    <li>szögfelező, beírt kör szerepel: már a beírt kör középpontjához is az oldalhosszak kellenek, ezek pedig $\sqrt{p^2 + q^2}$ típusú kifejezések;</li>
+    <li>több, egymáshoz képest általános helyzetű kör, érintkező körök vannak;</li>
+    <li>egyenlőtlenséget kell bizonyítani, vagy a pontok sorrendje, egy szakaszon belüli helyzete számít (ezt a számolás nem „látja”, külön indokolni kell);</li>
+    <li>van egy rövid szintetikus ötlet – akkor az a jobb.</li>
+  </ul>
+  <p>Gyakran a legjobb a <strong>vegyes stratégia</strong>: néhány szintetikus lépéssel egyszerűbb állításra visszavezetjük a feladatot (például egy szakasz helyett a vele párhuzamos középvonalra, egy kör helyett egy hatványfeltételre), és csak azt számoljuk ki.</p>
+</div>
+
+<h2>Gyakori hibák</h2>
+<div class="box warn">
+  <ul>
+    <li><strong>Általánosság elvesztése.</strong> „Legyen a háromszög $A(0;\,0)$, $B(4;\,0)$, $C(1;\,3)$” – ez egyetlen háromszög, nem bizonyítás. Ugyanígy a $C(0;\,b)$ választás $A(a;\,0)$, $B(0;\,0)$ mellett derékszögű háromszöget jelent. Számold a paramétereket!</li>
+    <li><strong>Rossz kezdőpont.</strong> Az $\mathbf m = \mathbf a + \mathbf b + \mathbf c$ csak a körülírt kör középpontjából igaz; $|\mathbf a| = R$ is csak akkor.</li>
+    <li><strong>Irány és előjel.</strong> „Kifelé rajzolt négyzet”, „a szakasz belsejében”, „a kör $AB$ ívén”: ezek előjelfeltételek, és a megoldásban meg kell indokolni őket.</li>
+    <li><strong>Osztás nullával.</strong> Meredekséggel számolni veszélyes, mert függőleges egyenesnek nincs meredeksége; a skaláris szorzat és a normálvektor ezt a gondot elkerüli. Ha mégis osztasz, mondd ki, miért nem nulla a nevező.</li>
+    <li><strong>Elfajuló esetek.</strong> Ha egy pontot két egyenes metszéspontjaként definiálsz, győződj meg róla, hogy azok nem párhuzamosak; ha két pont egybeeshet ($S = M$), kezeld külön.</li>
+    <li><strong>Korai kibontás.</strong> Ne bonts ki minden zárójelet rögtön! A szorzattá alakított, közös nevezős alak (mint a $k = 1 + h^2$ jelölés a bevezető feladatban) sokkal áttekinthetőbb, és a végén a kiesés gyakran egy tényezőből látszik.</li>
+  </ul>
+</div>
+
+<div class="box history">
+  <p>Az Euler-egyenest Leonhard Euler 1765-ben éppen <em>számolással</em> fedezte fel és bizonyította: a nevezetes pontok távolságait fejezte ki az oldalakkal. Az $\vek{OM} = \vek{OA} + \vek{OB} + \vek{OC}$ összefüggést James Joseph Sylvester tette ismertté a XIX. században; azóta ez a vektoros háromszöggeometria kiindulópontja.</p>
+</div>
+
+<details class="more"><summary>Kitekintés: komplex számok és baricentrikus koordináták</summary>
+  <p>A diákolimpiai szinten ennek a leckének a módszerei két erősebb eszközzé fejlődnek tovább. A <em>komplex számok</em> módszerében a pontok komplex számok, és az egységkörön a forgatások és a merőlegesség is egyszerű képletekkel írhatók le; ott is igaz, hogy az egységkör középpontjából a magasságpont $a + b + c$. A <em>baricentrikus koordináták</em> a háromszöghöz igazodnak, és a szögfelezős, beírt körös feladatokat is kezelhetővé teszik. Ezekhez a mostani leckében még nincs szükség, és nem is használjuk őket.</p>
+</details>
+
+<h2>Feladatok</h2>
+
+<div class="exercise" data-difficulty="1">
+  <p>Egy tetszőleges háromszögre vonatkozó, hasonlóságtartó állítást (például egy merőlegességet) szeretnénk koordinátákkal bizonyítani. Melyik felvétel <strong>nem</strong> veszít általánosságot? (Az $a, b, c, p, q, h$ betűk tetszőleges, a feltételeknek megfelelő valós számok.)</p>
+  <ul class="mc">
+    <li data-correct>$A(0;\,0)$, $B(1;\,0)$, $C(p;\,q)$, $q \gt 0$</li>
+    <li>$A(a;\,0)$, $B(0;\,0)$, $C(0;\,b)$</li>
+    <li data-correct>$A(a;\,0)$, $B(b;\,0)$, $C(0;\,c)$, $a \lt b$, $c \gt 0$</li>
+    <li>$A(-a;\,0)$, $B(a;\,0)$, $C(0;\,h)$, $a, h \gt 0$</li>
+  </ul>
+  <details class="solution">
+    <p>Az elsőben az $A$ csúcs az origó, $AB$ az $x$ tengelyre esik, $C$ a felső félsíkba (tükrözéssel elérhető), és a hasonlóságtartás miatt $AB = 1$ választható. Két paraméter maradt, ami hasonlóság erejéig éppen elég: <strong>helyes</strong>.</p>
+    <p>A második derékszögű háromszöget ír le (derékszög $B$-nél): <strong>speciális eset</strong>.</p>
+    <p>A harmadikban az origó a $C$-ből induló magasság talppontja, $AB$ az $x$ tengelyen van. Ez minden háromszögnél megtehető, három paraméter: <strong>helyes</strong> (sőt ehhez a hasonlóságtartás sem kell).</p>
+    <p>A negyedik egyenlő szárú háromszöget ír le ($CA = CB$): <strong>speciális eset</strong>.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="1">
+  <p>Az $A(5;\,0)$, $B(3;\,4)$, $C(-4;\,-3)$ pontok az origó középpontú, $5$ sugarú körön vannak. Milyen messze van az $ABC$ háromszög magasságpontja az origótól? Ellenőrizd az eredményt az $OM^2 = 9R^2 - (AB^2 + BC^2 + CA^2)$ képlettel is!</p>
+  <div class="check" data-answer="sqrt(17)" data-tol="1e-3" data-label="$OM=$"></div>
+  <details class="hint"><p>A körülírt kör középpontja az origó, így $\mathbf m = \mathbf a + \mathbf b + \mathbf c$.</p></details>
+  <details class="solution">
+    <p>$\mathbf m = (5 + 3 - 4;\; 0 + 4 - 3) = (4;\,1)$, így $OM = \sqrt{16 + 1} = \sqrt{17} \approx 4{,}12$.</p>
+    <p>Ellenőrzés: $AB^2 = 2^2 + 4^2 = 20$, $BC^2 = 7^2 + 7^2 = 98$, $CA^2 = 9^2 + 3^2 = 90$, összegük $208$, és $9\cdot 25 - 208 = 17$. ✓</p>
+    <p>(Közvetlenül is látszik, hogy $M(4;\,1)$ jó: $\vek{AM}(-1;\,1)$ és $\vek{BC}(-7;\,-7)$ skaláris szorzata $7 - 7 = 0$.)</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="1" data-tag="bizonyítás">
+  <p>Bizonyítsd be, hogy ha $ABCD$ téglalap és $P$ a sík tetszőleges pontja, akkor $PA^2 + PC^2 = PB^2 + PD^2$! Mi igaz paralelogrammára?</p>
+  <details class="hint"><p>A kezdőpont legyen a téglalap középpontja!</p></details>
+  <details class="solution">
+    <p>Legyen a kezdőpont a téglalap $K$ középpontja. Az átlók felezik egymást, így $\mathbf c = -\mathbf a$, $\mathbf d = -\mathbf b$, és a téglalap átlói egyenlők, így $|\mathbf a| = |\mathbf b|$. Ekkor
+    $$\begin{aligned}
+    PA^2 + PC^2 &= |\mathbf p - \mathbf a|^2 + |\mathbf p + \mathbf a|^2\\ &= 2|\mathbf p|^2 + 2|\mathbf a|^2,\\[4pt]
+    PB^2 + PD^2 &= |\mathbf p - \mathbf b|^2 + |\mathbf p + \mathbf b|^2\\ &= 2|\mathbf p|^2 + 2|\mathbf b|^2,
+    \end{aligned}$$
+    mert a vegyes tagok ($\mp 2\,\mathbf p\cdot\mathbf a$) kiesnek. A két kifejezés $|\mathbf a| = |\mathbf b|$ miatt egyenlő.</p>
+    <p>Paralelogrammában is igaz $\mathbf c = -\mathbf a$, $\mathbf d = -\mathbf b$, de $|\mathbf a| \ne |\mathbf b|$ lehet. Ekkor $(PA^2 + PC^2) - (PB^2 + PD^2) = 2|\mathbf a|^2 - 2|\mathbf b|^2 = \frac{AC^2 - BD^2}{2}$: a különbség nem függ $P$-től.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="1" data-tag="bizonyítás">
+  <p>Bizonyítsd be, hogy az $ABCD$ négyszög (nem feltétlenül konvex) átlói pontosan akkor merőlegesek, ha $AB^2 + CD^2 = BC^2 + DA^2$!</p>
+  <details class="solution">
+    <p>A négyzetes merőlegességi feltétel szerint ($A, C, B, D$ szerepében) az $AC$ és a $BD$ egyenes pontosan akkor merőleges, ha
+    $$AB^2 - AD^2 = CB^2 - CD^2,$$
+    ami átrendezve éppen $AB^2 + CD^2 = BC^2 + DA^2$. (A lemma bizonyításában nem használtuk, hogy a pontok konvex helyzetűek, csak a skaláris szorzatot.)</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="bizonyítás">
+  <p>Bizonyítsd be, hogy minden háromszögben $AM^2 + BC^2 = 4R^2$! Mekkora lehet az $\alpha$ szög, ha $AM = BC$?</p>
+  <div class="check" data-type="set" data-answer="45;135" data-label="$\alpha=$" data-unit="°" data-placeholder="pl. 30; 150"></div>
+  <details class="solution">
+    <p>Legyen a kezdőpont $O$. Ekkor $\vek{AM} = \mathbf m - \mathbf a = \mathbf b + \mathbf c$ és $\vek{CB} = \mathbf b - \mathbf c$, így
+    $$\begin{aligned}
+    AM^2 + BC^2 &= |\mathbf b + \mathbf c|^2 + |\mathbf b - \mathbf c|^2\\
+    &= 2|\mathbf b|^2 + 2|\mathbf c|^2 = 4R^2.
+    \end{aligned}$$
+    (Geometriailag: $\mathbf b + \mathbf c$ és $\mathbf b - \mathbf c$ a $\mathbf b$, $\mathbf c$ kifeszítette rombusz átlói, amelyek merőlegesen felezik egymást, így Pitagorasz tételéből $\left(\frac{AM}{2}\right)^2 + \left(\frac{BC}{2}\right)^2 = R^2$.)</p>
+    <p>Ha $AM = BC$, akkor $BC^2 = 2R^2$, azaz $|\mathbf b - \mathbf c|^2 = 2R^2 - 2\,\mathbf b\cdot\mathbf c = 2R^2$, vagyis $\mathbf b\cdot\mathbf c = 0$: a $\angle BOC$ középponti szög derékszög. A $BC$ húrhoz tartozó kerületi szög ennek fele, $45^\circ$, ha $A$ a nagyobbik íven van, és $180^\circ - 45^\circ = 135^\circ$, ha a kisebbiken. Tehát $\alpha = 45^\circ$ vagy $\alpha = 135^\circ$. (A $90^\circ$ nem jó: ott $M = A$, $AM = 0$.)</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="bizonyítás">
+  <p>Az $ABCD$ négyzet $BD$ átlóján felveszünk egy $P$ pontot. A $P$ pont merőleges vetülete a $BC$ oldalra $E$, a $CD$ oldalra $F$. Bizonyítsd be, hogy $AP \perp EF$ és $AP = EF$!</p>
+  <details class="hint"><p>Derékszög csúcsa → origó: $A(0;\,0)$, $B(1;\,0)$, $C(1;\,1)$, $D(0;\,1)$. Hogyan írható fel a $BD$ átló egy pontja?</p></details>
+  <details class="solution">
+    <p>Az állítás hasonlóságtartó, így a négyzet oldala $1$ lehet: $A(0;\,0)$, $B(1;\,0)$, $C(1;\,1)$, $D(0;\,1)$. A $BD$ átló pontjai $P(t;\,1 - t)$ alakúak ($0 \le t \le 1$). A $BC$ oldal az $x = 1$ egyenesen, a $CD$ oldal az $y = 1$ egyenesen van, így a vetületek $E(1;\,1 - t)$ és $F(t;\,1)$. Ekkor
+    $$\vek{AP} = (t;\,1 - t),\qquad \vek{EF} = (t - 1;\,t),$$
+    és
+    $$\vek{AP}\cdot\vek{EF} = t(t - 1) + (1 - t)t = 0,$$
+    $$|\vek{EF}|^2 = (1 - t)^2 + t^2 = |\vek{AP}|^2.$$
+    Tehát $AP \perp EF$ és $AP = EF$. Valójában $\vek{EF}$ az $\vek{AP}$ elforgatottja $+90^\circ$-kal: $(t;\,1-t) \mapsto (t - 1;\,t)$. A számolás az átló végpontjaira is érvényes; például $t = 1$-nél $P = E = B$, $F = C$, és valóban $EF = BC = AB = AP$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Egy kör az $x$ tengelyt a $(-2;\,0)$ és a $(6;\,0)$ pontban, az $y$ tengelyt a $(0;\,3)$ pontban és még egy pontban metszi. Mi a másik metszéspont második koordinátája? Add meg a kör középpontját és sugarát is!</p>
+  <div class="check" data-answer="-4" data-label="$y_2=$"></div>
+  <details class="solution">
+    <p>A <em>kör és a tengelyek</em> lemmája szerint $x_1x_2 = y_1y_2$, azaz $(-2)\cdot 6 = 3\cdot y_2$, így $y_2 = -4$.</p>
+    <p>A középpont első koordinátája a két $x$ tengelyen lévő pont felezőpontjáé, $\frac{-2 + 6}{2} = 2$ (a húr felező merőlegese átmegy a középponton), a második koordináta hasonlóan $\frac{3 + (-4)}{2} = -\frac12$. A sugár: $r^2 = (6 - 2)^2 + \left(0 + \frac12\right)^2 = 16{,}25$, $r = \frac{\sqrt{65}}{2} \approx 4{,}03$. (Ellenőrzés: az origó hatványa $2^2 + \frac14 - 16{,}25 = -12 = x_1x_2$. ✓)</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="bizonyítás">
+  <p>Tükrözzük a körülírt kör $O$ középpontját az $ABC$ háromszög oldalegyeneseire; a tükörképek $O_a$, $O_b$, $O_c$. Bizonyítsd be, hogy az $AO_a$, $BO_b$, $CO_c$ szakaszok felezőpontja közös, és ez a Feuerbach-kör $N$ középpontja! Mutasd meg azt is, hogy az $O_aO_bO_c$ háromszög egybevágó az $ABC$ háromszöggel, és határozd meg a magasságpontját!</p>
+  <details class="hint"><p>$O$ tükörképe a $BC$ egyenesre: $O$ tükörképe az $F_a$ felezőpontra (miért?).</p></details>
+  <details class="solution">
+    <p>Legyen a kezdőpont $O$. Az $OF_a$ szakasz merőleges $BC$-re (oldalfelező merőleges), ezért $O$ tükörképe a $BC$ egyenesre ugyanaz, mint az $F_a$ pontra vonatkozó tükörképe: $\mathbf o_a = 2\mathbf f_a = \mathbf b + \mathbf c$. (Ha $O$ a $BC$-n van, mindkét tükörkép $O = F_a$ maga, és a képlet ekkor is igaz.) Hasonlóan $\mathbf o_b = \mathbf c + \mathbf a$, $\mathbf o_c = \mathbf a + \mathbf b$.</p>
+    <p>Az $AO_a$ felezőpontja $\frac{\mathbf a + \mathbf b + \mathbf c}{2} = \mathbf n$, és ugyanez jön ki a másik két szakaszra is. Tehát mindhárom szakaszt $N$ felezi.</p>
+    <p>Ebből $\mathbf o_a = 2\mathbf n - \mathbf a$, $\mathbf o_b = 2\mathbf n - \mathbf b$, $\mathbf o_c = 2\mathbf n - \mathbf c$: az $O_aO_bO_c$ háromszög az $ABC$ háromszög $N$-re vonatkozó <strong>középpontos tükörképe</strong>, ezért egybevágó vele. A középpontos tükrözés a magasságpontot a magasságpontba viszi, így $O_aO_bO_c$ magasságpontja $M$ tükörképe $N$-re: $2\mathbf n - \mathbf m = \mathbf 0$, vagyis éppen $O$. (Ugyanígy $O_aO_bO_c$ körülírt körének középpontja $O$ tükörképe, azaz $M$.)</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Az $ABC$ háromszög oldalai $5$, $6$ és $7$ egység, súlypontja $S$.</p>
+  <ol>
+    <li>Bizonyítsd be, hogy a sík bármely $P$ pontjára $PA^2 + PB^2 + PC^2 = 3\,PS^2 + \frac{AB^2 + BC^2 + CA^2}{3}$!</li>
+    <li>Mennyi a $PA^2 + PB^2 + PC^2$ összeg legkisebb értéke?</li>
+    <li>Milyen alakzatot alkotnak azok a $P$ pontok, amelyekre $PA^2 + PB^2 + PC^2 = 50$?</li>
+  </ol>
+  <div class="check" data-answer="110/3" data-label="legkisebb érték:"></div>
+  <details class="hint"><p>A kezdőpont most a súlypont legyen: ekkor $\mathbf a + \mathbf b + \mathbf c = \mathbf 0$.</p></details>
+  <details class="solution">
+    <p><strong>1.</strong> Legyen $S$ a kezdőpont, ekkor $\mathbf a + \mathbf b + \mathbf c = \mathbf 0$. Jelölje $Q = |\mathbf a|^2 + |\mathbf b|^2 + |\mathbf c|^2$ és $\sigma = \mathbf a\cdot\mathbf b + \mathbf b\cdot\mathbf c + \mathbf c\cdot\mathbf a$. Így
+    $$\begin{aligned}
+    &PA^2 + PB^2 + PC^2\\
+    &\quad= 3|\mathbf p|^2 - 2\,\mathbf p\cdot(\mathbf a + \mathbf b + \mathbf c) + Q\\
+    &\quad= 3\,PS^2 + Q.
+    \end{aligned}$$
+    A $Q$ számot az oldalakkal fejezzük ki. Egyrészt $0 = |\mathbf a + \mathbf b + \mathbf c|^2 = Q + 2\sigma$, azaz $\sigma = -\frac Q2$. Másrészt
+    $$\begin{aligned}
+    &AB^2 + BC^2 + CA^2\\
+    &\quad= |\mathbf a - \mathbf b|^2 + |\mathbf b - \mathbf c|^2 + |\mathbf c - \mathbf a|^2\\
+    &\quad= 2Q - 2\sigma = 3Q.
+    \end{aligned}$$
+    Tehát $Q = \frac{AB^2 + BC^2 + CA^2}{3}$, és ez az állítás.</p>
+    <p><strong>2.</strong> Az összeg akkor a legkisebb, ha $PS = 0$, azaz $P = S$, és ekkor értéke $\frac{25 + 36 + 49}{3} = \frac{110}{3} \approx 36{,}67$.</p>
+    <p><strong>3.</strong> $3\,PS^2 = 50 - \frac{110}{3} = \frac{40}{3}$, így $PS^2 = \frac{40}{9}$, $PS = \frac{2\sqrt{10}}{3} \approx 2{,}11$: a pontok egy $S$ középpontú, $\frac{2\sqrt{10}}{3}$ sugarú kört alkotnak.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="bizonyítás">
+  <p>Az $ABC$ háromszög magasságpontja $M$, körülírt körének sugara $R$. Bizonyítsd be, hogy ha $P$ a körülírt kör tetszőleges pontja, akkor $PA^2 + PB^2 + PC^2 - PM^2$ értéke nem függ $P$-től, és fejezd ki az oldalakkal és $R$-rel! Mennyi ez az érték a 2. feladat háromszögében?</p>
+  <div class="check" data-answer="108"></div>
+  <details class="hint"><p>$O$ kezdőpontból $PA^2 = |\mathbf p - \mathbf a|^2 = 2R^2 - 2\,\mathbf p\cdot\mathbf a$. Mi marad $\mathbf p$-től függő tag?</p></details>
+  <details class="solution">
+    <p>Legyen a kezdőpont $O$; ekkor $|\mathbf p| = |\mathbf a| = |\mathbf b| = |\mathbf c| = R$, $\mathbf m = \mathbf a + \mathbf b + \mathbf c$. Mivel $|\mathbf p - \mathbf a|^2 = 2R^2 - 2\,\mathbf p\cdot\mathbf a$,
+    $$\begin{aligned}&PA^2 + PB^2 + PC^2\\ &\quad= 6R^2 - 2\,\mathbf p\cdot(\mathbf a + \mathbf b + \mathbf c)\\ &\quad= 6R^2 - 2\,\mathbf p\cdot\mathbf m,\\[4pt] &PM^2 = |\mathbf p - \mathbf m|^2\\ &\quad= R^2 - 2\,\mathbf p\cdot\mathbf m + |\mathbf m|^2.\end{aligned}$$
+    A különbségből a $P$-től függő $-2\,\mathbf p\cdot\mathbf m$ tag kiesik:
+    $$\begin{aligned}&PA^2 + PB^2 + PC^2 - PM^2\\ &\quad= 5R^2 - OM^2.\end{aligned}$$
+    Az $OM^2 = 9R^2 - (AB^2 + BC^2 + CA^2)$ képlettel
+    $$\begin{aligned}&PA^2 + PB^2 + PC^2 - PM^2\\ &\quad= AB^2 + BC^2 + CA^2 - 4R^2.\end{aligned}$$
+    A 2. feladat háromszögében $208 - 4\cdot 25 = 108$.</p>
+    <p><em>Ellenőrzés:</em> ott $P = A(5;\,0)$ esetén $PA^2 + PB^2 + PC^2 - PM^2 = 0 + 20 + 90 - (1 + 1) = 108$. ✓ Derékszögű háromszögben ($M = C$) az állítás szerint $PA^2 + PB^2 = AB^2 + BC^2 + CA^2 - 4R^2 = 2AB^2 - AB^2 = AB^2$ – ez Thalész és Pitagorasz tétele, hiszen $AB$ átmérő.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="Brahmagupta-tétel">
+  <p>Az $ABCD$ húrnégyszög átlói merőlegesek egymásra, metszéspontjuk $P$, a körülírt kör középpontja $O$.</p>
+  <ol>
+    <li>Bizonyítsd be, hogy a $P$ ponton át az $AB$ oldalra állított merőleges felezi a szemközti $CD$ oldalt!</li>
+    <li>Bizonyítsd be, hogy $O$ távolsága az $AB$ oldal egyenesétől $\frac{CD}{2}$!</li>
+  </ol>
+  <details class="hint"><p>Az átlók legyenek a tengelyek: $A(a;\,0)$, $C(c;\,0)$, $B(0;\,b)$, $D(0;\,d)$. Mit mond a <em>kör és a tengelyek</em> lemmája?</p></details>
+  <details class="solution">
+    <p><em>Felvétel.</em> A két merőleges átló legyen a két tengely, $P$ az origó: $A(a;\,0)$, $C(c;\,0)$, $B(0;\,b)$, $D(0;\,d)$. Konvex négyszögben az átlók metszéspontja mindkét átló belső pontja, így $a \lt 0 \lt c$ és $d \lt 0 \lt b$. A négy pont különböző, egyik sem az origó, és egy körön van, ezért a <em>kör és a tengelyek</em> lemmája szerint
+    $$ac = bd.$$</p>
+    <p><strong>1.</strong> $\vek{AB} = (-a;\,b)$, ezért a $P$-n átmenő, $AB$-re merőleges egyenesnek ez normálvektora, az egyenlete $-ax + by = 0$. A $CD$ oldal felezőpontja $G\left(\frac c2;\,\frac d2\right)$, és
+    $$-a\cdot\frac c2 + b\cdot\frac d2 = \frac{bd - ac}{2} = 0,$$
+    tehát $G$ rajta van a merőlegesen. ∎</p>
+    <p><strong>2.</strong> Az $AC$ húr felező merőlegese az $x = \frac{a + c}{2}$, a $BD$ húré az $y = \frac{b + d}{2}$ egyenes, és mindkettő átmegy $O$-n, így $O\left(\frac{a + c}{2};\,\frac{b + d}{2}\right)$. Az $AB$ oldal felezőpontja $H\left(\frac a2;\,\frac b2\right)$, ezért
+    $$\begin{gathered}\vek{HO} = \left(\frac c2;\ \frac d2\right),\\ HO = \frac{\sqrt{c^2 + d^2}}{2} = \frac{CD}{2},\end{gathered}$$
+    hiszen Pitagorasz tétele szerint $CD^2 = c^2 + d^2$. Az $OH$ egyenes az $AB$ húr felező merőlegese ($O \ne H$, mert $HO = \frac{CD}{2} \gt 0$), így $O$ távolsága az $AB$ egyenestől éppen $OH = \frac{CD}{2}$. ∎</p>
+    <p><em>Megjegyzés.</em> A két részben ugyanaz a vektor jelent meg: $\vek{PG} = \left(\frac c2;\,\frac d2\right) = \vek{HO}$, tehát $PGOH$ paralelogramma (ha nem elfajuló). A húrnégyszög-feltétel az 1. részben egyetlen helyen, az $ac = bd$ egyenlőségben jelent meg, a 2. részben pedig csak annyiban, hogy a körülírt kör létezik.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="bizonyítás (Carnot-tétel)">
+  <p>Az $ABC$ háromszög $BC$, $CA$, $AB$ oldalegyenesén egy-egy pont $D$, $E$, $F$. Bizonyítsd be, hogy az oldalakra $D$-ben, $E$-ben, $F$-ben állított merőlegesek pontosan akkor mennek át egy ponton, ha
+  $$\begin{aligned}
+  &BD^2 - DC^2 + CE^2\\
+  &\quad - EA^2 + AF^2 - FB^2 = 0.
+  \end{aligned}$$</p>
+  <details class="hint"><p>A négyzetes merőlegességi feltétel szerint ha $P$ rajta van a $BC$-re $D$-ben állított merőlegesen, akkor $PB^2 - PC^2 = DB^2 - DC^2$.</p></details>
+  <details class="solution">
+    <p><strong>Segédállítás.</strong> A lemmát az $A \to P$, $B \to D$, $C \to B$, $D \to C$ szereposztással alkalmazva: a $PD$ egyenes pontosan akkor merőleges $BC$-re, ha $PB^2 - PC^2 = DB^2 - DC^2$. (Ha $P = D$, mindkét oldal $DB^2 - DC^2$, és ekkor $P$ triviálisan rajta van a merőlegesen.) Tehát $P$ pontosan akkor van a $D$-ben állított merőlegesen, ha $PB^2 - PC^2 = DB^2 - DC^2$.</p>
+    <p><strong>Ha a merőlegesek egy $P$ ponton mennek át,</strong> akkor a segédállítás mindhárom oldalra:
+    $$\begin{aligned}
+    PB^2 - PC^2 &= DB^2 - DC^2,\\
+    PC^2 - PA^2 &= EC^2 - EA^2,\\
+    PA^2 - PB^2 &= FA^2 - FB^2.
+    \end{aligned}$$
+    Összeadva a bal oldal $0$, tehát a jobb oldalak összege, a feltételbeli kifejezés is $0$.</p>
+    <p><strong>Megfordítva,</strong> tegyük fel, hogy a kifejezés $0$. A $BC$ és a $CA$ egyenes nem párhuzamos, így a rájuk állított merőlegesek sem, ezért van egy $P$ metszéspontjuk. Legyen $F'$ a $P$ merőleges vetülete az $AB$ egyenesre. Az első irány szerint (a $D$, $E$, $F'$ pontokra) $BD^2 - DC^2 + CE^2 - EA^2 + AF'^2 - F'B^2 = 0$, és ezt a feltételből kivonva $AF'^2 - F'B^2 = AF^2 - FB^2$. Vegyünk az $AB$ egyenesen számegyenest, amelyen $A$ a $0$, $B$ a $c = AB$ pont. Egy $t$ koordinátájú $X$ pontra $XA^2 - XB^2 = t^2 - (t - c)^2 = 2ct - c^2$, ami $t$-ben szigorúan növekvő, tehát különböző pontokra különböző. Így $F' = F$, vagyis az $F$-ben állított merőleges is átmegy $P$-n. ∎</p>
+    <p><em>Ellenőrzés:</em> ha $D$, $E$, $F$ az oldalfelező pontok, a kifejezés mindhárom különbsége $0$, és a merőlegesek az oldalfelező merőlegesek, amelyek valóban egy ponton, $O$-n mennek át. ✓</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="IMO 1995/1">
+  <p>(A betűk az eredeti feladat jelölései: $M$ és $N$ itt nem a magasságpont és a Feuerbach-kör középpontja.)</p>
+  <p>Az $A$, $B$, $C$, $D$ egy egyenes négy különböző pontja, ebben a sorrendben. Az $AC$ és a $BD$ átmérőjű kör az $X$ és az $Y$ pontban metszi egymást. Az $XY$ egyenes a $BC$ szakaszt a $Z$ pontban metszi. Legyen $P$ az $XY$ egyenes egy $Z$-től különböző pontja. A $CP$ egyenes az $AC$ átmérőjű kört $C$-n kívül még az $M$ pontban, a $BP$ egyenes a $BD$ átmérőjű kört $B$-n kívül még az $N$ pontban metszi. Bizonyítsd be, hogy az $AM$, a $DN$ és az $XY$ egyenes egy ponton megy át!</p>
+  <details class="hint"><p>$Z$ legyen az origó, az $AD$ egyenes az $x$ tengely, az $XY$ egyenes az $y$ tengely. Mit ad a <em>kör és a tengelyek</em> lemmája a két körre? És mit mond Thalész tétele az $AM$ egyenesről?</p></details>
+  <details class="solution">
+    <p><em>Felvétel.</em> Mindkét kör középpontja az $AD$ egyenesen van, és mindkettő egyenlő távol van $X$-től és $Y$-tól. A két középpont különböző (két metsző, de különböző kör nem lehet koncentrikus), így az $AD$ egyenes az $XY$ közös húr felező merőlegese. Legyen tehát $Z$ az origó, $AD$ az $x$ tengely, $XY$ az $y$ tengely: $A(a;\,0)$, $B(b;\,0)$, $C(c;\,0)$, $D(d;\,0)$, $X(0;\,q)$, $Y(0;\,-q)$ ($q \gt 0$) és $P(0;\,p)$, $p \ne 0$.</p>
+    <p><em>A két kör.</em> Az $AC$ átmérőjű kör az $x$ tengelyt $a$-ban és $c$-ben, az $y$ tengelyt $q$-ban és $-q$-ban metszi, így a <em>kör és a tengelyek</em> lemmája szerint $ac = -q^2$. Ugyanígy a $BD$ átmérőjű körre $bd = -q^2$. Tehát
+    $$ac = bd = -q^2 \ne 0.$$
+    (Ez éppen azt fejezi ki, hogy $Z$ hatványa a két körre egyenlő: $Z$ a hatványvonalon van.)</p>
+    <p><em>Az $AM$ egyenes.</em> Mivel $c \ne 0$, a $CP$ egyenes nem függőleges, ezért nem érinti a kört $C$-ben (ott az érintő merőleges az $AC$ átmérőre, tehát függőleges), így $M \ne C$ valóban létezik. $M \ne A$ is igaz, mert a $CP$ egyenes az $x$ tengelyt csak $C$-ben metszi. A vektoros Thalész-tétel szerint $\vek{MA}\cdot\vek{MC} = 0$, vagyis az $AM$ egyenes az $A$-n átmenő, $\vek{CP} = (-c;\,p)$-re merőleges egyenes:
+    $$-c\,(x - a) + p\,y = 0.$$
+    Ez az $y$ tengelyt ($x = 0$) az $y = -\frac{ac}{p}$ helyen metszi.</p>
+    <p><em>A $DN$ egyenes.</em> Ugyanígy ($b \ne 0$, $N \ne B$, $N \ne D$) a $DN$ egyenes a $D$-n átmenő, $\vek{BP} = (-b;\,p)$-re merőleges egyenes, $-b\,(x - d) + p\,y = 0$, amely az $y$ tengelyt az $y = -\frac{bd}{p}$ helyen metszi.</p>
+    <p>Mivel $ac = bd$, a két metszéspont ugyanaz, a $\left(0;\,\frac{q^2}{p}\right)$ pont, és ez az $XY$ egyenesen van. Tehát a három egyenes egy ponton megy át. ∎</p>
+    <p><em>Megjegyzés.</em> A közös pont $Q\left(0;\,\frac{q^2}{p}\right)$-ra $ZP\cdot ZQ = q^2 = ZX^2$. A számolásos megoldás két ötletre épült: a közös húr legyen tengely, és a Thalész-kör adta merőlegesség miatt az $AM$ egyenest $M$ kiszámítása nélkül is felírhattuk.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="pillangótétel">
+  <p>Egy kör $PQ$ húrjának felezőpontja $H$. A $H$ ponton át még két húrt húzunk, $AB$-t és $CD$-t. Az $AD$ és a $BC$ egyenes a $PQ$ egyenest az $X$, illetve az $Y$ pontban metszi. Bizonyítsd be, hogy $H$ az $XY$ szakasz felezőpontja!</p>
+  <details class="hint"><p>$H$ legyen az origó, $PQ$ az $x$ tengely; miért van a kör középpontja az $y$ tengelyen? A két húr egyenesét írd $x = my$, illetve $x = ny$ alakban, és figyeld a metszéspontok második koordinátáinak <em>reciprokát</em>!</p></details>
+  <details class="solution">
+    <p><em>Felvétel.</em> Legyen $H$ az origó és $PQ$ az $x$ tengely. A $PQ$ húr felező merőlegese, az $y$ tengely, átmegy a kör középpontján, így a középpont első koordinátája $0$, és a kör egyenlete
+    $$x^2 + y^2 + Ey + F = 0.$$
+    Itt $F$ az origó hatványa, és $H$ a körön belül van (egy húr belső pontja), ezért $F \lt 0$. Az $AB$ és a $CD$ húr nem az $x$ tengely, így egyenesük $x = my$, illetve $x = ny$ alakú ($m \ne n$; függőleges húrnál $m = 0$).</p>
+    <p><em>A húrok végpontjai.</em> Az $x = my$ egyenes pontjait a kör egyenletébe írva
+    $$(m^2 + 1)\,y^2 + Ey + F = 0,$$
+    amelynek gyökei $A$ és $B$ második koordinátái, $y_A$ és $y_B$. A Viète-formulák szerint $y_Ay_B = \frac{F}{m^2 + 1} \lt 0$ (tehát egyik sem $0$), és
+    $$\frac{1}{y_A} + \frac{1}{y_B} = \frac{y_A + y_B}{y_Ay_B} = -\frac EF.$$
+    Ez <em>nem függ</em> $m$-től! Ugyanígy $\frac{1}{y_C} + \frac{1}{y_D} = -\frac EF$. Jelölje $k = -\frac EF$.</p>
+    <p><em>A metszéspontok.</em> Az $(x_1;\,y_1)$, $(x_2;\,y_2)$ pontokon átmenő egyenes ($y_1 \ne y_2$) az $x$ tengelyt az
+    $$x = \frac{x_1y_2 - x_2y_1}{y_2 - y_1}$$
+    helyen metszi (az $(x - x_1)(y_2 - y_1) = (y - y_1)(x_2 - x_1)$ egyenletbe $y = 0$-t írva). Az $A(my_A;\,y_A)$, $D(ny_D;\,y_D)$ pontokra – a számlálót és a nevezőt $y_Ay_D$-vel osztva –
+    $$x_X = \frac{(m - n)\,y_Ay_D}{y_D - y_A} = \frac{m - n}{\frac{1}{y_A} - \frac{1}{y_D}},$$
+    és ugyanígy a $B(my_B;\,y_B)$, $C(ny_C;\,y_C)$ pontokra
+    $$x_Y = \frac{m - n}{\frac{1}{y_B} - \frac{1}{y_C}}.$$</p>
+    <p><em>Befejezés.</em> A $k$ állandóval
+    $$\begin{aligned}\frac{1}{y_A} - \frac{1}{y_D} &= \left(k - \frac{1}{y_B}\right) - \left(k - \frac{1}{y_C}\right)\\ &= -\left(\frac{1}{y_B} - \frac{1}{y_C}\right),\end{aligned}$$
+    így $x_X = -x_Y$: az $X$ és az $Y$ pont az origóra, $H$-ra szimmetrikus. ∎</p>
+    <p><em>Mire figyeljünk?</em> A döntő lépés a paraméterezés volt: $y = mx$ helyett $x = my$, mert így a függőleges húr sem kivétel, a Viète-formulákból pedig a reciprokok összege jön ki egyszerűen. A bizonyítás azt sem használta, hogy $X$ és $Y$ a $PQ$ szakaszon van, és a két húr végpontjainak párosítása sem számít (az $AC$, $BD$ egyenesekre ugyanígy megy).</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="IMO 1959/5">
+  <p>(Ebben a feladatban a betűk az eredeti feladat jelölései: $M$ és $N$ itt nem a magasságpont és a Feuerbach-kör középpontja.)</p>
+  <p>Az $AB$ szakasz egy belső pontja $M$. Az $AB$ egyenes ugyanazon oldalára megrajzoljuk az $AMCD$ és az $MBEF$ négyzetet. A két négyzet köré írt kör (középpontjuk $P$ és $Q$) $M$-en kívül még egy $N$ pontban metszi egymást.</p>
+  <ol>
+    <li>Bizonyítsd be, hogy az $AF$ és a $BC$ egyenes az $N$ pontban metszi egymást!</li>
+    <li>Bizonyítsd be, hogy az $MN$ egyenes – bárhogy választjuk $M$-et – mindig átmegy egy rögzített ponton!</li>
+    <li>Mi a $PQ$ szakasz felezőpontjainak mértani helye, ha $M$ befutja az $AB$ szakasz belsejét?</li>
+  </ol>
+  <details class="hint"><p>$A(0;\,0)$, $M(a;\,0)$, $B(a + c;\,0)$; a két négyzet a felső félsíkban. Írd fel mindkét kört kifejtett alakban, és vond ki egymásból az egyenleteket!</p></details>
+  <details class="solution">
+    <p><em>Felvétel.</em> Legyen $A(0;\,0)$, $M(a;\,0)$, $B(s;\,0)$, ahol $s = a + c$, $a, c \gt 0$. A négyzetek: $C(a;\,a)$, $D(0;\,a)$, illetve $E(s;\,c)$, $F(a;\,c)$. A négyzetek köré írt kör átmérője az átló, ezért a vektoros Thalész-tétellel (vagy a középpontból) az egyenletek:
+    $$\begin{aligned}
+    k_1:\ & x^2 + y^2 - ax - ay = 0,\\[4pt]
+    k_2:\ & x^2 + y^2 - (2a + c)x\\ & - cy + as = 0.
+    \end{aligned}$$
+    (Az elsőnél az $A(0;\,0)$, $C(a;\,a)$ átmérőre $x(x - a) + y(y - a) = 0$; a másodiknál az $M(a;\,0)$, $E(s;\,c)$ átmérőre $(x - a)(x - s) + y(y - c) = 0$.) A két egyenlet különbsége a két kör közös pontjain átmenő egyenes (a hatványvonal), vagyis az $MN$ egyenes:
+    $$s\,x + (c - a)\,y = as.$$</p>
+    <p><strong>1.</strong> Az $AF$ egyenes: $cx - ay = 0$. A $BC$ egyenes átmegy $B(s;\,0)$-n, irányvektora $\vek{BC}(-c;\,a)$, normálvektora $(a;\,c)$, egyenlete $ax + cy = as$. A két egyenes merőleges (normálvektoraik skaláris szorzata $ac - ac = 0$), metszéspontjuk: $y = cx/a$-t behelyettesítve $x\,(a^2 + c^2)/a = as$, így
+    $$X\left(\frac{a^2 s}{a^2 + c^2};\ \frac{acs}{a^2 + c^2}\right).$$
+    Ez rajta van $k_1$-en, mert
+    $$\begin{aligned}
+    x^2 + y^2 &= \frac{a^2s^2(a^2 + c^2)}{(a^2 + c^2)^2} = \frac{a^2s^2}{a^2 + c^2},\\
+    a(x + y) &= \frac{a^2 s(a + c)}{a^2 + c^2} = \frac{a^2s^2}{a^2 + c^2}.
+    \end{aligned}$$
+    Rajta van a hatványvonalon is, mert $s = a + c$ miatt $as + c^2 - ac = a^2 + c^2$, és így
+    $$\begin{aligned}
+    sx + (c - a)y &= \frac{as\,(as + c^2 - ac)}{a^2 + c^2}\\
+    &= \frac{as(a^2 + c^2)}{a^2 + c^2} = as.
+    \end{aligned}$$
+    Ha egy pont $k_1$-en és a hatványvonalon van, akkor $k_2$ egyenletébe írva is $0$-t ad (a $k_2$ bal oldala a $k_1$ bal oldalának és a hatványvonal egyenletének különbsége), tehát $X$ mindkét körön rajta van. Mivel $X$ második koordinátája pozitív, $X \ne M$, így $X = N$. ∎</p>
+    <p><strong>2.</strong> Az $MN$ egyenes egyenlete $sx + (c - a)y = as$, ahol $c = s - a$: $\;sx + sy - as = 2ay$, azaz $s(x + y) = a(s + 2y)$. Ez az $a$-tól függetlenül teljesül, ha $s + 2y = 0$ és $x + y = 0$, vagyis az $\left(\frac s2;\,-\frac s2\right)$ pontban. Tehát minden $MN$ egyenes átmegy ezen a rögzített ponton, amely az $AB$ szakaszra a négyzetekkel ellentétes oldalra rajzolt négyzet középpontja (az $AB$ felező merőlegesén, $\frac{AB}{2}$ távolságra az $AB$ alatt).</p>
+    <p><strong>3.</strong> $P\left(\frac a2;\,\frac a2\right)$, $Q\left(a + \frac c2;\,\frac c2\right)$, a felezőpont
+    $$\left(\frac{3a + c}{4};\ \frac{a + c}{4}\right) = \left(\frac{s + 2a}{4};\ \frac s4\right).$$
+    A második koordináta állandó, $\frac s4$, az első pedig $0 \lt a \lt s$ mellett befutja a $\intoo{\frac s4}{\frac{3s}{4}}$ intervallumot. A mértani hely tehát egy $AB$-vel párhuzamos, $\frac{AB}{2}$ hosszú nyílt szakasz, $\frac{AB}{4}$ magasságban az $AB$ fölött, amelynek felezőpontja az $AB$ felező merőlegesére esik.</p>
+  </details>
+</div>
+
+<h2>Összefoglalás</h2>
+<div class="box summary">
+  <ul>
+    <li><strong>Rendszer:</strong> szimmetriatengely → $y$ tengely; derékszög csúcsa → origó; egy kör → középpont az origóban; tetszőleges háromszög → magasság talppontja az origóban. Számold a szabad paramétereket, és csak hasonlóságtartó állításnál (merőlegesség, arány, homogén hossz-összefüggés) választhatsz egységnyi hosszt – konkrét számadatnál nem.</li>
+    <li><strong>$O$ mint kezdőpont:</strong> $|\mathbf a| = |\mathbf b| = |\mathbf c| = R$, $\mathbf m = \mathbf a + \mathbf b + \mathbf c$, $\mathbf s = \tfrac13\mathbf m$, $\mathbf n = \tfrac12\mathbf m$, $\mathbf a\cdot\mathbf b = R^2 - \frac{AB^2}{2}$; ebből az Euler-egyenes, a Feuerbach-kör és $OM^2 = 9R^2 - (AB^2 + BC^2 + CA^2)$ néhány sorban adódik.</li>
+    <li><strong>Merőlegesség:</strong> $\mathbf u\cdot\mathbf v = 0$; távolságokkal: $AB \perp CD \iff AC^2 - AD^2 = BC^2 - BD^2$; Euler négypontos azonossága.</li>
+    <li><strong>Körre illeszkedés:</strong> $\vek{PA}\cdot\vek{PB} = 0$ az $AB$ átmérőjű körre; a tengelyekkel vett metszéspontokra $x_1x_2 = F = y_1y_2$, ezért a tengelyeken lévő négy pont pontosan akkor van egy körön, ha $pq = rs$.</li>
+    <li><strong>Terv és ellenőrzés:</strong> a cél egyenletként, a számolás sorrendje előre; közben szimmetria, homogenitás, speciális esetek, számpélda. A szögfeltételes, szögfelezős, érintő körös feladatoknál a számolás ritkán éri meg.</li>
+  </ul>
+</div>
+
+</main>
+</body>
+</html>

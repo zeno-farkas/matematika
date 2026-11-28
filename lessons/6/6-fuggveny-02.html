@@ -1,0 +1,739 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sorozatok versenyszinten</title>
+<link rel="stylesheet" href="../../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../vendor/jsxgraph/jsxgraph.css">
+<link rel="stylesheet" href="../../assets/css/main.css">
+<script defer src="../../vendor/katex/katex.min.js"></script>
+<script defer src="../../vendor/katex/contrib/auto-render.min.js"></script>
+<script defer src="../../vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../../curriculum/curriculum.js"></script>
+<script defer src="../../assets/js/app.js"></script>
+</head>
+<body data-lesson="6-fuggveny-02">
+<main class="lesson">
+
+<h1>Sorozatok versenyszinten</h1>
+<p class="lead">Versenyfeladatokban a sorozatot ritkán adják meg képlettel: többnyire egy rekurzió vagy egy összeg az adott, és nekünk kell kideríteni, korlátos-e, monoton-e, hová tart, mekkora. Ebben a leckében összegyűjtjük ennek a munkának a fogásait: a fixpont-módszert (helyesen!), a fixponttól mért távolság becslését, a teleszkopikus összegzést, a sorozatok becslését egyenlőtlenségekkel és a periodikus rekurziókat.</p>
+
+<h2>Miért érdekes?</h2>
+<p>Hogyan számolták ki a $\sqrt2$ értékét számológép nélkül? Egy már az ókorban ismert eljárás: induljunk egy durva közelítésből, például $a_1 = 2$-ből, és minden lépésben vegyük az $a_n$ és a $\frac{2}{a_n}$ számtani közepét:
+$$a_{n+1} = \frac12\left(a_n + \frac{2}{a_n}\right).$$
+Az ötlet: ha $a_n$ túl nagy közelítés, akkor $\frac{2}{a_n}$ túl kicsi (hiszen a szorzatuk $2$), a kettő átlaga tehát valahol a kettő között, „jobb helyen” lesz. Az eredmény elképesztő:</p>
+
+<table class="compact">
+  <thead><tr><th>$n$</th><th>$a_n$</th><th>$a_n - \sqrt2$</th></tr></thead>
+  <tbody>
+    <tr><td>$1$</td><td>$2$</td><td>$\approx 0{,}586$</td></tr>
+    <tr><td>$2$</td><td>$1{,}5$</td><td>$\approx 0{,}0858$</td></tr>
+    <tr><td>$3$</td><td>$1{,}41666\ldots$</td><td>$\approx 0{,}00245$</td></tr>
+    <tr><td>$4$</td><td>$1{,}4142156\ldots$</td><td>$\approx 2{,}1\cdot 10^{-6}$</td></tr>
+    <tr><td>$5$</td><td>$1{,}41421356237469\ldots$</td><td>$\approx 1{,}6\cdot 10^{-12}$</td></tr>
+  </tbody>
+</table>
+
+<p>A pontos jegyek száma lépésenként nagyjából <em>megduplázódik</em>. Két kérdés vetődik fel: (1) <em>miért</em> konvergens ez a sorozat, és miért éppen $\sqrt2$ a határértéke; (2) miért ilyen gyors? A lecke első része ezekre válaszol, és közben kiderül, mi a teendő általában egy $a_{n+1} = f(a_n)$ alakú rekurzióval.</p>
+
+<p>Két további jelenség, amelyhez a lecke eljut:</p>
+<ul>
+  <li>Az $1 + \frac14 + \frac19 + \dots + \frac1{n^2}$ összeg soha nem éri el a $2$-t (sőt az $\frac53$-ot sem), az $1 + \frac12 + \frac13 + \dots + \frac1n$ viszont minden határon túl nő – pedig a tagjai „csak egy kicsit” nagyobbak.</li>
+  <li>Ha $a_1 = 2$, $a_2 = 3$ és $a_{n+1} = \dfrac{1 + a_n}{a_{n-1}}$, akkor a sorozat $2, 3, 2, 1, 1, 2, 3, 2, 1, 1, \ldots$: öt lépésenként ismétlődik. Ráadásul <em>bármilyen</em> pozitív kezdőtagokkal!</li>
+</ul>
+
+<h2>Rekurzív sorozatok: a vizsgálat menete</h2>
+<p>A <a href="../5/5-fuggveny-05.html">Sorozatok és tulajdonságaik</a> és a <a href="../5/5-fuggveny-08.html">Sorozatok határértéke</a> leckében az $a_{n+1} = \sqrt{2 + a_n}$ sorozatnál már láttuk a módszer vázát. Most általánosan megfogalmazzuk, és megnézzük, hol lehet elrontani.</p>
+
+<p>Az $a_{n+1} = f(a_n)$ alakú rekurzióban $f$ egy függvény, amely egy $I$ halmazt (többnyire intervallumot) önmagába képez: ha $x \in I$, akkor $f(x) \in I$. Ilyenkor $a_1 \in I$ esetén a sorozat minden tagja létezik és $I$-ben van (indukció). Az ilyen $I$-t a rekurzió <strong>invariáns intervallumának</strong> nevezzük: ha a sorozat egyszer belép, nem lép ki belőle.</p>
+
+<div class="box def" data-title="fixpont">
+  <p>Az $f$ függvény <strong>fixpontjának</strong> nevezünk minden olyan $L$ számot, amelyre $f(L) = L$. Az $a_{n+1} = f(a_n)$ rekurzióban egy fixpontból indulva a sorozat konstans: $a_1 = L$ esetén $a_n = L$ minden $n$-re.</p>
+</div>
+
+<p>Grafikusan a fixpontok az $y = f(x)$ grafikon és az $y = x$ egyenes metszéspontjainak első koordinátái. A rekurzió lépéseit a <strong>pókhálóábra</strong> mutatja: az $(a_n;\, a_n)$ pontból függőlegesen a grafikonig lépünk (ez az $(a_n;\, a_{n+1})$ pont), majd vízszintesen vissza az $y = x$ egyenesig (az $(a_{n+1};\, a_{n+1})$ pont), és így tovább.</p>
+
+<div class="box thm" data-title="a határérték csak fixpont lehet">
+  <p>Legyen $a_{n+1} = f(a_n)$, ahol $f(x)$ képlete a négy alapművelettel és négyzetgyökvonással épül fel. Ha a sorozat konvergens, $a_n \to L$, és $f(L)$ értelmes (pl. nem nulla a nevező), akkor
+  $$f(L) = L.$$</p>
+</div>
+<div class="box proof">
+  <p>Ha $a_n \to L$, akkor az eltolt sorozat is: $a_{n+1} \to L$. Másrészt $f(a_n)$ az $a_n$-ből összeadással, kivonással, szorzással, osztással és négyzetgyökvonással áll elő, ezért a határértékekre tanult műveleti szabályok (és a négyzetgyökre vonatkozó szabály: $a_n \ge 0$, $a_n \to A$ esetén $\sqrt{a_n} \to \sqrt A$) szerint $f(a_n) \to f(L)$. Mivel $a_{n+1} = f(a_n)$, ugyanannak a sorozatnak két határértékét kaptuk; a határérték egyértelmű, így $L = f(L)$.</p>
+</div>
+<p>(Azt a tulajdonságot, hogy $a_n \to L$ esetén $f(a_n) \to f(L)$, később <em>folytonosságnak</em> nevezzük; nekünk itt elég, hogy a képletes függvényeinkre a műveleti szabályok ezt garantálják.)</p>
+
+<div class="box warn" data-title="előbb a konvergencia, aztán az egyenlet!">
+  <p>A tétel azt mondja: <em>ha</em> van határérték, akkor az fixpont. Arról, hogy van-e, semmit sem mond. Két figyelmeztető példa:</p>
+  <ul>
+    <li>$a_1 = 2$, $a_{n+1} = \dfrac{1}{a_n}$. Az $L = \frac1L$ egyenletből $L = 1$ (a pozitív tagok miatt) – de a sorozat $2, \frac12, 2, \frac12, \ldots$, divergens. Egy fixpont létezése nem jelent konvergenciát.</li>
+    <li>$a_1 = 2$, $a_{n+1} = a_n^2$. Az $L = L^2$ egyenletnek két gyöke is van ($0$ és $1$), a sorozat mégis $2, 4, 16, 256, \ldots \to +\infty$.</li>
+  </ul>
+  <p>A fixpont-egyenlet tehát a határérték <em>jelöltjeit</em> adja meg. A konvergenciát külön kell bizonyítani – és a jelöltek közül a korlátok segítségével kell kiválasztani a valódit.</p>
+</div>
+
+<p>A konvergencia bizonyításának leggyakoribb eszköze a <a href="../5/5-fuggveny-08.html">monoton korlátos sorozatok tétele</a>. A monotonitást gyakran megspórolja a következő megfigyelés.</p>
+
+<div class="box lemma" data-title="növekvő függvény monoton sorozatot ad">
+  <p>Legyen $f$ az $I$ invariáns intervallumon monoton növő (azaz $x \le y$ esetén $f(x) \le f(y)$), $a_1 \in I$ és $a_{n+1} = f(a_n)$. Ekkor:</p>
+  <ul>
+    <li>ha $a_1 \le a_2$, akkor a sorozat monoton növő;</li>
+    <li>ha $a_1 \ge a_2$, akkor a sorozat monoton csökkenő.</li>
+  </ul>
+</div>
+<div class="box proof">
+  <p>Az első esetet indukcióval igazoljuk: $a_1 \le a_2$ a feltétel. Ha $a_n \le a_{n+1}$, akkor $f$ monoton növő volta miatt $f(a_n) \le f(a_{n+1})$, vagyis $a_{n+1} \le a_{n+2}$. A második eset ugyanígy megy, fordított egyenlőtlenségekkel.</p>
+</div>
+
+<div class="box note" data-title="és ha $f$ csökkenő?">
+  <p>Csökkenő $f$ esetén az egymás utáni tagok „ugrálnak”: $a_n \le a_{n+1}$-ből $a_{n+1} \ge a_{n+2}$ következik. A páros és a páratlan indexű tagok külön-külön mégis monotonok, hiszen $a_{n+2} = f(f(a_n))$, és két csökkenő függvény egymás után alkalmazva növekvő. Ilyenkor azonban sokszor egyszerűbb a fixponttól mért távolságot becsülni – ezt alább mutatjuk meg.</p>
+</div>
+
+<div class="box lemma" data-title="monoton, de nem korlátos">
+  <p>Ha egy monoton növő sorozat felülről nem korlátos, akkor $+\infty$-be tart.</p>
+</div>
+<div class="box proof">
+  <p>Legyen $K$ tetszőleges. Mivel $K$ nem felső korlát, van olyan $N$, hogy $a_N \gt K$; a monotonitás miatt minden $n \ge N$ esetén $a_n \ge a_N \gt K$. Ez a $+\infty$-be tartás definíciója.</p>
+</div>
+
+<div class="box method" data-title="egy $a_{n+1} = f(a_n)$ rekurzió vizsgálata">
+  <ol>
+    <li><strong>Kísérletezz.</strong> Számold ki az első néhány tagot, rajzolj pókhálóábrát. Nő? Csökken? Ugrál?</li>
+    <li><strong>Keresd a jelölteket.</strong> Oldd meg az $f(L) = L$ egyenletet – ez még csak sejtés.</li>
+    <li><strong>Keress invariáns intervallumot</strong>, amely egyetlen jelöltet tartalmaz (vagy a határán van), és bizonyítsd indukcióval, hogy a sorozat benne marad.</li>
+    <li><strong>Monotonitás:</strong> az $a_{n+1} - a_n = f(a_n) - a_n$ előjele (gyakran szorzattá alakítható a fixpontok segítségével), vagy a fenti segédtétel.</li>
+    <li><strong>Konvergencia</strong> a monoton korlátos sorozatok tételéből – <em>és csak ezután</em> határátmenet a rekurzióban.</li>
+    <li><strong>Válaszd ki a jelöltet</strong> a korlátok alapján (a határérték megőrzi a gyenge egyenlőtlenségeket).</li>
+  </ol>
+  <p>Ha a sorozat nem monoton, a 4–5. lépés helyett becsüld a $\abs{a_n - L}$ távolságot (lásd lejjebb).</p>
+</div>
+
+<h2>Hérón módszere: $\sqrt2$ az A–G-egyenlőtlenséggel</h2>
+
+<div class="box example" data-title="a bevezető sorozat konvergenciája">
+  <p><strong>Feladat.</strong> Legyen $a_1 = 2$ és $a_{n+1} = \frac12\left(a_n + \frac{2}{a_n}\right)$. Bizonyítsuk be, hogy a sorozat konvergens, és $\lim a_n = \sqrt2$.</p>
+  <p><strong>Hogyan jöhetünk rá?</strong> A táblázatban a tagok csökkennek, és mind $\sqrt2$ fölött vannak. Az alsó korlátot a rekurzió alakja szinte „kiáltja”: $a_{n+1}$ két szám számtani közepe, amelyek mértani közepe $\sqrt{a_n \cdot \frac{2}{a_n}} = \sqrt2$ állandó!</p>
+  <p><strong>Pozitivitás.</strong> Indukcióval minden tag pozitív: $a_1 = 2 \gt 0$, és ha $a_n \gt 0$, akkor $a_{n+1}$ két pozitív szám átlaga.</p>
+  <p><strong>Alsó korlát.</strong> A két tagra vonatkozó <a href="6-algebra-04.html">A–G-egyenlőtlenség</a> szerint minden $n$-re
+  $$a_{n+1} = \frac{a_n + \frac{2}{a_n}}{2} \ge \sqrt{a_n \cdot \frac{2}{a_n}} = \sqrt2.$$
+  Tehát $a_n \ge \sqrt2$ minden $n \ge 2$-re, és $a_1 = 2 \gt \sqrt2$ is teljesül.</p>
+  <p><strong>Monotonitás.</strong>
+  $$a_{n+1} - a_n = \frac{1}{a_n} - \frac{a_n}{2} = \frac{2 - a_n^2}{2a_n} \le 0,$$
+  mert $a_n \ge \sqrt2$ miatt $a_n^2 \ge 2$. A sorozat monoton csökkenő.</p>
+  <p><strong>Határérték.</strong> Monoton csökkenő és alulról korlátos, tehát konvergens; legyen $L$ a határértéke. Mivel minden tag legalább $\sqrt2$, ezért $L \ge \sqrt2 \gt 0$, így a $\frac2L$ értelmes. Az előző tétel szerint
+  $$\begin{aligned} L &= \frac12\left(L + \frac2L\right)\\ \iff 2L^2 &= L^2 + 2\\ \iff L^2 &= 2,\end{aligned}$$
+  és $L \gt 0$ miatt $L = \sqrt2$.</p>
+  <p><strong>Miért jó ez az ötlet?</strong> A mértani közép állandósága egy csapásra megadta a korlátot, a korlát pedig a monotonitást. Ugyanez a bizonyítás tetszőleges $c \gt 0$ és $a_1 \gt 0$ esetén is működik az $a_{n+1} = \frac12\left(a_n + \frac{c}{a_n}\right)$ rekurzióra: $a_2 \ge \sqrt c$, onnan a sorozat csökken, és $\sqrt c$-hez tart. (Ha $a_1 \lt \sqrt c$, akkor csak az <em>első</em> lépés visz felfelé.)</p>
+</div>
+
+<p>És a sebesség? Itt is érdemes a határértéktől mért távolságot, az $e_n = a_n - \sqrt2 \ge 0$ <em>hibát</em> vizsgálni.</p>
+
+<div class="box thm" data-title="a hiba négyzetesen csökken">
+  <p>A fenti sorozatra minden $n$-re
+  $$a_{n+1} - \sqrt2 = \frac{\left(a_n - \sqrt2\right)^2}{2a_n} \le \frac{\left(a_n - \sqrt2\right)^2}{2\sqrt2}.$$</p>
+</div>
+<div class="box proof">
+  <p>Közös nevezőre hozva
+  $$\begin{aligned}a_{n+1} - \sqrt2 &= \frac{a_n^2 + 2 - 2\sqrt2\, a_n}{2a_n}\\ &= \frac{\left(a_n - \sqrt2\right)^2}{2a_n},\end{aligned}$$
+  és $a_n \ge \sqrt2$ miatt a nevező legalább $2\sqrt2$.</p>
+</div>
+<p>Vagyis $e_{n+1} \le \frac{e_n^2}{2\sqrt2} \lt e_n^2$: ha $e_n \lt 10^{-m}$, akkor $e_{n+1} \lt 10^{-2m}$. A pontos tizedesjegyek száma lépésenként legalább megduplázódik – ezt láttuk a táblázatban. (Az ilyen konvergenciát <em>négyzetesnek</em> nevezik; a közönséges „felezgetéshez” képest elképesztően gyors.)</p>
+
+<figure class="geo" id="fig-pokhalo" data-bbox="-0.5,4.8,4.8,-0.5" data-axis="true" data-hint="Válassz rekurziót a gombokkal, és húzd az a₁ pontot az x-tengelyen!">
+  <script type="text/geo">
+    const fx = {fixed: true, highlight: false};
+    const PHI = (1 + Math.sqrt(5)) / 2;
+    const fmt = (v) => { const t = Math.round(v * 10000) / 10000; return t.toFixed(4).replace('.', ',').replace('-', '−'); };
+    const R = [
+      {btn: 'Hérón: (x + 2/x)/2', f: (x) => (x + 2 / x) / 2, name: 'a<sub>n+1</sub> = (a<sub>n</sub> + 2/a<sub>n</sub>)/2',
+       fix: [Math.SQRT2], lab: ['(√2; √2)'], off: [[12, -12]]},
+      {btn: '(x² + 2)/3', f: (x) => (x * x + 2) / 3, name: 'a<sub>n+1</sub> = (a<sub>n</sub><sup>2</sup> + 2)/3',
+       fix: [1, 2], lab: ['(1; 1)', '(2; 2)'], off: [[-58, 14], [-58, 14]]},
+      {btn: '1 + 1/x', f: (x) => 1 + 1 / x, name: 'a<sub>n+1</sub> = 1 + 1/a<sub>n</sub>',
+       fix: [PHI], lab: ['(φ; φ)'], off: [[16, -34]]},
+    ];
+    let sel = 0;
+    const F = (x) => R[sel].f(x);
+    b.create('functiongraph', [(x) => x, -0.4, 4.7], {...fx, strokeColor: C.muted, strokeWidth: 1.5});
+    b.create('functiongraph', [(x) => F(x), 0.2, 4.7], {...fx, strokeColor: C.blue, strokeWidth: 2.8});
+    b.create('text', [3.7, 4.35, 'y = x'], {...fx, fontSize: 14, strokeColor: C.muted, anchorX: 'left', anchorY: 'middle'});
+    const fp = [0, 1].map((i) => b.create('point', [() => (R[sel].fix[i] ?? 0), () => (R[sel].fix[i] ?? 0)],
+      {...fx, size: 3, fillColor: C.fg, strokeColor: C.fg, showInfobox: false,
+       name: () => (R[sel].lab[i] ?? ''), visible: () => i < R[sel].fix.length,
+       label: {offset: [12, -12], strokeColor: C.fg, fontSize: 14}}));
+    const setOff = () => fp.forEach((P, i) => { if (P.label && R[sel].off[i]) P.label.setAttribute({offset: R[sel].off[i]}); });
+    setOff();
+    const track = b.create('segment', [[0.25, 0], [4.5, 0]], {visible: false, fixed: true});
+    const A1 = b.create('glider', [3.5, 0, track], {name: 'a₁', size: 5, label: {offset: [8, 14], fontSize: 15}});
+    A1.on('drag', () => { for (const L of R[sel].fix) { if (Math.abs(A1.X() - L) < 0.03 && A1.X() !== L) A1.moveTo([L, 0]); } });
+    const web = b.create('curve', [[0], [0]], {...fx, strokeColor: C.red, strokeWidth: 2});
+    web.updateDataArray = function () {
+      let x = A1.X();
+      const X = [x], Y = [0];
+      for (let i = 0; i < 14; i++) {
+        const y = F(x);
+        if (!isFinite(y) || Math.abs(y) > 30) break;
+        X.push(x, y); Y.push(y, y);
+        x = y;
+      }
+      this.dataX = X; this.dataY = Y;
+    };
+    const fig = b.containerObj.closest('figure');
+    let panel = fig.querySelector('.fv-panel');
+    if (!panel) { panel = document.createElement('div'); panel.className = 'fv-panel'; (fig.querySelector('.geo-hint') || b.containerObj).after(panel); }
+    panel.style.cssText = 'margin:.5rem auto .2rem;max-width:34rem;text-align:left;line-height:1.55;font-variant-numeric:tabular-nums;';
+    panel.innerHTML = '';
+    const bar = document.createElement('div');
+    bar.style.cssText = 'display:flex;flex-wrap:wrap;gap:.4rem;margin-bottom:.5rem;';
+    const info = document.createElement('div');
+    info.setAttribute('aria-live', 'polite');
+    panel.append(bar, info);
+    const col = (c, s) => '<span style="color:' + c + '">' + s + '</span>';
+    const verdict = (a) => {
+      if (sel === 0) {
+        if (Math.abs(a - Math.SQRT2) < 1e-9) return col(C.muted, 'a<sub>1</sub> = √2: a sorozat konstans.');
+        return col(C.green, 'Az A–G miatt a<sub>2</sub> ≥ √2, onnan a sorozat csökken, és √2-höz tart' + (a < Math.SQRT2 ? ' (csak az első lépés visz felfelé).' : '.'));
+      }
+      if (sel === 1) {
+        if (Math.abs(a - 1) < 1e-9 || Math.abs(a - 2) < 1e-9) return col(C.muted, 'Fixpontból indultunk: a sorozat konstans.');
+        if (a < 1) return col(C.green, 'a<sub>1</sub> &lt; 1: a sorozat nő, 1 alatt marad, és 1-hez tart.');
+        if (a < 2) return col(C.green, '1 &lt; a<sub>1</sub> &lt; 2: a sorozat csökken, 1 fölött marad, és 1-hez tart.');
+        return col(C.red, 'a<sub>1</sub> &gt; 2: a sorozat nő, és +∞-be tart – a 2 fixpont „taszít”.');
+      }
+      if (Math.abs(a - PHI) < 1e-9) return col(C.muted, 'a<sub>1</sub> = φ: a sorozat konstans.');
+      return col(C.orange, 'A tagok felváltva φ alatt és fölött vannak (nem monoton!). A 2. tagtól kezdve minden tag legalább 1, és onnan a φ-től mért távolság minden lépésben legfeljebb az előző 1/φ-szerese.');
+    };
+    const render = () => {
+      buttons.forEach((e, k) => { e.style.opacity = k === sel ? '1' : '0.5'; });
+      let x = A1.X();
+      const t = [x];
+      for (let i = 0; i < 5; i++) { x = F(x); t.push(x); }
+      let h = '<div><strong>' + R[sel].name + '</strong></div>';
+      h += '<div>' + t.map((v, i) => 'a<sub>' + (i + 1) + '</sub> ' + (!isFinite(v) || Math.abs(v) > 9999 ? '&gt; 9999' : '≈ ' + fmt(v))).join(', &nbsp;') + '</div>';
+      h += '<div>' + verdict(t[0]) + '</div>';
+      info.innerHTML = h;
+    };
+    const buttons = R.map((o, k) => {
+      const e = document.createElement('button');
+      e.type = 'button'; e.className = 'btn'; e.textContent = o.btn;
+      e.addEventListener('click', () => { sel = k; setOff(); b.update(); render(); });
+      bar.append(e);
+      return e;
+    });
+    render();
+    b.on('update', render);
+  </script>
+  <figcaption>Pókhálóábra három rekurzióhoz. A piros lépcső függőleges szakaszai a kék grafikonig, vízszintes szakaszai az $y = x$ egyenesig érnek; a kiemelt pontok a fixpontok. Figyeld meg: Hérón rekurziójánál a lépcső szinte azonnal a fixpontba fut; a második rekurziónál az $1$ „vonz”, a $2$ „taszít”; a harmadiknál a lépcső spirálisan tekeredik be.</figcaption>
+</figure>
+
+<h2>Két fixpont: melyiket választja a sorozat?</h2>
+
+<div class="box example" data-title="$a_{n+1} = \frac{a_n^2 + 2}{3}$ minden kezdőértékre">
+  <p><strong>Feladat.</strong> Legyen $a_1 = c$ tetszőleges valós szám és $a_{n+1} = \dfrac{a_n^2 + 2}{3}$. Hogyan viselkedik a sorozat $c$-től függően?</p>
+  <p><strong>Jelöltek.</strong> $f(x) = \frac{x^2+2}{3}$, és $f(L) = L \iff L^2 - 3L + 2 = 0 \iff L \in \{1;\, 2\}$. A döntő azonosság:
+  $$f(x) - x = \frac{x^2 - 3x + 2}{3} = \frac{(x - 1)(x - 2)}{3}.$$
+  Ebből $a_{n+1} - a_n$ előjele leolvasható: pozitív, ha $a_n \lt 1$ vagy $a_n \gt 2$, negatív, ha $1 \lt a_n \lt 2$.</p>
+  <p><strong>Negatív kezdőérték.</strong> $a_2 = f(c) = f(\abs c)$, így $c \lt 0$ esetén a sorozat a második tagtól ugyanaz, mint $\abs c$-ből indulva. Elég tehát a $c \ge 0$ esetet vizsgálni. A $\intco{0}{\infty}$ intervallumon $f$ monoton növő, és $f(x) \gt 0$, tehát ez invariáns intervallum.</p>
+  <p><strong>Invariáns intervallumok.</strong> Mivel $f$ növő és $f(1) = 1$, $f(2) = 2$:
+  ha $0 \le x \lt 1$, akkor $0 \lt f(x) \lt f(1) = 1$; ha $1 \lt x \lt 2$, akkor $1 \lt f(x) \lt 2$; ha $x \gt 2$, akkor $f(x) \gt 2$. Tehát a $\intco{0}{1}$, $\intoo{1}{2}$, $\intoo{2}{\infty}$ intervallumok mind invariánsak – a sorozat abban marad, ahol indult.</p>
+  <ul>
+    <li><strong>$0 \le c \lt 1$:</strong> minden tag $\intco{0}{1}$-ben van, és $a_{n+1} - a_n \gt 0$: a sorozat nő, felülről korlátos, tehát konvergens. A határérték $L \le 1$ és fixpont, így $L = 1$.</li>
+    <li><strong>$1 \lt c \lt 2$:</strong> minden tag $\intoo{1}{2}$-ben van, és a sorozat csökken; alulról korlátos, tehát konvergens. Most $1 \le L \le a_1 \lt 2$, így ismét $L = 1$.</li>
+    <li><strong>$c = 1$ vagy $c = 2$:</strong> a sorozat konstans.</li>
+    <li><strong>$c \gt 2$:</strong> minden tag $2$ fölött van, és a sorozat nő. Ha felülről korlátos volna, konvergálna egy $L \ge a_1 \gt 2$ határértékhez, ami fixpont volna – de $2$-nél nagyobb fixpont nincs. Tehát nem korlátos, és a segédtétel szerint $a_n \to +\infty$.</li>
+  </ul>
+  <p><strong>Összegezve:</strong> $\abs c \lt 2$ esetén $a_n \to 1$ (ha $c = \pm1$, akkor a sorozat a második tagtól konstans $1$); $\abs c = 2$ esetén $a_n = 2$ a második tagtól; $\abs c \gt 2$ esetén $a_n \to +\infty$. A pókhálóábrán (második gomb) mindez látható: az $1$ „vonzó”, a $2$ „taszító” fixpont.</p>
+</div>
+
+<div class="box warn" data-title="a jelöltet a korlát választja, nem az ízlés">
+  <p>Gyakori hiba: „$L = 1$ vagy $L = 2$, és mivel a sorozat nő, a nagyobbat választjuk.” Az $a_1 = 0$-ból induló sorozat nő, a határértéke mégis $1$. A választás egyetlen helyes indoka egy bizonyított korlát (itt $a_n \lt 1$).</p>
+</div>
+
+<h2>Ha a sorozat ugrál: a fixponttól mért távolság</h2>
+
+<div class="box example" data-title="$a_{n+1} = 1 + \frac{1}{a_n}$, az aranymetszés">
+  <p><strong>Feladat.</strong> Legyen $a_1 = 1$ és $a_{n+1} = 1 + \dfrac{1}{a_n}$. Bizonyítsuk be, hogy a sorozat konvergens, és határozzuk meg a határértékét.</p>
+  <p><strong>Kísérlet.</strong> $1;\ 2;\ 1{,}5;\ 1{,}667;\ 1{,}6;\ 1{,}625;\ 1{,}615;\ \ldots$ A sorozat nem monoton: felváltva nő és csökken. (A tagok a szomszédos <a href="../4/4-kombinatorika-03.html">Fibonacci-számok</a> hányadosai: $a_n = \frac{F_{n+1}}{F_n}$.) Az $f(x) = 1 + \frac1x$ függvény csökkenő – ezért ugrál a sorozat, és ezért nem jó itt a monoton korlátos sorozatok tétele közvetlenül.</p>
+  <p><strong>Jelölt.</strong> $L = 1 + \frac1L \iff L^2 - L - 1 = 0$, a pozitív gyök $\varphi = \frac{1 + \sqrt5}{2} \approx 1{,}618$. Erre $\varphi = 1 + \frac1\varphi$.</p>
+  <p><strong>Korlát.</strong> Minden tag legalább $1$: $a_1 = 1$, és ha $a_n \ge 1 \gt 0$, akkor $a_{n+1} = 1 + \frac1{a_n} \gt 1$.</p>
+  <p><strong>A távolság becslése.</strong> Vonjuk ki egymásból a rekurziót és a fixpont egyenletét:
+  $$a_{n+1} - \varphi = \frac{1}{a_n} - \frac{1}{\varphi} = \frac{\varphi - a_n}{a_n\varphi}.$$
+  Abszolút értéket véve, és $a_n \ge 1$-et felhasználva:
+  $$\abs{a_{n+1} - \varphi} = \frac{\abs{a_n - \varphi}}{a_n\varphi} \le \frac{1}{\varphi}\,\abs{a_n - \varphi}.$$
+  Ezt $n-1$-szer alkalmazva
+  $$\abs{a_n - \varphi} \le \left(\frac{1}{\varphi}\right)^{n-1} \abs{a_1 - \varphi} = \frac{\varphi - 1}{\varphi^{\,n-1}}.$$
+  Mivel $0 \lt \frac1\varphi \lt 1$, a jobb oldal $0$-hoz tart (mértani sorozat), így a rendőr-elv szerint $\abs{a_n - \varphi} \to 0$, azaz $a_n \to \varphi$.</p>
+  <p><strong>Miért jó ez az ötlet?</strong> Nem kellett sem monotonitás, sem a „határérték csak fixpont lehet” tétel: a becslés <em>egyszerre</em> bizonyítja a konvergenciát és adja meg a határértéket, sőt a sebességet is (a hiba lépésenként legalább $1{,}618$-adára csökken). Az előjelből az ugrálás is látszik: $a_{n+1} - \varphi$ és $a_n - \varphi$ ellentétes előjelű.</p>
+</div>
+
+<div class="box method" data-title="összehúzó becslés">
+  <p>Ha sejtjük a határértéket ($L$), írjuk fel $a_{n+1} - L = f(a_n) - f(L)$-et, és alakítsuk $(a_n - L)\cdot(\ldots)$ alakúra. Ha sikerül igazolni, hogy egy invariáns intervallumon $\abs{\ldots} \le q$ valamilyen $q \lt 1$ állandóval, akkor
+  $$\abs{a_n - L} \le q^{\,n-1}\abs{a_1 - L} \to 0.$$
+  Törtes rekurzióknál a különbség közös nevezőre hozva magától szorzattá válik; gyökös rekurzióknál a gyöktelenítés segít: $\sqrt{u} - \sqrt{v} = \frac{u - v}{\sqrt u + \sqrt v}$.</p>
+</div>
+
+<h2>Teleszkopikus összegek</h2>
+<p>A <a href="../5/5-fuggveny-05.html">Sorozatok és tulajdonságaik</a> leckében az $\frac{1}{k(k+1)} = \frac1k - \frac{1}{k+1}$ felbontással összegeztük az $\frac{1}{1\cdot 2} + \frac{1}{2\cdot 3} + \dots$ összeget. Ez a fogás a versenyfeladatok egyik leggyakoribb eszköze, ezért általánosan is megfogalmazzuk.</p>
+
+<div class="box thm" data-title="teleszkopikus összeg és szorzat">
+  <p>Bármely $b_1, b_2, \ldots, b_{n+1}$ számokra
+  $$\sum_{k=1}^{n} \left(b_k - b_{k+1}\right) = b_1 - b_{n+1},$$
+  és ha egyik $b_k$ sem $0$, akkor
+  $$\prod_{k=1}^{n} \frac{b_{k+1}}{b_k} = \frac{b_{n+1}}{b_1}.$$
+  (A $\prod$ jel a szorzat jele, ugyanúgy, ahogy a $\sum$ az összegé: $\prod_{k=1}^{n} c_k = c_1 c_2 \cdots c_n$.)</p>
+</div>
+<div class="box proof">
+  <p>Kiírva $(b_1 - b_2) + (b_2 - b_3) + \dots + (b_n - b_{n+1})$: minden $b_2, \ldots, b_n$ egyszer pozitív, egyszer negatív előjellel szerepel, ezért kiesik; csak $b_1$ és $-b_{n+1}$ marad. A szorzatnál ugyanígy minden belső tényező egyszer a számlálóban, egyszer a nevezőben áll. (Szigorúan: indukció $n$ szerint.)</p>
+</div>
+
+<figure class="svg">
+  <svg viewBox="0 0 520 130" role="img" aria-label="A [0; 1] szakasz felosztása az 1/2, 2/3, 3/4, ... pontokban; a darabok hossza 1/2, 1/6, 1/12, ..., a maradék 1/(n+1).">
+    <line x1="30" y1="60" x2="490" y2="60" stroke="currentColor" stroke-width="1.5"/>
+    <line x1="30" y1="60" x2="260" y2="60" stroke="var(--blue)" stroke-width="10"/>
+    <line x1="260" y1="60" x2="336.7" y2="60" stroke="var(--orange)" stroke-width="10"/>
+    <line x1="336.7" y1="60" x2="375" y2="60" stroke="var(--blue)" stroke-width="10"/>
+    <line x1="375" y1="60" x2="398" y2="60" stroke="var(--orange)" stroke-width="10"/>
+    <line x1="398" y1="60" x2="413.3" y2="60" stroke="var(--blue)" stroke-width="10"/>
+    <line x1="413.3" y1="60" x2="424.3" y2="60" stroke="var(--orange)" stroke-width="10"/>
+    <line x1="424.3" y1="60" x2="432.5" y2="60" stroke="var(--blue)" stroke-width="10"/>
+    <g stroke="currentColor" stroke-width="1.5">
+      <line x1="30" y1="48" x2="30" y2="72"/><line x1="260" y1="50" x2="260" y2="70"/>
+      <line x1="336.7" y1="50" x2="336.7" y2="70"/><line x1="375" y1="50" x2="375" y2="70"/>
+      <line x1="398" y1="50" x2="398" y2="70"/><line x1="490" y1="48" x2="490" y2="72"/>
+    </g>
+    <g font-size="19" fill="currentColor" text-anchor="middle">
+      <text x="145" y="40">1/2</text><text x="298" y="40">1/6</text><text x="356" y="40">1/12</text>
+      <text x="30" y="96">0</text><text x="260" y="96">1/2</text><text x="334" y="96">2/3</text>
+      <text x="378" y="96">3/4</text><text x="490" y="96">1</text>
+    </g>
+    <text x="466" y="40" font-size="19" fill="var(--fg-muted)" text-anchor="middle">maradék</text>
+    <text x="458" y="122" font-size="19" fill="var(--fg-muted)" text-anchor="middle">1/(n + 1)</text>
+  </svg>
+  <figcaption>Az $\frac{1}{k(k+1)} = \frac1k - \frac1{k+1}$ darabok egymás után rakva a $\intcc{0}{1}$ szakaszt fedik le: az első $n$ darab éppen $1 - \frac{1}{n+1}$ hosszú, a „lyuk” a végén $\frac1{n+1}$. Ezért $\sum_{k=1}^{n}\frac{1}{k(k+1)} = 1 - \frac{1}{n+1} \to 1$.</figcaption>
+</figure>
+
+<p>A tétel maga triviális; a művészet a $b_k$ megtalálása. Nézzük a leggyakoribb típusokat.</p>
+
+<div class="box example" data-title="négy teleszkóp">
+  <p><strong>(a) Szorzat a nevezőben.</strong> $\displaystyle\sum_{k=1}^{n} \frac{1}{k(k+1)(k+2)}$. A nevező „hosszabb”, de az ötlet ugyanaz: a két szélső tényező különbsége $(k + 2) - k = 2$, ezért
+  $$\begin{aligned}&\frac{1}{k(k+1)} - \frac{1}{(k+1)(k+2)}\\ &\quad= \frac{(k+2) - k}{k(k+1)(k+2)}\\ &\quad= \frac{2}{k(k+1)(k+2)}.\end{aligned}$$
+  Így $b_k = \frac{1}{2k(k+1)}$ választással
+  $$\begin{aligned}&\sum_{k=1}^{n} \frac{1}{k(k+1)(k+2)}\\ &\quad= \frac{1}{4} - \frac{1}{2(n+1)(n+2)}.\end{aligned}$$
+  Ellenőrzés $n = 1$-re: $\frac16 = \frac14 - \frac1{12}$. ✓</p>
+  <p><strong>(b) Faktoriálisok.</strong> $\displaystyle\sum_{k=1}^{n} k\cdot k!$. Mivel $(k+1)! - k! = (k+1)\cdot k! - k! = k\cdot k!$, az összeg
+  $$\sum_{k=1}^{n} \bigl((k+1)! - k!\bigr) = (n+1)! - 1.$$</p>
+  <p><strong>(c) Gyöktelenítés.</strong> $\displaystyle\sum_{k=1}^{n} \frac{1}{\sqrt{k} + \sqrt{k+1}}$. Bővítsünk $\sqrt{k+1} - \sqrt{k}$-val: a nevező $(k+1) - k = 1$ lesz, így a tag $\sqrt{k+1} - \sqrt k$, és az összeg $\sqrt{n+1} - 1$.</p>
+  <p><strong>(d) Teleszkopikus szorzat.</strong> $\displaystyle\prod_{k=2}^{n}\left(1 - \frac{1}{k^2}\right)$. Szorzattá alakítva $1 - \frac1{k^2} = \frac{k-1}{k}\cdot\frac{k+1}{k}$, tehát
+  $$\prod_{k=2}^{n}\frac{k-1}{k} \cdot \prod_{k=2}^{n}\frac{k+1}{k} = \frac{1}{n}\cdot\frac{n+1}{2} = \frac{n+1}{2n}.$$
+  (Az első szorzat $\frac12\cdot\frac23\cdots\frac{n-1}{n}$, a második $\frac32\cdot\frac43\cdots\frac{n+1}{n}$.) A határérték $\frac12$.</p>
+</div>
+
+<div class="box method" data-title="hogyan találjuk meg a $b_k$-t?">
+  <ul>
+    <li><strong>Egymást követő tényezők szorzata a nevezőben:</strong> hagyd el egyszer az utolsó, egyszer az első tényezőt, és vond ki a két reciprokot egymásból – a számlálóban a két szélső tényező különbsége (állandó!) marad.</li>
+    <li><strong>Gyökök összege a nevezőben:</strong> gyöktelenítés, a nevező különbsége állandó lesz.</li>
+    <li><strong>Faktoriálisok, hatványok:</strong> próbáld $b_k = k!$, $(k+1)!$, $\frac{1}{k!}$, $2^k$, $k\cdot 2^k$ különbségeivel.</li>
+    <li><strong>Visszafelé:</strong> ha az $S_n$ részletösszeget sejted (számold ki $S_1, S_2, S_3$-at!), akkor maga az $a_k = S_k - S_{k-1}$ felbontás a teleszkóp; a sejtést elég ezzel az azonossággal és $S_1$ értékével ellenőrizni.</li>
+    <li><strong>Szorzatnál:</strong> bontsd a tényezőket szorzattá, és keresd, melyik rész „lép tovább” $k \to k + 1$-nél (pl. $k^2 + k + 1$ és $(k+1)^2 - (k+1) + 1$ ugyanaz).</li>
+  </ul>
+</div>
+
+<div class="box warn" data-title="számold meg, mi marad!">
+  <p>$\displaystyle\sum_{k=1}^{n}\frac{1}{k(k+2)} = \frac12\sum_{k=1}^{n}\left(\frac1k - \frac1{k+2}\right)$ – itt a tagok <em>kettővel</em> arrébb ejtik ki egymást, ezért az elejéről <em>kettő</em> marad ($1$ és $\frac12$), a végéről is kettő:
+  $$\frac12\left(1 + \frac12 - \frac{1}{n+1} - \frac{1}{n+2}\right).$$
+  Ha bizonytalan vagy, írd ki az első és az utolsó három zárójelet, és húzd át, ami kiesik.</p>
+</div>
+
+<h2>Becslés teleszkóppal: $\sum \frac1{k^2}$ és $\sum \frac1k$</h2>
+<p>A teleszkóp akkor is segít, ha az összeg pontosan nem számolható ki: a tagokat felülről (vagy alulról) becsüljük teleszkopikus tagokkal. Ez a versenyfeladatok legfontosabb becslési technikája.</p>
+
+<div class="box thm" data-title="a négyzetszámok reciprokainak összege korlátos">
+  <p>Legyen $s_n = \displaystyle\sum_{k=1}^{n}\frac{1}{k^2}$. Minden $n \ge 1$-re
+  $$\frac32 - \frac{1}{n+1} \le s_n \le \frac53 - \frac{2}{2n+1}.$$
+  Speciálisan $s_n \lt \frac53 \lt 2$, és $(s_n)$ konvergens.</p>
+</div>
+<div class="box proof">
+  <p><strong>Az első ötlet (gyengébb felső becslés).</strong> $k \ge 2$ esetén $k^2 \gt (k-1)k$, ezért
+  $$\frac{1}{k^2} \lt \frac{1}{(k-1)k} = \frac{1}{k-1} - \frac1k,$$
+  és összegezve $s_n \le 1 + \left(1 - \frac1n\right) = 2 - \frac1n$. (A <a href="6-logika-01.html">Teljes indukció versenyszinten</a> leckében ugyanezt indukcióval bizonyítottuk – a teleszkóp megmutatja, honnan „jött” a $2 - \frac1n$.)</p>
+  <p><strong>Élesebb felső becslés.</strong> A $(k-1)k$ nevező $k$-val elmarad $k^2$-től; jobban közelíti a $k^2$-et a $k^2 - \frac14 = \left(k - \frac12\right)\left(k + \frac12\right)$, amelynek a két tényezője különbsége $1$:
+  $$\begin{aligned}\frac{1}{k^2} &\lt \frac{1}{k^2 - \frac14} = \frac{1}{k - \frac12} - \frac{1}{k + \frac12}\\ &= \frac{2}{2k-1} - \frac{2}{2k+1}.\end{aligned}$$
+  Összegezve $k = 2$-től $n$-ig: $s_n \le 1 + \frac23 - \frac{2}{2n+1} = \frac53 - \frac{2}{2n+1}$ (egyenlőség csak $n = 1$-re).</p>
+  <p><strong>Alsó becslés.</strong> $k \ge 2$-re $\frac1{k^2} \gt \frac{1}{k(k+1)} = \frac1k - \frac1{k+1}$, így $s_n \ge 1 + \frac12 - \frac{1}{n+1}$.</p>
+  <p><strong>Konvergencia.</strong> $(s_n)$ szigorúan nő (pozitív tagokat adunk hozzá), és felülről korlátos, tehát konvergens.</p>
+</div>
+
+<figure class="svg">
+  <svg viewBox="0 0 520 262" role="img" aria-label="Az s_n részletösszegek pontjai és a három becslés: 2 − 1/n felül, 5/3 − 2/(2n+1) szorosan a pontok fölött, 3/2 − 1/(n+1) alul; vízszintes szaggatott vonal a π²/6 értéknél.">
+    <g stroke="var(--fg-muted)" stroke-width="1">
+      <line x1="40" y1="236" x2="490" y2="236"/><line x1="40" y1="236" x2="40" y2="20"/>
+      <line x1="36" y1="230" x2="44" y2="230"/><line x1="36" y1="130" x2="44" y2="130"/><line x1="36" y1="30" x2="44" y2="30"/>
+    </g>
+    <g font-size="18" fill="var(--fg-muted)" text-anchor="end">
+      <text x="32" y="236">1</text><text x="32" y="136">1,5</text><text x="32" y="36">2</text>
+    </g>
+    <g font-size="18" fill="var(--fg-muted)" text-anchor="middle">
+      <text x="50" y="257">1</text><text x="162" y="257">5</text><text x="302" y="257">10</text><text x="442" y="257">15</text>
+      <text x="505" y="257" font-style="italic">n</text>
+    </g>
+    <line x1="40" y1="101" x2="490" y2="101" stroke="currentColor" stroke-width="1" stroke-dasharray="5 4"/>
+    <text x="516" y="94" font-size="18" fill="currentColor" text-anchor="end">π²/6</text>
+    <polyline fill="none" stroke="var(--red)" stroke-width="2" points="50,230 78,130 106,96.7 134,80 162,70 190,63.3 218,58.6 246,55 274,52.2 302,50 330,48.2 358,46.7 386,45.4 414,44.3 442,43.3 470,42.5"/>
+    <polyline fill="none" stroke="var(--green)" stroke-width="2" points="50,230 78,176.7 106,153.8 134,141.1 162,133 190,127.4 218,123.3 246,120.2 274,117.7 302,115.7 330,114.1 358,112.7 386,111.5 414,110.5 442,109.6 470,108.8"/>
+    <polyline fill="none" stroke="var(--orange)" stroke-width="2" points="50,230 78,196.7 106,180 134,170 162,163.3 190,158.6 218,155 246,152.2 274,150 302,148.2 330,146.7 358,145.4 386,144.3 414,143.3 442,142.5 470,141.8"/>
+    <g fill="var(--blue)">
+      <circle cx="50" cy="230" r="3.5"/><circle cx="78" cy="180" r="3.5"/><circle cx="106" cy="157.8" r="3.5"/><circle cx="134" cy="145.3" r="3.5"/><circle cx="162" cy="137.3" r="3.5"/><circle cx="190" cy="131.7" r="3.5"/><circle cx="218" cy="127.6" r="3.5"/><circle cx="246" cy="124.5" r="3.5"/><circle cx="274" cy="122" r="3.5"/><circle cx="302" cy="120" r="3.5"/><circle cx="330" cy="118.4" r="3.5"/><circle cx="358" cy="117" r="3.5"/><circle cx="386" cy="115.8" r="3.5"/><circle cx="414" cy="114.8" r="3.5"/><circle cx="442" cy="113.9" r="3.5"/><circle cx="470" cy="113.1" r="3.5"/>
+    </g>
+    <g font-size="18">
+      <line x1="240" y1="174" x2="262" y2="174" stroke="var(--red)" stroke-width="2.5"/><text x="268" y="180" fill="var(--red)">2 − 1/n</text>
+      <line x1="240" y1="197" x2="262" y2="197" stroke="var(--green)" stroke-width="2.5"/><text x="268" y="203" fill="var(--green)">5/3 − 2/(2n + 1)</text>
+      <line x1="240" y1="220" x2="262" y2="220" stroke="var(--orange)" stroke-width="2.5"/><text x="268" y="226" fill="var(--orange)">3/2 − 1/(n + 1)</text>
+      <circle cx="400" cy="174" r="4" fill="var(--blue)"/><text x="410" y="180" fill="var(--blue)" font-style="italic">s<tspan font-size="13" dy="4">n</tspan></text>
+    </g>
+  </svg>
+  <figcaption>Az $s_n$ részletösszegek (kék pontok) és a három teleszkopikus becslés. A „jól hangolt” zöld felső korlát szorosan követi a pontokat; a pontos határérték $\frac{\pi^2}{6} \approx 1{,}6449$ (szaggatott vonal).</figcaption>
+</figure>
+
+<div class="box history">
+  <p>A $\sum \frac{1}{k^2}$ pontos értékének kérdését (a „bázeli problémát”) Pietro Mengoli vetette fel 1650-ben, és Leonhard Euler oldotta meg 1734-ben: az összeg $\frac{\pi^2}{6} \approx 1{,}6449$. A fenti elemi becslés szerint az érték $1{,}5$ és $1{,}667$ közé esik – ez jól egyezik vele.</p>
+</div>
+
+<p>Most a „testvér” összeg. A $H_n = 1 + \frac12 + \dots + \frac1n$ <em>harmonikus összegekről</em> a <a href="../5/5-fuggveny-09.html">Végtelen mértani sor</a> leckében Oresme csoportosításával láttuk, hogy $H_{2^k} \ge 1 + \frac{k}{2}$, és így $H_n \to +\infty$. Itt egy másik, versenyeken gyakran hasznos bizonyítást is mutatunk, valamint egy felső becslést.</p>
+
+<div class="box thm" data-title="a harmonikus összegek nagyságrendje">
+  <p>(a) Minden $n$-re $H_{2n} - H_n \ge \frac12$; ebből következik, hogy $(H_n)$ divergens.<br>
+  (b) Minden $k \ge 1$-re $1 + \frac k2 \le H_{2^k}$ és $H_{2^k - 1} \le k$.</p>
+</div>
+<div class="box proof">
+  <p>(a) $H_{2n} - H_n = \frac{1}{n+1} + \dots + \frac{1}{2n}$: ez $n$ tag, mindegyik legalább $\frac{1}{2n}$, így az összeg legalább $\frac12$. Indirekt tegyük fel, hogy $H_n \to H$ (véges). Ekkor $H_{2n} \to H$ is (ha $n \gt N$, akkor $2n \gt N$), tehát $H_{2n} - H_n \to 0$ – ez ellentmond annak, hogy a különbség mindig legalább $\frac12$. Mivel $(H_n)$ szigorúan nő és nem konvergens, nem lehet felülről korlátos, így $H_n \to +\infty$.</p>
+  <p>(b) Az alsó becslés Oresme gondolatmenete. A felsőhöz bontsuk a $H_{2^k - 1}$ tagjait $k$ csoportra: a $j$-edik csoportba ($j = 0, 1, \ldots, k-1$) az $\frac{1}{2^j}, \ldots, \frac{1}{2^{j+1} - 1}$ tagok kerülnek. Ez $2^j$ tag, mindegyik legfeljebb $\frac{1}{2^j}$, tehát egy csoport összege legfeljebb $1$, és $H_{2^k - 1} \le k$.</p>
+</div>
+<p>Például $2^{19} \lt 10^6 \lt 2^{20}$, ezért $10{,}5 \le H_{2^{19}} \le H_{10^6} \le H_{2^{20} - 1} \le 20$. (A valódi érték $\approx 14{,}39$.) A harmonikus összegek tehát divergensek, de nagyon lassan nőnek: $H_n$ nagyjából $n$ kettes alapú logaritmusával arányos.</p>
+
+<div class="box example" data-title="$\sum \frac{1}{\sqrt k}$ két teleszkóp közé szorítva">
+  <p><strong>Feladat</strong> (klasszikus). Melyik két szomszédos egész szám közé esik
+  $$S = 1 + \frac{1}{\sqrt2} + \frac1{\sqrt3} + \dots + \frac{1}{\sqrt{1\,000\,000}}\,?$$</p>
+  <p><strong>Hogyan jöhetünk rá?</strong> A (c) teleszkópban $\frac{1}{\sqrt k + \sqrt{k+1}} = \sqrt{k+1} - \sqrt k$. A $\frac{1}{\sqrt k}$ tag nevezője $\sqrt k = \frac{2\sqrt k}{2}$ – ez „majdnem” $\frac{\sqrt k + \sqrt{k+1}}{2}$. Hasonlítsuk össze!</p>
+  <p><strong>Becslések.</strong> Mivel $\sqrt{k-1} \lt \sqrt k \lt \sqrt{k+1}$, ezért $\sqrt k + \sqrt{k-1} \lt 2\sqrt k \lt \sqrt{k+1} + \sqrt k$, így reciprokot véve és gyöktelenítve
+  $$\begin{aligned}\frac{1}{\sqrt k} &\gt 2\left(\sqrt{k+1} - \sqrt k\right),\\ \frac{1}{\sqrt k} &\lt 2\left(\sqrt k - \sqrt{k-1}\right).\end{aligned}$$
+  Az első egyenlőtlenséget $k = 1$-től $n$-ig, a másodikat $k = 2$-től $n$-ig összegezve (az első tagot, $1$-et, külön hagyva):
+  $$\begin{aligned}\sum_{k=1}^{n}\frac{1}{\sqrt k} &\gt 2\sqrt{n+1} - 2,\\ \sum_{k=1}^{n}\frac{1}{\sqrt k} &\lt 2\sqrt n - 1 \quad (n \ge 2).\end{aligned}$$</p>
+  <p><strong>Számolás.</strong> $n = 10^6$ esetén a jobb oldal $2\cdot 1000 - 1 = 1999$, a bal oldal $2\sqrt{1\,000\,001} - 2 \gt 2\cdot 1000 - 2 = 1998$. Tehát $1998 \lt S \lt 1999$. (A pontos érték $\approx 1998{,}54$.)</p>
+  <p><strong>Miért jó ez?</strong> A két teleszkóp közötti különbség csak $1$; az $n$-től függő részek ($2\sqrt{n+1}$ és $2\sqrt n$) majdnem kiejtik egymást. A becslés pontosan annyira éles, amennyire a kérdéshez kell.</p>
+</div>
+
+<h2>Sorozatok becslése egyenlőtlenségekkel</h2>
+<p>Gyakori versenyfeladat: egy rekurzív sorozat valamelyik távoli tagjának nagyságát kell megbecsülni, pedig a tagokra nincs képlet. Az ötlet: keressünk olyan $g$ függvényt, hogy $g(a_{n+1}) - g(a_n)$ „majdnem állandó” legyen – ekkor $g(a_n)$ teleszkóppal becsülhető.</p>
+
+<div class="box example" data-title="$a_{n+1} = a_n + \frac{1}{a_n}$">
+  <p><strong>Feladat</strong> (klasszikus). Legyen $a_1 = 1$ és $a_{n+1} = a_n + \dfrac{1}{a_n}$. Bizonyítsuk be, hogy $14 \lt a_{100} \lt 14{,}4$.</p>
+  <p><strong>Kísérlet.</strong> $1;\ 2;\ 2{,}5;\ 2{,}9;\ 3{,}245;\ 3{,}553;\ \ldots$ A sorozat nő (pozitív számot adunk hozzá), de egyre lassabban. Ha $a_n$ nagy, a növekmény $\frac{1}{a_n}$ kicsi.</p>
+  <p><strong>Hogyan jöhetünk rá?</strong> A növekmény maga nem állandó, de emeljünk négyzetre:
+  $$a_{n+1}^2 = a_n^2 + 2 + \frac{1}{a_n^2}.$$
+  A négyzetek lépésenként „kb. $2$-vel” nőnek – ez a keresett $g(x) = x^2$. Teleszkóppal (az $a_{k+1}^2 - a_k^2$ különbségeket összeadva $k = 1$-től $n-1$-ig):
+  $$\begin{aligned}a_n^2 &= 1 + 2(n-1) + \sum_{k=1}^{n-1}\frac{1}{a_k^2}\\ &= 2n - 1 + \sum_{k=1}^{n-1}\frac{1}{a_k^2}.\end{aligned}$$</p>
+  <p><strong>Alsó becslés.</strong> Az összeg pozitív, így $a_n^2 \ge 2n - 1$ (és $n \ge 2$-re szigorúan). Speciálisan $a_{100}^2 \gt 199 \gt 196$, azaz $a_{100} \gt 14$.</p>
+  <p><strong>Felső becslés.</strong> Az alsó becslést visszahelyettesítjük: $a_k^2 \ge 2k - 1 \ge k$, így $\frac{1}{a_k^2} \le \frac1k$, és
+  $$\begin{aligned}a_{100}^2 &\le 199 + H_{99} \le 199 + H_{127}\\ &\le 199 + 7 = 206,\end{aligned}$$
+  ahol a harmonikus összegek fenti becslését ($H_{2^7 - 1} \le 7$) használtuk. Mivel $14{,}4^2 = 207{,}36 \gt 206$, ezért $a_{100} \lt 14{,}4$. (A valódi érték $\approx 14{,}214$.)</p>
+  <p><strong>A módszer lényege:</strong> durva alsó becslés ($a_n^2 \ge 2n - 1$) → visszahelyettesítés a hibatagba → éles felső becslés. Ugyanez a „rendszeres finomítás” sok rekurziónál működik.</p>
+</div>
+
+<h2>Periodikus sorozatok</h2>
+
+<div class="box def" data-title="periodikus sorozat">
+  <p>Az $(a_n)$ sorozat <strong>periodikus</strong>, ha van olyan $p \ge 1$ egész, hogy $a_{n+p} = a_n$ minden $n \ge 1$-re; az ilyen $p$ a sorozat egy <strong>periódusa</strong>, a legkisebb ilyen $p$ a <strong>legkisebb periódus</strong>. Ha az $a_{n+p} = a_n$ csak egy $n_0$ indextől kezdve teljesül, a sorozatot <strong>egy idő után periodikusnak</strong> mondjuk.</p>
+</div>
+<p>A <a href="../3/3-szamelmelet-01.html">hatványok maradékai</a> között már láttunk ilyet. Rekurzív sorozatnál a periodicitás gyakran az alábbi egyszerű elven múlik.</p>
+
+<div class="box lemma" data-title="az állapot ismétlődése">
+  <p>Ha egy sorozatot az $a_{n+1} = F(a_{n-1}, a_n)$ rekurzió határoz meg, és valamely $m \lt m'$ indexekre $(a_m;\, a_{m+1}) = (a_{m'};\, a_{m'+1})$, akkor a sorozat az $m$-edik tagtól periodikus, $m' - m$ periódussal. (Elsőrendű rekurziónál, $a_{n+1} = f(a_n)$, elég egyetlen tag ismétlődése.)</p>
+</div>
+<div class="box proof">
+  <p>Legyen $p = m' - m$. Indukcióval megmutatjuk, hogy $a_{n+p} = a_n$ minden $n \ge m$-re. Ez $n = m$ és $n = m + 1$ esetén a feltétel. Ha $n$-re és $n+1$-re igaz, akkor $a_{n+2+p} = F(a_{n+p}, a_{n+1+p}) = F(a_n, a_{n+1}) = a_{n+2}$.</p>
+</div>
+
+<div class="box example" data-title="Lyness rekurziója: $a_{n+1} = \frac{1 + a_n}{a_{n-1}}$">
+  <p><strong>Feladat.</strong> Legyen $a_1 = x \gt 0$, $a_2 = y \gt 0$ és $a_{n+1} = \dfrac{1 + a_n}{a_{n-1}}$ ($n \ge 2$). Bizonyítsuk be, hogy a sorozat $5$ szerint periodikus.</p>
+  <p><strong>Számolás.</strong> Minden tag pozitív (indukció: pozitív számok összege és hányadosa), tehát a rekurzió mindig értelmes. A tagok:
+  $$a_3 = \frac{1 + y}{x}, \qquad a_4 = \frac{1 + \frac{1+y}{x}}{y} = \frac{x + y + 1}{xy},$$
+  $$\begin{aligned}a_5 &= \frac{1 + a_4}{a_3} = \frac{xy + x + y + 1}{xy}\cdot\frac{x}{1+y}\\ &= \frac{(x+1)(y+1)}{y(1+y)} = \frac{x + 1}{y},\end{aligned}$$
+  $$a_6 = \frac{1 + a_5}{a_4} = \frac{x + y + 1}{y}\cdot\frac{xy}{x + y + 1} = x,$$
+  $$a_7 = \frac{1 + a_6}{a_5} = (1 + x)\cdot\frac{y}{x + 1} = y.$$
+  Tehát $(a_6;\, a_7) = (a_1;\, a_2)$, és az előző segédtétel szerint $a_{n+5} = a_n$ minden $n$-re.</p>
+  <p><strong>Hogyan jöhetünk rá?</strong> Egy-két számpélda ($x = 2$, $y = 3$: $2, 3, 2, 1, 1, 2, 3$) sejteti a periodicitást; utána a betűs számolás már csak ellenőrzés. A szorzattá alakítás ($xy + x + y + 1 = (x+1)(y+1)$) a kulcs az $5$. tagnál.</p>
+  <p><strong>Alkalmazás.</strong> Ha $a_1 = 2$, $a_2 = 3$, akkor $a_{2026} = a_1 = 2$, mert $2026 = 5\cdot 405 + 1$; az első $2025$ tag összege pedig $405\cdot(2 + 3 + 2 + 1 + 1) = 3645$.</p>
+</div>
+
+<div class="box history">
+  <p>A rekurziót R. C. Lyness angol tanár írta le 1942-ben a <em>Mathematical Gazette</em> hasábjain. Közeli rokona, az $a_{n+1} = a_n - a_{n-1}$ is periodikus (a periódusa $6$: $x,\ y,\ y - x,\ -x,\ -y,\ x - y,\ x, \ldots$). A periodikus rekurziók kedvelt versenytémák, mert a periodicitás gyakran elrejtett, de ha megvan, a $2026$-odik tag kiszámítása gyerekjáték.</p>
+</div>
+
+<div class="box thm" data-title="periodikus és konvergens">
+  <p>Ha egy egy idő után periodikus sorozat konvergens, akkor egy idő után konstans.</p>
+</div>
+<div class="box proof">
+  <p>Legyen $a_{n+p} = a_n$ minden $n \ge n_0$-ra, és $a_n \to L$. Rögzítsünk egy $n \ge n_0$ indexet. Az $a_n, a_{n+p}, a_{n+2p}, \ldots$ tagok mind egyenlők $a_n$-nel, de egyre nagyobb indexűek, ezért bármely $\varepsilon \gt 0$ esetén elég nagy $j$-re $\abs{a_{n+jp} - L} \lt \varepsilon$, azaz $\abs{a_n - L} \lt \varepsilon$. Mivel ez minden $\varepsilon \gt 0$-ra igaz, $a_n = L$.</p>
+</div>
+<p>Ennek következménye: az első figyelmeztető példa ($2, \frac12, 2, \frac12, \ldots$) és Lyness sorozata (pl. $2, 3, 2, 1, 1, \ldots$) nem konvergens, pedig a rekurzióknak van fixpontja (Lyness rekurziójánál a fixpont az $L = \frac{1 + L}{L}$, azaz $L = \varphi$; $x = y = \varphi$-ből indulva a sorozat valóban konstans).</p>
+
+<h2>Gyakori hibák</h2>
+
+<div class="box warn" data-title="tipikus tévedések">
+  <ul>
+    <li><strong>Határátmenet a konvergencia bizonyítása előtt.</strong> Az $f(L) = L$ egyenlet csak jelölteket ad (lásd $a_{n+1} = \frac1{a_n}$ és $a_{n+1} = a_n^2$).</li>
+    <li><strong>„$a_2 \gt a_1$, tehát a sorozat nő.”</strong> Csak akkor, ha $f$ növekvő az invariáns intervallumon. Az $a_{n+1} = 1 + \frac{1}{a_n}$, $a_1 = 1$ sorozatnál $a_2 \gt a_1$, de $a_3 \lt a_2$.</li>
+    <li><strong>„$a_{n+1} - a_n \to 0$, tehát konvergens.”</strong> Hamis: $H_{n+1} - H_n = \frac{1}{n+1} \to 0$, mégis $H_n \to +\infty$; ugyanígy $\sqrt{n+1} - \sqrt n \to 0$.</li>
+    <li><strong>Tagonkénti határérték változó tagszámú összegben.</strong> „$\frac1{n+1} + \dots + \frac1{2n}$ minden tagja $0$-hoz tart, tehát az összeg is.” Hamis: az összeg mindig legalább $\frac12$. A műveleti szabályok csak <em>rögzített</em> számú tagra vonatkoznak.</li>
+    <li><strong>Elrontott teleszkóp.</strong> Ha a tagok $k$ és $k + 2$ (vagy $k + m$) között ejtik ki egymást, mindkét végén $2$ (illetve $m$) tag marad.</li>
+    <li><strong>Korlát a határérték helyett.</strong> Az $s_n \lt 2$ igaz, de nem azt jelenti, hogy $\lim s_n = 2$. A monoton korlátos sorozatok tétele a határérték létezését adja, az értékét nem.</li>
+  </ul>
+</div>
+
+<details class="more"><summary>Kitekintés: Cesàro-típusú érvelés</summary>
+  <p>Az $a_{n+1} = a_n + \frac{1}{a_n}$ példában láttuk, hogy $a_n^2 \approx 2n$. Ez pontosabban is igaz: $\frac{a_n}{\sqrt{2n}} \to 1$. A bizonyításhoz egy szép, általános elv kell: ha a tagok tartanak valahová, akkor az átlagaik is.</p>
+  <div class="box thm" data-title="Cesàro-közép">
+    <p>Ha $x_n \to L$, akkor az átlagok sorozata is $L$-hez tart:
+    $$\frac{x_1 + x_2 + \dots + x_n}{n} \to L.$$</p>
+  </div>
+  <div class="box proof">
+    <p>Legyen $\varepsilon \gt 0$, és $N$ olyan, hogy $n \gt N$ esetén $\abs{x_n - L} \lt \frac\varepsilon2$. Legyen $M = \abs{x_1 - L} + \dots + \abs{x_N - L}$ (rögzített szám). Ekkor $n \gt N$ esetén a háromszög-egyenlőtlenség szerint
+    $$\begin{aligned}&\left|\frac{x_1 + \dots + x_n}{n} - L\right|\\ &\quad\le \frac{\abs{x_1 - L} + \dots + \abs{x_n - L}}{n}\\ &\quad\lt \frac{M}{n} + \frac{n - N}{n}\cdot\frac\varepsilon2 \lt \frac Mn + \frac\varepsilon2.\end{aligned}$$
+    Ha még $n \gt \frac{2M}{\varepsilon}$ is teljesül, akkor $\frac Mn \lt \frac\varepsilon2$, így az eltérés $\varepsilon$-nál kisebb.</p>
+  </div>
+  <p><strong>Következmény.</strong> Ha $b_{n+1} - b_n \to d$, akkor $\frac{b_n}{n} \to d$. Valóban, $d_k = b_{k+1} - b_k$ jelöléssel $b_n = b_1 + d_1 + \dots + d_{n-1}$, így
+  $$\begin{aligned}\frac{b_n}{n} &= \frac{b_1}{n} + \frac{n-1}{n}\cdot\frac{d_1 + \dots + d_{n-1}}{n-1}\\ &\to 0 + 1\cdot d = d.\end{aligned}$$</p>
+  <p><strong>Alkalmazás.</strong> Legyen $b_n = a_n^2$. Ekkor $b_{n+1} - b_n = 2 + \frac{1}{a_n^2}$, és $a_n^2 \ge 2n - 1 \to +\infty$ miatt $\frac{1}{a_n^2} \to 0$, tehát $b_{n+1} - b_n \to 2$. A következmény szerint $\frac{a_n^2}{n} \to 2$, azaz $\frac{a_n^2}{2n} \to 1$, és gyököt vonva $\frac{a_n}{\sqrt{2n}} \to 1$.</p>
+  <p>Az elvet Ernesto Cesàro olasz matematikusról nevezték el, aki 1890 körül az átlagolással való összegzést rendszeresen vizsgálta; maga az itt bizonyított állítás már Cauchy 1821-es tankönyvében szerepel. Az állítás megfordítása nem igaz: az $x_n = (-1)^n$ sorozat átlagai $0$-hoz tartanak, maga a sorozat divergens.</p>
+</details>
+
+<h2>Feladatok</h2>
+
+<div class="exercise" data-difficulty="1">
+  <p>Melyik állítás igaz? (Több helyes válasz is lehet.)</p>
+  <ul class="mc">
+    <li>Ha $a_{n+1} - a_n \to 0$, akkor az $(a_n)$ sorozat konvergens.</li>
+    <li data-correct>Ha az $a_1 = 0$, $a_{n+1} = \sqrt{6 + a_n}$ sorozat konvergens, akkor a határértéke $3$.</li>
+    <li>Az $a_1 = 1$, $a_{n+1} = 3 - a_n$ sorozat határértéke $\frac32$, mert ez a rekurzió fixpontja.</li>
+    <li data-correct>Ha egy periodikus sorozat konvergens, akkor konstans.</li>
+  </ul>
+  <details class="solution">
+    <p><strong>1.</strong> Hamis: $H_n = 1 + \frac12 + \dots + \frac1n$ esetén $H_{n+1} - H_n = \frac1{n+1} \to 0$, de $H_n \to +\infty$.</p>
+    <p><strong>2.</strong> Igaz. A tagok nemnegatívak, így a határérték $L \ge 0$, és a fixpont-tétel szerint $L = \sqrt{6 + L}$. Négyzetre emelve $L^2 - L - 6 = 0$, $(L - 3)(L + 2) = 0$, és $L \ge 0$ miatt $L = 3$. (A konvergencia egyébként tényleg teljesül: a sorozat nő és $3$ alatt marad.)</p>
+    <p><strong>3.</strong> Hamis: a sorozat $1, 2, 1, 2, \ldots$, periodikus és nem konstans, ezért divergens. A fixpont csak jelölt.</p>
+    <p><strong>4.</strong> Igaz: a leckében bizonyítottuk, hogy egy (egy idő után) periodikus konvergens sorozat (egy idő után) konstans; ha a periodicitás az első tagtól érvényes, akkor $a_n = a_{n+jp} \to L$ miatt minden tag $L$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="1">
+  <p>Számítsd ki az összeget:
+  $$\frac{1}{\sqrt1 + \sqrt2} + \frac{1}{\sqrt2 + \sqrt3} + \dots + \frac{1}{\sqrt{99} + \sqrt{100}}.$$</p>
+  <div class="check" data-answer="9"></div>
+  <details class="solution">
+    <p>Gyöktelenítéssel $\frac{1}{\sqrt k + \sqrt{k+1}} = \frac{\sqrt{k+1} - \sqrt k}{(k+1) - k} = \sqrt{k+1} - \sqrt k$. Az összeg teleszkopikus:
+    $$\begin{aligned}\sum_{k=1}^{99}\left(\sqrt{k+1} - \sqrt k\right) &= \sqrt{100} - \sqrt1\\ &= 10 - 1 = 9.\end{aligned}$$</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="1">
+  <p>Számítsd ki: $\displaystyle\frac{1}{1\cdot 3} + \frac{1}{3\cdot 5} + \frac{1}{5\cdot 7} + \dots + \frac{1}{99\cdot 101}$. (Törtként írd be.)</p>
+  <div class="check" data-answer="50/101"></div>
+  <details class="solution">
+    <p>A két tényező különbsége $2$, ezért
+    $$\begin{aligned}&\frac{1}{(2k-1)(2k+1)}\\ &\quad= \frac12\left(\frac{1}{2k-1} - \frac{1}{2k+1}\right).\end{aligned}$$
+    Az utolsó tag $k = 50$-hez tartozik ($2\cdot 50 + 1 = 101$). Összegezve
+    $$\frac12\left(1 - \frac{1}{101}\right) = \frac12\cdot\frac{100}{101} = \frac{50}{101}.$$</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="1">
+  <p>Az $\displaystyle\frac{1}{2!} + \frac{2}{3!} + \frac{3}{4!} + \dots + \frac{6}{7!}$ összeg $1 - \frac1N$ alakba írható, ahol $N$ pozitív egész. Mennyi $N$?</p>
+  <div class="check" data-answer="5040"></div>
+  <details class="hint"><p>Írd a $k$ számlálót $(k+1) - 1$ alakba!</p></details>
+  <details class="solution">
+    <p>$\dfrac{k}{(k+1)!} = \dfrac{(k+1) - 1}{(k+1)!} = \dfrac{1}{k!} - \dfrac{1}{(k+1)!}$. Az összeg teleszkopikus:
+    $$\begin{aligned}\sum_{k=1}^{6}\left(\frac1{k!} - \frac1{(k+1)!}\right) &= \frac{1}{1!} - \frac{1}{7!}\\ &= 1 - \frac{1}{5040}.\end{aligned}$$
+    Tehát $N = 7! = 5040$. (Általában $\sum_{k=1}^{n}\frac{k}{(k+1)!} = 1 - \frac{1}{(n+1)!} \to 1$.)</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Számítsd ki a szorzatot, és add meg tovább nem egyszerűsíthető tört alakban:
+  $$\frac{2^3 - 1}{2^3 + 1}\cdot\frac{3^3 - 1}{3^3 + 1}\cdots\frac{100^3 - 1}{100^3 + 1}.$$</p>
+  <div class="check" data-answer="3367/5050"></div>
+  <details class="hint"><p>$k^3 - 1 = (k-1)(k^2 + k + 1)$ és $k^3 + 1 = (k+1)(k^2 - k + 1)$. Mi a kapcsolat $k^2 - k + 1$ és $(k-1)^2 + (k-1) + 1$ között?</p></details>
+  <details class="solution">
+    <p>Legyen $g(k) = k^2 + k + 1$. Ekkor $g(k - 1) = (k-1)^2 + (k-1) + 1 = k^2 - k + 1$, így
+    $$\frac{k^3 - 1}{k^3 + 1} = \frac{k - 1}{k + 1}\cdot\frac{g(k)}{g(k-1)}.$$
+    A szorzat két teleszkopikus szorzatra bomlik ($k = 2, \ldots, n$):</p>
+    <ul>
+      <li>$\displaystyle\prod_{k=2}^{n}\frac{k-1}{k+1} = \frac{1\cdot 2\cdot 3\cdots(n-1)}{3\cdot 4\cdots(n+1)} = \frac{1\cdot 2}{n(n+1)}$, mert a $3, \ldots, n-1$ tényezők kiesnek;</li>
+      <li>$\displaystyle\prod_{k=2}^{n}\frac{g(k)}{g(k-1)} = \frac{g(n)}{g(1)} = \frac{n^2 + n + 1}{3}$.</li>
+    </ul>
+    <p>Tehát a szorzat $\dfrac{2(n^2 + n + 1)}{3n(n+1)}$. Az $n = 100$ esetben
+    $$\frac{2\cdot 10\,101}{3\cdot 10\,100} = \frac{20\,202}{30\,300} = \frac{3367}{5050}.$$
+    (Itt $3367 = 7\cdot 13\cdot 37$ és $5050 = 2\cdot 5^2\cdot 101$ relatív prímek.) Érdekesség: $n \to \infty$ esetén a szorzat $\frac23$-hoz tart.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Legyen $x_1 = 2$ és $x_{n+1} = \dfrac{x_n - 1}{x_n + 1}$. Mennyi az $x_1 + x_2 + \dots + x_{2026}$ összeg?</p>
+  <div class="check" data-answer="-588"></div>
+  <details class="hint"><p>Számold ki általánosan $f(f(x))$-et, ahol $f(x) = \frac{x-1}{x+1}$.</p></details>
+  <details class="solution">
+    <p>Legyen $f(x) = \frac{x - 1}{x + 1}$. Ha $x \ne 0$ és $x \ne -1$, akkor
+    $$\begin{aligned}f(f(x)) &= \frac{\frac{x-1}{x+1} - 1}{\frac{x-1}{x+1} + 1} = \frac{(x - 1) - (x + 1)}{(x - 1) + (x + 1)}\\ &= \frac{-2}{2x} = -\frac1x,\end{aligned}$$
+    és ezért $f(f(f(f(x)))) = -\frac{1}{-\frac1x} = x$. A sorozat tehát $4$ szerint periodikus – feltéve, hogy egyik tag sem $-1$ (és a második lépéshez nem $0$). Ezt most a tagok kiszámolása mutatja:
+    $$\begin{gathered}x_1 = 2,\quad x_2 = \frac13,\quad x_3 = -\frac12,\\ x_4 = -3,\quad x_5 = 2 = x_1.\end{gathered}$$
+    Az állapot-elv szerint ettől kezdve minden ismétlődik. Egy periódus összege $2 + \frac13 - \frac12 - 3 = -\frac76$. Mivel $2026 = 4\cdot 506 + 2$, az összeg
+    $$\begin{aligned}506\cdot\left(-\frac76\right) + 2 + \frac13 &= -\frac{1771}{3} + \frac{7}{3}\\ &= -\frac{1764}{3} = -588.\end{aligned}$$</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Legyen $a_1 = 1$ és $a_{n+1} = \dfrac{a_n^2 + 6}{5}$. Bizonyítsd be, hogy a sorozat konvergens, és add meg a határértékét! Mi történik, ha $a_1 = 4$?</p>
+  <div class="check" data-answer="2" data-label="$\lim a_n =$"></div>
+  <details class="hint"><p>Írd fel $a_{n+1} - a_n$-et szorzat alakban a fixpontok segítségével!</p></details>
+  <details class="solution">
+    <p><strong>Jelöltek.</strong> $L = \frac{L^2 + 6}{5} \iff L^2 - 5L + 6 = 0 \iff L \in \{2;\, 3\}$, és
+    $$\begin{aligned}a_{n+1} - a_n &= \frac{a_n^2 - 5a_n + 6}{5}\\ &= \frac{(a_n - 2)(a_n - 3)}{5}.\end{aligned}$$</p>
+    <p><strong>Korlát.</strong> Indukcióval $0 \lt a_n \lt 2$: $a_1 = 1$; ha $0 \lt a_n \lt 2$, akkor $0 \lt a_n^2 \lt 4$, így $\frac65 \lt a_{n+1} \lt 2$.</p>
+    <p><strong>Monotonitás.</strong> $a_n \lt 2 \lt 3$ miatt $(a_n - 2)(a_n - 3) \gt 0$, tehát a sorozat szigorúan nő.</p>
+    <p><strong>Határérték.</strong> Növő és felülről korlátos, tehát konvergens; $L \le 2$ fixpont, így $L = 2$.</p>
+    <p><strong>$a_1 = 4$.</strong> Indukcióval $a_n \gt 3$: ha $a_n \gt 3$, akkor $a_{n+1} \gt \frac{9 + 6}{5} = 3$. Ekkor $(a_n - 2)(a_n - 3) \gt 0$, a sorozat nő. Ha korlátos volna, egy $L \ge a_1 = 4$ határértékhez tartana, ami fixpont – de a fixpontok $2$ és $3$. Tehát nem korlátos, és mint monoton növő sorozat, $+\infty$-be tart.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Legyen $a_1 = 0$ és $a_{n+1} = \dfrac{1}{2 + a_n}$. Bizonyítsd be, hogy a sorozat konvergens, és add meg a határértékét!</p>
+  <div class="check" data-answer="sqrt(2)-1" data-label="$\lim a_n =$" data-tol="1e-3"></div>
+  <details class="hint"><p>A sorozat nem monoton. Becsüld az $\abs{a_{n+1} - L}$ távolságot $\abs{a_n - L}$-lel!</p></details>
+  <details class="solution">
+    <p><strong>Jelölt.</strong> $L = \frac{1}{2 + L} \iff L^2 + 2L - 1 = 0$; a nemnegatív gyök $L = \sqrt2 - 1$. (A sorozat tagjai nemnegatívak: $a_1 = 0$, és ha $a_n \ge 0$, akkor $a_{n+1} \gt 0$.)</p>
+    <p><strong>Becslés.</strong>
+    $$\begin{aligned}a_{n+1} - L &= \frac{1}{2 + a_n} - \frac{1}{2 + L}\\ &= \frac{L - a_n}{(2 + a_n)(2 + L)}.\end{aligned}$$
+    Mivel $a_n \ge 0$ és $L \gt 0$, a nevező nagyobb $4$-nél, ezért
+    $$\begin{aligned}\abs{a_{n+1} - L} &\le \frac14\abs{a_n - L},\\ \abs{a_n - L} &\le \frac{\abs{a_1 - L}}{4^{\,n-1}} = \frac{\sqrt2 - 1}{4^{\,n-1}} \to 0.\end{aligned}$$
+    A rendőr-elv szerint $a_n \to \sqrt2 - 1 \approx 0{,}4142$. (A sorozat nem monoton: $0;\ \frac12;\ \frac25;\ \frac5{12};\ \ldots$ felváltva $L$ alatt és fölött van – az $f(x) = \frac{1}{2 + x}$ csökkenő.)</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Mennyi az
+  $$S = \frac{1}{\sqrt{25}} + \frac{1}{\sqrt{26}} + \dots + \frac{1}{\sqrt{10\,000}}$$
+  összeg egészrésze, vagyis a legnagyobb olyan egész, amely nem nagyobb $S$-nél?</p>
+  <div class="check" data-answer="190"></div>
+  <details class="hint"><p>Használd a leckében levezetett $2(\sqrt{k+1} - \sqrt k) \lt \frac{1}{\sqrt k} \lt 2(\sqrt k - \sqrt{k-1})$ becslést – de most $k = 25$-től!</p></details>
+  <details class="solution">
+    <p>A $2\left(\sqrt{k+1} - \sqrt k\right) \lt \frac1{\sqrt k} \lt 2\left(\sqrt k - \sqrt{k-1}\right)$ egyenlőtlenségeket $k = 25$-től $10\,000$-ig összegezve a teleszkópok:
+    $$\begin{aligned}S &\gt 2\left(\sqrt{10\,001} - \sqrt{25}\right),\\ S &\lt 2\left(\sqrt{10\,000} - \sqrt{24}\right).\end{aligned}$$
+    A bal oldal nagyobb, mint $2(100 - 5) = 190$. A jobb oldal $200 - 2\sqrt{24}$, és $\sqrt{24} \gt 4{,}8$ (mert $4{,}8^2 = 23{,}04$), tehát a jobb oldal kisebb, mint $200 - 9{,}6 = 190{,}4$. Így $190 \lt S \lt 190{,}4$, az egészrész $190$. (A pontos érték $\approx 190{,}105$.)</p>
+    <p>Figyeld meg: az alsó határ itt nem $k = 1$-ről indul, ezért a teleszkópok „alsó vége” is számít – ez adja a $\sqrt{25} = 5$ és a $\sqrt{24}$ tagot.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="bizonyítás">
+  <p>Bizonyítsd be, hogy minden $n$ pozitív egészre
+  $$1 + \frac{1}{2^3} + \frac{1}{3^3} + \dots + \frac{1}{n^3} \lt \frac54.$$</p>
+  <details class="hint"><p>$k^3 \gt k^3 - k = (k-1)k(k+1)$. Az $\frac{1}{(k-1)k(k+1)}$ tag teleszkopikus.</p></details>
+  <details class="solution">
+    <p>$n = 1$-re $1 \lt \frac54$. Legyen $k \ge 2$. Ekkor $k^3 \gt k^3 - k = (k-1)k(k+1) \gt 0$, így
+    $$\begin{aligned}\frac{1}{k^3} &\lt \frac{1}{(k-1)k(k+1)}\\ &= \frac12\left(\frac{1}{(k-1)k} - \frac{1}{k(k+1)}\right).\end{aligned}$$
+    (Ellenőrzés: a zárójel közös nevezőre hozva $\frac{(k+1) - (k-1)}{(k-1)k(k+1)} = \frac{2}{(k-1)k(k+1)}$.) Összegezve $k = 2$-től $n$-ig:
+    $$\sum_{k=2}^{n}\frac1{k^3} \lt \frac12\left(\frac{1}{1\cdot 2} - \frac{1}{n(n+1)}\right) \lt \frac14.$$
+    Az $1$-et hozzáadva az összeg kisebb, mint $\frac54$. (A pontos határérték $\approx 1{,}2021$.)</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="OKTV 2024/25, III. kat.">
+  <p>Az $(a_n)$ sorozatot így értelmezzük: $a_1 = 1$, és $n \ge 1$ esetén $a_{n+1} = a_n^2 + 3a_n + 1$. Mutasd meg, hogy
+  $$\frac{1}{2 + a_1} + \frac{1}{2 + a_2} + \dots + \frac{1}{2 + a_{2024}} \lt \frac12.$$</p>
+  <details class="hint"><p>Írd fel $a_{n+1} + 1$-et szorzat alakban! Feltűnő, hogy $\frac12 = \frac{1}{1 + a_1}$.</p></details>
+  <details class="hint"><p>Bontsd különbségre az $\frac{1}{(a_n + 1)(a_n + 2)}$ törtet, ahogy az $\frac{1}{k(k+1)}$-et szoktuk.</p></details>
+  <details class="solution">
+    <p><strong>Pozitivitás.</strong> Indukcióval minden tag pozitív: $a_1 = 1 \gt 0$, és ha $a_n \gt 0$, akkor $a_{n+1} = a_n^2 + 3a_n + 1 \gt 0$. Így minden szereplő nevező pozitív.</p>
+    <p><strong>Hogyan jöhetünk rá?</strong> A jobb oldalon álló $\frac12$ éppen $\frac{1}{1 + a_1}$, ami azt sugallja, hogy az összeg teleszkóp, amelyből $\frac{1}{1 + a_1}$ és egy pozitív kivonandó marad. Ehhez $a_{n+1} + 1$-et kell megvizsgálni:
+    $$\begin{aligned}a_{n+1} + 1 &= a_n^2 + 3a_n + 2\\ &= (a_n + 1)(a_n + 2).\end{aligned}$$</p>
+    <p><strong>A teleszkóp.</strong> Mivel $(a_n + 2) - (a_n + 1) = 1$,
+    $$\begin{aligned}\frac{1}{a_n + 1} - \frac{1}{a_n + 2} &= \frac{1}{(a_n + 1)(a_n + 2)}\\ &= \frac{1}{a_{n+1} + 1},\end{aligned}$$
+    vagyis
+    $$\frac{1}{2 + a_n} = \frac{1}{a_n + 1} - \frac{1}{a_{n+1} + 1}.$$
+    Ezt $n = 1$-től $2024$-ig összegezve (a teleszkopikus összeg tétele szerint, $b_n = \frac{1}{a_n + 1}$-gyel):
+    $$\begin{aligned}\sum_{n=1}^{2024}\frac{1}{2 + a_n} &= \frac{1}{a_1 + 1} - \frac{1}{a_{2025} + 1}\\ &= \frac12 - \frac{1}{a_{2025} + 1}.\end{aligned}$$
+    Mivel $a_{2025} \gt 0$, a kivonandó pozitív, tehát az összeg kisebb, mint $\frac12$.</p>
+    <p><strong>Megjegyzés.</strong> A feladat a 2024/25. tanévi OKTV III. kategóriájának 1. fordulójában szerepelt. A bizonyítás többet ad: tetszőleges $N$-re az első $N$ tag összege $\frac12 - \frac{1}{a_{N+1} + 1}$. Mivel $a_{n+1} \gt 3a_n$, indukcióval $a_n \ge 3^{n-1}$, így $a_n \to +\infty$, és az összegek $\frac12$-hez tartanak: a $\frac12$ becslés nem javítható.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="IMO 1982/3">
+  <p>Legyen $x_0, x_1, x_2, \ldots$ pozitív számok olyan végtelen sorozata, amelyre $x_0 = 1$ és $x_0 \ge x_1 \ge x_2 \ge \dots$.</p>
+  <p>(a) Bizonyítsd be, hogy minden ilyen sorozathoz van olyan $n \ge 1$, amelyre
+  $$\frac{x_0^2}{x_1} + \frac{x_1^2}{x_2} + \dots + \frac{x_{n-1}^2}{x_n} \ge 3{,}999.$$
+  (b) Adj meg olyan ilyen sorozatot, amelyre ez az összeg minden $n$-re kisebb $4$-nél.</p>
+  <details class="hint"><p>Keress olyan alsó becslést $\frac{x_{k-1}^2}{x_k}$-ra, amely $x_{k-1}$ és $x_k$ különbségének többszöröse! Egy teljes négyzet nemnegativitása segít.</p></details>
+  <details class="hint"><p>Két eset: vagy van nagyon kicsi $x_n$, vagy mind nagyobb egy pozitív számnál.</p></details>
+  <details class="solution">
+    <p><strong>A kulcsbecslés.</strong> Minden $k \ge 1$-re
+    $$\frac{x_{k-1}^2}{x_k} \ge 4x_{k-1} - 4x_k,$$
+    mert $x_k \gt 0$-val szorozva ez $x_{k-1}^2 - 4x_{k-1}x_k + 4x_k^2 \ge 0$, azaz $\left(x_{k-1} - 2x_k\right)^2 \ge 0$. (Hogyan jöhetünk rá? Teleszkópot keresünk; a $\frac{u^2}{v} \ge 4u - 4v$ alakot az sugallja, hogy a (b) részben sejthető példára, $x_{k-1} = 2x_k$-ra legyen egyenlőség.) Összegezve:
+    $$S_n = \sum_{k=1}^{n}\frac{x_{k-1}^2}{x_k} \ge 4(x_0 - x_n) = 4 - 4x_n.$$</p>
+    <p><strong>(a)</strong> Két eset van.</p>
+    <ul>
+      <li>Ha valamely $n \ge 1$-re $x_n \le \frac{1}{4000}$, akkor $S_n \ge 4 - \frac{4}{4000} = 3{,}999$.</li>
+      <li>Ha minden $n$-re $x_n \gt \frac{1}{4000}$, akkor a monotonitás miatt $\frac{x_{k-1}^2}{x_k} \ge \frac{x_{k-1}^2}{x_{k-1}} = x_{k-1} \gt \frac{1}{4000}$, így $S_n \gt \frac{n}{4000}$, és $n = 16\,000$-re már $S_n \gt 4$.</li>
+    </ul>
+    <p><strong>(b)</strong> Legyen $x_k = \frac{1}{2^k}$. Ekkor $\frac{x_{k-1}^2}{x_k} = \frac{2^k}{2^{2k-2}} = \frac{4}{2^{k}}$, és
+    $$S_n = \sum_{k=1}^{n}\frac{4}{2^k} = 4\left(1 - \frac{1}{2^n}\right) \lt 4.$$</p>
+    <p>Megjegyzés: a (b) mutatja, hogy az (a)-beli $3{,}999$ nem cserélhető $4$-re. A bizonyításból több is kiderül: minden ilyen sorozatnál az $S_n$ összegek bármely $4$-nél kisebb számot meghaladnak (ha $x_n \to 0$ nem teljesülne, akkor még a $4$-et is).</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="bizonyítás">
+  <p>Legyen $a_1 = 1$ és $a_{n+1} = a_n + \dfrac{1}{a_n^2}$. Bizonyítsd be, hogy $14{,}4 \lt a_{1000} \lt 14{,}5$.</p>
+  <details class="hint"><p>Melyik hatványra emelve lesz a növekmény „majdnem állandó”?</p></details>
+  <details class="hint"><p>A felső becsléshez használd fel a harmonikus összegekre és a $\sum\frac{1}{k^2}$-re tanult korlátot.</p></details>
+  <details class="solution">
+    <p><strong>A jó hatvány.</strong> Köbre emelve
+    $$\begin{aligned}a_{n+1}^3 &= a_n^3 + 3a_n^2\cdot\frac{1}{a_n^2} + 3a_n\cdot\frac{1}{a_n^4} + \frac{1}{a_n^6}\\ &= a_n^3 + 3 + \frac{3}{a_n^3} + \frac{1}{a_n^6}.\end{aligned}$$
+    (A sorozat pozitív, így minden értelmes.) Teleszkóppal, $b_k = a_k^3$ jelöléssel:
+    $$a_n^3 = 1 + 3(n - 1) + \sum_{k=1}^{n-1}\left(\frac{3}{b_k} + \frac{1}{b_k^2}\right).$$</p>
+    <p><strong>Alsó becslés.</strong> Az összeg pozitív, így $b_n = a_n^3 \ge 3n - 2$, és $n \ge 2$-re szigorúan. Tehát $a_{1000}^3 \gt 2998 \gt 2985{,}984 = 14{,}4^3$, azaz $a_{1000} \gt 14{,}4$.</p>
+    <p><strong>Felső becslés.</strong> $b_k \ge 3k - 2 \ge k$, így $\frac{3}{b_k} \le \frac3k$ és $\frac1{b_k^2} \le \frac1{k^2}$. Ezért
+    $$\begin{aligned}a_{1000}^3 &\le 2998 + 3H_{999} + \sum_{k=1}^{999}\frac{1}{k^2}\\ &\lt 2998 + 3\cdot 10 + 2 = 3030,\end{aligned}$$
+    ahol $H_{999} \le H_{1023} = H_{2^{10} - 1} \le 10$ és $\sum \frac1{k^2} \lt 2$. Mivel $14{,}5^3 = 3048{,}625 \gt 3030$, ezért $a_{1000} \lt 14{,}5$. (A valódi érték $\approx 14{,}435$.)</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="IMO 2014/1">
+  <p>Legyen $a_0 \lt a_1 \lt a_2 \lt \dots$ pozitív egészek végtelen, szigorúan növő sorozata. Bizonyítsd be, hogy pontosan egy olyan $n \ge 1$ egész van, amelyre
+  $$a_n \lt \frac{a_0 + a_1 + \dots + a_n}{n} \le a_{n+1}.$$</p>
+  <details class="hint"><p>Vezesd be a $d_n = (a_0 + a_1 + \dots + a_n) - n\,a_n$ sorozatot. Mit jelent a két egyenlőtlenség $d_n$-re és $d_{n+1}$-re?</p></details>
+  <details class="solution">
+    <p>Legyen $S_n = a_0 + a_1 + \dots + a_n$ és $d_n = S_n - n a_n$ ($n \ge 1$).</p>
+    <p><strong>A feltételek átírása.</strong> A bal oldali egyenlőtlenség $n a_n \lt S_n$, azaz $d_n \gt 0$. A jobb oldali $S_n \le n a_{n+1}$; mivel $S_{n+1} = S_n + a_{n+1}$,
+    $$\begin{aligned}d_{n+1} &= S_{n+1} - (n+1)a_{n+1}\\ &= S_n - n a_{n+1},\end{aligned}$$
+    tehát a jobb oldali feltétel éppen $d_{n+1} \le 0$. Azt kell tehát belátni, hogy pontosan egy olyan $n \ge 1$ van, amelyre $d_n \gt 0 \ge d_{n+1}$.</p>
+    <p><strong>A $(d_n)$ sorozat.</strong> $d_1 = a_0 + a_1 - a_1 = a_0 \gt 0$, és
+    $$\begin{aligned}&d_{n+1} - d_n\\ &\quad= (S_n - n a_{n+1}) - (S_n - n a_n)\\ &\quad= -n\left(a_{n+1} - a_n\right) \le -n \le -1,\end{aligned}$$
+    mert az egészek sorozata szigorúan nő. Tehát $(d_n)$ egészekből álló, szigorúan csökkenő sorozat, amely lépésenként legalább $1$-gyel csökken; így véges sok lépésen belül nempozitívvá válik.</p>
+    <p><strong>Létezés és egyértelműség.</strong> Legyen $n$ a legnagyobb index, amelyre $d_n \gt 0$ (ilyen van, mert $d_1 \gt 0$, és csak véges sok pozitív tag van). Ekkor $d_{n+1} \le 0$, tehát $n$ megfelel. Ha $m \lt n$, akkor $d_{m+1} \ge d_n \gt 0$, tehát $m$ nem felel meg; ha $m \gt n$, akkor $d_m \le 0$, tehát $m$ sem felel meg. Így $n$ az egyetlen megoldás.</p>
+    <p><strong>A módszer:</strong> a bonyolult feltételt egy jól választott segédsorozat előjelére fordítottuk le, és a segédsorozat szigorú monotonitása adta az egyértelműséget.</p>
+  </details>
+</div>
+
+<h2>Összefoglalás</h2>
+<div class="box summary">
+  <ul>
+    <li><strong>$a_{n+1} = f(a_n)$ rekurzió:</strong> a határérték (ha van) fixpont, $f(L) = L$ – de ez csak jelöltet ad. Előbb a konvergencia (invariáns intervallum + monotonitás + monoton korlátos sorozatok tétele), aztán a határátmenet, végül a jelölt kiválasztása a korlátokkal.</li>
+    <li><strong>Monotonitás:</strong> $a_{n+1} - a_n = f(a_n) - a_n$ előjele (szorzattá alakítva a fixpontokkal), vagy: növekvő $f$ esetén $a_1$ és $a_2$ viszonya dönt. A–G-vel gyakran egy csapásra adódik a korlát (Hérón: $a_{n+1} \ge \sqrt2$).</li>
+    <li><strong>Nem monoton sorozat:</strong> összehúzó becslés, $\abs{a_{n+1} - L} \le q\,\abs{a_n - L}$, $q \lt 1$ – ez egyszerre adja a konvergenciát, a határértéket és a sebességet.</li>
+    <li><strong>Teleszkóp:</strong> $\sum (b_k - b_{k+1}) = b_1 - b_{n+1}$, $\prod \frac{b_{k+1}}{b_k} = \frac{b_{n+1}}{b_1}$. Törtek különbségre bontása (pl. $\frac{1}{k(k+1)} = \frac1k - \frac1{k+1}$), gyöktelenítés, faktoriálisok; számold meg, mi marad a két végén.</li>
+    <li><strong>Becslés teleszkóppal:</strong> $\frac{1}{k^2} \lt \frac{1}{k^2 - 1/4}$ adja $\sum\frac1{k^2} \lt \frac53$-ot; $H_{2n} - H_n \ge \frac12$ adja a harmonikus összegek divergenciáját; $\frac1{\sqrt k}$ két teleszkóp közé szorítható.</li>
+    <li><strong>Távoli tag becslése:</strong> keress $g$-t, amelyre $g(a_{n+1}) - g(a_n)$ majdnem állandó ($a_{n+1} = a_n + \frac1{a_n}$: négyzetre emelés), majd durva alsó becslés → visszahelyettesítés → éles felső becslés.</li>
+    <li><strong>Periodikus sorozatok:</strong> ha a rekurziót meghatározó „állapot” (egy vagy két egymás utáni tag) ismétlődik, a sorozat periodikus (Lyness: $5$-ös periódus). Periodikus és konvergens sorozat konstans.</li>
+  </ul>
+</div>
+
+</main>
+</body>
+</html>

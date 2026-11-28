@@ -1,0 +1,658 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A kis Fermat-tétel és a Wilson-tétel</title>
+<link rel="stylesheet" href="../../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../vendor/jsxgraph/jsxgraph.css">
+<link rel="stylesheet" href="../../assets/css/main.css">
+<script defer src="../../vendor/katex/katex.min.js"></script>
+<script defer src="../../vendor/katex/contrib/auto-render.min.js"></script>
+<script defer src="../../vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../../curriculum/curriculum.js"></script>
+<script defer src="../../assets/js/app.js"></script>
+</head>
+<body data-lesson="6-szamelmelet-02">
+<main class="lesson">
+
+<h1>A kis Fermat-tétel és a Wilson-tétel</h1>
+<p class="lead">Prím modulus szerint a hatványok és a szorzatok maradékai meglepően szabályosan viselkednek:
+$$\begin{gathered}a^{p-1} \equiv 1 \pmod p \ \ (\text{ha } p \nmid a),\\ (p-1)! \equiv -1 \pmod p.\end{gathered}$$
+Ebben a leckében mindkét tételt bebizonyítjuk (a kis Fermat-tételt kétféleképpen is), megtanuljuk velük gyorsan kiszámolni óriás hatványok maradékát, és klasszikus versenyfeladatokat oldunk meg velük.</p>
+
+<h2>Miért érdekes?</h2>
+<p>Három kérdés, amelyekre a lecke végére néhány soros választ adunk:</p>
+<ol>
+  <li><strong>Mennyi a $2^{100}$ maradéka $13$-mal osztva?</strong> A $2^{100}$ egy $31$ jegyű szám; kiszámolni fáradságos, a maradékát viszont fejben is megkapjuk.</li>
+  <li><strong>Melyik az a legnagyobb egész, amely $n^{13} - n$-nek minden $n$ egészre osztója?</strong> Kis $n$-ekre: $2^{13} - 2 = 8190$, $3^{13} - 3 = 1\,594\,320$. A válasz $2730$ – de miért éppen ennyi?</li>
+  <li><strong>El lehet-e dönteni egy számról, hogy prím-e, anélkül hogy osztót keresnénk?</strong> Nézzük meg, mennyi a $2^{n-1}$ maradéka $n$-nel osztva:</li>
+</ol>
+
+<table class="compact">
+  <tbody>
+    <tr><th>$n$</th><th>$2$</th><th>$3$</th><th>$4$</th><th>$5$</th><th>$6$</th><th>$7$</th><th>$8$</th></tr>
+    <tr><th>maradék</th><td>$0$</td><td><strong>$1$</strong></td><td>$0$</td><td><strong>$1$</strong></td><td>$2$</td><td><strong>$1$</strong></td><td>$0$</td></tr>
+    <tr><th>$n$</th><th>$9$</th><th>$10$</th><th>$11$</th><th>$12$</th><th>$13$</th><th>$14$</th><th>$15$</th></tr>
+    <tr><th>maradék</th><td>$4$</td><td>$2$</td><td><strong>$1$</strong></td><td>$8$</td><td><strong>$1$</strong></td><td>$2$</td><td>$4$</td></tr>
+  </tbody>
+</table>
+<p>(A táblázatban a $2^{n-1}$ szám $n$-nel vett maradéka áll; a „$x \bmod n$” jelölés a továbbiakban is az $x$ szám $n$-nel vett maradékát jelenti.) A páratlan prímeknél mindig $1$ jön ki, az összetett számoknál nem. Ez nem véletlen – ez a kis Fermat-tétel. Hogy viszont a megfordítás is igaz-e, azaz az $1$-es maradék már prímet jelent-e, arra a lecke végén, a kitekintésben visszatérünk.</p>
+
+<p>A lecke a <a href="../4/4-szamelmelet-03.html">Kongruenciák</a>, a <a href="../5/5-szamelmelet-01.html">Kongruenciák a versenyfeladatokban</a> és a <a href="../4/4-kombinatorika-02.html">A binomiális tétel és a Pascal-háromszög</a> című leckékre, valamint a moduláris inverzről szóló <a href="6-szamelmelet-01.html">előző leckére</a> épül. Végig használjuk a prímtulajdonságot: ha a $p$ prím osztója az $ab$ szorzatnak, akkor $p \mid a$ vagy $p \mid b$.</p>
+
+<h2>Kísérlet: hatványok maradékai prím modulus szerint</h2>
+<p>Írjuk fel modulo $7$ az $a, a^2, \ldots, a^6$ hatványok maradékait $a = 1, 2, \ldots, 6$ esetén! (Egy sor következő tagja az előző tag $a$-szorosának maradéka, így fejben is gyorsan megy.)</p>
+
+<table class="compact">
+  <thead><tr><th>$a$</th><th>$a^1$</th><th>$a^2$</th><th>$a^3$</th><th>$a^4$</th><th>$a^5$</th><th>$a^6$</th></tr></thead>
+  <tbody>
+    <tr><th>$1$</th><td>$1$</td><td>$1$</td><td>$1$</td><td>$1$</td><td>$1$</td><td><strong>$1$</strong></td></tr>
+    <tr><th>$2$</th><td>$2$</td><td>$4$</td><td>$1$</td><td>$2$</td><td>$4$</td><td><strong>$1$</strong></td></tr>
+    <tr><th>$3$</th><td>$3$</td><td>$2$</td><td>$6$</td><td>$4$</td><td>$5$</td><td><strong>$1$</strong></td></tr>
+    <tr><th>$4$</th><td>$4$</td><td>$2$</td><td>$1$</td><td>$4$</td><td>$2$</td><td><strong>$1$</strong></td></tr>
+    <tr><th>$5$</th><td>$5$</td><td>$4$</td><td>$6$</td><td>$2$</td><td>$3$</td><td><strong>$1$</strong></td></tr>
+    <tr><th>$6$</th><td>$6$</td><td>$1$</td><td>$6$</td><td>$1$</td><td>$6$</td><td><strong>$1$</strong></td></tr>
+  </tbody>
+</table>
+<p>Az utolsó oszlop csupa $1$-es: minden, $7$-tel nem osztható $a$-ra $a^6 \equiv 1 \pmod 7$. A sorok különböző hosszú periódussal ismétlődnek ($1$, $3$, $6$, $3$, $6$, $2$), de mindegyik periódus osztója $6$-nak, ezért a $6$-odik hatvány mindenhol $1$. A <a href="../5/5-szamelmelet-01.html">Kongruenciák a versenyfeladatokban</a> leckében csak annyit láttunk be, hogy relatív prím alapnál van <em>valamilyen</em> $1 \le k \le m$ kitevő, amelyre $a^k \equiv 1 \pmod m$; most azt sejtjük, hogy prím modulusnál egyetlen, minden alapra közös kitevő is jó: a $p - 1$.</p>
+<p>Összetett modulusnál ez nem így van. Modulo $9$ a nyolcadik hatványok maradékai $a = 1, \ldots, 8$ esetén:
+$$1,\ 4,\ 0,\ 7,\ 7,\ 0,\ 4,\ 1,$$
+tehát például $2^8 = 256 \equiv 4 \pmod 9$, pedig $\lnko(2;\,9) = 1$. A sejtés tehát a <em>prím</em> modulusról szól. Hogy miért, az a bizonyításból derül ki.</p>
+
+<h2>Emlékeztető: maradékrendszerek és inverz</h2>
+<div class="box note">
+  <p>Az <a href="6-szamelmelet-01.html">előző leckéből</a>: $m$ darab egész szám <strong>teljes maradékrendszer</strong> modulo $m$, ha $m$-mel osztva mindegyik lehetséges maradékot ($0, 1, \ldots, m-1$) pontosan egyszer adják. <strong>Redukált maradékrendszer</strong> modulo $m$ az olyan számok rendszere, amelyek az $m$-hez relatív prím maradékok mindegyikét pontosan egyszer képviselik. Prím $p$ modulusra az $1, 2, \ldots, p-1$ számok redukált maradékrendszert alkotnak.</p>
+  <p>Az $x$ szám <strong>inverze</strong> modulo $m$ az az $x'$ egész, amelyre $x x' \equiv 1 \pmod m$. Inverz pontosan akkor van, ha $\lnko(x;\,m) = 1$, és modulo $m$ egyértelmű. Prím modulusnál tehát minden $p$-vel nem osztható számnak van inverze.</p>
+</div>
+
+<h2>A kis Fermat-tétel</h2>
+<div class="box thm" data-title="kis Fermat-tétel">
+  <p>Legyen $p$ prím és $a$ tetszőleges egész. Ekkor
+  $$a^p \equiv a \pmod p.$$
+  Ha ráadásul $p \nmid a$, akkor
+  $$a^{p-1} \equiv 1 \pmod p.$$</p>
+</div>
+<p>A két alak egymásból következik. Ha $p \nmid a$ és $a^{p-1} \equiv 1$, akkor $a$-val szorozva $a^p \equiv a$; ha pedig $p \mid a$, akkor $a^p \equiv 0 \equiv a$. Megfordítva: ha $a^p \equiv a$, azaz $a \cdot a^{p-1} \equiv a \cdot 1$, és $p \nmid a$, akkor $\lnko(a;\,p) = 1$, így szabad $a$-val egyszerűsíteni: $a^{p-1} \equiv 1$. Az első alak tehát minden egészre szól, a második csak a $p$-vel nem oszthatókra (a $p \mid a$ esetén $a^{p-1} \equiv 0$).</p>
+
+<h3>Hogyan jöhetünk rá a bizonyításra?</h3>
+<p>Szorozzuk meg az $1, 2, \ldots, 6$ számokat $3$-mal, és nézzük a maradékokat modulo $7$:</p>
+<table class="compact">
+  <tbody>
+    <tr><th>$k$</th><td>$1$</td><td>$2$</td><td>$3$</td><td>$4$</td><td>$5$</td><td>$6$</td></tr>
+    <tr><th>$3k$</th><td>$3$</td><td>$6$</td><td>$9$</td><td>$12$</td><td>$15$</td><td>$18$</td></tr>
+    <tr><th>$3k \bmod 7$</th><td>$3$</td><td>$6$</td><td>$2$</td><td>$5$</td><td>$1$</td><td>$4$</td></tr>
+  </tbody>
+</table>
+<p>Az alsó sorban ugyanazok a számok állnak, mint a felsőben, csak más sorrendben! Ha tehát a két sort összeszorozzuk, a szorzatok kongruensek:
+$$(3 \cdot 1)(3 \cdot 2)\cdots(3 \cdot 6) \equiv 1 \cdot 2 \cdots 6 \pmod 7,$$
+azaz $3^6 \cdot 6! \equiv 6! \pmod 7$. A $6! = 720$ nem osztható $7$-tel, tehát egyszerűsíthetünk vele: $3^6 \equiv 1 \pmod 7$. Ez az ötlet általában is működik. Az alábbi ábrán kipróbálhatod, mikor „keveri össze” az $a$-val való szorzás a maradékokat.</p>
+
+<figure class="geo" data-bbox="-7.2,7.6,7.2,-8.4" data-hint="Húzd a két csúszkát: m a modulus, a a szorzó.">
+  <script type="text/geo">
+    const R = 3.5;
+    const ms = b.create('slider', [[-5.6, 6.7], [1.4, 6.7], [3, 7, 17]], {name: 'm', snapWidth: 1, digits: 0, precision: 0, withTicks: false});
+    const as = b.create('slider', [[-5.6, 5.8], [1.4, 5.8], [1, 3, 16]], {name: 'a', snapWidth: 1, digits: 0, precision: 0, withTicks: false});
+    const M = () => Math.round(ms.Value());
+    const A = () => Math.round(as.Value());
+    const P = (k, m, r) => [r * Math.sin(2 * Math.PI * k / m), r * Math.cos(2 * Math.PI * k / m)];
+    const powmod = (a, e, m) => { let r = 1 % m; for (let i = 0; i < e; i++) r = (r * a) % m; return r; };
+    const factmod = (m) => { let r = 1 % m; for (let i = 2; i < m; i++) r = (r * i) % m; return r; };
+    const state = () => {
+      const m = M(), a = A() % m, img = [], cnt = new Array(m).fill(0);
+      for (let k = 1; k < m; k++) { img[k] = (a * k) % m; cnt[img[k]]++; }
+      let perm = true;
+      for (let k = 1; k < m; k++) if (img[k] === 0 || cnt[img[k]] > 1) perm = false;
+      return {m, a, img, cnt, perm};
+    };
+    // a körvonal és a maradékok pöttyei
+    b.create('circle', [[0, 0], R], {strokeColor: C.muted, strokeWidth: 1, fixed: true, highlight: false, dash: 2});
+    const dots = b.create('curve', [[0], [0]], {strokeColor: C.fg, strokeWidth: 2, fillColor: C.fg, highlight: false});
+    dots.updateDataArray = function () {
+      const m = M(); this.dataX = []; this.dataY = [];
+      for (let k = 0; k < m; k++) {
+        const [x, y] = P(k, m, R);
+        for (let i = 0; i <= 12; i++) { this.dataX.push(x + 0.09 * Math.cos(i * Math.PI / 6)); this.dataY.push(y + 0.09 * Math.sin(i * Math.PI / 6)); }
+        this.dataX.push(NaN); this.dataY.push(NaN);
+      }
+    };
+    for (let k = 0; k < 17; k++) {
+      b.create('text', [() => P(k, M(), R + 0.6)[0], () => P(k, M(), R + 0.6)[1], () => (k < M() ? String(k) : '')],
+        {anchorX: 'middle', anchorY: 'middle', fontSize: 15, fixed: true, highlight: false, strokeColor: k === 0 ? C.muted : C.fg});
+    }
+    // nyilak: k -> a·k maradéka
+    const arrows = (bad) => function () {
+      const s = state(); this.dataX = []; this.dataY = [];
+      const X = this.dataX, Y = this.dataY;
+      for (let k = 1; k < s.m; k++) {
+        const t = s.img[k];
+        const isBad = (t === 0 || s.cnt[t] > 1);
+        if (isBad !== bad) continue;
+        if (t === k) {
+          const [cx, cy] = P(k, s.m, R - 0.42);
+          for (let i = 0; i <= 16; i++) { X.push(cx + 0.3 * Math.cos(i * Math.PI / 8)); Y.push(cy + 0.3 * Math.sin(i * Math.PI / 8)); }
+          X.push(NaN); Y.push(NaN);
+          continue;
+        }
+        const [x1, y1] = P(k, s.m, R), [x2, y2] = P(t, s.m, R);
+        const d = Math.hypot(x2 - x1, y2 - y1), ux = (x2 - x1) / d, uy = (y2 - y1) / d;
+        const sx = x1 + 0.2 * ux, sy = y1 + 0.2 * uy, ex = x2 - 0.2 * ux, ey = y2 - 0.2 * uy;
+        X.push(sx, ex, NaN); Y.push(sy, ey, NaN);
+        const h = 0.32, c = Math.cos(0.42), sn = Math.sin(0.42);
+        X.push(ex - h * (ux * c - uy * sn), ex, ex - h * (ux * c + uy * sn), NaN);
+        Y.push(ey - h * (uy * c + ux * sn), ey, ey - h * (uy * c - ux * sn), NaN);
+      }
+    };
+    const good = b.create('curve', [[0], [0]], {strokeColor: C.blue, strokeWidth: 2, highlight: false});
+    good.updateDataArray = arrows(false);
+    const badc = b.create('curve', [[0], [0]], {strokeColor: C.red, strokeWidth: 2.5, highlight: false});
+    badc.updateDataArray = arrows(true);
+    const sup = (n) => String(n).split('').map((d) => '⁰¹²³⁴⁵⁶⁷⁸⁹'[+d]).join('');
+    b.create('text', [-6.8, -4.9, () => {
+      const s = state();
+      return 'm = ' + s.m + ', a = ' + A() + (A() >= s.m ? ' ≡ ' + s.a + ' (mod ' + s.m + ')' : '');
+    }], {fontSize: 15, fixed: true, highlight: false});
+    b.create('text', [-6.8, -5.8, () => (state().perm ? 'az a·k maradékai: 1, …, m − 1 új sorrendben' : 'nem keverés: ütközés vagy 0 maradék')],
+      {fontSize: 15, fixed: true, highlight: false, strokeColor: () => (state().perm ? C.blue : C.red)});
+    b.create('text', [-6.8, -6.7, () => {
+      const s = state();
+      return s.a + sup(s.m - 1) + ' mod ' + s.m + ' = ' + powmod(s.a, s.m - 1, s.m);
+    }], {fontSize: 15, fixed: true, highlight: false});
+    b.create('text', [-6.8, -7.6, () => (M() - 1) + '! mod ' + M() + ' = ' + factmod(M())],
+      {fontSize: 15, fixed: true, highlight: false});
+  </script>
+  <figcaption>A körön a maradékok modulo $m$; a kék nyíl a $k$ maradékból az $a \cdot k$ maradékába mutat (a kis kör azt jelzi, hogy $a k \equiv k$). Állíts be prím $m$-et és $m$-mel nem osztható $a$-t: ekkor minden nem nulla maradékba pontosan egy nyíl fut be (a $0$-ba egy sem). Ha $\lnko(a;\,m) \gt 1$ (pl. $m = 12$, $a = 8$, vagy prím $m$-nél $a = m$), piros nyilak jelzik az ütközést. Figyeld az $a^{m-1}$ szám és az $(m-1)!$ szám maradékát is: prím $m$-nél (ha $m \nmid a$) ezek mindig $1$, illetve $m - 1$; az $m = 9$, $a = 2$ beállításnál a szorzás még kever, mégsem $1$ az eredmény.</figcaption>
+</figure>
+
+<div class="box lemma" data-title="a szorzás összekeveri a maradékokat">
+  <p>Legyen $p$ prím és $p \nmid a$. Ekkor az
+  $$a,\ 2a,\ 3a,\ \ldots,\ (p-1)a$$
+  számok $p$-vel vett maradékai az $1, 2, \ldots, p-1$ számok, mindegyik pontosan egyszer (valamilyen sorrendben).</p>
+</div>
+<div class="box proof">
+  <p><em>Egyik sem osztható $p$-vel.</em> Ha $p \mid ka$ valamely $1 \le k \le p-1$-re, akkor a prímtulajdonság szerint $p \mid k$ vagy $p \mid a$. Az első lehetetlen, mert $0 \lt k \lt p$, a második a feltétel miatt.</p>
+  <p><em>Bármely kettő különböző maradékot ad.</em> Ha $ia \equiv ja \pmod p$, ahol $1 \le j \lt i \le p - 1$, akkor $p \mid (i - j)a$, és ugyanígy $p \mid i - j$ következne; de $0 \lt i - j \lt p$. Ellentmondás.</p>
+  <p>Tehát $p - 1$ darab különböző, nem nulla maradékunk van, és nem nulla maradékból is éppen $p-1$ darab létezik ($1, \ldots, p-1$). Így mindegyik pontosan egyszer fordul elő. (Ez az <a href="6-szamelmelet-01.html">előző lecke</a> tételének speciális esete: redukált maradékrendszert $a$-val szorozva redukált maradékrendszert kapunk.)</p>
+</div>
+
+<div class="box proof" data-title="első út: maradékrendszerrel">
+  <p>Elég a második alakot belátni, legyen tehát $p \nmid a$. A segédtétel szerint az $a, 2a, \ldots, (p-1)a$ számok maradékai az $1, 2, \ldots, p-1$ számok más sorrendben, ezért a szorzatuk is kongruens:
+  $$\begin{aligned}
+  &a \cdot 2a \cdot 3a \cdots (p-1)a\\
+  &\quad\equiv 1 \cdot 2 \cdot 3 \cdots (p-1) \pmod p.
+  \end{aligned}$$
+  A bal oldalon $p - 1$ darab $a$ tényező van, így
+  $$a^{p-1} \cdot (p-1)! \equiv (p-1)! \pmod p.$$
+  A $(p-1)!$ tényezői mind $p$-nél kisebb pozitív egészek, egyik sem osztható $p$-vel, ezért a prímtulajdonság szerint a szorzatuk sem: $\lnko\big((p-1)!;\,p\big) = 1$. Relatív prím számmal a kongruenciát szabad egyszerűsíteni, tehát
+  $$a^{p-1} \equiv 1 \pmod p.$$</p>
+</div>
+
+<div class="box note" data-title="hol használtuk, hogy $p$ prím?">
+  <p>Kétszer. Egyszer a segédtételben: ha $m$ összetett és $\lnko(a;\,m) \gt 1$, a szorzás nem keveri a maradékokat (az ábrán piros nyilak). Másodszor – és ez a lényegesebb – az egyszerűsítésnél. Az $m = 9$, $a = 2$ esetben a $2, 4, \ldots, 16$ maradékai valóban az $1, \ldots, 8$ számok más sorrendben, így $2^8 \cdot 8! \equiv 8! \pmod 9$ igaz. Csakhogy $8! = 40\,320$ osztható $9$-cel, tehát ez a kongruencia $0 \equiv 0$, és semmit sem mond a $2^8$-ról. Ha a szorzást csak a $9$-hez relatív prím maradékokon ($1, 2, 4, 5, 7, 8$) végezzük, az egyszerűsítés már működik, és $2^6 \equiv 1 \pmod 9$ jön ki – ez az ötlet vezet majd az Euler-tételhez.</p>
+</div>
+
+<h2>Második bizonyítás: a binomiális tétellel</h2>
+<p>Most egy egészen más utat járunk: az $a^p \equiv a$ alakot bizonyítjuk $a$ szerinti indukcióval. Ha az állítás $a$-ra igaz, akkor $(a+1)^p$-t kellene $a^p$-ből kifejezni – erre való a binomiális tétel. A kulcs az, hogy a $p$-edik sor belső együtthatói mind oszthatók $p$-vel. A Pascal-háromszögben ez jól látszik: az $5$. sor $1, 5, 10, 10, 5, 1$, a $7$. sor $1, 7, 21, 35, 35, 21, 7, 1$.</p>
+
+<div class="box lemma" data-title="$p \mid \binom pk$">
+  <p>Ha $p$ prím és $1 \le k \le p - 1$, akkor $p \mid \dbinom pk$.</p>
+</div>
+<div class="box proof">
+  <p>A binomiális együttható képletéből
+  $$k! \cdot (p-k)! \cdot \binom pk = p!.$$
+  A jobb oldal osztható $p$-vel, tehát a bal oldal is. A $k!$ és a $(p-k)!$ minden tényezője $1$ és $p - 1$ közé esik (hiszen $k \le p-1$ és $p - k \le p - 1$), így egyik sem osztható $p$-vel. A prímtulajdonság szerint ekkor $p$ csak a harmadik tényezőt, a $\binom pk$-t oszthatja.</p>
+</div>
+<div class="box warn">
+  <p>Összetett $n$-re a segédtétel nem igaz: $\binom 42 = 6$ nem osztható $4$-gyel, $\binom 63 = 20$ nem osztható $6$-tal. A bizonyítás itt azért bukik el, mert $n$ osztója lehet a $k!\,(n-k)!$ szorzatnak úgy, hogy egyik tényezőnek sem osztója – a prímtulajdonság csak prímre érvényes.</p>
+</div>
+
+<div class="box cor" data-title="hatványozás tagonként, modulo $p$">
+  <p>Ha $p$ prím, akkor minden $a$, $b$ egészre
+  $$(a + b)^p \equiv a^p + b^p \pmod p.$$</p>
+</div>
+<div class="box proof">
+  <p>A binomiális tétel szerint
+  $$\begin{aligned}
+  (a + b)^p &= a^p + \binom p1 a^{p-1}b + \ldots\\
+  &\quad + \binom p{p-1} ab^{p-1} + b^p.
+  \end{aligned}$$
+  A közbülső tagok együtthatói, a $\binom pk$ ($1 \le k \le p-1$) a segédtétel szerint oszthatók $p$-vel, így ezek a tagok $\equiv 0 \pmod p$.</p>
+</div>
+<p>Ez az összefüggés a hétköznapi számolásban hiba volna ($(a+b)^2 \ne a^2 + b^2$), modulo $p$ viszont igaz. Ezért szokták tréfásan „az elsőévesek álmának” nevezni.</p>
+
+<div class="box proof" data-title="második út: indukcióval">
+  <p>Először nemnegatív $a$-ra igazoljuk, hogy $a^p \equiv a \pmod p$, $a$ szerinti teljes indukcióval.</p>
+  <p><em>Kezdőlépés:</em> $a = 0$-ra $0^p = 0$.</p>
+  <p><em>Indukciós lépés:</em> tegyük fel, hogy $a^p \equiv a$. A következmény $b = 1$-gyel:
+  $$(a + 1)^p \equiv a^p + 1^p \equiv a + 1 \pmod p.$$</p>
+  <p><em>Negatív $a$-ra:</em> legyen $r$ az $a$ maradéka $p$-vel osztva; ekkor $a \equiv r$ és $0 \le r \lt p$, így a hatványozási szabály és a már bizonyított eset szerint $a^p \equiv r^p \equiv r \equiv a$.</p>
+  <p>Ezzel az $a^p \equiv a$ minden egészre igaz, a második alak pedig (ahogy a tétel után láttuk) $a$-val való egyszerűsítéssel következik, ha $p \nmid a$.</p>
+</div>
+
+<div class="box method" data-title="két út, két tanulság">
+  <p>Az első bizonyítás a <strong>szorzás</strong> szerkezetét használja: a $p$-vel nem osztható maradékokat $a$-val szorozva csak összekeverjük őket. A második az <strong>összeadásét</strong>: a $p$-edik hatványra emelés modulo $p$ „tagonként” végezhető. Mindkét ötlet sokszor visszatér: az első gondolatmenet teszi lehetővé az Euler-tételt, a második a polinomok modulo $p$ vizsgálatát.</p>
+</div>
+
+<details class="more"><summary>Kitekintés: harmadik bizonyítás – nyakláncok számolásával</summary>
+  <p>Legyen $a \ge 1$ egész. Hány olyan $p$ hosszú „szó” van, amelynek betűi egy $a$ betűs ábécéből valók? Az ismétléses variáció szerint $a^p$. Ebből $a$ darab „egyszínű” (minden betűje azonos). A többi $a^p - a$ szót csoportosítsuk aszerint, hogy ciklikus eltolással (az első betűt a végére téve, ezt ismételve) egymásba vihetők-e; ez olyan, mintha a betűket gyöngyökként egy körbe fűznénk.</p>
+  <p><em>Állítás:</em> egy nem egyszínű $w$ szó $p$ darab eltoltja (az $s = 0, 1, \ldots, p-1$ hellyel eltolt szavak) mind különböző. Ha két eltolt egyezne, akkor a különbségükkel, valamilyen $1 \le s \le p-1$ hellyel eltolva $w$ önmagába menne, azaz $w$ minden betűje egyezne az $s$-sel későbbi betűvel (a helyeket modulo $p$ számolva). Ekkor az $i$-edik betű egyezik az $i+s$-edikkel, az $i + 2s$-edikkel, …, az $i + js$-edikkel. Mivel $p \nmid s$, a segédtétel szerint az $s, 2s, \ldots, (p-1)s$ maradékai kiadják az összes nem nulla maradékot, tehát $w$ minden betűje egyezne az $i$-edikkel – $w$ egyszínű volna. Ellentmondás.</p>
+  <p>A nem egyszínű szavak tehát pontosan $p$ elemű csoportokra esnek szét, ezért $p \mid a^p - a$. (Az $a \le 0$ eset a második bizonyítás végéhez hasonlóan, maradékra cseréléssel jön.)</p>
+</details>
+
+<h2>A Wilson-tétel</h2>
+<p>A Fermat-bizonyításban felbukkant a $(p-1)!$. Mennyi a maradéka modulo $p$?</p>
+<table class="compact">
+  <thead><tr><th>$p$</th><th>$2$</th><th>$3$</th><th>$5$</th><th>$7$</th><th>$11$</th></tr></thead>
+  <tbody>
+    <tr><th>$(p-1)!$</th><td>$1$</td><td>$2$</td><td>$24$</td><td>$720$</td><td>$3\,628\,800$</td></tr>
+    <tr><th>$(p-1)! \bmod p$</th><td>$1$</td><td>$2$</td><td>$4$</td><td>$6$</td><td>$10$</td></tr>
+  </tbody>
+</table>
+<p>A maradék mindig $p - 1$, azaz $(p-1)! \equiv -1 \pmod p$.</p>
+
+<div class="box thm" data-title="Wilson-tétel">
+  <p>Ha $p$ prím, akkor
+  $$(p-1)! \equiv -1 \pmod p.$$</p>
+</div>
+
+<p><em>Hogyan jöhetünk rá a bizonyításra?</em> Az $1, 2, \ldots, p-1$ számok mindegyikének van inverze modulo $p$, és az inverz is ezek közül való. Ha a szorzatban minden számot az inverzével párba állítunk, minden pár szorzata $\equiv 1$. Csak azok a számok „lógnak ki”, amelyek a saját inverzük. Nézzük meg $p = 13$-ra!</p>
+
+<figure class="svg small">
+  <svg viewBox="0 0 300 300" role="img" aria-label="Az 1–12 számok óralapszerűen elhelyezve; az inverz párok (2,7), (3,9), (4,10), (5,8), (6,11) összekötve, az 1 és a 12 önmaga inverze">
+    <circle cx="150" cy="150" r="105" fill="none" stroke="var(--fg-muted)" stroke-width="1" stroke-dasharray="4 4"/>
+    <g stroke="var(--accent)" stroke-width="2.5">
+      <line x1="240.9" y1="97.5" x2="97.5" y2="240.9"/>
+      <line x1="255.0" y1="150.0" x2="45.0" y2="150.0"/>
+      <line x1="240.9" y1="202.5" x2="59.1" y2="97.5"/>
+      <line x1="202.5" y1="240.9" x2="59.1" y2="202.5"/>
+      <line x1="150.0" y1="255.0" x2="97.5" y2="59.1"/>
+    </g>
+    <g font-size="16" text-anchor="middle" font-weight="600">
+      <circle cx="202.5" cy="59.1" r="16" fill="var(--def-soft)" stroke="var(--red)" stroke-width="3"/>
+      <text x="202.5" y="65" fill="var(--red)">1</text>
+      <circle cx="150.0" cy="45.0" r="16" fill="var(--def-soft)" stroke="var(--red)" stroke-width="3"/>
+      <text x="150.0" y="51" fill="var(--red)">12</text>
+      <circle cx="240.9" cy="97.5" r="16" fill="var(--def-soft)" stroke="currentColor" stroke-width="1.5"/>
+      <text x="240.9" y="103.4" fill="currentColor">2</text>
+      <circle cx="255.0" cy="150.0" r="16" fill="var(--def-soft)" stroke="currentColor" stroke-width="1.5"/>
+      <text x="255.0" y="155.9" fill="currentColor">3</text>
+      <circle cx="240.9" cy="202.5" r="16" fill="var(--def-soft)" stroke="currentColor" stroke-width="1.5"/>
+      <text x="240.9" y="208.4" fill="currentColor">4</text>
+      <circle cx="202.5" cy="240.9" r="16" fill="var(--def-soft)" stroke="currentColor" stroke-width="1.5"/>
+      <text x="202.5" y="246.8" fill="currentColor">5</text>
+      <circle cx="150.0" cy="255.0" r="16" fill="var(--def-soft)" stroke="currentColor" stroke-width="1.5"/>
+      <text x="150.0" y="260.9" fill="currentColor">6</text>
+      <circle cx="97.5" cy="240.9" r="16" fill="var(--def-soft)" stroke="currentColor" stroke-width="1.5"/>
+      <text x="97.5" y="246.8" fill="currentColor">7</text>
+      <circle cx="59.1" cy="202.5" r="16" fill="var(--def-soft)" stroke="currentColor" stroke-width="1.5"/>
+      <text x="59.1" y="208.4" fill="currentColor">8</text>
+      <circle cx="45.0" cy="150.0" r="16" fill="var(--def-soft)" stroke="currentColor" stroke-width="1.5"/>
+      <text x="45.0" y="155.9" fill="currentColor">9</text>
+      <circle cx="59.1" cy="97.5" r="16" fill="var(--def-soft)" stroke="currentColor" stroke-width="1.5"/>
+      <text x="59.1" y="103.4" fill="currentColor">10</text>
+      <circle cx="97.5" cy="59.1" r="16" fill="var(--def-soft)" stroke="currentColor" stroke-width="1.5"/>
+      <text x="97.5" y="65" fill="currentColor">11</text>
+    </g>
+  </svg>
+  <figcaption>Modulo $13$ az inverz párok: $2 \cdot 7 = 14$, $3 \cdot 9 = 27$, $4 \cdot 10 = 40$, $5 \cdot 8 = 40$, $6 \cdot 11 = 66$, mind $\equiv 1$. Az $1$ és a $12 \equiv -1$ önmaga inverze (pirossal). Így $12! \equiv 1 \cdot 12 \cdot 1^5 \equiv -1 \pmod{13}$.</figcaption>
+</figure>
+
+<div class="box lemma" data-title="önmaguk inverzei">
+  <p>Ha $p$ prím, akkor $x^2 \equiv 1 \pmod p$ pontosan akkor teljesül, ha $x \equiv 1$ vagy $x \equiv -1 \pmod p$.</p>
+</div>
+<div class="box proof">
+  <p>Ha $x \equiv \pm 1$, akkor $x^2 \equiv 1$ nyilvánvaló. Megfordítva: $x^2 \equiv 1$ azt jelenti, hogy $p \mid x^2 - 1 = (x-1)(x+1)$. A prímtulajdonság szerint $p \mid x - 1$ vagy $p \mid x + 1$, azaz $x \equiv 1$ vagy $x \equiv -1$.</p>
+</div>
+<div class="box warn">
+  <p>Összetett modulusra ez hamis: modulo $8$ mind a négy páratlan maradékra $1^2 \equiv 3^2 \equiv 5^2 \equiv 7^2 \equiv 1$. A bizonyítás itt is a prímtulajdonságon múlt.</p>
+</div>
+
+<div class="box proof">
+  <p>$p = 2$-re $1! = 1 \equiv -1 \pmod 2$, $p = 3$-ra $2! = 2 \equiv -1 \pmod 3$. Legyen most $p \ge 5$.</p>
+  <p>Az $1, 2, \ldots, p-1$ számok mindegyikének van inverze modulo $p$, és ez az inverz egyértelműen választható ugyanezek közül a számok közül (a segédtétel szerint az $x, 2x, \ldots, (p-1)x$ maradékai közül pontosan egy az $1$). Ha $x'$ az $x$ inverze, akkor $x$ is az $x'$ inverze, tehát az inverz-viszony <em>párokba</em> rendezi a számokat – kivéve azokat, amelyekre $x' = x$, azaz $x^2 \equiv 1$. Ilyen az előző segédtétel szerint csak az $x = 1$ és az $x = p - 1$.</p>
+  <p>A maradék $2, 3, \ldots, p-2$ számok (ezek száma $p - 3$, páros) tehát $\frac{p-3}{2}$ párba rendeződnek, és minden pár szorzata $\equiv 1$. Ezért
+  $$(p-1)! \equiv 1 \cdot (p-1) \cdot 1^{\frac{p-3}{2}} \equiv -1 \pmod p.$$</p>
+</div>
+
+<p>A Wilson-tétel meg is fordítható, így a prímszámokat <em>jellemzi</em>:</p>
+<div class="box thm" data-title="a Wilson-tétel megfordítása">
+  <p>Ha $n \ge 2$ egész és $(n-1)! \equiv -1 \pmod n$, akkor $n$ prím. Pontosabban: ha $n$ összetett, akkor $(n-1)!$ maradéka modulo $n$ egyenlő $0$-val, kivéve az $n = 4$ esetet, amikor $3! = 6 \equiv 2 \pmod 4$.</p>
+</div>
+<div class="box proof">
+  <p><em>Az első állítás.</em> Legyen $n$ összetett, $d$ egy osztója, $1 \lt d \lt n$. Ekkor $d$ a $(n-1)! = 1 \cdot 2 \cdots (n-1)$ egyik tényezője, tehát $d \mid (n-1)!$. Ha $(n-1)! \equiv -1 \pmod n$ teljesülne, akkor $n \mid (n-1)! + 1$, így $d \mid (n-1)! + 1$ is, és a kettő különbségéből $d \mid 1$. Ellentmondás.</p>
+  <p><em>A pontosítás.</em> Legyen $n = ab$, $1 \lt a \le b \lt n$. Ha $a \lt b$, akkor $a$ és $b$ két különböző tényező az $1 \cdot 2 \cdots (n-1)$ szorzatban, így $ab = n$ osztja. Ha $a = b$, azaz $n = a^2$, és $a \ge 3$, akkor $a \lt 2a \lt a^2 = n$ (mert $2a \lt a \cdot a$), tehát $a$ és $2a$ két különböző tényező, és $a \cdot 2a = 2n$ osztja a szorzatot. Az egyetlen kimaradó eset $a = 2$, azaz $n = 4$.</p>
+</div>
+<div class="box note">
+  <p>Elvben tehát a Wilson-tétel tökéletes prímteszt. A gyakorlatban használhatatlan: egy $30$ jegyű $n$-hez $(n-1)!$ maradékának kiszámítása nagyjából $n$ darab szorzást igényelne, ami több, mint ahány osztót a próbaosztás kipróbálna ($\sqrt n$ körül).</p>
+</div>
+
+<h2>Hatványok maradékának gyors kiszámítása</h2>
+<p>A kis Fermat-tétel a <a href="../5/5-szamelmelet-01.html">kitevő redukálásának tételével</a> együtt adja a leghatékonyabb eszközt: ha $p \nmid a$, akkor $a^{p-1} \equiv 1 \pmod p$, vagyis $p - 1$ egy periódus. Ezért
+$$a^n \equiv a^r \pmod p,$$
+ahol $r$ az $n$ maradéka $(p-1)$-gyel osztva.
+A periódust tehát nem kell kísérletezéssel megkeresni. Ami a redukció után megmarad, azt <em>ismételt négyzetre emeléssel</em> számoljuk ki.</p>
+
+<div class="box method" data-title="$a^n$ maradéka modulo $p$">
+  <ol>
+    <li><strong>Az alap redukálása:</strong> cseréld $a$-t a $p$-vel vett maradékára (vagy egy kis abszolút értékű, vele kongruens számra, pl. $-1$-re, $\pm 2$-re). Ha $p \mid a$, az eredmény $0$ (pozitív kitevőre).</li>
+    <li><strong>A kitevő redukálása:</strong> ha $p \nmid a$, cseréld $n$-et a $(p-1)$-gyel vett maradékára. <em>Modulo $p-1$, nem modulo $p$!</em></li>
+    <li><strong>Ismételt négyzetre emelés:</strong> számold ki egymás után $a^2, a^4, a^8, a^{16}, \ldots$ maradékát (mindig az előző négyzetét), írd fel a kitevőt különböző $2$-hatványok összegeként (mindig a legnagyobb, még beleférő $2$-hatványt vonjuk le: $22 = 16 + 4 + 2$), és szorozd össze a megfelelő tényezőket. Ha $2^k \le n \lt 2^{k+1}$, így legfeljebb $k$ négyzetre emelés és $k$ szorzás kell, nem $n - 1$ szorzás.</li>
+    <li><strong>Toronyhatványnál</strong> a 2. lépésben a kitevő maradéka modulo $p-1$ maga is hatványmaradék: ugyanezt a módszert alkalmazzuk egy emelettel feljebb, az új modulus $p-1$ (ami $p \gt 3$ esetén már nem prím, ezért ott a periódust a régi módon, a maradékok felírásával keressük).</li>
+  </ol>
+</div>
+
+<h2>Kidolgozott példák</h2>
+
+<div class="box example" data-title="$2^{100}$ maradéka modulo $13$">
+  <p><strong>Feladat.</strong> Mennyi a $2^{100}$ maradéka $13$-mal osztva?</p>
+  <p><strong>Megoldás.</strong> A $13$ prím és $13 \nmid 2$, tehát a kis Fermat-tétel szerint $2^{12} \equiv 1 \pmod{13}$. Mivel $100 = 8 \cdot 12 + 4$,
+  $$2^{100} = \left(2^{12}\right)^8 \cdot 2^4 \equiv 1^8 \cdot 16 \equiv 3 \pmod{13}.$$
+  A maradék $3$.</p>
+  <p><em>Mire figyeljünk?</em> A kitevőt $12$-vel (és nem $13$-mal) osztottuk. A $100$ maradéka modulo $13$ $9$ volna, és $2^9 = 512 \equiv 5 \pmod{13}$ – rossz eredmény.</p>
+</div>
+
+<div class="box example" data-title="ismételt négyzetre emelés: $7^{222}$ modulo $101$">
+  <p><strong>Feladat.</strong> Mennyi a $7^{222}$ maradéka $101$-gyel osztva?</p>
+  <p><strong>Megoldás.</strong> A $101$ prím, $101 \nmid 7$, ezért $7^{100} \equiv 1$, és $222 = 2 \cdot 100 + 22$ miatt $7^{222} \equiv 7^{22} \pmod{101}$. Most ismételt négyzetre emelés:
+  $$\begin{aligned}
+  7^2 &= 49,\\
+  7^4 &\equiv 49^2 = 2401 \equiv 78,\\
+  7^8 &\equiv 78^2 = 6084 \equiv 24,\\
+  7^{16} &\equiv 24^2 = 576 \equiv 71 \pmod{101}.
+  \end{aligned}$$
+  A kitevő: $22 = 16 + 4 + 2$, tehát
+  $$\begin{aligned}
+  7^{22} &= 7^{16} \cdot 7^4 \cdot 7^2 \equiv 71 \cdot 78 \cdot 49\\
+  &\equiv 84 \cdot 49 = 4116 \equiv 76 \pmod{101}
+  \end{aligned}$$
+  (mert $71 \cdot 78 = 5538 = 54 \cdot 101 + 84$ és $4116 = 40 \cdot 101 + 76$). A maradék $76$.</p>
+  <p><em>Miért jó ez?</em> A $7^{22}$ kiszámításához $21$ szorzás helyett $4$ négyzetre emelés és $2$ szorzás kellett, és minden részeredmény $101$ alatt maradt. Nagy kitevőknél (pl. a számítógépes titkosításban több száz jegyű számokkal) ez a különbség döntő.</p>
+</div>
+
+<div class="box example" data-title="toronyhatvány: $3^{3^{100}}$ modulo $7$">
+  <p><strong>Feladat.</strong> Mennyi a $3^{3^{100}}$ maradéka $7$-tel osztva?</p>
+  <p><strong>Megoldás.</strong> A kis Fermat-tétel szerint $3^6 \equiv 1 \pmod 7$, tehát a kitevőből, a $3^{100}$-ból csak a $6$-tal vett maradéka számít. Modulo $6$: $3^1 = 3$, $3^2 = 9 \equiv 3$, és indukcióval $3^n \equiv 3 \pmod 6$ minden $n \ge 1$-re (ha $3^n \equiv 3$, akkor $3^{n+1} \equiv 9 \equiv 3$). Így $3^{100} = 6q + 3$ valamilyen $q$ egészre, és
+  $$3^{3^{100}} = \left(3^6\right)^q \cdot 3^3 \equiv 27 \equiv 6 \pmod 7.$$
+  A maradék $6$.</p>
+  <p><em>Mire figyeljünk?</em> A felső emeleten a modulus $6$, ami nem prím, és $\lnko(3;\,6) = 3$: itt a kis Fermat-tétel nem alkalmazható ($3^5 \equiv 3 \not\equiv 1 \pmod 6$), a maradékokat közvetlenül kellett felírni.</p>
+</div>
+
+<div class="box example" data-title="$p \mid 2^p - 2$, és mikor osztója $p$ a $2^p + 1$-nek?">
+  <p><strong>Feladat.</strong> (a) Bizonyítsuk be, hogy minden $p$ prímre $p \mid 2^p - 2$. (b) Mely $p$ prímekre igaz, hogy $p \mid 2^p + 1$?</p>
+  <p><strong>Megoldás.</strong> (a) A kis Fermat-tétel első alakja $a = 2$-vel: $2^p \equiv 2 \pmod p$, azaz $p \mid 2^p - 2$. (Ugyanígy $p \mid a^p - a$ minden $a$ egészre; páratlan $p$-re ráadásul $2p \mid 2^p - 2$, hiszen $2^p - 2$ páros és $\lnko(2;\,p) = 1$.)</p>
+  <p>(b) Az (a) szerint $2^p + 1 = (2^p - 2) + 3 \equiv 3 \pmod p$. Tehát $p \mid 2^p + 1$ pontosan akkor, ha $p \mid 3$, azaz $p = 3$. Valóban: $2^3 + 1 = 9$.</p>
+  <p><em>Miért jó ez az ötlet?</em> A $2^p$ kitevője együtt változik a modulussal – ilyenkor szinte mindig az $a^p \equiv a$ alak a kulcs, mert eltünteti a kitevőt.</p>
+</div>
+
+<div class="box example" data-title="az $n^{13} - n$ legnagyobb közös osztója">
+  <p><strong>Feladat.</strong> Melyik az a legnagyobb pozitív egész $d$, amelyre $d \mid n^{13} - n$ minden $n$ egészre?</p>
+  <p><strong>Hogyan jöhetünk rá?</strong> A kis Fermat-tétel szerint egy $p$ prímre $n^{p} \equiv n$, de nekünk a $13$-adik hatvány kell. Ha $p \nmid n$, akkor $n^{13} - n = n\,(n^{12} - 1)$, és $n^{12} \equiv 1 \pmod p$ biztosan teljesül, ha a $12$ a $p - 1$ többszöröse. Mely prímekre osztója $p - 1$ a $12$-nek? $p - 1 \in \{1, 2, 3, 4, 6, 12\}$, azaz $p \in \{2, 3, 4, 5, 7, 13\}$, ebből prím: $2, 3, 5, 7, 13$.</p>
+  <p><strong>Megoldás.</strong> <em>Ezek a prímek mind osztók.</em> Legyen $p \in \{2, 3, 5, 7, 13\}$ és $12 = (p - 1)\,t$. Ha $p \mid n$, akkor $p \mid n^{13} - n$ nyilván. Ha $p \nmid n$, akkor
+  $$n^{12} = \left(n^{p-1}\right)^t \equiv 1^t = 1 \pmod p,$$
+  így $p \mid n\,(n^{12} - 1) = n^{13} - n$. Mivel öt különböző prím mindegyike osztja $n^{13} - n$-et, a számelmélet alaptétele szerint a szorzatuk is:
+  $$2 \cdot 3 \cdot 5 \cdot 7 \cdot 13 = 2730 \mid n^{13} - n.$$</p>
+  <p><em>Nagyobb $d$ nem jó.</em> Ha $d$ minden $n$-re osztó, akkor $n = 2$-re és $n = 3$-ra is. $2^{13} - 2 = 8190 = 2 \cdot 3^2 \cdot 5 \cdot 7 \cdot 13$, tehát $d$ ennek osztója. Az $n = 3$ esetén $3^{13} - 3 = 3\,(3^{12} - 1)$, és a $3^{12} - 1$ nem osztható $3$-mal, így $9 \nmid 3^{13} - 3$, vagyis $9 \nmid d$. Ezért $d \mid 2 \cdot 3 \cdot 5 \cdot 7 \cdot 13 = 2730$.</p>
+  <p>A válasz: $d = 2730$.</p>
+  <p><em>Mire figyeljünk?</em> A „legnagyobb” kétirányú bizonyítást kér: hogy $2730$ jó, <em>és</em> hogy nagyobb nem jó. A második részhez elég néhány konkrét $n$.</p>
+</div>
+
+<div class="box example" data-title="Wilson munkában: $97!$ modulo $101$">
+  <p><strong>Feladat.</strong> Mennyi a $97!$ maradéka $101$-gyel osztva?</p>
+  <p><strong>Megoldás.</strong> A $101$ prím, a Wilson-tétel szerint $100! \equiv -1 \pmod{101}$. A $100!$ a $97!$-ból a $98$, $99$, $100$ tényezőkkel lesz, és ezek modulo $101$ éppen $-3$, $-2$, $-1$:
+  $$\begin{aligned}
+  100! &= 97! \cdot 98 \cdot 99 \cdot 100\\
+  &\equiv 97! \cdot (-3)(-2)(-1) = -6 \cdot 97!.
+  \end{aligned}$$
+  Tehát $-6 \cdot 97! \equiv -1$, azaz $6 \cdot 97! \equiv 1 \pmod{101}$: a $97!$ a $6$ inverze modulo $101$. Mivel $6 \cdot 17 = 102 \equiv 1$, az inverz $17$, így
+  $$97! \equiv 17 \pmod{101}.$$</p>
+  <p><em>Miért jó ez az ötlet?</em> A $(p-1)!$-hoz közeli faktoriálisokat a hiányzó tényezők $-1, -2, \ldots$ alakjával „pótoljuk ki”, és a Wilson-tételre vezetjük vissza.</p>
+</div>
+
+<div class="box example" data-title="mikor van megoldása az $x^2 \equiv -1 \pmod p$ kongruenciának?">
+  <p><strong>Feladat.</strong> Legyen $p$ páratlan prím. Bizonyítsuk be, hogy az $x^2 \equiv -1 \pmod p$ kongruenciának pontosan akkor van megoldása, ha $p \equiv 1 \pmod 4$.</p>
+  <p><strong>Megoldás.</strong> Legyen $h = \frac{p-1}{2}$. Ha $p \equiv 1 \pmod 4$, akkor $h$ páros, ha $p \equiv 3 \pmod 4$, akkor $h$ páratlan.</p>
+  <p><em>Ha $p \equiv 3 \pmod 4$, nincs megoldás (Fermat).</em> Tegyük fel, hogy $x^2 \equiv -1$. Ekkor $p \nmid x$ (különben $x^2 \equiv 0$), így a kis Fermat-tétel szerint
+  $$1 \equiv x^{p-1} = \left(x^2\right)^h \equiv (-1)^h = -1 \pmod p,$$
+  mert $h$ páratlan. Ebből $p \mid 2$, ami páratlan $p$-re lehetetlen.</p>
+  <p><em>Ha $p \equiv 1 \pmod 4$, van megoldás (Wilson).</em> A $(p-1)!$ tényezőit párosítsuk úgy, hogy $k$ mellé a $p - k \equiv -k$ kerüljön ($k = 1, 2, \ldots, h$):
+  $$\begin{aligned}
+  (p-1)! &= 1 \cdot (p-1) \cdot 2 \cdot (p-2)\\
+  &\qquad \cdots h \cdot (p-h)\\
+  &\equiv 1 \cdot (-1) \cdot 2 \cdot (-2) \cdots h \cdot (-h)\\
+  &= (-1)^h \,(h!)^2 \pmod p.
+  \end{aligned}$$
+  A Wilson-tétel szerint a bal oldal $\equiv -1$, és $h$ páros, tehát $(h!)^2 \equiv -1 \pmod p$. Az $x = h! = \left(\frac{p-1}{2}\right)!$ tehát megoldás.</p>
+  <p>Például $p = 13$: $h = 6$, $6! = 720 \equiv 5 \pmod{13}$, és $5^2 = 25 \equiv -1 \pmod{13}$. ✓</p>
+  <p><em>Miért jó ez?</em> A két tétel egymást kiegészíti: a Fermat-tétel <em>tiltásra</em> (megoldhatatlanság bizonyítására), a Wilson-tétel <em>konstrukcióra</em> (konkrét megoldás előállítására) használható. Az eredményt gyakran felhasználjuk: például $4k + 3$ alakú prím nem osztója $x^2 + 1$-nek.</p>
+</div>
+
+<h2>Gyakori hibák</h2>
+<div class="box warn" data-title="a kitevő rossz modulus szerinti redukálása">
+  <p>Modulo $p$ a kitevőt modulo $p - 1$ redukáljuk, nem modulo $p$. $2^{100} \bmod 13$-nál a $100$-at $12$-vel kell osztani (lásd a példát).</p>
+</div>
+<div class="box warn" data-title="az $a^{p-1} \equiv 1$ alak, ha $p \mid a$">
+  <p>Az $a^{p-1} \equiv 1$ csak $p \nmid a$ esetén igaz: $7^6 \equiv 0 \pmod 7$. Ha nem tudjuk, osztja-e $p$ az alapot, az $a^p \equiv a$ alakot használjuk, vagy válasszuk szét a két esetet (mint az $n^{13} - n$ példában).</p>
+</div>
+<div class="box warn" data-title="összetett modulus">
+  <p>A tétel prím modulusról szól: $2^8 \equiv 4 \pmod 9$, $2^{14} \equiv 4 \pmod{15}$ ($16\,384 = 1092 \cdot 15 + 4$), pedig mindkét esetben az alap relatív prím a modulushoz. Hasonlóan $(m-1)! \equiv -1$ csak prím $m$-re igaz, és a „tagonkénti hatványozás” is csak prímkitevőre: $(1 + 1)^4 = 16 \equiv 0$, de $1^4 + 1^4 = 2 \pmod 4$.</p>
+</div>
+<div class="box warn" data-title="a megfordítás">
+  <p>Abból, hogy $a^{n-1} \equiv 1 \pmod n$, <em>nem</em> következik, hogy $n$ prím (lásd a kitekintést: $2^{340} \equiv 1 \pmod{341}$, pedig $341 = 11 \cdot 31$). A kis Fermat-tétel csak arra jó, hogy egy számról <em>kiderüljön</em>, hogy összetett: ha a $2^{n-1}$ maradéka modulo $n$ nem $1$, akkor $n$ biztosan nem prím.</p>
+</div>
+
+<details class="more"><summary>Kitekintés: prímtesztelés és álprímek</summary>
+  <p><strong>A Fermat-teszt.</strong> Ha egy nagy $n$-ről el akarjuk dönteni, hogy prím-e, kiszámoljuk – ismételt négyzetre emeléssel, gyorsan – a $2^{n-1}$ maradékát modulo $n$. Ha nem $1$, akkor $n$ biztosan összetett, pedig egyetlen osztóját sem találtuk meg! Ha $1$, akkor $n$ „valószínűleg prím”.</p>
+  <p><strong>Álprímek.</strong> A teszt tévedhet. A legkisebb olyan összetett $n$, amelyre $2^{n-1} \equiv 1 \pmod n$, a $341 = 11 \cdot 31$. Valóban: $2^{10} = 1024 = 3 \cdot 341 + 1$, tehát $2^{10} \equiv 1 \pmod{341}$, és így $2^{340} = \left(2^{10}\right)^{34} \equiv 1$. Az ilyen számokat $2$-es alapú <strong>álprímeknek</strong> nevezzük. Más alappal a $341$ lebukik: $3^{340} \equiv 56 \pmod{341}$.</p>
+  <p><strong>Carmichael-számok.</strong> Van-e olyan összetett $n$, amely <em>minden</em> hozzá relatív prím alapra átmegy a teszten? Van: a legkisebb az $561 = 3 \cdot 11 \cdot 17$ (lásd az egyik feladatot). Ezeket Carmichael-számoknak hívják, és 1994-ben bebizonyították, hogy végtelen sok van belőlük. A gyakorlatban használt prímtesztek (pl. a Miller–Rabin-teszt) a Fermat-tesztet az „önmaguk inverzei” segédtétellel egészítik ki: prím modulusnál az $x^2 \equiv 1$-nek csak $\pm 1$ a megoldása, és ha egy négyzetgyököt „rossz” helyen találunk, a szám lebukik.</p>
+</details>
+
+<div class="box history">
+  <p>Pierre de Fermat 1640-ben egy levelében írta le a tételt, bizonyítás nélkül („elküldeném a bizonyítást, ha nem félnék, hogy túl hosszú”). Az első publikált bizonyítás Leonhard Euleré 1736-ból – ez lényegében a mi második, indukciós bizonyításunk –, de Leibniz kéziratai szerint ő már korábban ismerte a bizonyítást. A Wilson-tételt Edward Waring közölte 1770-ben, tanítványának, John Wilsonnak tulajdonítva; bizonyítani egyikük sem tudta. Az első bizonyítást Lagrange adta 1771-ben. Az állítást egyébként már Ibn al-Haytham ismerte az ezredforduló táján.</p>
+</div>
+
+<h2>Feladatok</h2>
+
+<div class="exercise" data-difficulty="1">
+  <p>Mennyi a $3^{2026}$ maradéka $7$-tel osztva?</p>
+  <div class="check" data-answer="4"></div>
+  <details class="hint"><p>A kis Fermat-tétel szerint $3^6 \equiv 1 \pmod 7$. Mennyi a $2026$ maradéka $6$-tal osztva?</p></details>
+  <details class="solution"><p>A $7$ prím és $7 \nmid 3$, tehát $3^6 \equiv 1 \pmod 7$. Mivel $2026 = 337 \cdot 6 + 4$,
+  $$3^{2026} = \left(3^6\right)^{337} \cdot 3^4 \equiv 81 \equiv 4 \pmod 7.$$
+  A maradék $4$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="1">
+  <p>Melyik állítás igaz <em>minden esetben</em> (ahol $p$ prím, $a$, $b$ egészek, $n \ge 2$ egész)? (Több helyes válasz is lehet.)</p>
+  <ul class="mc">
+    <li data-correct>$a^p \equiv a \pmod p$</li>
+    <li>$a^{p-1} \equiv 1 \pmod p$</li>
+    <li data-correct>$(a + b)^p \equiv a^p + b^p \pmod p$</li>
+    <li data-correct>$(p-1)! \equiv -1 \pmod p$</li>
+    <li>minden $n \ge 2$ egészre: ha $2^{n-1} \equiv 1 \pmod n$, akkor $n$ prím</li>
+  </ul>
+  <details class="solution"><p>Az első a kis Fermat-tétel, a harmadik a binomiális tételből következő „tagonkénti hatványozás”, a negyedik a Wilson-tétel. A második hamis, ha $p \mid a$ (pl. $p = a = 2$: $2^1 = 2 \not\equiv 1$). Az ötödik a kis Fermat-tétel megfordítása, ez hamis: $2^{340} \equiv 1 \pmod{341}$, de $341 = 11 \cdot 31$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="1">
+  <p>Mennyi a $15!$ maradéka $17$-tel osztva?</p>
+  <div class="check" data-answer="1"></div>
+  <details class="hint"><p>Wilson-tétel: $16! \equiv -1 \pmod{17}$. Mivel kongruens a $16$?</p></details>
+  <details class="solution"><p>A Wilson-tétel szerint $16! \equiv -1 \pmod{17}$, és $16! = 15! \cdot 16 \equiv 15! \cdot (-1)$. Így $-15! \equiv -1$, azaz $15! \equiv 1 \pmod{17}$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="1" data-tag="bizonyítás">
+  <p>Bizonyítsd be, hogy minden $n$ egészre $30 \mid n^5 - n$! Következtesd ki, hogy $n^5$ és $n$ utolsó számjegye mindig ugyanaz.</p>
+  <details class="hint"><p>Mely $p$ prímekre osztója $p - 1$ a $4$-nek?</p></details>
+  <details class="solution"><p>Megmutatjuk, hogy $2$, $3$ és $5$ is osztója $n^5 - n = n\,(n^4 - 1)$-nek. A $p = 5$-re ez a kis Fermat-tétel ($n^5 \equiv n$). A $p = 2$ és $p = 3$ esetén: ha $p \mid n$, kész; ha nem, akkor $n^{p-1} \equiv 1$, és mivel $p - 1$ (azaz $1$, illetve $2$) osztója $4$-nek, $n^4 = \left(n^{p-1}\right)^{4/(p-1)} \equiv 1 \pmod p$, így $p \mid n^4 - 1$. A három különböző prím mindegyike osztja $n^5 - n$-et, ezért a szorzatuk, $30$ is.</p>
+  <p>Speciálisan $10 \mid n^5 - n$, tehát $n^5$ és $n$ $10$-zel vett maradéka (nemnegatív $n$-re az utolsó jegye) egyenlő. Például $7^5 = 16\,807$ és $8^5 = 32\,768$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Mennyi a $2^{2026}$ maradéka $101$-gyel osztva? Használj ismételt négyzetre emelést!</p>
+  <div class="check" data-answer="20"></div>
+  <details class="hint"><p>Először redukáld a kitevőt modulo $100$, majd számold ki $2^2, 2^4, 2^8, 2^{16}$ maradékát.</p></details>
+  <details class="solution"><p>A $101$ prím, így $2^{100} \equiv 1 \pmod{101}$, és $2026 = 20 \cdot 100 + 26$ miatt $2^{2026} \equiv 2^{26}$. Ismételt négyzetre emeléssel (modulo $101$):
+  $$\begin{aligned}
+  2^8 &= 256 \equiv 54,\\
+  2^{16} &\equiv 54^2 = 2916 \equiv 88.
+  \end{aligned}$$
+  ($2916 = 28 \cdot 101 + 88$.) Mivel $26 = 16 + 8 + 2$,
+  $$\begin{aligned}
+  2^{26} &\equiv 88 \cdot 54 \cdot 4 \equiv (-13) \cdot 216\\
+  &\equiv (-13) \cdot 14 = -182\\
+  &\equiv 20 \pmod{101}.
+  \end{aligned}$$
+  (Itt $88 \equiv -13$, $216 = 2 \cdot 101 + 14$ és $-182 + 2 \cdot 101 = 20$.) A maradék $20$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Mennyi a $2 \cdot 26!$ maradéka $29$-cel osztva?</p>
+  <div class="check" data-answer="28"></div>
+  <details class="hint"><p>Írd fel a $28!$-t a $26!$ segítségével, és használd a Wilson-tételt!</p></details>
+  <details class="solution"><p>A $29$ prím, így $28! \equiv -1 \pmod{29}$. Másrészt
+  $$\begin{aligned}
+  28! &= 26! \cdot 27 \cdot 28\\
+  &\equiv 26! \cdot (-2)(-1)\\
+  &= 2 \cdot 26! \pmod{29}.
+  \end{aligned}$$
+  Tehát $2 \cdot 26! \equiv -1 \equiv 28 \pmod{29}$. A maradék $28$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="bizonyítás">
+  <p>Legyen $p$ prím és $0 \le k \le p - 1$. Bizonyítsd be, hogy
+  $$\binom{p-1}{k} \equiv (-1)^k \pmod p.$$</p>
+  <details class="hint"><p>Szorozd meg a binomiális együtthatót $k!$-sal, és nézd a számlálót modulo $p$!</p></details>
+  <details class="solution"><p>$k = 0$-ra mindkét oldal $1$. Ha $k \ge 1$, a képlet szerint
+  $$k! \cdot \binom{p-1}{k} = (p-1)(p-2)\cdots(p-k).$$
+  A jobb oldal $k$ tényezője modulo $p$ rendre $-1, -2, \ldots, -k$, így
+  $$k! \cdot \binom{p-1}{k} \equiv (-1)^k \cdot k! \pmod p.$$
+  A $k!$ tényezői $p$-nél kisebb pozitív egészek, ezért $\lnko(k!;\,p) = 1$, és $k!$-sal egyszerűsíthetünk: $\binom{p-1}{k} \equiv (-1)^k$.</p>
+  <p>Például $p = 7$: a $6$. sor $1, 6, 15, 20, 15, 6, 1$, modulo $7$: $1, -1, 1, -1, 1, -1, 1$. ✓ (Másik út: a Pascal-szabály szerint $\binom{p-1}{k} + \binom{p-1}{k-1} = \binom pk \equiv 0$, ha $1 \le k \le p-1$, ebből indukcióval is kijön.)</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="bizonyítás">
+  <p>Legyen $p$ prím. Bizonyítsd be, hogy
+  $$\begin{gathered}1^{p-1} + 2^{p-1} + \ldots + (p-1)^{p-1}\\ \equiv -1 \pmod p,\end{gathered}$$
+  és hogy páratlan $p$-re $1^p + 2^p + \ldots + (p-1)^p \equiv 0 \pmod p$.</p>
+  <details class="solution"><p>Az első összeg minden tagja a kis Fermat-tétel szerint $\equiv 1$, mert az $1, \ldots, p-1$ egyike sem osztható $p$-vel. A $p - 1$ darab $1$-es összege $p - 1 \equiv -1$.</p>
+  <p>A második összegben minden tag $k^p \equiv k$, így az összeg
+  $$\begin{aligned}
+  &\equiv 1 + 2 + \ldots + (p-1)\\
+  &= \frac{(p-1)p}{2} = p \cdot \frac{p-1}{2}.
+  \end{aligned}$$
+  Páratlan $p$-re $\frac{p-1}{2}$ egész, tehát ez $p$ többszöröse. ($p = 2$-re az összeg $1$, nem $0$ – ezért kellett a feltétel.)</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Melyik az a legnagyobb pozitív egész $d$, amely $n^{17} - n$-nek minden $n$ egészre osztója?</p>
+  <div class="check" data-answer="510"></div>
+  <details class="hint"><p>Mely $p$ prímekre osztója $p - 1$ a $16$-nak? A felső becsléshez nézd az $n = 2$ és $n = 3$ esetet; $2^{16} - 1 = 65\,535 = 3 \cdot 5 \cdot 17 \cdot 257$.</p></details>
+  <details class="solution"><p><em>Alsó becslés.</em> $p - 1 \mid 16$ esetén $p - 1 \in \{1, 2, 4, 8, 16\}$, azaz $p \in \{2, 3, 5, 9, 17\}$, ebből prím: $2, 3, 5, 17$. Ezekre, ha $p \nmid n$, akkor $n^{16} = \left(n^{p-1}\right)^{16/(p-1)} \equiv 1$, tehát $p \mid n\,(n^{16} - 1) = n^{17} - n$ (és $p \mid n$ esetén is). Így $2 \cdot 3 \cdot 5 \cdot 17 = 510 \mid n^{17} - n$ minden $n$-re.</p>
+  <p><em>Felső becslés.</em> $d$ osztója a $2^{17} - 2 = 2\,(2^{16} - 1) = 2 \cdot 3 \cdot 5 \cdot 17 \cdot 257$ számnak. Itt minden prím az első hatványon szerepel, tehát elég a $257$-et kizárni. Az $n = 3$ esetén számoljunk modulo $257$: $3^4 = 81$, $3^8 = 6561 = 25 \cdot 257 + 136 \equiv 136$, $3^{16} \equiv 136^2 = 18\,496 = 71 \cdot 257 + 249 \equiv -8$, így
+  $$\begin{aligned}
+  3^{17} - 3 &\equiv -24 - 3 = -27\\
+  &\not\equiv 0 \pmod{257}.
+  \end{aligned}$$
+  Tehát $257 \nmid d$, és $d \mid 2 \cdot 3 \cdot 5 \cdot 17 = 510$.</p>
+  <p>A válasz: $d = 510$. (Figyelem: a $257$ prím, és $256 = 2^8$ nem osztója $16$-nak – ezért nem várható, hogy minden $n$-re osztó legyen.)</p></details>
+</div>
+
+<div class="exercise" data-difficulty="3">
+  <p>Mennyi a $2^{2^{2026}}$ maradéka $13$-mal osztva?</p>
+  <div class="check" data-answer="3"></div>
+  <details class="hint"><p>Modulo $13$ a kitevőből csak a $12$-vel vett maradéka számít. Írd fel a $2^n$ maradékait modulo $12$!</p></details>
+  <details class="solution"><p>A kis Fermat-tétel szerint $2^{12} \equiv 1 \pmod{13}$, tehát a $N = 2^{2026}$ kitevőnek csak a $12$-vel vett maradéka számít.</p>
+  <p>Modulo $12$ a $2$ hatványai: $2^1 \equiv 2$, $2^2 \equiv 4$, $2^3 \equiv 8$, $2^4 = 16 \equiv 4$, $2^5 \equiv 8$, $2^6 \equiv 4$, … – a második tagtól $4, 8$ ismétlődik: páros kitevőre $4$, páratlanra ($\ge 3$) $8$. (Indukcióval: ha $2^n \equiv 4$, akkor $2^{n+1} \equiv 8$, és ha $2^n \equiv 8$, akkor $2^{n+1} \equiv 16 \equiv 4$.) A $2026$ páros, így $N = 2^{2026} \equiv 4 \pmod{12}$, azaz $N = 12q + 4$.</p>
+  <p>Ezért
+  $$2^{N} = \left(2^{12}\right)^q \cdot 2^4 \equiv 16 \equiv 3 \pmod{13}.$$
+  A maradék $3$. (A felső emeleten a modulus $12$ nem prím és $\lnko(2;\,12) \ne 1$, ott tehát nem Fermat, hanem a maradékok felírása segített.)</p></details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="bizonyítás">
+  <p>Legyen $n \ge 3$ páratlan egész. Bizonyítsd be, hogy $n$ és $n + 2$ pontosan akkor prím mindkettő, ha
+  $$n(n+2) \mid 4\big((n-1)! + 1\big) + n.$$</p>
+  <details class="hint"><p>Az $n$ és az $n + 2$ relatív prímek, így a két oszthatóságot külön is vizsgálhatod. Modulo $n$ a Wilson-tétel és a megfordítása dönt. Modulo $n + 2$ fejezd ki az $(n+1)!$ számot az $(n-1)!$ segítségével!</p></details>
+  <details class="solution"><p>Jelölje $X = {4\big((n-1)! + 1\big)} + n$.</p>
+  <p><em>Szétválasztás.</em> Az $n$ és az $n + 2$ közös osztója osztja a különbségüket, a $2$-t is; mivel mindkettő páratlan, ${\lnko(n;\,n+2)} = 1$. Relatív prím számok szorzata pontosan akkor osztója $X$-nek, ha mindkettő osztója (a számelmélet alaptétele szerint). Elég tehát belátni, hogy $n \mid X$ pontosan akkor, ha $n$ prím, és $n + 2 \mid X$ pontosan akkor, ha $n + 2$ prím.</p>
+  <p><em>Modulo $n$.</em> $X \equiv {4\big((n-1)! + 1\big)} \pmod n$. Mivel $n$ páratlan, $\lnko(4;\,n) = 1$, így $n \mid X$ pontosan akkor, ha $n \mid {(n-1)! + 1}$, azaz $(n-1)! \equiv -1 \pmod n$. Ez a Wilson-tétel és a megfordítása szerint pontosan akkor teljesül, ha $n$ prím.</p>
+  <p><em>Modulo $n + 2$.</em> Itt $n \equiv -2$ és $n + 1 \equiv -1$, ezért
+  $$\begin{aligned}
+  (n+1)! &= (n-1)! \cdot n \cdot (n+1)\\
+  &\equiv (n-1)! \cdot (-2)(-1)\\
+  &= 2\,(n-1)!.
+  \end{aligned}$$
+  Így
+  $$\begin{aligned}
+  X &= 2 \cdot 2\,(n-1)! + 2 + (n + 2)\\
+  &\equiv 2\,(n+1)! + 2\\
+  &= 2\big((n+1)! + 1\big) \pmod{n+2}.
+  \end{aligned}$$
+  Mivel $n + 2$ páratlan, $\lnko(2;\,n+2) = 1$, tehát $n + 2 \mid X$ pontosan akkor, ha ${(n+1)!} \equiv -1 \pmod{n+2}$, azaz (ismét a Wilson-tétel és a megfordítása szerint) ha $n + 2$ prím.</p>
+  <p>A két rész együtt adja az állítást. Ellenőrzés: $n = 3$-ra $X = 4 \cdot 3 + 3 = 15 = 3 \cdot 5$; $n = 5$-re $X = 4 \cdot 25 + 5 = 105 = 3 \cdot 35$; $n = 7$-re $X = 4 \cdot 721 + 7 = 2891$, ami nem osztható $9$-cel (számjegyösszege $20$), és valóban $9$ nem prím. (Ez P. A. Clement 1949-es tétele.)</p></details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="IMO 1970/4">
+  <p>Bizonyítsd be, hogy nincs olyan $n$ pozitív egész, amelyre az $\{n, n+1, n+2, n+3, n+4, n+5\}$ halmaz két részre bontható (minden elem pontosan az egyik részbe kerül) úgy, hogy a két részhalmaz elemeinek szorzata egyenlő!</p>
+  <details class="hint"><p>Tegyük fel, hogy van ilyen felbontás, a közös szorzat $P$. Mi következik ebből a hat szám szorzatáról? Lehet-e a hat szám valamelyike $7$-tel osztható?</p></details>
+  <details class="solution"><p>Tegyük fel, hogy a felbontás létezik, és mindkét részhalmazban $P$ a szorzat. Ekkor a hat szám szorzata $P^2$.</p>
+  <p><em>Egyik szám sem osztható $7$-tel.</em> Hat egymást követő egész között legfeljebb egy $7$-tel osztható van. Ha volna egy, akkor az egyik részhalmaz szorzatát $7$ osztaná, a másikét viszont nem (a prímtulajdonság szerint egy szorzatot csak akkor oszt a $7$, ha valamelyik tényezőjét osztja) – de a két szorzat egyenlő. Ellentmondás.</p>
+  <p><em>A szorzat modulo $7$.</em> Tehát a hat szám $7$-tel vett maradékai hat különböző, nem nulla maradék (egymást követő számok maradékai különbözők), vagyis éppen az $1, 2, \ldots, 6$ számok. A Wilson-tétel szerint
+  $$\begin{aligned}
+  P^2 &= n(n+1)\cdots(n+5)\\
+  &\equiv 6! \equiv -1 \pmod 7.
+  \end{aligned}$$
+  De a $7 \equiv 3 \pmod 4$ prímre az $x^2 \equiv -1$ kongruenciának nincs megoldása (lásd a kidolgozott példát; közvetlenül is: a négyzetszámok maradékai modulo $7$ csak $0, 1, 2, 4$). Ellentmondás, tehát nincs ilyen $n$.</p>
+  <p><em>Hogyan jöhetünk rá?</em> Egyenlő szorzatú felbontás azt jelenti, hogy az összszorzat teljes négyzet. Teljes négyzetségre a maradékok vizsgálata a természetes eszköz, és hat egymást követő szám egy hetes modulusnál szinte „kiadja” a $6!$-t – ez kínálja a Wilson-tételt.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="bizonyítás">
+  <p>Legyen $p$ páratlan prím. Bizonyítsd be, hogy végtelen sok olyan $n$ pozitív egész van, amelyre $p \mid n \cdot 2^n + 1$!</p>
+  <details class="hint"><p>Ha $p - 1 \mid n$, akkor $2^n \equiv 1 \pmod p$. Ekkor mit kell még $n$-ről kikötni? Keress $n$-et $(p-1)\cdot m$ alakban!</p></details>
+  <details class="solution"><p>Az ötlet: két feltételt teljesítünk egyszerre. Ha $p - 1 \mid n$, akkor a kis Fermat-tétel szerint $2^n = \left(2^{p-1}\right)^{n/(p-1)} \equiv 1 \pmod p$, és így $n \cdot 2^n + 1 \equiv n + 1$. Elég tehát, ha még $n \equiv -1 \pmod p$ is teljesül.</p>
+  <p>Legyen $n = (p-1)(kp + 1)$, ahol $k \ge 0$ egész. Ekkor $p - 1 \mid n$, és mivel $p - 1 \equiv -1$, $kp + 1 \equiv 1 \pmod p$,
+  $$n \equiv (-1) \cdot 1 = -1 \pmod p.$$
+  Tehát $n \cdot 2^n + 1 \equiv (-1) \cdot 1 + 1 = 0 \pmod p$. A különböző $k$ értékek különböző $n$-eket adnak, tehát végtelen sok megfelelő $n$ van.</p>
+  <p>Például $p = 3$, $k = 0$: $n = 2$, és $2 \cdot 2^2 + 1 = 9$. $p = 5$, $k = 0$: $n = 4$, $4 \cdot 16 + 1 = 65 = 5 \cdot 13$. ✓</p></details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="bizonyítás">
+  <p>Bizonyítsd be, hogy minden $a$ egészre $561 \mid a^{561} - a$, pedig $561 = 3 \cdot 11 \cdot 17$ összetett. (Az $561$ tehát olyan összetett szám, amely a Fermat-teszten minden alappal átmegy: ez a legkisebb Carmichael-szám.)</p>
+  <details class="hint"><p>Elég megmutatni, hogy $3$, $11$ és $17$ is osztója $a^{561} - a$-nak. Vizsgáld az $560$ oszthatóságát $2$-vel, $10$-zel, $16$-tal!</p></details>
+  <details class="solution"><p>Legyen $p \in \{3, 11, 17\}$. Ekkor $p - 1 \in \{2, 10, 16\}$, és mindhárom osztója az $560 = 2^4 \cdot 5 \cdot 7$-nek: $560 = 2 \cdot 280 = 10 \cdot 56 = 16 \cdot 35$.</p>
+  <p>Ha $p \mid a$, akkor $p \mid a^{561} - a$ nyilván. Ha $p \nmid a$, akkor a kis Fermat-tétel szerint $a^{p-1} \equiv 1$, így
+  $$a^{560} = \left(a^{p-1}\right)^{560/(p-1)} \equiv 1 \pmod p,$$
+  és $a^{561} - a = a\,(a^{560} - 1)$ osztható $p$-vel.</p>
+  <p>A $3$, $11$, $17$ különböző prímek mindegyike osztja $a^{561} - a$-t, ezért a szorzatuk, $561$ is. Speciálisan, ha $\lnko(a;\,561) = 1$, akkor $a$-val egyszerűsítve $a^{560} \equiv 1 \pmod{561}$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="IMO 2005/4">
+  <p>Tekintsük az $a_n = 2^n + 3^n + 6^n - 1$ ($n = 1, 2, 3, \ldots$) sorozatot. Hány olyan pozitív egész van, amely a sorozat minden tagjához relatív prím?</p>
+  <div class="check" data-answer="1"></div>
+  <details class="hint"><p>Mutasd meg, hogy minden $p$ prím oszt legalább egy tagot. $p \ge 5$-re próbáld az $n = p - 2$ indexet, és szorozd meg $a_{p-2}$-t $6$-tal!</p></details>
+  <details class="solution"><p>Megmutatjuk, hogy minden $p$ prím osztója a sorozat valamelyik tagjának.</p>
+  <p>$p = 2$: $a_1 = 2 + 3 + 6 - 1 = 10$, páros. $p = 3$: $a_2 = 4 + 9 + 36 - 1 = 48$, osztható $3$-mal.</p>
+  <p>$p \ge 5$: ekkor $p \nmid 2$, $p \nmid 3$, $p \nmid 6$, így a kis Fermat-tétel szerint $2^{p-1} \equiv 3^{p-1} \equiv 6^{p-1} \equiv 1 \pmod p$. Szorozzuk meg $a_{p-2}$-t $6$-tal:
+  $$\begin{aligned}
+  6\,a_{p-2} &= 3 \cdot 2^{p-1} + 2 \cdot 3^{p-1} + 6^{p-1} - 6\\
+  &\equiv 3 + 2 + 1 - 6 = 0 \pmod p.
+  \end{aligned}$$
+  Mivel $\lnko(6;\,p) = 1$, ebből $p \mid a_{p-2}$ (és $p - 2 \ge 3$, tehát ez valóban a sorozat egy tagja).</p>
+  <p>Ha tehát $m \gt 1$ egész, akkor van egy $p$ prímosztója, és $p$ oszt egy $a_n$-et, így $\lnko(m;\,a_n) \ge p \gt 1$. Az egyetlen szám, amely minden taghoz relatív prím, az $1$. A válasz: $1$ darab.</p>
+  <p><em>Hogyan jöhetünk rá?</em> A $-1$ tag és az $1 + 1 + 1$ „majdnem” kioltja egymást: $n = p - 1$-re $a_{p-1} \equiv 1 + 1 + 1 - 1 = 2$, ez nem jó. A $2^n$, $3^n$, $6^n$ inverzeit kell valahogy együtt kezelni: $n = p - 2$-re $2^{p-2} \equiv 2'$, $3^{p-2} \equiv 3'$, $6^{p-2} \equiv 6'$ (az inverzek), és $\frac12 + \frac13 + \frac16 = 1$ – ezért a $6$-tal szorzás.</p></details>
+</div>
+
+<div class="box summary">
+  <ul>
+    <li><strong>Kis Fermat-tétel:</strong> $p$ prímre $a^p \equiv a \pmod p$ minden $a$-ra, és $a^{p-1} \equiv 1 \pmod p$, ha $p \nmid a$.</li>
+    <li><strong>Első bizonyítás:</strong> ha $p \nmid a$, az $a, 2a, \ldots, (p-1)a$ maradékai az $1, \ldots, p-1$ más sorrendben; a szorzatokból $a^{p-1}(p-1)! \equiv (p-1)!$, és $(p-1)!$-sal egyszerűsítünk.</li>
+    <li><strong>Második bizonyítás:</strong> $p \mid \binom pk$ ($1 \le k \le p-1$), ezért $(a+1)^p \equiv a^p + 1$, és indukcióval $a^p \equiv a$.</li>
+    <li><strong>Wilson-tétel:</strong> $(p-1)! \equiv -1 \pmod p$; bizonyítás: inverz párok, csak az $1$ és a $-1$ önmaga inverze. Megfordítva: ha $(n-1)! \equiv -1 \pmod n$, akkor $n$ prím.</li>
+    <li><strong>Hatványmaradék:</strong> az alapot modulo $p$, a kitevőt modulo $p-1$ redukáljuk (ha $p \nmid a$), a maradékot ismételt négyzetre emeléssel számoljuk.</li>
+    <li><strong>Tipikus alkalmazások:</strong> $p \mid a^p - a$; $n^k - n$ osztói (a $p - 1 \mid k - 1$ prímek); $x^2 \equiv -1 \pmod p$ pontosan $p \equiv 1 \pmod 4$-re oldható meg.</li>
+    <li>A kis Fermat-tétel megfordítása hamis (álprímek, Carmichael-számok), ezért csak összetettség kimutatására jó.</li>
+  </ul>
+</div>
+
+</main>
+</body>
+</html>

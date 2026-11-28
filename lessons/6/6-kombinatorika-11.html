@@ -1,0 +1,916 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Síkgráfok és az Euler-formula</title>
+<link rel="stylesheet" href="../../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../vendor/jsxgraph/jsxgraph.css">
+<link rel="stylesheet" href="../../assets/css/main.css">
+<script defer src="../../vendor/katex/katex.min.js"></script>
+<script defer src="../../vendor/katex/contrib/auto-render.min.js"></script>
+<script defer src="../../vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../../curriculum/curriculum.js"></script>
+<script defer src="../../assets/js/app.js"></script>
+</head>
+<body data-lesson="6-kombinatorika-11">
+<main class="lesson">
+
+<h1>Síkgráfok és az Euler-formula</h1>
+<p class="lead">Mely gráfok rajzolhatók le úgy a síkban, hogy az élek ne keresztezzék egymást? Ebben a leckében bebizonyítjuk Euler híres képletét, a $c - e + l = 2$ összefüggést, és megmutatjuk, mennyi minden következik ebből az egy egyenlőségből: élszám-becslés, a $K_5$ és a $K_{3,3}$ nem síkbarajzolhatósága, az ötszíntétel, és az, hogy pontosan öt szabályos test van.</p>
+
+<h2>Miért érdekes?</h2>
+<p>Egy régi rejtvény (H. E. Dudeney angol rejtvényszerző tette népszerűvé a XX. század elején): három házat kell bekötni a gáz-, a víz- és a villanyhálózatba úgy, hogy mindhárom ház mindhárom közműhöz külön vezetéket kap, és a vezetékek – egy síkban, mondjuk a földön haladva – <em>sehol nem keresztezik egymást</em>. Aki próbálkozott vele, tudja: nyolc vezeték még elfér, a kilencedik sehogy. De miért? Hogyan lehet <em>bebizonyítani</em>, hogy nem lehet, ha a lehetséges rajzok száma végtelen?</p>
+<p>Egy másik megfigyelés: a kockának $8$ csúcsa, $12$ éle és $6$ lapja van, és $8 - 12 + 6 = 2$. A tetraéderre $4 - 6 + 4 = 2$, egy ötszög alapú gúlára $6 - 10 + 6 = 2$, egy hatszög alapú hasábra $12 - 18 + 8 = 2$. Mindig $2$ jön ki – ezt vette észre Euler $1750$ körül. Kiderül, hogy a két jelenség ugyanaz: a poliéderek csúcsai és élei egy kereszteződés nélkül lerajzolható gráfot alkotnak, és az ilyen gráfokra mindig érvényes a „kettes” szabály. Ebből pedig a közműrejtvénytől a térképszínezésig sok minden következik.</p>
+
+<h2>Síkbarajzolható gráfok</h2>
+<p>Ebben a leckében a <em>gráf</em> mindig véges, egyszerű gráfot jelent (nincs hurokél és nincs többszörös él), ha mást nem mondunk. A <a href="../3/3-kombinatorika-03.html">Gráfok első lépései</a> leckében már láttuk, hogy egy gráfot sokféleképpen le lehet rajzolni, és hogy két él keresztezése nem csúcs. Most az a kérdés, el lehet-e kerülni a keresztezéseket.</p>
+
+<div class="box def" data-title="síkbarajzolható gráf, síkgráf">
+  <p>Egy gráf <strong>síkba rajzolása</strong> olyan rajz a síkon, amelyben a csúcsoknak különböző pontok, az éleknek pedig önmagukat nem metsző görbe vonalak (például törött vonalak) felelnek meg úgy, hogy minden él a két végpontját köti össze, egyetlen él sem halad át csúcson (a végpontjain kívül), és két él legfeljebb a közös végpontjukban találkozik.</p>
+  <p>Egy gráf <strong>síkbarajzolható</strong> (röviden: <strong>síkgráf</strong>), ha van síkba rajzolása.</p>
+</div>
+
+<p>Vigyázat: a síkbarajzolhatóság a <em>gráf</em> tulajdonsága, nem egy konkrét rajzé. A $K_4$ teljes gráf szokásos rajza (négyzet a két átlójával) tartalmaz egy keresztezést, mégis síkgráf, mert lerajzolható másképp is – egy háromszöggel és a belsejében egy csúccsal.</p>
+
+<figure class="svg">
+  <svg viewBox="0 0 400 185" role="img" aria-label="A K4 két rajza: bal oldalon négyzet a két átlójával, egy keresztezéssel; jobb oldalon háromszög egy belső csúccsal, keresztezés nélkül, a négy lap megszámozva">
+    <g stroke="currentColor" stroke-width="2">
+      <line x1="40" y1="30" x2="160" y2="30"/><line x1="160" y1="30" x2="160" y2="140"/>
+      <line x1="160" y1="140" x2="40" y2="140"/><line x1="40" y1="140" x2="40" y2="30"/>
+      <line x1="40" y1="30" x2="160" y2="140"/><line x1="160" y1="30" x2="40" y2="140"/>
+    </g>
+    <circle cx="100" cy="85" r="7" fill="none" stroke="var(--red)" stroke-width="2"/>
+    <g fill="var(--blue)"><circle cx="40" cy="30" r="5"/><circle cx="160" cy="30" r="5"/><circle cx="160" cy="140" r="5"/><circle cx="40" cy="140" r="5"/></g>
+    <g fill="var(--def-soft)" stroke="currentColor" stroke-width="2">
+      <polygon points="300,22 232,145 368,145"/>
+    </g>
+    <g stroke="currentColor" stroke-width="2">
+      <line x1="300" y1="22" x2="300" y2="103"/><line x1="232" y1="145" x2="300" y2="103"/><line x1="368" y1="145" x2="300" y2="103"/>
+    </g>
+    <g fill="var(--blue)"><circle cx="300" cy="22" r="5"/><circle cx="232" cy="145" r="5"/><circle cx="368" cy="145" r="5"/><circle cx="300" cy="103" r="5"/></g>
+    <g font-size="16" fill="var(--fg-muted)" text-anchor="middle" font-weight="bold">
+      <text x="279" y="95">1</text><text x="321" y="95">2</text><text x="300" y="134">3</text><text x="365" y="52">4</text>
+    </g>
+    <g font-size="16" fill="currentColor" text-anchor="middle">
+      <text x="100" y="174">egy keresztezéssel</text><text x="300" y="174">síkba rajzolva: 4 lap</text>
+    </g>
+  </svg>
+  <figcaption>A $K_4$ két rajza. A bal oldaliban a piros karika egy keresztezést jelöl (ez nem csúcs!). A jobb oldali rajz síkba rajzolás: a síkot négy tartományra, lapra vágja; a $4$-es a végtelenbe nyúló külső lap.</figcaption>
+</figure>
+
+<div class="box def" data-title="lap">
+  <p>Ha egy gráf síkba rajzolt képét „kivágjuk” a síkból, a sík megmaradó része összefüggő darabokra esik szét: két pont ugyanabba a darabba tartozik, ha összeköthetők egy olyan görbével, amely a rajzot nem érinti. Ezeket a darabokat a rajz <strong>lapjainak</strong> (tartományainak) nevezzük. Pontosan egy lap nem korlátos (a „végtelenbe nyúlik”): ez a <strong>külső lap</strong>. A csúcsok számát $c$-vel, az élekét $e$-vel, a lapokét $l$-lel jelöljük.</p>
+</div>
+
+<p>A bizonyításokban egyetlen, szemléletből jól ismert geometriai tényt fogadunk el bizonyítás nélkül.</p>
+
+<div class="box thm" data-title="Jordan-féle görbetétel – elfogadjuk">
+  <p>Egy önmagát nem metsző zárt görbe a síkot pontosan két részre vágja, egy belsőre és egy külsőre: a belső rész bármely pontját a külső rész bármely pontjával összekötő görbe metszi a zárt görbét. A zárt görbe bármely pontja közelében mindkét rész pontjai megtalálhatók.</p>
+</div>
+
+<details class="more"><summary>Kitekintés: miért nem triviális a görbetétel?</summary>
+  <p>Az állítás nyilvánvalónak tűnik, de a bizonyítása tetszőleges (akár nagyon „cikcakkos”) görbékre meglepően nehéz; ezt Camille Jordan $1887$-ben kimondott tételét csak később bizonyították kifogástalanul. <em>Sokszögvonalra</em> viszont elemi bizonyítás adható: egy pont akkor van „belül”, ha a belőle induló (csúcson át nem haladó) félegyenes páratlan sokszor metszi a sokszögvonalat. Mivel minden síkgráf lerajzolható úgy is, hogy az élek törött vonalak legyenek, versenyfeladatokban nyugodtan hivatkozhatunk a görbetételre.</p>
+</details>
+
+<p>Próbáld ki magad! Az alábbi ábrán a gráfok „összegabalyodva” jelennek meg. Húzd el a csúcsokat úgy, hogy egyetlen keresztezés se maradjon. Ha sikerült, az ábra megszámolja a lapokat is (ehhez a rajz körüljárásait használja, amelyeket hamarosan mi is megismerünk).</p>
+
+<figure class="geo" data-bbox="-5,5.4,5,-5" data-hint="Húzd a pontokat! Felül választhatsz gráfot; a gomb újbóli megnyomása visszaállítja a kiinduló rajzot.">
+  <script type="text/geo">
+    const W = b.canvasWidth, narrow = W < 480, fs = narrow ? 13 : 15;
+    const T = {fixed: true, highlight: false, showInfobox: false};
+    const xmin = -5, u = 10 / W;
+    const circ = (order) => {
+      const V = [];
+      order.forEach((v, k) => { const a = Math.PI / 2 + 2 * Math.PI * k / order.length; V[v] = [3.2 * Math.cos(a), 0.6 + 3.2 * Math.sin(a)]; });
+      return V;
+    };
+    const pairs = (n, ok) => { const E = []; for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) if (ok(i, j)) E.push([i, j]); return E; };
+    const graphs = [
+      {label: 'Kocka', V: circ([0, 6, 3, 5, 1, 7, 2, 4]), E: pairs(8, (i, j) => [1, 2, 4].includes(i ^ j)), planar: true},
+      {label: 'Oktaéder', V: circ([0, 2, 1, 4, 3, 5]), E: pairs(6, (i, j) => !(i % 2 === 0 && j === i + 1)), planar: true},
+      {label: 'K₅', V: circ([0, 1, 2, 3, 4]), E: pairs(5, () => true), planar: false},
+      {label: 'K₃,₃', V: circ([0, 3, 1, 4, 2, 5]), E: pairs(6, (i, j) => i < 3 && j >= 3), planar: false, two: true},
+    ];
+    let g = graphs[0], pts = [], objs = [], key = '', st = {cr: 0, bad: [], l: 0};
+    const orient = (p, q, r) => (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]);
+    const segDist = (p, a, c) => {
+      const dx = c[0] - a[0], dy = c[1] - a[1], L = dx * dx + dy * dy;
+      let t = L > 0 ? ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / L : 0;
+      t = Math.max(0, Math.min(1, t));
+      return Math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy);
+    };
+    const countFaces = (P, E) => {
+      const adj = P.map(() => []);
+      E.forEach(([p, q]) => { adj[p].push(q); adj[q].push(p); });
+      adj.forEach((l, i) => l.sort((x, y) => Math.atan2(P[x][1] - P[i][1], P[x][0] - P[i][0]) - Math.atan2(P[y][1] - P[i][1], P[y][0] - P[i][0])));
+      const seen = new Set(); let f = 0;
+      for (const [p, q] of E) for (const [s, t] of [[p, q], [q, p]]) {
+        if (seen.has(s + ',' + t)) continue;
+        f++; let x = s, y = t;
+        while (!seen.has(x + ',' + y)) {
+          seen.add(x + ',' + y);
+          const l = adj[y], i = l.indexOf(x), w = l[(i - 1 + l.length) % l.length];
+          x = y; y = w;
+        }
+      }
+      return f;
+    };
+    const state = () => {
+      const P = pts.map((p) => [p.X(), p.Y()]);
+      const k = P.map((q) => q[0].toFixed(3) + ',' + q[1].toFixed(3)).join(';');
+      if (k === key) return st;
+      key = k;
+      const E = g.E, bad = E.map(() => false);
+      let cr = 0;
+      for (let i = 0; i < E.length; i++) for (let j = i + 1; j < E.length; j++) {
+        const [a, c] = E[i], [d, e] = E[j];
+        if (a === d || a === e || c === d || c === e) continue;
+        if (orient(P[a], P[c], P[d]) * orient(P[a], P[c], P[e]) < 0 && orient(P[d], P[e], P[a]) * orient(P[d], P[e], P[c]) < 0) {
+          cr++; bad[i] = bad[j] = true;
+        }
+      }
+      P.forEach((w, v) => E.forEach(([a, c], i) => {
+        if (v !== a && v !== c && segDist(w, P[a], P[c]) < 0.12) { cr++; bad[i] = true; }
+      }));
+      st = {cr, bad, l: cr === 0 ? countFaces(P, E) : 0};
+      return st;
+    };
+    const build = (s) => {
+      for (const o of objs.slice().reverse()) b.removeObject(o);
+      objs = []; g = s; key = '';
+      pts = s.V.map((v, i) => {
+        const col = s.two && i >= 3 ? C.orange : C.blue;
+        const p = b.create('point', v, {name: '', size: narrow ? 7 : 8, showInfobox: false, fillColor: col, strokeColor: col});
+        p.on('drag', () => {
+          const x = Math.min(4.7, Math.max(-4.7, p.X())), y = Math.min(4.2, Math.max(-3.0, p.Y()));
+          if (x !== p.X() || y !== p.Y()) p.moveTo([x, y]);
+        });
+        return p;
+      });
+      const segs = s.E.map(([p, q], k) => b.create('segment', [pts[p], pts[q]],
+        {...T, strokeWidth: narrow ? 2.5 : 3, strokeColor: () => (state().bad[k] ? C.red : C.fg)}));
+      objs.push(...segs, ...pts);
+      b.update();
+    };
+    let x = xmin + 0.12;
+    graphs.forEach((s) => {
+      const e = b.create('button', [x, 4.95, s.label, () => build(s)], {fixed: true, fontSize: fs - 1, anchorY: 'middle'});
+      e.rendNodeButton.className = 'btn';
+      x += ((e.rendNodeButton.offsetWidth || s.label.length * 9 + 26) + 8) * u;
+    });
+    b.create('text', [xmin + 0.15, -3.75, () => { const s = state(); return 'c = ' + g.V.length + ', e = ' + g.E.length + ', kereszteződések: ' + s.cr; }],
+      {...T, anchorY: 'middle', fontSize: fs, strokeColor: () => (state().cr ? C.red : C.fg)});
+    b.create('text', [xmin + 0.15, -4.45, () => {
+      const s = state(), c = g.V.length, e = g.E.length;
+      if (s.cr === 0) return 'l = ' + s.l + ', c − e + l = ' + c + ' − ' + e + ' + ' + s.l + ' = ' + (c - e + s.l);
+      return g.planar ? 'Húzd el a csúcsokat, amíg el nem fogy a piros!' : 'Legalább egy keresztezés mindig marad.';
+    }], {...T, anchorY: 'middle', fontSize: fs, strokeColor: () => (state().cr === 0 ? C.green : C.muted)});
+    build(graphs[0]);
+  </script>
+  <figcaption>Kibogozós játék. A keresztező élek pirosak. A kocka és az oktaéder gráfja kibogozható, és ilyenkor mindig $c - e + l = 2$ adódik – akárhogyan is rendezted el a csúcsokat. A $K_5$ és a $K_{3,3}$ (kék csúcsok: „házak”, narancssárgák: „közművek”) esetén akárhogy próbálkozol, legalább egy keresztezés megmarad. Ennek okát a lecke közepén bebizonyítjuk.</figcaption>
+</figure>
+
+<h2>Az Euler-formula</h2>
+
+<div class="box thm" data-title="Euler-formula">
+  <p>Ha egy összefüggő gráfot síkba rajzolunk, és a rajznak $c$ csúcsa, $e$ éle és $l$ lapja van, akkor
+  $$c - e + l = 2.$$</p>
+</div>
+
+<p>A bizonyítás kulcsa az, hogy mi történik a lapokkal, ha egy élt kitörlünk a rajzból. Két eset van, és ezek a fák és a körök különbségének felelnek meg.</p>
+
+<figure class="svg">
+  <svg viewBox="0 0 440 205" role="img" aria-label="Bal oldalon: egy körön lévő f él két oldalán két különböző lap, L1 és L2. Jobb oldalon: egy fa levélhez vezető éle, amelynek két oldala ugyanabba a lapba tartozik, egy szaggatott görbe megkerüli a levelet.">
+    <g stroke="currentColor" stroke-width="2">
+      <line x1="30" y1="45" x2="140" y2="45"/><line x1="140" y1="155" x2="30" y2="155"/><line x1="30" y1="155" x2="30" y2="45"/>
+      <line x1="140" y1="45" x2="205" y2="100"/><line x1="205" y1="100" x2="140" y2="155"/>
+    </g>
+    <line x1="140" y1="45" x2="140" y2="155" stroke="var(--red)" stroke-width="3.5"/>
+    <g fill="var(--blue)"><circle cx="30" cy="45" r="5"/><circle cx="140" cy="45" r="5"/><circle cx="140" cy="155" r="5"/><circle cx="30" cy="155" r="5"/><circle cx="205" cy="100" r="5"/></g>
+    <text x="131" y="106" text-anchor="end" font-size="19" fill="var(--red)" font-style="italic">f</text>
+    <g font-size="19" fill="var(--fg-muted)" text-anchor="middle" font-style="italic">
+      <text x="80" y="106">L₁</text><text x="166" y="106">L₂</text><text x="214" y="45">L₃</text>
+    </g>
+    <g stroke="currentColor" stroke-width="2">
+      <line x1="330" y1="110" x2="265" y2="160"/><line x1="330" y1="110" x2="395" y2="160"/><line x1="395" y1="160" x2="425" y2="105"/>
+    </g>
+    <line x1="330" y1="110" x2="330" y2="45" stroke="var(--red)" stroke-width="3.5"/>
+    <path d="M 318,78 C 288,0 372,0 342,78" fill="none" stroke="var(--fg-muted)" stroke-width="1.8" stroke-dasharray="5 4"/>
+    <g fill="var(--blue)"><circle cx="330" cy="110" r="5"/><circle cx="265" cy="160" r="5"/><circle cx="395" cy="160" r="5"/><circle cx="425" cy="105" r="5"/><circle cx="330" cy="45" r="5"/></g>
+    <text x="322" y="100" text-anchor="end" font-size="19" fill="var(--red)" font-style="italic">f</text>
+    <g font-size="16" fill="currentColor" text-anchor="middle">
+      <text x="115" y="194">(a) f egy körön van</text><text x="340" y="194">(b) f egy levélhez vezet</text>
+    </g>
+  </svg>
+  <figcaption>(a) Az $f$ él egy kör része: két oldalán két különböző lap van ($L_1$ és $L_2$); ha $f$-et kitöröljük, a kettő egy lappá olvad össze. (b) Az $f$ él egy levélhez vezet: a szaggatott görbe a levél körül, a rajzot nem érintve átvezet $f$ egyik oldaláról a másikra, tehát $f$ két oldalán ugyanaz a lap van; $f$ törlése nem változtat a lapok számán.</figcaption>
+</figure>
+
+<div class="box lemma" data-title="élek törlése">
+  <p>Legyen $f$ egy síkba rajzolt gráf egyik éle.</p>
+  <ol>
+    <li>Ha $f$ rajta van a gráf egy körén, akkor $f$ két oldalán két <em>különböző</em> lap van, és $f$ törlése után ez a két lap egyesül, a többi lap nem változik: a lapok száma pontosan $1$-gyel csökken.</li>
+    <li>Ha $f$ egy levelet (elsőfokú csúcsot) köt össze a gráf többi részével, és a levelet is töröljük, akkor a lapok száma nem változik.</li>
+  </ol>
+</div>
+<div class="box proof">
+  <p><strong>1.</strong> Legyen $K$ egy kör, amelyen $f$ rajta van. A $K$ rajza önmagát nem metsző zárt görbe, így a görbetétel szerint a síkot egy belső és egy külső részre vágja, és $f$ egy belső pontja közelében mindkét rész pontjai megtalálhatók. Egy, a rajzot nem érintő görbe nem lépheti át $K$-t, ezért az $f$ két oldalán lévő pontok nem lehetnek ugyanabban a lapban: két különböző lapról van szó. Ha $f$-et kitöröljük (a végpontjai megmaradnak), akkor e két lap pontjait $f$-en átlépve összeköthetjük, tehát egyesülnek; más lapok pontjai közé $f$ törlése nem nyit utat, mert egy új összekötő görbe csak $f$ egykori helyén haladhat át, és ott csak ez a két lap érintkezik. Így a lapok száma $1$-gyel csökken.</p>
+  <p><strong>2.</strong> Legyen $v$ a levél, $f = vw$. A $v$ pontot egy kicsi, $v$ körül haladó ívvel megkerülhetjük, amely $f$ egyik oldaláról a másikra vezet, és más élt nem érint (hiszen $v$-ből más él nem indul). Ezért $f$ két oldalán ugyanaz a lap van. Ha $v$-t és $f$-et töröljük, akkor ez a lap kiegészül $f$ és $v$ helyével, de nem olvad össze semelyik másik lappal (az új pontok mindegyike ehhez az egy laphoz csatlakozik). A lapok száma tehát változatlan.</p>
+</div>
+
+<div class="box proof">
+  <p><strong>Az Euler-formula bizonyítása: indukció az élszámra.</strong> Rögzített $c$ mellett egy összefüggő gráfnak legalább $c - 1$ éle van, és pontosan $c - 1$ éle akkor van, ha fa (lásd <a href="../4/4-kombinatorika-04.html">Gráfok: utak, körök, fák</a>).</p>
+  <p><strong>Kezdőlépés: a gráf fa.</strong> Ekkor $e = c - 1$, és megmutatjuk, hogy $l = 1$, ehhez $c$ szerinti indukciót használunk. Ha $c = 1$, a rajz egyetlen pont, a sík maradék része egyetlen lap. Ha $c \ge 2$, a fának van levele; ezt az élével együtt törölve egy $c - 1$ csúcsú fát kapunk, amelynek rajzán az indukciós feltevés szerint $1$ lap van. A lemma 2. része szerint a törlés a lapok számát nem változtatta meg, így eredetileg is $l = 1$. Tehát fára
+  $$c - e + l = c - (c - 1) + 1 = 2.$$</p>
+  <p><strong>Indukciós lépés: a gráf nem fa.</strong> Legyen $e \ge c$, és tegyük fel, hogy az állítás minden kevesebb élű, $c$ csúcsú összefüggő gráfra igaz. Mivel $G$ összefüggő, de nem fa, van benne kör; legyen $f$ ennek egy éle. Ha $f$-et töröljük, a gráf összefüggő marad: minden olyan sétában, amely $f$-et használta, $f$ helyett a kör többi élén is végigmehetünk. A lemma 1. része szerint a törlés után a rajznak $c$ csúcsa, $e - 1$ éle és $l - 1$ lapja van. Az indukciós feltevés szerint
+  $$c - (e - 1) + (l - 1) = 2,$$
+  azaz $c - e + l = 2$.</p>
+</div>
+
+<div class="box cor" data-title="a lapok száma nem függ a rajztól">
+  <p>Egy összefüggő síkgráf bármely síkba rajzolásának ugyanannyi, $l = e - c + 2$ lapja van.</p>
+</div>
+
+<div class="box note">
+  <p>A bizonyítás szerkezete megmutatja a formula „jelentését”: egy fa nem vágja szét a síkot, és minden olyan él, amely kört zár be, pontosan egy új lapot hoz létre. Az $e - (c - 1)$ szám, vagyis a fán felüli élek száma tehát éppen a korlátos lapok száma. Ha a gráf nem összefüggő, hanem $k$ komponensű, akkor a formula $c - e + l = 1 + k$ alakú (lásd az 5. feladatot).</p>
+</div>
+
+<h2>Lapok foka és az élszám-becslés</h2>
+<p>Az Euler-formula egyetlen egyenlőség három ismeretlennel. Ahhoz, hogy becsléseket kapjunk, a lapok számát az élek számával kell összekapcsolni – ezt kettős leszámlálással tesszük, ahogyan a kézfogás-lemmát is bizonyítottuk.</p>
+
+<div class="box def" data-title="lap foka, körüljárás">
+  <p>Képzeljük el, hogy egy lap belsejében, a határa mentén körbesétálunk úgy, hogy a határ mindig a jobb kezünk felől legyen. Ha egy csúcsba érkezünk, a csúcs körüli élek közül a következőn folytatjuk (egy levélben tehát visszafordulunk ugyanazon az élen). Összefüggő gráfban így minden lap határát egyetlen zárt séta járja körbe; ez a lap <strong>körüljárása</strong>, a hossza pedig a lap <strong>foka</strong>, jele $d(L)$. Másképp: $d(L)$ azoknak az <em>éloldalaknak</em> a száma, amelyek az $L$ lap felé néznek; ha egy él mindkét oldalán $L$ van, azt kétszer számoljuk.</p>
+</div>
+
+<figure class="svg small">
+  <svg viewBox="0 0 280 180" role="img" aria-label="Háromszög, a belsejében egy C-hez kapcsolódó levéllel, kívül egy B-hez kapcsolódó levéllel. A belső és a külső lap foka is 5.">
+    <polygon points="40,150 200,150 120,30" fill="var(--def-soft)" stroke="currentColor" stroke-width="2"/>
+    <g stroke="currentColor" stroke-width="2"><line x1="120" y1="30" x2="120" y2="95"/><line x1="200" y1="150" x2="252" y2="100"/></g>
+    <g fill="var(--blue)"><circle cx="40" cy="150" r="5"/><circle cx="200" cy="150" r="5"/><circle cx="120" cy="30" r="5"/><circle cx="120" cy="95" r="5"/><circle cx="252" cy="100" r="5"/></g>
+    <g font-size="15" fill="currentColor" font-style="italic">
+      <text x="24" y="168">A</text><text x="204" y="170">B</text><text x="128" y="26">C</text><text x="128" y="104">D</text><text x="258" y="96">E</text>
+    </g>
+    <g font-size="13" fill="var(--fg-muted)" text-anchor="middle">
+      <text x="120" y="135">belső lap: 5</text><text x="215" y="45">külső lap: 5</text>
+    </g>
+  </svg>
+  <figcaption>A belső lap körüljárása $A, B, C, D, C, A$ (a $CD$ élt kétszer járjuk be), a külső lapé $A, B, E, B, C, A$. Mindkét lap foka $5$, összegük $10 = 2 \cdot 5 = 2e$.</figcaption>
+</figure>
+
+<div class="box lemma" data-title="lapok fokszámösszege">
+  <p>Összefüggő, síkba rajzolt gráfban
+  $$\sum_{L} d(L) = 2e,$$
+  ahol az összegzés a rajz összes lapjára vonatkozik.</p>
+</div>
+<div class="box proof">
+  <p>Számoljuk meg az (éloldal, lap) párokat, ahol az éloldal a lap felé néz. Lapok szerint számolva ez $\sum d(L)$. Élek szerint számolva: minden élnek két oldala van, és mindkét oldal pontosan egy lap felé néz, így a párok száma $2e$.</p>
+</div>
+
+<div class="box lemma" data-title="a lapok legalább háromszögek">
+  <p>Legyen $G$ összefüggő, egyszerű, síkba rajzolt gráf, legalább $3$ csúccsal. Ekkor</p>
+  <ol>
+    <li>minden lap foka legalább $3$;</li>
+    <li>ha $G$-ben nincs háromszög (három hosszú kör), akkor minden lap foka legalább $4$.</li>
+  </ol>
+</div>
+<div class="box proof">
+  <p>Nézzük egy $L$ lap körüljárását. Egy $1$ hosszú zárt sétához hurokél kellene, ilyen nincs. Egy $2$ hosszú zárt séta $u, v, u$ alakú; mivel nincs többszörös él, ez ugyanazt az $uv$ élt kétszer, oda-vissza járja be. A körüljárás szabálya szerint csak akkor fordulunk vissza egy csúcsban, ha onnan nem indul másik él; tehát $u$ és $v$ is levél, és az (összefüggő) gráf egyetlen élből áll – ellentmondás, hiszen $c \ge 3$. Így $d(L) \ge 3$.</p>
+  <p>Ha $d(L) = 3$, a körüljárás $u, v, w, u$ alakú. Itt bármely két csúcs szomszédos a sétában, így hurokél hiányában páronként különbözők: ez egy háromszög. Ha tehát $G$-ben nincs háromszög, akkor $d(L) \ge 4$.</p>
+</div>
+
+<div class="box thm" data-title="élszám-becslés">
+  <p>Ha $G$ legalább $3$ csúcsú egyszerű síkgráf, akkor
+  $$e \le 3c - 6.$$
+  Ha ráadásul $G$-ben nincs háromszög (például ha $G$ páros gráf), akkor
+  $$e \le 2c - 4.$$</p>
+</div>
+<div class="box proof">
+  <p>Először legyen $G$ összefüggő, és rajzoljuk síkba. A két lemma szerint
+  $$2e = \sum_L d(L) \ge 3l, \quad\text{azaz}\quad l \le \frac{2e}{3}.$$
+  Ezt az Euler-formulába írva
+  $$2 = c - e + l \le c - e + \frac{2e}{3} = c - \frac{e}{3},$$
+  amiből $e \le 3c - 6$. Háromszögmentes esetben $2e \ge 4l$, és ugyanígy
+  $$2 = c - e + l \le c - e + \frac{e}{2} = c - \frac{e}{2},$$
+  tehát $e \le 2c - 4$.</p>
+  <p>Ha $G$ nem összefüggő, rajzoljuk a komponenseit egymás mellé, egymástól távol, majd kössük össze az egymás melletti komponenseket egy-egy új éllel a külső lapon át. A kapott $G'$ gráf összefüggő, egyszerű (különböző komponensek között korábban nem volt él), síkba rajzolt, csúcsszáma $c$, és ha $G$ háromszögmentes volt, $G'$ is az (egy új él egyetlen körön sem lehet rajta, mert a két végpontját más út nem köti össze, hiszen törlésével a gráf szétesik). Az élszáma nagyobb $G$ élszámánál, így $e(G) \lt e(G') \le 3c - 6$, illetve $\le 2c - 4$.</p>
+</div>
+
+<p>Egyenlőség $e = 3c - 6$-ban akkor és csak akkor áll, ha (összefüggő gráfban) minden lap háromszög: ezek a <strong>háromszögelések</strong>, vagy más néven maximális síkgráfok, mert egyetlen él sem húzható be beléjük úgy, hogy síkgráf maradjon. Ilyen a $K_4$ ($6 = 3\cdot 4 - 6$) és az oktaéder gráfja ($12 = 3\cdot 6 - 6$).</p>
+
+<div class="box cor" data-title="van legfeljebb ötödfokú csúcs">
+  <p>Minden egyszerű síkgráfnak van legfeljebb $5$-ödfokú csúcsa.</p>
+</div>
+<div class="box proof">
+  <p>Ha $c \le 2$, minden fok legfeljebb $1$. Ha $c \ge 3$, a kézfogás-lemma és az élszám-becslés szerint
+  $$\sum_v d(v) = 2e \le 6c - 12 \lt 6c,$$
+  így a fokszámok átlaga $6$-nál kisebb, tehát van $6$-nál kisebb fokú csúcs.</p>
+</div>
+
+<div class="box warn" data-title="a becslés csak szükséges feltétel">
+  <p>Az $e \le 3c - 6$ egyenlőtlenség <em>szükséges</em>, de nem elégséges feltétele a síkbarajzolhatóságnak. A $K_{3,3}$-ra $9 \le 3 \cdot 6 - 6 = 12$ teljesül, a gráf mégsem síkgráf. Ha egy gráf teljesíti a becslést, abból semmi sem következik; ha megsérti, akkor biztosan nem síkgráf.</p>
+</div>
+
+<h2>A $K_5$ és a $K_{3,3}$</h2>
+
+<div class="box note" data-title="emlékeztető: teljes páros gráf">
+  <p>A $K_{m,n}$ teljes páros gráf csúcsai két osztályba tartoznak, az egyikben $m$, a másikban $n$ csúcs van; két csúcs pontosan akkor szomszédos, ha különböző osztályba tartoznak. Élszáma $mn$. A közműrejtvény gráfja a $K_{3,3}$: a házak az egyik, a közművek a másik osztály.</p>
+</div>
+
+<div class="box thm" data-title="két nem síkgráf">
+  <p>A $K_5$ és a $K_{3,3}$ nem síkbarajzolható.</p>
+</div>
+<div class="box proof">
+  <p><strong>$K_5$:</strong> $c = 5$ és $e = \binom 52 = 10$. Egy síkgráfra $e \le 3 \cdot 5 - 6 = 9$ teljesülne, de $10 \gt 9$.</p>
+  <p><strong>$K_{3,3}$:</strong> $c = 6$ és $e = 9$. A $K_{3,3}$ páros gráf, így nincs benne páratlan hosszú kör, speciálisan háromszög sem. A háromszögmentes síkgráfokra vonatkozó becslés szerint $e \le 2 \cdot 6 - 4 = 8$ lenne, de $9 \gt 8$.</p>
+</div>
+
+<figure class="svg">
+  <svg viewBox="0 0 420 215" role="img" aria-label="A K5 és a K3,3 egy-egy olyan rajza, amelyben pontosan egy keresztezés van, piros karikával jelölve">
+    <g stroke="currentColor" stroke-width="2" fill="none">
+      <line x1="120" y1="20" x2="50" y2="135"/><line x1="50" y1="135" x2="190" y2="135"/><line x1="190" y1="135" x2="120" y2="20"/>
+      <line x1="120" y1="100" x2="120" y2="20"/><line x1="120" y1="100" x2="50" y2="135"/><line x1="120" y1="100" x2="190" y2="135"/>
+      <line x1="120" y1="185" x2="50" y2="135"/><line x1="120" y1="185" x2="190" y2="135"/><line x1="120" y1="100" x2="120" y2="185"/>
+      <path d="M120,185 C -10,200 -10,20 120,20"/>
+    </g>
+    <circle cx="120" cy="135" r="7" fill="none" stroke="var(--red)" stroke-width="2"/>
+    <g fill="var(--blue)"><circle cx="120" cy="20" r="5"/><circle cx="50" cy="135" r="5"/><circle cx="190" cy="135" r="5"/><circle cx="120" cy="100" r="5"/><circle cx="120" cy="185" r="5"/></g>
+    <g stroke="currentColor" stroke-width="2" fill="none">
+      <polygon points="320,40 380.6,75 380.6,145 320,180 259.4,145 259.4,75"/>
+      <line x1="320" y1="40" x2="320" y2="180"/><line x1="259.4" y1="145" x2="380.6" y2="75"/>
+      <path d="M380.6,145 L404.9,159 A98,98 0 0 0 235.1,61 L259.4,75"/>
+    </g>
+    <circle cx="320" cy="110" r="7" fill="none" stroke="var(--red)" stroke-width="2"/>
+    <g fill="var(--blue)"><circle cx="320" cy="40" r="5.5"/><circle cx="380.6" cy="145" r="5.5"/><circle cx="259.4" cy="145" r="5.5"/></g>
+    <g fill="var(--orange)"><circle cx="380.6" cy="75" r="5.5"/><circle cx="320" cy="180" r="5.5"/><circle cx="259.4" cy="75" r="5.5"/></g>
+    <g font-size="15" fill="currentColor" text-anchor="middle">
+      <text x="120" y="210">K₅</text><text x="320" y="210">K₃,₃</text>
+    </g>
+  </svg>
+  <figcaption>Mindkét gráf lerajzolható egyetlen keresztezéssel – kevesebbel nem. A $K_5$-ből bármely élt elhagyva, illetve a $K_{3,3}$-ból bármely élt elhagyva már síkgráfot kapunk. A $K_{3,3}$ kék csúcsai a házak, a narancssárgák a közművek.</figcaption>
+</figure>
+
+<p>Ezzel a közműrejtvényt megoldottuk: kilenc, egymást nem keresztező vezeték nem létezik. Figyeljük meg, hogy a bizonyításban sehol sem kellett a lehetséges rajzokat vizsgálni – az Euler-formula „számolással” zárja ki mindegyiket.</p>
+
+<div class="box method" data-title="az Euler-formula mint számolási eszköz">
+  <ol>
+    <li><strong>Keressük meg a síkgráfot.</strong> Poliéder élhálója, egy síkidom feldarabolása, egyenesek vagy átlók rendszere, térkép – a csúcsok, az élek és a lapok legyenek pontosan definiálva.</li>
+    <li><strong>Számoljunk kétféleképpen.</strong> A csúcsok felől: $\sum d(v) = 2e$; a lapok felől: $\sum d(L) = 2e$. Ha a fokokra van információnk (pl. „minden csúcs harmadfokú”, „minden lap ötszög vagy hatszög”), ezek lineáris egyenletek vagy egyenlőtlenségek.</li>
+    <li><strong>Helyettesítsünk be</strong> a $c - e + l = 2$ egyenletbe, és fejezzük ki, amit keresünk; gyakran érdemes az Euler-formulát egy ügyesen választott számmal ($6$-tal, $4$-gyel) szorozni.</li>
+    <li><strong>Élesség.</strong> Becslésnél adjunk példát az egyenlőségre (sokszor egy szabályos test a példa).</li>
+  </ol>
+</div>
+
+<h2>Színezés: az ötszíntétel</h2>
+<p>A térképek színezése a gráfelmélet egyik legrégebbi kérdése: hány szín kell ahhoz, hogy egy térkép országait kiszínezzük úgy, hogy a közös határszakasszal rendelkező országok különböző színt kapjanak? A kérdés gráfelméleti: minden ország fővárosát kössük össze a szomszédos országok fővárosaival egy-egy olyan úttal, amely csak a két országon halad át, és a közös határt egyszer lépi át. Ezek az utak nem keresztezik egymást, így egy síkgráfot kapunk, amelynek egy jó (szomszédos csúcsokra különböző) csúcsszínezése éppen a térkép egy jó színezése. Ezért a térképszínezés ugyanaz, mint a síkgráfok csúcsszínezése.</p>
+
+<p>A <a href="6-kombinatorika-08.html">Gráfelmélet versenyszinten</a> lecke mohó színezése szerint $\Delta + 1$ szín mindig elég, ahol $\Delta$ a legnagyobb fokszám; síkgráfokban azonban $\Delta$ akármekkora lehet. A legfeljebb ötödfokú csúcs létezése sokkal többet ad.</p>
+
+<div class="box thm" data-title="hatszíntétel">
+  <p>Minden síkgráf csúcsai kiszínezhetők $6$ színnel.</p>
+</div>
+<div class="box proof">
+  <p>Indukció a csúcsok számára. Ha $c \le 6$, minden csúcs külön színt kaphat. Legyen $c \gt 6$, és $v$ egy legfeljebb ötödfokú csúcs. A $G - v$ gráf (töröljük $v$-t és a belőle induló éleket) is síkgráf, így az indukciós feltevés szerint $6$ színnel jól színezhető. A $v$-nek legfeljebb $5$ szomszédja van, ezek legfeljebb $5$ színt használnak, így a hatodik színt $v$ kaphatja.</p>
+</div>
+
+<p>Egy színnel kevesebbhez már egy ügyes ötlet kell: a színek cseréje egy kétszínű láncon. Az ötletet Alfred Kempe találta ki $1879$-ben, amikor a négyszíntételt próbálta bizonyítani; az ő bizonyítása hibás volt, de Percy Heawood $1890$-ben megmutatta, hogy a módszer az ötszíntételt hibátlanul bizonyítja.</p>
+
+<div class="box def" data-title="Kempe-lánc">
+  <p>Legyen adott egy gráf egy jó színezése, és legyen $i \ne j$ két szín. Tekintsük az $i$ és $j$ színű csúcsokat és a köztük futó éleket; ennek a részgráfnak egy komponense egy <strong>$(i, j)$-Kempe-lánc</strong>. Ha egy Kempe-láncon az $i$ és $j$ színt felcseréljük, a színezés jó marad: a láncon belül a szomszédos csúcsok továbbra is különböző színűek, a lánc egy csúcsának pedig nem lehet olyan $i$ vagy $j$ színű szomszédja, amely nincs a láncban.</p>
+</div>
+
+<div class="box thm" data-title="ötszíntétel – Heawood, 1890">
+  <p>Minden síkgráf csúcsai kiszínezhetők $5$ színnel.</p>
+</div>
+
+<figure class="svg">
+  <svg viewBox="0 0 400 220" role="img" aria-label="Az ötszíntétel bizonyítása: a v csúcs öt szomszédja öt különböző színű; az 1-es és 3-as színű csúcsokból álló lánc v-vel együtt kört alkot, amely a 2-es színű szomszédot elválasztja a 4-es színűtől">
+    <polygon points="200,115 200,53 300,38 348,112 236,165" fill="var(--note-soft)" stroke="none"/>
+    <g stroke="currentColor" stroke-width="1.8">
+      <line x1="200" y1="115" x2="259" y2="96"/><line x1="200" y1="115" x2="164" y2="165"/><line x1="200" y1="115" x2="141" y2="96"/>
+      <line x1="259" y1="96" x2="290" y2="116"/><line x1="164" y1="165" x2="105" y2="195"/>
+    </g>
+    <g stroke="var(--accent)" stroke-width="3.5" fill="none">
+      <polyline points="200,115 200,53 300,38 348,112 236,165 200,115"/>
+    </g>
+    <circle cx="200" cy="115" r="11" fill="var(--bg)" stroke="currentColor" stroke-width="2"/>
+    <text x="200" y="120" text-anchor="middle" font-size="14" fill="currentColor" font-style="italic">v</text>
+    <g stroke="none">
+      <circle cx="200" cy="53" r="11" fill="var(--red)"/><circle cx="259" cy="96" r="11" fill="var(--blue)"/>
+      <circle cx="236" cy="165" r="11" fill="var(--green)"/><circle cx="164" cy="165" r="11" fill="var(--orange)"/>
+      <circle cx="141" cy="96" r="11" fill="var(--purple)"/>
+      <circle cx="300" cy="38" r="11" fill="var(--green)"/><circle cx="348" cy="112" r="11" fill="var(--red)"/>
+      <circle cx="290" cy="116" r="11" fill="var(--orange)"/><circle cx="105" cy="195" r="11" fill="var(--blue)"/>
+    </g>
+    <g font-size="13" font-weight="bold" fill="var(--bg)" text-anchor="middle">
+      <text x="200" y="58">1</text><text x="259" y="101">2</text><text x="236" y="170">3</text><text x="164" y="170">4</text><text x="141" y="101">5</text>
+      <text x="300" y="43">3</text><text x="348" y="117">1</text><text x="290" y="121">4</text><text x="105" y="200">2</text>
+    </g>
+    <g font-size="14" fill="currentColor" font-style="italic" text-anchor="middle">
+      <text x="182" y="40">v₁</text><text x="262" y="78">v₂</text><text x="258" y="190">v₃</text><text x="150" y="190">v₄</text><text x="118" y="88">v₅</text>
+    </g>
+  </svg>
+  <figcaption>Ha $v_1$ és $v_3$ ugyanabban az $(1, 3)$-Kempe-láncban van, akkor a láncbeli út $v$-vel együtt egy $C$ kört alkot (vastag vonal). A $v_2$ a kör belsejében (halvány terület), a $v_4$ a külsejében van, így egyetlen $2$–$4$ színű út sem kötheti össze őket.</figcaption>
+</figure>
+
+<div class="box proof">
+  <p>Indukció a csúcsok számára; $c \le 5$ esetén nincs mit bizonyítani. Legyen $c \gt 5$, rajzoljuk le $G$-t a síkba, és legyen $v$ egy legfeljebb ötödfokú csúcs. Az indukciós feltevés szerint $G - v$ jól színezhető az $1, 2, 3, 4, 5$ színekkel. Ha $v$ szomszédai legfeljebb $4$ színt használnak, $v$ megkapja az ötödiket, és kész vagyunk.</p>
+  <p>Marad az az eset, amikor $d(v) = 5$, és a szomszédok mind az öt színt használják. Legyenek a szomszédok $v$ körül körbehaladva $v_1, v_2, v_3, v_4, v_5$, és $v_i$ színe legyen $i$.</p>
+  <p><strong>1. eset: $v_1$ és $v_3$ különböző $(1, 3)$-Kempe-láncban van</strong> ($G - v$ színezésében). Cseréljük fel az $1$-es és $3$-as színt a $v_1$-et tartalmazó láncon. A színezés jó marad, $v_1$ színe $3$ lesz, $v_3$ színe pedig változatlanul $3$, mert nincs ebben a láncban. Most $v$ szomszédai között nincs $1$-es színű, így $v$ az $1$-es színt kaphatja.</p>
+  <p><strong>2. eset: $v_1$ és $v_3$ ugyanabban az $(1, 3)$-Kempe-láncban van.</strong> Ekkor van közöttük egy $P$ út, amelynek minden csúcsa $1$-es vagy $3$-as színű. A $P$ út a $vv_1$ és $vv_3$ élekkel együtt egy $C$ kört alkot $G$-ben. A rajzon $C$ önmagát nem metsző zárt görbe. A $v$ körüli élek sorrendje $vv_1, vv_2, vv_3, vv_4, vv_5$, így a $C$-hez tartozó $vv_1$ és $vv_3$ él a $v$ körüli „szögtartományt” két részre osztja: az egyikben a $vv_2$, a másikban a $vv_4$ (és a $vv_5$) él indul el. Ezek az élek $C$-t nem metszik, és végpontjuk nincs $C$-n (mert $v_2$ és $v_4$ színe $2$, illetve $4$), ezért $v_2$ és $v_4$ a $C$ kör különböző oldalán van. A görbetétel szerint bármely $v_2$-t $v_4$-gyel összekötő út – mivel élei nem keresztezhetik $C$ éleit – csak egy $C$-n lévő csúcson át haladhat. A $C$ csúcsai $v$ (amely nincs $G - v$-ben) és $1$-es, illetve $3$-as színű csúcsok, így nincs olyan út $v_2$ és $v_4$ között, amelynek minden csúcsa $2$-es vagy $4$-es színű. Tehát $v_2$ és $v_4$ különböző $(2, 4)$-Kempe-láncban van, és az 1. eset gondolatmenete a $2$-es és $4$-es színre alkalmazható: a $v_2$ láncán cserélve $v$ megkaphatja a $2$-es színt.</p>
+</div>
+
+<div class="box history" data-title="a négyszíntétel">
+  <p>Francis Guthrie $1852$-ben vette észre, hogy Anglia megyéinek térképe $4$ színnel színezhető, és megsejtette, hogy ez minden térképre igaz. A sejtést, a <strong>négyszíntételt</strong>, Kenneth Appel és Wolfgang Haken bizonyította be $1976$-ban, egy több mint ezer esetet számítógéppel ellenőrző bizonyítással – ez volt az első nagy tétel, amelynek bizonyításában a számítógép nélkülözhetetlen volt. Négy szín kevesebbre nem cserélhető: a $K_4$ síkgráf, és négy páronként szomszédos csúcsa van. Rövid, „kézzel” ellenőrizhető bizonyítás a mai napig nem ismert.</p>
+</div>
+
+<h2>Konvex poliéderek és szabályos testek</h2>
+
+<div class="box def" data-title="konvex poliéder">
+  <p>Egy test <strong>konvex</strong>, ha bármely két pontját összekötő szakasz teljes egészében a testben van. A <strong>konvex poliéder</strong> olyan konvex test, amelyet véges sok sokszög határol; ezek a <strong>lapjai</strong>, a lapok oldalai az <strong>élei</strong>, a lapok csúcsai a <strong>csúcsai</strong>. A szomszédos lapok nem esnek egy síkba.</p>
+</div>
+
+<p>Ilyen a téglatest, a hasáb, a gúla. Néhány tulajdonság, amelyet a konvexitásból szemléletesen elfogadunk: minden él pontosan két lapnak oldala; minden csúcsban legalább $3$ lap és legalább $3$ él találkozik; két különböző lap közös része vagy üres, vagy egy közös csúcs, vagy egy közös él (két lap síkjának metszete egy egyenes, és a két konvex lap közös része ennek egyetlen szakasza lehet). Speciálisan két lapnak legfeljebb egy közös éle van.</p>
+
+<figure class="svg">
+  <svg viewBox="0 0 400 185" role="img" aria-label="Bal oldalon egy kocka ferde vetületben, az elülső lap kiemelve; jobb oldalon a kocka síkrajza: a külső négyzet az elülső lap, a belső kis négyzet a hátsó lap">
+    <polygon points="30,60 130,60 130,160 30,160" fill="var(--def-soft)" stroke="var(--blue)" stroke-width="2.5"/>
+    <g stroke="currentColor" stroke-width="2">
+      <line x1="75" y1="20" x2="175" y2="20"/><line x1="175" y1="20" x2="175" y2="120"/>
+      <line x1="30" y1="60" x2="75" y2="20"/><line x1="130" y1="60" x2="175" y2="20"/><line x1="130" y1="160" x2="175" y2="120"/>
+    </g>
+    <g stroke="var(--fg-muted)" stroke-width="1.5" stroke-dasharray="5 4">
+      <line x1="75" y1="20" x2="75" y2="120"/><line x1="75" y1="120" x2="175" y2="120"/><line x1="30" y1="160" x2="75" y2="120"/>
+    </g>
+    <polygon points="230,15 380,15 380,165 230,165" fill="none" stroke="var(--blue)" stroke-width="2.5"/>
+    <polygon points="280,65 330,65 330,115 280,115" fill="none" stroke="var(--orange)" stroke-width="2.5"/>
+    <g stroke="currentColor" stroke-width="2">
+      <line x1="230" y1="15" x2="280" y2="65"/><line x1="380" y1="15" x2="330" y2="65"/><line x1="380" y1="165" x2="330" y2="115"/><line x1="230" y1="165" x2="280" y2="115"/>
+    </g>
+    <g fill="var(--blue)">
+      <circle cx="230" cy="15" r="4"/><circle cx="380" cy="15" r="4"/><circle cx="380" cy="165" r="4"/><circle cx="230" cy="165" r="4"/>
+      <circle cx="280" cy="65" r="4"/><circle cx="330" cy="65" r="4"/><circle cx="330" cy="115" r="4"/><circle cx="280" cy="115" r="4"/>
+    </g>
+    <text x="203" y="98" text-anchor="middle" font-size="22" fill="var(--fg-muted)">→</text>
+  </svg>
+  <figcaption>A kocka „kiterítése” a síkba. Ha az elülső lapon (kék) belesünk a kockába, a többi lap ezen belül látszik: a hátsó lap (narancssárga) a kis négyzet, a négy oldallap a keretet alkotó négy trapéz. Az elülső lapnak a külső lap felel meg.</figcaption>
+</figure>
+
+<div class="box thm" data-title="Euler-féle poliéderformula">
+  <p>Ha egy konvex poliédernek $c$ csúcsa, $e$ éle és $l$ lapja van, akkor $c - e + l = 2$.</p>
+</div>
+<div class="box proof">
+  <p>Megmutatjuk, hogy a poliéder csúcsai és élei egy összefüggő síkgráfot alkotnak, amelynek síkba rajzolásában a lapok pontosan a poliéder lapjainak felelnek meg. Válasszunk ki egy $L_0$ lapot, és helyezzünk egy $O$ pontot a poliéderen kívül, $L_0$ belső pontjához nagyon közel. Vetítsük a poliéder felületét $O$-ból az $L_0$ lap síkjára: a felület $P$ pontjának képe az $OP$ egyenes és a sík metszéspontja. Az $O$-ból induló, a poliéder belsejébe hatoló félegyenes az $L_0$ lapon lép be, és – a konvexitás miatt – pontosan egy pontban lép ki; így a többi lap minden pontjának különböző képe van; az $L_0$-val közös pontok (az $L_0$ élei és csúcsai) helyben maradnak, a többi pont pedig $L_0$ belsejébe esik (ha $O$ elég közel van $L_0$-hoz). A vetítés a csúcsokat különböző pontokba, az éleket egymást nem metsző szakaszokba viszi, a többi lapot pedig egymást át nem fedő sokszögekbe, amelyek $L_0$-t hézagmentesen kitöltik. Kapunk egy síkba rajzolt gráfot $c$ csúccsal és $e$ éllel, amelynek korlátos lapjai az $L_0$-tól különböző $l - 1$ lap képei, a külső lap pedig $L_0$-nak felel meg: összesen $l$ lap. A gráf összefüggő, hiszen a poliéder felületén bármely csúcsból bármely csúcsba eljuthatunk élek mentén. Az Euler-formula szerint $c - e + l = 2$.</p>
+</div>
+
+<p>Az ilyen, egy lapon át „belesve” készült rajzot a poliéder <strong>Schlegel-diagramjának</strong> nevezik. A gondolatmenetből az is kiolvasható, hogy minden konvex poliéder gráfja egyszerű síkgráf, amelyben minden csúcs foka legalább $3$, és minden lap foka (az oldalainak száma) legalább $3$.</p>
+
+<div class="box warn" data-title="nem konvex testekre a formula hamis lehet">
+  <p>Vegyünk egy négyzetes keretet („képkeretet”): egy négyzetes hasábból a teljes magasságában, a felső laptól az alsóig átmenően kivágunk egy kisebb, vele párhuzamos élű négyzetes hasábot, a felső és az alsó lapot pedig négy-négy trapézra bontjuk. Ennek $16$ csúcsa, $32$ éle és $16$ lapja van, és $16 - 32 + 16 = 0 \ne 2$. Az Euler-formula a „lyukas” testekre nem érvényes; a bizonyításban a konvexitást (azt, hogy a felület síkba vetíthető) lényegesen használtuk.</p>
+</div>
+
+<div class="box def" data-title="szabályos test">
+  <p>Egy konvex poliéder <strong>szabályos test</strong>, ha lapjai egybevágó szabályos sokszögek, és minden csúcsában ugyanannyi lap találkozik.</p>
+</div>
+
+<div class="box thm" data-title="az öt szabályos test">
+  <p>Legfeljebb öt szabályos test létezik: ha minden lap $p$-szög, és minden csúcsban $q$ él találkozik, akkor a $(p, q)$ pár a következők egyike: $(3, 3)$, $(4, 3)$, $(3, 4)$, $(5, 3)$, $(3, 5)$.</p>
+</div>
+<div class="box proof">
+  <p>Mindegyik csúcs foka $q$, mindegyik lap foka $p$; itt $p \ge 3$ és $q \ge 3$. A kettős leszámlálás két alakja:
+  $$qc = 2e, \qquad pl = 2e.$$
+  Innen
+  $$c = \frac{2e}{q}, \qquad l = \frac{2e}{p}.$$
+  Ezeket az Euler-formulába helyettesítve, majd $2e$-vel osztva:
+  $$\begin{gathered}\frac{2e}{q} - e + \frac{2e}{p} = 2\\ \Longrightarrow\quad \frac1q + \frac1p = \frac12 + \frac1e \gt \frac12.\end{gathered}$$
+  Ha $p \ge 6$ vagy $q \ge 6$ lenne, akkor (mivel a másik legalább $3$) $\frac1p + \frac1q \le \frac13 + \frac16 = \frac12$ volna, ellentmondás. Ha $p = 3$, akkor $\frac1q \gt \frac16$, azaz $q \in \{3, 4, 5\}$. Ha $p = 4$, akkor $\frac1q \gt \frac14$, azaz $q = 3$. Ha $p = 5$, akkor $\frac1q \gt \frac3{10}$, azaz $q = 3$. Más lehetőség nincs.</p>
+  <p>Mindegyik esetben $e$ is meghatározott: $\frac1e = \frac1p + \frac1q - \frac12$, majd $c = \frac{2e}{q}$ és $l = \frac{2e}{p}$. Ezt az alábbi táblázat foglalja össze.</p>
+</div>
+
+<table class="compact">
+  <thead><tr><th>$(p, q)$</th><th>test</th><th>$c$</th><th>$e$</th><th>$l$</th></tr></thead>
+  <tbody>
+    <tr><td>$(3, 3)$</td><td>tetraéder</td><td>$4$</td><td>$6$</td><td>$4$</td></tr>
+    <tr><td>$(4, 3)$</td><td>kocka (hexaéder)</td><td>$8$</td><td>$12$</td><td>$6$</td></tr>
+    <tr><td>$(3, 4)$</td><td>oktaéder</td><td>$6$</td><td>$12$</td><td>$8$</td></tr>
+    <tr><td>$(5, 3)$</td><td>dodekaéder</td><td>$20$</td><td>$30$</td><td>$12$</td></tr>
+    <tr><td>$(3, 5)$</td><td>ikozaéder</td><td>$12$</td><td>$30$</td><td>$20$</td></tr>
+  </tbody>
+</table>
+
+<figure class="svg">
+  <svg viewBox="0 0 480 386" role="img" aria-label="Az öt szabályos test Schlegel-diagramja: tetraéder, kocka, oktaéder, dodekaéder, ikozaéder">
+    <g stroke="currentColor" stroke-width="1.6">
+      <line x1="80" y1="18" x2="28" y2="108"/>
+      <line x1="28" y1="108" x2="132" y2="108"/>
+      <line x1="132" y1="108" x2="80" y2="18"/>
+      <line x1="80" y1="18" x2="80" y2="78"/>
+      <line x1="28" y1="108" x2="80" y2="78"/>
+      <line x1="132" y1="108" x2="80" y2="78"/>
+    </g>
+    <g fill="var(--blue)"><circle cx="80" cy="18" r="3"/><circle cx="28" cy="108" r="3"/><circle cx="132" cy="108" r="3"/><circle cx="80" cy="78" r="3"/></g>
+    <g stroke="currentColor" stroke-width="1.6">
+      <line x1="184" y1="134" x2="296" y2="134"/>
+      <line x1="218" y1="100" x2="262" y2="100"/>
+      <line x1="184" y1="134" x2="218" y2="100"/>
+      <line x1="296" y1="134" x2="296" y2="22"/>
+      <line x1="262" y1="100" x2="262" y2="56"/>
+      <line x1="296" y1="134" x2="262" y2="100"/>
+      <line x1="296" y1="22" x2="184" y2="22"/>
+      <line x1="262" y1="56" x2="218" y2="56"/>
+      <line x1="296" y1="22" x2="262" y2="56"/>
+      <line x1="184" y1="22" x2="184" y2="134"/>
+      <line x1="218" y1="56" x2="218" y2="100"/>
+      <line x1="184" y1="22" x2="218" y2="56"/>
+    </g>
+    <g fill="var(--blue)"><circle cx="184" cy="134" r="3"/><circle cx="296" cy="134" r="3"/><circle cx="296" cy="22" r="3"/><circle cx="184" cy="22" r="3"/><circle cx="218" cy="100" r="3"/><circle cx="262" cy="100" r="3"/><circle cx="262" cy="56" r="3"/><circle cx="218" cy="56" r="3"/></g>
+    <g stroke="currentColor" stroke-width="1.6">
+      <line x1="400" y1="14" x2="344.6" y2="110"/>
+      <line x1="344.6" y1="110" x2="455.4" y2="110"/>
+      <line x1="455.4" y1="110" x2="400" y2="14"/>
+      <line x1="400" y1="102" x2="420.8" y2="66"/>
+      <line x1="420.8" y1="66" x2="379.2" y2="66"/>
+      <line x1="379.2" y1="66" x2="400" y2="102"/>
+      <line x1="400" y1="14" x2="420.8" y2="66"/>
+      <line x1="400" y1="14" x2="379.2" y2="66"/>
+      <line x1="344.6" y1="110" x2="379.2" y2="66"/>
+      <line x1="344.6" y1="110" x2="400" y2="102"/>
+      <line x1="455.4" y1="110" x2="400" y2="102"/>
+      <line x1="455.4" y1="110" x2="420.8" y2="66"/>
+    </g>
+    <g fill="var(--blue)"><circle cx="400" cy="14" r="3"/><circle cx="344.6" cy="110" r="3"/><circle cx="455.4" cy="110" r="3"/><circle cx="400" cy="102" r="3"/><circle cx="420.8" cy="66" r="3"/><circle cx="379.2" cy="66" r="3"/></g>
+    <g stroke="currentColor" stroke-width="1.6">
+      <line x1="160" y1="204" x2="95.3" y2="251"/>
+      <line x1="160" y1="204" x2="160" y2="226"/>
+      <line x1="160" y1="226" x2="141.2" y2="246.1"/>
+      <line x1="141.2" y1="246.1" x2="116.3" y2="257.8"/>
+      <line x1="141.2" y1="246.1" x2="150" y2="258.2"/>
+      <line x1="150" y1="258.2" x2="143.8" y2="277.3"/>
+      <line x1="95.3" y1="251" x2="120" y2="327"/>
+      <line x1="95.3" y1="251" x2="116.3" y2="257.8"/>
+      <line x1="116.3" y1="257.8" x2="129.6" y2="281.9"/>
+      <line x1="129.6" y1="281.9" x2="133" y2="309.2"/>
+      <line x1="129.6" y1="281.9" x2="143.8" y2="277.3"/>
+      <line x1="143.8" y1="277.3" x2="160" y2="289"/>
+      <line x1="120" y1="327" x2="200" y2="327"/>
+      <line x1="120" y1="327" x2="133" y2="309.2"/>
+      <line x1="133" y1="309.2" x2="160" y2="304"/>
+      <line x1="160" y1="304" x2="187" y2="309.2"/>
+      <line x1="160" y1="304" x2="160" y2="289"/>
+      <line x1="160" y1="289" x2="176.2" y2="277.3"/>
+      <line x1="200" y1="327" x2="224.7" y2="251"/>
+      <line x1="200" y1="327" x2="187" y2="309.2"/>
+      <line x1="187" y1="309.2" x2="190.4" y2="281.9"/>
+      <line x1="190.4" y1="281.9" x2="203.7" y2="257.8"/>
+      <line x1="190.4" y1="281.9" x2="176.2" y2="277.3"/>
+      <line x1="176.2" y1="277.3" x2="170" y2="258.2"/>
+      <line x1="224.7" y1="251" x2="160" y2="204"/>
+      <line x1="224.7" y1="251" x2="203.7" y2="257.8"/>
+      <line x1="203.7" y1="257.8" x2="178.8" y2="246.1"/>
+      <line x1="178.8" y1="246.1" x2="160" y2="226"/>
+      <line x1="178.8" y1="246.1" x2="170" y2="258.2"/>
+      <line x1="170" y1="258.2" x2="150" y2="258.2"/>
+    </g>
+    <g fill="var(--blue)"><circle cx="160" cy="204" r="3"/><circle cx="95.3" cy="251" r="3"/><circle cx="120" cy="327" r="3"/><circle cx="200" cy="327" r="3"/><circle cx="224.7" cy="251" r="3"/><circle cx="160" cy="226" r="3"/><circle cx="116.3" cy="257.8" r="3"/><circle cx="133" cy="309.2" r="3"/><circle cx="187" cy="309.2" r="3"/><circle cx="203.7" cy="257.8" r="3"/><circle cx="141.2" cy="246.1" r="3"/><circle cx="129.6" cy="281.9" r="3"/><circle cx="160" cy="304" r="3"/><circle cx="190.4" cy="281.9" r="3"/><circle cx="178.8" cy="246.1" r="3"/><circle cx="150" cy="258.2" r="3"/><circle cx="143.8" cy="277.3" r="3"/><circle cx="160" cy="289" r="3"/><circle cx="176.2" cy="277.3" r="3"/><circle cx="170" cy="258.2" r="3"/></g>
+    <g stroke="currentColor" stroke-width="1.6">
+      <line x1="320" y1="202" x2="259.4" y2="307"/>
+      <line x1="259.4" y1="307" x2="380.6" y2="307"/>
+      <line x1="380.6" y1="307" x2="320" y2="202"/>
+      <line x1="320" y1="284" x2="330.4" y2="266"/>
+      <line x1="330.4" y1="266" x2="309.6" y2="266"/>
+      <line x1="309.6" y1="266" x2="320" y2="284"/>
+      <line x1="346.8" y1="256.5" x2="320" y2="241"/>
+      <line x1="320" y1="241" x2="293.2" y2="256.5"/>
+      <line x1="293.2" y1="256.5" x2="293.2" y2="287.5"/>
+      <line x1="293.2" y1="287.5" x2="320" y2="303"/>
+      <line x1="320" y1="303" x2="346.8" y2="287.5"/>
+      <line x1="346.8" y1="287.5" x2="346.8" y2="256.5"/>
+      <line x1="320" y1="202" x2="346.8" y2="256.5"/>
+      <line x1="320" y1="202" x2="320" y2="241"/>
+      <line x1="320" y1="202" x2="293.2" y2="256.5"/>
+      <line x1="259.4" y1="307" x2="293.2" y2="256.5"/>
+      <line x1="259.4" y1="307" x2="293.2" y2="287.5"/>
+      <line x1="259.4" y1="307" x2="320" y2="303"/>
+      <line x1="380.6" y1="307" x2="320" y2="303"/>
+      <line x1="380.6" y1="307" x2="346.8" y2="287.5"/>
+      <line x1="380.6" y1="307" x2="346.8" y2="256.5"/>
+      <line x1="320" y1="284" x2="293.2" y2="287.5"/>
+      <line x1="320" y1="284" x2="320" y2="303"/>
+      <line x1="320" y1="284" x2="346.8" y2="287.5"/>
+      <line x1="330.4" y1="266" x2="346.8" y2="287.5"/>
+      <line x1="330.4" y1="266" x2="346.8" y2="256.5"/>
+      <line x1="330.4" y1="266" x2="320" y2="241"/>
+      <line x1="309.6" y1="266" x2="320" y2="241"/>
+      <line x1="309.6" y1="266" x2="293.2" y2="256.5"/>
+      <line x1="309.6" y1="266" x2="293.2" y2="287.5"/>
+    </g>
+    <g fill="var(--blue)"><circle cx="320" cy="202" r="3"/><circle cx="259.4" cy="307" r="3"/><circle cx="380.6" cy="307" r="3"/><circle cx="346.8" cy="256.5" r="3"/><circle cx="320" cy="241" r="3"/><circle cx="293.2" cy="256.5" r="3"/><circle cx="293.2" cy="287.5" r="3"/><circle cx="320" cy="303" r="3"/><circle cx="346.8" cy="287.5" r="3"/><circle cx="320" cy="284" r="3"/><circle cx="330.4" cy="266" r="3"/><circle cx="309.6" cy="266" r="3"/></g>
+    <g font-size="18" fill="currentColor" text-anchor="middle">
+      <text x="80" y="160">tetraéder</text><text x="240" y="160">kocka</text><text x="400" y="160">oktaéder</text>
+      <text x="160" y="355">dodekaéder</text><text x="320" y="355">ikozaéder</text>
+    </g>
+    <g font-size="16" fill="var(--fg-muted)" text-anchor="middle">
+      <text x="80" y="180">4 – 6 + 4 = 2</text><text x="240" y="180">8 – 12 + 6 = 2</text><text x="400" y="180">6 – 12 + 8 = 2</text>
+      <text x="160" y="376">20 – 30 + 12 = 2</text><text x="320" y="376">12 – 30 + 20 = 2</text>
+    </g>
+  </svg>
+  <figcaption>Az öt szabályos test Schlegel-diagramja (síkrajza). Mindegyiknél a külső lap is a test egy lapja: a dodekaéder rajzán a külső ötszög, az ikozaéder rajzán a külső háromszög.</figcaption>
+</figure>
+
+<p>Az Euler-formula csak azt mutatja meg, hogy <em>legfeljebb</em> ötféle szabályos test lehet. Hogy mind az öt valóban létezik, azt konstrukcióval kell igazolni. A kocka ismert. A kocka négy, páronként nem szomszédos csúcsa szabályos tetraédert alkot (bármely kettő távolsága egy lapátló). A kocka hat lapközéppontja szabályos oktaédert alkot (a szomszédos lapok középpontjainak távolsága mind egyenlő). Az ikozaéder és a dodekaéder megszerkesztése hosszabb; az ikozaéder $12$ csúcsa például elhelyezhető három, páronként merőleges síkban fekvő, közös középpontú, egybevágó téglalap csúcsaiban, ha a téglalapok oldalainak aránya az aranymetszés aránya, $\frac{1 + \sqrt5}{2}$.</p>
+
+<div class="box note" data-title="geometriai érv és kettősség">
+  <p>Ugyanez a $(p, q)$-lista geometriai úton is adódik. Egy szabályos $p$-szög minden szöge $(p - 2)\cdot 180^\circ / p$. Egy konvex poliéder bármely csúcsában a csúcsba befutó lapok ott lévő szögeinek összege $360^\circ$-nál kisebb (ha „kiterítjük” a csúcs körüli lapokat a síkba, rés marad). Így $q \cdot (p - 2)\cdot 180^\circ / p \lt 360^\circ$, ami átrendezve éppen $\frac1p + \frac1q \gt \frac12$. A táblázatban a $(p, q)$ és a $(q, p)$ pár egymás <strong>duálisa</strong>: a lapok középpontjait a szomszédos lapoknál összekötve a kocka oktaédert, a dodekaéder ikozaédert ad (és fordítva), a tetraéder pedig önmagát.</p>
+</div>
+
+<h2>Kuratowski tétele</h2>
+<p>Láttuk, hogy a $K_5$ és a $K_{3,3}$ nem síkgráf. Nyilvánvaló, hogy egy síkgráf minden részgráfja (néhány csúcs és él elhagyásával kapott gráf) is síkgráf: a rajzból egyszerűen kiradírozzuk a fölösleges részeket. Tehát ha egy gráf részgráfként tartalmazza a $K_5$-öt vagy a $K_{3,3}$-at, akkor nem síkgráf. De ennél kicsit több is igaz.</p>
+
+<div class="box def" data-title="felosztás">
+  <p>Egy gráf <strong>felosztása</strong> úgy keletkezik, hogy néhány élét egy-egy útra cseréljük, vagyis az élekre új, másodfokú csúcsokat „fűzünk fel”.</p>
+</div>
+
+<figure class="svg small">
+  <svg viewBox="0 0 360 150" role="img" aria-label="Bal oldalon a K4, jobb oldalon egy felosztása: néhány élén új, üres karikával jelölt másodfokú csúcsok">
+    <g stroke="currentColor" stroke-width="2" fill="none">
+      <polygon points="80,15 15,135 145,135"/><line x1="80" y1="15" x2="80" y2="95"/><line x1="15" y1="135" x2="80" y2="95"/><line x1="145" y1="135" x2="80" y2="95"/>
+      <polygon points="280,15 215,135 345,135"/><line x1="280" y1="15" x2="280" y2="95"/><line x1="215" y1="135" x2="280" y2="95"/><line x1="345" y1="135" x2="280" y2="95"/>
+    </g>
+    <g fill="var(--blue)">
+      <circle cx="80" cy="15" r="5"/><circle cx="15" cy="135" r="5"/><circle cx="145" cy="135" r="5"/><circle cx="80" cy="95" r="5"/>
+      <circle cx="280" cy="15" r="5"/><circle cx="215" cy="135" r="5"/><circle cx="345" cy="135" r="5"/><circle cx="280" cy="95" r="5"/>
+    </g>
+    <g fill="var(--bg)" stroke="currentColor" stroke-width="2">
+      <circle cx="247.5" cy="75" r="4.5"/><circle cx="258" cy="135" r="4.5"/><circle cx="302" cy="135" r="4.5"/><circle cx="312.5" cy="115" r="4.5"/>
+    </g>
+  </svg>
+  <figcaption>A $K_4$ és egy felosztása; az új csúcsok üres karikák.</figcaption>
+</figure>
+
+<p>Egy gráf pontosan akkor síkgráf, ha egy felosztása az: az élre felfűzött másodfokú csúcsok a rajzon egyszerűen pontok a görbén, amelyeket hozzá is vehetünk, el is hagyhatunk. Ezért ha egy gráf részgráfként tartalmazza a $K_5$ vagy a $K_{3,3}$ egy felosztását, akkor nem síkgráf. A meglepő az, hogy ez a <em>megfordítva</em> is igaz.</p>
+
+<div class="box thm" data-title="Kuratowski-tétel, 1930 – bizonyítás nélkül">
+  <p>Egy gráf pontosan akkor síkbarajzolható, ha nem tartalmaz részgráfként sem $K_5$-öt, sem $K_{3,3}$-at, sem ezek egyikének felosztását.</p>
+</div>
+
+<p>A tétel nehezebb iránya (hogy a két „tiltott” gráf hiánya elég a síkbarajzolhatósághoz) jóval túlmegy ezen a leckén. Versenyfeladatokban a könnyű irány használatos: ha egy gráfban megtaláljuk a $K_{3,3}$ vagy a $K_5$ egy felosztását, akkor nem síkgráf. A gyakorlatban viszont legtöbbször az élszám-becslés a gyorsabb út. Érdekes következtetés: a 7. feladat Petersen-gráfja nem síkgráf, és minden csúcsa harmadfokú. A $K_5$ egy felosztásához öt legalább negyedfokú csúcs kellene, ezért a Kuratowski-tétel szerint a Petersen-gráf a $K_{3,3}$ egy felosztását tartalmazza.</p>
+
+<h2>Kidolgozott példák</h2>
+
+<div class="box example" data-title="háromszöglap vagy harmadfokú csúcs">
+  <p><strong>Feladat.</strong> Bizonyítsuk be, hogy minden konvex poliédernek van háromszög alakú lapja vagy harmadfokú csúcsa (olyan csúcs, ahol pontosan $3$ él találkozik)!</p>
+  <p><strong>Hogyan jöhetünk rá?</strong> Az állítás tagadása két egyenlőtlenség: minden lap legalább négyszög, és minden csúcs legalább negyedfokú. Mindkettőt a kettős leszámlálással az élszámra fordíthatjuk le, és az Euler-formula „ellenőrzi”, hogy összefér-e.</p>
+  <p><strong>Megoldás.</strong> Tegyük fel indirekt, hogy minden lap foka legalább $4$ és minden csúcs foka legalább $4$. Ekkor
+  $$2e = \sum_L d(L) \ge 4l, \qquad 2e = \sum_v d(v) \ge 4c,$$
+  így $l \le \frac e2$ és $c \le \frac e2$. Ebből
+  $$c - e + l \le \frac e2 - e + \frac e2 = 0 \lt 2,$$
+  ami ellentmond az Euler-formulának. $\blacksquare$</p>
+  <p><strong>Mire figyeljünk?</strong> Az állítás éles abban az értelemben, hogy egyik feltétel sem hagyható el: a kockának nincs háromszöglapja (de minden csúcsa harmadfokú), az oktaédernek nincs harmadfokú csúcsa (de minden lapja háromszög).</p>
+</div>
+
+<div class="box example" data-title="a focilabda ötszögei">
+  <p><strong>Feladat.</strong> Egy konvex poliéder minden lapja ötszög vagy hatszög, és minden csúcsában pontosan három él találkozik. Hány ötszögű lapja van?</p>
+  <p><strong>Hogyan jöhetünk rá?</strong> Három ismeretlen helyett négy van: $c$, $e$ és a lapok két fajtája, $f_5$ és $f_6$. Három egyenletünk van (Euler és a két kettős leszámlálás), tehát nem minden határozható meg – de lehet, hogy éppen a kérdezett mennyiség igen. Próbáljunk olyan kombinációt keresni, amelyből $c$, $e$ és $f_6$ kiesik.</p>
+  <p><strong>Megoldás.</strong> A feltételek:
+  $$\begin{gathered}l = f_5 + f_6, \qquad 3c = 2e,\\ 5f_5 + 6f_6 = 2e.\end{gathered}$$
+  Szorozzuk az Euler-formulát $6$-tal: $6c - 6e + 6l = 12$. Itt $6c = 4e$, így $6l - 2e = 12$, azaz
+  $$6f_5 + 6f_6 - (5f_5 + 6f_6) = 12,$$
+  vagyis $f_5 = 12$.
+  Az ötszögek száma tehát mindig pontosan $12$, a hatszögeké viszont nincs meghatározva. $\blacksquare$</p>
+  <p><strong>Megjegyzés.</strong> A dodekaéderben $f_6 = 0$; a klasszikus focilabda (a csonka ikozaéder) $12$ ötszögből és $20$ hatszögből áll. A szén $\mathrm{C}_{60}$ molekulája (fullerén) ugyanilyen szerkezetű: a $60$ szénatom a csúcsokban ül. A $6$-tal való szorzás ötlete a hatszögek „semlegességéből” jön: egy hatszögű lap $6l - 2e$-hez $6 - 6 = 0$-t ad hozzá.</p>
+</div>
+
+<div class="box example" data-title="az átlók feldarabolják a sokszöget">
+  <p><strong>Feladat.</strong> Egy konvex $n$-szög ($n \ge 4$) összes átlóját meghúzzuk; tudjuk, hogy semelyik három átló nem megy át egy ponton. Hány részre vágják az átlók a sokszöget?</p>
+  <p><strong>Hogyan jöhetünk rá?</strong> A rajz egy síkba rajzolt gráf, ha a metszéspontokat is csúcsnak tekintjük. A csúcsok és az élek száma könnyen összeszámolható, a lapokat pedig az Euler-formula adja.</p>
+  <p><strong>Megoldás.</strong> Két átló pontosan akkor metszi egymást a sokszög belsejében, ha a négy végpontjuk különböző, és a sokszög kerületén váltakozva követik egymást. Bármely $4$ csúcs egy konvex négyszöget alkot, amelynek két átlója pontosan egyszer metszi egymást; így a metszéspontok és a csúcsnégyesek kölcsönösen egyértelműen megfelelnek egymásnak, a metszéspontok száma $\binom n4$. A gráf csúcsai a sokszög csúcsai és a metszéspontok:
+  $$c = n + \binom n4.$$
+  A fokszámok: a sokszög minden csúcsából $2$ oldal és $n - 3$ átló indul, ez $n - 1$ él; minden metszéspont negyedfokú (két átló halad át rajta). A kézfogás-lemma szerint
+  $$2e = n(n - 1) + 4\binom n4,$$
+  azaz
+  $$e = \binom n2 + 2\binom n4.$$
+  A gráf összefüggő, így az Euler-formula szerint $l = e - c + 2$. Ebből egy lap a sokszögön kívüli külső lap, a többi a sokszög darabja:
+  $$\begin{aligned}l - 1 &= e - c + 1\\ &= \binom n2 + 2\binom n4 - n - \binom n4 + 1\\ &= \binom n4 + \binom{n-1}{2}.\end{aligned}$$
+  Itt felhasználtuk, hogy
+  $$\begin{aligned}\binom n2 - n + 1 &= \frac{n^2 - 3n + 2}{2}\\ &= \frac{(n-1)(n-2)}{2}\\ &= \binom{n-1}2.\end{aligned}$$ Például a hatszöget $\binom 64 + \binom 52 = 15 + 10 = 25$ részre vágják az átlói. $\blacksquare$</p>
+  <p><strong>Mire figyeljünk?</strong> A külső lapot ne felejtsük el levonni! Ellenőrzés kis esetekre: $n = 4$-re $1 + 3 = 4$ rész (a négyszöget két átlója négy háromszögre vágja), $n = 5$-re $5 + 6 = 11$ rész.</p>
+</div>
+
+<div class="box example" data-title="nincs olyan síkgráf, amelynek minden csúcsa hatodfokú">
+  <p><strong>Feladat.</strong> Lehet-e egy síkgráf minden csúcsának foka $6$?</p>
+  <p><strong>Megoldás.</strong> Nem. Egy ilyen gráfban legalább $7$ csúcs van, és $2e = 6c$, azaz $e = 3c \gt 3c - 6$. Ez ellentmond az élszám-becslésnek. (Ugyanez következik abból is, hogy minden síkgráfnak van legfeljebb ötödfokú csúcsa.) Végtelen gráfra viszont nem igaz: a sík szabályos háromszögrácsában minden csúcs hatodfokú – a véges sok csúcs tehát lényeges feltétel. $\blacksquare$</p>
+</div>
+
+<h2>Gyakori hibák</h2>
+<div class="box warn">
+  <ul>
+    <li><strong>A rajz és a gráf összekeverése.</strong> Ha egy rajzban van keresztezés, attól a gráf még lehet síkgráf (lásd a $K_4$-et). A „nem síkgráf” állítást mindig <em>minden</em> rajzra kell bizonyítani – ezt teszi az élszám-becslés.</li>
+    <li><strong>Az Euler-formula összefüggő gráfokra szól.</strong> $k$ komponens esetén $c - e + l = 1 + k$.</li>
+    <li><strong>Az $e \le 3c - 6$ feltételei.</strong> Egyszerű gráf kell (többszörös élekkel tetszőlegesen sok él rajzolható két csúcs közé), és legalább $3$ csúcs ($c = 2$, $e = 1$ esetén $1 \gt 0$). A becslés nem elégséges feltétel: a $K_{3,3}$ teljesíti, mégsem síkgráf.</li>
+    <li><strong>A lap fokának számolása.</strong> Ha egy él mindkét oldalán ugyanaz a lap van (például egy levélhez vezető élnél), az élt a lap fokában kétszer kell számolni; csak így igaz a $\sum d(L) = 2e$ összefüggés.</li>
+    <li><strong>Az ötszíntétel „rövidített” bizonyítása.</strong> Nem elég azt mondani, hogy „$v$ öt szomszédját átszínezzük”: ha egy szomszédot átszínezünk, ütközhet a saját szomszédaival. A Kempe-láncon való csere azért működik, mert a lánc egészét cseréljük, és a síkbarajzolhatóság garantálja, hogy a két lánc nem fonódhat egymásba.</li>
+    <li><strong>Nem konvex testek.</strong> A poliéderformulát lyukas testekre nem szabad alkalmazni (képkeret: $c - e + l = 0$).</li>
+  </ul>
+</div>
+
+<h2>Feladatok</h2>
+
+<div class="exercise" data-difficulty="1">
+  <p>Egy konvex poliédernek $12$ csúcsa és $30$ éle van. Hány lapja van?</p>
+  <div class="check" data-answer="20" data-label="$l=$"></div>
+  <details class="solution"><p>Az Euler-féle poliéderformula szerint $l = 2 - c + e = 2 - 12 + 30 = 20$. Ilyen test például az ikozaéder.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="1">
+  <p>Melyik gráf síkbarajzolható? (Több helyes válasz is lehet.)</p>
+  <ul class="mc">
+    <li data-correct>$K_4$</li>
+    <li>$K_5$</li>
+    <li data-correct>a $K_5$-ből egy él elhagyásával kapott gráf</li>
+    <li>$K_{3,3}$</li>
+    <li data-correct>$K_{2,4}$</li>
+    <li data-correct>a kocka élhálójának gráfja</li>
+  </ul>
+  <details class="solution">
+    <p>A $K_4$-et láttuk háromszöggel és belső csúccsal. A $K_5$ és a $K_{3,3}$ nem síkgráf (élszám-becslés).</p>
+    <p>A $K_5$-ből hagyjuk el a $DE$ élt. Rajzoljuk le az $ABC$ háromszöget, $D$-t tegyük a belsejébe, és kössük $A$-hoz, $B$-hez, $C$-hez; $E$-t tegyük a háromszögön kívülre, és kössük szintén $A$-hoz, $B$-hez, $C$-hez (a háromszög mindhárom csúcsa a külső lapon van, így ez keresztezés nélkül megy). Ez $9$ él, keresztezés nélkül.</p>
+    <p>A $K_{2,4}$: tegyük a négy csúcsú osztályt egy függőleges egyenesre, a két csúcsú osztály egyik tagját tőle balra, a másikat jobbra; a balról, illetve jobbról induló szakaszok nem keresztezik egymást. A kocka gráfját a Schlegel-diagram rajzolja síkba (két egymásba rajzolt négyzet, a megfelelő csúcsok összekötve).</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Egy síkgráf minden csúcsának foka legalább $5$. Legalább hány csúcsa van?</p>
+  <div class="check" data-answer="12" data-label="$c\ge$"></div>
+  <details class="hint"><p>Írd fel a kézfogás-lemmát és az élszám-becslést egymás mellé!</p></details>
+  <details class="solution">
+    <p>Mivel van (legalább) ötödfokú csúcs, és annak legalább $5$ szomszédja van, $c \ge 6 \ge 3$, így alkalmazható az élszám-becslés: $5c \le \sum d(v) = 2e \le 6c - 12$, ahonnan $c \ge 12$.</p>
+    <p>A $12$ el is érhető: az ikozaéder gráfja síkgráf ($12$ csúccsal), és minden csúcsa ötödfokú. Tehát a válasz $12$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Legfeljebb hány éle lehet egy $8$ csúcsú, síkbarajzolható páros gráfnak?</p>
+  <div class="check" data-answer="12" data-label="$e_{\max}=$"></div>
+  <details class="solution">
+    <p><strong>Felső becslés.</strong> Páros gráfban nincs páratlan kör, így háromszög sem, ezért a háromszögmentes síkgráfokra vonatkozó becslés szerint $e \le 2 \cdot 8 - 4 = 12$.</p>
+    <p><strong>Példa.</strong> A kocka gráfja síkgráf, $8$ csúcsa és $12$ éle van, és páros: a felső lap négy csúcsát színezzük felváltva fehérre és feketére, az alsó lap minden csúcsa pedig kapja a fölötte lévővel ellentétes színt. Ekkor minden él (a felső és az alsó lap élei, valamint a függőleges élek is) két különböző színű csúcsot köt össze. Így a maximum $12$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="bizonyítás">
+  <p>Bizonyítsd be, hogy ha egy $k$ komponensű gráfot síkba rajzolunk, és a rajznak $c$ csúcsa, $e$ éle és $l$ lapja van, akkor $c - e + l = 1 + k$!</p>
+  <details class="hint"><p>Töröld lépésenként a köréleket és a leveleket, és figyeld, hogyan változik $c - e + l$ és a komponensek száma!</p></details>
+  <details class="solution">
+    <p>Kövessük az Euler-formula bizonyítását, és figyeljük a $c - e + l$ mennyiséget és a $k$ komponensszámot!</p>
+    <ul>
+      <li>Ha egy körön lévő élt törlünk, $e$ és $l$ is $1$-gyel csökken (az élek törléséről szóló lemma), $c - e + l$ tehát nem változik. A komponensek száma sem változik, mert a kör többi éle a két végpontot továbbra is összeköti.</li>
+      <li>Ha egy levelet és az élét töröljük, $c$ és $e$ is $1$-gyel csökken, $l$ nem változik (lemma); így $c - e + l$ nem változik. A komponensek száma sem, mert a levél komponensében a levél szomszédja megmarad.</li>
+    </ul>
+    <p>Töröljünk köréleket, amíg van kör, utána leveleket, amíg van él. (Ha nincs kör, minden komponens fa, és egy legalább kétcsúcsú fának van levele.) A végén $k$ izolált pont marad: $c = k$, $e = 0$, és a sík maradéka egyetlen lap, $l = 1$. Ekkor $c - e + l = k + 1$, és mivel ez a mennyiség a törlések során nem változott, az eredeti rajzra is $c - e + l = 1 + k$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Egy konvex poliéder minden csúcsában pontosan három él találkozik, és minden lapja négyszög vagy hatszög. Hány négyszögű lapja van?</p>
+  <div class="check" data-answer="6" data-label="$f_4=$"></div>
+  <details class="solution">
+    <p>Legyen $f_4$ a négyszögek, $f_6$ a hatszögek száma. Ekkor $3c = 2e$ és $4f_4 + 6f_6 = 2e$. Az Euler-formula $6$-szorosa: $6c - 6e + 6l = 12$; itt $6c = 4e$, így $6l - 2e = 12$, azaz
+    $$6f_4 + 6f_6 - 4f_4 - 6f_6 = 2f_4 = 12,$$
+    vagyis $f_4 = 6$.
+    Példa: a kocka ($f_6 = 0$), illetve a csonka oktaéder ($6$ négyzet és $8$ szabályos hatszög; az oktaéder csúcsait „levágva” kapjuk).</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="bizonyítás">
+  <p>A <strong>Petersen-gráf</strong> csúcsai az $\{1, 2, 3, 4, 5\}$ halmaz kételemű részhalmazai, és két csúcs akkor szomszédos, ha a két részhalmaz diszjunkt. Bizonyítsd be, hogy a Petersen-gráf nem síkgráf!</p>
+  <details class="hint"><p>Mutasd meg, hogy nincs benne $3$ és $4$ hosszú kör, és ebből vezess le élszám-becslést!</p></details>
+  <details class="solution">
+    <p><strong>Adatok.</strong> $c = \binom52 = 10$. Egy kételemű részhalmazzal a maradék $3$ elemből képzett $\binom32 = 3$ részhalmaz diszjunkt, így minden fok $3$, és $e = \frac{10 \cdot 3}{2} = 15$.</p>
+    <p><strong>Nincs rövid kör.</strong> Háromszög három páronként diszjunkt kételemű halmaz lenne, ehhez $6$ elem kellene. Négy hosszú kör: $A, B, C, D$, ahol $A \cap B = B \cap C = C \cap D = D \cap A = \emptyset$. Az $A$ és $C$ különböző kételemű részhalmazai $B$ háromelemű komplementerének, így $|A \cup C| = 3$. A $B$ és $D$ is diszjunkt $A$-tól és $C$-től, tehát részhalmaza az $A \cup C$ kételemű komplementerének, ezért $B = D$ – ellentmondás.</p>
+    <p><strong>Lapok foka.</strong> Tegyük fel, hogy a gráf síkba rajzolható (összefüggő, mert két csúcs vagy szomszédos, vagy van közös szomszédjuk: két, egy közös elemű halmaz, pl. $\{1,2\}$ és $\{1,3\}$, mindketten diszjunktak a $\{4,5\}$-től). A lemma szerint minden lap foka legalább $4$, mert nincs háromszög. Ha egy lap foka $4$, a körüljárás $u, v, w, x, u$. Ha a négy csúcs különböző, ez $4$ hosszú kör, ami nincs. Ha nem különbözők, akkor (mivel a sétában szomszédos csúcsok különbözők) $u = w$ vagy $v = x$; például $u = w$ esetén a séta $u$-ból $v$-be megy, és onnan ugyanazon az élen fordul vissza. A körüljárás azonban csak levélben fordul vissza, itt pedig minden fok $3$. Tehát minden lap foka legalább $5$.</p>
+    <p><strong>Ellentmondás.</strong> $2e = \sum d(L) \ge 5l$, így $l \le 6$. Az Euler-formula szerint viszont $l = e - c + 2 = 15 - 10 + 2 = 7$. Ellentmondás, tehát a Petersen-gráf nem síkgráf.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>A síkon $10$ egyenest veszünk fel úgy, hogy semelyik kettő nem párhuzamos, és semelyik három nem megy át egy ponton. Hány részre osztják a síkot? Oldd meg a feladatot az Euler-formulával, általános $n$-re!</p>
+  <div class="check" data-answer="56"></div>
+  <details class="hint"><p>Az egyenesek végtelenek, ezért nem alkotnak gráfot. Rajzolj egy nagy kört, amelynek belsejében minden metszéspont benne van, és a gráfot a körön belül nézd!</p></details>
+  <details class="solution">
+    <p>Az $n = 1$ eset nyilvánvaló ($2$ rész); legyen tehát $n \ge 2$ egyenesünk. Vegyünk fel egy olyan $K$ kört, amelynek belsejében mind a $\binom n2$ metszéspont benne van. Minden egyenes $2$ pontban metszi $K$-t. Tekintsük azt a síkba rajzolt gráfot, amelynek csúcsai a metszéspontok és a $K$-n lévő $2n$ pont, élei az egyenesek $K$-n belüli darabjai és a $K$ körívei.</p>
+    <ul>
+      <li>$c = \binom n2 + 2n$. (Mivel $n \ge 2$, minden egyenes $K$-n belüli szakaszán van metszéspont, így nincs két csúcs között két él: a gráf egyszerű.)</li>
+      <li>Minden egyenes $K$-n belüli szakaszán $n - 1$ metszéspont és $2$ végpont van, ezek $n$ élre vágják: ez $n^2$ él. A $K$-t a $2n$ pont $2n$ ívre vágja. Tehát $e = n^2 + 2n$.</li>
+      <li>A gráf összefüggő (a $K$ kör mindent összeköt), így $l = e - c + 2 = n^2 - \binom n2 + 2$.</li>
+    </ul>
+    <p>Egy lap a $K$-n kívüli rész. A sík minden része a $K$ kör belsejében pontosan egy lapot alkot (minden rész félsíkok közös része, tehát konvex, így a körlappal vett közös része is konvex, tehát összefüggő; és nem üres, mert minden rész határán van metszéspont – a határ nem állhat egyetlen egyenesből, hiszen egy egyenes bármelyik oldali félsíkjába belemetsz a többi egyenes –, a metszéspontok pedig mind a körön belül vannak). A részek száma tehát
+    $$\begin{aligned}l - 1 &= n^2 - \frac{n(n-1)}{2} + 1\\ &= \frac{n(n+1)}{2} + 1.\end{aligned}$$
+    $n = 10$ esetén $55 + 1 = 56$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="AIME 2022 II/9">
+  <p>Az $\ell_A$ és az $\ell_B$ két különböző párhuzamos egyenes. Az $\ell_A$-n felveszünk $m$ különböző pontot, $A_1, \ldots, A_m$-et, az $\ell_B$-n $n$ különböző pontot, $B_1, \ldots, B_n$-et, és megrajzoljuk mind az $mn$ darab $A_iB_j$ szakaszt. A két egyenes közötti sáv belsejében egyetlen pont sem esik kettőnél több szakaszra. Hány <em>korlátos</em> részre vágja a síkot a két egyenes és a szakaszok rendszere, ha $m = 7$ és $n = 5$? (Ellenőrzésként: $m = 3$, $n = 2$ esetén $8$ korlátos rész van.)</p>
+  <div class="check" data-answer="244"></div>
+  <details class="hint"><p>Mikor metszi egymást két szakasz? Számold meg a metszéspontokat, és tekintsd a rajzot síkgráfnak!</p></details>
+  <details class="solution">
+    <p><strong>Metszéspontok.</strong> Számozzuk a pontokat mindkét egyenesen ugyanabban az irányban haladva. Két szakasz, amelynek van közös végpontja, másutt nem találkozik. Az $A_iB_j$ és az $A_kB_l$ szakasz ($i \lt k$, $j \ne l$) pontosan akkor metszi egymást, ha $j \gt l$, vagyis ha a végpontjaik a két egyenesen „fordított sorrendben” vannak. Így bármely $\{i, k\}$ indexpárhoz és $\{j, l\}$ indexpárhoz a két lehetséges párosítás közül pontosan egy ad metszéspontot, a metszéspontok száma
+    $$X = \binom m2 \binom n2,$$
+    és a feltétel szerint mindegyiken pontosan két szakasz halad át.</p>
+    <p><strong>A gráf.</strong> Csúcsok: az $m + n$ adott pont és az $X$ metszéspont. Élek: a szakaszok darabjai és az egyeneseken a szomszédos adott pontok közötti szakaszok. Egy szakaszt a rajta lévő metszéspontok eggyel több darabra vágják, és minden metszéspont két szakaszon van, ezért a szakaszok $mn + 2X$ élt adnak; az egyenesek $(m - 1) + (n - 1)$ élt. A gráf összefüggő (minden $A_i$ össze van kötve $B_1$-gyel, és minden $B_j$ $A_1$-gyel), így az Euler-formula szerint
+    $$\begin{aligned}l &= e - c + 2\\ &= (mn + 2X + m + n - 2)\\ &\quad - (m + n + X) + 2\\ &= mn + X.\end{aligned}$$</p>
+    <p><strong>Korlátos részek.</strong> Az egész rajz az $A_1A_mB_nB_1$ trapézban van, amelynek oldalai a gráf élei. A trapézon belüli lapok éppen a keresett korlátos részek; a trapézon kívüli rész a gráf külső lapja (a teljes egyenesek ezt csak nem korlátos részekre vágják). A korlátos részek száma tehát
+    $$mn + \binom m2 \binom n2 - 1.$$
+    Ellenőrzés: $m = 3$, $n = 2$ esetén $6 + 3 \cdot 1 - 1 = 8$. A kérdezett esetben $35 + 21 \cdot 10 - 1 = 244$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="AIME 1993/10">
+  <p>Egy konvex poliédernek $32$ lapja van, és mindegyik lapja háromszög vagy ötszög. Mind a $c$ csúcsában ugyanannyi, $T$ darab háromszöglap és $P$ darab ötszöglap találkozik. Mennyi $100P + 10T + c$?</p>
+  <div class="check" data-answer="250"></div>
+  <details class="hint"><p>Fejezd ki $e$-t és $c$-t a háromszöglapok $t$ számával, majd számold meg a (csúcs, lap) illeszkedéseket kétféleképpen!</p></details>
+  <details class="solution">
+    <p>Legyen $t$ a háromszöglapok, $p$ az ötszöglapok száma, és $d = T + P$ az egy csúcsban találkozó lapok száma; itt $d \ge 3$. Ekkor $t + p = 32$, és a lapok felől számolva
+    $$\begin{aligned}2e &= 3t + 5p = 3t + 5(32 - t)\\ &= 160 - 2t,\end{aligned}$$
+    azaz $e = 80 - t$. Az Euler-formula szerint $c = e - l + 2 = 50 - t$.</p>
+    <p>Számoljuk meg a (csúcs, lap) párokat, ahol a csúcs a lap egyik csúcsa: a lapok felől ez $3t + 5p = 2e$, a csúcsok felől $dc$. Tehát
+    $$\begin{gathered}d(50 - t) = 2(80 - t),\\ \text{azaz}\quad t = 50 - \frac{60}{d - 2}.\end{gathered}$$
+    A $0 \le t \le 32$ feltételből $\frac{60}{d-2} \ge 18$, így $d \le 5$, és $\frac{60}{d-2} \le 50$, így $d \ge 4$. Ha $d = 5$, akkor $t = 30$ és $c = 20$; a (csúcs, háromszöglap) párokat kétféleképpen számolva $Tc = 3t$, de $T = \frac{90}{20}$ nem egész – lehetetlen. Marad $d = 4$: ekkor $t = 20$, $p = 12$, $c = 30$, és
+    $$T = \frac{3t}{c} = 2, \qquad P = \frac{5p}{c} = 2.$$
+    A keresett érték $100 \cdot 2 + 10 \cdot 2 + 30 = 250$.</p>
+    <p><strong>Megjegyzés.</strong> Ilyen test létezik: az ikozidodekaéder, amelynek minden csúcsában két háromszög és két ötszög váltakozik. Vegyük észre, hogy a megoldáshoz nem kellett tudni, hogy a lapok szabályosak-e.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="3">
+  <p>Legalább hány keresztezés van a $K_6$ teljes gráf bármely lerajzolásában? (Feltesszük, hogy a rajzon minden keresztezésben pontosan két él metszi egymást.) Mutass is olyan rajzot, amelyben ennyi van!</p>
+  <div class="check" data-answer="3"></div>
+  <details class="hint"><p>Minden keresztezés megszüntethető egy él törlésével.</p></details>
+  <details class="solution">
+    <p><strong>Alsó becslés.</strong> Legyen egy rajzon $k$ keresztezés. Minden keresztezésből töröljük az egyik résztvevő élt (ugyanaz az él több keresztezést is megszüntethet). Legfeljebb $k$ él törlése után keresztezés nélküli rajzot kapunk, vagyis egy $6$ csúcsú, legalább $15 - k$ élű síkgráfot. Az élszám-becslés szerint $15 - k \le 3 \cdot 6 - 6 = 12$, tehát $k \ge 3$.</p>
+    <p>Általában ugyanígy: egy $c \ge 3$ csúcsú, $e$ élű egyszerű gráf bármely rajzán legalább $e - 3c + 6$ keresztezés van.</p>
+    <p><strong>Konstrukció.</strong> Rajzoljunk egy nagy $A_1A_2A_3$ háromszöget, és a belsejébe egy vele azonos állású kis $B_1B_2B_3$ háromszöget (közös középponttal, $B_i$ az $A_i$ felé esik). Húzzuk be egyenes szakaszokkal mind a $15$ élt. A két háromszög oldalai és az $A_iB_i$ „sugár”-élek egymást nem keresztezik; az $A_iB_j$ ($i \ne j$) élek közül pontosan az $A_1B_2$ és $A_2B_1$, az $A_2B_3$ és $A_3B_2$, valamint az $A_3B_1$ és $A_1B_3$ pár keresztezi egymást (mindegyik pár a két háromszög közötti trapézban). Ez pontosan $3$ keresztezés, tehát a válasz $3$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="bizonyítás">
+  <p>Bizonyítsd be, hogy ha egy síkgráfban nincs háromszög, akkor csúcsai kiszínezhetők $4$ színnel (anélkül, hogy a négyszíntételt felhasználnánk)!</p>
+  <details class="solution">
+    <p><strong>Van legfeljebb harmadfokú csúcs.</strong> Ha $c \le 2$, ez nyilvánvaló. Ha $c \ge 3$, a háromszögmentes élszám-becslés szerint $\sum d(v) = 2e \le 4c - 8 \lt 4c$, tehát a fokszámok átlaga $4$-nél kisebb, így van legfeljebb $3$-adfokú csúcs.</p>
+    <p><strong>Indukció a csúcsszámra.</strong> $c \le 4$ esetén minden csúcs külön színt kaphat. Legyen $c \gt 4$, és $v$ legfeljebb harmadfokú csúcs. A $G - v$ gráf is háromszögmentes síkgráf, így az indukciós feltevés szerint $4$ színnel jól színezhető. A $v$ legfeljebb $3$ szomszédja legfeljebb $3$ színt használ, a negyediket $v$ kaphatja.</p>
+    <p><strong>Megjegyzés.</strong> Grötzsch tétele (1959) szerint háromszögmentes síkgráfhoz $3$ szín is elég, de ennek bizonyítása sokkal nehezebb.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="bizonyítás">
+  <p>Egy síkgráf minden csúcsának foka legalább $3$. Bizonyítsd be, hogy legalább $4$ olyan csúcsa van, amelynek foka legfeljebb $5$! Mutasd meg, hogy a $4$ nem javítható!</p>
+  <details class="hint"><p>Vizsgáld a $\sum_v \bigl(6 - d(v)\bigr)$ összeget!</p></details>
+  <details class="solution">
+    <p>Mivel van legalább harmadfokú csúcs, $c \ge 4$, és alkalmazható az élszám-becslés:
+    $$\begin{aligned}\sum_v \bigl(6 - d(v)\bigr) &= 6c - 2e\\ &\ge 6c - 2(3c - 6) = 12.\end{aligned}$$
+    A legalább hatodfokú csúcsok ebben az összegben nempozitív taggal szerepelnek, a $3$, $4$ vagy $5$ fokú csúcsok pedig legfeljebb $6 - 3 = 3$-mal. Ha legfeljebb $3$ olyan csúcs volna, amelynek foka legfeljebb $5$, az összeg legfeljebb $3 \cdot 3 = 9 \lt 12$ lenne. Tehát legalább $4$ ilyen csúcs van.</p>
+    <p>A $4$ nem javítható: a $K_4$ (a tetraéder gráfja) síkgráf, minden csúcsa harmadfokú, és csak $4$ csúcsa van.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="klasszikus">
+  <p>Bizonyítsd be, hogy minden konvex poliédernek van két lapja, amelyeknek ugyanannyi oldaluk van!</p>
+  <details class="hint"><p>Nézd a legtöbb oldalú lapot és a szomszédait!</p></details>
+  <details class="solution">
+    <p>Legyen $L$ a legtöbb oldalú lap (egy ilyen biztosan van, hiszen véges sok lap van), oldalainak száma $m$. Az $L$ mind az $m$ oldala egy-egy élt jelent, és minden él pontosan két lapnak oldala; így minden oldala mentén $L$-hez csatlakozik egy másik lap. Ez az $m$ lap páronként különböző, mert két lapnak legfeljebb egy közös éle lehet. Mindegyiknek legalább $3$ és – $L$ választása miatt – legfeljebb $m$ oldala van. Így $m$ lap oldalszáma a $3, 4, \ldots, m$ értékek közül kerül ki, ez $m - 2$ lehetőség. A skatulya-elv szerint két szomszédnak ugyanannyi oldala van.</p>
+    <p><strong>Megjegyzés.</strong> Ehhez a feladathoz nem kell az Euler-formula – csak a konvex poliéder két alaptulajdonsága. Ezek lényegesek: ha két lapnak két közös éle is lehetne, a szomszédok nem feltétlenül volnának különbözők.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="bizonyítás">
+  <p>Jelölje $f_k$ egy konvex poliéder $k$ oldalú lapjainak számát. Bizonyítsd be, hogy
+  $$3f_3 + 2f_4 + f_5 \ge 12.$$
+  Legalább hány ötszögű lapja van annak a konvex poliédernek, amelynek nincs háromszög- és négyszöglapja?</p>
+  <div class="check" data-answer="12"></div>
+  <details class="hint"><p>Szorozd az Euler-formulát $6$-tal, és használd fel, hogy minden csúcs legalább harmadfokú!</p></details>
+  <details class="solution">
+    <p>A lapok felől $\sum_k k f_k = 2e$ és $\sum_k f_k = l$; a csúcsok felől $2e = \sum d(v) \ge 3c$, mert minden csúcs legalább harmadfokú. Az Euler-formula $6$-szorosából
+    $$\begin{aligned}6l - 2e &= 12 - 6c + 4e\\ &\ge 12 - 6c + 6c = 12.\end{aligned}$$
+    A bal oldal
+    $$\begin{aligned}6l - 2e &= \sum_k (6 - k) f_k\\ &= 3f_3 + 2f_4 + f_5\\ &\quad - \sum_{k \ge 7} (k - 6) f_k.\end{aligned}$$
+    Mivel az utolsó összeg nemnegatív, $3f_3 + 2f_4 + f_5 \ge 12$.</p>
+    <p>Ha $f_3 = f_4 = 0$, akkor $f_5 \ge 12$. Ez éles: a dodekaédernek pontosan $12$ ötszögű lapja van, és más lapja nincs. Tehát a válasz $12$.</p>
+    <p><strong>Megjegyzés.</strong> A becslésből a kidolgozott példa ($f_5 = 12$ a focilabdánál) is visszakapható: ha minden csúcs harmadfokú, a fenti egyenlőtlenség egyenlőség.</p>
+  </details>
+</div>
+
+<div class="box summary">
+  <ul>
+    <li><strong>Síkgráf:</strong> olyan gráf, amely lerajzolható a síkban élkeresztezés nélkül. Egy ilyen rajz a síkot lapokra vágja; a külső lap is lap.</li>
+    <li><strong>Euler-formula:</strong> összefüggő síkgráf bármely rajzára $c - e + l = 2$ (fánál $l = 1$; minden kört bezáró él egy új lapot ad). $k$ komponensre $c - e + l = 1 + k$.</li>
+    <li><strong>Kettős leszámlálás:</strong> $\sum d(v) = 2e$ és $\sum d(L) = 2e$; egyszerű, legalább $3$ csúcsú gráfban minden lap foka legalább $3$ (háromszögmentesben legalább $4$).</li>
+    <li><strong>Élszám-becslés:</strong> $e \le 3c - 6$, háromszögmentes esetben $e \le 2c - 4$. Ebből: a $K_5$ és a $K_{3,3}$ nem síkgráf, és minden síkgráfnak van legfeljebb ötödfokú csúcsa.</li>
+    <li><strong>Színezés:</strong> a legfeljebb ötödfokú csúcsból indukcióval jön a hatszíntétel, Kempe-láncokkal az ötszíntétel. (A négyszíntétel igaz, de nehéz.)</li>
+    <li><strong>Poliéderek:</strong> konvex poliéderre $c - e + l = 2$ (Schlegel-diagram). Szabályos testből pontosan öt van: tetraéder, kocka, oktaéder, dodekaéder, ikozaéder ($\frac1p + \frac1q \gt \frac12$).</li>
+    <li><strong>Kuratowski-tétel:</strong> egy gráf pontosan akkor síkgráf, ha nem tartalmazza a $K_5$ vagy a $K_{3,3}$ felosztását.</li>
+    <li><strong>Módszer:</strong> számoljuk a csúcsokat, éleket, lapokat kétféleképpen, és az Euler-formulát szorozzuk ügyes konstanssal (gyakran $6$-tal).</li>
+  </ul>
+</div>
+
+</main>
+</body>
+</html>

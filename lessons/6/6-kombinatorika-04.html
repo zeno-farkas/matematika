@@ -1,0 +1,976 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Haladó invariánsok és potenciálfüggvények</title>
+<link rel="stylesheet" href="../../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../vendor/jsxgraph/jsxgraph.css">
+<link rel="stylesheet" href="../../assets/css/main.css">
+<script defer src="../../vendor/katex/katex.min.js"></script>
+<script defer src="../../vendor/katex/contrib/auto-render.min.js"></script>
+<script defer src="../../vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../../curriculum/curriculum.js"></script>
+<script defer src="../../assets/js/app.js"></script>
+</head>
+<body data-lesson="6-kombinatorika-04">
+<main class="lesson">
+
+<h1>Haladó invariánsok és potenciálfüggvények</h1>
+<p class="lead">Egy lépésenként változó rendszerről kétféle kérdést szoktunk feltenni: elérhető-e egy adott állapot, és véget ér-e a folyamat. Ebben a leckében az egyszerű összegek és maradékok helyett megszerkesztett mennyiségekkel válaszolunk: szorzatokkal, polinomokkal, súlyozott összegekkel és lexikografikus rendezéssel. Közben a versenymatematika két klasszikusát is megoldjuk: Conway katonáit és az IMO 1986/3 ötszög-feladatát.</p>
+
+<h2>Miért érdekes?</h2>
+<p>Egy végtelen négyzetrácsos táblán egy vízszintes vonal húzódik. A vonal alatt véges sok katona áll, mindegyik a saját mezőjén; a vonal fölött minden mező üres. Egy lépésben egy katona átugorja egy vízszintesen vagy függőlegesen szomszédos társát, és a mögötte lévő <em>üres</em> mezőre érkezik; az átugrott katona kiesik, lekerül a tábláról. (Ez ugyanaz a lépés, mint a magányos táblajátékban, a solitaire-ben.) A kérdés: milyen magasra juthat fel egy katona a vonal fölé?</p>
+<p>Ha kísérletezünk, gyorsan kiderül, hogy a vonal fölötti első sorba $2$, a másodikba $4$, a harmadikba $8$ katonával el lehet jutni. A negyedik sorhoz már $20$ katona kell. És az ötödik sor? Ott a meglepő válasz: <strong>semennyi</strong> katonával sem. Ezt nem lehet kipróbálással igazolni, hiszen a katonák száma és elrendezése tetszőleges. Kell egy mennyiség, amely egyetlen ugrásnál sem nő, a kezdőállásban kisebb, mint amekkora a célban lenne. Ilyet a „katonák száma” vagy „a sorszámok összege” nem ad. A jó mennyiséget a mezők ügyes súlyozásával kapjuk meg. A súlyok az aranymetszés hatványai lesznek, a kezdőállás súlyát pedig egy végtelen mértani sor korlátozza.</p>
+<p>A lecke végére a következő eszközök lesznek a kezünkben:</p>
+<ul>
+  <li><strong>szorzat- és polinominvariáns:</strong> amikor nem az összeg, hanem egy bonyolultabb kifejezés marad változatlan;</li>
+  <li><strong>színezés mod $k$:</strong> amikor a mezők maradékok szerinti „színe” hordozza az invariánst;</li>
+  <li><strong>lexikografikus monovariáns:</strong> amikor egyetlen szám nem csökken, de egy számsorozat „szótári sorrendben” igen;</li>
+  <li><strong>súlyozott invariáns és félinvariáns:</strong> amikor a helyeket súlyozzuk ($2^{-d}$, aranymetszés-hatványok);</li>
+  <li><strong>potenciálfüggvény:</strong> a feladathoz megszerkesztett mennyiség, amelyről eldönthető, hogy a folyamat véget ér-e.</li>
+</ul>
+
+<h2>Ismétlés és új invariánsok</h2>
+<p>Az <a href="../3/3-kombinatorika-04.html">invariánsokról</a> és a <a href="../4/4-kombinatorika-06.html">monovariánsokról</a> szóló leckékben láttuk az alapelvet. Ha egy mennyiség egyetlen megengedett lépésben sem változik (<strong>invariáns</strong>), és a célállapotban más az értéke, mint a kezdőállapotban, akkor a cél elérhetetlen. Ha egy mennyiség egyetlen lépésben sem nő (<strong>monovariáns</strong>), akkor nem érhető el olyan állapot, amelyben nagyobb, mint a kezdőállapotban; ha ráadásul nemnegatív egész, és minden lépésben szigorúan csökken, akkor a folyamat véget ér. Az eddig használt mennyiségek:</p>
+<div class="box note" data-title="az eddigi eszköztár">
+  <ul>
+    <li><strong>összeg</strong> és <strong>maradék mod $m$:</strong> például a számjegyösszeg $9$-es maradéka;</li>
+    <li><strong>paritás</strong> és <strong>sakktábla-színezés:</strong> lehetetlenség bizonyítása két színnel;</li>
+    <li><strong>négyzetösszeg:</strong> kiegyenlítő folyamatokban csökken;</li>
+    <li><strong>„rossz” párok száma:</strong> a parlament-feladatban a házon belüli ellenséges párok száma, rendezésnél az inverziók száma;</li>
+    <li><strong>szorzat:</strong> a <a href="../6/6-logika-01.html">teljes indukcióról szóló leckében</a> az $a + b + ab$ műveletnél a $\prod (1 + x)$ szorzat volt invariáns, mert $a + b + ab + 1 = (a + 1)(b + 1)$.</li>
+  </ul>
+</div>
+<p>Az utolsó példa már túlmutat az egyszerű összegeken. Ezt az irányt visszük tovább.</p>
+
+<div class="box def" data-title="szorzatinvariáns, polinominvariáns">
+  <p>Legyen egy rendszer állapota számokkal leírva (például a táblán álló számok, vagy egy polinom együtthatói).</p>
+  <ul>
+    <li><strong>Szorzatinvariáns</strong>: olyan invariáns, amely $f(x_1) \cdot f(x_2) \cdots f(x_n)$ alakú, ahol $x_1, \dots, x_n$ az állapotot leíró számok, $f$ pedig alkalmasan választott függvény.</li>
+    <li><strong>Polinominvariáns</strong>: olyan invariáns, amely az állapotot leíró számok polinomja, vagyis ezekből összeadással, kivonással és szorzással képzett kifejezés. Például $a^2 + b^2 + c^2 - 2ab - 2bc - 2ca$ vagy $b^2 - 4ac$.</li>
+  </ul>
+</div>
+
+<div class="box method" data-title="hogyan találjunk szorzatinvariánst?">
+  <p>Tegyük fel, hogy a lépés két számot, $a$-t és $b$-t egyetlen $a \ast b$ számra cseréli. Keressünk olyan $f$ függvényt, amelyre</p>
+  $$\begin{gathered} f(a \ast b) = f(a) \cdot f(b) \\ \text{vagy} \\ f(a \ast b) = f(a) + f(b). \end{gathered}$$
+  <p>Az első esetben a táblán álló számokra vett $\prod f(x)$ szorzat, a másodikban a $\sum f(x)$ összeg invariáns. Az $f$ megtalálásához próbáljuk szorzattá alakítani az $a \ast b + c$ vagy $a \ast b - c$ kifejezéseket, ügyesen választott $c$ számmal. Ha két ilyen kifejezés is szorzattá bomlik, a hányadosukat érdemes megnézni.</p>
+</div>
+
+<div class="box example" data-title="törtes művelet a táblán">
+  <p><strong>Feladat.</strong> A táblán a $2, 3, 4, \dots, 10$ számok állnak. Egy lépésben letörlünk két számot, $a$-t és $b$-t, és helyettük felírjuk az $\dfrac{a + b}{1 + ab}$ számot. Nyolc lépés után egyetlen szám marad. Melyik lehet ez?</p>
+  <p><strong>Hogyan jöhetünk rá?</strong> Az összeg nem invariáns, a szorzat sem. A nevezőben $1 + ab$ áll, ezért adjunk $1$-et a kapott számhoz, illetve vonjuk ki $1$-ből. Legyen $s = \frac{a + b}{1 + ab}$:</p>
+  $$\begin{aligned}
+  1 + s &= \frac{1 + ab + a + b}{1 + ab} = \frac{(1 + a)(1 + b)}{1 + ab},\\[2pt]
+  1 - s &= \frac{1 + ab - a - b}{1 + ab} = \frac{(1 - a)(1 - b)}{1 + ab}.
+  \end{aligned}$$
+  <p>Mindkettő szorzattá bomlott, a hányadosukból pedig a zavaró $1 + ab$ kiesik:</p>
+  $$\frac{1 - s}{1 + s} = \frac{1 - a}{1 + a} \cdot \frac{1 - b}{1 + b}.$$
+  <p>Tehát a $g(x) = \frac{1 - x}{1 + x}$ függvénnyel $g(s) = g(a)\,g(b)$, így a táblán álló számok $g$-értékeinek szorzata invariáns. (A táblán mindig pozitív számok állnak, hiszen pozitív $a$, $b$ esetén $s \gt 0$; így egyik nevező sem $0$.)</p>
+  <p><strong>A szorzat értéke.</strong> Kezdetben</p>
+  $$\begin{aligned} \prod_{k=2}^{10} \frac{1 - k}{1 + k} &= (-1)^9 \cdot \frac{1 \cdot 2 \cdots 9}{3 \cdot 4 \cdots 11} \\ &= -\frac{1 \cdot 2}{10 \cdot 11} = -\frac{1}{55}. \end{aligned}$$
+  <p>Ha a végén a $z$ szám marad, akkor $\frac{1 - z}{1 + z} = -\frac{1}{55}$, azaz $55 - 55z = -1 - z$, ahonnan $z = \frac{56}{54} = \frac{28}{27}$.</p>
+  <p><strong>Mire figyeljünk?</strong> A végeredmény a lépések sorrendjétől független, mert a $\frac{1 - z}{1 + z} = c$ egyenletnek egyetlen megoldása van. Az invariáns tehát nemcsak tiltani tud, hanem itt a végállapotot is egyértelműen meghatározza.</p>
+</div>
+
+<p>Polinominvariáns sokszor ott rejtőzik, ahol a lépés egy helyettesítés vagy egy „tükrözés”. A másodfokú egyenletek elméletéből jól ismert mennyiség, a diszkrimináns, maga is az együtthatók polinomja.</p>
+
+<div class="box example" data-title="a diszkrimináns mint invariáns">
+  <p><strong>Feladat.</strong> A táblára felírjuk az $f(x) = x^2 + 4x + 3$ polinomot. Egy lépésben a táblán álló $f(x)$ polinomot lecserélhetjük az</p>
+  $$\begin{gathered} x^2 \cdot f\!\left(1 + \frac1x\right) \\ \text{vagy az} \\ (x - 1)^2 \cdot f\!\left(\frac{1}{x - 1}\right) \end{gathered}$$
+  <p>polinomra. Megkaphatjuk-e így az $x^2 + 10x + 9$ polinomot?</p>
+  <p><strong>A lépések az együtthatókon.</strong> Legyen $f(x) = ax^2 + bx + c$ (az $a = 0$ is megengedett: a lépések közben a főegyüttható eltűnhet). Ekkor</p>
+  $$\begin{aligned}
+  &x^2 f\!\left(1 + \tfrac1x\right) \\
+  &\quad = a(x + 1)^2 + bx(x + 1) + cx^2 \\
+  &\quad = (a + b + c)\,x^2 + (2a + b)\,x + a,\\[6pt]
+  &(x - 1)^2 f\!\left(\tfrac{1}{x - 1}\right) \\
+  &\quad = a + b(x - 1) + c(x - 1)^2 \\
+  &\quad = c\,x^2 + (b - 2c)\,x + (a - b + c).
+  \end{aligned}$$
+  <p><strong>Az invariáns.</strong> Számoljuk ki a $D = b^2 - 4ac$ diszkriminánst mindkét új polinomra! Az első esetben</p>
+  $$\begin{gathered}
+  (2a + b)^2 = 4a^2 + 4ab + b^2,\\
+  4a\,(a + b + c) = 4a^2 + 4ab + 4ac,
+  \end{gathered}$$
+  <p>a kettő különbsége $b^2 - 4ac$. A második esetben</p>
+  $$\begin{gathered}
+  (b - 2c)^2 = b^2 - 4bc + 4c^2,\\
+  4c\,(a - b + c) = 4ac - 4bc + 4c^2,
+  \end{gathered}$$
+  <p>a különbség megint $b^2 - 4ac$. A diszkrimináns tehát egyik lépésben sem változik. Kezdetben $D = 16 - 12 = 4$, az $x^2 + 10x + 9$ polinomé viszont $100 - 36 = 64$. A cél nem érhető el.</p>
+  <p><strong>Hogyan jöhetünk rá?</strong> Az $x \mapsto 1 + \frac1x$ helyettesítés a gyököket egymásba viszi: ha $r$ gyöke a régi polinomnak, akkor $\frac{1}{r - 1}$ gyöke az újnak. A gyökök közötti távolság megváltozik, a főegyüttható is, de a kettő együtt nem. A $D = a^2 (x_1 - x_2)^2$ összefüggés éppen ezt a kettőt kapcsolja össze (a megoldóképletből $x_1 - x_2 = \pm\frac{\sqrt{D}}{a}$, ezért $D = a^2 (x_1 - x_2)^2$). Versenyen persze elég kiszámolni, hogy a $D$ nem változik; a sejtést viszont az ilyen gondolat adja.</p>
+</div>
+
+<p>A harmadik új eszköz a színezés általánosítása. A sakktábla-színezés két színe a mező koordinátáinak összege szerinti paritás volt. Ugyanezt mod $k$ is megtehetjük.</p>
+
+<div class="box def" data-title="színezés mod $k$ mint invariáns">
+  <p>Egy négyzetrács $(x;\,y)$ mezőjének <strong>színe</strong> legyen egy maradék mod $k$, például az $x + y$ összeg $k$-val vett osztási maradéka. Az egyes színű mezőkön álló tárgyak számát $n_0, n_1, \dots, n_{k-1}$ jelöli. Ha a lépések ezeket a számokat csak meghatározott módon változtatják, akkor belőlük képzett mennyiség (például a különbségeik paritása) invariáns lehet. A módszer ereje abban áll, hogy a színezést a lépéshez igazítjuk. A mod $3$ színezésnél például bármely három egymás melletti mező (egy sorban vagy egy oszlopban) három különböző színű.</p>
+</div>
+
+<figure class="svg small">
+  <svg viewBox="0 0 216 218" role="img" aria-label="Hatszor hatos tábla, a mezők színe és felirata az x plusz y hármas maradéka; egy kiemelt sorban három egymás melletti mező három különböző színű">
+    <rect x="24" y="164" width="28" height="28" fill="var(--blue)" fill-opacity="0.28" stroke="currentColor" stroke-opacity="0.35" stroke-width="1"/>
+    <text x="38" y="183" text-anchor="middle" font-size="14" fill="currentColor">0</text>
+    <rect x="52" y="164" width="28" height="28" fill="var(--orange)" fill-opacity="0.28" stroke="currentColor" stroke-opacity="0.35" stroke-width="1"/>
+    <text x="66" y="183" text-anchor="middle" font-size="14" fill="currentColor">1</text>
+    <rect x="80" y="164" width="28" height="28" fill="var(--green)" fill-opacity="0.28" stroke="currentColor" stroke-opacity="0.35" stroke-width="1"/>
+    <text x="94" y="183" text-anchor="middle" font-size="14" fill="currentColor">2</text>
+    <rect x="108" y="164" width="28" height="28" fill="var(--blue)" fill-opacity="0.28" stroke="currentColor" stroke-opacity="0.35" stroke-width="1"/>
+    <text x="122" y="183" text-anchor="middle" font-size="14" fill="currentColor">0</text>
+    <rect x="136" y="164" width="28" height="28" fill="var(--orange)" fill-opacity="0.28" stroke="currentColor" stroke-opacity="0.35" stroke-width="1"/>
+    <text x="150" y="183" text-anchor="middle" font-size="14" fill="currentColor">1</text>
+    <rect x="164" y="164" width="28" height="28" fill="var(--green)" fill-opacity="0.28" stroke="currentColor" stroke-opacity="0.35" stroke-width="1"/>
+    <text x="178" y="183" text-anchor="middle" font-size="14" fill="currentColor">2</text>
+    <rect x="24" y="136" width="28" height="28" fill="var(--orange)" fill-opacity="0.28" stroke="currentColor" stroke-opacity="0.35" stroke-width="1"/>
+    <text x="38" y="155" text-anchor="middle" font-size="14" fill="currentColor">1</text>
+    <rect x="52" y="136" width="28" height="28" fill="var(--green)" fill-opacity="0.28" stroke="currentColor" stroke-opacity="0.35" stroke-width="1"/>
+    <text x="66" y="155" text-anchor="middle" font-size="14" fill="currentColor">2</text>
+    <rect x="80" y="136" width="28" height="28" fill="var(--blue)" fill-opacity="0.28" stroke="currentColor" stroke-opacity="0.35" stroke-width="1"/>
+    <text x="94" y="155" text-anchor="middle" font-size="14" fill="currentColor">0</text>
+    <rect x="108" y="136" width="28" height="28" fill="var(--orange)" fill-opacity="0.28" stroke="currentColor" stroke-opacity="0.35" stroke-width="1"/>
+    <text x="122" y="155" text-anchor="middle" font-size="14" fill="currentColor">1</text>
+    <rect x="136" y="136" width="28" height="28" fill="var(--green)" fill-opacity="0.28" stroke="currentColor" stroke-opacity="0.35" stroke-width="1"/>
+    <text x="150" y="155" text-anchor="middle" font-size="14" fill="currentColor">2</text>
+    <rect x="164" y="136" width="28" height="28" fill="var(--blue)" fill-opacity="0.28" stroke="currentColor" stroke-opacity="0.35" stroke-width="1"/>
+    <text x="178" y="155" text-anchor="middle" font-size="14" fill="currentColor">0</text>
+    <rect x="24" y="108" width="28" height="28" fill="var(--green)" fill-opacity="0.28" stroke="currentColor" stroke-opacity="0.35" stroke-width="1"/>
+    <text x="38" y="127" text-anchor="middle" font-size="14" fill="currentColor">2</text>
+    <rect x="52" y="108" width="28" height="28" fill="var(--blue)" fill-opacity="0.28" stroke="currentColor" stroke-opacity="0.35" stroke-width="1"/>
+    <text x="66" y="127" text-anchor="middle" font-size="14" fill="currentColor">0</text>
+    <rect x="80" y="108" width="28" height="28" fill="var(--orange)" fill-opacity="0.28" stroke="currentColor" stroke-opacity="0.35" stroke-width="1"/>
+    <text x="94" y="127" text-anchor="middle" font-size="14" fill="currentColor">1</text>
+    <rect x="108" y="108" width="28" height="28" fill="var(--green)" fill-opacity="0.28" stroke="currentColor" stroke-opacity="0.35" stroke-width="1"/>
+    <text x="122" y="127" text-anchor="middle" font-size="14" fill="currentColor">2</text>
+    <rect x="136" y="108" width="28" height="28" fill="var(--blue)" fill-opacity="0.28" stroke="currentColor" stroke-opacity="0.35" stroke-width="1"/>
+    <text x="150" y="127" text-anchor="middle" font-size="14" fill="currentColor">0</text>
+    <rect x="164" y="108" width="28" height="28" fill="var(--orange)" fill-opacity="0.28" stroke="currentColor" stroke-opacity="0.35" stroke-width="1"/>
+    <text x="178" y="127" text-anchor="middle" font-size="14" fill="currentColor">1</text>
+    <rect x="24" y="80" width="28" height="28" fill="var(--blue)" fill-opacity="0.28" stroke="currentColor" stroke-opacity="0.35" stroke-width="1"/>
+    <text x="38" y="99" text-anchor="middle" font-size="14" fill="currentColor">0</text>
+    <rect x="52" y="80" width="28" height="28" fill="var(--orange)" fill-opacity="0.28" stroke="currentColor" stroke-opacity="0.35" stroke-width="1"/>
+    <text x="66" y="99" text-anchor="middle" font-size="14" fill="currentColor">1</text>
+    <rect x="80" y="80" width="28" height="28" fill="var(--green)" fill-opacity="0.28" stroke="currentColor" stroke-opacity="0.35" stroke-width="1"/>
+    <text x="94" y="99" text-anchor="middle" font-size="14" fill="currentColor">2</text>
+    <rect x="108" y="80" width="28" height="28" fill="var(--blue)" fill-opacity="0.28" stroke="currentColor" stroke-opacity="0.35" stroke-width="1"/>
+    <text x="122" y="99" text-anchor="middle" font-size="14" fill="currentColor">0</text>
+    <rect x="136" y="80" width="28" height="28" fill="var(--orange)" fill-opacity="0.28" stroke="currentColor" stroke-opacity="0.35" stroke-width="1"/>
+    <text x="150" y="99" text-anchor="middle" font-size="14" fill="currentColor">1</text>
+    <rect x="164" y="80" width="28" height="28" fill="var(--green)" fill-opacity="0.28" stroke="currentColor" stroke-opacity="0.35" stroke-width="1"/>
+    <text x="178" y="99" text-anchor="middle" font-size="14" fill="currentColor">2</text>
+    <rect x="24" y="52" width="28" height="28" fill="var(--orange)" fill-opacity="0.28" stroke="currentColor" stroke-opacity="0.35" stroke-width="1"/>
+    <text x="38" y="71" text-anchor="middle" font-size="14" fill="currentColor">1</text>
+    <rect x="52" y="52" width="28" height="28" fill="var(--green)" fill-opacity="0.28" stroke="currentColor" stroke-opacity="0.35" stroke-width="1"/>
+    <text x="66" y="71" text-anchor="middle" font-size="14" fill="currentColor">2</text>
+    <rect x="80" y="52" width="28" height="28" fill="var(--blue)" fill-opacity="0.28" stroke="currentColor" stroke-opacity="0.35" stroke-width="1"/>
+    <text x="94" y="71" text-anchor="middle" font-size="14" fill="currentColor">0</text>
+    <rect x="108" y="52" width="28" height="28" fill="var(--orange)" fill-opacity="0.28" stroke="currentColor" stroke-opacity="0.35" stroke-width="1"/>
+    <text x="122" y="71" text-anchor="middle" font-size="14" fill="currentColor">1</text>
+    <rect x="136" y="52" width="28" height="28" fill="var(--green)" fill-opacity="0.28" stroke="currentColor" stroke-opacity="0.35" stroke-width="1"/>
+    <text x="150" y="71" text-anchor="middle" font-size="14" fill="currentColor">2</text>
+    <rect x="164" y="52" width="28" height="28" fill="var(--blue)" fill-opacity="0.28" stroke="currentColor" stroke-opacity="0.35" stroke-width="1"/>
+    <text x="178" y="71" text-anchor="middle" font-size="14" fill="currentColor">0</text>
+    <rect x="24" y="24" width="28" height="28" fill="var(--green)" fill-opacity="0.28" stroke="currentColor" stroke-opacity="0.35" stroke-width="1"/>
+    <text x="38" y="43" text-anchor="middle" font-size="14" fill="currentColor">2</text>
+    <rect x="52" y="24" width="28" height="28" fill="var(--blue)" fill-opacity="0.28" stroke="currentColor" stroke-opacity="0.35" stroke-width="1"/>
+    <text x="66" y="43" text-anchor="middle" font-size="14" fill="currentColor">0</text>
+    <rect x="80" y="24" width="28" height="28" fill="var(--orange)" fill-opacity="0.28" stroke="currentColor" stroke-opacity="0.35" stroke-width="1"/>
+    <text x="94" y="43" text-anchor="middle" font-size="14" fill="currentColor">1</text>
+    <rect x="108" y="24" width="28" height="28" fill="var(--green)" fill-opacity="0.28" stroke="currentColor" stroke-opacity="0.35" stroke-width="1"/>
+    <text x="122" y="43" text-anchor="middle" font-size="14" fill="currentColor">2</text>
+    <rect x="136" y="24" width="28" height="28" fill="var(--blue)" fill-opacity="0.28" stroke="currentColor" stroke-opacity="0.35" stroke-width="1"/>
+    <text x="150" y="43" text-anchor="middle" font-size="14" fill="currentColor">0</text>
+    <rect x="164" y="24" width="28" height="28" fill="var(--orange)" fill-opacity="0.28" stroke="currentColor" stroke-opacity="0.35" stroke-width="1"/>
+    <text x="178" y="43" text-anchor="middle" font-size="14" fill="currentColor">1</text>
+    <rect x="52" y="108" width="84" height="28" fill="none" stroke="var(--red)" stroke-width="3"/>
+    <rect x="136" y="24" width="28" height="84" fill="none" stroke="var(--red)" stroke-width="3"/>
+    <text x="14" y="16" text-anchor="middle" font-size="14" fill="currentColor" font-style="italic">y</text>
+    <text x="204" y="210" text-anchor="middle" font-size="14" fill="currentColor" font-style="italic">x</text>
+    <text x="38" y="210" text-anchor="middle" font-size="13" fill="var(--fg-muted)">0</text>
+    <text x="66" y="210" text-anchor="middle" font-size="13" fill="var(--fg-muted)">1</text>
+    <text x="94" y="210" text-anchor="middle" font-size="13" fill="var(--fg-muted)">2</text>
+    <text x="122" y="210" text-anchor="middle" font-size="13" fill="var(--fg-muted)">3</text>
+    <text x="150" y="210" text-anchor="middle" font-size="13" fill="var(--fg-muted)">4</text>
+    <text x="178" y="210" text-anchor="middle" font-size="13" fill="var(--fg-muted)">5</text>
+    <text x="14" y="183" text-anchor="middle" font-size="13" fill="var(--fg-muted)">0</text>
+    <text x="14" y="155" text-anchor="middle" font-size="13" fill="var(--fg-muted)">1</text>
+    <text x="14" y="127" text-anchor="middle" font-size="13" fill="var(--fg-muted)">2</text>
+    <text x="14" y="99" text-anchor="middle" font-size="13" fill="var(--fg-muted)">3</text>
+    <text x="14" y="71" text-anchor="middle" font-size="13" fill="var(--fg-muted)">4</text>
+    <text x="14" y="43" text-anchor="middle" font-size="13" fill="var(--fg-muted)">5</text>
+  </svg>
+  <figcaption>A mezőkbe írt szám (és a szín) az $x + y$ összeg $3$-as maradéka. Bármely három egymás melletti mező, akár vízszintesen, akár függőlegesen, három különböző színű (piros keret).</figcaption>
+</figure>
+
+<div class="box example" data-title="IMO 1993/3 – a lehetetlenségi rész">
+  <p><strong>Feladat.</strong> Egy végtelen négyzetrácsos táblán egy $n \times n$-es négyzet minden mezőjén áll egy bábu. Egy lépésben egy bábu átugorja egy vízszintesen vagy függőlegesen szomszédos bábut, és a mögötte lévő üres mezőre érkezik; az átugrott bábu lekerül. Bizonyítsd be, hogy ha $3 \mid n$, akkor nem érhető el, hogy egyetlen bábu maradjon!</p>
+  <p><strong>A színezés.</strong> Az $(x;\,y)$ mező színe legyen az $x + y$ összeg $3$-as maradéka, és jelölje $n_0, n_1, n_2$ a $0$, $1$, illetve $2$ színű mezőkön álló bábuk számát. Egy ugrásnál a kiinduló mező, az átugrott mező és az érkezési mező három egymás melletti mező egy sorban vagy oszlopban, ezért három különböző színű. Az ugrás után a kiinduló és az átugrott mező kiürül, az érkezési mezőre bábu kerül. Így két színnél a bábuk száma $1$-gyel csökken, a harmadiknál $1$-gyel nő.</p>
+  <p><strong>Az invariáns.</strong> Minden lépésben mindhárom szám paritása megváltozik. Ha tehát kezdetben $n_0, n_1, n_2$ azonos paritású, akkor ez mindvégig így marad.</p>
+  <p><strong>A kezdő- és a végállapot.</strong> Ha $3 \mid n$, akkor a négyzet minden sorában $n$ egymás melletti mező van, és ezek színe $0, 1, 2$ ismétlődik. Minden sorban mindhárom szín $\frac n3$-szor fordul elő, ezért $n_0 = n_1 = n_2 = \frac{n^2}{3}$: azonos paritásúak. Egyetlen bábu esetén viszont a három szám valamilyen sorrendben $1, 0, 0$, és ezek nem azonos paritásúak. A végállapot tehát elérhetetlen.</p>
+  <p><strong>Megjegyzés.</strong> Az eredeti olimpiai feladat azt kérdezte, mely $n$-re maradhat egyetlen bábu. A válasz: pontosan akkor, ha $3 \nmid n$. A másik irányhoz konstrukció kell, ez a feladat nehezebb fele. Az invariáns csak tiltani tud!</p>
+</div>
+
+<h2>Lexikografikus csökkenés</h2>
+<p>Gondoljunk a következő folyamatra. A táblán véges sok pozitív egész áll. Egy lépésben letörlünk egy $n$ számot, és helyette (ha $n \gt 1$) tetszőleges véges sok, $n$-nél kisebb pozitív egészet írunk fel, akár egyet sem. Véget ér-e a folyamat?</p>
+<p>Az összeg nem jó monovariáns: a $2$ helyére felírhatunk ezer darab $1$-est. A számok darabszáma sem jó. Mégis érezzük, hogy „a nagy számok fogynak”. Ezt az érzést a szótári rendezés teszi pontossá.</p>
+
+<div class="box def" data-title="lexikografikus rendezés">
+  <p>Legyen $u = (u_1, u_2, \dots, u_m)$ és $v = (v_1, v_2, \dots, v_m)$ két rendezett $m$-es. Azt mondjuk, hogy $u$ <strong>lexikografikusan kisebb</strong> $v$-nél, ha az első olyan $i$ helyen, ahol $u_i \ne v_i$, ott $u_i \lt v_i$. Ilyenkor $u \prec v$-t írunk.</p>
+  <p>Ez a szótárban a szavak sorrendje, és az azonos jegyszámú számok szokásos sorrendje is: $(3, 9, 9) \prec (4, 0, 0)$, mert már az első helyen $3 \lt 4$. Ami az első eltérés után jön, az nem számít.</p>
+</div>
+
+<div class="box thm" data-title="nincs végtelen lexikografikus csökkenés">
+  <p>Nemnegatív egészekből álló rendezett $m$-esek között nincs végtelen, lexikografikusan szigorúan csökkenő sorozat. Vagyis ha $v^{(1)} \succ v^{(2)} \succ v^{(3)} \succ \dots$, akkor ez a sorozat véges.</p>
+</div>
+<div class="box proof">
+  <p>Indukció $m$ szerint. Ha $m = 1$, akkor nemnegatív egészek szigorúan csökkenő sorozatáról van szó. Ez véges: minden lépés legalább $1$-gyel csökkent, így $v^{(1)}$-nél több lépés nem lehet.</p>
+  <p>Tegyük fel, hogy az állítás $m$-esekre igaz, és legyen $v^{(1)} \succ v^{(2)} \succ \dots$ végtelen, szigorúan csökkenő sorozat $(m+1)$-esekből. Az első koordináták sorozata nem nő: ha $v^{(j+1)}$ első koordinátája nagyobb volna $v^{(j)}$-énél, akkor $v^{(j+1)} \succ v^{(j)}$ teljesülne. Nemnegatív egészek nem növő sorozata csak véges sokszor csökkenhet (minden csökkenés legalább $1$), ezért egy $J$ indextől kezdve az első koordináta állandó. Ettől kezdve az összehasonlítás a többi $m$ koordinátán dől el, így a $J$-edik tagtól a „maradék” $m$-esek végtelen, szigorúan csökkenő sorozatot alkotnak. Ez ellentmond az indukciós feltevésnek.</p>
+</div>
+
+<div class="box def" data-title="lexikografikus monovariáns">
+  <p>Ha egy folyamat minden állapotához nemnegatív egészekből álló $m$-est rendelünk (rögzített $m$-mel), és ez minden megengedett lépésben lexikografikusan szigorúan csökken, akkor <strong>lexikografikus monovariánsról</strong> beszélünk. A tétel szerint ilyenkor a folyamat biztosan véget ér.</p>
+</div>
+
+<div class="box warn" data-title="véges, de nem korlátos">
+  <p>Az egész értékű monovariánsnál a kezdőérték felső korlátot adott a lépések számára. A lexikografikus monovariánsnál ilyen korlát általában nincs! A $(1, 0)$ párból egy lépésben a $(0, N)$ pár lehet, bármilyen nagy $N$-nel, és onnan még $N$ lépés jöhet. A folyamat mindig véget ér, de hogy mikor, azt előre nem lehet megmondani. Éppen ezért erősebb eszköz: olyan folyamatokra is működik, amelyekben a lépésszám nem korlátos.</p>
+</div>
+
+<div class="box example" data-title="kisebb számokra cserélés">
+  <p>Térjünk vissza a bevezető folyamathoz. Legyen $M$ a kezdetben felírt legnagyobb szám. A lépések során $M$-nél nagyobb szám sosem kerül a táblára. Minden állapothoz rendeljük hozzá a</p>
+  $$v = (c_M,\, c_{M-1},\, \dots,\, c_2,\, c_1)$$
+  <p>$M$-est, ahol $c_k$ azt jelöli, hány darab $k$ áll a táblán. Ha egy lépésben egy $n$ számot törlünk, akkor $c_n$ eggyel csökken, az $n$-nél nagyobb számok darabszáma ($c_M, \dots, c_{n+1}$) nem változik, a kisebbeké pedig akármennyit nőhet. A $v$ első eltérő koordinátája tehát $c_n$, és az csökkent: $v$ lexikografikusan szigorúan csökken. A tétel szerint a folyamat véget ér, amikor a tábla üres.</p>
+  <p><strong>Mire figyeljünk?</strong> A koordináták sorrendje döntő: a legnagyobb számok darabszáma áll elöl. A fordított sorrendben, $(c_1, c_2, \dots, c_M)$ alakban a lépés a $c_1$-et növelhetné, és ez az $n$-es lexikografikusan nőne.</p>
+</div>
+
+<h2>Súlyozott invariáns: $2^{-d}$ súlyok</h2>
+<p>Ha a lépések tárgyakat mozgatnak egy táblán, akkor a darabszám és a maradékok gyakran semmit sem mondanak. Ilyenkor a <em>helyeket</em> súlyozzuk: amelyik mező messzebb van, az kevesebbet ér.</p>
+
+<div class="box def" data-title="súlyozott invariáns">
+  <p>Rendeljünk a tábla minden $P$ mezőjéhez egy $w(P) \gt 0$ <strong>súlyt</strong>, és egy állapot súlya legyen a foglalt mezők súlyának összege:</p>
+  $$W = \sum_{P \text{ foglalt}} w(P).$$
+  <p>Ha a súlyokat úgy választjuk meg, hogy egyetlen lépés se változtassa $W$-t, akkor <strong>súlyozott invariánsról</strong> beszélünk. A súlyokat mindig a lépéshez igazítjuk: a lépés által eltüntetett tárgyak súlyának összege legyen egyenlő a megjelenőkével.</p>
+</div>
+
+<div class="box example" data-title="Koncevics zsetonjai (Városok Versenye, 1981)">
+  <p><strong>Feladat.</strong> A négyzetrács mezőit $(x;\,y)$-nal jelöljük, ahol $x, y \ge 0$ egészek (ez a sík egy negyede). Kezdetben a $(0;\,0)$, az $(1;\,0)$ és a $(0;\,1)$ mezőn áll egy-egy zseton. Egy lépésben egy $(x;\,y)$ mezőn álló zsetont, ha a jobb oldali $(x + 1;\,y)$ és a felső $(x;\,y + 1)$ szomszédja üres, levesszük, és helyette mindkét szomszédra egy-egy zsetont teszünk. Elérhető-e, hogy a három kezdő mező egyszerre üres legyen?</p>
+  <p><strong>A súlyok.</strong> A lépés egy zsetont a saroktól $d = x + y$ távolságról két zsetonra cserél $d + 1$ távolságon. Ha a súly $w(x;\,y) = 2^{-(x+y)}$, akkor $2^{-d} = 2 \cdot 2^{-(d+1)}$, vagyis a $W$ súly minden lépésben változatlan. Kezdetben</p>
+  $$W = 1 + \frac12 + \frac12 = 2.$$
+  <p><strong>A felső becslés.</strong> Minden mezőn legfeljebb egy zseton áll, hiszen csak üres mezőre teszünk zsetont. Egy adott pillanatban véges sok zseton van, így mind elférnek egy $0 \le x, y \le N - 1$ négyzetben, alkalmas $N \ge 2$ számmal. Ennek a négyzetnek az összes súlya a szorzás széttagolhatósága miatt</p>
+  $$\begin{aligned} \sum_{x=0}^{N-1} \sum_{y=0}^{N-1} 2^{-x} \cdot 2^{-y} &= \left(\sum_{i=0}^{N-1} 2^{-i}\right)^{\!2} \\ &= \left(2 - 2^{1-N}\right)^2 \lt 4. \end{aligned}$$
+  <p>Ha a három kezdő mező üres volna, akkor minden zseton a négyzet többi mezőjén állna. Ezek összsúlya a négyzet súlyánál $1 + \frac12 + \frac12 = 2$-vel kevesebb, így</p>
+  $$W \le \left(2 - 2^{1-N}\right)^2 - 2 \lt 4 - 2 = 2.$$
+  <p>De $W = 2$ mindig. Tehát a három mező sosem lehet egyszerre üres.</p>
+</div>
+
+<figure class="svg small">
+  <svg viewBox="0 0 246 222" role="img" aria-label="A negyedsík bal alsó négy-szer-négy mezője a súlyokkal: a sarokmező súlya 1, a szomszédoké 1/2, és így tovább; a három sarokmező zsetonnal">
+    <rect x="30" y="144" width="44" height="44" fill="var(--warn-soft)" stroke="currentColor" stroke-opacity="0.45" stroke-width="1"/>
+    <circle cx="52" cy="166" r="15" fill="var(--blue)" fill-opacity="0.25" stroke="var(--blue)" stroke-width="2"/>
+    <text x="52" y="171" text-anchor="middle" font-size="14" fill="currentColor">1</text>
+    <rect x="74" y="144" width="44" height="44" fill="var(--warn-soft)" stroke="currentColor" stroke-opacity="0.45" stroke-width="1"/>
+    <circle cx="96" cy="166" r="15" fill="var(--blue)" fill-opacity="0.25" stroke="var(--blue)" stroke-width="2"/>
+    <text x="96" y="171" text-anchor="middle" font-size="14" fill="currentColor">1/2</text>
+    <rect x="118" y="144" width="44" height="44" fill="none" stroke="currentColor" stroke-opacity="0.45" stroke-width="1"/>
+    <text x="140" y="171" text-anchor="middle" font-size="14" fill="currentColor">1/4</text>
+    <rect x="162" y="144" width="44" height="44" fill="none" stroke="currentColor" stroke-opacity="0.45" stroke-width="1"/>
+    <text x="184" y="171" text-anchor="middle" font-size="14" fill="currentColor">1/8</text>
+    <rect x="30" y="100" width="44" height="44" fill="var(--warn-soft)" stroke="currentColor" stroke-opacity="0.45" stroke-width="1"/>
+    <circle cx="52" cy="122" r="15" fill="var(--blue)" fill-opacity="0.25" stroke="var(--blue)" stroke-width="2"/>
+    <text x="52" y="127" text-anchor="middle" font-size="14" fill="currentColor">1/2</text>
+    <rect x="74" y="100" width="44" height="44" fill="none" stroke="currentColor" stroke-opacity="0.45" stroke-width="1"/>
+    <text x="96" y="127" text-anchor="middle" font-size="14" fill="currentColor">1/4</text>
+    <rect x="118" y="100" width="44" height="44" fill="none" stroke="currentColor" stroke-opacity="0.45" stroke-width="1"/>
+    <text x="140" y="127" text-anchor="middle" font-size="14" fill="currentColor">1/8</text>
+    <rect x="162" y="100" width="44" height="44" fill="none" stroke="currentColor" stroke-opacity="0.45" stroke-width="1"/>
+    <text x="184" y="127" text-anchor="middle" font-size="14" fill="currentColor">1/16</text>
+    <rect x="30" y="56" width="44" height="44" fill="none" stroke="currentColor" stroke-opacity="0.45" stroke-width="1"/>
+    <text x="52" y="83" text-anchor="middle" font-size="14" fill="currentColor">1/4</text>
+    <rect x="74" y="56" width="44" height="44" fill="none" stroke="currentColor" stroke-opacity="0.45" stroke-width="1"/>
+    <text x="96" y="83" text-anchor="middle" font-size="14" fill="currentColor">1/8</text>
+    <rect x="118" y="56" width="44" height="44" fill="none" stroke="currentColor" stroke-opacity="0.45" stroke-width="1"/>
+    <text x="140" y="83" text-anchor="middle" font-size="14" fill="currentColor">1/16</text>
+    <rect x="162" y="56" width="44" height="44" fill="none" stroke="currentColor" stroke-opacity="0.45" stroke-width="1"/>
+    <text x="184" y="83" text-anchor="middle" font-size="14" fill="currentColor">1/32</text>
+    <rect x="30" y="12" width="44" height="44" fill="none" stroke="currentColor" stroke-opacity="0.45" stroke-width="1"/>
+    <text x="52" y="39" text-anchor="middle" font-size="14" fill="currentColor">1/8</text>
+    <rect x="74" y="12" width="44" height="44" fill="none" stroke="currentColor" stroke-opacity="0.45" stroke-width="1"/>
+    <text x="96" y="39" text-anchor="middle" font-size="14" fill="currentColor">1/16</text>
+    <rect x="118" y="12" width="44" height="44" fill="none" stroke="currentColor" stroke-opacity="0.45" stroke-width="1"/>
+    <text x="140" y="39" text-anchor="middle" font-size="14" fill="currentColor">1/32</text>
+    <rect x="162" y="12" width="44" height="44" fill="none" stroke="currentColor" stroke-opacity="0.45" stroke-width="1"/>
+    <text x="184" y="39" text-anchor="middle" font-size="14" fill="currentColor">1/64</text>
+    <path d="M 30 6 V 188 H 220" fill="none" stroke="currentColor" stroke-width="2.2"/>
+    <text x="228" y="193" font-size="15" fill="currentColor" font-style="italic">x</text>
+    <text x="24" y="4" text-anchor="end" font-size="15" fill="currentColor" font-style="italic">y</text>
+    <text x="214" y="39" font-size="16" fill="currentColor">…</text>
+    <text x="52" y="212" text-anchor="middle" font-size="13" fill="var(--fg-muted)">0</text>
+    <text x="96" y="212" text-anchor="middle" font-size="13" fill="var(--fg-muted)">1</text>
+    <text x="140" y="212" text-anchor="middle" font-size="13" fill="var(--fg-muted)">2</text>
+    <text x="184" y="212" text-anchor="middle" font-size="13" fill="var(--fg-muted)">3</text>
+    <text x="18" y="171" text-anchor="middle" font-size="13" fill="var(--fg-muted)">0</text>
+    <text x="18" y="127" text-anchor="middle" font-size="13" fill="var(--fg-muted)">1</text>
+    <text x="18" y="83" text-anchor="middle" font-size="13" fill="var(--fg-muted)">2</text>
+    <text x="18" y="39" text-anchor="middle" font-size="13" fill="var(--fg-muted)">3</text>
+  </svg>
+  <figcaption>A mezők súlya $2^{-(x+y)}$. A három kezdő zseton (kiemelt mezők) súlya együtt $2$. Az egész negyedsík súlya $4$ volna, de egyszerre mindig csak véges sok mező foglalt.</figcaption>
+</figure>
+
+<div class="box note" data-title="miért nem kell végtelen sor?">
+  <p>Az egész negyedsík súlya $\left(1 + \frac12 + \frac14 + \dots\right)^2 = 4$, és csábító volna így érvelni: „a többi mező összsúlya $4 - 2 = 2$”. Ez azonban csak $W \le 2$-t adná, ellentmondást nem. A döntő pont a <strong>szigorú</strong> egyenlőtlenség, és ez abból jön, hogy egyszerre csak véges sok zseton van: egy véges négyzet (véges tábla) súlya már szigorúan kisebb a határértéknél. Ez a „véges tábla trükkje”, és Conway katonáinál is ez dönt majd.</p>
+</div>
+<p>Érdemes kipróbálni, hogy a feladat mennyire érzékeny a kezdőállásra. Ha kezdetben csak egyetlen zseton áll a $(0;\,0)$ mezőn, akkor a három mező <em>kiüríthető</em>, mégpedig négy lépésben: a zsetont sorban a $(0;\,0)$, $(0;\,1)$, $(1;\,1)$, $(1;\,0)$ mezőről léptetjük. Ekkor $W = 1$, és a súly nem tiltja a kiürítést. A $8.$ feladatban viszont megmutatjuk, hogy egy zsetonnal a hat mezős $x + y \le 2$ „lépcső” már nem üríthető ki.</p>
+
+<h2>Conway katonái</h2>
+<p>Térjünk vissza a bevezető feladathoz. A sorokat $y$-nal számozzuk: a vonal alatti sorok a $0, -1, -2, \dots$, a vonal fölöttiek az $1, 2, 3, \dots$ sorok. Kezdetben minden katona egy $y \le 0$ mezőn áll. Az alábbi ábrán kipróbálhatod az első három sor elérését; utána bebizonyítjuk, hogy az ötödik sorba miért nem lehet eljutni.</p>
+
+<figure class="geo" data-bbox="-6.4,7.5,5.7,-6.75" data-hint="Kattints egy katonára, majd arra az üres mezőre, ahová ugorjon! Üres mezőre kattintva a vonal alatt új katonát helyezhetsz el.">
+  <script type="text/geo">
+    const W = b.canvasWidth, narrow = W < 450, fs = narrow ? 12 : 14;
+    const T = {fixed: true, highlight: false, showInfobox: false};
+    const q = (Math.sqrt(5) - 1) / 2;
+    const XM = 5, YMIN = -4, YMAX = 5;
+    const key = (i, j) => i + ',' + j;
+    const PRE = {
+      1: {init: [[0, 0], [0, -1]], mv: [[0, -1, 0, 1]]},
+      2: {init: [[-2, 0], [-1, 0], [0, 0], [0, -1]], mv: [[0, -1, 0, 1], [-2, 0, 0, 0], [0, 0, 0, 2]]},
+      3: {init: [[-2, 0], [-1, 0], [0, 0], [1, 0], [2, 0], [-2, -1], [-1, -1], [0, -1]],
+          mv: [[0, -1, 0, 1], [2, 0, 0, 0], [-1, -1, -1, 1], [-2, -1, -2, 1], [0, 0, 0, 2], [-2, 1, 0, 1], [0, 1, 0, 3]]}
+    };
+    let S = new Set(), R = 3, sel = null, steps = 0, demo = null, di = 0, msg = '';
+    const fmt = (v) => v.toFixed(4).replace('.', ',');
+    const wt = (i, j) => Math.pow(q, Math.abs(i) + Math.abs(R - j));
+    const Wt = () => { let s = 0; for (const k of S) { const [i, j] = k.split(',').map(Number); s += wt(i, j); } return s; };
+    b.create('segment', [[-XM - 0.5, 0.5], [XM + 0.5, 0.5]], {...T, strokeColor: C.fg, strokeWidth: 2.5});
+    for (let j = YMIN; j <= YMAX; j++) b.create('text', [-5.95, j, String(j).replace('-', '−')], {...T, anchorX: 'middle', anchorY: 'middle', fontSize: fs - 1, strokeColor: C.muted});
+    const tc = b.create('point', [0, () => R], {visible: false, fixed: true, name: '', withLabel: false});
+    b.create('circle', [tc, 0.46], {...T, strokeColor: C.red, strokeWidth: 2.5, fillColor: C.red, fillOpacity: 0.12});
+    const dot = {}, hit = {};
+    const ur = Math.max(4, Math.round(0.34 * b.unitX));
+    for (let i = -XM; i <= XM; i++) for (let j = YMIN; j <= YMAX; j++) {
+      dot[key(i, j)] = b.create('point', [i, j], {...T, name: '', withLabel: false, size: 2, fillColor: C.muted, strokeColor: C.muted});
+    }
+    for (let i = -XM; i <= XM; i++) for (let j = YMIN; j <= YMAX; j++) {
+      const h = b.create('point', [i, j], {...T, name: '', withLabel: false, size: Math.round(0.48 * b.unitX), fillOpacity: 0, strokeOpacity: 0});
+      h.on('down', () => click(i, j));
+      hit[key(i, j)] = h;
+    }
+    const top = b.create('text', [-6.2, 6.95, () => 'Cél: ' + R + '. sor   ·   W = ' + fmt(Wt()) + '   ·   ugrások: ' + steps], {...T, anchorY: 'middle', fontSize: fs});
+    const info = b.create('text', [-6.2, 6.2, () => msg], {...T, anchorY: 'middle', fontSize: fs - 1});
+    const refresh = () => {
+      for (const k in dot) {
+        const on = S.has(k), s = (k === sel);
+        dot[k].setAttribute(on ? {size: ur, fillColor: s ? C.orange : C.blue, strokeColor: s ? C.orange : C.blue}
+                               : {size: 2, fillColor: C.muted, strokeColor: C.muted});
+      }
+      let hitT = false; for (const k of S) { const [i, j] = k.split(',').map(Number); if (i === 0 && j >= R) hitT = true; }
+      info.setAttribute({strokeColor: hitT ? C.green : C.fg});
+      b.update();
+    };
+    const jump = (a, c) => {
+      const [ai, aj] = a.split(',').map(Number), [ci, cj] = c.split(',').map(Number);
+      const mi = (ai + ci) / 2, mj = (aj + cj) / 2, m = key(mi, mj);
+      const ok = (Math.abs(ai - ci) === 2 && aj === cj) || (Math.abs(aj - cj) === 2 && ai === ci);
+      if (!ok || !S.has(m) || S.has(c)) return false;
+      const before = Wt();
+      S.delete(a); S.delete(m); S.add(c); steps++;
+      const dW = Wt() - before;
+      msg = Math.abs(dW) < 1e-9 ? 'Ugrás a cél felé: W nem változott.' : 'W csökkent ' + fmt(-dW) + '-del.';
+      if (cj >= R) msg = (ci === 0) ? 'Elérted a célmezőt!' : 'Célsor, de nem a célmező: W-t a piros körhöz mérjük.';
+      return true;
+    };
+    const click = (i, j) => {
+      const k = key(i, j);
+      if (S.has(k)) { sel = (sel === k) ? null : k; msg = sel ? 'Hová ugorjon? Kattints egy üres mezőre!' : ''; refresh(); return; }
+      if (sel) {
+        if (jump(sel, k)) { sel = null; demo = null; } else msg = 'Ez nem szabályos ugrás.';
+        refresh(); return;
+      }
+      if (j <= 0) { S.add(k); demo = null; msg = 'Új katona a vonal alatt.'; refresh(); return; }
+      msg = 'A vonal fölé nem tehetsz katonát.'; refresh();
+    };
+    const load = (r) => {
+      R = r; S = new Set(); sel = null; steps = 0; di = 0;
+      if (PRE[r]) { for (const [i, j] of PRE[r].init) S.add(key(i, j)); demo = PRE[r].mv; msg = PRE[r].init.length + ' katona. A „Lépés” gomb mutat egy megoldást.'; }
+      else { demo = null; msg = 'Helyezz el katonákat a vonal alatt, és ugrálj!'; }
+      refresh();
+    };
+    const btn = (x, y, label, fn) => { const e = b.create('button', [x, y, label, fn], {fixed: true, fontSize: fs - 1, anchorY: 'middle'}); e.rendNodeButton.className = 'btn'; };
+    const bx = narrow ? [-6.2, -3.4, -0.6, 2.2] : [-6.2, -4.1, -2.0, 0.1];
+    const by = narrow ? -5.05 : -5.5;
+    btn(bx[0], by, '1. sor', () => load(1));
+    btn(bx[1], by, '2. sor', () => load(2));
+    btn(bx[2], by, '3. sor', () => load(3));
+    btn(bx[3], by, '5. sor?', () => load(5));
+    btn(narrow ? -6.2 : 2.4, narrow ? -6.2 : by, 'Lépés ▶', () => {
+      if (!demo) { msg = 'A bemutató csak egy betöltött kezdőállásból indul.'; refresh(); return; }
+      if (di >= demo.length) { msg = 'A bemutató véget ért.'; refresh(); return; }
+      const [ai, aj, ci, cj] = demo[di];
+      if (jump(key(ai, aj), key(ci, cj))) { di++; sel = null; } else { demo = null; msg = 'Az állás megváltozott, töltsd be újra!'; }
+      refresh();
+    });
+    load(3);
+  </script>
+  <figcaption>Conway katonái. A vastag vonal alatt állnak a katonák, a piros kör a célmező. A $W$ érték a katonák súlyának összege, ahol a súly $q^d$, $d$ a célmezőtől mért távolság, $q = \frac{\sqrt5 - 1}{2}$. Figyeld meg: a cél felé ugrásnál $W$ nem változik, minden más ugrásnál csökken. Az „5. sor?” gombbal üres táblát kapsz: bármennyi katonát teszel le, $W$ az $1$ alatt marad.</figcaption>
+</figure>
+
+<h3>A súlyok megtalálása</h3>
+<p>Legyen a célmező $T = (0;\,5)$. Egy $(x;\,y)$ mező <strong>távolsága</strong> $T$-től legyen</p>
+$$d = \abs{x} + \abs{y - 5},$$
+<p>vagyis az a lépésszám, amennyivel szomszédos mezőkön át $T$-be juthatunk. Egy szomszédos mezőre lépve $d$ pontosan $1$-gyel változik, mert $x$ vagy $y$ egyike $1$-gyel változik, és egész $t$-re $\abs{t + 1} - \abs{t} = \pm 1$.</p>
+<p>Keressük a súlyt $w = q^d$ alakban, ahol $0 \lt q \lt 1$: minél messzebb van egy mező, annál kevesebbet ér. A legfontosabb lépés a „cél felé ugrás”: két katona $d + 2$ és $d + 1$ távolságról egyetlen katonává válik $d$ távolságban. Ha azt akarjuk, hogy ez a lépés ne változtassa a súlyt, akkor</p>
+$$q^{d+2} + q^{d+1} = q^d, \quad\text{vagyis}\quad q^2 + q - 1 = 0.$$
+<p>Ennek pozitív gyöke</p>
+$$q = \frac{\sqrt5 - 1}{2} \approx 0{,}618.$$
+<p>Ez az aranymetszés aránya: $\frac1q = \frac{1 + \sqrt5}{2}$. A számolásban végig a $q^2 = 1 - q$ összefüggést használjuk.</p>
+
+<figure class="svg small">
+  <svg viewBox="0 0 316 262" role="img" aria-label="Conway katonái: a mezőkbe írt szám a mező távolsága a T célmezőtől az ötödik sorban; a vonal alatti mezők árnyékolva">
+    <rect x="34" y="10" width="30" height="30" fill="none" stroke="currentColor" stroke-opacity="0.3" stroke-width="1"/>
+    <text x="49" y="30" text-anchor="middle" font-size="13" fill="var(--fg-muted)">4</text>
+    <rect x="64" y="10" width="30" height="30" fill="none" stroke="currentColor" stroke-opacity="0.3" stroke-width="1"/>
+    <text x="79" y="30" text-anchor="middle" font-size="13" fill="var(--fg-muted)">3</text>
+    <rect x="94" y="10" width="30" height="30" fill="none" stroke="currentColor" stroke-opacity="0.3" stroke-width="1"/>
+    <text x="109" y="30" text-anchor="middle" font-size="13" fill="var(--fg-muted)">2</text>
+    <rect x="124" y="10" width="30" height="30" fill="none" stroke="currentColor" stroke-opacity="0.3" stroke-width="1"/>
+    <text x="139" y="30" text-anchor="middle" font-size="13" fill="var(--fg-muted)">1</text>
+    <rect x="154" y="10" width="30" height="30" fill="none" stroke="currentColor" stroke-opacity="0.3" stroke-width="1"/>
+    <circle cx="169" cy="25" r="12" fill="none" stroke="var(--red)" stroke-width="2.5"/>
+    <text x="169" y="30" text-anchor="middle" font-size="14" fill="var(--red)" font-style="italic">T</text>
+    <rect x="184" y="10" width="30" height="30" fill="none" stroke="currentColor" stroke-opacity="0.3" stroke-width="1"/>
+    <text x="199" y="30" text-anchor="middle" font-size="13" fill="var(--fg-muted)">1</text>
+    <rect x="214" y="10" width="30" height="30" fill="none" stroke="currentColor" stroke-opacity="0.3" stroke-width="1"/>
+    <text x="229" y="30" text-anchor="middle" font-size="13" fill="var(--fg-muted)">2</text>
+    <rect x="244" y="10" width="30" height="30" fill="none" stroke="currentColor" stroke-opacity="0.3" stroke-width="1"/>
+    <text x="259" y="30" text-anchor="middle" font-size="13" fill="var(--fg-muted)">3</text>
+    <rect x="274" y="10" width="30" height="30" fill="none" stroke="currentColor" stroke-opacity="0.3" stroke-width="1"/>
+    <text x="289" y="30" text-anchor="middle" font-size="13" fill="var(--fg-muted)">4</text>
+    <rect x="34" y="40" width="30" height="30" fill="none" stroke="currentColor" stroke-opacity="0.3" stroke-width="1"/>
+    <text x="49" y="60" text-anchor="middle" font-size="13" fill="var(--fg-muted)">5</text>
+    <rect x="64" y="40" width="30" height="30" fill="none" stroke="currentColor" stroke-opacity="0.3" stroke-width="1"/>
+    <text x="79" y="60" text-anchor="middle" font-size="13" fill="var(--fg-muted)">4</text>
+    <rect x="94" y="40" width="30" height="30" fill="none" stroke="currentColor" stroke-opacity="0.3" stroke-width="1"/>
+    <text x="109" y="60" text-anchor="middle" font-size="13" fill="var(--fg-muted)">3</text>
+    <rect x="124" y="40" width="30" height="30" fill="none" stroke="currentColor" stroke-opacity="0.3" stroke-width="1"/>
+    <text x="139" y="60" text-anchor="middle" font-size="13" fill="var(--fg-muted)">2</text>
+    <rect x="154" y="40" width="30" height="30" fill="none" stroke="currentColor" stroke-opacity="0.3" stroke-width="1"/>
+    <text x="169" y="60" text-anchor="middle" font-size="13" fill="var(--fg-muted)">1</text>
+    <rect x="184" y="40" width="30" height="30" fill="none" stroke="currentColor" stroke-opacity="0.3" stroke-width="1"/>
+    <text x="199" y="60" text-anchor="middle" font-size="13" fill="var(--fg-muted)">2</text>
+    <rect x="214" y="40" width="30" height="30" fill="none" stroke="currentColor" stroke-opacity="0.3" stroke-width="1"/>
+    <text x="229" y="60" text-anchor="middle" font-size="13" fill="var(--fg-muted)">3</text>
+    <rect x="244" y="40" width="30" height="30" fill="none" stroke="currentColor" stroke-opacity="0.3" stroke-width="1"/>
+    <text x="259" y="60" text-anchor="middle" font-size="13" fill="var(--fg-muted)">4</text>
+    <rect x="274" y="40" width="30" height="30" fill="none" stroke="currentColor" stroke-opacity="0.3" stroke-width="1"/>
+    <text x="289" y="60" text-anchor="middle" font-size="13" fill="var(--fg-muted)">5</text>
+    <rect x="34" y="70" width="30" height="30" fill="none" stroke="currentColor" stroke-opacity="0.3" stroke-width="1"/>
+    <text x="49" y="90" text-anchor="middle" font-size="13" fill="var(--fg-muted)">6</text>
+    <rect x="64" y="70" width="30" height="30" fill="none" stroke="currentColor" stroke-opacity="0.3" stroke-width="1"/>
+    <text x="79" y="90" text-anchor="middle" font-size="13" fill="var(--fg-muted)">5</text>
+    <rect x="94" y="70" width="30" height="30" fill="none" stroke="currentColor" stroke-opacity="0.3" stroke-width="1"/>
+    <text x="109" y="90" text-anchor="middle" font-size="13" fill="var(--fg-muted)">4</text>
+    <rect x="124" y="70" width="30" height="30" fill="none" stroke="currentColor" stroke-opacity="0.3" stroke-width="1"/>
+    <text x="139" y="90" text-anchor="middle" font-size="13" fill="var(--fg-muted)">3</text>
+    <rect x="154" y="70" width="30" height="30" fill="none" stroke="currentColor" stroke-opacity="0.3" stroke-width="1"/>
+    <text x="169" y="90" text-anchor="middle" font-size="13" fill="var(--fg-muted)">2</text>
+    <rect x="184" y="70" width="30" height="30" fill="none" stroke="currentColor" stroke-opacity="0.3" stroke-width="1"/>
+    <text x="199" y="90" text-anchor="middle" font-size="13" fill="var(--fg-muted)">3</text>
+    <rect x="214" y="70" width="30" height="30" fill="none" stroke="currentColor" stroke-opacity="0.3" stroke-width="1"/>
+    <text x="229" y="90" text-anchor="middle" font-size="13" fill="var(--fg-muted)">4</text>
+    <rect x="244" y="70" width="30" height="30" fill="none" stroke="currentColor" stroke-opacity="0.3" stroke-width="1"/>
+    <text x="259" y="90" text-anchor="middle" font-size="13" fill="var(--fg-muted)">5</text>
+    <rect x="274" y="70" width="30" height="30" fill="none" stroke="currentColor" stroke-opacity="0.3" stroke-width="1"/>
+    <text x="289" y="90" text-anchor="middle" font-size="13" fill="var(--fg-muted)">6</text>
+    <rect x="34" y="100" width="30" height="30" fill="none" stroke="currentColor" stroke-opacity="0.3" stroke-width="1"/>
+    <text x="49" y="120" text-anchor="middle" font-size="13" fill="var(--fg-muted)">7</text>
+    <rect x="64" y="100" width="30" height="30" fill="none" stroke="currentColor" stroke-opacity="0.3" stroke-width="1"/>
+    <text x="79" y="120" text-anchor="middle" font-size="13" fill="var(--fg-muted)">6</text>
+    <rect x="94" y="100" width="30" height="30" fill="none" stroke="currentColor" stroke-opacity="0.3" stroke-width="1"/>
+    <text x="109" y="120" text-anchor="middle" font-size="13" fill="var(--fg-muted)">5</text>
+    <rect x="124" y="100" width="30" height="30" fill="none" stroke="currentColor" stroke-opacity="0.3" stroke-width="1"/>
+    <text x="139" y="120" text-anchor="middle" font-size="13" fill="var(--fg-muted)">4</text>
+    <rect x="154" y="100" width="30" height="30" fill="none" stroke="currentColor" stroke-opacity="0.3" stroke-width="1"/>
+    <text x="169" y="120" text-anchor="middle" font-size="13" fill="var(--fg-muted)">3</text>
+    <rect x="184" y="100" width="30" height="30" fill="none" stroke="currentColor" stroke-opacity="0.3" stroke-width="1"/>
+    <text x="199" y="120" text-anchor="middle" font-size="13" fill="var(--fg-muted)">4</text>
+    <rect x="214" y="100" width="30" height="30" fill="none" stroke="currentColor" stroke-opacity="0.3" stroke-width="1"/>
+    <text x="229" y="120" text-anchor="middle" font-size="13" fill="var(--fg-muted)">5</text>
+    <rect x="244" y="100" width="30" height="30" fill="none" stroke="currentColor" stroke-opacity="0.3" stroke-width="1"/>
+    <text x="259" y="120" text-anchor="middle" font-size="13" fill="var(--fg-muted)">6</text>
+    <rect x="274" y="100" width="30" height="30" fill="none" stroke="currentColor" stroke-opacity="0.3" stroke-width="1"/>
+    <text x="289" y="120" text-anchor="middle" font-size="13" fill="var(--fg-muted)">7</text>
+    <rect x="34" y="130" width="30" height="30" fill="none" stroke="currentColor" stroke-opacity="0.3" stroke-width="1"/>
+    <text x="49" y="150" text-anchor="middle" font-size="13" fill="var(--fg-muted)">8</text>
+    <rect x="64" y="130" width="30" height="30" fill="none" stroke="currentColor" stroke-opacity="0.3" stroke-width="1"/>
+    <text x="79" y="150" text-anchor="middle" font-size="13" fill="var(--fg-muted)">7</text>
+    <rect x="94" y="130" width="30" height="30" fill="none" stroke="currentColor" stroke-opacity="0.3" stroke-width="1"/>
+    <text x="109" y="150" text-anchor="middle" font-size="13" fill="var(--fg-muted)">6</text>
+    <rect x="124" y="130" width="30" height="30" fill="none" stroke="currentColor" stroke-opacity="0.3" stroke-width="1"/>
+    <text x="139" y="150" text-anchor="middle" font-size="13" fill="var(--fg-muted)">5</text>
+    <rect x="154" y="130" width="30" height="30" fill="none" stroke="currentColor" stroke-opacity="0.3" stroke-width="1"/>
+    <text x="169" y="150" text-anchor="middle" font-size="13" fill="var(--fg-muted)">4</text>
+    <rect x="184" y="130" width="30" height="30" fill="none" stroke="currentColor" stroke-opacity="0.3" stroke-width="1"/>
+    <text x="199" y="150" text-anchor="middle" font-size="13" fill="var(--fg-muted)">5</text>
+    <rect x="214" y="130" width="30" height="30" fill="none" stroke="currentColor" stroke-opacity="0.3" stroke-width="1"/>
+    <text x="229" y="150" text-anchor="middle" font-size="13" fill="var(--fg-muted)">6</text>
+    <rect x="244" y="130" width="30" height="30" fill="none" stroke="currentColor" stroke-opacity="0.3" stroke-width="1"/>
+    <text x="259" y="150" text-anchor="middle" font-size="13" fill="var(--fg-muted)">7</text>
+    <rect x="274" y="130" width="30" height="30" fill="none" stroke="currentColor" stroke-opacity="0.3" stroke-width="1"/>
+    <text x="289" y="150" text-anchor="middle" font-size="13" fill="var(--fg-muted)">8</text>
+    <rect x="34" y="160" width="30" height="30" fill="var(--def-soft)" stroke="currentColor" stroke-opacity="0.3" stroke-width="1"/>
+    <text x="49" y="180" text-anchor="middle" font-size="13" fill="currentColor">9</text>
+    <rect x="64" y="160" width="30" height="30" fill="var(--def-soft)" stroke="currentColor" stroke-opacity="0.3" stroke-width="1"/>
+    <text x="79" y="180" text-anchor="middle" font-size="13" fill="currentColor">8</text>
+    <rect x="94" y="160" width="30" height="30" fill="var(--def-soft)" stroke="currentColor" stroke-opacity="0.3" stroke-width="1"/>
+    <text x="109" y="180" text-anchor="middle" font-size="13" fill="currentColor">7</text>
+    <rect x="124" y="160" width="30" height="30" fill="var(--def-soft)" stroke="currentColor" stroke-opacity="0.3" stroke-width="1"/>
+    <text x="139" y="180" text-anchor="middle" font-size="13" fill="currentColor">6</text>
+    <rect x="154" y="160" width="30" height="30" fill="var(--def-soft)" stroke="currentColor" stroke-opacity="0.3" stroke-width="1"/>
+    <text x="169" y="180" text-anchor="middle" font-size="13" fill="currentColor">5</text>
+    <rect x="184" y="160" width="30" height="30" fill="var(--def-soft)" stroke="currentColor" stroke-opacity="0.3" stroke-width="1"/>
+    <text x="199" y="180" text-anchor="middle" font-size="13" fill="currentColor">6</text>
+    <rect x="214" y="160" width="30" height="30" fill="var(--def-soft)" stroke="currentColor" stroke-opacity="0.3" stroke-width="1"/>
+    <text x="229" y="180" text-anchor="middle" font-size="13" fill="currentColor">7</text>
+    <rect x="244" y="160" width="30" height="30" fill="var(--def-soft)" stroke="currentColor" stroke-opacity="0.3" stroke-width="1"/>
+    <text x="259" y="180" text-anchor="middle" font-size="13" fill="currentColor">8</text>
+    <rect x="274" y="160" width="30" height="30" fill="var(--def-soft)" stroke="currentColor" stroke-opacity="0.3" stroke-width="1"/>
+    <text x="289" y="180" text-anchor="middle" font-size="13" fill="currentColor">9</text>
+    <rect x="34" y="190" width="30" height="30" fill="var(--def-soft)" stroke="currentColor" stroke-opacity="0.3" stroke-width="1"/>
+    <text x="49" y="210" text-anchor="middle" font-size="13" fill="currentColor">10</text>
+    <rect x="64" y="190" width="30" height="30" fill="var(--def-soft)" stroke="currentColor" stroke-opacity="0.3" stroke-width="1"/>
+    <text x="79" y="210" text-anchor="middle" font-size="13" fill="currentColor">9</text>
+    <rect x="94" y="190" width="30" height="30" fill="var(--def-soft)" stroke="currentColor" stroke-opacity="0.3" stroke-width="1"/>
+    <text x="109" y="210" text-anchor="middle" font-size="13" fill="currentColor">8</text>
+    <rect x="124" y="190" width="30" height="30" fill="var(--def-soft)" stroke="currentColor" stroke-opacity="0.3" stroke-width="1"/>
+    <text x="139" y="210" text-anchor="middle" font-size="13" fill="currentColor">7</text>
+    <rect x="154" y="190" width="30" height="30" fill="var(--def-soft)" stroke="currentColor" stroke-opacity="0.3" stroke-width="1"/>
+    <text x="169" y="210" text-anchor="middle" font-size="13" fill="currentColor">6</text>
+    <rect x="184" y="190" width="30" height="30" fill="var(--def-soft)" stroke="currentColor" stroke-opacity="0.3" stroke-width="1"/>
+    <text x="199" y="210" text-anchor="middle" font-size="13" fill="currentColor">7</text>
+    <rect x="214" y="190" width="30" height="30" fill="var(--def-soft)" stroke="currentColor" stroke-opacity="0.3" stroke-width="1"/>
+    <text x="229" y="210" text-anchor="middle" font-size="13" fill="currentColor">8</text>
+    <rect x="244" y="190" width="30" height="30" fill="var(--def-soft)" stroke="currentColor" stroke-opacity="0.3" stroke-width="1"/>
+    <text x="259" y="210" text-anchor="middle" font-size="13" fill="currentColor">9</text>
+    <rect x="274" y="190" width="30" height="30" fill="var(--def-soft)" stroke="currentColor" stroke-opacity="0.3" stroke-width="1"/>
+    <text x="289" y="210" text-anchor="middle" font-size="13" fill="currentColor">10</text>
+    <rect x="34" y="220" width="30" height="30" fill="var(--def-soft)" stroke="currentColor" stroke-opacity="0.3" stroke-width="1"/>
+    <text x="49" y="240" text-anchor="middle" font-size="13" fill="currentColor">11</text>
+    <rect x="64" y="220" width="30" height="30" fill="var(--def-soft)" stroke="currentColor" stroke-opacity="0.3" stroke-width="1"/>
+    <text x="79" y="240" text-anchor="middle" font-size="13" fill="currentColor">10</text>
+    <rect x="94" y="220" width="30" height="30" fill="var(--def-soft)" stroke="currentColor" stroke-opacity="0.3" stroke-width="1"/>
+    <text x="109" y="240" text-anchor="middle" font-size="13" fill="currentColor">9</text>
+    <rect x="124" y="220" width="30" height="30" fill="var(--def-soft)" stroke="currentColor" stroke-opacity="0.3" stroke-width="1"/>
+    <text x="139" y="240" text-anchor="middle" font-size="13" fill="currentColor">8</text>
+    <rect x="154" y="220" width="30" height="30" fill="var(--def-soft)" stroke="currentColor" stroke-opacity="0.3" stroke-width="1"/>
+    <text x="169" y="240" text-anchor="middle" font-size="13" fill="currentColor">7</text>
+    <rect x="184" y="220" width="30" height="30" fill="var(--def-soft)" stroke="currentColor" stroke-opacity="0.3" stroke-width="1"/>
+    <text x="199" y="240" text-anchor="middle" font-size="13" fill="currentColor">8</text>
+    <rect x="214" y="220" width="30" height="30" fill="var(--def-soft)" stroke="currentColor" stroke-opacity="0.3" stroke-width="1"/>
+    <text x="229" y="240" text-anchor="middle" font-size="13" fill="currentColor">9</text>
+    <rect x="244" y="220" width="30" height="30" fill="var(--def-soft)" stroke="currentColor" stroke-opacity="0.3" stroke-width="1"/>
+    <text x="259" y="240" text-anchor="middle" font-size="13" fill="currentColor">10</text>
+    <rect x="274" y="220" width="30" height="30" fill="var(--def-soft)" stroke="currentColor" stroke-opacity="0.3" stroke-width="1"/>
+    <text x="289" y="240" text-anchor="middle" font-size="13" fill="currentColor">11</text>
+    <line x1="30" y1="160" x2="308" y2="160" stroke="currentColor" stroke-width="2.5"/>
+    <text x="26" y="30" text-anchor="end" font-size="13" fill="var(--fg-muted)">5</text>
+    <text x="26" y="60" text-anchor="end" font-size="13" fill="var(--fg-muted)">4</text>
+    <text x="26" y="90" text-anchor="end" font-size="13" fill="var(--fg-muted)">3</text>
+    <text x="26" y="120" text-anchor="end" font-size="13" fill="var(--fg-muted)">2</text>
+    <text x="26" y="150" text-anchor="end" font-size="13" fill="var(--fg-muted)">1</text>
+    <text x="26" y="180" text-anchor="end" font-size="13" fill="var(--fg-muted)">0</text>
+    <text x="26" y="210" text-anchor="end" font-size="13" fill="var(--fg-muted)">−1</text>
+    <text x="26" y="240" text-anchor="end" font-size="13" fill="var(--fg-muted)">−2</text>
+  </svg>
+  <figcaption>A mezőkbe írt szám a mező $d$ távolsága a $T$ célmezőtől; a mező súlya $q^d$. A vastag vonal alatti (árnyékolt) mezőkön kezdhetnek a katonák: ezek távolsága legalább $5$.</figcaption>
+</figure>
+
+<div class="box def" data-title="félinvariáns">
+  <p>Egy állapotokhoz rendelt mennyiség <strong>félinvariáns</strong>, ha csak egy irányban változhat: egyetlen megengedett lépésben sem nő (vagy egyetlen lépésben sem csökken). Egyes lépésekben változatlan is maradhat.</p>
+  <p>Ha egy félinvariáns sosem nő, akkor nem érhető el olyan állapot, amelyben az értéke nagyobb, mint a kezdőállapotban. A félinvariáns az invariáns (egyenlőség) és a szigorúan csökkenő monovariáns (minden lépésben tényleges csökkenés) között áll. Elérhetetlenség bizonyítására való, ott, ahol semmi sem marad pontosan változatlan.</p>
+  <p>Ez ugyanaz, mint a <a href="../4/4-kombinatorika-06.html">monovariánsokról szóló leckében</a> a (nem szigorú) monovariáns; a versenyirodalom félinvariánsnak hívja, ha elérhetetlenség bizonyítására használjuk, és a lépések egy része változatlanul hagyja.</p>
+</div>
+
+<div class="box lemma" data-title="a súly félinvariáns">
+  <p>Legyen $W$ a katonák súlyának összege, $q^d$ súlyokkal. Egyetlen ugrás sem növeli $W$-t: a cél felé ugrásnál $W$ nem változik, minden más ugrásnál szigorúan csökken.</p>
+</div>
+<div class="box proof">
+  <p>Az ugrás egy sorban vagy oszlopban egymás melletti $A$, $B$, $C$ mezőt érint: az $A$-n álló katona átugorja a $B$-n állót, és $C$-re érkezik. Szomszédos mezők távolsága pontosan $1$-gyel tér el. Egy vízszintes egyenes mentén $d = \abs{x} + \text{állandó}$, és az $\abs{x}$ értékei egymás utáni egészeken vagy monoton változnak, vagy (az $x = 0$ körül) $1, 0, 1$ alakúak. Ugyanez igaz függőlegesen az $\abs{y - 5}$-re. A $B$ mező tehát nem lehet messzebb mindkét szomszédjánál, és a távolságokra három eset marad. Legyen $k \ge 0$ egész.</p>
+  <ul>
+    <li><strong>A cél felé:</strong> $d_A = k + 2$, $d_B = k + 1$, $d_C = k$. A változás $q^k - q^{k+1} - q^{k+2} = q^k(1 - q - q^2) = 0$.</li>
+    <li><strong>A céltól el:</strong> $d_A = k$, $d_B = k + 1$, $d_C = k + 2$. A változás $q^{k+2} - q^k - q^{k+1} = q^k(q^2 - 1 - q) = -2q^{k+1} \lt 0$, hiszen $q^2 - 1 = -q$.</li>
+    <li><strong>Keresztben:</strong> $d_A = k + 1$, $d_B = k$, $d_C = k + 1$. A változás $q^{k+1} - q^{k+1} - q^k = -q^k \lt 0$.</li>
+  </ul>
+</div>
+
+<div class="box lemma" data-title="a félsík súlya">
+  <p>Ha a $0, -1, -2, \dots$ sorok minden mezőjén állna egy katona, ezek súlyának összege pontosan $1$ volna. Ebből következik, hogy véges sok, $y \le 0$ mezőn álló katona súlya <strong>kisebb</strong> $1$-nél.</p>
+</div>
+<div class="box proof">
+  <p><strong>Egy sor.</strong> Az $y = j$ sorban ($j \le 0$) az $(x;\,j)$ mező távolsága $\abs{x} + 5 - j$. Legyen $h = 5 - j$. A sor középső mezőjének súlya $q^h$, tőle jobbra és balra egy-egy $q^{h+1}, q^{h+2}, \dots$ súlyú mezősor indul. A végtelen mértani sor összegképletével ($\abs{q} \lt 1$):</p>
+  $$\begin{aligned}
+  &q^h + 2\left(q^{h+1} + q^{h+2} + \dots\right) \\
+  &\quad = q^h + 2 \cdot \frac{q^{h+1}}{1 - q} \\
+  &\quad = q^h + 2 \cdot \frac{q^{h+1}}{q^2} = q^h + 2q^{h-1}.
+  \end{aligned}$$
+  <p>(Itt $1 - q = q^2$.) Jelölje ezt $s_h$.</p>
+  <p><strong>Az összes sor.</strong> A $0, -1, -2, \dots$ soroknál $h = 5, 6, 7, \dots$, és $s_h$ mértani sorozat $q$ hányadossal. Összegük:</p>
+  $$\begin{aligned}
+  s_5 + s_6 + \dots &= \frac{s_5}{1 - q} = \frac{q^5 + 2q^4}{q^2} \\ &= q^3 + 2q^2.
+  \end{aligned}$$
+  <p>Mivel $q^2 = 1 - q$ és $q^3 = q \cdot q^2 = q - q^2 = 2q - 1$, ezért $q^3 + 2q^2 = (2q - 1) + (2 - 2q) = 1$.</p>
+  <p><strong>Véges sok katona.</strong> Véges sok katona elfér egy $\abs{x} \le N$, $-N \le y \le 0$ téglalapban. Ennek minden sorában a katonák súlya legfeljebb a sor $\abs{x} \le N$ részének súlya, ez pedig kisebb $s_h$-nál (a sor többi, pozitív súlyú tagja kimaradt). Így a katonák súlya kisebb, mint $s_5 + s_6 + \dots + s_{N+5} \lt 1$.</p>
+</div>
+
+<div class="box thm" data-title="Conway, 1961">
+  <p>Ha kezdetben véges sok katona áll a vonal alatt, akkor egyikük sem juthat el a vonal fölötti ötödik sorba.</p>
+</div>
+<div class="box proof">
+  <p>Indirekt tegyük fel, hogy valamikor egy katona az ötödik sorba ér. Eltolással (a vízszintes irányt átszámozva) elérhetjük, hogy ez a $T = (0;\,5)$ mezőn történjen. Ekkor ennek az egy katonának a súlya $q^0 = 1$, tehát a teljes $W$ legalább $1$. A második segédtétel szerint viszont kezdetben $W \lt 1$, és az első szerint $W$ sosem nő. Ellentmondás.</p>
+  <p>Magasabbra sem juthat senki. Az első katona, amelyik az ötödik sor fölé kerül, csak függőleges ugrással érkezhet oda, mégpedig egy ötödik sorbeli katona átugrásával. Az ötödik sorba viszont senki sem jut el.</p>
+</div>
+
+<div class="box history" data-title="Conway katonái">
+  <p>John Horton Conway (1937–2020) angol matematikus 1961-ben fedezte fel ezt a bizonyítást. A súlyozás azt is megmutatja, hogy a harmadik sorhoz legalább $8$ katona kell (lásd a $9.$ feladatot). A negyedik sornál a súlyok csak $19$-et adnak alsó korlátnak, a valódi minimum $20$, ehhez a súlyozáson túl további ötlet kell. Az aranymetszés tehát a négyzetrácson is felbukkan, pedig a feladatban semmi sem utal rá. A $q^2 + q = 1$ egyenlet a „cél felé ugrás” szerkezetéből jön.</p>
+</div>
+
+<h2>Potenciálfüggvény: melyik mennyiséget figyeljük?</h2>
+<p>Az eddigi példákban közös, hogy a döntő mennyiséget nem a feladat adta, hanem mi szerkesztettük meg: előre megmondtuk, mit kell tudnia, és ebből számoltuk ki a formáját. Az ilyen mennyiség neve potenciálfüggvény.</p>
+
+<div class="box def" data-title="potenciálfüggvény">
+  <p>Egy folyamat <strong>potenciálfüggvénye</strong> az állapotokhoz rendelt $\Phi$ számérték, amelyet úgy választunk meg, hogy a megengedett lépések hatása rajta jól kézben tartható legyen. Tipikus felhasználásai:</p>
+  <ul>
+    <li><strong>véget érés:</strong> $\Phi$ alulról korlátos, és minden lépésben legalább egy rögzített $\delta \gt 0$ értékkel csökken;</li>
+    <li><strong>elérhetetlenség:</strong> $\Phi$ félinvariáns, és a célállapotban a „rossz oldalon” van;</li>
+    <li><strong>pontos lépésszám:</strong> $\Phi$ minden lépésben pontosan $1$-gyel csökken, és a folyamat végén $0$.</li>
+  </ul>
+</div>
+
+<div class="box thm" data-title="csökkenő potenciál">
+  <p>Ha egy folyamatban mindig $\Phi \ge m$, és minden lépésben $\Phi$ legalább $\delta \gt 0$-val csökken, akkor legfeljebb $\frac{\Phi_0 - m}{\delta}$ lépés lehetséges, ahol $\Phi_0$ a kezdőérték.</p>
+</div>
+<div class="box proof">
+  <p>$k$ lépés után $\Phi \le \Phi_0 - k\delta$, és ez legalább $m$. Innen $k\delta \le \Phi_0 - m$.</p>
+</div>
+<p>A $\delta$ szerepe lényeges. Ha $\Phi$ csak „csökken”, de egyre kisebb lépésekben, akkor a folyamat végtelen is lehet. Egész értékű $\Phi$-nél ez a gond nem merül fel, mert ott a $\delta = 1$ automatikusan teljesül.</p>
+
+<div class="box method" data-title="melyik mennyiséget figyeljük?">
+  <ol>
+    <li><strong>Két számot egyre cserél a lépés?</strong> Keress $f$-et, amelyre $f(a \ast b) = f(a) f(b)$ vagy $f(a) + f(b)$. Alakítsd szorzattá az $a \ast b \pm c$ kifejezéseket.</li>
+    <li><strong>Tárgyakat mozgat egy táblán?</strong> Súlyozz a hely szerint, $w = q^d$ alakban, ahol $d$ egy jól választott távolság. A „hasznos” lépés tartsa meg a súlyt; ebből egyenlet adódik $q$-ra. Utána ellenőrizd, hogy a többi lépés nem növel.</li>
+    <li><strong>Kiegyenlít a folyamat?</strong> Négyzetösszeg vagy eltérések négyzetösszege.</li>
+    <li><strong>Rendez vagy „lebont” a folyamat?</strong> Inverziók száma, lexikografikus rendezés.</li>
+    <li><strong>Egyik sem világos?</strong> Írj fel egy általános alakot ismeretlen együtthatókkal (például $\alpha \sum x_i^2 + \beta \sum x_i x_{i+1}$), számold ki, hogyan változik egy lépésben, és válaszd meg az együtthatókat úgy, hogy a változás előjele biztos legyen.</li>
+  </ol>
+</div>
+
+<div class="box example" data-title="kavicsok dobozokban">
+  <p><strong>Feladat.</strong> Egy sorban $n$ doboz áll, $D_1, D_2, \dots, D_n$, bennük kavicsok. Egy lépésben egy nem üres $D_i$ dobozból ($i \lt n$) kiveszünk egy kavicsot, és a jobb szomszédjába, $D_{i+1}$-be kettőt teszünk. A $D_n$-ből egyszerűen kivehetünk egy kavicsot. a) Bizonyítsd be, hogy a folyamat véget ér! b) Hány lépés után ér véget?</p>
+  <p><strong>a) Lexikografikusan.</strong> A $(k_1, k_2, \dots, k_n)$ kavicsszám-$n$-es minden lépésben lexikografikusan csökken: az $i$-edik koordináta $1$-gyel csökken, az előtte állók nem változnak. A tétel szerint a folyamat véget ér. Ez azonban semmit sem mond a lépések számáról.</p>
+  <p><strong>b) Potenciállal.</strong> Keressünk $w_1, \dots, w_n$ súlyokat úgy, hogy a $\Phi = w_1 k_1 + \dots + w_n k_n$ potenciál minden lépésben <em>pontosan</em> $1$-gyel csökkenjen. A $D_n$-ből kivett kavics miatt $w_n = 1$. Egy $D_i$-ből indított lépés $\Phi$-t $-w_i + 2w_{i+1}$-gyel változtatja, ez legyen $-1$:</p>
+  $$w_i = 2w_{i+1} + 1.$$
+  <p>Hátulról számolva $w_n = 1$, $w_{n-1} = 3$, $w_{n-2} = 7$, … Indukcióval $w_i = 2^{n+1-i} - 1$, mert $2\,(2^{n-i} - 1) + 1 = 2^{n+1-i} - 1$. A folyamat akkor ér véget, ha minden doboz üres, ekkor $\Phi = 0$. Mivel $\Phi$ lépésenként pontosan $1$-gyel csökken, a lépések száma</p>
+  $$\Phi_0 = \sum_{i=1}^{n} \left(2^{n+1-i} - 1\right) k_i,$$
+  <p>bármilyen sorrendben lépünk is. Például $n = 4$ és $(2, 1, 0, 3)$ kezdőállás esetén a súlyok $15, 7, 3, 1$, a lépések száma $2 \cdot 15 + 7 + 3 = 40$.</p>
+  <p><strong>Mire figyeljünk?</strong> A súlyok jelentése: $w_i$ annyi lépés, amennyit egyetlen, a $D_i$-ben lévő kavics „okoz”, amíg minden utódja eltűnik. Ezt a jelentést érdemes keresni, mert ebből jön a súlyokra a rekurzió.</p>
+</div>
+
+<h2>Az ötszög-feladat (IMO 1986/3)</h2>
+<p>A <a href="../4/4-kombinatorika-06.html">parlament-feladatban</a> a monovariánst, a házon belüli ellenséges párok számát, maga a feladat kínálta. A következő olimpiai feladatban nincs ilyen kézenfekvő mennyiség. A potenciált nekünk kell megszerkesztenünk, éppen a fenti módszertár 5. pontja szerint.</p>
+
+<div class="box example" data-title="IMO 1986/3">
+  <p><strong>Feladat.</strong> Egy szabályos ötszög minden csúcsához egy egész számot írunk úgy, hogy az öt szám összege pozitív. Ha három egymást követő csúcsnál az $x$, $y$, $z$ számok állnak, és $y \lt 0$, akkor a következő lépést hajthatjuk végre: az $x$, $y$, $z$ számokat rendre az $x + y$, $-y$, $z + y$ számokra cseréljük. Addig lépünk, amíg van negatív szám. Szükségképpen véget ér-e a folyamat?</p>
+</div>
+
+<figure class="geo small" data-bbox="-3.3,3.5,3.3,-3.6" data-hint="Kattints egy negatív számú (piros) csúcsra!">
+  <script type="text/geo">
+    const W = b.canvasWidth, narrow = W < 450, fs = narrow ? 13 : 15;
+    const T = {fixed: true, highlight: false, showInfobox: false};
+    const PRE = [[-1, -1, -1, -1, 5], [2, -5, 3, -4, 5], [-7, 2, 2, 2, 2]];
+    let pi = 0, v = PRE[0].slice(), steps = 0, msg = '';
+    const f = () => { let s = 0; for (let i = 0; i < 5; i++) s += (v[i] - v[(i + 2) % 5]) ** 2; return s; };
+    const sum = () => v.reduce((a, c) => a + c, 0);
+    const P = [];
+    for (let k = 0; k < 5; k++) { const t = (90 - 72 * k) * Math.PI / 180; P[k] = [2.05 * Math.cos(t), 0.15 + 2.05 * Math.sin(t)]; }
+    for (let k = 0; k < 5; k++) b.create('segment', [P[k], P[(k + 1) % 5]], {...T, strokeColor: C.muted, strokeWidth: 2});
+    const pts = [], lab = [];
+    for (let k = 0; k < 5; k++) {
+      pts[k] = b.create('point', P[k], {...T, name: '', withLabel: false, size: narrow ? 15 : 18, strokeWidth: 2});
+      pts[k].on('down', () => {
+        if (v[k] >= 0) { msg = 'Csak negatív számú csúcsnál lehet lépni.'; refresh(); return; }
+        const y = v[k], f0 = f();
+        v[(k + 4) % 5] += y; v[k] = -y; v[(k + 1) % 5] += y; steps++;
+        msg = 'f: ' + f0 + ' → ' + f() + ', a csökkenés 2·|y|·S = ' + (f0 - f());
+        refresh();
+      });
+      lab[k] = b.create('text', [P[k][0], P[k][1], () => String(v[k]).replace('-', '−')], {...T, anchorX: 'middle', anchorY: 'middle', fontSize: fs, strokeColor: C.bg, cssStyle: 'pointer-events:none;font-weight:700'});
+    }
+    b.create('text', [-3.15, 3.15, () => 'S = ' + sum() + '   ·   f = ' + f() + '   ·   lépések: ' + steps], {...T, anchorY: 'middle', fontSize: fs});
+    const info = b.create('text', [-3.15, -2.55, () => msg], {...T, anchorY: 'middle', fontSize: fs - 2});
+    const refresh = () => {
+      for (let k = 0; k < 5; k++) { const c = v[k] < 0 ? C.red : C.blue; pts[k].setAttribute({fillColor: c, strokeColor: c}); }
+      if (v.every((a) => a >= 0)) { msg = 'Vége: nincs negatív szám (' + steps + ' lépés).'; info.setAttribute({strokeColor: C.green}); }
+      else info.setAttribute({strokeColor: C.fg});
+      b.update();
+    };
+    const btn = (x, label, fn) => { const e = b.create('button', [x, -3.2, label, fn], {fixed: true, fontSize: fs - 2, anchorY: 'middle'}); e.rendNodeButton.className = 'btn'; };
+    btn(-3.15, 'Újrakezdés', () => { v = PRE[pi].slice(); steps = 0; msg = ''; refresh(); });
+    btn(narrow ? -0.4 : -0.6, 'Másik kezdőállás', () => { pi = (pi + 1) % PRE.length; v = PRE[pi].slice(); steps = 0; msg = ''; refresh(); });
+    refresh();
+  </script>
+  <figcaption>Az ötszög-feladat. A piros csúcsokon negatív szám áll. Az $f$ potenciál (lásd lent) minden lépésben pontosan $2\abs{y}\cdot S$-sel csökken. Próbáld ki többféle sorrendben: a lépések száma mindig ugyanannyi lesz (ezt a $10.$ feladatban bizonyítjuk).</figcaption>
+</figure>
+
+<p><strong>Ami nem változik.</strong> A lépés az öt szám összegét nem változtatja: $(x + y) + (-y) + (z + y) = x + y + z$. Az $S$ összeg tehát invariáns, végig ugyanaz a pozitív egész, így monovariánsnak nem jó. Valami mást kell keresnünk.</p>
+
+<h3>Hogyan jöhetünk rá a potenciálra?</h3>
+<p>Jelöljük a csúcsokon körbe álló számokat $u, x, y, z, v$-vel, ahol $y \lt 0$, és a lépés után $u,\ x + y,\ -y,\ z + y,\ v$ áll ott. Az $S = u + x + y + z + v$ jelöléssel azt szeretnénk, hogy a potenciál változása $y \cdot S$ többszöröse legyen, mert annak az előjele biztosan negatív. Próbáljuk ki a legegyszerűbb másodfokú kifejezéseket!</p>
+<p><strong>A négyzetösszeg.</strong> Csak három tag változik:</p>
+$$\begin{aligned}
+&\Delta \sum x_i^2 \\
+&\quad = (x + y)^2 - x^2 + (z + y)^2 - z^2 \\
+&\quad = 2y\,(x + y + z).
+\end{aligned}$$
+<p>(A középső szám négyzete nem változik, mert $(-y)^2 = y^2$.)</p>
+<p>Ennek az előjele nem biztos: az $x + y + z$ lehet pozitív és negatív is. Hiányzik belőle az $u + v$.</p>
+<p><strong>A „második szomszédos” szorzatok.</strong> Legyen $P$ az ötszögben egy csúcs kihagyásával szomszédos számpárok szorzatainak összege: $P = uy + xz + yv + zu + vx$. A lépés után</p>
+$$\begin{aligned}
+P_{\text{új}} &= u(-y) + (x + y)(z + y) \\ &\quad + (-y)v + (z + y)u + v(x + y),\\[4pt]
+\Delta P &= xy + yz + y^2 - uy - vy \\ &= y\,(x + y + z - u - v).
+\end{aligned}$$
+<p><strong>A kombináció.</strong> Keressük a potenciált $\alpha \sum x_i^2 + \beta P$ alakban. A változás</p>
+$$2\alpha y\,(x + y + z) + \beta y\,(x + y + z) - \beta y\,(u + v).$$
+<p>Ez akkor arányos $yS$-sel, ha a két zárójel együtthatója egyenlő: $2\alpha + \beta = -\beta$, vagyis $\beta = -\alpha$. Az $\alpha = 2$, $\beta = -2$ választással a változás éppen $2yS$. A kapott kifejezés szép alakba írható. Az $(x_i - x_{i+2})^2$ négyzetekben minden szám négyzete kétszer, minden $P$-beli szorzat egyszer, $-2$-szeres együtthatóval szerepel:</p>
+$$f = \sum_{i=1}^{5} (x_i - x_{i+2})^2 = 2\sum x_i^2 - 2P,$$
+<p>ahol az indexeket mod $5$ értjük ($x_6 = x_1$, $x_7 = x_2$).</p>
+
+<div class="box thm" data-title="IMO 1986/3">
+  <p>A folyamat mindig véget ér.</p>
+</div>
+<div class="box proof">
+  <p>Legyen $f = \sum_{i=1}^{5} (x_i - x_{i+2})^2$. A fenti számolás szerint egy lépés, amely egy $y \lt 0$ számú csúcsnál történik, $f$-et pontosan $2yS$-sel változtatja. Itt $y \le -1$ és $S \ge 1$ egészek, így $2yS \le -2$: az $f$ minden lépésben legalább $2$-vel csökken. Az $f$ nemnegatív egész (egész számok négyzetösszege), ezért a csökkenő potenciálról szóló tétel szerint legfeljebb $\frac{f_0}{2}$ lépés lehetséges. A folyamat tehát véget ér, és ekkor nincs negatív szám.</p>
+</div>
+
+<div class="box note" data-title="a feltétel szerepe">
+  <p>Az $S \gt 0$ feltétel nélkül az állítás hamis. Ha $S = 0$, akkor $f$ nem változik, és a folyamat végtelen lehet. Például a $(-1, 1, 0, 0, 0)$ állásból (körben) a lépések után $(1, 0, 0, 0, -1)$, majd $(0, 0, 0, -1, 1)$ következik: a $-1, 1$ pár körbe-körbe vándorol, és sosem áll meg.</p>
+</div>
+<p>A parlament-feladat továbbfejlesztése tehát kétirányú. Ott a potenciál a „rossz párok” száma volt, és ennek egy lépésben bekövetkező változását kellett megbecsülni. Itt ezt a mennyiséget előbb meg kell szerkeszteni, ismeretlen együtthatókkal. A $10.$ feladatban egy másik ötlettel, a részletösszegek inverzióinak számával olyan potenciált is találunk, amely minden lépésben <em>pontosan</em> $1$-gyel csökken. Ebből az is kiderül, hogy a lépések száma nem függ a sorrendtől.</p>
+
+<h2>Gyakori hibák</h2>
+<div class="box warn" data-title="a szigorú egyenlőtlenség elvesztése">
+  <p>Conway katonáinál a félsík súlya pontosan $1$, és a célmezőé is $1$. Ha csak annyit mondunk, hogy „a kezdeti súly legfeljebb $1$”, a bizonyítás összeomlik. A szigorú $W_0 \lt 1$ abból jön, hogy <em>véges</em> sok katona van, és ezt ki is kell mondani. Koncevics zsetonjainál ugyanez a helyzet.</p>
+</div>
+<div class="box warn" data-title="rossz irányú félinvariáns">
+  <p>A félinvariáns csak az egyik irányba tilt. Ha $W$ sosem nő, akkor a nagyobb $W$-jű állapotok elérhetetlenek, a kisebbekről viszont semmit sem tudunk. Ha a célmezőt a negyedik sorba tesszük, ugyanez a súlyozás a vonal alatti félsíkra $\frac1q \approx 1{,}618$ összsúlyt ad, ami nagyobb a célmező $1$ súlyánál. Ott tehát a súly semmit sem tilt – és a negyedik sor valóban elérhető.</p>
+</div>
+<div class="box warn" data-title="a lexikografikus sorrend iránya">
+  <p>A lexikografikus monovariánsnál a lépés által csökkentett koordináta <em>előtt</em> állók nem változhatnak. A koordináták sorrendjét ehhez kell igazítani. A kisebb számokra cserélésnél a $(c_M, \dots, c_1)$ jó, a $(c_1, \dots, c_M)$ rossz.</p>
+</div>
+<div class="box warn" data-title="valós potenciál: csökken, de mennyivel?">
+  <p>Valós értékű potenciálnál a „minden lépésben csökken” nem elég a véget éréshez: kell egy rögzített $\delta \gt 0$ minimális csökkenés, vagy az, hogy csak véges sok állapot lehetséges. Az ötszög-feladatban az egészértékűség adja meg a $\delta = 2$ értéket.</p>
+</div>
+
+<details class="more"><summary>Kitekintés: Goodstein-sorozatok</summary>
+  <p>A lexikografikus rendezés egy messzemenő általánosítása a rendszámok elmélete. Ennek leghíresebb alkalmazása Goodstein tétele (1944). Egy számot kettes számrendszerben „teljesen kifejtünk” (a kitevőket is), majd a $2$-eseket $3$-asokra cseréljük, és levonunk $1$-et; aztán a $3$-asokat $4$-esekre cseréljük, és megint levonunk $1$-et, és így tovább. A számok eleinte elképzelhetetlen gyorsan nőnek, Goodstein tétele szerint mégis minden ilyen sorozat végül $0$-hoz ér. A bizonyítás egy „végtelenbe nyúló” lexikografikus monovariánst használ. Érdekesség, hogy a tétel a természetes számok szokásos axiómáiból nem bizonyítható. Ez nem tananyag, csak azt mutatja, milyen messzire vezet a „szótári csökkenés” ötlete.</p>
+</details>
+
+<h2>Feladatok</h2>
+
+<div class="exercise" data-difficulty="1" data-tag="szorzatinvariáns">
+  <p>A táblán a $2, 3, 4, \dots, 11$ számok állnak. Egy lépésben letörlünk két számot, $a$-t és $b$-t, és helyettük felírjuk az $ab - a - b + 2$ számot. Kilenc lépés után egyetlen szám marad. Melyik?</p>
+  <div class="check" data-answer="3628801"></div>
+  <details class="hint"><p>Mennyi $(ab - a - b + 2) - 1$? Alakítsd szorzattá!</p></details>
+  <details class="solution">
+    <p>Az új számból $1$-et levonva $ab - a - b + 1 = (a - 1)(b - 1)$ adódik. Az $f(x) = x - 1$ függvénnyel tehát $f(a \ast b) = f(a)\,f(b)$, így a táblán álló számok $1$-gyel csökkentett értékeinek szorzata invariáns. Kezdetben ez</p>
+    $$1 \cdot 2 \cdot 3 \cdots 10 = 10! = 3\,628\,800.$$
+    <p>Ha a végén a $z$ szám marad, akkor $z - 1 = 3\,628\,800$, vagyis $z = 3\,628\,801$, a lépések sorrendjétől függetlenül.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="1" data-tag="színezés mod 3">
+  <p>Az IMO 1993/3 játékát egy $6 \times 6$-os négyzetből indítjuk (minden mezőjén egy bábu). Az alábbi végállások közül melyeket zárja ki a mod $3$ színezéses invariáns? (Több jó válasz is lehet.)</p>
+  <ul class="mc">
+    <li data-correct>egyetlen bábu</li>
+    <li data-correct>két bábu egy sorban, egymás mellett</li>
+    <li>két bábu egy sorban, köztük két üres mezővel</li>
+    <li data-correct>két bábu az $(x;\,y)$ és az $(x + 1;\,y + 1)$ mezőn</li>
+    <li>három bábu egy sorban, egymás mellett</li>
+  </ul>
+  <details class="hint"><p>Kezdetben $n_0 = n_1 = n_2 = 12$. Melyik végállásban lesz a három szám azonos paritású?</p></details>
+  <details class="solution">
+    <p>A kidolgozott példa szerint $n_0$, $n_1$, $n_2$ paritása minden lépésben egyszerre változik, így ha kezdetben azonos paritásúak ($12, 12, 12$), akkor mindig azok maradnak. Nézzük a végállásokat (a szín az $x + y$ összeg $3$-as maradéka):</p>
+    <ul>
+      <li>egy bábu: a számok $1, 0, 0$ – vegyes paritás, <strong>kizárt</strong>;</li>
+      <li>két szomszéd egy sorban: színük $c$ és $c + 1$, a számok $1, 1, 0$ – <strong>kizárt</strong>;</li>
+      <li>két bábu, köztük két üres mező: az $x$ és $x + 3$ oszlop, azonos szín, a számok $2, 0, 0$ – mind páros, nem kizárt;</li>
+      <li>$(x;\,y)$ és $(x + 1;\,y + 1)$: a színösszeg $2$-vel nő, a számok $1, 0, 1$ – <strong>kizárt</strong>;</li>
+      <li>három szomszéd egy sorban: mindhárom szín egyszer, $1, 1, 1$ – mind páratlan, nem kizárt.</li>
+    </ul>
+    <p>Vigyázat: hogy a két nem kizárt állás valóban elérhető-e, arról az invariáns semmit sem mond.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="súlyozott invariáns">
+  <p>Koncevics játékát most egyetlen, a $(0;\,0)$ mezőn álló zsetonnal kezdjük. Melyik mezőcsoporton állhat valamikor <em>egyszerre</em> mindenhol zseton? (Több jó válasz is lehet.)</p>
+  <ul class="mc">
+    <li>$(1;\,0)$, $(0;\,1)$, $(1;\,1)$</li>
+    <li data-correct>$(2;\,0)$, $(1;\,1)$, $(0;\,2)$</li>
+    <li>$(1;\,0)$, $(2;\,0)$</li>
+    <li data-correct>$(1;\,1)$, $(2;\,1)$, $(1;\,2)$, $(2;\,2)$</li>
+  </ul>
+  <details class="hint"><p>Számold ki a mezőcsoportok súlyát! És hány zseton lehet egyszerre az alsó, $y = 0$ sorban?</p></details>
+  <details class="solution">
+    <p>A $W = \sum 2^{-(x+y)}$ súly végig $1$.</p>
+    <ul>
+      <li>Az első csoport súlya $\frac12 + \frac12 + \frac14 = \frac54 \gt 1$, ez <strong>lehetetlen</strong>.</li>
+      <li>A harmadik csoport súlya csak $\frac12 + \frac14 = \frac34$, a súly nem tiltja. Az $y = 0$ sorban azonban mindig <em>pontosan egy</em> zseton van. Kezdetben így van, és a sorban álló $(x;\,0)$ zseton lépése a sorban egy $(x + 1;\,0)$ zsetont hagy (a másik az $y = 1$ sorba kerül). Más zseton pedig nem kerülhet az alsó sorba, mert a lépések csak jobbra és felfelé visznek. Ezért az $(1;\,0)$ és a $(2;\,0)$ mező sosem foglalt egyszerre: <strong>lehetetlen</strong>.</li>
+      <li>A második csoport elérhető. A $(0;\,0)$, $(1;\,0)$, $(1;\,1)$, $(0;\,1)$ mezőről sorban léptetve a foglalt mezők: $(2;\,0)$, $(2;\,1)$, $(1;\,2)$, $(1;\,1)$, $(0;\,2)$.</li>
+      <li>A negyedik csoport is elérhető. A $(0;\,0)$, $(0;\,1)$, $(0;\,2)$, $(1;\,2)$, $(1;\,1)$, $(1;\,0)$ mezőről sorban léptetve a foglalt mezők: $(2;\,0)$, $(1;\,1)$, $(2;\,1)$, $(1;\,2)$, $(2;\,2)$, $(1;\,3)$, $(0;\,3)$. (Minden lépésnél ellenőrizhető, hogy a két szomszéd üres volt.)</li>
+    </ul>
+    <p>A tanulság: a súly csak az egyik akadály; a harmadik esetben egy egyszerű darabszám-invariáns (egy zseton az alsó sorban) döntött.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="polinominvariáns">
+  <p>A táblán a $2$, $3$, $5$ számok állnak. Egy lépésben kiválasztjuk az egyik számot, mondjuk $a$-t, és lecseréljük a $2(b + c) - a$ számra, ahol $b$ és $c$ a másik két szám. Állhat-e valamikor $0$ a táblán? (Írd be: igen vagy nem.)</p>
+  <div class="check" data-type="text" data-answer="nem"></div>
+  <details class="hint"><p>Próbáld ki a $Q = a^2 + b^2 + c^2 - 2ab - 2bc - 2ca$ kifejezést! Írd fel $a$-ban rendezve: $a^2 - 2(b + c)\,a + (b - c)^2$, és számold ki, mi történik, ha $a$ helyére $2(b + c) - a$ kerül.</p></details>
+  <details class="solution">
+    <p><strong>Az invariáns.</strong> Legyen $Q(a, b, c) = a^2 + b^2 + c^2 - 2ab - 2bc - 2ca$. Ez $a$-ban $a^2 - 2(b + c)\,a + (b - c)^2$ alakú. Ha $a' = 2(b + c) - a$, akkor</p>
+    $$\begin{aligned}
+    &Q(a', b, c) - Q(a, b, c) \\
+    &\quad = a'^2 - a^2 - 2(b + c)(a' - a) \\
+    &\quad = (a' - a)\bigl(a' + a - 2(b + c)\bigr) = 0,
+    \end{aligned}$$
+    <p>mert $a' + a = 2(b + c)$. A $Q$ szimmetrikus, ezért bármelyik szám cseréjénél ugyanez a helyzet: $Q$ invariáns.</p>
+    <p><strong>Az érték.</strong> $Q(2, 3, 5) = 4 + 9 + 25 - 2(6 + 15 + 10) = 38 - 62 = -24$.</p>
+    <p><strong>A $0$ kizárása.</strong> Ha valamelyik szám, mondjuk $a$, $0$ volna, akkor $Q = b^2 + c^2 - 2bc = (b - c)^2 \ge 0$, ami nem lehet $-24$. Tehát a táblán sosem áll $0$. (Ugyanígy a három szám sem lehet egyszerre egyenlő: $t, t, t$ esetén $Q = -3t^2$, és $-3t^2 = -24$-ből $t^2 = 8$ adódna, de a táblán mindig egészek állnak.)</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="aranymetszés-súlyok">
+  <p>A számegyenes egész pontjain zsetonok vannak. Kezdetben a $0, -1, -2, \dots$ pontok közül véges sok ponton áll egy-egy zseton, máshol nincs zseton. Egy lépésben, ha az $i$ és az $i + 1$ ponton is van zseton, mindkettőről levesszük egyet, és az $i + 2$ pontra teszünk egyet (egy ponton több zseton is állhat). Melyik a legnagyobb egész szám, amelyre zseton juthat?</p>
+  <div class="check" data-answer="1"></div>
+  <details class="hint"><p>Súlyozd az $i$ pontot $\varphi^i$-vel, ahol $\varphi = \frac{1 + \sqrt5}{2}$, azaz $\varphi^2 = \varphi + 1$!</p></details>
+  <details class="solution">
+    <p><strong>Az invariáns.</strong> Legyen egy $i$ ponton álló zseton súlya $\varphi^i$, ahol $\varphi = \frac{1 + \sqrt5}{2} \gt 1$ a $\varphi^2 = \varphi + 1$ egyenlet pozitív gyöke, és legyen $W$ az összes zseton súlyának összege. Egy lépés $\varphi^i + \varphi^{i+1}$ súlyt vesz el, és $\varphi^{i+2} = \varphi^i(\varphi + 1)$ súlyt tesz hozzá: $W$ invariáns.</p>
+    <p><strong>A kezdeti súly.</strong> A $0, -1, -2, \dots$ pontok mindegyikén egy-egy zseton súlyainak összege a végtelen mértani sor összegképletével</p>
+    $$1 + \frac1\varphi + \frac1{\varphi^2} + \dots = \frac{1}{1 - \frac1\varphi} = \frac{\varphi}{\varphi - 1} = \varphi^2,$$
+    <p>hiszen $\varphi(\varphi - 1) = \varphi^2 - \varphi = 1$, így $\frac{1}{\varphi - 1} = \varphi$. Véges sok zseton súlya ennél szigorúan kisebb: $W \lt \varphi^2$.</p>
+    <p><strong>A felső korlát.</strong> Ha valamikor egy zseton a $2$ pontra vagy annál jobbra kerülne, akkor egymagában legalább $\varphi^2$ súlyú volna, és mivel minden súly pozitív, $W \ge \varphi^2$ lenne. Ez lehetetlen.</p>
+    <p><strong>Az $1$ elérhető.</strong> Ha a $-1$ és a $0$ ponton áll zseton, egy lépés a $1$ pontra visz egyet. A válasz tehát $1$.</p>
+    <p><strong>Megjegyzés.</strong> Ez Conway katonáinak egydimenziós változata. A súly itt is az aranymetszés hatványa, hiszen $\frac1\varphi = q$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="potenciál">
+  <p>Egy sorban $10$ érme fekszik, mindegyik fejjel felfelé. Egy lépésben kiválasztunk egy fejet mutató érmét, megfordítjuk, és ha van jobb oldali szomszédja, azt is megfordítjuk (akármelyik oldalát mutatta). a) Bizonyítsd be, hogy a folyamat véget ér! b) Legfeljebb hány lépésből állhat? (A b) részre írd be a számot.)</p>
+  <div class="check" data-answer="55"></div>
+  <details class="hint"><p>a) Írd a fejek helyére $1$-et, az írások helyére $0$-t: hogyan változik ez a $10$ hosszú $0$–$1$ sorozat lexikografikusan? b) Súlyozd az érméket a helyük szerint: mennyit érjen az, amelyik a jobb széltől számítva a $j$-edik?</p></details>
+  <details class="solution">
+    <p><strong>a)</strong> Írjunk a fejek helyére $1$-et, az írások helyére $0$-t, és olvassuk a kapott $10$ hosszú $0$–$1$ sorozatot balról jobbra. Egy lépésben a kiválasztott érme helyén az $1$-ből $0$ lesz, előtte semmi sem változik (utána csak egy jegy). A sorozat tehát lexikografikusan szigorúan csökken, így a tétel szerint a folyamat véget ér. Mivel csak $2^{10}$ különböző $0$–$1$ sorozat van (ismétléses variáció), és egy szigorúan csökkenő sorozatban egyik sem fordulhat elő kétszer, legfeljebb $2^{10} - 1 = 1023$ lépés lehet. Ez gyenge korlát.</p>
+    <p><strong>b) Jobb potenciál.</strong> A jobb széltől számított $j$-edik érme súlya legyen $j$ (a jobb szélsőé $1$, a bal szélsőé $10$), és legyen $\Phi$ a fejet mutató érmék súlyának összege. Ha a $j$-edik érmét választjuk ($j \ge 2$), akkor annak súlya, $j$ kiesik, a jobb szomszédé, $j - 1$ pedig bejön vagy kiesik. A változás $-j + (j - 1) = -1$ vagy $-j - (j - 1) \lt -1$. Ha a jobb szélső érmét választjuk, a változás $-1$. Tehát $\Phi$ minden lépésben legalább $1$-gyel csökken, kezdetben $\Phi = 10 + 9 + \dots + 1 = 55$, és $\Phi \ge 0$. Legfeljebb $55$ lépés lehet.</p>
+    <p><strong>Az $55$ elérhető.</strong> Mindig a jobbról első fejet fordítsuk meg! Ha ez a jobb szélső érme, $\Phi$ $1$-gyel csökken. Ha nem, akkor a jobb szomszédja írás (különben az volna a jobbról első fej), és fejre fordul, így $\Phi$ megint pontosan $1$-gyel csökken. Ez addig folytatható, amíg van fej, vagyis amíg $\Phi \gt 0$. Így pontosan $55$ lépés történik. A válasz: $55$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="lexikografikus">
+  <p>Egy nemnegatív egészekből álló $(a;\,b;\,c)$ hármassal játszunk. Egy lépésben valamelyik pozitív koordinátát $1$-gyel csökkentjük, és a tőle jobbra álló koordinátákat (ha vannak) tetszőleges nemnegatív egészekre cseréljük. Bizonyítsd be, hogy a folyamat bármely kezdőhármasból és bármilyen lépések mellett véget ér! Mutasd meg azt is, hogy az $(1;\,0;\,0)$ hármasból indulva nincs olyan $K$ szám, hogy minden lefutás legfeljebb $K$ lépésből álljon!</p>
+  <details class="hint"><p>Melyik koordináta az első, amelyik egy lépésben megváltozik?</p></details>
+  <details class="solution">
+    <p><strong>Véget ér.</strong> Ha a lépés az $i$-edik koordinátát csökkenti, akkor az előtte állók nem változnak, az $i$-edik csökken. Az első eltérő hely tehát az $i$-edik, és ott az új érték kisebb: a hármas lexikografikusan szigorúan csökken. A nemnegatív egészekből álló hármasok között nincs végtelen lexikografikusan csökkenő sorozat (a tétel $m = 3$ esetén), ezért minden lefutás véges.</p>
+    <p><strong>Nincs korlát.</strong> Legyen $K$ tetszőleges. Az $(1;\,0;\,0)$ hármasból az első lépésben a $(0;\,K;\,0)$ hármast is választhatjuk. Ezután a második koordinátát $K$-szor csökkenthetjük $1$-gyel (a harmadikat mindig $0$-ra állítva), ez további $K$ lépés. Így van $K + 1$ lépéses lefutás, tehát $K$ nem korlát.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="Koncevics-zsetonok">
+  <p>Koncevics játékát egyetlen, a $(0;\,0)$ mezőn álló zsetonnal kezdjük. Bizonyítsd be, hogy a hat mező, amelyre $x + y \le 2$, sosem lehet egyszerre üres! (A három mezős $x + y \le 1$ sarok a lecke szerint kiüríthető.)</p>
+  <details class="hint"><p>A súly most $W = 1$, és a negyedsík többi részének súlya ennél nagyobb, így egymagában nem elég. Hány zseton lehet egyszerre az $y = 0$ sorban, illetve az $x = 0$ oszlopban?</p></details>
+  <details class="solution">
+    <p><strong>Egy zseton a szélen.</strong> Az $y = 0$ sorban mindig pontosan egy zseton áll. Kezdetben így van. Ha az ottani $(a;\,0)$ zseton lép, a helyén az $(a + 1;\,0)$ mezőn marad egy zseton a sorban (a másik az $y = 1$ sorba kerül). Más zseton lépése az alsó sort nem érinti, hiszen a lépések csak jobbra és felfelé visznek. Ugyanígy az $x = 0$ oszlopban is mindig pontosan egy zseton áll.</p>
+    <p><strong>A súly becslése.</strong> Tegyük fel, hogy az $x + y \le 2$ mezők mind üresek. Az alsó sor zsetonja ekkor egy $(a;\,0)$ mezőn áll, ahol $a \ge 3$, a súlya legfeljebb $\frac18$. Ugyanígy a bal oszlop zsetonjáé is legfeljebb $\frac18$. (Ez két különböző zseton, mert közös mezőjük csak a $(0;\,0)$ lehetne, az pedig üres.) A többi zseton az $x, y \ge 1$ mezőkön áll, de nem az $(1;\,1)$ mezőn. Véges sokan vannak, így elférnek egy $1 \le x, y \le N$ négyzetben, amelynek összsúlya</p>
+    $$\left(\frac12 + \frac14 + \dots + \frac{1}{2^N}\right)^{\!2} \lt 1.$$
+    <p>Ebből az $(1;\,1)$ mező $\frac14$ súlya kimarad, így ezeknek a zsetonoknak a súlya kisebb, mint $1 - \frac14 = \frac34$. Összesen tehát</p>
+    $$W \lt \frac18 + \frac18 + \frac34 = 1.$$
+    <p>De $W$ invariáns, és kezdetben $1$. Ellentmondás, tehát a hat mező sosem lehet egyszerre üres.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="Conway katonái">
+  <p>Conway katonáinál legalább hány katona kell ahhoz, hogy valamelyikük elérje a vonal fölötti harmadik sort? Bizonyítsd be, hogy kevesebb nem elég, és adj konstrukciót!</p>
+  <div class="check" data-answer="8"></div>
+  <details class="hint"><p>A célmező most $T = (0;\,3)$. Hány vonal alatti mező van $T$-től $3$, $4$, $5$ távolságra? Használd: $q^3 = 2q - 1$, $q^4 = 2 - 3q$, $q^5 = 5q - 3$.</p></details>
+  <details class="solution">
+    <p><strong>Alsó korlát.</strong> A célmező $T = (0;\,3)$, a súly $q^d$, ahol $d = \abs{x} + \abs{y - 3}$. A lecke bizonyítása szóról szóra érvényes: $W$ félinvariáns, a célba érő katona súlya $1$. Egy $y \le 0$ mező távolsága $d = \abs{x} + (3 - y) \ge 3$. Távolság szerint:</p>
+    <ul>
+      <li>$d = 3$: csak a $(0;\,0)$ mező;</li>
+      <li>$d = 4$: a $(\pm1;\,0)$ és a $(0;\,-1)$, ez $3$ mező;</li>
+      <li>$d = 5$: a $(\pm2;\,0)$, a $(\pm1;\,-1)$ és a $(0;\,-2)$, ez $5$ mező;</li>
+      <li>a többi mező távolsága legalább $6$.</li>
+    </ul>
+    <p>Legfeljebb $7$ katona súlya akkor a legnagyobb, ha a legnagyobb súlyú mezőkön állnak: $1$ mező $d = 3$, $3$ mező $d = 4$, $3$ mező $d = 5$ távolságban. A $q^2 = 1 - q$ összefüggésből $q^3 = 2q - 1$, $q^4 = q \cdot q^3 = 2q^2 - q = 2 - 3q$, $q^5 = q \cdot q^4 = 2q - 3q^2 = 5q - 3$. Így</p>
+    $$\begin{aligned}
+    W_0 &\le q^3 + 3q^4 + 3q^5 \\
+    &= (2q - 1) + (6 - 9q) + (15q - 9) \\
+    &= 8q - 4 = 4q^3.
+    \end{aligned}$$
+    <p>Mivel $q \lt \frac58$ (ugyanis $\sqrt5 \lt \frac94$, mert $5 \lt \frac{81}{16}$), ezért $q^3 = 2q - 1 \lt \frac14$, így $W_0 \lt 1$. Legfeljebb $7$ katonával tehát a harmadik sor elérhetetlen.</p>
+    <p><strong>Konstrukció $8$ katonával.</strong> A katonák a $(-2;\,0)$, $(-1;\,0)$, $(0;\,0)$, $(1;\,0)$, $(2;\,0)$, $(-2;\,-1)$, $(-1;\,-1)$, $(0;\,-1)$ mezőn állnak. Az ugrások (honnan → hová):</p>
+    <ol>
+      <li>$(0;\,-1) \to (0;\,1)$,</li>
+      <li>$(2;\,0) \to (0;\,0)$,</li>
+      <li>$(-1;\,-1) \to (-1;\,1)$,</li>
+      <li>$(-2;\,-1) \to (-2;\,1)$,</li>
+      <li>$(0;\,0) \to (0;\,2)$,</li>
+      <li>$(-2;\,1) \to (0;\,1)$,</li>
+      <li>$(0;\,1) \to (0;\,3)$.</li>
+    </ol>
+    <p>Minden ugrásnál a köztes mezőn áll katona, az érkezési mező üres; ezt a fenti ábrán a „3. sor” és a „Lépés” gombbal is végigkövetheted. A válasz: $8$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="IMO 1986/3, második megoldás">
+  <p>Az ötszög-feladatban (IMO 1986/3) bizonyítsd be, hogy a lépések száma nem függ attól, milyen sorrendben választjuk a negatív csúcsokat! Hány lépés után ér véget a folyamat, ha a csúcsokon körbe a $-1, -1, -1, -1, 5$ számok állnak?</p>
+  <div class="check" data-answer="20"></div>
+  <details class="hint"><p>Legyenek a csúcsok számai $x_1, \dots, x_5$, terjeszd ki őket periodikusan ($x_{k+5} = x_k$), és nézd az $s_k$ részletösszegeket, ahol $s_k - s_{k-1} = x_k$ minden egész $k$-ra. Mi történik a részletösszegekkel egy lépésben?</p></details>
+  <details class="hint"><p>A lépés két szomszédos részletösszeget cserél fel. Mit csinál egy szomszédos csere az inverziók számával?</p></details>
+  <details class="solution">
+    <p><strong>A részletösszegek.</strong> Legyen $x_{k+5} = x_k$ minden egész $k$-ra, $s_0 = 0$, és $s_k - s_{k-1} = x_k$ (pozitív és negatív $k$-ra is). Ekkor $s_{k+5} = s_k + S$. Egy állapotnak így egy kétirányban végtelen $(s_k)$ sorozat felel meg. Ez egy hozzáadott állandó erejéig meghatározott, de az összehasonlításoknál ($s_k \gt s_l$?) az állandó nem számít.</p>
+    <p><strong>A lépés hatása.</strong> Legyen a lépés az $i$-edik csúcsnál, $x_i = y \lt 0$. Ekkor $x_{i-1}$-ből $x_{i-1} + y$, $x_i$-ből $-y$, $x_{i+1}$-ből $x_{i+1} + y$ lesz. Cseréljük fel az $(s_k)$ sorozatban minden $t$-re az $s_{i-1+5t}$ és $s_{i+5t}$ tagot! Az új sorozat szomszédos különbségei:</p>
+    $$\begin{aligned}
+    s_i - s_{i-2} &= x_{i-1} + x_i = x_{i-1} + y,\\
+    s_{i-1} - s_i &= -x_i = -y,\\
+    s_{i+1} - s_{i-1} &= x_i + x_{i+1} = x_{i+1} + y,
+    \end{aligned}$$
+    <p>a többi különbség változatlan. Ezek éppen az új számok, tehát <em>a lépés a részletösszeg-sorozatban az $(i-1+5t,\ i+5t)$ helyen álló szomszédos tagokat cseréli fel</em> minden $t$-re. A csere előtt $s_{i-1} \gt s_i$ (hiszen $x_i \lt 0$), utána fordítva.</p>
+    <p><strong>A potenciál.</strong> Nevezzük az $(k, l)$ helypárt ($k \lt l$) inverziónak, ha $s_k \gt s_l$. A $(k, l)$ és a $(k + 5t,\ l + 5t)$ pár egyszerre inverzió, mert mindkét tag ugyanannyival, $tS$-sel tolódik el. Legyen $N$ az inverziók száma, ha az ilyen eltolt párokat egynek számoljuk. Ez ugyanaz, mint azoknak a $(k, l)$ pároknak a száma, amelyekre $1 \le k \le 5$ és $l \gt k$. Ez véges szám, mert $s_{r + 5t} = s_r + tS$ nagy $t$-re minden $s_k$-nál nagyobb.</p>
+    <p><strong>Egy lépésben $N$ pontosan $1$-gyel csökken.</strong> Az $(i - 1,\ i)$ pár (és eltoltjai) inverzió volt, és megszűnt. Minden más $(k, l)$ párnál a csere után a két helyen ugyanaz a két érték áll, mint a csere előtt egy másik, szintén $k \lt l$ sorrendű párnál. A csere ugyanis csak egymás melletti, diszjunkt helypárokon belül cserél, így ezen kívül a helyek sorrendjét nem változtatja. A $(i-1,\ i)$ alakú párokon kívüli párok tehát egymásba cserélődnek, és az inverziók száma közöttük nem változik. (Ez ugyanaz az érv, mint a szomszédos cseréről szóló segédtételben, a <a href="../4/4-kombinatorika-06.html">monovariánsokról szóló leckében</a>.)</p>
+    <p><strong>A vége.</strong> A folyamat akkor áll meg, ha nincs negatív szám, vagyis az $(s_k)$ sorozat nem csökkenő, és ekkor $N = 0$. Fordítva: ha $N = 0$, akkor nincs negatív szám, mert egy $x_i \lt 0$ esetén az $(i - 1,\ i)$ pár inverzió. Mivel $N$ minden lépésben pontosan $1$-gyel csökken, a lépések száma pontosan a kezdeti $N_0$, a sorrendtől függetlenül. (Ez egyben a véget érés második bizonyítása is.)</p>
+    <p><strong>A konkrét eset.</strong> A $-1, -1, -1, -1, 5$ számokra $S = 1$, és $s_0, \dots, s_5 = 0, -1, -2, -3, -4, 1$, valamint $s_{r + 5t} = s_r + t$. Az $s_k$-nál kisebb, tőle jobbra álló tagok száma $k = 1, \dots, 5$ esetén:</p>
+    <table class="compact">
+      <tr><th>$k$</th><th>$s_k$</th><th>a tőle jobbra álló kisebb tagok</th><th>darab</th></tr>
+      <tr><td>$1$</td><td>$-1$</td><td>$s_2$; $s_3, s_8$; $s_4, s_9, s_{14}$</td><td>$6$</td></tr>
+      <tr><td>$2$</td><td>$-2$</td><td>$s_3$; $s_4, s_9$</td><td>$3$</td></tr>
+      <tr><td>$3$</td><td>$-3$</td><td>$s_4$</td><td>$1$</td></tr>
+      <tr><td>$4$</td><td>$-4$</td><td>nincs</td><td>$0$</td></tr>
+      <tr><td>$5$</td><td>$1$</td><td>$s_6$; $s_7, s_{12}$; $s_8, s_{13}, s_{18}$; $s_9, s_{14}, s_{19}, s_{24}$</td><td>$10$</td></tr>
+    </table>
+    <p>(Például $s_8 = s_3 + 1 = -2 \lt -1 = s_1$, de $s_{13} = -1$ már nem kisebb $s_1$-nél; $s_{24} = s_4 + 4 = 0 \lt 1 = s_5$.) Összesen $N_0 = 6 + 3 + 1 + 0 + 10 = 20$, tehát a folyamat bármilyen sorrendben pontosan $20$ lépés után ér véget. A fenti ábrán ellenőrizheted.</p>
+  </details>
+</div>
+
+<h2>Összefoglalás</h2>
+<div class="box summary">
+  <ul>
+    <li><strong>Szorzat- és polinominvariáns:</strong> ha a lépés $a, b \mapsto a \ast b$, keress $f$-et, amelyre $f(a \ast b) = f(a)f(b)$. Az $a \ast b \pm c$ kifejezések szorzattá alakítása vezet rá. Polinominvariáns például a diszkrimináns vagy az $a^2 + b^2 + c^2 - 2ab - 2bc - 2ca$.</li>
+    <li><strong>Színezés mod $k$:</strong> az $x + y$ maradéka szerinti színezésnél három egymás melletti mező három különböző színű. Az ugrás minden színosztály paritását váltja (IMO 1993/3).</li>
+    <li><strong>Lexikografikus monovariáns:</strong> nemnegatív egész $m$-esek között nincs végtelen szótári csökkenés. A folyamat véget ér, de a lépésszám nem feltétlenül korlátos.</li>
+    <li><strong>Súlyozott invariáns:</strong> a helyeket $q^d$-vel súlyozzuk, és a hasznos lépés őrizze meg a súlyt. Koncevics zsetonjainál $q = \frac12$, Conway katonáinál $q^2 + q = 1$, azaz $q = \frac{\sqrt5 - 1}{2}$.</li>
+    <li><strong>Félinvariáns:</strong> csak egy irányban változik; a „rossz oldalon” lévő állapotokat zárja ki. Conway: a félsík súlya $1$, véges sok katonáé szigorúan kisebb, ezért az ötödik sor elérhetetlen.</li>
+    <li><strong>Potenciálfüggvény:</strong> mi szerkesztjük, ismeretlen súlyokkal vagy együtthatókkal, a kívánt viselkedésből. Ha legalább $\delta \gt 0$-val csökken és alulról korlátos, a folyamat véget ér; ha pontosan $1$-gyel csökken, a lépésszám is kiderül.</li>
+    <li><strong>IMO 1986/3:</strong> $f = \sum (x_i - x_{i+2})^2$ lépésenként $2yS \le -2$-vel változik. A részletösszegek inverzióinak száma pontosan $1$-gyel csökken, így a lépésszám nem függ a sorrendtől.</li>
+  </ul>
+</div>
+
+</main>
+</body>
+</html>

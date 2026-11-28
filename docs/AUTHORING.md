@@ -91,6 +91,7 @@ A számozást és a címkét („2. tétel”) a motor teszi ki; a `data-title` 
 - A képlet és az utána közvetlenül következő írásjel vagy rag (`$5$-öt.`), illetve az előtte álló nyitó zárójel vagy idézőjel (`($x$`, `„$3$`) sorvégi szétválását a motor automatikusan megakadályozza – ehhez nem kell kézzel `nowrap`-ot írni; a ragot sima kötőjellel (`-`) írd. A hosszú képlet belül (`=`, `+` után) ettől még törhet.
 - Hosszú, vesszővel elválasztott számsorban a KaTeX nem tör: írj `,\allowbreak\ ` elválasztót (`$1,\allowbreak\ 3,\allowbreak\ 5$`), vagy írd a számokat külön képletekbe.
 - Igazságtáblához, sok oszlopos kis táblázathoz: `<table class="truth">` (vagy `class="compact"`) – tömör, mobilon is elfér.
+- Két képlet közötti nagykötőjel (`$9$–$9$`) mobilon megtörhet – írd egy képletbe: `$9\text{–}9$`.
 - Szám és mértékegység közé `&nbsp;` (`$400$&nbsp;m²`) – a motor ezt is egyben tartja.
 - Szövegközi `\dfrac` mobilon összeér a szomszédos sorokkal – magas törtet inkább kiemelt képletbe tegyél.
 - Mobilon (390 px) a hosszú soron belüli láncot (`… = … = …`) inkább bontsd kiemelt `aligned` blokkba; a `shot.mjs` jelzi, ha egy soron belüli képlet kilóg.
@@ -121,7 +122,7 @@ Minden geometria-lecke és a legtöbb függvény-lecke kapjon ábrát; ahol a mo
 - Osztályok: `figure.geo.small` (keskeny), `figure.geo.wide` (teljes szélesség).
 - Hasznos elemek: `point, glider, segment, line, circle, polygon, angle, midpoint, perpendicular, parallel, intersection, functiongraph, curve, slider, text, arrow, integral, riemannsum, tangent, reflection, transform, inequality`.
 - Csúszka: `const s = b.create('slider', [[x1,y],[x2,y],[min, kezdő, max]], {name: 'a', snapWidth: 1});` majd `s.Value()`. A felirat a csúszka végénél kezdődik – hagyj neki helyet a bbox-ban.
-- A csúszka feliratának `offset`-je nem hat; ha a gomb maximumnál takarja a feliratot, `withLabel: false` és saját `text`. Egy-egy tengelyfelirat elrejtése: `b.defaultAxes.y.defaultTicks.generateLabelText = (t, z, v) => (Math.abs(v + 1) < 1e-9 ? '' : String(v).replace('.', ','))` (a v érték a felirat helye).
+- A csúszka feliratának `offset`-je nem hat; ha a gomb maximumnál takarja a feliratot, `withLabel: false` és saját `text`. Egy-egy tengelyfelirat elrejtése (a `v` lehet `null`, ezért az eredetire delegálj): `const yt = b.defaultAxes.y.defaultTicks, gen = yt.generateLabelText.bind(yt); yt.generateLabelText = (t, z, v) => { const x = v ?? yt.getDistanceFromZero(z, t); return Math.abs(x + 1) < 1e-9 ? '' : gen(t, z, v); };`
 - A tengely- és csúszkafeliratok automatikusan tizedesvesszővel jelennek meg (magyar `intl`). Saját dinamikus szövegben a számot magad alakítsd: `x.toFixed(2).replace('.', ',')`.
 - Rétegek: a `segment` alapból a `curve` fölött van; ha egy görbének takarnia kell, adj `layer`-t. Gomb (`button`) `y` koordinátája a függőleges közepe. JSXGraph-szövegben a többszörös szóköz összeesik.
 - A `≠` jel a tábla betűtípusában rosszul jelenhet meg – használj `{useKatex: true}` szöveget `\ne`-vel.

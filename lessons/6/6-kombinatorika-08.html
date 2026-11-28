@@ -1,0 +1,840 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gráfelmélet versenyszinten</title>
+<link rel="stylesheet" href="../../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../vendor/jsxgraph/jsxgraph.css">
+<link rel="stylesheet" href="../../assets/css/main.css">
+<script defer src="../../vendor/katex/katex.min.js"></script>
+<script defer src="../../vendor/katex/contrib/auto-render.min.js"></script>
+<script defer src="../../vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../../curriculum/curriculum.js"></script>
+<script defer src="../../assets/js/app.js"></script>
+</head>
+<body data-lesson="6-kombinatorika-08">
+<main class="lesson">
+
+<h1>Gráfelmélet versenyszinten</h1>
+<p class="lead">A versenyfeladatokban a gráf ritkán jelenik meg kész gráfként: nekünk kell felismernünk, hogy a feladat mögött páros gráf, fa, versenygráf vagy színezés rejlik. Ebben a leckében bebizonyítjuk a legfontosabb eszközöket (a páros gráfok jellemzését, a feszítőfák létezését, a Havel–Hakimi-tételt, Rédei tételét a versenygráfok Hamilton-útjáról, a király létezését és a $\Delta + 1$ színnel való mohó színezést), és megnézzük, hogyan születik egy jó gráfmodell.</p>
+
+<h2>Miért érdekes?</h2>
+<p>Három, első ránézésre egymástól távoli kérdés:</p>
+<ol>
+  <li><strong>Körmérkőzés.</strong> Egy sakkversenyen mindenki mindenkivel egyszer játszik, és döntetlen nincs. Sorba állíthatók-e mindig a játékosok úgy, hogy mindenki legyőzte a közvetlenül mögötte állót? És van-e mindig olyan játékos, aki mindenki mást „legfeljebb egy közvetítővel” legyőzött?</li>
+  <li><strong>Vizsgabeosztás.</strong> Egy iskolában minden tantárgyból egy írásbeli vizsga van, és egy diák egyszerre csak egy vizsgán ülhet. Minden tantárgy legfeljebb $7$ másikkal „ütközik” (van közös diákjuk). Elég-e $8$ időpont?</li>
+  <li><strong>Megjelölt mezők.</strong> Egy $n \times n$-es táblázat $2n$ mezőjét megjelöljük. Igaz-e, hogy biztosan van közöttük néhány, amelyek bástyalépésekkel egy zárt sorozatba fűzhetők úgy, hogy a lépések felváltva vízszintesek és függőlegesek?</li>
+</ol>
+<p>Mindhárom kérdésre ebben a leckében adunk választ, és mindhárom mögött egy-egy gráfelméleti tétel áll: Rédei László tétele a versenygráfokról és a király létezése, a mohó színezés, illetve a fák élszáma páros gráfban. A nehézség nem a tételekben van – azok bizonyítása rövid –, hanem abban, hogy <em>meglássuk</em> a gráfot.</p>
+
+<h2>Jelölések, ismétlés</h2>
+<p>Ebben a leckében a gráf, ha mást nem mondunk, <strong>egyszerű gráf</strong>: nincs hurokél és nincsenek párhuzamos élek. Egy $G$ gráf csúcshalmaza $V(G)$, élhalmaza $E(G)$; az $u$ és $v$ csúcsot összekötő él jele $uv$. A korábbi leckékből (<a href="../4/4-kombinatorika-04.html">Gráfok: utak, körök, fák</a>, <a href="../5/5-kombinatorika-02.html">Euler-vonal és Hamilton-kör</a>) a következőket használjuk:</p>
+<ul>
+  <li>$d(v)$ a $v$ csúcs fokszáma; $\sum_v d(v) = 2\,|E(G)|$ (kézfogás-lemma).</li>
+  <li>Séta, út, kör és ezek hossza (az élek száma); zárt séta; minden $u$–$v$ sétából kiválasztható $u$–$v$ út.</li>
+  <li>Összefüggő gráf, komponens; fa (összefüggő, körmentes gráf), erdő; az $n$ csúcsú fának $n - 1$ éle van, fában bármely két csúcs között egyetlen út vezet, a legalább $2$ csúcsú fának legalább két levele van; egy körön fekvő élt elhagyva az összefüggőség megmarad.</li>
+  <li>$G - v$ (a $v$ csúcs és élei elhagyása), $G - xy$ (egy él elhagyása), $\overline{G}$ (komplementer gráf).</li>
+</ul>
+<div class="box def" data-title="szomszédság, maximális fokszám, részgráf">
+  <p>A $v$ csúcs szomszédainak halmaza $N(v)$; így $d(v) = |N(v)|$. A gráf <strong>maximális fokszáma</strong> $\Delta(G) = \max_v d(v)$, <strong>minimális fokszáma</strong> $\delta(G) = \min_v d(v)$.</p>
+  <p>$H$ a $G$ <strong>részgráfja</strong>, ha $V(H) \subseteq V(G)$ és $E(H) \subseteq E(G)$. A részgráf <strong>feszítő</strong>, ha $V(H) = V(G)$, azaz csak éleket hagytunk el. Ha $S \subseteq V(G)$, akkor $G[S]$ az $S$ <strong>által feszített részgráf</strong>: csúcsai $S$ elemei, élei a $G$ összes olyan éle, amelynek mindkét végpontja $S$-ben van.</p>
+  <p>Két csúcs $\operatorname{dist}(u, v)$ <strong>távolsága</strong> a legrövidebb $u$–$v$ út hossza (ha $u$ és $v$ ugyanabban a komponensben van). A legrövidebb $u$–$v$ séta mindig út, hiszen egy ismétlődő csúcs közti szakaszt kivágva rövidebb sétát kapnánk.</p>
+</div>
+
+<h2>Páros gráfok</h2>
+<div class="box def" data-title="páros gráf, teljes páros gráf">
+  <p>A $G$ gráf <strong>páros gráf</strong>, ha csúcshalmaza felbontható két diszjunkt halmazra, $V(G) = A \cup B$, úgy, hogy minden él egyik végpontja $A$-ban, a másik $B$-ben van. Az $A$ és a $B$ a gráf két <strong>osztálya</strong>.</p>
+  <p>Ugyanez színekkel: a csúcsok kiszínezhetők két színnel úgy, hogy minden él két különböző színű csúcsot köt össze.</p>
+  <p>A $K_{m,n}$ <strong>teljes páros gráfban</strong> $|A| = m$, $|B| = n$, és minden $A$-beli csúcs minden $B$-beli csúccsal össze van kötve; élszáma $mn$.</p>
+</div>
+<p>A „páros” szó itt a <em>két osztályra</em> utal, semmi köze a csúcsok vagy élek számának párosságához. Néhány páros gráf:</p>
+<ul>
+  <li>a páros hosszú kör ($C_4$, $C_6$, …): a csúcsokat felváltva színezzük;</li>
+  <li>a sakktábla mezőinek gráfja, ha az oldalban érintkező mezők szomszédosak: a sakktábla-színezés éppen a két osztály;</li>
+  <li>a huszárgráf: a huszár mindig ellenkező színű mezőre lép;</li>
+  <li>a kocka gráfja (csúcsai és élei; lásd az ábrát);</li>
+  <li>minden fa (ezt hamarosan két módon is látni fogjuk).</li>
+</ul>
+<p>A páratlan hosszú kör viszont nem páros: ha a csúcsokat körbejárva felváltva színezzük, a kör bezárásakor két azonos színű csúcs kerül egymás mellé.</p>
+
+<figure class="svg">
+  <svg viewBox="0 0 500 210" role="img" aria-label="A kocka gráfja (csúcsai és élei) két rajzban: balra a szokásos térbeli rajz, jobbra úgy átrajzolva, hogy a négy kék csúcs fent, a négy zöld csúcs lent van, és minden él egy kék és egy zöld csúcsot köt össze.">
+    <g stroke="currentColor" stroke-width="2">
+      <line x1="40" y1="30" x2="190" y2="30"/><line x1="190" y1="30" x2="190" y2="180"/><line x1="190" y1="180" x2="40" y2="180"/><line x1="40" y1="180" x2="40" y2="30"/>
+      <line x1="88" y1="78" x2="142" y2="78"/><line x1="142" y1="78" x2="142" y2="132"/><line x1="142" y1="132" x2="88" y2="132"/><line x1="88" y1="132" x2="88" y2="78"/>
+      <line x1="40" y1="30" x2="88" y2="78"/><line x1="190" y1="30" x2="142" y2="78"/><line x1="190" y1="180" x2="142" y2="132"/><line x1="40" y1="180" x2="88" y2="132"/>
+    </g>
+    <g stroke="currentColor" stroke-width="2">
+      <line x1="290" y1="45" x2="290" y2="165"/><line x1="290" y1="45" x2="350" y2="165"/><line x1="290" y1="45" x2="410" y2="165"/>
+      <line x1="350" y1="45" x2="290" y2="165"/><line x1="350" y1="45" x2="350" y2="165"/><line x1="350" y1="45" x2="470" y2="165"/>
+      <line x1="410" y1="45" x2="290" y2="165"/><line x1="410" y1="45" x2="410" y2="165"/><line x1="410" y1="45" x2="470" y2="165"/>
+      <line x1="470" y1="45" x2="350" y2="165"/><line x1="470" y1="45" x2="410" y2="165"/><line x1="470" y1="45" x2="470" y2="165"/>
+    </g>
+    <g fill="var(--blue)">
+      <circle cx="40" cy="30" r="12"/><circle cx="190" cy="180" r="12"/><circle cx="142" cy="78" r="12"/><circle cx="88" cy="132" r="12"/>
+      <circle cx="290" cy="45" r="12"/><circle cx="350" cy="45" r="12"/><circle cx="410" cy="45" r="12"/><circle cx="470" cy="45" r="12"/>
+    </g>
+    <g fill="var(--green)">
+      <circle cx="190" cy="30" r="12"/><circle cx="40" cy="180" r="12"/><circle cx="88" cy="78" r="12"/><circle cx="142" cy="132" r="12"/>
+      <circle cx="290" cy="165" r="12"/><circle cx="350" cy="165" r="12"/><circle cx="410" cy="165" r="12"/><circle cx="470" cy="165" r="12"/>
+    </g>
+    <g fill="var(--bg-elev)" font-size="14" font-weight="bold" text-anchor="middle">
+      <text x="40" y="35">1</text><text x="190" y="185">3</text><text x="142" y="83">6</text><text x="88" y="137">8</text>
+      <text x="190" y="35">2</text><text x="40" y="185">4</text><text x="88" y="83">5</text><text x="142" y="137">7</text>
+      <text x="290" y="50">1</text><text x="350" y="50">3</text><text x="410" y="50">6</text><text x="470" y="50">8</text>
+      <text x="290" y="170">2</text><text x="350" y="170">4</text><text x="410" y="170">5</text><text x="470" y="170">7</text>
+    </g>
+    <text x="240" y="112" text-anchor="middle" font-size="24" fill="var(--fg-muted)">⇒</text>
+    <text x="380" y="22" text-anchor="middle" font-size="14" fill="var(--fg-muted)">A osztály</text>
+    <text x="380" y="200" text-anchor="middle" font-size="14" fill="var(--fg-muted)">B osztály</text>
+  </svg>
+  <figcaption>A kocka gráfja (csúcsai és élei) páros gráf. Balra a megszokott rajz, jobbra ugyanez a gráf úgy, hogy a két osztály külön sorban van: minden él a felső és az alsó sor között fut.</figcaption>
+</figure>
+
+<p>Egy gráfról sokszor nehéz „ránézésre” eldönteni, hogy páros-e. Szerencsére van egy egyszerű, jól ellenőrizhető jellemzés. Ehhez először egy segédtételt bizonyítunk be.</p>
+
+<div class="box lemma" data-title="páratlan zárt séta">
+  <p>Ha egy gráfban van páratlan hosszú zárt séta, akkor van páratlan hosszú köre is.</p>
+</div>
+<div class="box proof">
+  <p>Erős indukció a zárt séta $k$ hosszára (csak páratlan $k$-kra). Legyen $W = (v_0, v_1, \ldots, v_k)$, $v_k = v_0$ egy $k$ hosszú zárt séta, $k$ páratlan, és tegyük fel, hogy minden $k$-nál rövidebb páratlan zárt sétára igaz az állítás.</p>
+  <p>$k = 1$ nem lehet, mert az $v_0v_1$ él egy hurokél volna. Tehát $k \ge 3$.</p>
+  <p><strong>1. eset:</strong> a $v_0, v_1, \ldots, v_{k-1}$ csúcsok mind különbözők. Ekkor $W$ maga egy $k$ hosszú kör, és kész.</p>
+  <p><strong>2. eset:</strong> valamely $0 \le i \lt j \le k-1$ esetén $v_i = v_j$. Vágjuk ketté a sétát ennél a csúcsnál:</p>
+  <ul>
+    <li>$W_1 = (v_i, v_{i+1}, \ldots, v_j)$ zárt séta, hossza $j - i$;</li>
+    <li>$W_2 = (v_j, v_{j+1}, \ldots, v_k = v_0, v_1, \ldots, v_i)$ zárt séta, hossza $k - (j - i)$.</li>
+  </ul>
+  <p>Mindkét hossz pozitív és $k$-nál kisebb, összegük $k$, ami páratlan. Így az egyik páratlan, és az indukciós feltevés szerint az a séta – tehát a gráf is – tartalmaz páratlan kört.</p>
+</div>
+
+<div class="box thm" data-title="páros gráfok jellemzése (König Dénes)">
+  <p>Egy gráf pontosan akkor páros, ha nincs páratlan hosszú köre.</p>
+</div>
+<div class="box proof">
+  <p><strong>Ha páros, nincs páratlan köre.</strong> Legyen $(v_1, v_2, \ldots, v_k)$ egy kör, és mondjuk $v_1 \in A$. Mivel minden él a két osztály között fut, a kör csúcsai felváltva vannak $A$-ban és $B$-ben: $v_i \in A$ pontosan akkor, ha $i$ páratlan. A záró $v_kv_1$ él miatt $v_k \in B$, tehát $k$ páros.</p>
+  <p><strong>Ha nincs páratlan köre, páros.</strong> Elég minden komponenst külön kétszínezni, hiszen különböző komponensek között nincs él. Legyen tehát $G$ összefüggő, és rögzítsünk egy $r$ csúcsot. Legyen
+  $$\begin{aligned} A &= \{v : \operatorname{dist}(r, v) \text{ páros}\},\\ B &= \{v : \operatorname{dist}(r, v) \text{ páratlan}\}. \end{aligned}$$
+  Megmutatjuk, hogy nincs él $A$-n vagy $B$-n belül. Tegyük fel, hogy $uv$ él, és $a = \operatorname{dist}(r, u)$, $b = \operatorname{dist}(r, v)$ azonos paritású. Menjünk $r$-ből egy legrövidebb úton $u$-ba ($a$ lépés), onnan az $uv$ élen $v$-be ($1$ lépés), majd egy legrövidebb $v$–$r$ úton vissza $r$-be ($b$ lépés). Ez egy zárt séta, amelynek hossza $a + 1 + b$ páratlan. A segédtétel szerint a gráfban van páratlan kör – ellentmondás.</p>
+</div>
+
+<figure class="svg">
+  <svg viewBox="0 0 440 215" role="img" aria-label="Egy gráf csúcsai az r csúcstól mért távolság szerint rétegekbe rendezve. Az u és v csúcs egyaránt 2 távolságra van, és szomszédosak. A két legrövidebb út és az uv él együtt páratlan hosszú zárt sétát ad.">
+    <g stroke="var(--fg-muted)" stroke-width="1.6">
+      <line x1="40" y1="100" x2="140" y2="50"/>
+      <line x1="140" y1="50" x2="240" y2="35"/><line x1="140" y1="50" x2="240" y2="100"/>
+      <line x1="240" y1="35" x2="350" y2="65"/><line x1="240" y1="100" x2="350" y2="65"/><line x1="240" y1="165" x2="350" y2="140"/>
+    </g>
+    <g stroke="var(--orange)" stroke-width="3.5">
+      <line x1="40" y1="100" x2="140" y2="150"/><line x1="140" y1="150" x2="240" y2="100"/><line x1="140" y1="150" x2="240" y2="165"/>
+    </g>
+    <line x1="240" y1="100" x2="240" y2="165" stroke="var(--red)" stroke-width="3.5"/>
+    <g fill="var(--blue)"><circle cx="40" cy="100" r="9"/><circle cx="240" cy="35" r="9"/><circle cx="240" cy="100" r="9"/><circle cx="240" cy="165" r="9"/></g>
+    <g fill="var(--green)"><circle cx="140" cy="50" r="9"/><circle cx="140" cy="150" r="9"/><circle cx="350" cy="65" r="9"/><circle cx="350" cy="140" r="9"/></g>
+    <g font-size="16" font-style="italic" fill="currentColor">
+      <text x="20" y="90">r</text><text x="256" y="104">u</text><text x="256" y="176">v</text>
+    </g>
+    <g font-size="13" fill="var(--fg-muted)" text-anchor="middle">
+      <text x="40" y="205">táv. 0</text><text x="140" y="205">táv. 1</text><text x="240" y="205">táv. 2</text><text x="350" y="205">táv. 3</text>
+    </g>
+  </svg>
+  <figcaption>A bizonyítás ábrája. A csúcsokat az $r$-től mért távolság szerint rétegekbe rendezzük; a páros rétegek kékek, a páratlanok zöldek. Ha egy (piros) él két azonos színű csúcsot köt össze, akkor a két legrövidebb úttal (narancs) együtt páratlan hosszú zárt sétát kapunk. Itt a két út közös szakasza miatt ez maga nem kör (az $r$ utáni csúcs kétszer szerepel benne), de levágva a közös részt a $3$ hosszú kör marad – ezt végzi el általában a segédtétel.</figcaption>
+</figure>
+
+<div class="box note">
+  <p>A bizonyítás egyben <strong>eljárás</strong> is: rétegezzük a csúcsokat $r$-től való távolság szerint, és nézzük meg, fut-e él egy rétegen belül. Ha nem, megkaptuk a két osztályt; ha igen, a fenti módon páratlan kört találunk. Így minden gráfról „tanúval” eldönthető, páros-e: vagy a két osztályt, vagy egy páratlan kört mutatjuk fel.</p>
+</div>
+
+<div class="box example" data-title="prímösszegű szomszédok">
+  <p>Elrendezhetők-e az $1, 2, \ldots, 9$ számok egy kör mentén úgy, hogy bármely két szomszéd összege prím legyen?</p>
+  <p><strong>Hogyan jöhetünk rá?</strong> A „bármely két szomszéd” kapcsolat egy gráfot sugall: csúcsok a számok, él köti össze azokat, amelyek összege prím. Az elrendezés egy $9$ hosszú kör volna ebben a gráfban. Milyen ez a gráf?</p>
+  <p><strong>Megoldás.</strong> Két különböző pozitív egész összege legalább $3$, így ha prím, akkor páratlan; ez csak úgy lehet, hogy az egyik szám páros, a másik páratlan. A gráf tehát páros gráf (osztályai a páros és a páratlan számok). Páros gráfban minden kör páros hosszú, így $9$ hosszú kör nincs benne: az elrendezés lehetetlen.</p>
+  <p><strong>Tanulság.</strong> A paritási érv („a szomszédok felváltva párosak és páratlanok”) így is elmondható – a gráfnyelv előnye, hogy azonnal megmondja, <em>mi</em> az akadály (páratlan kör kellene), és mikor nincs akadály. Például az $1, 2, \ldots, 8$ számokra már van ilyen kör: $1, 2, 3, 8, 5, 6, 7, 4$ (az összegek $3, 5, 11, 13, 11, 13, 11, 5$).</p>
+</div>
+
+<h2>Feszítőfák</h2>
+<div class="box def" data-title="feszítőfa">
+  <p>A $G$ gráf <strong>feszítőfája</strong> egy olyan feszítő részgráfja, amely fa: tartalmazza $G$ összes csúcsát, és $G$ éleinek egy részével összefüggő, körmentes gráfot alkot.</p>
+</div>
+
+<figure class="svg small">
+  <svg viewBox="0 0 310 200" role="img" aria-label="Nyolc csúcsú összefüggő gráf; hét vastag él egy feszítőfát alkot, a többi hat él vékony szaggatott.">
+    <g stroke="var(--fg-muted)" stroke-width="1.5" stroke-dasharray="5 4">
+      <line x1="230" y1="45" x2="270" y2="130"/><line x1="90" y1="120" x2="40" y2="40"/><line x1="40" y1="160" x2="40" y2="40"/>
+      <line x1="170" y1="170" x2="270" y2="130"/><line x1="130" y1="25" x2="90" y2="120"/><line x1="230" y1="45" x2="180" y2="110"/>
+    </g>
+    <g stroke="var(--green)" stroke-width="3.5">
+      <line x1="40" y1="40" x2="130" y2="25"/><line x1="130" y1="25" x2="230" y2="45"/><line x1="130" y1="25" x2="180" y2="110"/>
+      <line x1="180" y1="110" x2="270" y2="130"/><line x1="180" y1="110" x2="170" y2="170"/><line x1="180" y1="110" x2="90" y2="120"/>
+      <line x1="90" y1="120" x2="40" y2="160"/>
+    </g>
+    <g fill="currentColor">
+      <circle cx="40" cy="40" r="6"/><circle cx="130" cy="25" r="6"/><circle cx="230" cy="45" r="6"/><circle cx="270" cy="130" r="6"/>
+      <circle cx="180" cy="110" r="6"/><circle cx="90" cy="120" r="6"/><circle cx="40" cy="160" r="6"/><circle cx="170" cy="170" r="6"/>
+    </g>
+    <g font-size="15" font-style="italic" fill="currentColor">
+      <text x="22" y="36">a</text><text x="124" y="14">b</text><text x="240" y="40">c</text><text x="280" y="135">d</text>
+      <text x="194" y="104">e</text><text x="94" y="144">f</text><text x="22" y="170">g</text><text x="180" y="186">h</text>
+    </g>
+  </svg>
+  <figcaption>Egy feszítőfa (vastag zöld élek). Hét éle van, a gráf nyolc csúcsa mind rajta van; levelei $a$, $c$, $d$, $g$, $h$.</figcaption>
+</figure>
+
+<div class="box thm" data-title="feszítőfa létezése">
+  <p>Egy gráfnak pontosan akkor van feszítőfája, ha összefüggő.</p>
+</div>
+<div class="box proof">
+  <p>Ha van feszítőfa, akkor bármely két csúcs között van út már a fában is, tehát $G$ összefüggő.</p>
+  <p>Megfordítva, legyen $G$ összefüggő. <strong>Növesztéses bizonyítás.</strong> Induljunk egyetlen $r$ csúcsból: ez egy fa ($T_1$). Ha a $T$ fa még nem tartalmaz minden csúcsot, akkor van olyan éle $G$-nek, amelynek egyik végpontja $T$-ben van, a másik nincs. Valóban: legyen $w$ egy $T$-n kívüli csúcs, és tekintsünk egy $r$–$w$ utat $G$-ben; ennek csúcsai közül az első, amely nincs $T$-ben, a megelőzővel együtt ilyen élt ad. Vegyük hozzá ezt az élt és az új csúcsot $T$-hez. Az új csúcs foka $1$, így kör nem keletkezik, és az összefüggőség megmarad: újra fát kaptunk, eggyel több csúccsal. $n - 1$ lépés után a fa minden csúcsot tartalmaz.</p>
+  <p><strong>Elhagyásos bizonyítás.</strong> Válasszunk a $G$ összefüggő feszítő részgráfjai közül egy olyat, amelynek a lehető legkevesebb éle van (van ilyen, hiszen maga $G$ is összefüggő feszítő részgráf). Ha ebben volna kör, a kör egy élét elhagyva összefüggő feszítő részgráf maradna kevesebb éllel – ellentmondás. Tehát körmentes, azaz feszítőfa.</p>
+</div>
+
+<div class="box cor" data-title="következmények">
+  <ol>
+    <li>Egy $n$ csúcsú összefüggő gráfnak legalább $n - 1$ éle van (a feszítőfa élei).</li>
+    <li>Ha $G$ összefüggő és legalább $2$ csúcsú, akkor van legalább két olyan $v$ csúcsa, amelyre $G - v$ is összefüggő: a feszítőfa bármely levele ilyen. Ha ugyanis $\ell$ a $T$ feszítőfa levele, akkor $T - \ell$ is fa (összefüggő, hiszen egy út belső csúcsainak foka legalább $2$, így két másik csúcs közötti út nem halad át $\ell$-en), és ez a fa a $G - \ell$ feszítőfája.</li>
+  </ol>
+</div>
+
+<div class="box method" data-title="levélelhagyásos érvelés">
+  <p>Ha egy állítást <em>összefüggő</em> gráfokra kell bizonyítani a csúcsszám szerinti indukcióval, akkor a lépésben ne egy tetszőleges csúcsot hagyjunk el (attól a gráf szétszakadhat, és az indukciós feltevés nem alkalmazható), hanem egy <strong>feszítőfa levelét</strong>. A maradék gráf összefüggő, alkalmazható rá a feltevés; a visszatett levélnek pedig van legalább egy, általunk ismert szomszédja: a fában lévő szomszédja. Ugyanez fákra: a levél elhagyása után fa marad.</p>
+</div>
+
+<div class="box example" data-title="pénz kiegyenlítése hálózatban">
+  <p>Egy összefüggő $n$ csúcsú gráf minden csúcsára egy egész számot írunk (pénz vagy tartozás), a számok összege $0$. Egy lépésben egy él egyik végpontja tetszőleges egész összeget átadhat a másiknak. Bizonyítsuk be, hogy $n - 1$ lépésben minden szám $0$-vá tehető, és mutassuk meg, hogy ennél kevesebb lépés általában nem elég!</p>
+  <p><strong>Hogyan jöhetünk rá?</strong> Egy levél csúcs pénzével egyszerű a dolog: csak egy irányba mehet. A levélelhagyásos érvelés éppen ezt használja ki.</p>
+  <p><strong>Megoldás.</strong> Indukció $n$ szerint. $n = 1$-re a szám $0$, nincs teendő. Ha $n \ge 2$, vegyünk egy $T$ feszítőfát, egy $\ell$ levelét és a fában lévő $p$ szomszédját. Ha az $\ell$-en álló szám $x$, akkor egy lépésben $\ell$ átadja $x$-et $p$-nek (ha $x \lt 0$, akkor $p$ ad $\ell$-nek $-x$-et). Ezzel $\ell$-en $0$ áll, és többé nem nyúlunk hozzá. A $G - \ell$ gráf összefüggő, a rajta álló számok összege továbbra is $0$, így az indukciós feltevés szerint $n - 2$ lépésben rendbe tehető (közben csak a $G - \ell$ éleit használjuk). Összesen $n - 1$ lépés.</p>
+  <p><strong>Kevesebb nem mindig elég.</strong> Legyen a számok $n - 1$ darab $1$-es és egy $-(n-1)$. Tekintsük a felhasznált élek gráfját. Ennek minden komponensén a számok összege a lépések során nem változik, a végén pedig $0$; tehát a kezdeti összeg is $0$ minden komponensen. A mi számainkból viszont csak az összes szám együtt ad $0$ összeget (a $-(n-1)$ csak az összes $1$-essel együtt egyenlítődik ki, $1$-esekből $0$ nem jön ki). Így a felhasznált élek gráfja összefüggő és feszítő, vagyis legalább $n - 1$ éle van – és minden lépés legfeljebb egy új élt használ.</p>
+</div>
+
+<div class="box example" data-title="a páros gráfok jellemzése feszítőfával">
+  <p>A feszítőfa a páros gráfok tételének egy második, rövid bizonyítását is adja (a nehezebbik irányt).</p>
+  <p>Legyen $G$ összefüggő, páratlan kör nélküli gráf, $T$ egy feszítőfája, $r$ egy rögzített csúcs. Színezzük a csúcsokat aszerint, hogy a <em>fában</em> az $r$-ből hozzájuk vezető egyetlen út páros vagy páratlan hosszú. A fa két szomszédos csúcsa közül az egyikhez vezető út a másikhoz vezetőnek folytatása egy éllel, ezért a fa élei mentén a színek váltakoznak. (Ez mutatja, hogy <strong>minden fa páros gráf</strong>.)</p>
+  <p>Legyen most $uv$ a $G$ egy fán kívüli éle. A fában az $u$–$v$ út mentén a színek váltakoznak; ha $u$ és $v$ azonos színű volna, ez az út páros hosszú volna, és az $uv$ éllel együtt páratlan kört alkotna (legalább $3$ hosszút, mert $uv$ nincs a fában). Ilyen kör nincs, tehát a fán kívüli élek is különböző színű csúcsokat kötnek össze.</p>
+</div>
+
+<h2>Fokszámsorozatok</h2>
+<div class="box def" data-title="fokszámsorozat, grafikus sorozat">
+  <p>Egy $n$ csúcsú gráf <strong>fokszámsorozata</strong> a csúcsok fokszámainak csökkenő sorrendbe rendezett listája: $d_1 \ge d_2 \ge \cdots \ge d_n$. Egy nemnegatív egészekből álló sorozat <strong>grafikus</strong>, ha van olyan (egyszerű) gráf, amelynek ez a fokszámsorozata; ezt a gráfot a sorozat egy <strong>realizációjának</strong> nevezzük.</p>
+</div>
+<p>Néhány nyilvánvaló <strong>szükséges</strong> feltétel egy grafikus sorozatra:</p>
+<ul>
+  <li>$d_1 + d_2 + \cdots + d_n$ páros (kézfogás-lemma);</li>
+  <li>$d_1 \le n - 1$ (egy csúcsnak legfeljebb $n-1$ szomszédja lehet);</li>
+  <li>ha $n \ge 2$, a $0$ és az $n - 1$ nem fordulhat elő egyszerre (az $n-1$ fokú csúcs minden más csúccsal szomszédos).</li>
+</ul>
+<div class="box lemma" data-title="két egyenlő fokszám">
+  <p>Minden legalább $2$ csúcsú gráfban van két azonos fokszámú csúcs.</p>
+</div>
+<div class="box proof">
+  <p>A fokszámok a $0, 1, \ldots, n - 1$ számok közül kerülnek ki, de a $0$ és az $n - 1$ nem lehet egyszerre jelen. Így legfeljebb $n - 1$ különböző érték fordul elő $n$ csúcson, és a skatulya-elv szerint két csúcs foka egyenlő.</p>
+</div>
+<p>A fenti feltételek azonban nem elegendők. A $(3, 3, 3, 1)$ sorozat összege $10$, páros, a legnagyobb tag $3 = n - 1$, és nincs benne $0$; mégsem grafikus: a három $3$-as fokú csúcs mindegyike szomszédos az összes többivel, így a negyedik csúcs foka is legalább $3$ volna. Ez a gondolat – „a legnagyobb fokú csúcs kit köthet össze kivel?” – vezet a teljes jellemzéshez.</p>
+
+<div class="box thm" data-title="Havel–Hakimi-tétel">
+  <p>Legyen $d_1 \ge d_2 \ge \cdots \ge d_n$ nemnegatív egészek sorozata, $n \ge 2$ és $d_1 \le n - 1$. Hagyjuk el $d_1$-et, és a következő $d_1$ tagot csökkentsük $1$-gyel:
+  $$d_2 - 1,\ \ldots,\ d_{d_1+1} - 1,\ \ d_{d_1+2},\ \ldots,\ d_n.$$
+  Az eredeti sorozat pontosan akkor grafikus, ha ez az $n - 1$ tagú sorozat grafikus.</p>
+</div>
+<p>A tétel egy <strong>eljárást</strong> ad: a sorozatot újrarendezve ismételjük a lépést. Ha valamikor negatív szám keletkezik, vagy a legnagyobb tag nagyobb a többi tag számánál, a sorozat nem grafikus; ha csupa $0$ marad, grafikus (és a lépéseket visszafelé követve egy realizáció is felépíthető).</p>
+
+<figure class="svg">
+  <svg viewBox="0 0 460 190" role="img" aria-label="Az élcsere: bal oldalon v1–vj és vi–w él van, v1–vi és vj–w nincs. Jobb oldalon az élcsere után v1–vi és vj–w él van, a másik kettő nincs. A fokszámok nem változnak.">
+    <g stroke="currentColor" stroke-width="3">
+      <line x1="50" y1="40" x2="50" y2="150"/><line x1="180" y1="40" x2="180" y2="150"/>
+    </g>
+    <g stroke="var(--fg-muted)" stroke-width="1.5" stroke-dasharray="5 4">
+      <line x1="50" y1="40" x2="180" y2="40"/><line x1="50" y1="150" x2="180" y2="150"/>
+      <line x1="280" y1="40" x2="280" y2="150"/><line x1="410" y1="40" x2="410" y2="150"/>
+    </g>
+    <g stroke="var(--green)" stroke-width="3">
+      <line x1="280" y1="40" x2="410" y2="40"/><line x1="280" y1="150" x2="410" y2="150"/>
+    </g>
+    <g fill="currentColor">
+      <circle cx="50" cy="40" r="7"/><circle cx="180" cy="40" r="7"/><circle cx="50" cy="150" r="7"/><circle cx="180" cy="150" r="7"/>
+      <circle cx="280" cy="40" r="7"/><circle cx="410" cy="40" r="7"/><circle cx="280" cy="150" r="7"/><circle cx="410" cy="150" r="7"/>
+    </g>
+    <g font-size="16" font-style="italic" fill="currentColor">
+      <text x="24" y="35">v<tspan font-size="11" dy="4" font-style="normal">1</tspan></text>
+      <text x="190" y="35">v<tspan font-size="11" dy="4">i</tspan></text>
+      <text x="24" y="168">v<tspan font-size="11" dy="4">j</tspan></text>
+      <text x="190" y="168">w</text>
+      <text x="254" y="35">v<tspan font-size="11" dy="4" font-style="normal">1</tspan></text>
+      <text x="420" y="35">v<tspan font-size="11" dy="4">i</tspan></text>
+      <text x="254" y="168">v<tspan font-size="11" dy="4">j</tspan></text>
+      <text x="420" y="168">w</text>
+    </g>
+    <text x="230" y="100" text-anchor="middle" font-size="24" fill="var(--fg-muted)">⇒</text>
+    <text x="115" y="186" text-anchor="middle" font-size="13" fill="var(--fg-muted)">csere előtt</text>
+    <text x="345" y="186" text-anchor="middle" font-size="13" fill="var(--fg-muted)">csere után</text>
+  </svg>
+  <figcaption>Az élcsere: két él ($v_1v_j$ és $v_iw$) helyett a két „keresztbe” futó él ($v_1v_i$ és $v_jw$) lesz a gráfban. Mind a négy csúcs fokszáma változatlan, de $v_1$ egy $X$-beli (legalább akkora fokú) szomszédot kapott egy $X$-en kívüli helyett.</figcaption>
+</figure>
+
+<div class="box proof">
+  <p>Jelölje $S$ a módosított sorozatot.</p>
+  <p><strong>Ha $S$ grafikus, az eredeti is az.</strong> Vegyük $S$ egy realizációját, és adjunk hozzá egy új csúcsot, amelyet a $d_2 - 1, \ldots, d_{d_1+1} - 1$ fokú csúcsokkal kötünk össze. Az új csúcs foka $d_1$, a $d_1$ szomszédjáé eggyel nőtt: az eredeti sorozatot kaptuk.</p>
+  <p><strong>Ha az eredeti grafikus, $S$ is az.</strong> A realizációkban a csúcsokat úgy jelöljük, hogy $d(v_i) = d_i$ legyen. Legyen $X = \{v_2, \ldots, v_{d_1+1}\}$ a $d_1$ „következő legnagyobb” fokú csúcs halmaza. Elég olyan realizációt találni, amelyben $N(v_1) = X$: ebből $v_1$-et elhagyva $S$ egy realizációját kapjuk.</p>
+  <p>Válasszunk a realizációk közül egy olyat, amelyben $v_1$-nek a lehető legtöbb szomszédja van $X$-ben (szélsőséges választás). Tegyük fel, hogy ez kevesebb, mint $d_1$. Ekkor van olyan $v_i \in X$, amely nem szomszédja $v_1$-nek, és – mivel $v_1$-nek összesen $d_1 = |X|$ szomszédja van – van olyan $v_j \notin X$ ($j \gt d_1 + 1$), amely szomszédja. A sorrend miatt $d_i \ge d_j$.</p>
+  <p>Hagyjuk figyelmen kívül a $v_i$ és $v_j$ közötti esetleges élt: $v_i$-nek és $v_j$-nek a többi csúcs közül ugyanannyival kevesebb szomszédja marad, így $v_i$-nek továbbra is legalább annyi szomszédja van a többi csúcs között, mint $v_j$-nek. $v_1$ szomszédja $v_j$-nek, de nem szomszédja $v_i$-nek; tehát kell lennie egy $w$ csúcsnak ($w \ne v_1, v_i, v_j$), amely szomszédja $v_i$-nek, de nem szomszédja $v_j$-nek.</p>
+  <p>Végezzük el az élcserét: töröljük a $v_1v_j$ és $v_iw$ élt, és vegyük fel a $v_1v_i$ és $v_jw$ élt (ezek eddig nem voltak élek, így a gráf egyszerű marad). Minden fokszám változatlan, de $v_1$-nek eggyel több szomszédja lett $X$-ben ($v_i$ bekerült, $v_j \notin X$ kiesett). Ez ellentmond a választásnak, tehát $N(v_1) = X$.</p>
+</div>
+
+<div class="box example" data-title="a Havel–Hakimi-eljárás munkában">
+  <p>Grafikus-e a $(4, 4, 3, 3, 2, 2)$ sorozat? És a $(5, 4, 3, 2, 1, 1)$?</p>
+  <p><strong>Első sorozat.</strong> Lépésenként (a $\to$ után már rendezve):
+  $$\begin{aligned} &(4, 4, 3, 3, 2, 2)\\ \to\ &(3, 2, 2, 2, 1)\\ \to\ &(1, 1, 1, 1)\\ \to\ &(1, 1, 0)\\ \to\ &(0, 0). \end{aligned}$$
+  Az első lépésben a $4$-et elhagyva a $4, 3, 3, 2$ tagokat csökkentettük: $(3, 2, 2, 1, 2)$, rendezve $(3, 2, 2, 2, 1)$. A végén csupa $0$ maradt: a sorozat grafikus.</p>
+  <p><strong>Realizáció visszafelé.</strong> Jelölje a csúcsokat $a, b, c, d, e, f$ (fokszámuk rendre $4, 4, 3, 3, 2, 2$). Az első lépés szerint $a$ szomszédai $b, c, d, e$. A maradék $(b, c, d, e, f)$ fokai $3, 2, 2, 1, 2$; a második lépésben $b$ (fok $3$) a három legnagyobbal: $c$, $d$ és $f$ szomszédos lesz. Marad $c, d, e, f$ egy-egy fokkal: legyenek $ce$ és $df$ élek. Az élek: $ab, ac, ad, ae, bc, bd, bf, ce, df$ – kilenc él, $\frac{4+4+3+3+2+2}{2} = 9$. ✓</p>
+  <p><strong>Második sorozat.</strong>
+  $$\begin{aligned} &(5, 4, 3, 2, 1, 1)\\ \to\ &(3, 2, 1, 0, 0)\\ \to\ &(1, 0, -1, 0) \end{aligned}$$
+  A második lépésben a $3$-at elhagyva a $2, 1, 0$ tagokat kellene csökkenteni, és negatív szám keletkezik: nem grafikus. Közvetlenül is látható: az $5$ fokú csúcs mindenkivel szomszédos, így a két $1$ fokú csúcsnak ő az egyetlen szomszédja; a $4$ fokú csúcsnak így csak $3$ lehetséges szomszédja marad ($v_1, v_3, v_4$).</p>
+</div>
+
+<div class="box thm" data-title="fák fokszámsorozata">
+  <p>Legyen $n \ge 2$, és $d_1, d_2, \ldots, d_n$ pozitív egészek. Pontosan akkor van olyan $n$ csúcsú fa, amelyben a csúcsok fokai $d_1, \ldots, d_n$, ha
+  $$d_1 + d_2 + \cdots + d_n = 2n - 2.$$</p>
+</div>
+<div class="box proof">
+  <p>Ha van ilyen fa, $n - 1$ éle van, így a fokok összege $2(n - 1)$.</p>
+  <p>Megfordítva, indukció $n$ szerint. $n = 2$: a két pozitív egész összege $2$, tehát $d_1 = d_2 = 1$, ezt egyetlen él realizálja. Legyen $n \ge 3$. Ha minden $d_i \ge 2$ volna, az összeg legalább $2n$ lenne; tehát van $d_i = 1$. Ha minden tag $1$ volna, az összeg $n \lt 2n - 2$ lenne; tehát van $d_j \ge 2$. Hagyjuk el $d_i$-t, és $d_j$-t csökkentsük $1$-gyel: $n - 1$ pozitív egészet kapunk, összegük $2n - 4 = 2(n - 1) - 2$. Az indukciós feltevés szerint van hozzá egy fa; ennek $j$-edik csúcsához egy új levelet kötve a kívánt fát kapjuk (fa marad, hiszen egy levél hozzávétele kört nem hoz létre).</p>
+</div>
+
+<details class="more"><summary>Kitekintés: az Erdős–Gallai-tétel</summary>
+  <p>Erdős Pál és Gallai Tibor 1960-ban egyetlen egyenlőtlenségrendszerrel jellemezte a grafikus sorozatokat: a $d_1 \ge \cdots \ge d_n$ nemnegatív egészekből álló, páros összegű sorozat pontosan akkor grafikus, ha minden $k = 1, \ldots, n$ esetén
+  $$\sum_{i=1}^{k} d_i \le k(k-1) + \sum_{i=k+1}^{n} \min(d_i, k).$$
+  A szükségesség könnyű: az első $k$ csúcs fokösszegében az egymás közötti élek legfeljebb $k(k-1)$-et adnak, a többi csúcs pedig egyenként legfeljebb $\min(d_i, k)$ éllel kapcsolódhat hozzájuk. Az elégségesség bizonyítása nehezebb; versenyen a Havel–Hakimi-eljárás általában kényelmesebb.</p>
+</details>
+
+<h2>Irányított gráfok és versenygráfok</h2>
+<div class="box def" data-title="irányított gráf">
+  <p>Az <strong>irányított gráf</strong> élei rendezett csúcspárok: az $(u, v)$ élt $u \to v$ jelöli, és azt mondjuk, hogy $u$-ból $v$-be mutat. (Hurokél nincs, és ugyanabból a csúcsból ugyanabba a csúcsba legfeljebb egy él mutat.) A $v$ csúcs <strong>kifoka</strong> $d^+(v)$ – a belőle kiinduló élek száma –, <strong>befoka</strong> $d^-(v)$ – a bele érkező élek száma. A $v$ <strong>ki-szomszédai</strong> $N^+(v) = \{u : v \to u\}$, <strong>be-szomszédai</strong> $N^-(v) = \{u : u \to v\}$.</p>
+  <p><strong>Irányított út</strong>: különböző csúcsok $v_1, v_2, \ldots, v_k$ sorozata, ahol $v_1 \to v_2 \to \cdots \to v_k$. <strong>Irányított kör</strong>: ugyanez $k \ge 3$ csúccsal, amikor még $v_k \to v_1$ is él. Az irányított <strong>Hamilton-út</strong> minden csúcson átmenő irányított út.</p>
+</div>
+<p>Minden él egy kifokot és egy befokot ad, ezért
+$$\sum_v d^+(v) = \sum_v d^-(v) = |E|.$$</p>
+
+<div class="box def" data-title="versenygráf">
+  <p>A <strong>versenygráf</strong> (angolul tournament) olyan irányított gráf, amelyben bármely két különböző $u$, $v$ csúcs között pontosan egy él van: vagy $u \to v$, vagy $v \to u$. A $v$ csúcs <strong>pontszáma</strong> a kifoka, $s(v) = d^+(v)$.</p>
+  <p>A versenygráf <strong>tranzitív</strong>, ha $u \to v$ és $v \to w$ esetén mindig $u \to w$ is teljesül.</p>
+</div>
+<p>A versenygráf a döntetlen nélküli körmérkőzés modellje: $u \to v$ azt jelenti, hogy $u$ legyőzte $v$-t, a pontszám a győzelmek száma. Az $n$ csúcsú versenygráfnak $\binom n2$ éle van, így a pontszámok összege $\binom n2 = \frac{n(n-1)}2$. A tranzitív versenygráf „rendezett” verseny: a játékosok sorba állíthatók úgy, hogy mindenki minden mögötte állót legyőzött. A legtöbb verseny persze nem ilyen: már három játékos is körbeverheti egymást ($a \to b \to c \to a$, ez az <strong>irányított háromszög</strong>). Meglepő módon azonban egy gyengébb rendezés mindig létezik.</p>
+
+<div class="box thm" data-title="Rédei László tétele (1934)">
+  <p>Minden versenygráfban van (irányított) Hamilton-út.</p>
+</div>
+<p>Másként: a játékosok mindig sorba állíthatók úgy, hogy mindenki legyőzte a <em>közvetlenül</em> mögötte állót.</p>
+
+<figure class="svg">
+  <svg viewBox="0 0 470 150" role="img" aria-label="Egy p1-től pk-ig tartó irányított út, és egy új v csúcs. Ha pi legyőzi v-t, v pedig pi+1-et, akkor v beszúrható pi és pi+1 közé.">
+    <defs>
+      <marker id="gr-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker>
+      <marker id="gr-arr-o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--orange)"/></marker>
+    </defs>
+    <g stroke="currentColor" stroke-width="2" fill="none">
+      <line x1="50" y1="115" x2="94" y2="115" marker-end="url(#gr-arr)"/>
+      <line x1="146" y1="115" x2="176" y2="115" marker-end="url(#gr-arr)"/>
+      <line x1="314" y1="115" x2="344" y2="115" marker-end="url(#gr-arr)"/>
+      <line x1="376" y1="115" x2="420" y2="115" marker-end="url(#gr-arr)"/>
+    </g>
+    <line x1="198" y1="115" x2="290" y2="115" stroke="var(--fg-muted)" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#gr-arr)"/>
+    <g stroke="var(--orange)" stroke-width="3" fill="none">
+      <line x1="196" y1="104" x2="230" y2="45" marker-end="url(#gr-arr-o)"/>
+      <line x1="244" y1="45" x2="290" y2="104" marker-end="url(#gr-arr-o)"/>
+    </g>
+    <g fill="currentColor">
+      <circle cx="40" cy="115" r="8"/><circle cx="188" cy="115" r="8"/><circle cx="302" cy="115" r="8"/><circle cx="430" cy="115" r="8"/>
+    </g>
+    <circle cx="237" cy="35" r="9" fill="var(--orange)"/>
+    <g font-size="20" fill="currentColor" text-anchor="middle"><text x="120" y="121">…</text><text x="360" y="121">…</text></g>
+    <g font-size="16" font-style="italic" fill="currentColor" text-anchor="middle">
+      <text x="40" y="143">p<tspan font-size="11" dy="4" font-style="normal">1</tspan></text>
+      <text x="188" y="143">p<tspan font-size="11" dy="4">i</tspan></text>
+      <text x="302" y="143">p<tspan font-size="11" dy="4">i</tspan><tspan font-size="11" font-style="normal">+1</tspan></text>
+      <text x="430" y="143">p<tspan font-size="11" dy="4">k</tspan></text>
+      <text x="260" y="30">v</text>
+    </g>
+  </svg>
+  <figcaption>A beszúrás. Ha $v$ nem győzi le $p_1$-et, de legyőzi az út valamelyik csúcsát, akkor van egy „váltás”: $p_i \to v$ és $v \to p_{i+1}$. A $p_i \to p_{i+1}$ él helyett az utat $v$-n át vezetjük.</figcaption>
+</figure>
+
+<div class="box proof">
+  <p>Indukció a csúcsok $n$ számára. $n = 1$-re az egyetlen csúcs Hamilton-út. Legyen $n \ge 2$, $v$ egy tetszőleges csúcs. A többi $n - 1$ csúcs versenygráfot alkot, így az indukciós feltevés szerint van benne egy $p_1 \to p_2 \to \cdots \to p_{n-1}$ Hamilton-út. Szúrjuk be $v$-t:</p>
+  <ul>
+    <li>ha $v \to p_1$, akkor $v \to p_1 \to \cdots \to p_{n-1}$ Hamilton-út;</li>
+    <li>ha $p_{n-1} \to v$, akkor $p_1 \to \cdots \to p_{n-1} \to v$ Hamilton-út;</li>
+    <li>különben $p_1 \to v$ és $v \to p_{n-1}$. Legyen $j$ a legkisebb index, amelyre $v \to p_j$; ekkor $j \ge 2$, és $j$ minimalitása miatt nem $v \to p_{j-1}$, azaz $p_{j-1} \to v$. Így $p_1 \to \cdots \to p_{j-1} \to v \to p_j \to \cdots \to p_{n-1}$ Hamilton-út.</li>
+  </ul>
+</div>
+<p><strong>Ugyanez extremális elvvel.</strong> Vegyünk egy leghosszabb $p_1 \to \cdots \to p_k$ irányított utat. Ha egy $v$ csúcs nincs rajta, akkor a fenti három eset valamelyike szerint $v$ beszúrható, és hosszabb utat kapnánk. Tehát a leghosszabb út minden csúcsot tartalmaz. A két bizonyítás magja ugyanaz: a beszúrás. A beszúrásos változat ráadásul egy gyors eljárást is ad, amelyet az alábbi ábrán lépésenként követhetsz.</p>
+
+<figure class="geo" data-bbox="-4.9,5.1,4.9,-4.5" data-hint="Húzd a k csúszkát, és kérj új versenygráfot a gombbal.">
+  <script type="text/geo">
+    const fx = {fixed: true};
+    const n = 6, R = 2.9, cy = 0.35;
+    const ang = (i) => 2 * Math.PI / 3 - 2 * Math.PI * i / n;
+    let seed = 9;
+    let A = [];
+    const gen = () => {
+      let x = seed;
+      const rnd = () => { x = (x * 16807) % 2147483647; return x / 2147483647; };
+      A = [...Array(n)].map(() => Array(n).fill(false));
+      for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) { if (rnd() < 0.5) A[i][j] = true; else A[j][i] = true; }
+    };
+    gen();
+    const sk = b.create('slider', [[-3.9, 4.5], [-0.4, 4.5], [1, 4, 6]], {
+      name: 'k', snapWidth: 1, digits: 0, precision: 0, withTicks: false, withLabel: false
+    });
+    const K = () => Math.round(sk.Value());
+    b.create('text', [-0.1, 4.5, () => 'k = ' + K()], {...fx, anchorY: 'middle', fontSize: 15});
+    b.create('button', [1.2, 4.5, 'Új versenygráf', () => { seed++; gen(); b.update(); }], {fixed: true, fontSize: 14});
+    // a beszúrásos eljárás az 1, 2, …, k csúcsokra
+    const run = () => {
+      const k = K();
+      let p = [], how = '';
+      for (let v = 0; v < k; v++) {
+        const lab = v + 1, art = (lab === 1 || lab === 5) ? 'az ' : 'a ';
+        if (p.length === 0) { p = [v]; how = 'Kezdés: az út egyetlen csúcs, 1'; continue; }
+        if (A[v][p[0]]) { how = 'Beszúrjuk ' + art + lab + '. csúcsot: ' + lab + ' → ' + (p[0] + 1) + ', az út elejére kerül'; p.unshift(v); continue; }
+        let done = false;
+        for (let i = 0; i + 1 < p.length; i++) {
+          if (A[p[i]][v] && A[v][p[i + 1]]) {
+            how = 'Beszúrjuk ' + art + lab + '. csúcsot: ' + (p[i] + 1) + ' → ' + lab + ' → ' + (p[i + 1] + 1) + ', közéjük kerül';
+            p.splice(i + 1, 0, v); done = true; break;
+          }
+        }
+        if (!done) { how = (lab === 5 ? 'Az ' : 'A ') + lab + '. csúcsot mindenki legyőzi: az út végére kerül'; p.push(v); }
+      }
+      return {p, how};
+    };
+    const onPath = (i, j) => {
+      const p = run().p;
+      for (let t = 0; t + 1 < p.length; t++) if ((p[t] === i && p[t + 1] === j) || (p[t] === j && p[t + 1] === i)) return true;
+      return false;
+    };
+    const Px = (i) => R * Math.cos(ang(i)), Py = (i) => cy + R * Math.sin(ang(i));
+    for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) {
+      const w = () => (A[i][j] ? i : j), l = () => (A[i][j] ? j : i);
+      const at = (t) => [() => Px(w()) + t * (Px(l()) - Px(w())), () => Py(w()) + t * (Py(l()) - Py(w()))];
+      const S = b.create('point', at(0.13), {...fx, visible: false, name: ''});
+      const E = b.create('point', at(0.85), {...fx, visible: false, name: ''});
+      const active = () => i < K() && j < K();
+      b.create('arrow', [S, E], {...fx,
+        strokeColor: () => (onPath(i, j) ? C.blue : active() ? C.muted : C.faint),
+        strokeWidth: () => (onPath(i, j) ? 3.5 : active() ? 1.6 : 1),
+        strokeOpacity: () => (active() ? 1 : 0.45),
+        lastArrow: {type: 2, size: 5}, highlight: false});
+    }
+    for (let i = 0; i < n; i++) {
+      const cur = () => i === K() - 1, inn = () => i < K();
+      b.create('point', [Px(i), Py(i)], {...fx, name: '', withLabel: false, highlight: false,
+        size: () => (cur() ? 8 : 6), strokeWidth: 2,
+        fillColor: () => (cur() ? C.orange : inn() ? C.blue : C.bg),
+        strokeColor: () => (cur() ? C.orange : inn() ? C.blue : C.gray)});
+      b.create('text', [1.19 * Px(i), cy + 1.19 * (Py(i) - cy), String(i + 1)], {...fx,
+        anchorX: 'middle', anchorY: 'middle', fontSize: 17, cssStyle: 'font-weight:600',
+        strokeColor: () => (i === K() - 1 ? C.orange : i < K() ? C.fg : C.gray)});
+    }
+    b.create('text', [-4.7, -3.4, () => {
+      const p = run().p;
+      return (p.length === n ? 'Hamilton-út: ' : 'Út: ') + p.map((x) => x + 1).join(' → ');
+    }], {...fx, fontSize: 16, strokeColor: C.blue, cssStyle: 'font-weight:600'});
+    b.create('text', [-4.7, -4.05, () => run().how], {...fx, fontSize: 14, strokeColor: C.muted});
+  </script>
+  <figcaption>A Hamilton-út felépítése beszúrással egy $6$ csúcsú versenygráfban ($u \to v$: $u$ legyőzte $v$-t). A $k$ csúszka azt mutatja, hány csúcsot szúrtunk már be az $1, 2, \ldots, 6$ sorrendben; a narancssárga csúcs az utoljára beszúrt, a kék nyilak az aktuális út. Figyeld meg, hogy az út sorrendje nem a pontszámok szerinti sorrend!</figcaption>
+</figure>
+
+<div class="box history">
+  <p><strong>Rédei László</strong> (1900–1980) algebrista volt; a tételt 1934-ben egy kombinatorikai cikkében bizonyította, sőt azt is megmutatta, hogy a Hamilton-utak száma minden versenygráfban <em>páratlan</em>. <strong>Szele Tibor</strong> 1943-ban azt vizsgálta, legfeljebb hány Hamilton-útja lehet egy $n$ csúcsú versenygráfnak; az alsó becsléshez véletlenszerűen irányította a teljes gráf éleit – ez a valószínűségi módszer egyik legkorábbi alkalmazása.</p>
+</div>
+
+<h3>Király a versenygráfban</h3>
+<p>A Hamilton-út első csúcsa közvetve „mindenkit legyőzött”, de a lánc nagyon hosszú lehet. Kérdezhetjük, van-e olyan játékos, aki mindenki mást <em>rövid</em> lánccal ér el.</p>
+<div class="box def" data-title="király">
+  <p>A versenygráf $v$ csúcsa <strong>király</strong>, ha minden más $u$ csúcshoz legfeljebb $2$ hosszú irányított út vezet $v$-ből: vagy $v \to u$, vagy van olyan $w$, hogy $v \to w \to u$.</p>
+</div>
+<div class="box thm" data-title="Landau tétele (1953)">
+  <p>Egy versenygráfban a legnagyobb pontszámú csúcs mindig király. Így minden versenygráfban van király.</p>
+</div>
+
+<figure class="svg small">
+  <svg viewBox="0 0 380 200" role="img" aria-label="A v csúcs ki-szomszédainak halmaza egy ellipszis. Ha egy u csúcs legyőzi v-t és N+(v) minden elemét is, akkor u pontszáma nagyobb v pontszámánál.">
+    <defs>
+      <marker id="gk-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--blue)"/></marker>
+      <marker id="gk-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--red)"/></marker>
+    </defs>
+    <ellipse cx="190" cy="85" rx="58" ry="68" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.5"/>
+    <g stroke="var(--blue)" stroke-width="2.2" fill="none">
+      <line x1="58" y1="80" x2="172" y2="42" marker-end="url(#gk-b)"/>
+      <line x1="60" y1="85" x2="170" y2="85" marker-end="url(#gk-b)"/>
+      <line x1="58" y1="90" x2="172" y2="128" marker-end="url(#gk-b)"/>
+    </g>
+    <g stroke="var(--red)" stroke-width="2.2" fill="none">
+      <line x1="322" y1="80" x2="208" y2="42" marker-end="url(#gk-r)"/>
+      <line x1="320" y1="85" x2="210" y2="85" marker-end="url(#gk-r)"/>
+      <line x1="322" y1="90" x2="208" y2="128" marker-end="url(#gk-r)"/>
+      <path d="M326,98 Q190,215 58,100" marker-end="url(#gk-r)"/>
+    </g>
+    <g fill="currentColor"><circle cx="190" cy="40" r="6"/><circle cx="190" cy="85" r="6"/><circle cx="190" cy="130" r="6"/></g>
+    <circle cx="48" cy="85" r="9" fill="var(--blue)"/>
+    <circle cx="332" cy="85" r="9" fill="var(--red)"/>
+    <g font-size="17" font-style="italic" fill="currentColor">
+      <text x="36" y="66">v</text><text x="338" y="66">u</text>
+    </g>
+    <text x="190" y="14" text-anchor="middle" font-size="15" fill="var(--def)">N⁺(v)</text>
+  </svg>
+  <figcaption>Ha $u$-t $v$ nem éri el két lépésben, akkor $u$ legyőzi $v$-t és $v$ összes ki-szomszédját (piros nyilak) – így több pontja van, mint $v$-nek.</figcaption>
+</figure>
+
+<div class="box proof">
+  <p>Legyen $v$ egy legnagyobb pontszámú csúcs, és tegyük fel, hogy egy $u \ne v$ csúcsba nem vezet $v$-ből legfeljebb $2$ hosszú út. Ekkor nem $v \to u$, tehát $u \to v$. Továbbá egyetlen $w \in N^+(v)$ csúcsra sem igaz $w \to u$, tehát minden $w \in N^+(v)$ esetén $u \to w$. Így $u$ legyőzte $v$-t és $N^+(v)$ összes elemét:
+  $$s(u) \ge s(v) + 1,$$
+  ami ellentmond $v$ választásának.</p>
+</div>
+<div class="box note">
+  <p>A bizonyítás tipikus extremális érv: a „legerősebb” játékost választjuk, és megmutatjuk, hogy egy ellenpélda még erősebb volna. Királyból több is lehet – a szabályos ötszög csúcsain $i \to i+1$, $i \to i+2$ (mod $5$) irányítással mind az öt csúcs király. Hogy hány király lehet, arról az egyik feladat szól: meglepő módon pontosan $2$ király sosem lehet.</p>
+</div>
+
+<details class="more"><summary>Kitekintés: Hamilton-kör és pontszámsorozatok</summary>
+  <p><strong>Camion tétele (1959):</strong> ha egy versenygráf <em>erősen összefüggő</em> (bármely csúcsból bármely csúcsba vezet irányított út), akkor van irányított Hamilton-köre is. <strong>Landau pontszámtétele (1953):</strong> az $s_1 \le s_2 \le \cdots \le s_n$ nemnegatív egészek pontosan akkor egy versenygráf pontszámai, ha minden $k$-ra $s_1 + \cdots + s_k \ge \binom k2$, és $k = n$-re egyenlőség áll. A szükségesség világos: $k$ játékos egymás közötti meccsein már $\binom k2$ pontot szereznek.</p>
+</details>
+
+<h2>Gráfok színezése</h2>
+<div class="box def" data-title="jó színezés, kromatikus szám, független halmaz">
+  <p>A $G$ gráf csúcsainak egy <strong>jó színezése $k$ színnel</strong> minden csúcshoz egy színt rendel a $k$ szín közül úgy, hogy bármely két szomszédos csúcs különböző színű. A legkisebb ilyen $k$ a gráf <strong>kromatikus száma</strong>, jele $\chi(G)$.</p>
+  <p>Egy csúcshalmaz <strong>független</strong>, ha semelyik két eleme nem szomszédos. Egy jó színezés színosztályai független halmazok, tehát a jó $k$-színezés ugyanaz, mint a csúcshalmaz felbontása $k$ független halmazra.</p>
+</div>
+<p>Példák: $\chi(K_n) = n$ (minden csúcs különböző színű kell legyen); egy gráf pontosan akkor színezhető $2$ színnel, ha páros gráf – tehát a páros hosszú körre $\chi = 2$, a páratlan hosszúra $\chi = 3$. Felső becslést könnyű adni: elég egy jó színezést mutatni. Az alsó becsléshez viszont érvelni kell (például egy $K_m$ részgráf vagy egy páratlan kör jelenléte).</p>
+
+<div class="box thm" data-title="mohó színezés">
+  <p>Minden $G$ gráfra $\chi(G) \le \Delta(G) + 1$.</p>
+</div>
+<div class="box proof">
+  <p>Rendezzük a csúcsokat tetszőleges sorrendbe: $v_1, v_2, \ldots, v_n$, és a színeket számozzuk: $1, 2, \ldots, \Delta + 1$. Sorban haladva minden $v_i$-nek adjuk a legkisebb olyan színt, amelyet a már kiszínezett szomszédai közül egyik sem kapott. Ilyen szín mindig van: $v_i$-nek legfeljebb $\Delta$ szomszédja van, így legfeljebb $\Delta$ színt tilt le, és a $\Delta + 1$ szín közül marad szabad. A kapott színezés jó, mert két szomszédos csúcs közül a később színezett kerülte a korábbi színét.</p>
+</div>
+
+<figure class="geo" data-bbox="-0.9,4.7,6.9,-2.3" data-hint="Húzd a k csúszkát; a gomb a két sorrend között vált.">
+  <script type="text/geo">
+    const fx = {fixed: true};
+    const pal = [C.blue, C.red, C.green, C.orange];
+    const sub = ['₁', '₂', '₃', '₄'];
+    const V = [];
+    for (let i = 0; i < 4; i++) V.push({name: 'a' + sub[i], x: 2 * i, y: 3, s: 0, i});
+    for (let i = 0; i < 4; i++) V.push({name: 'b' + sub[i], x: 2 * i, y: 0, s: 1, i});
+    const adj = (u, v) => V[u].s !== V[v].s && V[u].i !== V[v].i;
+    let good = false;
+    const order = () => (good ? [0, 1, 2, 3, 4, 5, 6, 7] : [0, 4, 1, 5, 2, 6, 3, 7]);
+    const sk = b.create('slider', [[-0.4, 4.25], [2.6, 4.25], [0, 8, 8]], {
+      name: 'k', snapWidth: 1, digits: 0, precision: 0, withTicks: false, withLabel: false
+    });
+    b.create('button', [4.3, 4.25, 'Másik sorrend', () => { good = !good; b.update(); }], {fixed: true, fontSize: 14});
+    const K = () => Math.round(sk.Value());
+    b.create('text', [2.9, 4.25, () => 'k = ' + K()], {...fx, anchorY: 'middle', fontSize: 15});
+    const colors = () => {
+      const col = Array(8).fill(-1), ord = order();
+      for (let t = 0; t < K(); t++) {
+        const v = ord[t], used = new Set();
+        for (let u = 0; u < 8; u++) if (col[u] >= 0 && adj(u, v)) used.add(col[u]);
+        let c = 0;
+        while (used.has(c)) c++;
+        col[v] = c;
+      }
+      return col;
+    };
+    for (let u = 0; u < 4; u++) for (let v = 4; v < 8; v++) if (adj(u, v))
+      b.create('segment', [[V[u].x, V[u].y], [V[v].x, V[v].y]], {...fx, strokeColor: C.muted, strokeWidth: 1.5, highlight: false});
+    V.forEach((P, v) => {
+      const c = () => colors()[v];
+      const cur = () => K() > 0 && order()[K() - 1] === v;
+      b.create('point', [P.x, P.y], {...fx, name: '', withLabel: false, highlight: false, strokeWidth: 2,
+        size: () => (cur() ? 10 : 7),
+        fillColor: () => (c() >= 0 ? pal[c()] : C.bg),
+        strokeColor: () => (c() >= 0 ? pal[c()] : C.gray)});
+      b.create('text', [P.x, P.y + (P.s === 0 ? 0.55 : -0.55), () => P.name + (c() >= 0 ? ' (' + (c() + 1) + ')' : '')], {...fx,
+        anchorX: 'middle', anchorY: 'middle', fontSize: 15,
+        strokeColor: () => (c() >= 0 ? pal[c()] : C.gray), cssStyle: 'font-weight:600'});
+    });
+    b.create('text', [-0.6, -1.3, () => {
+      const col = colors();
+      return 'Felhasznált színek: ' + (Math.max(-1, ...col) + 1) + ' (Δ + 1 = 4, χ = 2)';
+    }], {...fx, fontSize: 15, cssStyle: 'font-weight:600'});
+    b.create('text', [-0.6, -1.95, () => 'Sorrend: ' + order().map((v) => V[v].name).join(', ')], {...fx, fontSize: 14, strokeColor: C.muted});
+  </script>
+  <figcaption>Mohó színezés egy páros gráfon: $a_i$ és $b_j$ pontosan akkor szomszédos, ha ${i \ne j}$ (minden csúcs foka $3$). A $k$ csúszka azt mutatja, hány csúcsot színeztünk már ki; zárójelben a kapott szín sorszáma. Az $a_1, b_1, a_2, b_2, \ldots$ sorrendben a mohó eljárás mind a $\Delta + 1 = 4$ színt elhasználja, a másik sorrendben elég $2$.</figcaption>
+</figure>
+
+<div class="box note">
+  <p>A becslés éles: a teljes gráfra $\chi(K_{\Delta+1}) = \Delta + 1$, a páratlan körre ($\Delta = 2$) $\chi = 3$. <strong>Brooks tétele</strong> (1941) szerint ezek az egyetlen kivételek: ha egy összefüggő gráf nem teljes gráf és nem páratlan kör, akkor $\chi \le \Delta$. (Ezt nem bizonyítjuk.)</p>
+  <p>A mohó színezés erősebb formában is használható: ha a csúcsok sorba rendezhetők úgy, hogy mindegyiknek <strong>legfeljebb $k$ korábbi</strong> szomszédja van, akkor $k + 1$ szín elég – a bizonyítás szóról szóra ugyanaz. Ilyen sorrendet kapunk, ha a gráf minden $H$ részgráfjában van legfeljebb $k$ fokú csúcs, azaz $\delta(H) \le k$: ismételten elhagyunk egy, a maradék gráfban legfeljebb $k$ fokú csúcsot, és a végén megfordítjuk az elhagyás sorrendjét (így minden csúcsnak a később elhagyottak, vagyis az új sorrendben a korábbiak között legfeljebb $k$ szomszédja van). Egy fa minden részgráfja erdő, és minden erdőben van legfeljebb $1$ fokú csúcs (levél vagy izolált csúcs), így $k = 1$, és újra azt kapjuk, hogy a fák $2$ színnel színezhetők.</p>
+</div>
+
+<div class="box example" data-title="vizsgabeosztás">
+  <p>Térjünk vissza a bevezető második kérdésére. Legyenek a csúcsok a tantárgyak, és két tantárgyat kössünk össze, ha van közös diákjuk. Egy időbeosztás pontosan egy jó színezés (a színek az időpontok): az azonos időpontú vizsgáknak nem lehet közös diákja. A feltétel szerint $\Delta \le 7$, tehát $\chi \le 8$: nyolc időpont mindig elég, és a mohó eljárás meg is adja a beosztást. Több tantárgy esetén is ez a helyzet – a válasz nem függ a tantárgyak számától, csak a „legrosszabb” tantárgy ütközéseitől.</p>
+</div>
+
+<div class="box example" data-title="haragosok két teremben">
+  <p>Egy osztályban mindenkinek legfeljebb $3$ haragosa van (a harag kölcsönös). Bizonyítsuk be, hogy az osztály két terembe osztható úgy, hogy mindenkinek legfeljebb $1$ haragosa legyen a saját termében!</p>
+  <p><strong>Hogyan jöhetünk rá?</strong> A gráf (csúcsok: diákok, élek: haragok) maximális foka $3$, tehát $4$ színnel jól színezhető – de nekünk csak két „szín” van, cserébe egy kis hibát megengedünk. Ha egy felosztás rossz, valakit érdemes áttenni a másik terembe. Hogy ez a javítgatás véget ér-e, azt egy jól választott mennyiség dönti el.</p>
+  <p><strong>Megoldás.</strong> A véges sok felosztás közül válasszunk egyet, amelyben a <em>termen belüli</em> haragos párok száma a lehető legkisebb. Tegyük fel, hogy egy $x$ diáknak legalább $2$ haragosa van a saját termében. Ekkor a másik teremben legfeljebb $3 - 2 = 1$ haragosa van. Tegyük át $x$-et a másik terembe: a termen belüli haragos párok száma legalább $2$-vel csökken és legfeljebb $1$-gyel nő, összesen tehát csökken – ellentmondás a választással. Így a választott felosztásban mindenkinek legfeljebb $1$ haragosa van a saját termében.</p>
+  <p><strong>Megjegyzés.</strong> Ez <strong>Lovász László</strong> egy 1966-os tételének legegyszerűbb esete: ha $s + t \ge \Delta - 1$, akkor a csúcsok két részre oszthatók úgy, hogy az első rész által feszített részgráfban minden fok legfeljebb $s$, a másodikban legfeljebb $t$. A „minimalizáljunk egy jól választott mennyiséget, és mutassuk meg, hogy egy lokális javítás csökkentené” séma a gráfos versenyfeladatok egyik leggyakoribb fogása.</p>
+</div>
+
+<h2>Modellezés: mikor érdemes gráfot rajzolni?</h2>
+<div class="box method" data-title="gráfmodell építése">
+  <ul>
+    <li><strong>Páronkénti kapcsolatok</strong> (ismeretség, mérkőzés, szomszédság, ütközés) – a szereplők a csúcsok, a kapcsolatok az élek.</li>
+    <li><strong>Kétféle objektum közötti kapcsolat</strong> (sorok és oszlopok, diákok és feladatok, számok és osztóik) – páros gráf; a táblázat egy jelölt mezője egy él a sorának és az oszlopának megfelelő csúcs között.</li>
+    <li><strong>Iránynak, győzelemnek, sorrendnek van szerepe</strong> – irányított gráf, versenygráf.</li>
+    <li><strong>„Nem lehet egyszerre”, „nem lehet ugyanott”</strong> – színezés; a színek az időpontok, termek, csoportok.</li>
+    <li><strong>Terjedés, átadás egy hálózatban</strong> – feszítőfa, levélelhagyás.</li>
+    <li><strong>Hányan, hány kapcsolat, lehetséges-e ilyen eloszlás</strong> – fokszámsorozat, kézfogás-lemma.</li>
+  </ul>
+  <p>A modell megválasztása a legnehezebb lépés: gondold végig, mi legyen csúcs és mi él, és ellenőrizd, hogy a feladat feltétele pontosan egy gráfelméleti tulajdonságnak felel-e meg. Gyakran nem a „szereplők” a jó csúcsok, hanem a sorok és oszlopok, a számok maradékai vagy a lehetséges állapotok.</p>
+</div>
+
+<div class="box example" data-title="bástyakör a megjelölt mezők között">
+  <p>Egy $n \times n$-es táblázat ($n \ge 2$) $2n$ mezőjét megjelöltük. Bizonyítsuk be, hogy van közöttük páros sok, legalább $4$ mező, $c_1, c_2, \ldots, c_{2k}$, amelyekre $c_1$ és $c_2$ egy oszlopban, $c_2$ és $c_3$ egy sorban, $c_3$ és $c_4$ egy oszlopban van, …, végül $c_{2k}$ és $c_1$ egy sorban. Mutassuk meg, hogy $2n - 1$ jelölt mezőre az állítás nem igaz!</p>
+  <p><strong>Hogyan jöhetünk rá?</strong> A mezők itt nem önálló szereplők: egy mezőt a sora és az oszlopa határoz meg. Legyenek tehát a csúcsok a sorok és az oszlopok, és a jelölt mezők az élek!</p>
+</div>
+
+<figure class="svg">
+  <svg viewBox="0 0 470 205" role="img" aria-label="Balra egy 4×4-es táblázat nyolc jelölt mezővel; hat jelölt mezőt egy zárt bástyaút köt össze. Jobbra a megfelelő páros gráf: a sorok és az oszlopok a csúcsok, a jelölt mezők az élek; a bástyaút egy hat hosszú körnek felel meg.">
+    <g stroke="var(--border)" stroke-width="1.5" fill="none">
+      <rect x="40" y="30" width="160" height="160"/>
+      <line x1="80" y1="30" x2="80" y2="190"/><line x1="120" y1="30" x2="120" y2="190"/><line x1="160" y1="30" x2="160" y2="190"/>
+      <line x1="40" y1="70" x2="200" y2="70"/><line x1="40" y1="110" x2="200" y2="110"/><line x1="40" y1="150" x2="200" y2="150"/>
+    </g>
+    <polyline points="60,50 60,130 140,130 140,90 100,90 100,50 60,50" fill="none" stroke="var(--orange)" stroke-width="3"/>
+    <g fill="currentColor">
+      <circle cx="60" cy="50" r="7"/><circle cx="100" cy="50" r="7"/><circle cx="100" cy="90" r="7"/><circle cx="140" cy="90" r="7"/>
+      <circle cx="60" cy="130" r="7"/><circle cx="140" cy="130" r="7"/><circle cx="60" cy="170" r="7"/><circle cx="180" cy="170" r="7"/>
+    </g>
+    <g font-size="14" font-style="italic" fill="var(--fg-muted)" text-anchor="middle">
+      <text x="22" y="55">s<tspan font-size="10" dy="3" font-style="normal">1</tspan></text>
+      <text x="22" y="95">s<tspan font-size="10" dy="3" font-style="normal">2</tspan></text>
+      <text x="22" y="135">s<tspan font-size="10" dy="3" font-style="normal">3</tspan></text>
+      <text x="22" y="175">s<tspan font-size="10" dy="3" font-style="normal">4</tspan></text>
+      <text x="60" y="20">o<tspan font-size="10" dy="3" font-style="normal">1</tspan></text>
+      <text x="100" y="20">o<tspan font-size="10" dy="3" font-style="normal">2</tspan></text>
+      <text x="140" y="20">o<tspan font-size="10" dy="3" font-style="normal">3</tspan></text>
+      <text x="180" y="20">o<tspan font-size="10" dy="3" font-style="normal">4</tspan></text>
+    </g>
+    <g stroke="var(--fg-muted)" stroke-width="1.8">
+      <line x1="290" y1="170" x2="420" y2="50"/><line x1="290" y1="170" x2="420" y2="170"/>
+    </g>
+    <g stroke="var(--orange)" stroke-width="3">
+      <line x1="290" y1="50" x2="420" y2="50"/><line x1="290" y1="50" x2="420" y2="90"/>
+      <line x1="290" y1="90" x2="420" y2="90"/><line x1="290" y1="90" x2="420" y2="130"/>
+      <line x1="290" y1="130" x2="420" y2="50"/><line x1="290" y1="130" x2="420" y2="130"/>
+    </g>
+    <g fill="var(--blue)"><circle cx="290" cy="50" r="8"/><circle cx="290" cy="90" r="8"/><circle cx="290" cy="130" r="8"/><circle cx="290" cy="170" r="8"/></g>
+    <g fill="var(--green)"><circle cx="420" cy="50" r="8"/><circle cx="420" cy="90" r="8"/><circle cx="420" cy="130" r="8"/><circle cx="420" cy="170" r="8"/></g>
+    <g font-size="15" font-style="italic" fill="currentColor">
+      <text x="262" y="55">s<tspan font-size="11" dy="3" font-style="normal">1</tspan></text>
+      <text x="262" y="95">s<tspan font-size="11" dy="3" font-style="normal">2</tspan></text>
+      <text x="262" y="135">s<tspan font-size="11" dy="3" font-style="normal">3</tspan></text>
+      <text x="262" y="175">s<tspan font-size="11" dy="3" font-style="normal">4</tspan></text>
+      <text x="434" y="55">o<tspan font-size="11" dy="3" font-style="normal">1</tspan></text>
+      <text x="434" y="95">o<tspan font-size="11" dy="3" font-style="normal">2</tspan></text>
+      <text x="434" y="135">o<tspan font-size="11" dy="3" font-style="normal">3</tspan></text>
+      <text x="434" y="175">o<tspan font-size="11" dy="3" font-style="normal">4</tspan></text>
+    </g>
+  </svg>
+  <figcaption>A táblázat és a páros gráfja. A jelölt mező a sorát és az oszlopát összekötő él. A narancs zárt bástyaút (mezők: $s_1o_1$, $s_3o_1$, $s_3o_3$, $s_2o_3$, $s_2o_2$, $s_1o_2$) a gráfban az $s_1, o_1, s_3, o_3, s_2, o_2$ kör.</figcaption>
+</figure>
+
+<div class="box example" data-title="bástyakör – a megoldás">
+  <p><strong>Megoldás.</strong> Legyen $G$ az a páros gráf, amelynek $2n$ csúcsa az $s_1, \ldots, s_n$ sor és az $o_1, \ldots, o_n$ oszlop, és az $(i, j)$ mező megjelölése az $s_io_j$ élnek felel meg. $G$-nek $2n$ csúcsa és $2n$ éle van. Egy körmentes gráfban (erdőben) az élek száma a csúcsszám és a komponensszám különbsége, tehát legfeljebb $2n - 1$; így $G$-ben van kör. Páros gráfban a kör felváltva halad sor- és oszlopcsúcsokon: $s_{i_1}, o_{j_1}, s_{i_2}, o_{j_2}, \ldots, s_{i_k}, o_{j_k}$, hossza $2k \ge 4$. Az élei sorban az
+  $$\begin{gathered} (i_1, j_1),\ (i_2, j_1),\ (i_2, j_2),\ (i_3, j_2),\ \ldots,\\ (i_k, j_{k-1}),\ (i_k, j_k),\ (i_1, j_k) \end{gathered}$$
+  mezők ($2k$ darab); ezek közül a szomszédosak felváltva közös oszlopban ($o_{j_1}$ csúcson átmenve) és közös sorban ($s_{i_2}$ csúcson átmenve) vannak, és az utolsó, $(i_1, j_k)$ mező az elsővel az $s_{i_1}$ sorban van. Ez a kívánt mezősorozat. (A kör csúcsai különbözők, ezért a mezők is.)</p>
+  <p><strong>$2n - 1$ mező nem elég.</strong> Jelöljük meg az első sor összes mezőjét és az első oszlop többi mezőjét: ez $n + (n - 1) = 2n - 1$ mező. A gráfban $s_1$ minden oszlopcsúccsal, $o_1$ minden sorcsúccsal szomszédos, más él nincs. Ez összefüggő gráf $2n$ csúccsal és $2n - 1$ éllel, tehát fa, és nincs benne kör – a kívánt mezősorozat sem létezik.</p>
+  <p><strong>Tanulság.</strong> A kérdés a modellben egyetlen ismert tényre redukálódott: „$m$ csúcsú, legalább $m$ élű gráfban van kör”. A páros gráf ráadásul automatikusan biztosította a sor–oszlop váltakozást.</p>
+</div>
+
+<h2>Gyakori hibák</h2>
+<div class="box warn">
+  <p><strong>„Nincs háromszög, tehát páros.”</strong> Hamis: az ötszög ($C_5$) háromszögmentes, de nem páros. A jellemzés <em>minden</em> páratlan kör hiányát kéri.</p>
+</div>
+<div class="box warn">
+  <p><strong>„A zárt séta kör.”</strong> A páros gráfok tételének bizonyításában a két legrövidebb út összeérhet, így a kapott zárt séta általában nem kör. Ezért kell a segédtétel: a páratlan zárt sétából egy páratlan kört kell <em>kivágni</em>.</p>
+</div>
+<div class="box warn">
+  <p><strong>„A mohó színezés $\chi(G)$ színt használ.”</strong> Nem: a mohó eljárás eredménye a sorrendtől függ, és a $\Delta + 1$ csak felső becslés. A fenti interaktív ábrán egy $2$ színnel színezhető gráf rossz sorrendben $4$ színt kap.</p>
+</div>
+<div class="box warn">
+  <p><strong>„A Hamilton-út első csúcsa a győztes.”</strong> Nem feltétlenül. Ha a négy játékos $x, y, z, w$, és $x \to y$, $y \to z$, $y \to w$, $z \to w$, $z \to x$, $w \to x$, akkor $x \to y \to z \to w$ Hamilton-út, pedig $x$-nek $1$ pontja van, $y$-nak és $z$-nek $2$-$2$.</p>
+</div>
+<div class="box warn">
+  <p><strong>Havel–Hakimi rosszul alkalmazva.</strong> A legnagyobb tagot mindig a <em>következő legnagyobb</em> tagokból kell levonni (ehhez minden lépés előtt rendezni kell). A $(2, 2, 2, 1, 1)$ sorozat grafikus (egy $5$ csúcsú út), de ha a $2$-t a két $1$-esből vonnánk le, a $(2, 2, 0, 0)$ nem grafikus sorozatot kapnánk, és tévesen „nem”-et mondanánk.</p>
+</div>
+<div class="box warn">
+  <p><strong>Indukció összefüggő gráfokon, tetszőleges csúcs elhagyásával.</strong> Ha a lépésben egy tetszőleges (például legkisebb fokú) csúcsot hagysz el, a gráf szétszakadhat, és az indukciós feltevés nem alkalmazható. Feszítőfa levelét hagyd el!</p>
+</div>
+
+<h2>Feladatok</h2>
+
+<div class="exercise" data-difficulty="1">
+  <p>Melyik gráf páros? (Több helyes válasz is lehet.)</p>
+  <ul class="mc">
+    <li data-correct>a $6$ hosszú kör, $C_6$</li>
+    <li>a $7$ hosszú kör, $C_7$</li>
+    <li data-correct>a $4 \times 4$-es sakktábla mezőinek gráfja, ahol két mező szomszédos, ha oldalban érintkezik</li>
+    <li>az $1, 2, \ldots, 10$ számok gráfja, ahol két szám szomszédos, ha különbségük $1$ vagy $2$</li>
+    <li data-correct>$K_{3,5}$</li>
+    <li>$K_4$</li>
+  </ul>
+  <details class="solution"><p>$C_6$: felváltva színezhető. $C_7$: páratlan kör, nem páros. A sakktábla-gráf: a sakktábla-színezés két osztályt ad (oldalszomszédos mezők különböző színűek). A számok gráfjában az $1, 2, 3$ háromszög ($2 - 1 = 1$, $3 - 2 = 1$, $3 - 1 = 2$), ez páratlan kör. $K_{3,5}$ definíció szerint páros. $K_4$-ben van háromszög.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="1">
+  <p>Létezik-e zárt huszárkörút az $5 \times 5$-ös sakktáblán, azaz bejárhatja-e a huszár mind a $25$ mezőt, mindegyiket egyszer, úgy, hogy végül a kiindulási mezőre ugorjon vissza? (Válaszolj igennel vagy nemmel!)</p>
+  <div class="check" data-type="text" data-answer="nem"></div>
+  <details class="solution"><p>A huszárgráf páros gráf (a huszár mindig ellenkező színű mezőre lép). A zárt körút egy $25$ hosszú kör volna ebben a gráfban, de páros gráfban minden kör páros hosszú. Tehát <strong>nem</strong> létezik. (Ugyanígy egyetlen páratlan mezőszámú táblán sincs zárt huszárkörút.)</p></details>
+</div>
+
+<div class="exercise" data-difficulty="1">
+  <p>Egy $7$ fős körmérkőzésen (döntetlen nincs, mindenki mindenkivel egyszer játszik) bármely két játékos győzelmeinek száma különböző. Hány győzelme van a harmadik helyezettnek? Bizonyítsd be azt is, hogy ekkor a verseny tranzitív!</p>
+  <div class="check" data-answer="4"></div>
+  <details class="hint"><p>Milyen értékeket vehet fel a pontszám, és hány különböző érték kell?</p></details>
+  <details class="solution"><p>A pontszámok a $0, 1, \ldots, 6$ számok közül valók, és $7$ különböző érték van, tehát pontosan $0, 1, \ldots, 6$ mindegyike egyszer fordul elő (összegük $21 = \binom72$, ahogy kell). A harmadik helyezett pontszáma $4$.</p>
+  <p><strong>Tranzitivitás.</strong> Általánosabban bizonyítjuk, $n$ szerinti indukcióval: ha egy $n$ fős verseny pontszámai mind különbözők, akkor a verseny tranzitív. $n = 1$-re nyilvánvaló. Legyen $n \ge 2$. A pontszámok a $0, 1, \ldots, n - 1$ számok közül valók, és $n$ különböző érték van, így ezek éppen $0, 1, \ldots, n - 1$; az $n - 1$ pontos $g$ játékos tehát mindenkit legyőzött. Hagyjuk el őt: a többiek pontszáma nem változik (őt senki sem győzte le), tehát a maradék $n - 1$ fős verseny pontszámai $0, 1, \ldots, n - 2$, ismét mind különbözők. Az indukciós feltevés szerint ez tranzitív. A $g$-vel kiegészítve is az marad: ha $u \to v \to w$ és $g$ a három játékos egyike, akkor csak $u = g$ lehet (őt senki sem győzte le), és $g \to w$ valóban teljesül. Az állítást $n = 7$-re alkalmazva kapjuk, hogy a verseny tranzitív. A sorrend tehát egyértelmű: a $k$ pontos játékos pontosan a $0, 1, \ldots, k - 1$ pontosakat győzte le.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="1">
+  <p>Melyik sorozat grafikus (egyszerű gráf fokszámsorozata)? (Több helyes válasz is lehet.)</p>
+  <ul class="mc">
+    <li data-correct>$(3, 3, 2, 2, 2)$</li>
+    <li>$(5, 4, 3, 2, 1, 1)$</li>
+    <li data-correct>$(4, 4, 3, 3, 2, 2, 2)$</li>
+    <li>$(3, 3, 3, 1)$</li>
+    <li>$(3, 3, 3, 3, 3)$</li>
+  </ul>
+  <details class="solution">
+  <p>$(3, 3, 2, 2, 2) \to (2, 1, 1, 2)$, rendezve $(2, 2, 1, 1)$; $\to (1, 0, 1)$, rendezve $(1, 1, 0)$; $\to (0, 0)$: grafikus.</p>
+  <p>$(5, 4, 3, 2, 1, 1)$: a kidolgozott példában láttuk, hogy nem grafikus.</p>
+  <p>$(4, 4, 3, 3, 2, 2, 2) \to (3, 2, 2, 1, 2, 2)$, rendezve $(3, 2, 2, 2, 2, 1)$; $\to (1, 1, 1, 2, 1)$, rendezve $(2, 1, 1, 1, 1)$; $\to (0, 0, 1, 1)$, rendezve $(1, 1, 0, 0)$; $\to (0, 0, 0)$: grafikus.</p>
+  <p>$(3, 3, 3, 1)$: a leckében láttuk, hogy nem grafikus. $(3, 3, 3, 3, 3)$: a fokszámok összege $15$ páratlan.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Egy fában $3$ csúcs foka $4$, $2$ csúcs foka $3$, a többi csúcs levél. Hány levele van a fának?</p>
+  <div class="check" data-answer="10"></div>
+  <details class="solution"><p>Legyen a levelek száma $L$. A csúcsok száma $5 + L$, az éleké $4 + L$, így a kézfogás-lemma szerint
+  $$3 \cdot 4 + 2 \cdot 3 + L = 2(4 + L),$$
+  azaz $18 + L = 8 + 2L$, $L = 10$. Ilyen fa létezik is: a fák fokszámsorozatáról szóló tétel szerint elég, hogy a $15$ pozitív egész összege $28 = 2 \cdot 15 - 2$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="klasszikus">
+  <p>Kovács úr és felesége négy másik házaspárt hív vendégségbe. Az összejövetel végén Kovács úr mindenkit (a feleségét is) megkérdez, hány emberrel fogott kezet. Kilenc különböző választ kap. Senki sem fogott kezet a saját házastársával, és két ember legfeljebb egyszer fogott kezet. Hány emberrel fogott kezet Kovácsné?</p>
+  <div class="check" data-answer="4"></div>
+  <details class="hint"><p>Melyik kilenc szám lehetett a válasz? Ki lehet a házastársa annak, aki a legtöbb kézfogást mondta?</p></details>
+  <details class="solution"><p>Tíz ember van; mindenki legfeljebb $8$ emberrel foghatott kezet (önmagával és a házastársával nem). A kilenc különböző válasz tehát pontosan $0, 1, \ldots, 8$. Jelölje $P_k$ azt a megkérdezettet, aki $k$-t válaszolt.</p>
+  <p>$P_8$ mindenkivel kezet fogott a házastársán kívül. $P_0$ senkivel sem fogott kezet, tehát $P_8$-cal sem – így $P_0$ a $P_8$ házastársa. Hagyjuk el ezt a házaspárt. Mindenki más pontosan egy kézfogást veszít ($P_8$-cal kezet fogott, $P_0$-val nem), így a maradék nyolc emberből álló társaságban a megkérdezettek válaszai $0, 1, \ldots, 6$ ($P_1, \ldots, P_7$-től), és a helyzet ugyanolyan, mint az elején, eggyel kevesebb házaspárral. Ugyanígy $P_7$ és $P_1$ házastársak, majd $P_6$ és $P_2$, végül $P_5$ és $P_3$. Marad $P_4$, akinek a házastársa a meg nem kérdezett Kovács úr: tehát $P_4$ Kovácsné, aki $4$ emberrel fogott kezet. (Kovács úr is $4$ kézfogást ejtett.)</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Egy $5 \times 7$-es táblázat néhány mezőjét megjelöljük. Legalább hány mezőt kell megjelölni ahhoz, hogy a jelöltek között <em>biztosan</em> legyen a kidolgozott példában leírt zárt bástyakör (felváltva közös oszlopban és közös sorban álló, legalább $4$ mezőből álló sorozat)?</p>
+  <div class="check" data-answer="12"></div>
+  <details class="solution"><p>Az $5 + 7 = 12$ csúcsú sor–oszlop páros gráfban a jelölt mezők az élek, és a bástyakör pontosan egy kör a gráfban. $12$ él esetén van kör, mert egy $12$ csúcsú erdőnek legfeljebb $11$ éle van. $11$ mező viszont nem elég: az első sor $7$ mezője és az első oszlop többi $4$ mezője egy $12$ csúcsú, $11$ élű összefüggő gráfot, azaz fát ad, amelyben nincs kör. A válasz $12$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Egy $100$ fős táborban mindenki legfeljebb $4$ másik táborozót ismer (az ismeretség kölcsönös). Mekkora az a legnagyobb $m$, amelyre <em>biztosan</em> kiválasztható $m$ táborozó, akik közül semelyik kettő nem ismeri egymást?</p>
+  <div class="check" data-answer="20"></div>
+  <details class="hint"><p>Színezd az ismeretségi gráfot mohón! Az éles példához gondolj öt fős, egymást mind ismerő csoportokra.</p></details>
+  <details class="solution"><p><strong>$20$ mindig kiválasztható.</strong> Az ismeretségi gráfban $\Delta \le 4$, így a mohó színezés legfeljebb $5$ színnel jól színezi. Az $5$ színosztály független halmaz, összesen $100$ csúcsuk van, így az átlagelv szerint valamelyik legalább $\frac{100}{5} = 20$ elemű. Ez $20$ olyan táborozó, akik közül semelyik kettő nem ismeri egymást.</p>
+  <p><strong>Több nem biztos.</strong> Ha a táborozók $20$ darab ötfős csoportot alkotnak, és mindenki pontosan a saját csoportja tagjait ismeri (mindenkinek $4$ ismerőse van), akkor egy független halmaz minden csoportból legfeljebb egy embert tartalmaz, tehát legfeljebb $20$ elemű. Így $m = 20$.</p>
+  <p><strong>Általában:</strong> minden $n$ csúcsú gráfban van legalább $\frac{n}{\Delta + 1}$ elemű független halmaz.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="Erdős Pál nyomán">
+  <p>Bizonyítsd be, hogy minden $e$ élű gráfnak van olyan páros feszítő részgráfja, amelynek legalább $\frac e2$ éle van! (Másként: a csúcsok két csoportba oszthatók úgy, hogy az élek legalább fele a két csoport között fusson.)</p>
+  <details class="hint"><p>Válaszd azt a felosztást, amelyben a csoportok között futó élek száma a legnagyobb. Mit mondhatsz egyetlen csúcs éleiről?</p></details>
+  <details class="solution"><p>A csúcsok két csoportba osztásai közül (véges sok van) válasszunk egyet, amelyben a két csoport között futó élek $k$ száma maximális. Legyen $v$ tetszőleges csúcs, és jelölje $a(v)$ a $v$ saját csoportjába, $b(v)$ a másik csoportba vezető élei számát; $a(v) + b(v) = d(v)$. Ha $a(v) \gt b(v)$ volna, $v$-t átrakva a másik csoportba a csoportok közötti élek száma $a(v) - b(v) \gt 0$-val nőne – ellentmondás. Tehát $b(v) \ge \frac{d(v)}2$ minden $v$-re. Összegezve: minden csoportok közötti élt mindkét végpontjánál számoltunk, így
+  $$2k = \sum_v b(v) \ge \sum_v \frac{d(v)}{2} = e,$$
+  azaz $k \ge \frac e2$. A két csoport közötti élek páros feszítő részgráfot alkotnak.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="bizonyítás">
+  <p>Bizonyítsd be, hogy egy versenygráfban pontosan akkor van <em>egyetlen</em> Hamilton-út, ha a versenygráf tranzitív!</p>
+  <details class="hint"><p>Ha $p_1 \to \cdots \to p_n$ az egyetlen Hamilton-út, próbáld $p_1$-et a $p_2 \to \cdots \to p_n$ útba máshová beszúrni, mint az elejére!</p></details>
+  <details class="solution"><p><strong>Ha tranzitív, egyetlen Hamilton-út van.</strong> Rédei tétele szerint van egy $p_1 \to p_2 \to \cdots \to p_n$ Hamilton-út. A tranzitivitást ismételten alkalmazva $p_i \to p_j$ minden $i \lt j$ esetén (indukcióval $j - i$ szerint: $p_i \to p_{j-1}$ és $p_{j-1} \to p_j$ miatt $p_i \to p_j$). Így a gráf minden élét ismerjük: $p_i \to p_j$ pontosan akkor, ha $i \lt j$. Ha $q_1 \to \cdots \to q_n$ egy tetszőleges Hamilton-út, akkor minden lépése kisebb indexű $p$-ből nagyobb indexűbe vezet, tehát a $q_1, \ldots, q_n$ csúcsok indexei szigorúan nőnek. $n$ különböző, $1$ és $n$ közötti szám szigorúan növő sorban csak $1, 2, \ldots, n$ lehet, vagyis $q_t = p_t$ minden $t$-re.</p>
+  <p><strong>Ha egyetlen Hamilton-út van, tranzitív.</strong> Indukció $n$ szerint; $n = 1$-re nyilvánvaló. Legyen $p_1 \to \cdots \to p_n$ az egyetlen Hamilton-út, $n \ge 2$. Először megmutatjuk, hogy $p_1$ mindenkit legyőz. Ha nem, legyen $j$ a legnagyobb olyan index, amelyre $p_j \to p_1$ (itt $j \ge 3$, mert $p_1 \to p_2$). Szúrjuk be $p_1$-et a $p_2 \to \cdots \to p_n$ útba Rédei módszerével: ha $j = n$, akkor $p_2 \to \cdots \to p_n \to p_1$, ha pedig $j \lt n$, akkor $j$ maximalitása miatt $p_1 \to p_{j+1}$, és $p_2 \to \cdots \to p_j \to p_1 \to p_{j+1} \to \cdots \to p_n$ Hamilton-út. Mindkettő különbözik az eredetitől (nem $p_1$-gyel kezdődik) – ellentmondás.</p>
+  <p>Tehát $p_1$ mindenkit legyőz. A maradék $T - p_1$ versenygráfban is egyetlen Hamilton-út van: ha $Q$ egy Hamilton-útja, akkor $p_1 \to Q$ az egész gráf Hamilton-útja, így $Q = p_2 \to \cdots \to p_n$. Az indukciós feltevés szerint $T - p_1$ tranzitív. Ha $u \to v \to w$, és $p_1$ a három csúcs egyike, akkor csak $u = p_1$ lehet (őt senki sem győzi le), és $p_1 \to w$ teljesül; különben a hármas $T - p_1$-ben van. Így $T$ tranzitív.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="bizonyítás">
+  <p>Bizonyítsd be, hogy minden páros sok csúcsú összefüggő gráfnak van olyan feszítő részgráfja, amelyben minden csúcs foka páratlan! Miért szükséges, hogy a csúcsok száma páros legyen?</p>
+  <details class="hint"><p>Elég egy feszítőfán dolgozni. Egy fa élét elhagyva a fa két részre esik; mikor érdemes az élt megtartani?</p></details>
+  <details class="solution"><p><strong>Szükségesség.</strong> Bármely gráfban a páratlan fokú csúcsok száma páros; ha minden csúcs foka páratlan, a csúcsok száma is páros.</p>
+  <p><strong>Konstrukció.</strong> Legyen $n$ páros, $T$ a gráf egy feszítőfája. A fa bármely $e$ élét elhagyva $T - e$ két komponensre esik (egy $n - 2$ élű erdő $n$ csúcson $2$ komponensű). A két komponens mérete $n$-re egészít ki, ezért vagy mindkettő páratlan, vagy mindkettő páros. Legyen $H$ az a feszítő részgráf, amely $T$ éleiből pontosan azokat tartalmazza, amelyek elhagyásakor két <em>páratlan</em> méretű komponens keletkezik.</p>
+  <p>Legyen $v$ tetszőleges csúcs, $u_1, \ldots, u_m$ a fában lévő szomszédai. A $T - v$ erdő komponensei $C_1, \ldots, C_m$, ahol $u_i \in C_i$: minden komponens tartalmaz $v$-szomszédot (hiszen $T$ összefüggő), és kettőt nem tartalmazhat (különben kör volna a fában). A $vu_i$ élt elhagyva $T$ két komponense $C_i$ és a többi csúcs, így a $vu_i$ él pontosan akkor van $H$-ban, ha $|C_i|$ páratlan. Mivel
+  $$|C_1| + |C_2| + \cdots + |C_m| = n - 1$$
+  páratlan, a páratlan $|C_i|$-k száma páratlan. Tehát $v$ foka $H$-ban páratlan – és ez minden csúcsra igaz.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="Maurer, 1980">
+  <p>Bizonyítsd be, hogy nincs olyan versenygráf, amelyben pontosan $2$ király van!</p>
+  <details class="hint"><p>Ha $x$ király és van olyan csúcs, amely legyőzi $x$-et, nézd az $N^-(x)$ által feszített versenygráf egy királyát!</p></details>
+  <details class="solution"><p>Ha van olyan $s$ csúcs, amelynek befoka $0$ (mindenkit legyőzött), akkor $s$ király, más pedig nem lehet király, mert $s$-be egyetlen él sem vezet, így semmilyen út sem. Ekkor pontosan $1$ király van.</p>
+  <p>Tegyük fel, hogy minden csúcs befoka legalább $1$. Landau tétele szerint van egy $x$ király. Az $N^-(x)$ halmaz nemüres, és az általa feszített részgráf is versenygráf; legyen $y$ ennek egy királya (szintén Landau tétele szerint). Megmutatjuk, hogy $y$ az egész gráfban is király. Egy $z \ne y$ csúcs lehet:</p>
+  <ul>
+    <li>$z \in N^-(x)$: ekkor $y$ a részgráfban, tehát az egész gráfban is, legfeljebb $2$ lépésben eléri;</li>
+    <li>$z = x$: $y \to x$, hiszen $y \in N^-(x)$;</li>
+    <li>$z \in N^+(x)$: $y \to x \to z$.</li>
+  </ul>
+  <p>Tehát $y$ király, és $y \ne x$. Ugyanezt $y$-ra megismételve kapunk egy $w \in N^-(y)$ királyt. Itt $w \ne y$, és $w \ne x$, mert $y \to x$, azaz $x \notin N^-(y)$. Így legalább három király van: $x$, $y$, $w$. Összefoglalva: a királyok száma $1$ vagy legalább $3$, sosem $2$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="klasszikus">
+  <p>Egy versenygráf három csúcsa <em>ciklikus háromszöget</em> alkot, ha körbeverik egymást ($a \to b \to c \to a$). Legfeljebb hány ciklikus háromszög lehet egy $7$ csúcsú versenygráfban?</p>
+  <div class="check" data-answer="14"></div>
+  <details class="hint"><p>A nem ciklikus hármasokat könnyebb megszámolni: mindegyikben van egy csúcs, amely a másik kettőt legyőzi.</p></details>
+  <details class="solution"><p>Bármely három csúcs vagy ciklikus háromszöget alkot, vagy <em>tranzitívat</em>; az utóbbiban pontosan egy csúcs győzi le a másik kettőt. Egy $v$ csúcs pontosan $\binom{s(v)}{2}$ tranzitív hármasnak „győztese” (a legyőzöttjei közül kettőt választunk). Így a ciklikus háromszögek száma
+  $$c = \binom n3 - \sum_v \binom{s(v)}2.$$
+  A pontszámok összege rögzített: $\sum_v s(v) = \binom n2$. Mivel $\binom s2 = \frac{s^2 - s}{2}$, a négyzetes és a számtani közép közötti egyenlőtlenség szerint
+  $$\sum_v s(v)^2 \ge \frac1n\Bigl(\sum_v s(v)\Bigr)^2 = \frac{n(n-1)^2}{4}.$$
+  Ebből
+  $$\sum_v \binom{s(v)}2 \ge \frac{n(n-1)(n-3)}{8},$$
+  és $n = 7$-re ez $\frac{7 \cdot 6 \cdot 4}{8} = 21$. Tehát $c \le \binom73 - 21 = 35 - 21 = 14$.</p>
+  <p>Egyenlőség akkor van, ha minden pontszám $3$. Ilyen versenygráf létezik: a csúcsok $0, 1, \ldots, 6$, és $i \to i + 1, i + 2, i + 3$ (mod $7$). Itt $c = 14$. A válasz $14$. (Általában páratlan $n$-re a maximum $\frac{n(n-1)(n+1)}{24}$.)</p></details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="Nordhaus–Gaddum, 1956">
+  <p>Bizonyítsd be, hogy minden $n$ csúcsú $G$ gráfra
+  $$\chi(G) + \chi(\overline{G}) \le n + 1.$$
+  Mutass példát egyenlőségre!</p>
+  <details class="hint"><p>Indukció $n$ szerint: hagyj el egy $v$ csúcsot. Mikor nő a kromatikus szám, ha visszateszed $v$-t?</p></details>
+  <details class="solution"><p>Indukció $n$ szerint. $n = 1$: $1 + 1 = 2$. Legyen $n \ge 2$, $v$ tetszőleges csúcs, $G' = G - v$; ekkor $\overline{G'} = \overline{G} - v$. Egy csúcs visszatétele a kromatikus számot legfeljebb $1$-gyel növeli (a csúcs új színt kaphat), így $\chi(G) \le \chi(G') + 1$ és $\chi(\overline{G}) \le \chi(\overline{G'}) + 1$.</p>
+  <p>Ha a két egyenlőtlenség közül legalább az egyik szigorú, akkor az indukciós feltevéssel
+  $$\begin{aligned} &\chi(G) + \chi(\overline{G})\\ &\quad \le \chi(G') + \chi(\overline{G'}) + 1\\ &\quad \le (n - 1) + 1 + 1 = n + 1. \end{aligned}$$</p>
+  <p>Ha mindkettő egyenlőség: $\chi(G) = \chi(G') + 1$ azt jelenti, hogy $d_G(v) \ge \chi(G')$. Ha ugyanis $v$-nek kevesebb szomszédja volna, $G'$ egy $\chi(G')$ színnel való jó színezésében a szomszédai nem használnák el az összes színt, és $v$ is kaphatna egy régi színt; így $\chi(G) \le \chi(G')$ lenne. Ugyanígy $d_{\overline{G}}(v) \ge \chi(\overline{G'})$. Összeadva, mivel $d_G(v) + d_{\overline{G}}(v) = n - 1$:
+  $$\chi(G') + \chi(\overline{G'}) \le n - 1,$$
+  és így $\chi(G) + \chi(\overline{G}) = \chi(G') + \chi(\overline{G'}) + 2 \le n + 1$.</p>
+  <p><strong>Egyenlőség:</strong> $G = K_n$, ekkor $\chi(G) = n$, $\overline{G}$ éltelen, $\chi(\overline{G}) = 1$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="IMO 1991/4">
+  <p>Egy összefüggő gráfnak $k$ éle van. Bizonyítsd be, hogy az élek megszámozhatók az $1, 2, \ldots, k$ számokkal (mindegyik számot pontosan egyszer használva) úgy, hogy minden legalább $2$ fokú csúcsnál a csúcsra illeszkedő élek számainak legnagyobb közös osztója $1$ legyen!</p>
+  <details class="hint"><p>Két szomszédos egész relatív prím. Sétálj a gráfban, és az éleket a bejárás sorrendjében számozd! Mi történik egy csúccsal, amikor először érkezel bele?</p></details>
+  <details class="solution"><p><strong>Az eljárás.</strong> Egy számlálót $1$-ről indítunk. Kiindulunk egy $v_0$ csúcsból, és amíg az aktuális csúcsnak van még számozatlan éle, végigmegyünk egy ilyenen, és a számláló aktuális értékét adjuk neki (utána a számláló nő). Ha elakadunk, de van még számozatlan él, akkor választunk egy már <em>meglátogatott</em> csúcsot, amelynek van számozatlan éle, és onnan folytatjuk ugyanígy.</p>
+  <p><strong>Mindig folytatható.</strong> Ha van számozatlan él, de egyik sem illeszkedik meglátogatott csúcsra: vegyünk egy $v_0$-ból egy számozatlan él végpontjába vezető utat. Ennek első olyan éle, amely meglátogatott csúcsból meg nem látogatottba vezet, számozatlan (a számozott élek mindkét végpontja meglátogatott) – ellentmondás. Így minden él kap számot, mindegyik számot egyszer adtuk ki.</p>
+  <p><strong>A feltétel teljesül.</strong> A $v_0$-ra illeszkedik az $1$-es él, így ott a legnagyobb közös osztó $1$. Legyen $u \ne v_0$ egy legalább $2$ fokú csúcs. Az eljárás $u$-ba először egy $m$ számú élen érkezik (új szakaszt csak meglátogatott csúcsból indítunk, tehát az első látogatás így történik). Ebben a pillanatban az $u$ egyetlen számozott éle ez az $m$ számú él – egy másik számozott él azt jelentené, hogy $u$-ban már jártunk. Mivel $d(u) \ge 2$, van számozatlan éle, így a séta $u$-ból az $m + 1$ számú élen folytatódik. $\lnko(m;\, m + 1) = 1$, tehát az $u$ éleinek számai közös osztója is $1$.</p></details>
+</div>
+
+<h2>Összefoglalás</h2>
+<div class="box summary">
+  <ul>
+    <li><strong>Páros gráf</strong> ⇔ nincs páratlan kör. Bizonyítás: rétegezés az $r$-től mért távolság szerint (vagy feszítőfa szerinti kétszínezés), és a páratlan zárt sétából kivágható páratlan kör. Páros gráfban minden kör páros hosszú.</li>
+    <li><strong>Feszítőfa</strong> pontosan az összefüggő gráfokban van (növesztés vagy minimális élszám). Összefüggő gráfokon indukáljunk <strong>feszítőfa-levél elhagyásával</strong>: a maradék összefüggő.</li>
+    <li><strong>Fokszámsorozatok:</strong> szükséges a páros összeg és $d_1 \le n - 1$; a teljes jellemzés a <strong>Havel–Hakimi-eljárás</strong> (élcserés, extremális bizonyítás). Pozitív egészek pontosan akkor egy fa fokai, ha összegük $2n - 2$.</li>
+    <li><strong>Versenygráf:</strong> minden csúcspár között egy irányított él; pontszámok összege $\binom n2$. <strong>Rédei:</strong> mindig van Hamilton-út (beszúrás). <strong>Landau:</strong> a legtöbb pontú csúcs király.</li>
+    <li><strong>Színezés:</strong> $\chi(G) \le \Delta(G) + 1$ mohó színezéssel; a becslés éles ($K_n$, páratlan kör), de a mohó eljárás eredménye a sorrendtől függ. Színosztály = független halmaz, így mindig van legalább $\frac{n}{\Delta + 1}$ elemű független halmaz.</li>
+    <li><strong>Modellezés:</strong> döntsd el, mi a csúcs és mi az él; sorok–oszlopok, kétféle objektum → páros gráf; győzelem → versenygráf; ütközés → színezés; átadás → feszítőfa. Extremális választás + lokális javítás (felosztások, élcsere) a leggyakoribb bizonyítási séma.</li>
+  </ul>
+</div>
+
+</main>
+</body>
+</html>

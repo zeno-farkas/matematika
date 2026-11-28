@@ -1,0 +1,795 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Teljes indukció versenyszinten</title>
+<link rel="stylesheet" href="../../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../vendor/jsxgraph/jsxgraph.css">
+<link rel="stylesheet" href="../../assets/css/main.css">
+<script defer src="../../vendor/katex/katex.min.js"></script>
+<script defer src="../../vendor/katex/contrib/auto-render.min.js"></script>
+<script defer src="../../vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../../curriculum/curriculum.js"></script>
+<script defer src="../../assets/js/app.js"></script>
+</head>
+<body data-lesson="6-logika-01">
+<main class="lesson">
+
+<h1>Teljes indukció versenyszinten</h1>
+<p class="lead">A teljes indukció sémáját már ismered: kezdőlépés, indukciós lépés, következtetés. Versenyfeladatban azonban ritkán ennyi a munka – a valódi kérdés az, hogy <em>mit</em> bizonyítsunk indukcióval, <em>mi szerint</em>, és mennyi információt vigyünk át egyik esetről a másikra. Ebben a leckében az indukció haladó formáit tanuljuk meg: az erős indukciót, az általánosítást (erősebb állítás bizonyítását), a legkisebb ellenpéldát, az indukciót gráfokon, táblákon, sokszögeken és két változó szerint.</p>
+
+<h2>Miért érdekes?</h2>
+<p>Nézzünk három állítást, amelyek mind „indukciószagúak”, de a tanult séma egyiknél sem működik gond nélkül.</p>
+<ol>
+  <li><strong>Egy összeg korlátja.</strong> Igaz, hogy $1 + \frac14 + \frac19 + \dots + \frac{1}{n^2} \lt 2$ minden $n$-re? Ha az indukciós feltevés csak annyi, hogy az első $k$ tag összege kisebb $2$-nél, akkor egy újabb pozitív tag hozzáadása után semmit sem tudunk mondani – lehet, hogy éppen átlépjük a $2$-t. A feltevés <em>túl gyenge</em>.</li>
+  <li><strong>Prímtényezős felbontás.</strong> Minden $1$-nél nagyobb egész prímek szorzata. Ha tudjuk, hogy $35 = 5 \cdot 7$, ez semmit sem segít a $36$ felbontásában. A $36 = 4 \cdot 9$ felbontásához a $4$-re és a $9$-re vonatkozó tudás kell – azaz jóval <em>korábbi</em> esetek, nem a közvetlen előző.</li>
+  <li><strong>Gráfok.</strong> Igaz-e, hogy bármely gráf csúcsai két csoportba oszthatók úgy, hogy az élek legalább fele a két csoport <em>között</em> fusson? Itt nincs „$n$-edik tag”: azt is nekünk kell eldöntenünk, mi szerint indukálunk (csúcsok, élek száma?), és hogyan kapunk egy tetszőleges gráfból egy kisebbet.</li>
+</ol>
+<p>A tanulság: a teljes indukció nem recept, hanem <strong>keret</strong>. Mi választjuk meg az állítást, a „méretet”, amely szerint haladunk, és azt, hogy az indukciós feltevés mit tartalmazzon. Ebben a leckében ezeket a döntéseket tanuljuk meg tudatosan meghozni.</p>
+
+<h2>Ismétlés: az indukció és a legkisebb ellenpélda</h2>
+<p><a href="../4/4-logika-04.html">A teljes indukció</a> leckében láttuk: ha $A(n_0)$ igaz, és minden $k \ge n_0$ egészre $A(k)$-ból következik $A(k+1)$, akkor $A(n)$ minden $n \ge n_0$ egészre igaz. Ezt a jólrendezettségből vezettük le: a nem üres pozitívegész-halmazoknak van legkisebb elemük, így ha volna ellenpélda, volna <em>legkisebb</em> ellenpélda is (<a href="../4/4-logika-03.html">Bizonyítási módszerek a középiskolában</a>). A legkisebb ellenpélda „bal szomszédja” már jó, és az indukciós lépés miatt maga is jó lenne – ellentmondás.</p>
+<p>Ez a bizonyítás többet ad, mint amit kihasználtunk belőle: a legkisebb ellenpélda alatt <em>minden</em> eset jó, nemcsak a bal szomszédja. Ebből születik a lecke első új eszköze.</p>
+
+<h2>Erős indukció</h2>
+<p>A közönséges indukcióban a lépés csak $A(k)$-t használja fel. Sok feladatban azonban az $m$-edik eset messzebbre „néz vissza”: a Fibonacci-sorozatnál két előző tagra, a prímtényezős felbontásnál bármelyik kisebb számra, a felezéses gondolatmeneteknél az $m/2$ környékére. A <a href="../4/4-kombinatorika-03.html">rekurziós leckében</a> ezt úgy oldottuk meg, hogy két szomszédos állítást „összecsomagoltunk”. Az erős indukció ezt a fogást teszi általánossá: az összes korábbi esetet csomagoljuk össze.</p>
+
+<div class="box def" data-title="erős (teljes) indukció">
+  <p>Legyen $n_0 \le n_1$ két egész szám, és minden $n \ge n_0$ egészre legyen $A(n)$ egy állítás. Ha</p>
+  <ol>
+    <li>(<strong>kezdő esetek</strong>) $A(n_0), A(n_0+1), \ldots, A(n_1)$ mind igaz, és</li>
+    <li>(<strong>indukciós lépés</strong>) minden $m \gt n_1$ egészre: ha $A(n_0), A(n_0 + 1), \ldots, A(m-1)$ mind igaz, akkor $A(m)$ is igaz,</li>
+  </ol>
+  <p>akkor $A(n)$ minden $n \ge n_0$ egészre igaz. Az indukciós feltevés itt az, hogy az állítás az összes, $m$-nél kisebb esetben igaz.</p>
+  <p>Megengedjük azt is, hogy a lépést már $m = n_0$-tól kezdve igazoljuk; ekkor külön kezdő eset nincs. Az $m = n_0$ esetben ugyanis a feltevés semmit sem állít (nincs $n_0$-nál kisebb eset), így a lépés ekkor feltevés nélkül igazolja $A(n_0)$-at – vagyis maga a lépés végzi el a kezdő eset ellenőrzését.</p>
+</div>
+
+<figure class="svg">
+  <svg viewBox="0 0 380 205" role="img" aria-label="Felül a közönséges indukció: az m-edik esetet csak az m−1-edik támasztja. Alul az erős indukció: az m-edik esetet az összes korábbi eset támasztja.">
+    <text x="10" y="16" font-size="14" fill="currentColor">közönséges indukció</text>
+    <g font-size="14" fill="currentColor" text-anchor="middle">
+      <rect x="10" y="26" width="52" height="30" rx="5" fill="var(--def-soft)" stroke="currentColor"/>
+      <text x="36" y="46">n<tspan font-size="10" dy="3">0</tspan></text>
+      <rect x="72" y="26" width="52" height="30" rx="5" fill="var(--def-soft)" stroke="currentColor"/>
+      <text x="98" y="46">n<tspan font-size="10" dy="3">0</tspan><tspan dy="-3">+1</tspan></text>
+      <text x="160" y="46">…</text>
+      <rect x="196" y="26" width="52" height="30" rx="5" fill="var(--def-soft)" stroke="currentColor"/>
+      <text x="222" y="46">m − 2</text>
+      <rect x="258" y="26" width="52" height="30" rx="5" fill="var(--def-soft)" stroke="currentColor"/>
+      <text x="284" y="46">m − 1</text>
+      <rect x="320" y="26" width="52" height="30" rx="5" fill="var(--example-soft)" stroke="var(--green)" stroke-width="2"/>
+      <text x="346" y="46">m</text>
+    </g>
+    <path d="M284,56 Q315,80 346,58" fill="none" stroke="var(--blue)" stroke-width="2"/>
+    <path d="M340,62 L346,57 L348,65" fill="none" stroke="var(--blue)" stroke-width="2"/>
+
+    <text x="10" y="112" font-size="14" fill="currentColor">erős indukció</text>
+    <g font-size="14" fill="currentColor" text-anchor="middle">
+      <rect x="10" y="122" width="52" height="30" rx="5" fill="var(--def-soft)" stroke="currentColor"/>
+      <text x="36" y="142">n<tspan font-size="10" dy="3">0</tspan></text>
+      <rect x="72" y="122" width="52" height="30" rx="5" fill="var(--def-soft)" stroke="currentColor"/>
+      <text x="98" y="142">n<tspan font-size="10" dy="3">0</tspan><tspan dy="-3">+1</tspan></text>
+      <text x="160" y="142">…</text>
+      <rect x="196" y="122" width="52" height="30" rx="5" fill="var(--def-soft)" stroke="currentColor"/>
+      <text x="222" y="142">m − 2</text>
+      <rect x="258" y="122" width="52" height="30" rx="5" fill="var(--def-soft)" stroke="currentColor"/>
+      <text x="284" y="142">m − 1</text>
+      <rect x="320" y="122" width="52" height="30" rx="5" fill="var(--example-soft)" stroke="var(--green)" stroke-width="2"/>
+      <text x="346" y="142">m</text>
+    </g>
+    <g fill="none" stroke="var(--orange)" stroke-width="2">
+      <path d="M284,152 Q315,172 343,154"/>
+      <path d="M222,152 Q284,184 345,155"/>
+      <path d="M98,152 Q222,198 347,155"/>
+      <path d="M36,152 Q190,212 349,155"/>
+      <path d="M342,160 L348,154 L351,162"/>
+    </g>
+  </svg>
+  <figcaption>Közönséges indukcióban az $m$-edik „dominót” csak az előtte álló dönti fel; erős indukcióban az összes korábbi együtt. A feltevés így sokkal több információt hordoz.</figcaption>
+</figure>
+
+<div class="box thm" data-title="az erős indukció helyes">
+  <p>Ha a definícióbeli két feltétel teljesül, akkor $A(n)$ minden $n \ge n_0$ egészre igaz.</p>
+</div>
+<div class="box proof">
+  <p>Közönséges indukcióra vezetjük vissza. Minden $n \ge n_1$ egészre legyen $B(n)$ az az állítás, hogy „$A(n_0), A(n_0+1), \ldots, A(n)$ mind igaz”.</p>
+  <p><strong>Kezdőlépés.</strong> $B(n_1)$ igaz, mert ez éppen a kezdő esetek feltétele.</p>
+  <p><strong>Indukciós lépés.</strong> Tegyük fel, hogy valamely $k \ge n_1$-re $B(k)$ igaz, vagyis $A(n_0), \ldots, A(k)$ mind igaz. Az erős indukciós lépést az $m = k + 1 \gt n_1$ értékre alkalmazva $A(k+1)$ is igaz, tehát $B(k+1)$ igaz.</p>
+  <p>A közönséges indukció elve szerint $B(n)$ minden $n \ge n_1$-re igaz. Mivel $B(n)$-ben benne van $A(n)$, és az $n_0 \le n \lt n_1$ esetek a kezdő esetek között szerepelnek, $A(n)$ minden $n \ge n_0$-ra igaz. (Ha a lépést már $m = n_0$-tól igazoltuk, akkor az $m = n_0$ eset igazolja $A(n_0)$-at; ezt kezdő esetnek tekintve $n_1 = n_0$-val ugyanez a bizonyítás működik.)</p>
+</div>
+<p>Ugyanezt a legkisebb ellenpéldával is beláthatjuk: ha volna ellenpélda, a legkisebb, $m$, nem lehet kezdő eset, tehát $m \gt n_1$; minden nála kisebb eset igaz, így a lépés szerint $A(m)$ is – ellentmondás. Az erős indukció és a legkisebb ellenpélda tehát <strong>ugyanannak a gondolatnak két megfogalmazása</strong>; mindig azt választjuk, amelyikben a bizonyítás természetesebben hangzik.</p>
+
+<div class="box method" data-title="hány kezdő eset kell?">
+  <p>Nézd meg, hogy az $m$-edik esethez az indukciós lépés <em>mely</em> korábbi eseteket használja, és mely $m$-ekre nem működik (mert $n_0$ alá nyúlna, vagy mert a lépésben használt konstrukció ott nem létezik). Pontosan ezeket az eseteket kell kezdő esetként külön ellenőrizni.</p>
+  <ul>
+    <li>Ha a lépés $m$-ből $m-1$-et és $m-2$-t használja (Fibonacci-típus): <strong>két</strong> kezdő eset.</li>
+    <li>Ha a lépés $m-4$-et használja (például „még egy $4$ Ft-os bélyeg”): <strong>négy</strong> egymást követő kezdő eset, különben csak minden negyedik szám öröklődik.</li>
+    <li>Ha a lépés bizonyos $m$-ekre egyáltalán nem hivatkozik korábbi esetre (például „ha $m$ prím, kész”), akkor ezekben az esetekben a lépés maga végzi el az ellenőrzést. Ha ez már $m = n_0$-ra is így van, a lépést $m = n_0$-tól kimondva külön kezdő eset nem kell (lásd a definíció utolsó bekezdését) – azt viszont mindenképp ellenőrizd, hogy a lépés valóban <em>minden</em> $m$-et lefed.</li>
+  </ul>
+</div>
+
+<div class="box example" data-title="minden $n \ge 2$ egész prímek szorzata">
+  <p>Ezt a <a href="../4/4-logika-03.html">bizonyítási módszerekről</a> szóló leckében legkisebb ellenpéldával már beláttuk; most erős indukcióval fogalmazzuk meg ugyanazt.</p>
+  <p><strong>Állítás.</strong> $A(n)$: az $n$ felírható prímszámok szorzataként (egy prím önmaga egytényezős szorzat). $n_0 = n_1 = 2$.</p>
+  <p><strong>Kezdő eset.</strong> $2$ prím.</p>
+  <p><strong>Lépés.</strong> Legyen $m \ge 3$, és tegyük fel, hogy $A(2), \ldots, A(m-1)$ igaz. Ha $m$ prím, kész. Ha nem, akkor összetett: $m = a \cdot b$, ahol $2 \le a \le m-1$ és $2 \le b \le m - 1$. A feltevés szerint $a$ és $b$ is prímek szorzata, a két szorzatot összeszorozva $m$ is az.</p>
+  <p><strong>Mire figyeljünk?</strong> A közönséges indukció itt reménytelen: $a$ és $b$ <em>bármekkora</em> lehet $2$ és $m - 1$ között ($36 = 2 \cdot 18 = 4 \cdot 9 = 6 \cdot 6$), a közvetlen előző eset, $m - 1$ pedig semmit sem mond $m$ osztóiról. Ahogy a „Hány kezdő eset kell?” doboz mondja, a kezdő eset ellenőrzése valójában ugyanaz, mint a lépés „prím” ága: ha a lépést $m \ge 2$-re mondjuk ki, külön kezdő eset nem kell.</p>
+</div>
+
+<h3>Fibonacci-becslések</h3>
+<p>Emlékeztetőül: $F_1 = F_2 = 1$ és $F_{n+2} = F_{n+1} + F_n$, így a sorozat $1, 1, 2, 3, 5, 8, 13, 21, \ldots$ Milyen gyorsan nő? Mivel minden tag a két előző összege, $F_{n+1} \le 2F_n$, és durván azt sejthetjük, hogy $F_n$ valamilyen $q^n$ hatvány módjára viselkedik. Keressük meg a jó $q$-t!</p>
+
+<div class="box example" data-title="hogyan jöhetünk rá a jó alapra?">
+  <p>Próbáljuk bizonyítani, hogy $F_n \le q^{n-1}$ minden $n \ge 1$-re, valamilyen $q \ge 1$ számmal. A lépésben két korábbi esetet használunk fel (erős indukció):</p>
+  $$\begin{aligned}F_{m} &= F_{m-1} + F_{m-2}\\ &\le q^{m-2} + q^{m-3} = q^{m-3}(q + 1).\end{aligned}$$
+  <p>Ez akkor legfeljebb $q^{m-1} = q^{m-3}\cdot q^2$, ha $q + 1 \le q^2$. Hasonlóan, az $F_n \ge q^{n-2}$ alsó becsléshez a $q + 1 \ge q^2$ feltétel kell. Kipróbálva:</p>
+  <ul>
+    <li>$q = 2$: $3 \le 4$, a felső becslés működik ($F_n \le 2^{n-1}$), de durva.</li>
+    <li>$q = \frac74$: $\frac{11}{4} = \frac{44}{16} \le \frac{49}{16}$, a felső becslés még működik.</li>
+    <li>$q = \frac85$: $\frac{13}{5} = \frac{65}{25} \gt \frac{64}{25}$, a felső becsléshez már nem jó – viszont az alsóhoz igen.</li>
+    <li>$q = \frac32$: $\frac52 = \frac{40}{16} \ge \frac{36}{16}$, az alsó becslés működik.</li>
+  </ul>
+  <p>A határeset az a $q$, amelyre $q^2 = q + 1$: ez mindkét irányban jó!</p>
+</div>
+
+<p>Az $\varphi = \frac{1 + \sqrt5}{2} \approx 1{,}618$ szám (az aranymetszés aránya) ilyen: közvetlen számolással</p>
+$$\begin{aligned}\varphi^2 &= \frac{1 + 2\sqrt5 + 5}{4} = \frac{3 + \sqrt5}{2}\\ &= 1 + \frac{1 + \sqrt5}{2} = 1 + \varphi.\end{aligned}$$
+
+<div class="box thm" data-title="Fibonacci-becslés">
+  <p>Minden pozitív egész $n$-re
+  $$\varphi^{\,n-2} \le F_n \le \varphi^{\,n-1}.$$</p>
+</div>
+<div class="box proof">
+  <p>Erős indukció, a lépés két korábbi esetet használ, ezért két kezdő eset kell.</p>
+  <p><strong>Kezdő esetek.</strong> $n = 1$: $\varphi^{-1} \lt 1 = F_1 = \varphi^0$. $n = 2$: $\varphi^0 = 1 = F_2 \lt \varphi$.</p>
+  <p><strong>Lépés.</strong> Legyen $m \ge 3$, és tegyük fel, hogy az állítás minden $m$-nél kisebb pozitív egészre igaz, így speciálisan $m - 1$-re és $m - 2$-re (mindkettő legalább $1$). A $\varphi^2 = \varphi + 1$ összefüggés miatt $\varphi^{j} + \varphi^{j-1} = \varphi^{j-1}(\varphi + 1) = \varphi^{j+1}$ bármely egész $j$-re. Így
+  $$\begin{aligned}F_m &= F_{m-1} + F_{m-2}\\ &\le \varphi^{m-2} + \varphi^{m-3} = \varphi^{m-1},\\[4pt] F_m &\ge \varphi^{m-3} + \varphi^{m-4} = \varphi^{m-2}.\end{aligned}$$
+  Ez az állítás $m$-re. Az erős indukció elve szerint minden $n \ge 1$-re igaz.</p>
+</div>
+<p>Például $F_{30} = 832\,040$, és valóban $\varphi^{28} \approx 710\,647$, $\varphi^{29} \approx 1\,149\,851$. A Fibonacci-számok tehát <em>exponenciálisan</em> nőnek: minden lépésben nagyjából $1{,}618$-szorosukra. Ezt a becslést sokszor használjuk algoritmusok lépésszámának korlátozására.</p>
+
+<div class="box note" data-title="két korábbi eset – erős indukció vagy „páros” indukció?">
+  <p>A rekurziós leckében a két szomszédos tagra vonatkozó állítást egyetlen állításba csomagoltuk ($A(n)$: „$a_n = \ldots$ és $a_{n+1} = \ldots$”), és közönséges indukciót használtunk. Ez ugyanaz, mint az erős indukció két kezdő esettel – csak ott a csomagolást kézzel végeztük. Az erős indukció előnye, hogy akkor is kényelmes, ha a lépés változó messzeségre néz vissza (mint a prímtényezős felbontásnál).</p>
+</div>
+
+<h2>Ha nem megy, bizonyíts többet!</h2>
+<p>Térjünk vissza a bevezető első kérdéséhez. Jelölje
+$$s_n = 1 + \frac14 + \frac19 + \dots + \frac{1}{n^2} = \sum_{i=1}^{n} \frac{1}{i^2}.$$
+Az „$s_n \lt 2$” állítás indukciós lépése elakad: $s_{k+1} = s_k + \frac{1}{(k+1)^2}$, és az $s_k \lt 2$ feltevésből csak $s_{k+1} \lt 2 + \frac{1}{(k+1)^2}$ következik. A baj az, hogy a feltevés nem mondja meg, <em>mennyivel</em> van $s_k$ a $2$ alatt – így nem tudjuk, belefér-e még egy tag.</p>
+<p>Az ötlet: bizonyítsunk egy olyan <strong>erősebb</strong> állítást, amely számszerűen megmondja a „tartalékot”: $s_n \le 2 - f(n)$, valamilyen pozitív $f(n)$-nel. Mi kell ehhez az indukciós lépésben?
+$$s_{k+1} \le 2 - f(k) + \frac{1}{(k+1)^2} \overset{?}{\le} 2 - f(k+1).$$
+Vagyis $f(k) - f(k+1) \ge \frac{1}{(k+1)^2}$: a tartalék lépésenként legalább a hozzáadott taggal csökkenhet. Mivel
+$$\frac{1}{(k+1)^2} \lt \frac{1}{k(k+1)} = \frac1k - \frac{1}{k+1},$$
+az $f(n) = \frac1n$ választás megfelel.</p>
+
+<div class="box thm" data-title="a négyzetszámok reciprokainak összege">
+  <p>Minden pozitív egész $n$-re $s_n \le 2 - \frac1n$, és $n \ge 2$ esetén itt szigorú egyenlőtlenség áll:
+  $$1 + \frac14 + \frac19 + \dots + \frac{1}{n^2} \lt 2 - \frac1n \qquad (n \ge 2).$$
+  Következésképpen $s_n \lt 2$ minden $n$-re.</p>
+</div>
+<div class="box proof">
+  <p><strong>Kezdőlépés.</strong> $n = 1$: $s_1 = 1 = 2 - \frac11$, az egyenlőtlenség egyenlőséggel teljesül.</p>
+  <p><strong>Lépés.</strong> Tegyük fel, hogy valamely $k \ge 1$-re $s_k \le 2 - \frac1k$. Ekkor
+  $$\begin{aligned}s_{k+1} &= s_k + \frac{1}{(k+1)^2} \le 2 - \frac1k + \frac{1}{(k+1)^2}\\ &\lt 2 - \frac1k + \frac{1}{k(k+1)}\\ &= 2 - \frac1k + \frac1k - \frac{1}{k+1} = 2 - \frac{1}{k+1}.\end{aligned}$$
+  A szigorú egyenlőtlenség $k(k+1) \lt (k+1)^2$ miatt áll. Tehát $s_{k+1} \lt 2 - \frac{1}{k+1}$, ami több is, mint az állítás $k+1$-re. Az indukció elve szerint az állítás minden $n \ge 1$-re igaz, és a lépés mutatja, hogy $n \ge 2$-re szigorú.</p>
+</div>
+<p>Számpélda: $s_{10} \approx 1{,}5498 \lt 1{,}9 = 2 - \frac{1}{10}$. A paradoxon: a <em>gyengébb</em> állítást ($s_n \lt 2$) nem tudtuk közvetlenül bebizonyítani, az <em>erősebbet</em> ($s_n \le 2 - \frac1n$) igen. Az erősebb állításnak erősebb az indukciós feltevése is – és éppen erre volt szükség.</p>
+
+<div class="box history">
+  <p>Pólya György ezt a jelenséget „a feltaláló paradoxonának” nevezte <em>A gondolkodás iskolája</em> (How to Solve It, 1945) című könyvében: az ambiciózusabb terv gyakran könnyebben sikerül. A $\sum \frac{1}{i^2}$ összeg pontos értékét – a „bázeli problémát” – Leonhard Euler határozta meg 1734-ben: a tagok számát növelve az összeg a $\frac{\pi^2}{6} \approx 1{,}6449$ számhoz közelít.</p>
+</div>
+
+<div class="box method" data-title="hogyan erősítsük meg az állítást?">
+  <ol>
+    <li><strong>Élesebb korlát.</strong> Állandó korlát helyett ($\lt 2$) olyat, amely $n$-től függ, és megmondja a tartalékot ($\le 2 - \frac1n$). Keresd a korlátot úgy, hogy a lépés éppen „kijöjjön”: írd fel, mi kell az $f$ függvénytől, és oldd meg ezt a feltételt.</li>
+    <li><strong>Általánosabb objektum.</strong> Konkrét szám helyett tetszőleges $n$ (a $2026$ helyett minden $n$); konkrét eset helyett tetszőleges (egy sarokmező helyett bármelyik mező hiányozhat).</li>
+    <li><strong>Több információ átvitele.</strong> Az állításba beleírjuk, amire a lépésnek szüksége lesz: két szomszédos tag értékét, egy invariáns értékét, egy konstrukció valamilyen extra tulajdonságát.</li>
+  </ol>
+  <p>A mérleg két serpenyője: erősebb állításnál erősebb a feltevés (ez segít), de erősebb a bizonyítandó cél is (ez nehezít). A jó általánosítás az, ahol a lépés éppen egyensúlyban van.</p>
+</div>
+
+<div class="box example" data-title="csupa $1$-es és $2$-es jegy">
+  <p><strong>Feladat</strong> (folklór). Van-e olyan $2026$ jegyű szám, amelynek minden jegye $1$ vagy $2$, és osztható $2^{2026}$-nal?</p>
+  <p><strong>Hogyan jöhetünk rá?</strong> A konkrét $2026$ nem segít; próbáljuk meg minden $n$-re: van-e $n$ jegyű, csupa $1$-es és $2$-es jegyből álló, $2^n$-nel osztható szám? Kis esetek: $n = 1$: $2$; $n = 2$: $12$; $n = 3$: $112$ ($= 8 \cdot 14$); $n = 4$: $2112$ ($= 16 \cdot 132$). Feltűnik, hogy minden szám az előzőből keletkezik egy jegy <em>elé</em> írásával. Ez az indukciós lépés!</p>
+  <p><strong>Állítás.</strong> Minden $n \ge 1$-re van olyan $N_n$ szám, amely $n$ jegyű, minden jegye $1$ vagy $2$, és $2^n \mid N_n$.</p>
+  <p><strong>Kezdőlépés.</strong> $N_1 = 2$.</p>
+  <p><strong>Lépés.</strong> Tegyük fel, hogy $N_k = 2^k \cdot q$ megfelelő ($q$ egész). Írjunk elé egy $d \in \{1, 2\}$ jegyet:
+  $$\begin{aligned}d\cdot 10^k + N_k &= d \cdot 2^k \cdot 5^k + 2^k q\\ &= 2^k\,(d \cdot 5^k + q).\end{aligned}$$
+  Ez akkor osztható $2^{k+1}$-nel, ha $d\cdot 5^k + q$ páros. Mivel $5^k$ páratlan, $d \cdot 5^k$ párossága $d$ párosságával egyezik. Ha $q$ páratlan, válasszuk $d = 1$-et, ha páros, $d = 2$-t: az összeg mindkét esetben páros. Az új szám $k + 1$ jegyű, minden jegye $1$ vagy $2$.</p>
+  <p>Az indukció elve szerint minden $n$-re van ilyen szám, speciálisan $n = 2026$-ra is. <strong>Miért jó az általánosítás?</strong> A $2026$ jegyű szám létezését nem lehetett volna „közvetlenül” megfogni; az általános állításban viszont a feltevés kész alapanyagot ad: a $k$ jegyű számot, amelyet csak egy jeggyel kell bővíteni.</p>
+</div>
+
+<h2>Invariáns mint indukciós feltevés</h2>
+<p>A <a href="../3/3-kombinatorika-04.html">invariánsokról</a> szóló leckében láttuk: ha egy folyamatban valami lépésről lépésre nem változik, akkor a végén is ugyanannyi. A „lépésről lépésre nem változik, tehát mindig ugyanannyi” valójában egy indukciós bizonyítás <em>a lépések száma szerint</em>, amelynek indukciós feltevése maga az invariáns. Versenyszinten érdemes ezt ki is mondani: ekkor pontosan látszik, mit kell ellenőrizni.</p>
+
+<div class="box example" data-title="számok a táblán">
+  <p><strong>Feladat.</strong> A táblára felírjuk az $1, \frac12, \frac13, \ldots, \frac{1}{100}$ számokat. Egy lépésben letörlünk két tetszőleges számot, $a$-t és $b$-t, és helyettük felírjuk az $a + b + ab$ számot. $99$ lépés után egy szám marad. Mi lehet ez?</p>
+  <p><strong>Hogyan jöhetünk rá?</strong> Keressünk olyan mennyiséget, amely az $a + b + ab$ műveletnél nem változik. A kifejezés „majdnem” szorzat: $a + b + ab + 1 = (a+1)(b+1)$. Tehát ha minden számhoz $1$-et adunk, a lépés két tényező szorzatát egyetlen tényezővel helyettesíti – a táblán lévő $x + 1$ értékek <strong>szorzata</strong> nem változik.</p>
+  <p><strong>Állítás ($j$ szerinti indukcióval).</strong> $A(j)$: $j$ lépés után a táblán lévő $100 - j$ szám mindegyikéhez $1$-et adva, a kapott számok szorzata $101$.</p>
+  <p><strong>Kezdőlépés.</strong> $j = 0$:
+  $$\begin{aligned}&(1+1)\Bigl(1 + \frac12\Bigr)\Bigl(1 + \frac13\Bigr)\cdots\Bigl(1 + \frac{1}{100}\Bigr)\\ &= \frac21 \cdot \frac32 \cdot \frac43 \cdots \frac{101}{100} = 101.\end{aligned}$$</p>
+  <p><strong>Lépés.</strong> Tegyük fel, hogy $j$ lépés után a szorzat $101$, és a $(j+1)$-edik lépésben az $a$, $b$ számokat cseréljük $a + b + ab$-re. A szorzatból eltűnik az $(a+1)(b+1)$ tényezőpár, és bejön helyette $(a + b + ab) + 1 = (a+1)(b+1)$ – a szorzat nem változik, tehát $A(j+1)$ igaz.</p>
+  <p>$99$ lépés után egyetlen $x$ szám marad, és $A(99)$ szerint $x + 1 = 101$. Tehát a végén – a lépések sorrendjétől függetlenül – <strong>mindig $100$</strong> áll a táblán.</p>
+</div>
+
+<p>Az invariáns nemcsak „mi lesz a végén” kérdésekben, hanem játékokban is az indukciós feltevés szerepét játssza: azt mondja meg, mely állások vesztesek.</p>
+
+<div class="box example" data-title="a kavicsjáték">
+  <p><strong>Feladat.</strong> Egy kupacban $n$ kavics van. Két játékos felváltva vesz el $1$, $2$ vagy $3$ kavicsot; aki az utolsót elveszi, nyer. Melyik játékosnak van nyerő stratégiája?</p>
+  <p><strong>Kis esetek.</strong> $n = 1, 2, 3$: a kezdő mindent elvesz és nyer. $n = 4$: bármit vesz el, a másik elveszi a maradékot – a kezdő veszít. $n = 5, 6, 7$: a kezdő úgy vesz, hogy $4$ maradjon, és ezzel a másikat hozza a vesztes helyzetbe. Sejtés: a lépni következő játékos pontosan akkor veszít, ha $4 \mid n$.</p>
+  <p><strong>Állítás.</strong> $A(n)$: $n$ kavicsnál, ha $4 \mid n$, akkor a lépni következő játékos ellenfele (helyes játékkal) nyer; ha $4 \nmid n$, akkor a lépni következő nyer. (A $0$ kavicsos állás: a lépni következő már nem tud lépni, az előző játékos vitte el az utolsót, tehát ő nyert.)</p>
+  <p><strong>Bizonyítás erős indukcióval.</strong> $n = 0$: igaz, a lépni következő veszített. Legyen $m \ge 1$, és tegyük fel, hogy $A(0), \ldots, A(m-1)$ igaz.</p>
+  <ul>
+    <li>Ha $4 \nmid m$, legyen $r \in \{1, 2, 3\}$ az $m$ maradéka $4$-gyel osztva. Elvéve $r$ kavicsot $m - r$ marad, ami $4$-gyel osztható és kisebb $m$-nél: a feltevés szerint ebben az állásban a lépni következő – az ellenfél – veszít. Tehát $m$-nél a lépni következő nyer.</li>
+    <li>Ha $4 \mid m$ (így $m \ge 4$), akkor bármely $t \in \{1, 2, 3\}$ elvétele után $m - t$ marad, ami nem osztható $4$-gyel: a feltevés szerint ott a lépni következő – az ellenfél – nyer. Tehát $m$-nél a lépni következő veszít.</li>
+  </ul>
+  <p><strong>Mire figyeljünk?</strong> A nyerő stratégia maga is az invariánsból jön: mindig úgy lépj, hogy a maradék $4$-gyel osztható legyen. Az erős indukció azért kell, mert a lépés $1$, $2$ vagy $3$ esettel visszább néz – a $0$ kezdő eset elég, mert a lépés minden $m \ge 1$-re csak $m$-nél kisebb, nemnegatív esetekre hivatkozik.</p>
+</div>
+
+<h2>Legkisebb ellenpélda és előre–hátra indukció</h2>
+<p>Ha a bizonyításban az a természetes lépés, hogy egy ellenpéldából egy <em>kisebb</em> ellenpéldát gyártunk, akkor a legkisebb ellenpélda nyelve a kényelmesebb: ha minden ellenpéldából kisebb ellenpélda készíthető, akkor egyáltalán nincs ellenpélda, hiszen a legkisebből nem készülhet kisebb. (A diofantoszi egyenletekről szóló számelméleti leckében ezt a gondolatot „végtelen leszállás” néven is látni fogod.)</p>
+
+<div class="box example" data-title="az $x^3 + 3y^3 = 9z^3$ egyenlet">
+  <p><strong>Feladat.</strong> Bizonyítsuk be, hogy az $x^3 + 3y^3 = 9z^3$ egyenletnek nincs megoldása a pozitív egészek körében!</p>
+  <p><strong>Előkészület.</strong> Ha egy egész szám nem osztható $3$-mal, akkor a köbe sem: a szorzat maradékáról tanultak szerint $1$-es maradékú szám köbének maradéka $1$, $2$-es maradékúé pedig a $2 \cdot 2 \cdot 2 = 8$ maradéka, azaz $2$. Tehát $3 \mid t^3$ esetén $3 \mid t$.</p>
+  <p><strong>Bizonyítás.</strong> Tegyük fel, hogy van megoldás, és válasszuk azt, amelyben $z$ a lehető legkisebb (a jólrendezettség miatt ilyen van). Mivel $x^3 = 9z^3 - 3y^3 = 3(3z^3 - y^3)$, ezért $3 \mid x^3$, így $3 \mid x$; legyen $x = 3a$. Behelyettesítve $27a^3 + 3y^3 = 9z^3$, $3$-mal osztva
+  $$9a^3 + y^3 = 3z^3.$$
+  Innen $y^3 = 3(z^3 - 3a^3)$, tehát $3 \mid y$; legyen $y = 3b$. Ekkor $9a^3 + 27b^3 = 3z^3$, azaz $z^3 = 3a^3 + 9b^3 = 3(a^3 + 3b^3)$, így $3 \mid z$; legyen $z = 3c$. Behelyettesítve $27c^3 = 3a^3 + 9b^3$, $3$-mal osztva
+  $$a^3 + 3b^3 = 9c^3.$$
+  Ez is pozitív egész megoldás, és $c = \frac{z}{3} \lt z$ – ellentmondás a $z$ minimalitásával.</p>
+  <p><strong>Mire figyeljünk?</strong> Erős indukcióként is elmondható („ha minden $z' \lt z$-re nincs megoldás, akkor $z$-re sincs”), de a legkisebb ellenpélda itt sokkal természetesebb: nem felépítünk, hanem egy feltételezett megoldásból lefelé lépünk.</p>
+</div>
+
+<p>Az indukció másik „nem egyenes” formája az <strong>előre–hátra indukció</strong>, amelyet a <a href="../5/5-algebra-07.html">nevezetes közepekről</a> szóló leckében Cauchy bizonyításában láttunk. Akkor hasznos, ha az $n$-ről $2n$-re lépés természetes (két egyforma részre bontás), de az $n$-ről $n+1$-re lépés nem.</p>
+
+<div class="box method" data-title="az előre–hátra indukció sémája">
+  <p>Legyen $P(n)$ egy állítás az $n \ge 2$ egészekre. Ha</p>
+  <ol>
+    <li>$P(2)$ igaz,</li>
+    <li>(előre) minden $m \ge 2$-re $P(m)$-ből következik $P(2m)$, és</li>
+    <li>(hátra) minden $m \ge 3$-ra $P(m)$-ből következik $P(m-1)$,</li>
+  </ol>
+  <p>akkor $P(n)$ minden $n \ge 2$-re igaz. Ugyanis az 1–2. pont szerint (közönséges indukcióval) $P(2^k)$ minden $k \ge 1$-re igaz; egy tetszőleges $n$-hez válasszunk $2^k \ge n$-et, és a 3. pontot $2^k - n$-szer alkalmazva visszalépünk $n$-ig.</p>
+  <p>A „hátra” lépés tipikus ötlete: az $m - 1$ adott számhoz vegyünk hozzá egy jól megválasztott $m$-ediket (a közepeknél a számtani közepet), amely nem rontja el, amit tudni akarunk. Egy újabb alkalmazást a feladatok között találsz.</p>
+</div>
+
+<h2>Indukció két változóra</h2>
+<p>Sok állítás két egész paramétertől függ: egy $m \times n$-es tábláról, egy két kupacos játék $m$ és $n$ kavicsos állásáról vagy a rács egy $(m;\,n)$ pontjáról szól. Ilyenkor egy $A(m, n)$ állítást kell minden (megengedett) <strong>rendezett párra</strong> bizonyítani. Három szokásos út van:</p>
+<ul>
+  <li><strong>Indukció az összeg szerint.</strong> Legyen $B(s)$: „$A(m, n)$ igaz minden $m + n = s$ párra”, és $s$ szerint indukálunk. Ha a lépés $(m, n)$-ből az $(m-1, n)$ és $(m, n-1)$ párokat használja, ezek összege $s - 1$.</li>
+  <li><strong>Egymásba ágyazott indukció.</strong> $m$ szerint indukálunk, és az indukciós feltevés az, hogy $A(m, n)$ <em>minden</em> $n$-re igaz (a külső feltevés belül egy egész sorozatnyi állítást jelent).</li>
+  <li><strong>Erős indukció valamilyen méretre</strong>, például az $mn$ szorzatra (a tábla mezőinek számára).</li>
+</ul>
+<p>Bármelyiket választjuk, a kezdő esetek most egy egész „szélét” alkotják a párok rácsának, és ellenőrizni kell, hogy a lépés a szélektől induló láncokkal <em>minden</em> párt elér.</p>
+
+<figure class="svg small">
+  <svg viewBox="0 -14 300 276" role="img" aria-label="A rács (m; n) pontjai m, n = 0-tól 4-ig. Az m = 0 oszlop és az n = 0 sor pontjai zöldek (kezdő esetek). A (2; 2) pontba nyíl mutat az (1; 2) és a (2; 1) pontból. Szaggatott átlók kötik össze az azonos m + n összegű pontokat. Minden pont mellett a hozzá vezető rácsutak száma.">
+    <g stroke="var(--fg-muted)" stroke-width="1.2" stroke-dasharray="4 4">
+      <line x1="40" y1="100" x2="150" y2="210"/>
+      <line x1="40" y1="55" x2="195" y2="210"/>
+      <line x1="40" y1="10" x2="240" y2="210"/>
+    </g>
+    <g font-size="12" fill="var(--fg-muted)" text-anchor="middle">
+      <text x="156" y="224">2</text><text x="201" y="224">3</text><text x="246" y="224">4</text>
+    </g>
+    <g fill="currentColor">
+      <circle cx="95" cy="155" r="5"/><circle cx="140" cy="155" r="5"/><circle cx="185" cy="155" r="5"/><circle cx="230" cy="155" r="5"/>
+      <circle cx="95" cy="110" r="5"/><circle cx="185" cy="110" r="5"/><circle cx="230" cy="110" r="5"/>
+      <circle cx="95" cy="65" r="5"/><circle cx="140" cy="65" r="5"/><circle cx="185" cy="65" r="5"/><circle cx="230" cy="65" r="5"/>
+      <circle cx="95" cy="20" r="5"/><circle cx="140" cy="20" r="5"/><circle cx="185" cy="20" r="5"/><circle cx="230" cy="20" r="5"/>
+    </g>
+    <g fill="var(--green)">
+      <circle cx="50" cy="200" r="6"/><circle cx="95" cy="200" r="6"/><circle cx="140" cy="200" r="6"/><circle cx="185" cy="200" r="6"/><circle cx="230" cy="200" r="6"/>
+      <circle cx="50" cy="155" r="6"/><circle cx="50" cy="110" r="6"/><circle cx="50" cy="65" r="6"/><circle cx="50" cy="20" r="6"/>
+    </g>
+    <circle cx="140" cy="110" r="7" fill="var(--orange)"/>
+    <g stroke="var(--orange)" stroke-width="2.2" fill="none">
+      <line x1="101" y1="110" x2="130" y2="110"/><path d="M124,105 L131,110 L124,115"/>
+      <line x1="140" y1="149" x2="140" y2="120"/><path d="M135,126 L140,119 L145,126"/>
+    </g>
+    <g font-size="11" fill="var(--accent)" text-anchor="start">
+      <text x="58" y="192">1</text> <text x="58" y="147">1</text> <text x="58" y="102">1</text> <text x="58" y="57">1</text> <text x="58" y="12">1</text>
+      <text x="103" y="192">1</text> <text x="103" y="147">2</text> <text x="103" y="102">3</text> <text x="103" y="57">4</text> <text x="103" y="12">5</text>
+      <text x="148" y="192">1</text> <text x="148" y="147">3</text> <text x="148" y="102">6</text> <text x="148" y="57">10</text> <text x="148" y="12">15</text>
+      <text x="193" y="192">1</text> <text x="193" y="147">4</text> <text x="193" y="102">10</text> <text x="193" y="57">20</text> <text x="193" y="12">35</text>
+      <text x="238" y="192">1</text> <text x="238" y="147">5</text> <text x="238" y="102">15</text> <text x="238" y="57">35</text> <text x="238" y="12">70</text>
+    </g>
+    <g font-size="13" fill="currentColor" text-anchor="middle">
+      <text x="50" y="248">0</text><text x="95" y="248">1</text><text x="140" y="248">2</text><text x="185" y="248">3</text><text x="230" y="248">4</text>
+      <text x="275" y="248" font-style="italic">m</text>
+      <text x="20" y="204">0</text><text x="20" y="159">1</text><text x="20" y="114">2</text><text x="20" y="69">3</text><text x="20" y="24">4</text>
+      <text x="20" y="0" font-style="italic">n</text>
+    </g>
+  </svg>
+  <figcaption>A rács $(m;\,n)$ pontjai. Zöld: kezdő esetek ($m = 0$ vagy $n = 0$). A narancs $(2;\,2)$ pont az $(1;\,2)$ és a $(2;\,1)$ pontból öröklődik; ezek összege eggyel kisebb. A szaggatott átlókon $m + n$ állandó ($2$, $3$, $4$): az összeg szerinti indukció átlóról átlóra halad. A kis számok a következő tétel rácsútjainak száma: mindegyik a bal és az alsó szomszédja összege.</figcaption>
+</figure>
+
+<p>A következő tételhez szükségünk lesz a binomiális együtthatók egy egyszerű összefüggésére.</p>
+
+<div class="box lemma" data-title="Pascal-összefüggés">
+  <p>Ha $a \ge 2$ és $1 \le c \le a - 1$ egészek, akkor
+  $$\binom{a}{c} = \binom{a-1}{c-1} + \binom{a-1}{c}.$$</p>
+</div>
+<div class="box proof">
+  <p>A bal oldal egy $a$ elemű halmaz $c$ elemű részhalmazainak száma. Jelöljük ki a halmaz egy $x$ elemét. Az $x$-et tartalmazó $c$ elemű részhalmazokat a többi $a - 1$ elemből választott $c - 1$ elem határozza meg: ilyen $\binom{a-1}{c-1}$ van. Az $x$-et nem tartalmazók a többi $a - 1$ elemből választott $c$ elemű halmazok: ilyen $\binom{a-1}{c}$ van. Az összeadási szabály szerint kész.</p>
+</div>
+
+<div class="box thm" data-title="rácsutak száma">
+  <p>Legyenek $m, n \ge 0$ egészek. A koordináta-rendszer $(0;\,0)$ pontjából az $(m;\,n)$ pontba pontosan
+  $$\binom{m + n}{m}$$
+  olyan út vezet, amely egységnyi jobbra és egységnyi felfelé lépésekből áll (<strong>rácsút</strong>).</p>
+</div>
+<div class="box proof">
+  <p>Indukció az $m + n$ összeg szerint; az $A(m, n)$ állítás a tétel az $(m;\,n)$ pontra.</p>
+  <p><strong>Kezdő esetek: $m = 0$ vagy $n = 0$</strong> (a rács két széle). A $(0;\,n)$ pontba csak egy út vezet (mind az $n$ lépés felfelé), és $\binom{n}{0} = 1$; az $(m;\,0)$ pontba is csak egy (mind jobbra), és $\binom{m}{m} = 1$.</p>
+  <p><strong>Lépés.</strong> Legyen $m, n \ge 1$, és tegyük fel, hogy az állítás minden olyan $(p;\,q)$ pontra igaz ($p, q \ge 0$), amelyre $p + q = m + n - 1$. Egy $(m;\,n)$-be vezető rácsút utolsó lépése vagy jobbra történik – ekkor az út előtte az $(m-1;\,n)$ pontba ért –, vagy felfelé – ekkor az $(m;\,n-1)$ pontba. A két eset kizárja egymást, és az utolsó lépés elhagyása kölcsönösen egyértelmű megfeleltetést ad az $(m-1;\,n)$-be, illetve az $(m;\,n-1)$-be vezető utakkal. Mindkét pont összege $m + n - 1$, így a feltevés és a Pascal-összefüggés szerint ($a = m + n$, $c = m$; itt $1 \le c \le a - 1$, mert $n \ge 1$) az utak száma
+  $$\binom{m + n - 1}{m - 1} + \binom{m + n - 1}{m} = \binom{m+n}{m}.$$
+  Az összeg szerinti indukció elve szerint az állítás minden $m, n \ge 0$ párra igaz.</p>
+</div>
+<p>Ugyanez közvetlenül is látszik: az út $m + n$ lépése közül azt az $m$-et kell kiválasztani, amelyik jobbra visz. Az indukciós bizonyítás előnye, hogy akkor is működik, ha nincs ilyen kézenfekvő leszámlálás – a lényeg a lépés szerkezete, és ez a következő példában is ugyanaz.</p>
+
+<div class="box note" data-title="mi a „jó” változó?">
+  <p>A lépésben az $(m-1;\,n)$ és az $(m;\,n-1)$ pontra is szükség van: az utolsó lépéstől függően hol az egyik, hol a másik paraméter csökken. Ha csak $m$ szerint indukálnánk rögzített $n$-nel, az $(m;\,n-1)$ pontra nem volna feltevésünk. Két kiút van: az összeg szerinti indukció mindkét irányt egyszerre kezeli, az egymásba ágyazott indukcióban pedig a külső ($m$ szerinti) feltevés minden $n$-re szól, a belső indukció $n$ szerint halad. A Ramsey-tételről szóló leckében ugyanez a szerkezet – egy elem kiválasztása után nem tudjuk előre, melyik paraméter csökken – egy híres társasági feladat kulcsa lesz.</p>
+</div>
+
+<div class="box example" data-title="két kupac, egy király">
+  <p><strong>Feladat.</strong> Két kupacban $m$, illetve $n$ kavics van. Egy lépésben vagy az egyik kupacból veszünk el egy kavicsot, vagy mindkettőből egyet-egyet. Aki nem tud lépni (mert mindkét kupac üres), veszít. Mely $(m;\,n)$ állásokban veszít a lépni következő játékos?</p>
+  <p><strong>Hogyan jöhetünk rá?</strong> Az állás a rács egy pontja, a lépés pedig olyan, mint a sakkban a király lépése balra, lefelé vagy átlósan balra le, a $(0;\,0)$ sarok felé. Kis esetek: $(0;\,0)$ vesztes; $(1;\,0)$, $(0;\,1)$, $(1;\,1)$ nyerő (egy lépéssel a sarokba jutunk); $(2;\,0)$ vesztes, mert csak az $(1;\,0)$-ba léphetünk; $(2;\,1)$ nyerő, mert a $(2;\,0)$-ba léphetünk; $(2;\,2)$ vesztes, mert minden lépés nyerő állásba visz. Sejtés: a lépni következő pontosan akkor veszít, ha $m$ és $n$ is páros.</p>
+  <p><strong>Bizonyítás erős indukcióval az $m + n$ összeg szerint.</strong> A $(0;\,0)$ állás vesztes, és mindkét szám páros. Legyen $m + n \ge 1$, és tegyük fel, hogy a sejtés minden kisebb összegű állásra igaz. Minden lépés kisebb összegű állásba visz (eggyel vagy kettővel), így a feltevés rá alkalmazható.</p>
+  <ul>
+    <li>Ha $m$ és $n$ is páros: egy kavics elvétele az egyik kupacot páratlanná teszi, egy-egy kavics elvétele mindkettőt. A lépés után tehát nem mindkét szám páros, és a feltevés szerint ott az ellenfél nyer. Tehát $(m;\,n)$ vesztes.</li>
+    <li>Ha mindkettő páratlan: mindkettőből egyet elvéve két páros kupac marad. Ha pontosan az egyik páratlan, abból egyet elvéve szintén. (A páratlan kupac nem üres, tehát a lépés megtehető.) A feltevés szerint az ellenfél vesztes állásba kerül, tehát $(m;\,n)$ nyerő.</li>
+  </ul>
+  <p><strong>Mire figyeljünk?</strong> A lépés itt három korábbi pontra hivatkozhat, köztük az $(m-1;\,n-1)$-re, amelynek összege <em>kettővel</em> kisebb – ezért kényelmes az erős indukció, amelyben a feltevés minden kisebb összegű állásra vonatkozik. A rács szélein ($m = 0$ vagy $n = 0$) nem minden lépés lehetséges; az érvelés ezt azzal kezeli, hogy csak létező lépésre hivatkozik.</p>
+</div>
+
+<h2>Indukció gráfokon</h2>
+<p>Gráfokról szóló állításoknál indukálhatunk a csúcsok vagy az élek száma szerint. A lépésben egy tetszőleges, $k + 1$ méretű gráfból <strong>elhagyunk</strong> egy jól megválasztott csúcsot (például egy levelet, egy legkisebb fokszámú csúcsot, egy él két végpontját) vagy élt, a kisebb gráfra alkalmazzuk a feltevést, majd visszatesszük, amit elvettünk.</p>
+
+<div class="box method" data-title="indukciós lépés gráfokon">
+  <ol>
+    <li>Indulj egy <strong>tetszőleges</strong> $k + 1$ csúcsú (élű) gráfból, amely teljesíti a feltételeket.</li>
+    <li>Válaszd meg ügyesen, mit hagysz el – úgy, hogy a visszatétel hatását kézben tartsd.</li>
+    <li>Ellenőrizd, hogy a kisebb gráf is teljesíti a tétel feltételeit (ez a leggyakrabban elfelejtett pont!).</li>
+    <li>Alkalmazd a feltevést, majd számold el, mit változtat a visszatétel.</li>
+  </ol>
+</div>
+
+<div class="box warn" data-title="felépítés helyett lebontás">
+  <p>A <a href="../4/4-kombinatorika-04.html">fákról</a> szóló leckében már láttuk a csapdát: ha egy $k$ csúcsú gráfból <em>felépítünk</em> egy $k + 1$ csúcsút, csak azokat a gráfokat kapjuk meg, amelyek így előállnak – nem feltétlenül mindet. Íme egy hamis állítás „bizonyítása”:</p>
+  <p><em>„Ha egy gráfban minden csúcs foka legalább $1$, akkor a gráf összefüggő. Két csúcsra igaz (egyetlen él). Vegyünk egy $k$ csúcsú, összefüggő gráfot, és adjunk hozzá egy új csúcsot legalább egy éllel: a kapott gráf összefüggő, minden fok legalább $1$.”</em></p>
+  <p>Két különálló él ($4$ csúcs) ellenpélda. A hiba: ezt a gráfot nem lehet így felépíteni. Ha lebontással próbálkozunk – elhagyunk egy csúcsot –, rögtön látszik, hol bukik el: a maradék gráfban lehet $0$ fokú csúcs, tehát a feltevés <em>nem alkalmazható</em> rá (3. pont a módszerben).</p>
+</div>
+
+<p>Most egy tétel, amely a bevezető harmadik kérdésére felel. Egy gráf csúcsait két csoportba osztva egy élt <strong>átmenőnek</strong> nevezünk, ha két végpontja különböző csoportban van. (A csoportok egyike üres is lehet.)</p>
+
+<div class="box thm" data-title="az élek fele átmehet">
+  <p>Bármely gráf csúcsai két csoportba oszthatók úgy, hogy az élek legalább fele átmenő legyen.</p>
+</div>
+
+<figure class="svg small">
+  <svg viewBox="0 0 340 235" role="img" aria-label="Bal oldalon az X, jobb oldalon az Y csoport szaggatott ellipszisben, három-három csúccsal. Alul a v csúcs: három szomszédja X-ben, egy Y-ban van. A v az Y csoportba kerül, így három éle átmenő (kék), egy nem (szürke, szaggatott).">
+    <ellipse cx="85" cy="82" rx="68" ry="66" fill="var(--def-soft)" stroke="var(--fg-muted)" stroke-dasharray="5 4"/>
+    <ellipse cx="255" cy="82" rx="68" ry="66" fill="var(--example-soft)" stroke="var(--fg-muted)" stroke-dasharray="5 4"/>
+    <g font-size="16" fill="currentColor" font-style="italic" text-anchor="middle">
+      <text x="22" y="22">X</text><text x="318" y="22">Y</text>
+    </g>
+    <g stroke="var(--fg-muted)" stroke-width="1.5" stroke-dasharray="4 3">
+      <line x1="55" y1="48" x2="62" y2="122"/>
+      <line x1="240" y1="40" x2="285" y2="88"/>
+    </g>
+    <g stroke="var(--blue)" stroke-width="1.8">
+      <line x1="55" y1="48" x2="240" y2="40"/>
+      <line x1="112" y1="72" x2="240" y2="122"/>
+      <line x1="112" y1="72" x2="285" y2="88"/>
+      <line x1="62" y1="122" x2="240" y2="122"/>
+    </g>
+    <g stroke="var(--blue)" stroke-width="3">
+      <line x1="232" y1="205" x2="55" y2="48"/>
+      <line x1="232" y1="205" x2="112" y2="72"/>
+      <line x1="232" y1="205" x2="62" y2="122"/>
+    </g>
+    <line x1="232" y1="205" x2="285" y2="88" stroke="var(--fg-muted)" stroke-width="2.5" stroke-dasharray="5 4"/>
+    <g fill="currentColor">
+      <circle cx="55" cy="48" r="5.5"/><circle cx="112" cy="72" r="5.5"/><circle cx="62" cy="122" r="5.5"/>
+      <circle cx="240" cy="40" r="5.5"/><circle cx="285" cy="88" r="5.5"/><circle cx="240" cy="122" r="5.5"/>
+    </g>
+    <circle cx="232" cy="205" r="7" fill="var(--red)"/>
+    <text x="246" y="212" font-size="15" fill="currentColor"><tspan font-style="italic">v</tspan> → <tspan font-style="italic">Y</tspan></text>
+  </svg>
+  <figcaption>A lépés: a $v$ nélküli gráfot a feltevés szerint már jól szétosztottuk ($X$ és $Y$). A $v$ csúcsnak $3$ szomszédja van $X$-ben és $1$ az $Y$-ban, ezért $Y$-ba tesszük: $3$ éle átmenő (kék), csak $1$ nem.</figcaption>
+</figure>
+
+<div class="box proof">
+  <p>Indukció a csúcsok $n$ száma szerint. Jelölje $e$ a gráf éleinek számát.</p>
+  <p><strong>Kezdőlépés.</strong> $n = 1$: nincs él, a csúcsot bármelyik csoportba tehetjük; $0 \ge \frac02$.</p>
+  <p><strong>Lépés.</strong> Tegyük fel, hogy az állítás minden $k$ csúcsú gráfra igaz, és legyen $G$ tetszőleges $k + 1$ csúcsú gráf, $e$ éllel. Válasszunk ki egy tetszőleges $v$ csúcsot, legyen a foka $d$, és hagyjuk el (az éleivel együtt). A maradék $k$ csúcsú gráfnak $e - d$ éle van, és – mivel a tétel <em>minden</em> gráfra szól – a feltevés alkalmazható rá: csúcsai két csoportba, $X$-be és $Y$-ba oszthatók úgy, hogy legalább $\frac{e - d}{2}$ él átmenő.</p>
+  <p>Tegyük most vissza $v$-t. Legyen $x$ a szomszédainak száma $X$-ben, $y$ az $Y$-ban; $x + y = d$. A $v$-t abba a csoportba tesszük, amelyben <em>kevesebb</em> szomszédja van: ha $x \ge y$, akkor $Y$-ba, és ekkor $v$ élei közül $x \ge \frac d2$ átmenő; ha $x \lt y$, akkor $X$-be, és $y \gt \frac d2$ átmenő. A többi él helyzete nem változott, így az átmenő élek száma legalább
+  $$\frac{e - d}{2} + \frac{d}{2} = \frac{e}{2}.$$
+  Az indukció elve szerint az állítás minden gráfra igaz.</p>
+</div>
+<p><strong>Mire figyeljünk?</strong> A módszer 3. pontja („a kisebb gráf teljesíti a feltételeket”) itt azért nem okoz gondot, mert a tételnek nincs feltétele – ezért hagyhattunk el <em>tetszőleges</em> csúcsot. Ha a tétel feltételhez kötött (például „minden fok páros”), az elhagyandó részt úgy kell megválasztani, hogy a feltétel megmaradjon; erre a feladatok között látsz példát. A bizonyítás egyben eljárás is: a csúcsokat egyenként sorra véve mindegyiket abba a csoportba tesszük, ahol kevesebb, már elhelyezett szomszédja van.</p>
+
+<h2>Indukció a feladat méretére: táblák és sokszögek</h2>
+<p>Táblás és geometriai feladatokban a „méret” lehet a tábla oldalhossza, a mezők száma, a sokszög csúcsainak száma. A lépés: a nagy alakzatot <strong>kisebb, ugyanolyan típusú alakzatokra vágjuk</strong>, amelyekre a feltevés vonatkozik.</p>
+
+<h3>A csonka tábla L-triminókkal</h3>
+<p>A <a href="../4/4-logika-04.html">teljes indukcióról</a> szóló leckében bebizonyítottuk: egy $2^n \times 2^n$-es tábláról <em>bármelyik</em> mezőt kivágva a maradék lefedhető $3$ mezős, L alakú elemekkel (L-triminókkal). A lépés: négy $2^{k} \times 2^{k}$-es negyedre vágunk, a tábla közepére egy L-triminót teszünk úgy, hogy a kivágott mezőt <em>nem</em> tartalmazó három negyed mindegyikéből egy-egy mezőt takarjon – így mind a négy negyed egy-egy csonka, kisebb tábla lesz.</p>
+
+<figure class="geo" data-bbox="-0.3,8.4,13.4,-0.4" data-hint="Húzd a kék pontot egy másik mezőre – ez lesz a kivágott mező –, és állítsd a csúszkán a tábla méretét!">
+  <script type="text/geo">
+    const L = 8, narrow = b.canvasWidth < 420, fs = narrow ? 12 : 15;
+    const s = b.create('slider', [[8.9, 7.6], [11.5, 7.6], [1, 3, 4]], {name: 'n', snapWidth: 1, precision: 0, withTicks: false,
+      label: {fontSize: fs}});
+    const N = () => Math.pow(2, Math.round(s.Value()));
+    const P = b.create('point', [1.5, 5.5], {name: '', size: narrow ? 5 : 6, showInfobox: false});
+    const hole = () => {
+      const n = N(), c = L / n;
+      const cl = (t) => Math.max(0, Math.min(n - 1, Math.floor(t / c)));
+      return [cl(P.X()), cl(P.Y())];
+    };
+    let key = '', cache = [];
+    const tiling = () => {
+      const n = N(), h0 = hole(), k = n + ',' + h0[0] + ',' + h0[1];
+      if (k === key) return cache;
+      const out = [];
+      const rec = (x0, y0, size, mx, my, d) => {
+        if (size === 1) return;
+        const h = size / 2, cx = x0 + h - 1, cy = y0 + h - 1;
+        const qa = mx >= x0 + h ? 1 : 0, qb = my >= y0 + h ? 1 : 0;
+        out.push({x: cx, y: cy, qa, qb, d});
+        for (const a of [0, 1]) for (const bb of [0, 1]) {
+          const own = a === qa && bb === qb;
+          rec(x0 + a * h, y0 + bb * h, h, own ? mx : cx + a, own ? my : cy + bb, d + 1);
+        }
+      };
+      rec(0, 0, n, h0[0], h0[1], 0);
+      key = k; cache = out;
+      return out;
+    };
+    const corners = [[0, 0], [2, 0], [2, 2], [0, 2]];
+    const outline = (t, c, X, Y) => {
+      const mi = t.qb === 0 ? (t.qa === 0 ? 0 : 1) : (t.qa === 1 ? 2 : 3);
+      const pts = [];
+      for (let i = 0; i < 4; i++) {
+        const p = corners[i];
+        if (i === mi) {
+          const pr = corners[(i + 3) % 4], nx = corners[(i + 1) % 4];
+          pts.push([(pr[0] + p[0]) / 2, (pr[1] + p[1]) / 2], [1, 1], [(p[0] + nx[0]) / 2, (p[1] + nx[1]) / 2]);
+        } else pts.push(p);
+      }
+      pts.push(pts[0]);
+      for (const p of pts) { X.push((t.x + p[0]) * c); Y.push((t.y + p[1]) * c); }
+      X.push(NaN); Y.push(NaN);
+    };
+    // rácsvonalak
+    const grid = b.create('curve', [[0], [0]], {strokeColor: C.muted, strokeWidth: 0.6, highlight: false, fixed: true});
+    grid.updateDataArray = function () {
+      const n = N(), c = L / n, X = [], Y = [];
+      for (let i = 0; i <= n; i++) { X.push(i * c, i * c, NaN, 0, L, NaN); Y.push(0, L, NaN, i * c, i * c, NaN); }
+      this.dataX = X; this.dataY = Y;
+    };
+    // a kivágott mező
+    const holeC = b.create('curve', [[0], [0]], {strokeColor: C.fg, strokeWidth: 1, fillColor: C.gray, fillOpacity: 0.85, highlight: false, fixed: true});
+    holeC.updateDataArray = function () {
+      const c = L / N(), h = hole(), x = h[0] * c, y = h[1] * c;
+      this.dataX = [x, x + c, x + c, x, x]; this.dataY = [y, y, y + c, y + c, y];
+    };
+    // triminók szintenként színezve
+    const cols = [C.red, C.orange, C.green, C.blue];
+    cols.forEach((col, d) => {
+      const cu = b.create('curve', [[0], [0]], {strokeColor: C.fg, strokeWidth: narrow ? 1.2 : 1.6, fillColor: col,
+        fillOpacity: (d === 0 ? 0.6 : 0.42) + (C.dark ? 0.2 : 0), highlight: false, fixed: true});
+      cu.updateDataArray = function () {
+        const c = L / N(), X = [], Y = [];
+        for (const t of tiling()) if (t.d === d) outline(t, c, X, Y);
+        this.dataX = X; this.dataY = Y;
+      };
+    });
+    // a tábla kerete és a negyedelés
+    b.create('curve', [[0], [0]], {strokeColor: C.fg, strokeWidth: 3, highlight: false, fixed: true}).updateDataArray = function () {
+      this.dataX = [0, L, L, 0, 0, NaN, L / 2, L / 2, NaN, 0, L];
+      this.dataY = [0, 0, L, L, 0, NaN, 0, L, NaN, L / 2, L / 2];
+    };
+    const suf = {2: 'es', 4: 'es', 8: 'as', 16: 'os'};
+    const txt = (y, f) => b.create('text', [8.9, y, f], {fontSize: fs, fixed: true, highlight: false, anchorY: 'middle'});
+    txt(6.3, () => N() + ' × ' + N() + '-' + suf[N()] + ' tábla');
+    txt(5.4, () => (N() * N() - 1) + ' mező marad');
+    txt(4.5, () => (N() * N() - 1) / 3 + ' L-triminó');
+    P.on('up', () => { const c = L / N(), h = hole(); P.moveTo([(h[0] + 0.5) * c, (h[1] + 0.5) * c]); });
+    s.on('up', () => { const c = L / N(), h = hole(); P.moveTo([(h[0] + 0.5) * c, (h[1] + 0.5) * c]); });
+  </script>
+  <figcaption>A rekurzív lefedés. Piros: a teljes tábla közepére tett elem (a legutolsó indukciós lépés); narancs: a négy negyed közepére tett elemek; zöld, kék: a még kisebb részeké. A szürke mező a kivágott. Bárhová húzod, a piros elem mindig a három „üres” negyed felé fordul.</figcaption>
+</figure>
+
+<p><strong>Hogyan jöhetünk rá erre a lépésre?</strong> Az oldalhossz felezése négy kisebb, ugyanolyan alakú táblát ad – de a feltevés csak <em>csonka</em> táblákra vonatkozik, a négy negyedből pedig csak egy csonka. A másik háromból „csinálni kell” egy-egy hiányzó mezőt, és egyetlen triminó a középen éppen ezt teszi. Figyeld meg azt is, hogy az állításban a kivágott mező <em>tetszőleges</em>: ez az általánosság teszi lehetővé, hogy a negyedekre – amelyekben a hiány más-más helyen van – ugyanazt a feltevést alkalmazzuk.</p>
+
+<details class="more"><summary>Kitekintés: miért éppen $2^n$?</summary>
+  <p>Az indukció a felezésre épül, ezért csak $2^n$ oldalú táblákra mond valamit. Más méreteknél a kérdés egészen más jellegű. Például az $5 \times 5$-ös táblán van olyan mező, amelynek kivágása után a maradék <em>nem</em> fedhető le: színezzük ki azokat a mezőket, amelyeknek sor- és oszlopszáma is páratlan ($9$ mező). Minden $2 \times 2$-es négyzetben pontosan egy színes mező van, így egy triminó legfeljebb egy színeset takar. Ha például az $1.$ sor $2.$ mezőjét vágjuk ki (ez nem színes), akkor $24$ mező marad, azaz $8$ triminó kellene – de $9$ színes mezőt kellene lefedni. Itt tehát nem indukció, hanem színezés (invariáns) dönt.</p>
+</details>
+
+<h3>Sokszögek felbontása</h3>
+<p>Egy konvex sokszöget néhány, egymást nem metsző (csak a csúcsokban találkozó) átlóval háromszögekre bonthatunk; ezt <strong>háromszögelésnek</strong> nevezzük. Egy hétszöget sokféleképpen háromszögelhetünk – de a háromszögek száma mindig ugyanannyi?</p>
+
+<figure class="svg small">
+  <svg viewBox="0 0 300 225" role="img" aria-label="Konvex hétszög háromszögelése. Az A és B csúcsot összekötő vastag átló a hétszöget egy négyszögre és egy ötszögre bontja; mindkettő további átlókkal háromszögekre van bontva.">
+    <polygon points="150,17 224.3,52.8 242.6,133.1 191.2,197.6" fill="var(--def-soft)" stroke="none"/>
+    <polygon points="191.2,197.6 108.8,197.6 57.4,133.1 75.7,52.8 150,17" fill="var(--example-soft)" stroke="none"/>
+    <polygon points="150,17 224.3,52.8 242.6,133.1 191.2,197.6 108.8,197.6 57.4,133.1 75.7,52.8" fill="none" stroke="currentColor" stroke-width="2"/>
+    <g stroke="currentColor" stroke-width="1.3">
+      <line x1="150" y1="17" x2="242.6" y2="133.1"/>
+      <line x1="191.2" y1="197.6" x2="57.4" y2="133.1"/>
+      <line x1="191.2" y1="197.6" x2="75.7" y2="52.8"/>
+    </g>
+    <line x1="150" y1="17" x2="191.2" y2="197.6" stroke="var(--red)" stroke-width="3.5"/>
+    <g fill="currentColor">
+      <circle cx="150" cy="17" r="4"/><circle cx="224.3" cy="52.8" r="4"/><circle cx="242.6" cy="133.1" r="4"/><circle cx="191.2" cy="197.6" r="4"/>
+      <circle cx="108.8" cy="197.6" r="4"/><circle cx="57.4" cy="133.1" r="4"/><circle cx="75.7" cy="52.8" r="4"/>
+    </g>
+    <text x="140" y="16" font-size="15" fill="currentColor" text-anchor="end" font-style="italic">A</text>
+    <text x="200" y="216" font-size="15" fill="currentColor" font-style="italic">B</text>
+  </svg>
+  <figcaption>Az $AB$ átló a hétszöget egy négyszögre (jobbra) és egy ötszögre (balra) bontja: $4 + 5 = 7 + 2$, mert $A$ és $B$ mindkét részben csúcs. A háromszögek száma $2 + 3 = 5 = 7 - 2$.</figcaption>
+</figure>
+
+<div class="box thm" data-title="háromszögelés">
+  <p>Egy konvex $n$-szög ($n \ge 3$) bármely háromszögelésében pontosan $n - 2$ háromszög és $n - 3$ átló van.</p>
+</div>
+<div class="box proof">
+  <p>Erős indukció $n$ szerint. <strong>Kezdő eset:</strong> $n = 3$: a háromszög maga az egyetlen háromszög, átló nincs: $1 = 3 - 2$, $0 = 3 - 3$.</p>
+  <p><strong>Lépés.</strong> Legyen $n \ge 4$, és tegyük fel, hogy az állítás minden $3 \le p \lt n$ csúcsú konvex sokszögre igaz. Egy $n$-szög háromszögelésében van legalább egy átló, hiszen átló nélkül csak maga az $n$-szög volna a „felbontás”, az pedig nem háromszög. Legyen $AB$ egy felhasznált átló. Ez a sokszöget két konvex sokszögre vágja; ha az egyiknek $p$, a másiknak $q$ csúcsa van, akkor $p + q = n + 2$ (az $A$ és a $B$ mindkettőben szerepel), és $p, q \ge 3$, ezért $p, q \le n - 1$. A többi átló nem metszi $AB$-t, így mindegyik az egyik részben fut, és minden háromszög az egyik részben fekszik: a két rész egy-egy háromszögelését kapjuk. A feltevés szerint a háromszögek száma
+  $$(p - 2) + (q - 2) = n + 2 - 4 = n - 2,$$
+  az átlóké pedig $(p - 3) + (q - 3) + 1 = n - 3$ (az $AB$-t is számolva).</p>
+  <p><strong>Mire figyeljünk?</strong> A két rész mérete $3$ és $n - 1$ között <em>bármi</em> lehet – ezért kell erős indukció. A közönséges „$n - 1$-ről $n$-re” lépés csak akkor működne, ha mindig találnánk egy „lecsípett” háromszöget (ilyen egyébként mindig van, de ezt külön be kellene látni).</p>
+</div>
+<p>Ellenőrzésképpen a szögösszeggel is: a háromszögek szögei együtt pontosan kiadják a sokszög szögeit (minden háromszögcsúcs a sokszög csúcsa), így $t \cdot 180^\circ = (n - 2) \cdot 180^\circ$, azaz $t = n - 2$. Az indukciós bizonyítás előnye, hogy szögek nélkül, tisztán kombinatorikusan működik – és ugyanez a vágás sok más állításhoz is kulcs (lásd a feladatokat).</p>
+
+<h2>Tipikus hibák</h2>
+<div class="box warn" data-title="ahol az indukció elcsúszik">
+  <ul>
+    <li><strong>Hiányzó kezdőlépés.</strong> Az erős indukcióban is kell! Ha a lépés $m$-ből $m - 5$-re nyúl vissza („még egy $5$ Ft-os bélyeg”), és csak egy kezdő esetet ellenőriztél, akkor csak minden ötödik számot bizonyítottad: öt egymást követő kezdő eset kell (lásd a bélyeges feladatot).</li>
+    <li><strong>Nem minden esetet lefedő lépés.</strong> A lépés minden $m \gt n_1$-re működjön. Gyanús, ha a lépésben „nyilvánvaló” konstrukció szerepel: kis $m$-re lehet, hogy nem létezik (a lovak egyszínűségénél $k = 1$-re a két csoportnak nincs közös eleme; a bélyegeknél $m - 4$ a kezdő érték alá eshet).</li>
+    <li><strong>A lépés a kezdő érték alá hivatkozik.</strong> Ha a lépés $m$-hez $m - 2$-t használja, $m = n_0 + 1$-re $n_0 - 1$-et kérne – ami nincs a feltevésben. Ilyenkor $n_0 + 1$ is kezdő eset.</li>
+    <li><strong>Felépítés lebontás helyett.</strong> Gráfoknál, tábláknál mindig a tetszőleges nagy esetből indulj, és ellenőrizd, hogy a kisebb eset teljesíti a feltételeket.</li>
+    <li><strong>Megerősített állítás, gyenge következtetés.</strong> Ha az erősebb állítást használod feltevésként, a lépés végén is az erősebbet kell kapnod (pl. $s_{k+1} \le 2 - \frac{1}{k+1}$, nem csak $s_{k+1} \lt 2$) – különben a lánc a következő lépésben megszakad.</li>
+    <li><strong>Két változónál rossz sorrend.</strong> Csak olyan párra hivatkozhatsz, amely a választott rendezés szerint „előbb” van (például kisebb az összege). Az $(m-1;\,n+1)$ pár összege ugyanannyi, mint az $(m;\,n)$-é – az összeg szerinti indukcióban rá nem hivatkozhatsz.</li>
+  </ul>
+</div>
+
+<h2>Feladatok</h2>
+
+<div class="exercise" data-difficulty="1" data-tag="erős indukció">
+  <p>Egy $6 \times 8$-as, téglalap alakú csokoládét egységnyi kockákra akarunk szétszedni. Egy lépésben egy darabot egy egyenes mentén (a kockák határán) két kisebb téglalapra törünk; egymásra rakott darabokat nem törhetünk egyszerre. Hány törés kell összesen? Bizonyítsd be, hogy a válasz nem függ a törések módjától!</p>
+  <div class="check" data-answer="47" data-unit="törés"></div>
+  <details class="hint"><p>Erős indukció a darab kockáinak száma szerint. Vagy: hogyan változik egy töréskor a darabok száma?</p></details>
+  <details class="solution">
+    <p>Állítás: egy $N$ kockából álló téglalap alakú darab bármilyen szétszedéséhez pontosan $N - 1$ törés kell. Erős indukció $N$ szerint.</p>
+    <p>$N = 1$: nincs mit törni, $0$ törés. Legyen $N \ge 2$, és tegyük fel, hogy az állítás minden kisebb darabra igaz. Az első törés a darabot $N_1$ és $N_2$ kockás darabra bontja ($N_1 + N_2 = N$, $N_1, N_2 \ge 1$, így mindkettő kisebb $N$-nél). Minden további törés valamelyik darab egy részét töri, így a további törések két csoportra oszlanak: az elsőből, illetve a másodikból származó darabokat törők. A feltevés szerint az első csoportban $N_1 - 1$, a másodikban $N_2 - 1$ törés van, összesen tehát $1 + (N_1 - 1) + (N_2 - 1) = N - 1$.</p>
+    <p>A $6 \times 8$-as csokoládéban $N = 48$, így $47$ törés kell.</p>
+    <p>Invariánssal: minden törés pontosan eggyel növeli a darabok számát; $1$ darabból $48$ darab lesz, tehát $47$ törés kell. A két bizonyítás ugyanaz – az invariáns („$j$ törés után $j + 1$ darab van”) a lépések száma szerinti indukció feltevése.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="1" data-tag="gráf">
+  <p>Egy osztály $21$ tanulója között $45$ barátság van. Az osztályt két csapatra akarjuk osztani úgy, hogy minél több barátpár kerüljön különböző csapatba (a csapatok létszáma tetszőleges). Legalább hány ilyen barátpárt biztosan el tudunk érni a gráfokról szóló tétel szerint? Írd le a tétel bizonyításából adódó eljárást is!</p>
+  <div class="check" data-answer="23" data-unit="barátpár"></div>
+  <details class="solution">
+    <p>A tanulók a csúcsok, a barátságok az élek. A tétel szerint a csúcsok két csoportba oszthatók úgy, hogy legalább $\frac{45}{2} = 22{,}5$ él átmenő legyen. Mivel az átmenő élek száma egész, ez legalább $23$ barátpárt jelent.</p>
+    <p>Az eljárás (a bizonyítás „kibontva”): vegyük sorra a tanulókat, és mindegyiket abba a csapatba tegyük, amelyikben a már beosztott barátai közül kevesebb van (egyenlőség esetén bármelyikbe). Minden tanuló a már beosztott barátaival alkotott párok legalább felét „átmenővé” teszi, és minden barátpárt pontosan egyszer – a később beosztott tag beosztásakor – vizsgálunk, így összesen legalább a párok fele átmenő.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="1" data-tag="hibakeresés">
+  <p>„<strong>Állítás.</strong> Ha $a \ne 0$ valós szám, akkor minden $n \ge 0$ egészre $a^n = 1$. <strong>Bizonyítás</strong> erős indukcióval. $n = 0$-ra $a^0 = 1$. Tegyük fel, hogy valamely $k \ge 0$-ra $a^j = 1$ minden $0 \le j \le k$ egészre. Ekkor
+  $$a^{k+1} = \frac{a^k \cdot a^k}{a^{k-1}} = \frac{1 \cdot 1}{1} = 1.\text{”}$$
+  Hol a hiba?</p>
+  <ul class="mc">
+    <li>A kezdőlépés hibás, mert $a^0$ nem $1$.</li>
+    <li data-correct>A lépés $k = 0$ esetén az $a^{-1}$-re hivatkozik, amelyre a feltevés nem vonatkozik.</li>
+    <li>Erős indukcióban nem szabad egyszerre két korábbi esetet felhasználni.</li>
+    <li>Az $a^{k+1} = \frac{a^k \cdot a^k}{a^{k-1}}$ azonosság hamis.</li>
+  </ul>
+  <details class="solution">
+    <p>Az azonosság igaz ($a \ne 0$ miatt), és a kezdőlépés is jó. A lépés azonban $k = 0$-ra az $a^{-1}$-et használja, $-1$ pedig nincs a $0 \le j \le k$ esetek között. A lépés csak $k \ge 1$-re helyes, így $n = 1$ is kezdő eset volna – de $a^1 = a$, ami általában nem $1$. A lánc tehát már az első láncszemnél megszakad. Ez a „lépés a kezdő érték alá hivatkozik” hiba.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="1" data-tag="játék">
+  <p>Egy kupacban $2025$ kavics van. Két játékos felváltva vesz el $1$, $2$ vagy $4$ kavicsot; aki az utolsót elveszi, nyer. Melyik játékosnak van nyerő stratégiája? Bizonyítsd be erős indukcióval!</p>
+  <ul class="mc">
+    <li>A kezdő játékosnak.</li>
+    <li data-correct>A második játékosnak.</li>
+    <li>Egyiknek sincs, a játék kimenetele a szerencsén múlik.</li>
+  </ul>
+  <details class="hint"><p>Számold ki kis kupacokra, melyik állás vesztes a lépni következőnek. Milyen maradékot adnak a lépések $3$-mal osztva?</p></details>
+  <details class="solution">
+    <p>Kis esetek: $0$ vesztes (a lépni következőnek), $1$, $2$ nyerő, $3$ vesztes ($1$ vagy $2$ marad, és a $4$ nem vehető el), $4$ nyerő (mindet elveszi), $5$ nyerő ($2$-t vesz el, $3$ marad), $6$ vesztes … Sejtés: az $n$ kavicsos állás pontosan akkor vesztes a lépni következőnek, ha $3 \mid n$.</p>
+    <p>Erős indukció $n$ szerint. $n = 0$: vesztes, és $3 \mid 0$. Legyen $m \ge 1$, és tegyük fel, hogy a sejtés minden kisebb nemnegatív egészre igaz. Az elvehető mennyiségek $3$-mal osztva $1$, $2$, $1$ maradékot adnak, tehát egyik sem osztható $3$-mal.</p>
+    <ul>
+      <li>Ha $3 \mid m$: bármely lépés után $m - t$ marad, ami nem osztható $3$-mal (és kisebb $m$-nél), a feltevés szerint az ellenfélnek nyerő állás. Tehát $m$ vesztes.</li>
+      <li>Ha $m$ maradéka $1$: $1$ kavicsot elvéve $3$-mal osztható állás marad; ha maradéka $2$: ekkor $m \ge 2$, és $2$ kavicsot elvéve szintén. A feltevés szerint ez az ellenfélnek vesztes, tehát $m$ nyerő.</li>
+    </ul>
+    <p>Mivel $2025 = 3 \cdot 675$, a kezdő vesztes állásból indul: a <strong>második játékos</strong> nyer, ha mindig úgy lép, hogy a maradék $3$-mal osztható legyen.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="erős indukció">
+  <p>Csak $5$ Ft-os és $8$ Ft-os bélyegünk van (mindkettőből akármennyi). Melyik a legnagyobb pozitív egész összeg, amely nem fizethető ki pontosan? Bizonyítsd be erős indukcióval, hogy minden nagyobb összeg kifizethető! Hány kezdő esetre van szükség?</p>
+  <div class="check" data-answer="27" data-unit="Ft"></div>
+  <details class="solution">
+    <p>A $27$ nem fizethető ki: a $8$ Ft-osok száma $0$, $1$, $2$ vagy $3$ lehet, és a maradék $27$, $19$, $11$, $3$ – egyik sem osztható $5$-tel.</p>
+    <p>Megmutatjuk, hogy minden $n \ge 28$ kifizethető. A lépés „még egy $5$ Ft-os bélyeg” lesz, ami $5$-tel néz vissza, ezért <strong>öt</strong> egymást követő kezdő eset kell:
+    $$\begin{aligned}28 &= 4\cdot 5 + 8, & 29 &= 5 + 3 \cdot 8,\\ 30 &= 6 \cdot 5, & 31 &= 3 \cdot 5 + 2 \cdot 8,\\ 32 &= 4 \cdot 8.\end{aligned}$$
+    Lépés: legyen $m \ge 33$, és tegyük fel, hogy minden $28 \le j \lt m$ összeg kifizethető. Ekkor $28 \le m - 5 \lt m$, így $m - 5$ kifizethető, és egy $5$ Ft-os bélyeggel $m$ is. Az erős indukció elve szerint minden $n \ge 28$ kifizethető, a legnagyobb ki nem fizethető összeg tehát $27$ Ft.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="Josephus-probléma">
+  <p>Egy kör mentén $n$ ember áll, az óramutató járása szerint $1$-től $n$-ig számozva. Az $1$-es kezdi a számolást: a $2$-es kiesik, a $3$-as marad, a $4$-es kiesik, és így tovább – a körben mindig minden második ember kiesik, amíg egy marad. Jelölje $J(n)$ a túlélő sorszámát. Bizonyítsd be, hogy $J(2m) = 2J(m) - 1$ és $J(2m+1) = 2J(m) + 1$ ($m \ge 1$), majd ebből erős indukcióval, hogy ha $n = 2^a + r$, ahol $0 \le r \lt 2^a$, akkor $J(n) = 2r + 1$. Mennyi $J(100)$?</p>
+  <div class="check" data-answer="73"></div>
+  <details class="hint"><p>Kövesd az első kört! $2m$ embernél az első körben az összes páros szám kiesik, és újra az $1$-es következik.</p></details>
+  <details class="solution">
+    <p><strong>Páros eset.</strong> $2m$ embernél az első körben a $2, 4, \ldots, 2m$ sorszámúak esnek ki, és a számolás ismét az $1$-esnél folytatódik. A megmaradt $1, 3, \ldots, 2m - 1$ ember pontosan úgy játszik tovább, mint $m$ ember, ha a $j$-edik helyen állót $2j - 1$ sorszámúnak nevezzük. Így $J(2m) = 2J(m) - 1$.</p>
+    <p><strong>Páratlan eset.</strong> $2m + 1$ embernél ($m \ge 1$) az első körben a $2, 4, \ldots, 2m$ esnek ki; a $2m+1$-es marad, és utána az $1$-es esik ki. A megmaradt $3, 5, \ldots, 2m + 1$ ember a $3$-astól kezdve úgy játszik, mint $m$ ember, ahol a $j$-edik helyen álló $2j + 1$ sorszámú. Így $J(2m+1) = 2J(m) + 1$.</p>
+    <p><strong>A képlet.</strong> Erős indukció $n$ szerint. $n = 1 = 2^0 + 0$: $J(1) = 1 = 2\cdot 0 + 1$. Legyen $n \ge 2$, $n = 2^a + r$ ($a \ge 1$, $0 \le r \lt 2^a$), és tegyük fel, hogy a képlet minden kisebb pozitív egészre igaz.</p>
+    <ul>
+      <li>Ha $n$ páros, akkor $r$ is páros, és $\frac n2 = 2^{a-1} + \frac r2$, ahol $0 \le \frac r2 \lt 2^{a-1}$. A feltevés szerint $J\bigl(\frac n2\bigr) = r + 1$, így $J(n) = 2(r + 1) - 1 = 2r + 1$.</li>
+      <li>Ha $n$ páratlan, akkor $r$ is páratlan, és $\frac{n-1}{2} = 2^{a-1} + \frac{r-1}{2}$, ahol $0 \le \frac{r-1}{2} \lt 2^{a-1}$. A feltevés szerint $J\bigl(\frac{n-1}{2}\bigr) = r$, így $J(n) = 2r + 1$.</li>
+    </ul>
+    <p>Mindkét esetben a lépés egy körülbelül feleakkora esetre néz vissza – ezért kell erős indukció. $J(100)$: $100 = 64 + 36$, tehát $J(100) = 2 \cdot 36 + 1 = 73$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="USAMO 2003/1">
+  <p>Bizonyítsd be, hogy minden pozitív egész $n$-re létezik olyan $n$ jegyű, $5^n$-nel osztható szám, amelynek minden jegye páratlan!</p>
+  <details class="hint"><p>Kövesd a „csupa $1$-es és $2$-es jegy” kidolgozott példát: írj egy jegyet a $k$ jegyű szám elé. Mit tudsz mondani az öt lehetséges jegy esetén kapott számok $5$-ös maradékáról?</p></details>
+  <details class="solution">
+    <p>Indukció $n$ szerint. $n = 1$: az $5$ megfelel.</p>
+    <p>Tegyük fel, hogy $N_k = 5^k \cdot q$ egy $k$ jegyű, csupa páratlan jegyű szám. Írjunk elé egy $d \in \{1, 3, 5, 7, 9\}$ jegyet:
+    $$\begin{aligned}d \cdot 10^k + N_k &= d \cdot 2^k \cdot 5^k + 5^k q\\ &= 5^k\,(d \cdot 2^k + q).\end{aligned}$$
+    Elég olyan $d$-t találni, amelyre $5 \mid d \cdot 2^k + q$. Az öt szám, $2^k + q$, $3 \cdot 2^k + q$, …, $9 \cdot 2^k + q$ közül bármely kettő különbsége $(d - d')\cdot 2^k$, ahol $d - d' \in \{\pm 2, \pm 4, \pm 6, \pm 8\}$. Ez nem osztható $5$-tel. Valóban: $\abs{d - d'}$ értéke $2$, $4$, $6$ vagy $8$, ezek $5$-ös maradéka $2$, $4$, $1$, $3$ – egyik sem $0$. A $2^k$ maradéka $5$-tel osztva (a hatványok maradékának periodikus ismétlődése szerint) $2$, $4$, $3$ vagy $1$, ez sem $0$. Szorzat maradéka a tényezők maradékai szorzatának maradéka, az $1$, $2$, $3$, $4$ maradékok páronkénti szorzatai ($1, 2, 3, 4, 6, 8, 9, 12, 16$) pedig egyike sem osztható $5$-tel. Így $\abs{d - d'} \cdot 2^k$, és vele a különbség sem osztható $5$-tel. Tehát az öt szám $5$-tel osztva öt különböző maradékot ad – azaz mind az öt maradék ($0, 1, 2, 3, 4$) előfordul, köztük a $0$ is. Az ehhez tartozó $d$-vel a $(k+1)$ jegyű $d\cdot 10^k + N_k$ szám minden jegye páratlan, és osztható $5^{k+1}$-nel.</p>
+    <p>Az indukció elve szerint minden $n$-re van ilyen szám. (Például $5$, $75$, $375$, $9375$, …)</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="Eötvös 1932/1">
+  <p>Legyenek $a$, $b$ és $n$ pozitív egészek. Bizonyítsd be, hogy ha $b$ osztható $a^n$-nel, akkor $(a+1)^b - 1$ osztható $a^{n+1}$-nel!</p>
+  <details class="hint"><p>Indukció $n$ szerint – de a feltevés <em>minden</em> $b$-re szóljon! A lépésben írd $b$-t $b = a\,c$ alakba, és használd az $x^a - 1 = (x - 1)(x^{a-1} + x^{a-2} + \dots + x + 1)$ azonosságot.</p></details>
+  <details class="solution">
+    <p>Ha $a = 1$, minden szám osztható $a^{n+1} = 1$-gyel; legyen ezért $a \ge 2$. Minden $n \ge 0$ egészre legyen</p>
+    <p>$A(n)$: minden olyan $b$ pozitív egészre, amely osztható $a^n$-nel, $a^{n+1} \mid (a+1)^b - 1$.</p>
+    <p><strong>Kezdőlépés.</strong> $n = 0$: $a^0 = 1$ minden $b$-nek osztója, és azt kell látni, hogy $a \mid (a+1)^b - 1$. Az $a + 1$ maradéka $a$-val osztva $1$, a szorzat maradékáról tanultak szerint így $(a+1)^b$ maradéka is $1$.</p>
+    <p><strong>Lépés.</strong> Tegyük fel, hogy $A(n)$ igaz, és legyen $b$ olyan, hogy $a^{n+1} \mid b$, azaz $b = a^{n+1} t$. Ekkor $b = a\,c$, ahol $c = a^n t$ osztható $a^n$-nel. Legyen $x = (a+1)^c$; az $A(n)$ feltevést a $c$ számra alkalmazva $a^{n+1} \mid x - 1$. Másrészt
+    $$\begin{aligned}&(a+1)^b - 1 = x^a - 1\\ &\quad= (x - 1)\,(x^{a-1} + \dots + x + 1).\end{aligned}$$
+    A második tényező $a$ darab tagból áll. Mivel $x = (a+1)^c$ maradéka $a$-val osztva $1$ (a kezdőlépés szerint), minden $x^j$ maradéka is $1$, így a második tényező maradéka ugyanaz, mint az $a \cdot 1 = a$ számé, vagyis $0$: a második tényező osztható $a$-val. A szorzat tehát osztható $a^{n+1} \cdot a = a^{n+2}$-nel, azaz $A(n+1)$ igaz.</p>
+    <p>Az indukció elve szerint $A(n)$ minden $n \ge 0$-ra igaz, speciálisan minden pozitív $n$-re. (Például $a = 2$, $b = 8$, $n = 3$: $3^8 - 1 = 6560 = 2^5 \cdot 205$, valóban osztható $2^4$-nel.)</p>
+    <p><strong>Miért kell a feltevésnek minden $b$-re szólnia?</strong> A lépésben nem az eredeti $b$-re, hanem a $c = \frac ba$ számra alkalmazzuk. Ha az állítást egyetlen rögzített $b$-re fogalmaztuk volna meg, a feltevés használhatatlan lenne – ez is a „bizonyíts többet” elv egy formája.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="bizonyíts többet">
+  <p>a) Mutasd meg, hogy a
+  $$P_n = \frac12 \cdot \frac34 \cdot \frac56 \cdots \frac{2n-1}{2n} \le \frac{1}{\sqrt{3n}}$$
+  állítás indukciós lépése nem működik közvetlenül!<br>
+  b) Bizonyítsd be ehelyett az erősebb $P_n \le \frac{1}{\sqrt{3n+1}}$ állítást minden pozitív egész $n$-re!</p>
+  <details class="hint"><p>A lépésben $P_{k+1} = P_k \cdot \frac{2k+1}{2k+2}$. Hasonlítsd össze a kapott becslést a céllal négyzetre emelés után!</p></details>
+  <details class="solution">
+    <p><strong>a)</strong> A $P_k \le \frac{1}{\sqrt{3k}}$ feltevésből $P_{k+1} \le \frac{2k+1}{(2k+2)\sqrt{3k}}$. Ez akkor volna legfeljebb $\frac{1}{\sqrt{3k+3}}$, ha (a pozitív oldalakat négyzetre emelve, majd keresztbe szorozva)
+    $$(2k+1)^2 \cdot 3(k+1) \le (2k+2)^2 \cdot 3k,$$
+    azaz $3(k+1)$-gyel osztva $4k^2 + 4k + 1 \le 4k(k+1) = 4k^2 + 4k$. Ez hamis: a lépés <em>soha</em> nem működik, pedig az állítás igaz (b) szerint).</p>
+    <p><strong>b)</strong> $n = 1$: $P_1 = \frac12 = \frac{1}{\sqrt4}$. Tegyük fel, hogy $P_k \le \frac{1}{\sqrt{3k+1}}$. Ekkor $P_{k+1} \le \frac{2k+1}{(2k+2)\sqrt{3k+1}}$, és ez akkor legfeljebb $\frac{1}{\sqrt{3k+4}}$, ha
+    $$(2k+1)^2(3k+4) \le (2k+2)^2(3k+1).$$
+    Kibontva:
+    $$\begin{aligned}&(4k^2 + 4k + 1)(3k + 4)\\ &\quad= 12k^3 + 28k^2 + 19k + 4,\\[4pt] &(4k^2 + 8k + 4)(3k + 1)\\ &\quad= 12k^3 + 28k^2 + 20k + 4,\end{aligned}$$
+    és $19k \le 20k$ igaz. Tehát $P_{k+1} \le \frac{1}{\sqrt{3(k+1)+1}}$, és az indukció elve szerint az állítás minden $n$-re igaz. Mivel $3n + 1 \gt 3n$, ebből az a) állítás is következik.</p>
+    <p>A tanulság ugyanaz, mint a $\sum \frac{1}{i^2}$ összegnél: az $\frac{1}{\sqrt{3n}}$ korláthoz „nincs tartalék”, a $+1$ éppen annyi, amennyi a lépéshez kell. (Számpélda: $P_{10} \approx 0{,}1762$, $\frac{1}{\sqrt{31}} \approx 0{,}1796$, $\frac{1}{\sqrt{30}} \approx 0{,}1826$.)</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="Zeckendorf-tétel">
+  <p>Bizonyítsd be erős indukcióval, hogy minden pozitív egész felírható <em>különböző</em> Fibonacci-számok összegeként úgy, hogy az összegben nincs két szomszédos indexű Fibonacci-szám (az $F_2 = 1, F_3 = 2, F_4 = 3, \ldots$ számokat használjuk)! Add meg ilyen módon a $100$ felbontását (a tagokat pontosvesszővel elválasztva)!</p>
+  <div class="check" data-type="set" data-answer="89;8;3"></div>
+  <details class="hint"><p>Vond le $n$-ből a legnagyobb, nála nem nagyobb Fibonacci-számot. Mekkora lehet a maradék?</p></details>
+  <details class="solution">
+    <p>Erős indukció. $n = 1 = F_2$. Legyen $n \ge 2$, és tegyük fel, hogy minden kisebb pozitív egész felírható. Legyen $F_j$ ($j \ge 2$) a legnagyobb Fibonacci-szám, amely nem nagyobb $n$-nél; tehát $F_j \le n \lt F_{j+1}$. Ha $n = F_j$, kész. Különben $r = n - F_j$ pozitív, kisebb $n$-nél, és
+    $$r \lt F_{j+1} - F_j = F_{j-1}.$$
+    A feltevés szerint $r$ felírható különböző, nem szomszédos indexű Fibonacci-számok összegeként. Ezek mindegyike legfeljebb $r \lt F_{j-1}$, így az indexük legfeljebb $j - 2$: az $F_j$ tag hozzáadásával sem lesz ismétlődés vagy szomszédos index. Tehát $n = F_j + r$ megfelelő felírás.</p>
+    <p>$100$: a legnagyobb, $100$-nál nem nagyobb Fibonacci-szám $F_{11} = 89$, a maradék $11$; ebből $F_6 = 8$, a maradék $3 = F_4$. Tehát $100 = 89 + 8 + 3$ (indexek: $11$, $6$, $4$).</p>
+    <p>Megjegyzés: a felírás egyértelmű is (Zeckendorf tétele); ennek bizonyításához azt kell belátni, hogy a $j$-nél kisebb, nem szomszédos indexű Fibonacci-számok összege mindig kisebb $F_{j}$-nél – ez is indukcióval megy.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="gráf">
+  <p>Bizonyítsd be, hogy ha egy gráfban minden csúcs foka páros, akkor a gráf élei felbonthatók (élben) diszjunkt körökre, azaz olyan körökre, amelyek közül semelyik kettőnek nincs közös éle, és együtt minden élt pontosan egyszer tartalmaznak!</p>
+  <details class="hint"><p>Indukció az élek száma szerint. Ha van él, keress egy kört (leghosszabb út!), és hagyd el az éleit.</p></details>
+  <details class="solution">
+    <p>Erős indukció az élek $e$ száma szerint. $e = 0$: nincs mit felbontani (üres felbontás).</p>
+    <p>Legyen $e \ge 1$, és tegyük fel, hogy minden kevesebb élű, csupa páros fokú gráfra igaz az állítás. Hagyjuk el az izolált csúcsokat; a maradék gráfban minden fokszám páros és pozitív, tehát legalább $2$. Ebben van kör: vegyünk egy leghosszabb $v_0, v_1, \ldots, v_t$ utat ($t \ge 1$, mert van él). A $v_0$ foka legalább $2$, ezért van $v_1$-től különböző $w$ szomszédja. Ha $w$ nem volna az úton, a $w, v_0, \ldots, v_t$ hosszabb út volna; így $w = v_i$ valamely $i \ge 2$-re, és $v_0, v_1, \ldots, v_i$ kör.</p>
+    <p>Hagyjuk el a kör éleit. A kör minden csúcsának foka $2$-vel csökken, a többi csúcsé nem változik, így minden fokszám páros marad, és az élek száma kisebb lett. A feltevés szerint a maradék gráf élei diszjunkt körökre bonthatók; ezekhez hozzávéve az elhagyott kört, az eredeti gráf felbontását kapjuk.</p>
+    <p>Itt a lebontás természetes: a lépésben azt hagyjuk el, aminek az elhagyása megőrzi a feltételt (páros fokszámok). Egyetlen él elhagyása ezt elrontaná – ezért kell egy egész kört venni.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="sokszög">
+  <p>Egy konvex sokszöget egymást nem metsző átlókkal háromszögekre bontottunk. Bizonyítsd be, hogy a sokszög csúcsai kiszínezhetők három színnel úgy, hogy minden háromszög három csúcsa három különböző színt kapjon!</p>
+  <details class="hint"><p>Erős indukció a csúcsok száma szerint, a háromszögelésről szóló tétel bizonyításának vágásával. A két részt külön színezd, majd „hangold össze” a színeket!</p></details>
+  <details class="solution">
+    <p>Erős indukció a csúcsok $n$ száma szerint. $n = 3$: a három csúcs három különböző színt kap.</p>
+    <p>Legyen $n \ge 4$, és tegyük fel, hogy az állítás minden kevesebb csúcsú háromszögelt konvex sokszögre igaz. A tételhez hasonlóan van egy felhasznált $AB$ átló, amely a sokszöget két, $n$-nél kevesebb csúcsú konvex sokszögre bontja, és mindkettőt a többi átló háromszögeli. A feltevés szerint mindkét rész csúcsai jól kiszínezhetők. Az $AB$ mindkét részben oldal, így mindkét részben benne van valamelyik háromszögben – ezért $A$ és $B$ mindkét színezésben különböző színű.</p>
+    <p>A második rész színezésében cseréljük fel a színeket (a három szín egy permutációjával) úgy, hogy $A$ és $B$ ugyanazt a színt kapja, mint az első részben – ez lehetséges, mert mindkét részben különböző színűek. A színek permutálása nem rontja el a második rész színezését. A két színezés most az egyetlen közös csúcspáron, $A$-n és $B$-n megegyezik, így együtt az egész sokszög színezését adják. Minden háromszög az egyik részben fekszik, tehát a csúcsai három különböző színt kaptak.</p>
+    <p>Megjegyzés: ez a színezés a kulcsa Steve Fisk 1978-as rövid bizonyításának a „képtár-tételre” (Chvátal, 1975): egy $n$ csúcsú (nem feltétlenül konvex) sokszög alakú képtár $\floor{n/3}$ őrrel mindig felügyelhető.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="Kürschák 1967/2">
+  <p>Egy konvex sokszöget egymást nem metsző átlókkal háromszögekre bontottunk úgy, hogy a sokszög minden csúcsa páratlan sok háromszögnek csúcsa. Bizonyítsd be, hogy a sokszög oldalainak száma osztható $3$-mal!</p>
+  <details class="hint"><p>Először mutasd meg (az előző feladat mintájára, erős indukcióval), hogy a háromszögek kiszínezhetők feketére és fehérre úgy, hogy a közös oldalú háromszögek különböző színűek legyenek. Mit mond a feltétel egy csúcs körüli háromszögek színeiről?</p></details>
+  <details class="solution">
+    <p><strong>1. lépés: a háromszögek két színnel.</strong> Erős indukcióval a csúcsok $n$ száma szerint megmutatjuk: bármely háromszögelt konvex $n$-szög háromszögei kiszínezhetők feketére és fehérre úgy, hogy bármely két közös oldalú háromszög különböző színű legyen. $n = 3$: egyetlen háromszög van, legyen fekete. Legyen $n \ge 4$, és tegyük fel, hogy az állítás minden kevesebb csúcsú háromszögelt konvex sokszögre igaz. A háromszögelésről szóló tétel bizonyítása szerint van egy felhasznált $AB$ átló, amely a sokszöget két kisebb, háromszögelt konvex sokszögre vágja; a feltevés szerint mindkét rész jól színezhető. Két különböző részbeli háromszög közös oldala csak $AB$ lehet (minden más átló az egyik részben fut, és mindkét oldalán abban a részben van háromszög). Az $AB$ két oldalán egy-egy háromszög áll; ha ezek egyforma színűek, a második részben minden háromszög színét felcseréljük. Ez a második részen belül nem ront el semmit, és most az egész sokszög színezése jó.</p>
+    <p><strong>2. lépés: a csúcsok körül.</strong> Egy $V$ csúcsból induló átlók a $V$-nél lévő szöget „cikkekre” bontják, és minden cikkben pontosan egy $V$ csúcsú háromszög van; a szomszédos cikkek háromszögeinek közös oldala a köztük futó átló. A $V$ körüli háromszögek színe tehát váltakozik. Mivel számuk páratlan, az első és az utolsó – az a kettő, amelyik a $V$-ből induló két sokszögoldalt tartalmazza – egyforma színű. Így bármely csúcsnál a két szomszédos sokszögoldal egyforma színű háromszöghöz tartozik, és a sokszög körül haladva kapjuk: <em>minden</em> sokszögoldal ugyanolyan színű, mondjuk fekete háromszög oldala.</p>
+    <p><strong>3. lépés: leszámlálás.</strong> Legyen $f$ a fekete, $w$ a fehér háromszögek, $d$ az átlók száma. Minden sokszögoldal pontosan egy háromszög oldala (és az fekete), minden átló pontosan két háromszögé: egy feketéé és egy fehéré. A fekete háromszögek oldalait megszámolva $3f = n + d$, a fehérekét megszámolva $3w = d$. Kivonva $n = 3(f - w)$, tehát $3 \mid n$.</p>
+    <p>Megjegyzés: az indukció itt egy <em>segédállítást</em> bizonyít (a kétszínezhetőséget), a lényegi lépés pedig egy kétféle leszámlálás. Versenyfeladatban gyakori, hogy az indukció „csak” egy jól megválasztott szerkezetet állít elő.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="folklór">
+  <p>Egy körpálya mentén $n$ benzinkút áll. A kutakban összesen pontosan annyi benzin van, amennyi egy autónak egy teljes körhöz kell. Bizonyítsd be, hogy van olyan kút, ahonnan üres tankkal indulva (és mindig felvéve a kutak teljes készletét) az autó egy irányban körbe tud menni! (A tank akármennyi benzint elbír.)</p>
+  <details class="hint"><p>Indukció $n$ szerint. Van olyan kút, amelynek benzine elég a következő kútig. Mi történik, ha ezt a kutat és a következőt „összevonjuk”?</p></details>
+  <details class="solution">
+    <p>Indukció $n$ szerint. $n = 1$: az egyetlen kútnál felvesszük az összes benzint, ez éppen egy körre elég.</p>
+    <p>Legyen $n \ge 2$, és tegyük fel, hogy az állítás $n - 1$ kútra igaz (bármilyen elrendezésben). Van olyan $A$ kút, amelynek benzine elég a menetirány szerint következő $B$ kútig: ha ugyanis minden kút benzine kevesebb volna, mint a következő kútig vezető út, akkor ezeket összeadva az összes benzin kevesebb volna, mint egy teljes kör – ellentmondás.</p>
+    <p>Készítsünk egy új, $n - 1$ kutas feladatot: szüntessük meg a $B$ kutat, és a benzinjét tegyük át $A$-ba. Az összes benzin nem változott, így a feltevés szerint van olyan $S$ kút (ez nem $B$), ahonnan az új feladatban körbe lehet menni. Megmutatjuk, hogy az eredetiben is $S$-ből lehet indulni. A két út az $A$ kútig azonos. Ha az új feladatban $A$-ba $f \ge 0$ benzinnel érkezünk, az eredetiben is; ott $A$ benzinjét felvéve legalább annyi benzinünk van, amennyi $A$-ban volt, és ez elég a $B$-ig. $B$-ben felvéve annak benzinjét, ugyanannyi benzinünk lesz, mint az új feladatban ugyanebben a pontban (ott mindkét készletet $A$-ban vettük fel, és azóta ugyanannyit fogyasztottunk). Innen a két út ismét azonos. (Ha $S = A$, ugyanez a gondolatmenet működik $f = 0$-val.) Tehát az eredeti feladatban is körbe lehet menni $S$-ből.</p>
+    <p>Az indukció itt <em>a feladat méretét</em> csökkenti egy ügyes összevonással, amely a feltételt (összes benzin = egy kör) megőrzi.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="előre–hátra indukció">
+  <p>Legyenek $a_1, a_2, \ldots, a_n \ge 0$ és $G = \sqrt[n]{a_1 a_2 \cdots a_n}$ a mértani közepük. Bizonyítsd be előre–hátra indukcióval, hogy
+  $$(1 + a_1)(1 + a_2)\cdots(1 + a_n) \ge (1 + G)^n.$$</p>
+  <details class="hint"><p>$n = 2$-re bontsd ki mindkét oldalt. A „hátra” lépésben az $n - 1$ számhoz vedd hozzá $n$-ediknek a mértani közepüket!</p></details>
+  <details class="solution">
+    <p>Jelölje $P(n)$ az állítást $n$ számra. $P(1)$ nyilvánvaló (egyenlőség).</p>
+    <p><strong>$P(2)$.</strong> $(1 + a)(1 + b) = 1 + a + b + ab$ és $\bigl(1 + \sqrt{ab}\bigr)^2 = 1 + 2\sqrt{ab} + ab$, és a két szám számtani és mértani közepe közötti egyenlőtlenség szerint $a + b \ge 2\sqrt{ab}$.</p>
+    <p><strong>Előre: $P(m) \Rightarrow P(2m)$.</strong> Legyen $a_1, \ldots, a_{2m} \ge 0$, és $c_j = \sqrt{a_{2j-1}a_{2j}}$ ($j = 1, \ldots, m$). A $P(2)$ szerint $(1 + a_{2j-1})(1 + a_{2j}) \ge (1 + c_j)^2$, így (a $\prod$ jel a szorzatot jelöli, ahogy a $\sum$ az összeget: $\prod_{i=1}^{n} x_i = x_1 x_2 \cdots x_n$)
+    $$\begin{aligned}\prod_{i=1}^{2m}(1 + a_i) &\ge \Bigl(\prod_{j=1}^{m}(1 + c_j)\Bigr)^2\\ &\ge (1 + G_c)^{2m},\end{aligned}$$
+    ahol az utolsó lépésben a $P(m)$-et alkalmaztuk a $c_j$ számokra (nemnegatív oldalú egyenlőtlenséget négyzetre emelve), $G_c$ a $c_j$-k mértani közepe. A gyökvonás azonosságai szerint $G_c = \sqrt[m]{\sqrt{a_1 a_2 \cdots a_{2m}}} = \sqrt[2m]{a_1 \cdots a_{2m}} = G$.</p>
+    <p><strong>Hátra: $P(m) \Rightarrow P(m-1)$ ($m \ge 2$).</strong> Legyen $a_1, \ldots, a_{m-1} \ge 0$, mértani közepük $G$, és legyen $a_m = G$. Ekkor $a_1 \cdots a_m = G^{m-1}\cdot G = G^m$, tehát az $m$ szám mértani közepe is $G$. A $P(m)$ szerint
+    $$\prod_{i=1}^{m-1}(1 + a_i)\cdot(1 + G) \ge (1 + G)^m,$$
+    és $1 + G \gt 0$-val osztva $\prod_{i=1}^{m-1}(1 + a_i) \ge (1 + G)^{m-1}$, ami $P(m-1)$.</p>
+    <p>Az előre–hátra indukció sémája szerint $P(n)$ minden $n \ge 2$-re igaz (és $n = 1$-re is).</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="Kürschák 1960/2">
+  <p>Az $a_1, a_2, a_3, \ldots$ pozitív egészekből álló végtelen sorozatban $a_1 = 1$, és minden $k \ge 2$-re
+  $$a_k \le 1 + a_1 + a_2 + \dots + a_{k-1}.$$
+  Bizonyítsd be, hogy minden pozitív egész szám előáll a sorozat néhány különböző sorszámú tagjának összegeként (egyetlen tag is megengedett)!</p>
+  <details class="hint"><p>Bizonyíts többet! Legyen $S_k = a_1 + \dots + a_k$. Mutasd meg $k$ szerinti indukcióval, hogy az $1, 2, \ldots, S_k$ számok mindegyike előáll az első $k$ tag közül választott különböző tagok összegeként.</p></details>
+  <details class="solution">
+    <p>A közvetlen „$n$ szerinti” indukció nehezen indul: ha $n - 1$-et már felírtuk, ebből $n$ felírása nem látszik. Ezért erősebb állítást bizonyítunk, amely azt is megmondja, <em>melyik</em> tagokból áll elő a szám. Legyen $S_k = a_1 + a_2 + \dots + a_k$, és</p>
+    <p>$B(k)$: az $1, 2, \ldots, S_k$ számok mindegyike előáll az $a_1, \ldots, a_k$ tagok közül választott különböző tagok összegeként.</p>
+    <p><strong>Kezdőlépés.</strong> $k = 1$: $S_1 = 1 = a_1$.</p>
+    <p><strong>Lépés.</strong> Tegyük fel, hogy $B(k)$ igaz, és legyen $1 \le t \le S_{k+1} = S_k + a_{k+1}$. Ha $t \le S_k$, akkor a feltevés szerint $t$ előáll az első $k$ tagból. Ha $S_k \lt t \le S_k + a_{k+1}$, akkor tekintsük a $t - a_{k+1}$ számot. Erre $t - a_{k+1} \le S_k$, és a feltétel szerint $a_{k+1} \le 1 + S_k$, így
+    $$t - a_{k+1} \ge (S_k + 1) - (1 + S_k) = 0.$$
+    Ha $t - a_{k+1} = 0$, akkor $t = a_{k+1}$ egytagú összeg. Különben $1 \le t - a_{k+1} \le S_k$, így a feltevés szerint $t - a_{k+1}$ előáll az első $k$ tag közül választott különböző tagok összegeként; ehhez $a_{k+1}$-et hozzáadva $t$ felírását kapjuk, és a tagok továbbra is különböző sorszámúak. Tehát $B(k+1)$ igaz.</p>
+    <p>Az indukció elve szerint $B(k)$ minden $k$-ra igaz. Mivel minden tag legalább $1$, $S_k \ge k$, így bármely $n$ pozitív egészhez van olyan $k$, amelyre $n \le S_k$ (például $k = n$), és $B(k)$ szerint $n$ előáll a kívánt módon.</p>
+    <p>Megjegyzés: az $a_k = 2^{k-1}$ sorozat a feltétel határesete (mindig egyenlőség áll); erre az állítás azt mondja, hogy minden pozitív egész felírható különböző kettőhatványok összegeként – ez a kettes számrendszer.</p>
+  </details>
+</div>
+
+<h2>Összefoglalás</h2>
+<div class="box summary">
+  <ul>
+    <li><strong>Erős indukció:</strong> az indukciós feltevés az összes korábbi eset. Annyi kezdő eset kell, ahány $m$-re a lépés nem működik (ahol $n_0$ alá nyúlna). Egyenértékű a legkisebb ellenpélda módszerével.</li>
+    <li><strong>Ha nem megy, bizonyíts többet:</strong> az erősebb állításnak erősebb a feltevése. Élesebb korlát ($s_n \le 2 - \frac1n$), általánosabb objektum (minden $n$; bármelyik kivágott mező), több átvitt információ.</li>
+    <li><strong>Invariáns mint feltevés:</strong> a „lépésenként nem változik” állítás a lépések száma szerinti indukció; játékokban a vesztes állások jellemzése a feltevés.</li>
+    <li><strong>Legkisebb ellenpélda:</strong> ha minden ellenpéldából kisebbet gyárthatunk, nincs ellenpélda ($x^3 + 3y^3 = 9z^3$). Előre–hátra indukció: $m \to 2m$ és $m \to m - 1$.</li>
+    <li><strong>Két változó:</strong> indukció az összeg szerint, egymásba ágyazva, vagy egy méret (pl. szorzat) szerint; a kezdő esetek a párok rácsának szélei (rácsutak száma, két kupacos királyjáték).</li>
+    <li><strong>Gráfok, táblák, sokszögek:</strong> mindig tetszőleges nagy esetből indulva <em>bontsunk le</em>, és ellenőrizzük, hogy a kisebb eset teljesíti a feltételeket (az élek fele átmenő, L-triminók, háromszögelés).</li>
+  </ul>
+</div>
+
+</main>
+</body>
+</html>

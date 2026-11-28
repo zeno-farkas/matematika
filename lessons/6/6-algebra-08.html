@@ -1,0 +1,714 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lineáris rekurziók</title>
+<link rel="stylesheet" href="../../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../vendor/jsxgraph/jsxgraph.css">
+<link rel="stylesheet" href="../../assets/css/main.css">
+<script defer src="../../vendor/katex/katex.min.js"></script>
+<script defer src="../../vendor/katex/contrib/auto-render.min.js"></script>
+<script defer src="../../vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../../curriculum/curriculum.js"></script>
+<script defer src="../../assets/js/app.js"></script>
+</head>
+<body data-lesson="6-algebra-08">
+<main class="lesson">
+
+<h1>Lineáris rekurziók</h1>
+<p class="lead">A Fibonacci-sorozat, a dominós csempézések és a Hanoi tornyai rekurzióval adott sorozatok: minden tag az előzőekből számolható. Megtanuljuk, hogyan kapunk az ilyen, úgynevezett lineáris rekurziókból <em>explicit képletet</em> egy másodfokú egyenlet, a karakterisztikus egyenlet segítségével; az első eredmény a Fibonacci-számok Binet-képlete. Végül versenyfeladatokon próbáljuk ki a módszert: csempézéseken, a Fibonacci-számok oszthatóságán és a $(2+\sqrt3)^n$ típusú számok egészrészén.</p>
+
+<h2>Miért érdekes?</h2>
+<p>A Fibonacci-sorozat tagjai $F_0 = 0$, $F_1 = 1$ és $F_{n+2} = F_{n+1} + F_n$. Ha $F_{100}$-ra vagyunk kíváncsiak, $99$ összeadást kell elvégeznünk, és végül
+$$F_{100} = 354\,224\,848\,179\,261\,915\,075$$
+adódik. Egy számtani vagy mértani sorozat $100$. tagját viszont egyetlen képletből kiszámoljuk, az előző tagok nélkül. Van-e ilyen képlet a Fibonacci-sorozatra is?</p>
+<p>Kezdjük egy egyszerűbb sorozattal: $a_0 = 0$, $a_1 = 1$ és $a_{n+2} = 5a_{n+1} - 6a_n$. Az első tagok
+$$0,\ 1,\ 5,\ 19,\ 65,\ 211,\ 665,\ \ldots$$
+A $3$ hatványai, $1, 3, 9, 27, 81, 243, 729$, láthatóan „közel vannak” ezekhez. Vonjuk ki a tagokat a $3$ hatványaiból: a különbségek $1, 2, 4, 8, 16, 32, 64$, vagyis a $2$ hatványai. Úgy tűnik tehát, hogy
+$$a_n = 3^n - 2^n.$$
+Miért éppen a $2$ és a $3$? És hogyan lehetne ezt kitalálni, ha nem vesszük észre véletlenül? A válasz meglepően egyszerű: a $2$ és a $3$ az $x^2 = 5x - 6$ egyenlet két gyöke. A lecke első fele ezt az összefüggést bontja ki.</p>
+
+<div class="box history">
+  <p>A rekurzív sorozatok explicit képletét a $18.$ század elején kezdték vizsgálni. Abraham de Moivre az $1720$-as években kidolgozott egy általános módszert az ilyen „visszatérő sorok” kezelésére. Daniel Bernoulli $1728$-ban publikálta a Fibonacci-számok zárt képletét, később Euler is foglalkozott vele. A képletet Jacques Binet francia matematikus $1843$-ban újra felfedezte, és bár nem ő volt az első, a képlet ma az ő nevét viseli.</p>
+</div>
+
+<h2>A lineáris rekurzió fogalma</h2>
+
+<div class="box def" data-title="állandó együtthatós lineáris rekurzió">
+  <p>Legyenek $p$ és $q \ne 0$ adott számok. Az $(a_n)$ sorozat (az indexek: $n = 0, 1, 2, \ldots$) kielégíti a <strong>másodrendű, állandó együtthatós, homogén lineáris rekurziót</strong>, ha minden $n \ge 0$ egészre
+  $$a_{n+2} = p\,a_{n+1} + q\,a_n.$$
+  Általánosabban, $k$-adrendű lineáris rekurzióról beszélünk, ha minden tag az előző $k$ tag rögzített (az $n$-től nem függő) együtthatós összege: $a_{n+k} = c_1 a_{n+k-1} + c_2 a_{n+k-2} + \dots + c_k a_n$, ahol $c_k \ne 0$.</p>
+</div>
+<p>A „lineáris” szó azt jelenti, hogy az előző tagok csak első hatványon, számmal szorozva szerepelnek. Az „állandó együtthatós” azt, hogy a $p$ és a $q$ nem függ $n$-től. A „homogén” pedig azt, hogy nincs a tagoktól független, hozzáadott tag. Néhány példa:</p>
+<ul>
+  <li>a Fibonacci-sorozat: $p = q = 1$;</li>
+  <li>minden számtani sorozat: $a_{n+2} - a_{n+1} = a_{n+1} - a_n$, azaz $a_{n+2} = 2a_{n+1} - a_n$, tehát $p = 2$, $q = -1$;</li>
+  <li>a mértani sorozat $a_{n+1} = c\,a_n$ szabálya <em>elsőrendű</em> lineáris rekurzió;</li>
+  <li>a Hanoi tornyai $h_{n+1} = 2h_n + 1$ rekurziója lineáris, de nem homogén (a $+1$ miatt): ez az <em>inhomogén</em> eset, amelyre a lecke végén térünk rá;</li>
+  <li>nem lineáris az $a_{n+1} = a_n^2 + 1$, és nem állandó együtthatós az $a_{n+1} = n \cdot a_n$ rekurzió.</li>
+</ul>
+<p>Az indexelést $0$-tól kezdjük, mert így lesznek a legegyszerűbbek a képletek. A Fibonacci-sorozatnál ez az $F_0 = 0$ tag hozzávételét jelenti, és ez összhangban van a szabállyal: $F_2 = F_1 + F_0$ miatt $F_0 = 1 - 1 = 0$.</p>
+
+<p>Két egyszerű megfigyelés lesz a módszer alapja.</p>
+
+<div class="box lemma" data-title="egyértelműség">
+  <p>Ha az $(a_n)$ és a $(b_n)$ sorozat ugyanazt a rekurziót elégíti ki, és $a_0 = b_0$, $a_1 = b_1$, akkor minden $n$-re $a_n = b_n$. Másképp: a két kezdőérték egyértelműen meghatározza a sorozatot.</p>
+</div>
+<div class="box proof">
+  <p>Erős indukcióval. Az állítás $n = 0$-ra és $n = 1$-re a feltétel. Legyen $m \ge 2$, és tegyük fel, hogy $a_k = b_k$ minden $k \lt m$ esetén. Ekkor
+  $$\begin{aligned}a_m &= p\,a_{m-1} + q\,a_{m-2}\\ &= p\,b_{m-1} + q\,b_{m-2} = b_m.\end{aligned}$$
+  Az erős indukció elve szerint minden $n \ge 0$-ra $a_n = b_n$.</p>
+</div>
+
+<div class="box lemma" data-title="lineáris kombináció">
+  <p>Ha az $(u_n)$ és a $(v_n)$ sorozat kielégíti az $a_{n+2} = p\,a_{n+1} + q\,a_n$ rekurziót, akkor tetszőleges $A$ és $B$ számra az $a_n = A u_n + B v_n$ sorozat is kielégíti.</p>
+</div>
+<div class="box proof">
+  <p>$p\,a_{n+1} + q\,a_n = A\left(p\,u_{n+1} + q\,u_n\right) + B\left(p\,v_{n+1} + q\,v_n\right) = A u_{n+2} + B v_{n+2} = a_{n+2}$.</p>
+</div>
+<p>A két lemma együtt egy stratégiát sugall. Ha találunk két „alapmegoldást”, $(u_n)$-t és $(v_n)$-t, és az $A$, $B$ számokat úgy tudjuk megválasztani, hogy $A u_n + B v_n$ a kívánt két kezdőértékkel induljon, akkor a második lemma szerint ez a sorozat kielégíti a rekurziót, az első szerint pedig azonos a keresett sorozattal. Kérdés: honnan vegyünk alapmegoldásokat?</p>
+
+<h2>Mértani sorozatokat keresünk</h2>
+<p>A legegyszerűbb sorozat, amelyben a tagok aránya állandó, a mértani sorozat. Próbáljuk meg tehát, hogy van-e $a_n = x^n$ alakú ($x \ne 0$) megoldás! Behelyettesítve
+$$x^{n+2} = p\,x^{n+1} + q\,x^n,$$
+és $x^n \ne 0$-val osztva ez pontosan akkor teljesül minden $n$-re, ha
+$$x^2 = p\,x + q.$$
+A Fibonacci-sorozatnál ez az $x^2 = x + 1$ egyenlet. A végtelen sok feltételből (minden $n$-re egy) egyetlen másodfokú egyenlet lett.</p>
+
+<div class="box def" data-title="karakterisztikus egyenlet">
+  <p>Az $a_{n+2} = p\,a_{n+1} + q\,a_n$ rekurzió <strong>karakterisztikus egyenlete</strong>
+  $$x^2 - p\,x - q = 0.$$
+  A gyökei a rekurzió <strong>karakterisztikus gyökei</strong>. Az $(x^n)$ mértani sorozat ($x \ne 0$ rögzített) pontosan akkor elégíti ki a rekurziót, ha $x$ karakterisztikus gyök. Mivel $q \ne 0$, a $0$ nem gyök.</p>
+</div>
+<p>A megoldóképlet szerint a gyökök
+$$\alpha,\ \beta = \frac{p \pm \sqrt{D}}{2},\qquad D = p^2 + 4q.$$
+Ha $D \lt 0$, a gyökök a komplex számok körében léteznek: $\alpha, \beta = \frac{p \pm i\sqrt{-D}}{2}$, egymás konjugáltjai. Mindkét esetben közvetlenül adódik, hogy
+$$\alpha + \beta = p, \qquad \alpha\beta = \frac{p^2 - D}{4} = -q.$$
+Ezt visszafelé is használni fogjuk: ha $\alpha$ és $\beta$ adott számok, akkor $(x - \alpha)(x - \beta) = x^2 - (\alpha + \beta)x + \alpha\beta$ miatt mindkettő gyöke az $x^2 - (\alpha+\beta)x + \alpha\beta = 0$ egyenletnek, így
+tetszőleges $A$, $B$ mellett az $a_n = A\alpha^n + B\beta^n$ sorozat kielégíti az
+$$a_{n+2} = (\alpha + \beta)\,a_{n+1} - \alpha\beta\,a_n$$
+rekurziót.</p>
+
+<div class="box thm" data-title="két különböző karakterisztikus gyök">
+  <p>Ha az $a_{n+2} = p\,a_{n+1} + q\,a_n$ rekurzió karakterisztikus egyenletének két különböző (valós vagy komplex) gyöke van, $\alpha \ne \beta$, akkor a rekurzió minden megoldása
+  $$a_n = A\alpha^n + B\beta^n$$
+  alakú, ahol az $A$ és $B$ számokat a kezdőértékek egyértelműen meghatározzák:
+  $$A = \frac{a_1 - \beta a_0}{\alpha - \beta},\qquad B = \frac{\alpha a_0 - a_1}{\alpha - \beta}.$$</p>
+</div>
+<div class="box proof">
+  <p>Az $\alpha^n$ és a $\beta^n$ sorozat a fentiek szerint megoldás, így a lineáris kombinációs lemma miatt minden $A\alpha^n + B\beta^n$ is az. Legyen $(a_n)$ tetszőleges megoldás. Az $A$, $B$ számokat úgy választjuk meg, hogy az $n = 0$ és az $n = 1$ indexnél egyezés legyen:
+  $$\begin{aligned} A + B &= a_0,\\ A\alpha + B\beta &= a_1.\end{aligned}$$
+  Az első egyenlet $\beta$-szorosát a másodikból kivonva $A(\alpha - \beta) = a_1 - \beta a_0$. Mivel $\alpha \ne \beta$, ebből $A$ egyértelmű, és $B = a_0 - A$ is az; rendezés után a tételben szereplő alakot kapjuk. Ekkor az $(a_n)$ és az $(A\alpha^n + B\beta^n)$ sorozat ugyanazt a rekurziót elégíti ki, és az első két tagjuk megegyezik. Az egyértelműségi lemma szerint tehát minden tagjuk megegyezik.</p>
+</div>
+<p>A bizonyításban csak a négy alapművelet szerepel, ezért komplex gyökökre is szóról szóra érvényes. Ilyenkor $A$ és $B$ is komplex szám lehet, a sorozat tagjai mégis valósak lehetnek (erről szól a kitekintés a kétszeres gyök után).</p>
+
+<div class="box example" data-title="a bevezető sorozat">
+  <p>$a_0 = 0$, $a_1 = 1$, $a_{n+2} = 5a_{n+1} - 6a_n$. A karakterisztikus egyenlet $x^2 - 5x + 6 = 0$, azaz $(x - 2)(x - 3) = 0$, a gyökök $3$ és $2$. Tehát $a_n = A \cdot 3^n + B \cdot 2^n$, és
+  $$A + B = 0,\qquad 3A + 2B = 1.$$
+  Innen $A = 1$, $B = -1$, vagyis $a_n = 3^n - 2^n$. A bevezetőben megsejtett képlet tehát nemcsak az első hét tagra, hanem minden tagra igaz, és ezt be is bizonyítottuk. Érdemes ellenőrizni: $a_2 = 9 - 4 = 5$. ✓</p>
+</div>
+
+<div class="box method" data-title="explicit képlet lineáris rekurzióból">
+  <ol>
+    <li>Írd fel a karakterisztikus egyenletet: $x^2 - p\,x - q = 0$ (figyelj az előjelekre!).</li>
+    <li>Oldd meg: két különböző gyök ($\alpha$, $\beta$) vagy egy kétszeres gyök ($r$, lásd később).</li>
+    <li>Írd fel az általános alakot: $A\alpha^n + B\beta^n$, illetve $(A + Bn)\,r^n$.</li>
+    <li>Az $A$, $B$ együtthatókat a két kezdőértékből egy kétismeretlenes lineáris egyenletrendszer adja.</li>
+    <li>Ellenőrizd a képletet egy harmadik tagon (pl. $a_2$-n), így kiszűrheted a számolási és az indexelési hibákat.</li>
+  </ol>
+</div>
+
+<p>Az alábbi ábrán tetszőleges $p$, $q$ együtthatókkal és kezdőértékekkel kirajzolhatod a sorozat első $15$ tagját. A függőleges tengely skálája automatikusan igazodik a legnagyobb taghoz (a feliratok a valódi értékeket mutatják), az ábra alatt pedig a karakterisztikus gyököket és a megfelelő explicit alakot látod.</p>
+
+<figure class="geo wide" data-bbox="-2.4,6.4,15.6,-9.3" data-hint="Húzd a csúszkákat, vagy válassz egy példát a gombokkal!">
+  <script type="text/geo">
+    const fx = {fixed: true, highlight: false};
+    const N = 14;
+    const sp = b.create('slider', [[0.4, -7.2], [4.6, -7.2], [-2.5, 1, 2.5]], {name: 'p', snapWidth: 0.1, digits: 1});
+    const sq = b.create('slider', [[0.4, -8.5], [4.6, -8.5], [-2, 1, 2]], {name: 'q', snapWidth: 0.1, digits: 1});
+    const s0 = b.create('slider', [[8.2, -7.2], [11.8, -7.2], [-3, 0, 3]], {name: 'a₀', snapWidth: 0.5, digits: 1});
+    const s1 = b.create('slider', [[8.2, -8.5], [11.8, -8.5], [-3, 1, 3]], {name: 'a₁', snapWidth: 0.5, digits: 1});
+    const r1 = (v) => Math.round(v * 10) / 10;
+    let key = '', st = null;
+    const state = () => {
+      const p = r1(sp.Value()), q = r1(sq.Value()), a0 = s0.Value(), a1 = s1.Value();
+      const k = p + '|' + q + '|' + a0 + '|' + a1;
+      if (k === key) return st;
+      key = k;
+      const a = [a0, a1];
+      for (let n = 2; n <= N; n++) a.push(p * a[n - 1] + q * a[n - 2]);
+      const M = Math.max(...a.map(Math.abs));
+      let S = 1;
+      if (M > 1e-9) {
+        const e = Math.floor(Math.log10(M));
+        S = [1, 2, 5, 10].map((m) => m * Math.pow(10, e)).find((s) => s >= M * (1 - 1e-12));
+      }
+      st = {p, q, a0, a1, a, S};
+      return st;
+    };
+    const Y = (n) => 5 * state().a[n] / state().S;
+    const supd = {'0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹', '-': '⁻'};
+    const minus = (s) => s.replace('-', '−');
+    const fmtS = (v) => {
+      if (Math.abs(v) < 1e-12) return '0';
+      const sg = v < 0 ? '−' : '';
+      const w = Math.abs(v);
+      const e = Math.floor(Math.log10(w) + 1e-9);
+      if (e >= 4) {
+        const m = Math.round(w / Math.pow(10, e) * 10) / 10;
+        return sg + (m === 1 ? '' : String(m).replace('.', ',') + '·') + '10' + String(e).split('').map((c) => supd[c]).join('');
+      }
+      return sg + String(Math.round(w * 1000) / 1000).replace('.', ',');
+    };
+    const fmt = (v, d = 3) => {
+      const P = Math.pow(10, d);
+      let t = Math.round(v * P) / P;
+      if (Math.abs(t) < 1e-12) t = 0;
+      if (Number.isInteger(t) && Math.abs(t) >= 10000) {
+        return minus(String(t).replace(/\B(?=(\d{3})+(?!\d))/g, ' '));
+      }
+      return minus(String(t).replace('.', ','));
+    };
+    // tengelyek, segédvonalak
+    b.create('segment', [[-0.3, 0], [N + 0.6, 0]], {...fx, strokeColor: C.fg, strokeWidth: 1.5});
+    b.create('segment', [[-0.3, -5.4], [-0.3, 5.6]], {...fx, strokeColor: C.fg, strokeWidth: 1.5});
+    [1, 0.5, -0.5, -1].forEach((f) => {
+      b.create('segment', [[-0.3, 5 * f], [N + 0.6, 5 * f]], {...fx, strokeColor: C.muted, strokeWidth: 1, dash: 2, strokeOpacity: 0.55});
+      b.create('text', [-0.45, 5 * f, () => fmtS(f * state().S)], {...fx, anchorX: 'right', anchorY: 'middle', fontSize: 12, strokeColor: C.muted});
+    });
+    b.create('text', [-0.45, 0, '0'], {...fx, anchorX: 'right', anchorY: 'middle', fontSize: 12, strokeColor: C.muted});
+    for (let n = 0; n <= N; n += 2) {
+      b.create('text', [n, -5.95, String(n)], {...fx, anchorX: 'middle', anchorY: 'middle', fontSize: 12, strokeColor: C.muted});
+    }
+    b.create('text', [N + 0.75, -5.95, 'n'], {...fx, anchorX: 'left', anchorY: 'middle', fontSize: 13, strokeColor: C.muted, cssStyle: 'font-style:italic'});
+    // a sorozat tagjai
+    for (let n = 0; n <= N; n++) {
+      b.create('segment', [[n, 0], [n, () => Y(n)]], {...fx, strokeColor: C.blue, strokeWidth: 2});
+      b.create('point', [n, () => Y(n)], {...fx, name: '', size: 3, fillColor: C.blue, strokeColor: C.blue});
+    }
+    // panel a képlettel és gombokkal
+    const fig = b.containerObj.closest('figure');
+    let panel = fig.querySelector('.rk-panel');
+    if (!panel) {
+      panel = document.createElement('div');
+      panel.className = 'rk-panel';
+      (fig.querySelector('.geo-hint') || b.containerObj).after(panel);
+    }
+    panel.innerHTML = '';
+    panel.style.cssText = 'margin:.6rem auto .2rem;max-width:40rem;text-align:left;line-height:1.55;font-variant-numeric:tabular-nums;';
+    const btns = document.createElement('div');
+    btns.style.cssText = 'display:flex;flex-wrap:wrap;gap:.4rem;margin-bottom:.5rem;';
+    const presets = [
+      ['Fibonacci', 1, 1, 0, 1],
+      ['Csempézés', 1, 2, 1, 1],
+      ['Számtani sorozat', 2, -1, -3, -2],
+      ['Periodikus', 1, -1, 1, 2],
+      ['Csillapodó rezgés', 1, -0.6, 3, 0],
+    ];
+    presets.forEach(([lab, p, q, a0, a1]) => {
+      const e = document.createElement('button');
+      e.type = 'button';
+      e.className = 'btn';
+      e.style.cssText = 'padding:3px 10px;font-size:.9em;font-weight:600;';
+      e.textContent = lab;
+      e.addEventListener('click', () => { sp.setValue(p); sq.setValue(q); s0.setValue(a0); s1.setValue(a1); b.update(); });
+      btns.appendChild(e);
+    });
+    panel.appendChild(btns);
+    const info = document.createElement('div');
+    info.setAttribute('aria-live', 'polite');
+    panel.appendChild(info);
+    const X = '<i>x</i>', an = (s) => '<i>a</i><sub>' + s + '</sub>';
+    const charEq = (p, q) => {
+      let s = X + '<sup>2</sup>';
+      const t = (c, v) => {
+        if (Math.abs(c) < 1e-12) return '';
+        const a = Math.abs(c);
+        return (c < 0 ? ' − ' : ' + ') + (v && Math.abs(a - 1) < 1e-12 ? '' : fmt(a, 1)) + v;
+      };
+      return s + t(-p, X) + t(-q, '') + ' = 0';
+    };
+    const muted = (s) => '<span style="color:var(--fg-muted)">' + s + '</span>';
+    const nw = (s) => '<span style="white-space:nowrap">' + s + '</span>';
+    const render = () => {
+      const {p, q, a0, a1, a} = state();
+      const D = p * p + 4 * q;
+      let h = '<div>Karakterisztikus egyenlet: ' + nw(charEq(p, q) + ',') + ' ' + nw('<i>D</i> = <i>p</i><sup>2</sup> + 4<i>q</i> = ' + fmt(D, 2)) + '</div>';
+      if (Math.abs(q) < 1e-9) {
+        h += '<div>' + muted('<i>q</i> = 0: a rekurzió valójában elsőrendű (' + an('n+2') + ' = <i>p</i>·' + an('n+1') + '), a sorozat ' + an('1') + '-től mértani. A leckében <i>q</i> ≠ 0-t feltételezünk.') + '</div>';
+      } else if (Math.abs(D) < 1e-9) {
+        const r = p / 2, A = a0, B = a1 / r - a0;
+        h += '<div>Kétszeres gyök: ' + nw('<i>r</i> = ' + fmt(r) + '.') + ' ' + nw(an('n') + ' = (<i>A</i> + <i>B</i>·<i>n</i>)·<i>r</i><sup><i>n</i></sup>,') + ' ahol ' + nw('<i>A</i> = ' + fmt(A) + ',') + ' ' + nw('<i>B</i> = ' + fmt(B) + '.') + '</div>';
+        if (Math.abs(r - 1) < 1e-9) h += '<div>' + muted('<i>r</i> = 1: a sorozat számtani, a különbsége <i>B</i>.') + '</div>';
+        else h += '<div>' + muted('Az <i>n</i>-nel szorzott tag miatt a tagok aránya nem állandó: a sorozat nem mértani.') + '</div>';
+      } else if (D > 0) {
+        const w = Math.sqrt(D), al = (p + w) / 2, be = (p - w) / 2;
+        const A = (a1 - be * a0) / (al - be), B = (al * a0 - a1) / (al - be);
+        h += '<div>Két valós gyök: ' + nw('α ≈ ' + fmt(al) + ',') + ' ' + nw('β ≈ ' + fmt(be) + '.') + ' ' + nw(an('n') + ' = <i>A</i>·α<sup><i>n</i></sup> + <i>B</i>·β<sup><i>n</i></sup>,') + ' ahol ' + nw('<i>A</i> ≈ ' + fmt(A) + ',') + ' ' + nw('<i>B</i> ≈ ' + fmt(B) + '.') + '</div>';
+        let c;
+        if (Math.abs(Math.abs(al) - Math.abs(be)) < 1e-9) c = 'A két gyök ellentett: a páros és a páratlan indexű tagok külön-külön mértani sorozatot alkotnak.';
+        else {
+          const big = Math.abs(al) > Math.abs(be) ? ['α', A] : ['β', B];
+          c = Math.abs(big[1]) < 1e-9 ? 'A nagyobb abszolút értékű gyök együtthatója 0: csak a kisebbik gyök hatványa marad.' : 'Nagy <i>n</i>-re a nagyobb abszolút értékű gyök (' + big[0] + ') hatványa dominál.';
+        }
+        h += '<div>' + muted(c) + '</div>';
+      } else {
+        const u = p / 2, v = Math.sqrt(-D) / 2, m = Math.sqrt(-q);
+        h += '<div>Komplex gyökök: ' + nw('α, β ≈ ' + fmt(u) + ' ± ' + fmt(v) + '<i>i</i>,') + ' ' + nw('|α| = |β| = √(−<i>q</i>) ≈ ' + fmt(m) + '.') + '</div>';
+        let c;
+        if (m < 1 - 1e-9) c = '|α| &lt; 1: a tagok időnként előjelet váltva, rezegve egyre kisebbek lesznek (csillapodó rezgés).';
+        else if (m > 1 + 1e-9) c = '|α| &gt; 1: a tagok időnként előjelet váltva, rezegve egyre nagyobbak lesznek.';
+        else {
+          const per = {'1': 6, '0': 4, '-1': 3}[String(Math.round(p * 10) / 10)];
+          c = per ? '|α| = 1, és α<sup>' + per + '</sup> = 1: a sorozat periodikus, a periódus ' + per + '.' : '|α| = 1: a tagok korlátosak, de ennél a <i>p</i>-nél a sorozat nem periodikus.';
+        }
+        h += '<div>' + muted(c) + '</div>';
+      }
+      h += '<div>' + an('0') + ', …, ' + an('9') + ': ' + a.slice(0, 10).map((v) => fmt(v, 2)).join('; ') + '</div>';
+      info.innerHTML = h;
+    };
+    render();
+    b.on('update', render);
+  </script>
+  <figcaption>Az $a_{n+2} = p\,a_{n+1} + q\,a_n$ rekurzió első $15$ tagja. Próbáld ki, hogyan függ a sorozat viselkedése (nő, csökken, előjelet vált, ismétlődik) a karakterisztikus gyököktől! A gombok néhány jellegzetes esetet állítanak be.</figcaption>
+</figure>
+
+<h2>A Binet-képlet</h2>
+<p>Alkalmazzuk a tételt a Fibonacci-sorozatra! A karakterisztikus egyenlet $x^2 - x - 1 = 0$, a gyökök
+$$\begin{gathered}\varphi = \frac{1 + \sqrt5}{2} \approx 1{,}618,\\ \psi = \frac{1 - \sqrt5}{2} \approx -0{,}618.\end{gathered}$$
+($\varphi$ az aranymetszés aránya.) Ezekre $\varphi + \psi = 1$, $\varphi\psi = -1$ és $\varphi - \psi = \sqrt5$. Tehát $F_n = A\varphi^n + B\psi^n$, ahol
+$$A + B = F_0 = 0,\qquad A\varphi + B\psi = F_1 = 1.$$
+Az elsőből $B = -A$, a másodikból $A(\varphi - \psi) = 1$, azaz $A = \frac{1}{\sqrt5}$.</p>
+
+<div class="box thm" data-title="Binet-képlet">
+  <p>Minden $n \ge 0$ egészre
+  $$\begin{aligned}F_n &= \frac{1}{\sqrt5}\left[\left(\frac{1+\sqrt5}{2}\right)^{\!n} - \left(\frac{1-\sqrt5}{2}\right)^{\!n}\,\right]\\ &= \frac{\varphi^n - \psi^n}{\sqrt5}.\end{aligned}$$</p>
+</div>
+
+<div class="box note" data-title="és miért egész?">
+  <p>Első ránézésre meglepő, hogy egy $\sqrt5$-öt tartalmazó képlet minden $n$-re egész számot ad. A magyarázat a bizonyítás szerkezetében van. A jobb oldal kielégíti a Fibonacci-rekurziót, és a két kezdőértéke $0$ és $1$, ez pedig az egyértelműségi lemma szerint az <em>egész</em> számokból álló Fibonacci-sorozatot határozza meg. Azt, hogy a képlet egész számot ad, tehát a rekurzió „tudja”, a képlet csak elrejti.</p>
+  <p>Közvetlenül a képletből is látszik, hogy $F_n$ legalább <em>racionális</em>. Teljes indukcióval igazolható, hogy $(1 + \sqrt5)^n = x_n + y_n\sqrt5$ egész $x_n$, $y_n$ számokkal (a lépés: $(x_n + y_n\sqrt5)(1 + \sqrt5) = (x_n + 5y_n) + (x_n + y_n)\sqrt5$). Ugyanezzel a számolással $(1 - \sqrt5)^n = x_n - y_n\sqrt5$, így a különbségben a racionális részek kiesnek, és
+  $$F_n = \frac{2y_n\sqrt5}{2^n\sqrt5} = \frac{y_n}{2^{n-1}}.$$
+  Az viszont már nem látszik ebből, hogy $y_n$ osztható $2^{n-1}$-nel. Ezt is a rekurzió mondja meg.</p>
+</div>
+
+<p>A képlet egy egyszerű, de erős következménye: mivel $\abs{\psi} \lt 1$, a $\psi^n$ tag gyorsan eltűnik.</p>
+<div class="box cor" data-title="$F_n$ a legközelebbi egész">
+  <p>Minden $n \ge 0$-ra $F_n$ a $\dfrac{\varphi^n}{\sqrt5}$ számhoz legközelebbi egész.</p>
+</div>
+<div class="box proof">
+  <p>A Binet-képlet szerint $\abs{F_n - \frac{\varphi^n}{\sqrt5}} = \frac{\abs{\psi}^n}{\sqrt5} \le \frac{1}{\sqrt5} \lt \frac12$, mert $\abs{\psi} \lt 1$ és $\sqrt5 \gt 2$. Egy számtól $\frac12$-nél kisebb távolságra legfeljebb egy egész van, tehát ez $F_n$.</p>
+</div>
+<p>Például $\frac{\varphi^{20}}{\sqrt5} \approx 6765{,}00003$, így $F_{20} = 6765$. A következmény azt is megmutatja, hogy $F_n$ „nagyjából” mértani sorozat $\varphi$ hányadossal: $F_n$ eltérése a $\frac{\varphi^n}{\sqrt5}$ mértani sorozat megfelelő tagjától $\frac{\abs{\psi}^n}{\sqrt5}$, ami $n$ növekedtével egyre kisebb. Ez sokkal pontosabb, mint a teljes indukciós leckében látott $\varphi^{n-2} \le F_n \le \varphi^{n-1}$ becslés, amely csak a növekedés nagyságrendjét adja meg.</p>
+
+<div class="box example" data-title="azonosság a Binet-képlettel">
+  <p><strong>Feladat.</strong> Bizonyítsuk be, hogy $F_n^2 + F_{n+1}^2 = F_{2n+1}$ minden $n \ge 0$-ra!</p>
+  <p><strong>Hogyan jöhetünk rá?</strong> A táblázat ($1 + 1 = 2$, $1 + 4 = 5$, $4 + 9 = 13$, $9 + 25 = 34$) sejteti az azonosságot. Az indukció itt nehézkes, mert a jobb oldalon az index kettesével lép. A Binet-képlettel viszont a feladat puszta számolás: a hatványokat kibontjuk, és felhasználjuk, hogy $\varphi\psi = -1$.</p>
+  <p><strong>Megoldás.</strong> Mivel $(\varphi^n - \psi^n)^2 = \varphi^{2n} - 2(\varphi\psi)^n + \psi^{2n}$, ezért
+  $$\begin{aligned}&5\left(F_n^2 + F_{n+1}^2\right)\\ &\quad= \varphi^{2n} + \psi^{2n} - 2(-1)^n\\ &\qquad + \varphi^{2n+2} + \psi^{2n+2} - 2(-1)^{n+1}\\ &\quad= \varphi^{2n}\left(1 + \varphi^2\right) + \psi^{2n}\left(1 + \psi^2\right),\end{aligned}$$
+  mert a két előjeles tag kiejti egymást. Itt $\varphi^2 = \varphi + 1$ miatt $1 + \varphi^2 = 2 + \varphi = \frac{5 + \sqrt5}{2} = \sqrt5\,\varphi$, és hasonlóan $1 + \psi^2 = 2 + \psi = \frac{5 - \sqrt5}{2} = -\sqrt5\,\psi$. Így
+  $$\begin{aligned}F_n^2 + F_{n+1}^2 &= \frac{\sqrt5\left(\varphi^{2n+1} - \psi^{2n+1}\right)}{5}\\ &= \frac{\varphi^{2n+1} - \psi^{2n+1}}{\sqrt5} = F_{2n+1}.\end{aligned}$$</p>
+</div>
+
+<h2>Kétszeres gyök</h2>
+<p>Mi történik, ha $D = 0$? Nézzük az $a_{n+2} = 4a_{n+1} - 4a_n$, $a_0 = 1$, $a_1 = 4$ sorozatot! A karakterisztikus egyenlet $x^2 - 4x + 4 = (x - 2)^2 = 0$, egyetlen gyöke $r = 2$. A mértani megoldások csak az $A \cdot 2^n$ sorozatok, ezek közül viszont egyik sem jó: $A = a_0 = 1$-ből $a_1 = 2 \ne 4$ adódna. Kell egy második alapmegoldás.</p>
+<p>Számoljunk! A tagok $1, 4, 12, 32, 80, 192, \ldots$ Osszuk el őket $2^n$-nel: $1, 2, 3, 4, 5, 6$. Ez számtani sorozat, tehát a sejtés $a_n = (n + 1)\,2^n$. A következő tétel megmutatja, hogy ez nem véletlen.</p>
+
+<div class="box thm" data-title="kétszeres karakterisztikus gyök">
+  <p>Ha az $a_{n+2} = p\,a_{n+1} + q\,a_n$ rekurzió karakterisztikus egyenletének kétszeres gyöke $r$ (azaz $p^2 + 4q = 0$, $r = \frac p2$), akkor a rekurzió minden megoldása
+  $$a_n = (A + Bn)\,r^n$$
+  alakú, ahol $A = a_0$ és $B = \frac{a_1}{r} - a_0$.</p>
+</div>
+<div class="box proof">
+  <p>Most $p = 2r$ és $q = -r^2$, és $r \ne 0$, mert $q \ne 0$. A rekurzió tehát $a_{n+2} = 2r\,a_{n+1} - r^2 a_n$. Legyen $b_n = \frac{a_n}{r^n}$. A rekurziót $r^{n+2}$-nel elosztva
+  $$b_{n+2} = 2b_{n+1} - b_n,$$ azaz $$b_{n+2} - b_{n+1} = b_{n+1} - b_n.$$
+  A $(b_n)$ sorozat szomszédos tagjainak különbsége tehát állandó: $(b_n)$ számtani sorozat, $b_n = b_0 + n(b_1 - b_0)$. Mivel $b_0 = a_0$ és $b_1 = \frac{a_1}{r}$, ebből
+  $$a_n = r^n b_n = \left(a_0 + n\left(\tfrac{a_1}{r} - a_0\right)\right) r^n.$$
+  Fordítva, minden $(A + Bn)r^n$ alakú sorozat megoldás, mert a fenti számolás megfordítható: $(A + Bn)$ számtani sorozat, így az $r^n$-szerese kielégíti a rekurziót.</p>
+</div>
+<p>A példában $A = 1$, $B = \frac42 - 1 = 1$, tehát valóban $a_n = (n + 1)\,2^n$.</p>
+
+<div class="box note" data-title="hogyan jöhetünk rá az $n r^n$ megoldásra?">
+  <p>Ha a két gyök, $\alpha$ és $\beta$, különböző, akkor a $\frac{\alpha^n - \beta^n}{\alpha - \beta}$ sorozat is megoldás (két mértani sorozat lineáris kombinációja). Az $a^n - b^n$ ismert szorzattá alakítása szerint
+  $$\frac{\alpha^n - \beta^n}{\alpha - \beta} = \alpha^{n-1} + \alpha^{n-2}\beta + \dots + \beta^{n-1}.$$
+  A jobb oldalnak akkor is van értelme, ha $\beta = \alpha = r$: ekkor $n$ darab $r^{n-1}$ összege, azaz $n r^{n-1}$. A „két egybeolvadó gyök” határesetéből tehát az $n r^{n-1}$, és ennek $r$-szereseként az $n r^n$ megoldás adódik. Ez csak sejtés, de a fenti tétel bizonyítja is.</p>
+</div>
+
+<details class="more"><summary>Kitekintés: komplex gyökök és periodikus sorozatok</summary>
+  <p>Nézzük az $a_{n+2} = a_{n+1} - a_n$ rekurziót $a_0 = 1$, $a_1 = 2$ kezdőértékekkel! A tagok
+  $$1,\ 2,\ 1,\ -1,\ -2,\ -1,\ 1,\ 2,\ 1,\ -1,\ \ldots$$
+  A sorozat periodikus, a periódusa $6$. A karakterisztikus egyenlet $x^2 - x + 1 = 0$, a diszkrimináns $D = -3$, a gyökök
+  $$\varepsilon = \frac{1 + i\sqrt3}{2},\qquad \bar\varepsilon = \frac{1 - i\sqrt3}{2}.$$
+  Mivel $\varepsilon^2 = \varepsilon - 1$, ezért $\varepsilon^3 = \varepsilon^2 - \varepsilon = -1$, így $\varepsilon^6 = 1$, és ugyanígy $\bar\varepsilon^{\,6} = 1$. A tétel szerint $a_n = A\varepsilon^n + B\bar\varepsilon^{\,n}$, és mivel mindkét hatványsorozat hatosával ismétlődik, a sorozat is. (Ez a rekurzióból közvetlenül is látszik: $a_{n+3} = a_{n+2} - a_{n+1} = (a_{n+1} - a_n) - a_{n+1} = -a_n$, így $a_{n+6} = a_n$.)</p>
+  <figure class="svg small">
+    <svg viewBox="0 0 300 220" role="img" aria-label="Az epszilon hatványai a Gauss-számsíkon: hat pont az egységkörön, egy szabályos hatszög csúcsai.">
+      <line x1="40" y1="115" x2="270" y2="115" stroke="var(--fg-muted)" stroke-width="1"/>
+      <line x1="150" y1="20" x2="150" y2="210" stroke="var(--fg-muted)" stroke-width="1"/>
+      <text x="274" y="119" font-size="13" fill="var(--fg-muted)">Re</text>
+      <text x="156" y="26" font-size="13" fill="var(--fg-muted)">Im</text>
+      <circle cx="150" cy="115" r="80" fill="none" stroke="var(--fg-muted)" stroke-width="1" stroke-dasharray="4 3"/>
+      <polygon points="230,115 190,45.7 110,45.7 70,115 110,184.3 190,184.3" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.5"/>
+      <circle cx="230" cy="115" r="4.5" fill="var(--def)"/>
+      <circle cx="190" cy="45.7" r="4.5" fill="var(--def)"/>
+      <circle cx="110" cy="45.7" r="4.5" fill="var(--def)"/>
+      <circle cx="70" cy="115" r="4.5" fill="var(--def)"/>
+      <circle cx="110" cy="184.3" r="4.5" fill="var(--def)"/>
+      <circle cx="190" cy="184.3" r="4.5" fill="var(--def)"/>
+      <text x="238" y="109" font-size="15" fill="currentColor">1</text>
+      <text x="198" y="38" font-size="15" fill="currentColor" font-style="italic">ε</text>
+      <text x="102" y="38" font-size="15" fill="currentColor" font-style="italic" text-anchor="end">ε²</text>
+      <text x="62" y="108" font-size="15" fill="currentColor" text-anchor="end"><tspan font-style="italic">ε</tspan>³ = −1</text>
+      <text x="102" y="204" font-size="15" fill="currentColor" font-style="italic" text-anchor="end">ε⁴</text>
+      <text x="198" y="204" font-size="15" fill="currentColor" font-style="italic">ε⁵</text>
+    </svg>
+    <figcaption>Az $\varepsilon = \frac{1 + i\sqrt3}{2}$ szám hatványai a Gauss-számsíkon: $\varepsilon^2 = \frac{-1 + i\sqrt3}{2}$, $\varepsilon^3 = -1$, $\varepsilon^4 = -\varepsilon$, $\varepsilon^5 = -\varepsilon^2$, $\varepsilon^6 = 1$. A hat pont egy szabályos hatszög csúcsa az egységkörön.</figcaption>
+  </figure>
+  <p>Ha a sorozat tagjai valósak, akkor $B = \bar A$ (konjugálva a tétel képletét, $\bar\alpha = \beta$ miatt), és $a_n = A\varepsilon^n + \overline{A\varepsilon^n}$ valóban valós: a komplex részek kiejtik egymást. Hasonlóan periodikus az $a_{n+2} = -a_n$ (gyökök: $\pm i$, periódus $4$) és az $a_{n+2} = -a_{n+1} - a_n$ (gyökök: $\frac{-1 \pm i\sqrt3}{2}$, ezek köbe $1$, periódus $3$) sorozat.</p>
+  <p>Általában, komplex gyökök esetén $\abs{\alpha}^2 = \alpha\bar\alpha = \alpha\beta = -q$. Ha $-q \lt 1$, a tagok rezegve (időnként előjelet váltva) egyre kisebbek lesznek, ha $-q \gt 1$, egyre nagyobbak. A $-q = 1$ esetben a sorozat korlátos, és pontosan akkor periodikus, ha a gyök valamelyik hatványa $1$. Ennek eldöntéséhez a komplex számok trigonometrikus alakja kell (<a href="../5/5-szam-03.html">a komplex számok trigonometrikus alakja</a>). Ott kiderül, hogy a gyökkel való szorzás forgatás, és a sorozat akkor ismétlődik, ha a forgatás szöge a teljes szög racionális többszöröse.</p>
+</details>
+
+<details class="more"><summary>Kitekintés: magasabb rendű rekurziók</summary>
+  <p>Az $a_{n+k} = c_1 a_{n+k-1} + \dots + c_k a_n$ rekurzió karakterisztikus egyenlete $x^k - c_1x^{k-1} - \dots - c_k = 0$. Ha ennek $k$ különböző gyöke van, $\alpha_1, \ldots, \alpha_k$, akkor minden megoldás $A_1\alpha_1^n + \dots + A_k\alpha_k^n$ alakú. Egy $m$-szeres $r$ gyökhöz pedig az $r^n, nr^n, \ldots, n^{m-1}r^n$ alapmegoldások tartoznak. A bizonyítás ugyanaz a két lemma, csak az együtthatókra most $k$ ismeretlenes lineáris egyenletrendszert kapunk, amelynek egyértelmű megoldhatóságát külön kell igazolni. Például az $a_n = n^2 = n^2 \cdot 1^n$ sorozat kielégíti az $a_{n+3} = 3a_{n+2} - 3a_{n+1} + a_n$ rekurziót, amelynek karakterisztikus egyenlete $(x - 1)^3 = 0$, vagyis az $1$ háromszoros gyök.</p>
+</details>
+
+<h2>Inhomogén rekurziók</h2>
+<p>A Hanoi tornyai feladatban az $n$ korongos torony átrakásához szükséges lépések minimális száma $h_0 = 0$ és $h_{n+1} = 2h_n + 1$. A $+1$ tag miatt ez nem homogén rekurzió, a mértani sorozatok nem oldják meg. Három úton is célba érhetünk.</p>
+<ol>
+  <li><strong>Eltolás.</strong> Keressünk olyan $K$ állandót, amelyre a $h_n - K$ sorozat már mértani! A $h_{n+1} - K = 2(h_n - K)$ feltétel a $h_{n+1} = 2h_n - K$ alakkal egyezik meg, tehát $K = -1$ kell. Valóban, $h_{n+1} + 1 = 2(h_n + 1)$, így a $h_n + 1$ sorozat mértani, hányadosa $2$, első tagja $h_0 + 1 = 1$. Tehát $h_n + 1 = 2^n$, azaz $h_n = 2^n - 1$. (A $K = -1$ szám a $K = 2K + 1$ egyenlet megoldása, a rekurzió „fixpontja”: a konstans $-1$ sorozat kielégítené a rekurziót.)</li>
+  <li><strong>Különbségképzés.</strong> Írjuk fel a rekurziót $n$ és $n + 1$ esetén, és vonjuk ki egymásból: $h_{n+2} - h_{n+1} = 2h_{n+1} - 2h_n$, azaz $h_{n+2} = 3h_{n+1} - 2h_n$. Ez már homogén, karakterisztikus egyenlete $x^2 - 3x + 2 = (x - 1)(x - 2) = 0$, így $h_n = A + B \cdot 2^n$. A $h_0 = 0$ és $h_1 = 1$ feltételből $A = -1$, $B = 1$.</li>
+  <li><strong>Kibontás.</strong> $h_n = 2h_{n-1} + 1 = 4h_{n-2} + 2 + 1 = \ldots = 2^{n-1} + \dots + 2 + 1 = 2^n - 1$, a mértani sorozat összegképlete szerint.</li>
+</ol>
+
+<div class="box thm" data-title="elsőrendű inhomogén rekurzió">
+  <p>Ha $a_{n+1} = c\,a_n + d$ minden $n \ge 0$-ra, ahol $c \ne 1$, akkor a $K = \frac{d}{1 - c}$ jelöléssel
+  $$a_n = K + (a_0 - K)\,c^n.$$
+  Ha $c = 1$, akkor a sorozat számtani: $a_n = a_0 + nd$.</p>
+</div>
+<div class="box proof">
+  <p>$K$-ra $K = cK + d$ teljesül. Ezt a rekurzióból kivonva $a_{n+1} - K = c\,(a_n - K)$, tehát az $a_n - K$ sorozat mértani, hányadosa $c$. Így $a_n - K = (a_0 - K)c^n$.</p>
+</div>
+
+<p>Másodrendben (és általában) ugyanaz a szerkezet érvényes, mint az egyenletrendszereknél: az összes megoldás = egy megoldás + a homogén rész összes megoldása.</p>
+
+<div class="box thm" data-title="az inhomogén rekurzió megoldásainak szerkezete">
+  <p>Tekintsük az $a_{n+2} = p\,a_{n+1} + q\,a_n + f(n)$ rekurziót, ahol $f$ adott függvény. Ha $(u_n)$ ennek egy megoldása (<strong>partikuláris megoldás</strong>), akkor az összes megoldás $a_n = u_n + h_n$ alakú, ahol $(h_n)$ a homogén $h_{n+2} = p\,h_{n+1} + q\,h_n$ rekurzió tetszőleges megoldása.</p>
+</div>
+<div class="box proof">
+  <p>Ha $(a_n)$ és $(u_n)$ is megoldás, akkor a két egyenlőséget kivonva az $f(n)$ kiesik: $h_n = a_n - u_n$ kielégíti a homogén rekurziót. Fordítva, ha $(h_n)$ a homogén rekurzió megoldása, akkor $u_n + h_n$ kielégíti az inhomogént (a két egyenlőséget összeadva).</p>
+</div>
+
+<div class="box method" data-title="partikuláris megoldás keresése">
+  <p>Az $f(n)$ alakjához hasonló alakú partikuláris megoldást keresünk, határozatlan együtthatókkal:</p>
+  <ul>
+    <li>$f(n) = d$ (állandó): próbáljuk az $u_n = K$ állandót;</li>
+    <li>$f(n) = dn + e$ (elsőfokú): próbáljuk az $u_n = Kn + L$ sorozatot;</li>
+    <li>$f(n) = d\cdot s^n$: próbáljuk az $u_n = K s^n$ sorozatot.</li>
+  </ul>
+  <p>Az együtthatókat a rekurzióba helyettesítve, az egyenlőségek összehasonlításával kapjuk meg. Ha a próba nem működik, mert a próbált alak <em>maga is megoldja a homogén részt</em> (például állandót próbálunk, de $1$ karakterisztikus gyök; vagy $Ks^n$-t, de $s$ karakterisztikus gyök), akkor szorozzuk meg a próbált alakot $n$-nel; ha ez is megoldja a homogén részt (kétszeres gyök esetén), akkor még egyszer, azaz $n^2$-tel. Például az $a_{n+2} = 2a_{n+1} - a_n + 1$ rekurzióban ($1$ kétszeres gyök) az állandó és a $Kn$ próba is kudarcot vall, de az $u_n = \frac12 n^2$ működik. Csak a végén, az <em>összegre</em> írjuk fel a kezdőfeltételeket!</p>
+</div>
+
+<div class="box example" data-title="$a_{n+1} = 2a_n + n$">
+  <p><strong>Feladat.</strong> $a_0 = 0$ és $a_{n+1} = 2a_n + n$. Adjunk explicit képletet!</p>
+  <p><strong>Megoldás.</strong> Partikuláris megoldást $u_n = Kn + L$ alakban keresünk:
+  $$K(n + 1) + L = 2(Kn + L) + n.$$
+  Ez minden $n$-re pontosan akkor teljesül, ha az $n$ együtthatói és az állandó tagok is megegyeznek: $K = 2K + 1$ és $K + L = 2L$. Innen $K = -1$, $L = -1$, tehát $u_n = -n - 1$. A homogén rész, $h_{n+1} = 2h_n$, megoldásai a $C \cdot 2^n$ sorozatok, így $a_n = C \cdot 2^n - n - 1$. A kezdőfeltételből $0 = C - 1$, $C = 1$:
+  $$a_n = 2^n - n - 1.$$
+  Ellenőrzés: $a_1 = 0$, $a_2 = 1$, $a_3 = 4$, $a_4 = 11$, és $2^4 - 4 - 1 = 11$. ✓</p>
+  <p>Érdekesség: $2^n - n - 1$ éppen az $n$ elemű halmaz legalább kételemű részhalmazainak száma. A rekurzió kombinatorikusan is értelmezhető: az $n + 1$ elemű halmaz legalább kételemű részhalmazai közül $a_n$ nem tartalmazza az új elemet, $a_n$ egy régi „jó” részhalmazból az új elem hozzávételével keletkezik, és $n$ darab az új elemből és egyetlen régi elemből álló pár.</p>
+</div>
+
+<div class="box example" data-title="Fibonacci egy hozzáadott állandóval">
+  <p><strong>Feladat.</strong> $a_0 = a_1 = 0$ és $a_{n+2} = a_{n+1} + a_n + 1$. Mennyi $a_n$?</p>
+  <p><strong>Megoldás.</strong> Állandó partikuláris megoldás: $K = K + K + 1$, azaz $K = -1$ (ez működik, mert az $1$ nem gyöke az $x^2 - x - 1 = 0$ egyenletnek). Tehát $b_n = a_n + 1$ kielégíti a Fibonacci-rekurziót, és $b_0 = b_1 = 1 = F_1 = F_2$. Az egyértelműségi lemma szerint $b_n = F_{n+1}$, így
+  $$a_n = F_{n+1} - 1.$$
+  Itt nem is kellett a Binet-képlet: elég volt felismerni, hogy az eltolt sorozat egy ismert sorozat.</p>
+</div>
+
+<h2>Versenyfeladatok: kidolgozott példák</h2>
+
+<div class="box example" data-title="csempézés dominókkal és négyzetekkel">
+  <p><strong>Feladat.</strong> Hányféleképpen fedhető le egy $2 \times n$-es téglalap $1 \times 2$-es dominókkal (ezek fektetve és állítva is lehetnek) és $2 \times 2$-es négyzetlapokkal, hézag és átfedés nélkül?</p>
+  <p><strong>Rekurzió.</strong> Jelölje $t_n$ a lefedések számát. Nézzük a téglalap jobb szélét! Három eset van (az ábra mutatja): a jobb szélső oszlopot egy álló dominó fedi (a maradék $2 \times (n-1)$-es téglalapot $t_{n-1}$-féleképpen fedhetjük le); vagy két fekvő dominó, illetve egy négyzetlap fedi a két jobb szélső oszlopot (a maradék mindkét esetben $2 \times (n-2)$-es). Más lehetőség nincs. Ha a jobb felső mezőt fekvő dominó fedi, akkor alatta is fekvő dominónak kell lennie, mert álló dominó ott nem fér el. Tehát $n \ge 3$-ra
+  $$t_n = t_{n-1} + 2t_{n-2},\qquad t_1 = 1,\ t_2 = 3.$$</p>
+  <figure class="svg">
+    <svg viewBox="0 0 330 250" role="img" aria-label="A 2 × n-es téglalap jobb szélének három lehetősége: egy álló dominó, két fekvő dominó vagy egy 2 × 2-es négyzet.">
+      <rect x="20" y="12" width="140" height="56" fill="var(--fg-muted)" fill-opacity="0.12" stroke="currentColor" stroke-width="1.5"/>
+      <text x="90" y="45" font-size="14" fill="currentColor" text-anchor="middle">2 × (<tspan font-style="italic">n</tspan> − 1)</text>
+      <rect x="160" y="12" width="28" height="56" fill="var(--blue)" fill-opacity="0.35" stroke="currentColor" stroke-width="1.5"/>
+      <text x="212" y="45" font-size="15" fill="currentColor" font-style="italic">t<tspan font-size="11" dy="4">n−1</tspan></text>
+      <rect x="20" y="96" width="112" height="56" fill="var(--fg-muted)" fill-opacity="0.12" stroke="currentColor" stroke-width="1.5"/>
+      <text x="76" y="129" font-size="14" fill="currentColor" text-anchor="middle">2 × (<tspan font-style="italic">n</tspan> − 2)</text>
+      <rect x="132" y="96" width="56" height="28" fill="var(--orange)" fill-opacity="0.35" stroke="currentColor" stroke-width="1.5"/>
+      <rect x="132" y="124" width="56" height="28" fill="var(--orange)" fill-opacity="0.35" stroke="currentColor" stroke-width="1.5"/>
+      <text x="212" y="129" font-size="15" fill="currentColor" font-style="italic">t<tspan font-size="11" dy="4">n−2</tspan></text>
+      <rect x="20" y="180" width="112" height="56" fill="var(--fg-muted)" fill-opacity="0.12" stroke="currentColor" stroke-width="1.5"/>
+      <text x="76" y="213" font-size="14" fill="currentColor" text-anchor="middle">2 × (<tspan font-style="italic">n</tspan> − 2)</text>
+      <rect x="132" y="180" width="56" height="56" fill="var(--green)" fill-opacity="0.35" stroke="currentColor" stroke-width="1.5"/>
+      <text x="212" y="213" font-size="15" fill="currentColor" font-style="italic">t<tspan font-size="11" dy="4">n−2</tspan></text>
+    </svg>
+    <figcaption>A jobb szél három lehetséges lefedése. A szürke rész tetszőlegesen lefedhető, a lefedések száma a jobb oldalon látható. Összesen $t_n = t_{n-1} + 2t_{n-2}$.</figcaption>
+  </figure>
+  <p><strong>Explicit képlet.</strong> Érdemes bevezetni a $t_0 = 1$ értéket (az üres téglalapnak egy, az „üres” lefedése van). Ez összhangban van a rekurzióval: $t_2 = t_1 + 2t_0 = 3$. A karakterisztikus egyenlet $x^2 - x - 2 = (x - 2)(x + 1) = 0$, így $t_n = A \cdot 2^n + B\cdot(-1)^n$, ahol
+  $$A + B = 1,\qquad 2A - B = 1.$$
+  Ebből $A = \frac23$, $B = \frac13$, tehát
+  $$t_n = \frac{2^{n+1} + (-1)^n}{3}.$$
+  Ellenőrzés: $t_3 = \frac{16 - 1}{3} = 5 = t_2 + 2t_1$. ✓ Melléktermékként azt is beláttuk, hogy $2^{n+1} + (-1)^n$ mindig osztható $3$-mal.</p>
+</div>
+
+<div class="box example" data-title="a Fibonacci-számok összeadási képlete és oszthatóság">
+  <p><strong>Feladat.</strong> Bizonyítsuk be, hogy minden $m \ge 1$ és $n \ge 0$ egészre
+  $$F_{m+n} = F_{m-1}F_n + F_m F_{n+1},$$
+  és ebből, hogy $F_m \mid F_{km}$ minden pozitív egész $k$-ra!</p>
+  <p><strong>Ötlet.</strong> Rögzítsük $m$-et, és tekintsük mindkét oldalt $n$ függvényének! A bal oldal, $u_n = F_{m+n}$, kielégíti a Fibonacci-rekurziót (eltolt Fibonacci-sorozat). A jobb oldal, $v_n = F_{m-1}F_n + F_m F_{n+1}$, az $(F_n)$ és az $(F_{n+1})$ sorozat lineáris kombinációja, rögzített $F_{m-1}$ és $F_m$ együtthatókkal, így a lineáris kombinációs lemma szerint az is kielégíti. Elég tehát az első két tagot összehasonlítani!</p>
+  <p><strong>Megoldás.</strong> $n = 0$: $v_0 = F_{m-1} \cdot 0 + F_m \cdot 1 = F_m = u_0$. $n = 1$: $v_1 = F_{m-1} + F_m = F_{m+1} = u_1$. Az egyértelműségi lemma szerint $u_n = v_n$ minden $n$-re.</p>
+  <p>Az oszthatóság $k$ szerinti indukcióval jön. $k = 1$-re nyilvánvaló. Ha $F_m \mid F_{km}$, akkor az összeadási képlet ($n = km$ választással)
+  $$F_{(k+1)m} = F_{m + km} = F_{m-1}F_{km} + F_m F_{km+1}$$
+  alakot ad, és itt mindkét tag osztható $F_m$-mel. Így $F_m \mid F_{(k+1)m}$.</p>
+  <p>Például $F_3 = 2$, ezért minden harmadik Fibonacci-szám páros, és $F_5 = 5$ miatt minden ötödik osztható $5$-tel. (Hogy más Fibonacci-szám nem osztható $5$-tel, azt az egyik feladatban látjuk be.)</p>
+</div>
+
+<div class="box example" data-title="$(2+\sqrt3)^n$ egészrésze páratlan">
+  <p>Egy $x$ valós szám <strong>egészrésze</strong>, $\floor{x}$, a legnagyobb egész, amely nem nagyobb $x$-nél.</p>
+  <p><strong>Feladat</strong> (klasszikus). Bizonyítsuk be, hogy minden pozitív egész $n$-re $\floor{(2 + \sqrt3)^n}$ páratlan!</p>
+  <p><strong>Hogyan jöhetünk rá?</strong> A $(2+\sqrt3)^n$ szám önmagában „csúnya”, de a konjugáltjával, $(2-\sqrt3)^n$-nel együtt szép: a $2 \pm \sqrt3$ számok az $x^2 - 4x + 1 = 0$ egyenlet gyökei (összegük $4$, szorzatuk $4 - 3 = 1$). Ezért az összeghez rekurzió tartozik. A konjugált ráadásul kicsi: $0 \lt 2 - \sqrt3 \lt 1$.</p>
+  <p><strong>Megoldás.</strong> Legyen $s_n = (2 + \sqrt3)^n + (2 - \sqrt3)^n$. A gyökökből felírt rekurzió szerint
+  $$s_{n+2} = 4s_{n+1} - s_n,\qquad s_0 = 2,\ s_1 = 4.$$
+  Ebből indukcióval minden $s_n$ egész, sőt páros: ha $s_n$ és $s_{n+1}$ páros, akkor $s_{n+2} = 4s_{n+1} - s_n$ is az. (A tagok: $2, 4, 14, 52, 194, \ldots$)</p>
+  <p>Mivel $0 \lt 2 - \sqrt3 \lt 1$, ezért $n \ge 1$-re $0 \lt (2 - \sqrt3)^n \lt 1$, így
+  $$s_n - 1 \lt (2 + \sqrt3)^n = s_n - (2 - \sqrt3)^n \lt s_n.$$
+  Tehát $\floor{(2 + \sqrt3)^n} = s_n - 1$, ami páratlan. (Például $(2 + \sqrt3)^3 = 26 + 15\sqrt3 \approx 51{,}98$, és $s_3 - 1 = 51$.)</p>
+</div>
+
+<div class="box method" data-title="a konjugált trükk">
+  <p>Ha egy $\alpha^n$ alakú irracionális számról (egészrész, utolsó jegyek, oszthatóság) kell valamit belátni, keressük meg $\alpha$ „párját”, $\beta$-t, amellyel $\alpha + \beta$ és $\alpha\beta$ egész. Ekkor $s_n = \alpha^n + \beta^n$ egész együtthatós lineáris rekurziót elégít ki egész kezdőértékekkel, tehát egész. Ha még $\abs{\beta} \lt 1$ is teljesül, akkor $\alpha^n$ nagyon közel van az $s_n$ egészhez, és az $s_n$ tulajdonságai (maradékai) a rekurzióból indukcióval kiolvashatók.</p>
+</div>
+
+<h2>Gyakori hibák</h2>
+<div class="box warn" data-title="előjel a karakterisztikus egyenletben">
+  <p>Az $a_{n+2} = p\,a_{n+1} + q\,a_n$ rekurzióhoz az $x^2 = px + q$, azaz $x^2 - px - q = 0$ egyenlet tartozik, <em>nem</em> az $x^2 + px + q = 0$. Az $a_{n+2} = 5a_{n+1} - 6a_n$ esetén tehát $x^2 - 5x + 6 = 0$. Ha bizonytalan vagy, helyettesítsd be az $a_n = x^n$ sorozatot, és úgy vezesd le.</p>
+</div>
+<div class="box warn" data-title="eltolt indexek">
+  <p>Ha a sorozat $a_1$-gyel kezdődik, az $A$, $B$ együtthatók mások lesznek, mint $a_0$-tól indexelve. Vagy írd fel a rendszert az $n = 1, 2$ indexekre ($A\alpha + B\beta = a_1$, $A\alpha^2 + B\beta^2 = a_2$), vagy számold vissza a rekurzióval az $a_0$ tagot. A végén mindig ellenőrizz egy harmadik tagot!</p>
+</div>
+<div class="box warn" data-title="kétszeres gyöknél nem elég az $Ar^n + Br^n$">
+  <p>Kétszeres gyök esetén az $A r^n + B r^n = (A + B)r^n$ alak valójában egyetlen paramétert tartalmaz, ezzel két kezdőérték általában nem érhető el. Az $n r^n$ alapmegoldás nélkül a képlet hibás.</p>
+</div>
+<div class="box warn" data-title="inhomogén rekurzió: a sorrend">
+  <p>A kezdőfeltételeket az <em>összes</em> megoldásra, vagyis a partikuláris és a homogén rész összegére kell felírni. Hibás, ha előbb a homogén részt illesztjük a kezdőértékekhez, és utána adjuk hozzá a partikuláris megoldást. Ha pedig a próbált alak (például állandó) megoldja a homogén részt, akkor ellentmondásra jutunk ($K = K + 1$): ilyenkor szorozzunk $n$-nel, kétszeres gyöknél szükség esetén $n^2$-tel. Az $a_{n+1} = a_n + 1$ rekurzióban például az állandó próba nem működik, de az $u_n = n$ igen.</p>
+</div>
+<div class="box warn" data-title="minta helyett bizonyítás">
+  <p>Ha egy képlet az első öt tagra egyezik, az még nem bizonyítás. Ha azonban <em>belátjuk</em>, hogy a képlet kielégíti a (másodrendű) rekurziót, és az első <em>két</em> tagra egyezik, akkor az egyértelműségi lemma szerint ez már teljes bizonyítás.</p>
+</div>
+
+<h2>Feladatok</h2>
+
+<div class="exercise" data-difficulty="1">
+  <p>Legyen $a_0 = 1$, $a_1 = 4$ és $a_{n+2} = 5a_{n+1} - 6a_n$. Adj explicit képletet $a_n$-re, és számítsd ki $a_{10}$ értékét!</p>
+  <div class="check" data-answer="117074" data-label="$a_{10} =$"></div>
+  <details class="solution">
+    <p>A karakterisztikus egyenlet $x^2 - 5x + 6 = 0$, a gyökök $3$ és $2$, így $a_n = A\cdot 3^n + B\cdot 2^n$. A kezdőértékekből $A + B = 1$, $3A + 2B = 4$, ahonnan $A = 2$, $B = -1$:
+    $$a_n = 2\cdot 3^n - 2^n.$$
+    Ellenőrzés: $a_2 = 5 \cdot 4 - 6 = 14 = 18 - 4$. ✓ Végül $a_{10} = 2 \cdot 59\,049 - 1024 = 117\,074$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="1">
+  <p>Legyen $a_0 = 2$, $a_1 = 3$ és $a_{n+2} = 6a_{n+1} - 9a_n$. Add meg $a_n$ explicit képletét! Mennyi $a_5$?</p>
+  <div class="check" data-answer="-729" data-label="$a_5 =$"></div>
+  <details class="solution">
+    <p>A karakterisztikus egyenlet $x^2 - 6x + 9 = (x - 3)^2 = 0$, kétszeres gyök: $r = 3$. Így $a_n = (A + Bn)\,3^n$, ahol $A = a_0 = 2$ és $3(A + B) = a_1 = 3$, azaz $B = -1$:
+    $$a_n = (2 - n)\,3^n.$$
+    Ellenőrzés: $a_2 = 6 \cdot 3 - 9 \cdot 2 = 0 = (2 - 2)\cdot 9$. ✓ Tehát $a_5 = -3 \cdot 243 = -729$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="1">
+  <p>Melyik sorozat elégíti ki az $a_{n+2} = a_{n+1} + 6a_n$ rekurziót? (Több válasz is helyes lehet.)</p>
+  <ul class="mc">
+    <li data-correct>$a_n = 3^n$</li>
+    <li data-correct>$a_n = (-2)^n$</li>
+    <li>$a_n = 2^n$</li>
+    <li data-correct>$a_n = 3^n + 5\cdot(-2)^n$</li>
+    <li>$a_n = n \cdot 3^n$</li>
+    <li>$a_n = 3^n + 1$</li>
+  </ul>
+  <details class="solution">
+    <p>A karakterisztikus egyenlet $x^2 - x - 6 = (x - 3)(x + 2) = 0$, a gyökök $3$ és $-2$. A tétel szerint a megoldások pontosan az $A\cdot 3^n + B\cdot(-2)^n$ sorozatok. Ilyen az első ($A = 1$, $B = 0$), a második ($A = 0$, $B = 1$) és a negyedik ($A = 1$, $B = 5$). A $2^n$ nem jó, mert a $2$ nem gyök ($4 \ne 2 + 6$). Az $n \cdot 3^n$ csak kétszeres gyök esetén volna megoldás: $n = 0$-ra $a_2 = 18$, de $a_1 + 6a_0 = 3$. A $3^n + 1$ sem jó: $a_0 = 2$, $a_1 = 4$, $a_2 = 10$, de $a_1 + 6a_0 = 16 \ne 10$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="1">
+  <p>Legyen $a_0 = 5$ és $a_{n+1} = 3a_n - 2$. Add meg $a_n$ explicit képletét! Mennyi $a_6$?</p>
+  <div class="check" data-answer="2917" data-label="$a_6 =$"></div>
+  <details class="solution">
+    <p>A fixpont: $K = 3K - 2$, azaz $K = 1$. Ekkor $a_{n+1} - 1 = 3(a_n - 1)$, tehát $a_n - 1 = 3^n(a_0 - 1) = 4\cdot 3^n$, és
+    $$a_n = 4 \cdot 3^n + 1.$$
+    Ellenőrzés: $a_1 = 13 = 3 \cdot 5 - 2$. ✓ Így $a_6 = 4 \cdot 729 + 1 = 2917$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="csempézés">
+  <p>Egy $1 \times n$-es csíkot $1 \times 1$-es piros, $1 \times 1$-es kék és $1 \times 2$-es fehér lapokkal fedünk le. Jelölje $c_n$ a lefedések számát ($c_0 = 1$). Írj fel rekurziót $c_n$-re, add meg az explicit képletét, és számítsd ki $c_8$ értékét!</p>
+  <div class="check" data-answer="985" data-label="$c_8 =$"></div>
+  <details class="hint"><p>Mi lehet a jobb szélső lap? A karakterisztikus gyökök $1 \pm \sqrt2$.</p></details>
+  <details class="solution">
+    <p>A jobb szélső lap piros vagy kék $1 \times 1$-es lap (a maradék $1 \times (n-1)$-es), vagy egy $1 \times 2$-es lap (a maradék $1 \times (n-2)$-es). Így $n \ge 2$-re
+    $$c_n = 2c_{n-1} + c_{n-2},\qquad c_0 = 1,\ c_1 = 2.$$
+    A tagok: $1, 2, 5, 12, 29, 70, 169, 408, 985$, tehát $c_8 = 985$.</p>
+    <p>A karakterisztikus egyenlet $x^2 - 2x - 1 = 0$, a gyökök $1 \pm \sqrt2$. A $c_n = A(1 + \sqrt2)^n + B(1 - \sqrt2)^n$ alakba helyettesítve $A + B = 1$ és $(A + B) + \sqrt2\,(A - B) = 2$, azaz $A - B = \frac{1}{\sqrt2}$. Innen
+    $$\begin{aligned}A &= \frac{2 + \sqrt2}{4} = \frac{1 + \sqrt2}{2\sqrt2},\\ B &= \frac{2 - \sqrt2}{4} = -\frac{1 - \sqrt2}{2\sqrt2},\end{aligned}$$
+    vagyis
+    $$c_n = \frac{(1 + \sqrt2)^{n+1} - (1 - \sqrt2)^{n+1}}{2\sqrt2}.$$
+    Ellenőrzés: $n = 1$-re $\frac{(3 + 2\sqrt2) - (3 - 2\sqrt2)}{2\sqrt2} = 2$. ✓ (Ezek eggyel eltolva a <em>Pell-számok</em>: $c_n = P_{n+1}$, ahol $P_0 = 0$, $P_1 = 1$, $P_{n+2} = 2P_{n+1} + P_n$.)</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Legyen $a_0 = 0$ és $a_{n+1} = 3a_n + 2^n$. Add meg $a_n$ explicit képletét! Mennyi $a_7$?</p>
+  <div class="check" data-answer="2059" data-label="$a_7 =$"></div>
+  <details class="hint"><p>Partikuláris megoldást $K\cdot 2^n$ alakban keress (a $2$ nem gyöke a homogén rész $x = 3$ karakterisztikus egyenletének).</p></details>
+  <details class="solution">
+    <p>A $K \cdot 2^n$ próbát behelyettesítve $K \cdot 2^{n+1} = 3K\cdot 2^n + 2^n$, $2^n$-nel osztva $2K = 3K + 1$, $K = -1$. A homogén rész ($h_{n+1} = 3h_n$) megoldásai $C \cdot 3^n$, így $a_n = C\cdot 3^n - 2^n$. Az $a_0 = 0$ feltételből $C = 1$:
+    $$a_n = 3^n - 2^n.$$
+    Ez éppen a lecke bevezetőjében szereplő sorozat! Valóban, $3^{n+1} - 2^{n+1} = 3(3^n - 2^n) + 2^n$, és a $3^n - 2^n$ az $a_{n+2} = 5a_{n+1} - 6a_n$ rekurziót is kielégíti. Végül $a_7 = 2187 - 128 = 2059$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="klasszikus">
+  <p>Bizonyítsd be, hogy minden $n \ge 0$ egészre a $(3 + \sqrt5)^n + (3 - \sqrt5)^n$ szám egész, és osztható $2^n$-nel! Következtesd ki ebből, hogy $n \ge 1$-re a $(3 + \sqrt5)^n$-nél nagyobb legkisebb egész szám is osztható $2^n$-nel. Mennyi ez a szám $n = 5$-re?</p>
+  <div class="check" data-answer="3936"></div>
+  <details class="hint"><p>A $3 \pm \sqrt5$ számok összege $6$, szorzata $4$. Milyen rekurziót elégít ki az $s_n$ összeg?</p></details>
+  <details class="solution">
+    <p>A $3 \pm \sqrt5$ számok az $x^2 - 6x + 4 = 0$ egyenlet gyökei, így $s_n = (3 + \sqrt5)^n + (3 - \sqrt5)^n$ kielégíti az
+    $$s_{n+2} = 6s_{n+1} - 4s_n$$
+    rekurziót, ahol $s_0 = 2$ és $s_1 = 6$. Tehát minden $s_n$ egész. Indukcióval (két kezdő esettel) belátjuk, hogy $2^n \mid s_n$. $n = 0$: $1 \mid 2$. $n = 1$: $2 \mid 6$. Ha $2^n \mid s_n$ és $2^{n+1} \mid s_{n+1}$, akkor
+    $$s_{n+2} = 2\cdot 3\cdot s_{n+1} - 4 s_n,$$
+    ahol az első tag osztható $2 \cdot 2^{n+1} = 2^{n+2}$-nel, a második $4 \cdot 2^n = 2^{n+2}$-nel. Így $2^{n+2} \mid s_{n+2}$.</p>
+    <p>Mivel $2 \lt \sqrt5 \lt 3$, ezért $0 \lt 3 - \sqrt5 \lt 1$, és $n \ge 1$-re $0 \lt (3 - \sqrt5)^n \lt 1$. Így $s_n - 1 \lt (3 + \sqrt5)^n \lt s_n$, tehát a $(3 + \sqrt5)^n$-nél nagyobb legkisebb egész éppen $s_n$, és ez osztható $2^n$-nel. A rekurzióval $s_2 = 28$, $s_3 = 144$, $s_4 = 752$, $s_5 = 3936 = 2^5 \cdot 123$. Valóban, $(3 + \sqrt5)^5 \approx 3935{,}74$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="oszthatóság">
+  <p>Bizonyítsd be, hogy $5 \mid F_n$ pontosan akkor teljesül, ha $5 \mid n$!</p>
+  <details class="hint"><p>Használd az összeadási képletet $m = 5$-tel: fejezd ki $F_{n+5}$-öt $F_n$-nel és $F_{n+1}$-gyel!</p></details>
+  <details class="solution">
+    <p>Az összeadási képlet $m = 5$-re: $F_{n+5} = F_4F_n + F_5F_{n+1} = 3F_n + 5F_{n+1}$. Tehát $F_{n+5} - 3F_n$ osztható $5$-tel, így $5 \mid F_{n+5}$ pontosan akkor, ha $5 \mid 3F_n$, és mivel $\lnko(3;\,5) = 1$, ez pontosan akkor, ha $5 \mid F_n$.</p>
+    <p>Az $5$-tel való oszthatóság tehát csak az index $5$-ös maradékától függ (ezt az $n \to n + 5$ lépés ismételt alkalmazása mutatja). Az $F_0, F_1, F_2, F_3, F_4 = 0, 1, 1, 2, 3$ számok közül csak $F_0$ osztható $5$-tel. Így $5 \mid F_n$ pontosan akkor, ha $n$ ugyanazt a maradékot adja $5$-tel osztva, mint a $0$, azaz ha $5 \mid n$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="Lucas-számok">
+  <p>A <em>Lucas-számok</em>: $L_0 = 2$, $L_1 = 1$, $L_{n+2} = L_{n+1} + L_n$. Bizonyítsd be, hogy $L_n = \varphi^n + \psi^n$, és ennek segítségével lásd be, hogy
+  $$F_{2n} = F_n L_n \quad\text{és}\quad L_n^2 - 5F_n^2 = 4(-1)^n.$$
+  Mennyi $L_{10}$? (Ellenőrzésként: $F_{10} = 55$, $F_{20} = 6765$.)</p>
+  <div class="check" data-answer="123" data-label="$L_{10} =$"></div>
+  <details class="solution">
+    <p>A $\varphi^n + \psi^n$ sorozat két mértani megoldás összege, így kielégíti a Fibonacci-rekurziót. A kezdőértékei $\varphi^0 + \psi^0 = 2$ és $\varphi + \psi = 1$, tehát az egyértelműségi lemma szerint azonos az $(L_n)$ sorozattal.</p>
+    <p>A Binet-képlettel
+    $$\begin{aligned}F_n L_n &= \frac{(\varphi^n - \psi^n)(\varphi^n + \psi^n)}{\sqrt5}\\ &= \frac{\varphi^{2n} - \psi^{2n}}{\sqrt5} = F_{2n},\end{aligned}$$
+    és
+    $$\begin{aligned}L_n^2 - 5F_n^2 &= (\varphi^n + \psi^n)^2 - (\varphi^n - \psi^n)^2\\ &= 4(\varphi\psi)^n = 4(-1)^n.\end{aligned}$$
+    A Lucas-számok: $2, 1, 3, 4, 7, 11, 18, 29, 47, 76, 123$, tehát $L_{10} = 123$. Valóban, $F_{10}L_{10} = 55 \cdot 123 = 6765 = F_{20}$, és $123^2 - 5 \cdot 55^2 = 15\,129 - 15\,125 = 4$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="csempézés, klasszikus">
+  <p>Hányféleképpen fedhető le egy $3 \times 10$-es téglalap $1 \times 2$-es dominókkal? Általában: add meg a $3 \times n$-es téglalap dominós lefedéseinek $f_n$ számára vonatkozó rekurziót!</p>
+  <div class="check" data-answer="571"></div>
+  <details class="hint"><p>Páratlan $n$-re $f_n = 0$ (miért?). Vezesd be a $3 \times n$-es téglalapból a bal felső sarokmező elhagyásával kapott alakzat $g_n$ lefedésszámát is, és írj fel két összefüggést $f_n$, $g_n$ között!</p></details>
+  <details class="solution">
+    <p>Ha $n$ páratlan, a mezők száma, $3n$, páratlan, így nincs lefedés. Legyen $g_n$ a $3 \times n$-es téglalap bal felső sarokmezőjének elhagyásával kapott alakzat lefedéseinek száma. Tükrözéssel ugyanennyi lefedése van a bal alsó sarokmező nélküli alakzatnak is. Legyen $f_0 = 1$, $f_1 = 0$, $g_0 = 0$, $g_1 = 1$.</p>
+    <p><strong>$f_n$.</strong> Nézzük a teljes téglalap bal szélső oszlopát! Ha a felső két mezőjét egy álló dominó fedi, akkor az alsó mezőt csak egy fekvő dominó fedheti, és a maradék egy $3 \times (n-1)$-es téglalap, amelynek bal alsó sarokmezője hiányzik: $g_{n-1}$ lehetőség. Az alsó két mezőt fedő álló dominó tükörképe ennek: ismét $g_{n-1}$. Ha az oszlopban nincs álló dominó, akkor három fekvő dominó fedi az első két oszlopot: $f_{n-2}$ lehetőség. Tehát $f_n = f_{n-2} + 2g_{n-1}$.</p>
+    <p><strong>$g_n$.</strong> A bal felső sarok hiányzik, az első oszlopban a középső és az alsó mező szabad. Ha ezeket egy álló dominó fedi, a maradék teljes $3 \times (n-1)$-es: $f_{n-1}$. Különben mindkettőt fekvő dominó fedi, és ekkor a második oszlop felső mezőjét csak egy fekvő dominó fedheti, amely a harmadik oszlopba nyúlik. A maradék egy $3 \times (n-2)$-es téglalap hiányzó bal felső sarokkal: $g_{n-2}$. Tehát $g_n = f_{n-1} + g_{n-2}$. Mindkét összefüggés $n \ge 2$-re érvényes a megadott $f_0$, $f_1$, $g_0$, $g_1$ értékekkel (például $f_2 = f_0 + 2g_1 = 3$ és $g_2 = f_1 + g_0 = 0$ helyes).</p>
+    <p><strong>$g$ kiküszöbölése.</strong> Legyen $n \ge 4$. Az első összefüggésből $2g_{n-1} = f_n - f_{n-2}$, és ugyanígy $2g_{n-3} = f_{n-2} - f_{n-4}$. A második összefüggés kétszerese $(n-1)$-re: $2g_{n-1} = 2f_{n-2} + 2g_{n-3}$, azaz
+    $$\begin{gathered}f_n - f_{n-2} = 2f_{n-2} + f_{n-2} - f_{n-4},\\ f_n = 4f_{n-2} - f_{n-4}.\end{gathered}$$
+    Ez $n \ge 4$-re érvényes, így a $\gamma_k = f_{2k}$ sorozatra $k \ge 2$-re $\gamma_{k} = 4\gamma_{k-1} - \gamma_{k-2}$, ahol $\gamma_0 = 1$, $\gamma_1 = f_2 = 3$. A tagok: $1, 3, 11, 41, 153, 571$, tehát a $3 \times 10$-es téglalapnak $\gamma_5 = 571$ lefedése van.</p>
+    <p>Explicit képlet: a karakterisztikus gyökök $2 \pm \sqrt3$, és a kezdőértékekből
+    $$\begin{aligned}f_{2k} = \tfrac16\big[&(3 + \sqrt3)(2 + \sqrt3)^k\\ &+ (3 - \sqrt3)(2 - \sqrt3)^k\big].\end{aligned}$$</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="IMO 1981/3">
+  <p>Határozd meg $m^2 + n^2$ legnagyobb értékét, ha $m$ és $n$ az $1, 2, \ldots, 1981$ számok közül valók, és
+  $$\left(n^2 - mn - m^2\right)^2 = 1.$$</p>
+  <div class="check" data-answer="3524578"></div>
+  <details class="hint"><p>Lásd be, hogy $n \ge m$, és ha $n \gt m$, akkor az $(n - m;\,m)$ pár is megoldás. Merre vezet ez a „leszállás”?</p></details>
+  <details class="solution">
+    <p>Az $(m;\,n)$ párt nevezzük jónak, ha $m$, $n$ pozitív egész és $n^2 - mn - m^2 = \pm 1$.</p>
+    <p><strong>1. Egy jó párban $n \ge m$.</strong> Ha $n \lt m$ volna, akkor $n - m \le -1$ miatt $n^2 - mn - m^2 = n(n - m) - m^2 \le -n - m^2 \le -2$, ami nem lehet $\pm1$.</p>
+    <p><strong>2. Leszállás.</strong> Ha $n = m$, akkor $-m^2 = \pm1$, azaz $m = n = 1$. Ha $n \gt m$, legyen $m' = n - m \ge 1$, $n' = m$. Ekkor
+    $$\begin{aligned}&n'^2 - n'm' - m'^2\\ &\quad= m^2 - m(n - m) - (n - m)^2\\ &\quad= -(n^2 - mn - m^2),\end{aligned}$$
+    tehát $(m';\,n')$ is jó pár, és $m' + n' = n \lt m + n$. A pozitív egészek összege nem csökkenhet a végtelenségig, így véges sok lépés után eljutunk az $n = m$ esethez, azaz az $(1;\,1)$ párhoz.</p>
+    <p><strong>3. Visszafelé.</strong> A lépés megfordítása $(m';\,n') \mapsto (n';\,m' + n')$, és ugyanez a számolás mutatja, hogy jó párt jó párba visz. Az $(1;\,1)$-ből indulva az $(1;\,1), (1;\,2), (2;\,3), (3;\,5), \ldots$ párokat kapjuk: a jó párok pontosan a szomszédos Fibonacci-számokból álló $(F_k;\,F_{k+1})$ párok ($k \ge 1$).</p>
+    <p><strong>4. A maximum.</strong> A Fibonacci-számok: $\ldots, 610, 987, 1597, 2584$, és $2584 \gt 1981$. A legnagyobb megengedett pár tehát $(987;\,1597)$, és
+    $$\begin{aligned}m^2 + n^2 &= 987^2 + 1597^2\\ &= 974\,169 + 2\,550\,409\\ &= 3\,524\,578.\end{aligned}$$
+    (A kidolgozott példa azonossága szerint ez $F_{16}^2 + F_{17}^2 = F_{33}$.) Megjegyzés: $n^2 - mn - m^2 = \pm 1$ lényegében a Cassini-azonosság, ezért nem meglepő, hogy éppen Fibonacci-számok jönnek ki.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="erős oszthatóság">
+  <p>Bizonyítsd be, hogy minden pozitív egész $m$, $n$ esetén teljesül a következő egyenlőség:
+  $$\lnko(F_m;\,F_n) = F_{\lnko(m;\,n)}.$$
+  Mennyi $\lnko(F_{60};\,F_{84})$?</p>
+  <div class="check" data-answer="144"></div>
+  <details class="hint"><p>Először lásd be, hogy $\lnko(F_n;\,F_{n+1}) = 1$. Utána az összeadási képlettel mutasd meg, hogy $m \gt n$ esetén $\lnko(F_m;\,F_n) = \lnko(F_{m-n};\,F_n)$, és használd az euklideszi algoritmust az indexekre!</p></details>
+  <details class="solution">
+    <p><strong>1. Szomszédos tagok relatív prímek.</strong> Mivel $F_{n+1} = F_n + F_{n-1}$, ezért $\lnko(F_{n+1};\,F_n) = \lnko(F_n;\,F_{n-1})$. Ezt ismételve $\lnko(F_{n+1};\,F_n) = \lnko(F_1;\,F_0) = \lnko(1;\,0) = 1$.</p>
+    <p><strong>2. Egy segédállítás.</strong> Ha $\lnko(a;\,c) = 1$, akkor $\lnko(ab;\,c) = \lnko(b;\,c)$. Valóban, $b$ és $c$ minden közös osztója osztja $ab$-t és $c$-t. Fordítva, ha $d \mid ab$ és $d \mid c$, akkor $\lnko(d;\,a)$ osztja $\lnko(c;\,a) = 1$-et, így $d$ és $a$ relatív prímek, és $d \mid ab$ miatt $d \mid b$.</p>
+    <p><strong>3. Az indexek kivonása.</strong> Legyen $m \gt n \ge 1$ és $r = m - n \ge 1$. Az összeadási képlet ($r$ és $n$ szerepével) szerint $F_m = F_{r+n} = F_{r-1}F_n + F_rF_{n+1}$. Az első tag többszöröse $F_n$-nek, így
+    $$\begin{aligned}\lnko(F_m;\,F_n) &= \lnko(F_rF_{n+1};\,F_n)\\ &= \lnko(F_r;\,F_n),\end{aligned}$$
+    ahol az utolsó lépésben a segédállítást használtuk $a = F_{n+1}$-gyel (ez az 1. pont szerint relatív prím $F_n$-hez).</p>
+    <p><strong>4. Euklideszi algoritmus.</strong> Az $(m;\,n) \mapsto (m - n;\,n)$ lépés az indexpárt a kivonásos euklideszi algoritmus szerint alakítja, az $\lnko(F_m;\,F_n)$ értéke pedig közben nem változik. Ez az algoritmus véges sok lépésben eljut a $(d;\,d)$ párhoz, ahol $d = \lnko(m;\,n)$. Ekkor $\lnko(F_d;\,F_d) = F_d$. (Pontosabban: erős indukció $m + n$ szerint; ha $m = n$, az állítás nyilvánvaló, különben a nagyobbikat a különbségre cseréljük, ami nem változtatja sem az indexek lnko-ját, sem a Fibonacci-számok lnko-ját.)</p>
+    <p>A számpélda: $\lnko(60;\,84) = 12$, tehát $\lnko(F_{60};\,F_{84}) = F_{12} = 144$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="klasszikus">
+  <p>Bizonyítsd be, hogy az $F_1, F_2, \ldots, F_{100\,000\,000}$ Fibonacci-számok között van olyan, amely $0000$-ra végződik!</p>
+  <details class="hint"><p>Tekintsd az egymást követő tagok $10\,000$-rel vett osztási maradékaiból álló párokat! Hány különböző pár lehet? És visszafelé is egyértelmű a rekurzió?</p></details>
+  <details class="solution">
+    <p>Legyen $m = 10\,000$, és jelölje $r_n$ az $F_n$ maradékát $m$-mel osztva. Az $(r_n;\,r_{n+1})$ párok legfeljebb $m^2 = 10^8$ különbözők lehetnek. Az $n = 0, 1, \ldots, 10^8$ indexekhez $10^8 + 1$ pár tartozik, így a skatulya-elv szerint van két egyező: $(r_i;\,r_{i+1}) = (r_j;\,r_{j+1})$, ahol $0 \le i \lt j \le 10^8$.</p>
+    <p>A rekurzió visszafelé is működik: $F_{n-1} = F_{n+1} - F_n$, így $r_{n-1}$ egyértelműen meghatározható $r_n$-ből és $r_{n+1}$-ből (az $r_{n+1} - r_n$ különbség $m$-es maradéka). Ezért ha $(r_i;\,r_{i+1}) = (r_j;\,r_{j+1})$ és $i \ge 1$, akkor $(r_{i-1};\,r_i) = (r_{j-1};\,r_j)$ is teljesül. Ezt $i$-szer alkalmazva $(r_0;\,r_1) = (r_{j-i};\,r_{j-i+1})$, speciálisan $r_{j-i} = r_0 = 0$. Tehát $F_{j-i}$ osztható $10\,000$-rel, azaz $0000$-ra végződik, és $1 \le j - i \le 10^8$.</p>
+    <p>Megjegyzés: számítógéppel ellenőrizhető, hogy a legkisebb ilyen index $7500$. Ugyanez a gondolatmenet bármely $m$ modulusra működik: a Fibonacci-sorozat maradékai minden $m$-re tisztán periodikusak, és minden pozitív egész $m$-hez van olyan $F_n$ ($n \ge 1$), amely osztható $m$-mel.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="klasszikus">
+  <p>Melyik számjegy áll a $\left(\sqrt2 + \sqrt3\right)^{1980}$ szám tizedes alakjában közvetlenül a tizedesvessző előtt, és melyik közvetlenül utána?</p>
+  <div class="check" data-answer="7" data-label="előtte:"></div>
+  <div class="check" data-answer="9" data-label="utána:"></div>
+  <details class="hint"><p>$\left(\sqrt2 + \sqrt3\right)^2 = 5 + 2\sqrt6$. Használd a konjugált trükköt az $5 \pm 2\sqrt6$ számokkal, és vizsgáld a kapott sorozat utolsó jegyét!</p></details>
+  <details class="solution">
+    <p>Mivel $\left(\sqrt2 + \sqrt3\right)^2 = 5 + 2\sqrt6$, a vizsgált szám $(5 + 2\sqrt6)^{990}$. Az $5 \pm 2\sqrt6$ számok összege $10$, szorzata $25 - 24 = 1$, így az $s_k = (5 + 2\sqrt6)^k + (5 - 2\sqrt6)^k$ sorozat kielégíti az
+    $$s_{k+2} = 10s_{k+1} - s_k,\qquad s_0 = 2,\ s_1 = 10$$
+    rekurziót. Tehát minden $s_k$ egész.</p>
+    <p><strong>A konjugált kicsi.</strong> Mivel $2\sqrt6 \gt 4$, ezért $5 + 2\sqrt6 \gt 9$, és
+    $$0 \lt 5 - 2\sqrt6 = \frac{1}{5 + 2\sqrt6} \lt \frac19.$$
+    Továbbá $9^{10} = 3\,486\,784\,401 \gt 10^9$, így $9^{990} = (9^{10})^{99} \gt 10^{891}$, és
+    $$0 \lt (5 - 2\sqrt6)^{990} \lt 9^{-990} \lt 10^{-891}.$$
+    (Vigyázat: az $\frac1{10}$-es felső becslés itt nem volna igaz, mert $5 + 2\sqrt6 \approx 9{,}899 \lt 10$.) Ezért
+    $$\begin{aligned}&(5 + 2\sqrt6)^{990}\\ &\quad= s_{990} - (5 - 2\sqrt6)^{990}\\ &\quad= (s_{990} - 1) + 0{,}999\ldots9\ldots,\end{aligned}$$
+    ahol a törtrész $1 - (5 - 2\sqrt6)^{990} \gt 1 - 10^{-891}$, tehát a tizedesvessző után legalább $891$ darab $9$-es jegy áll. A vessző utáni első jegy tehát $9$, a vessző előtti utolsó jegy pedig $s_{990} - 1$ utolsó jegye.</p>
+    <p><strong>Az $s_k$ utolsó jegye.</strong> A rekurzióból $s_{k+2} = 10s_{k+1} - s_k$, tehát $s_{k+2} + s_k$ osztható $10$-zel: $s_{k+2}$ utolsó jegye a $-s_k$ maradékából adódik. $s_0 = 2$ után $s_2 = 98$ (utolsó jegye $8$), $s_4$ utolsó jegye $2$, $s_6$-é $8$, és így tovább: $s_{2j}$ utolsó jegye $2$, ha $j$ páros, és $8$, ha $j$ páratlan. Mivel $990 = 2 \cdot 495$ és $495$ páratlan, $s_{990}$ utolsó jegye $8$, így $s_{990} - 1$ utolsó jegye $7$.</p>
+    <p>A válasz: a tizedesvessző előtt $7$, utána $9$ áll.</p>
+  </details>
+</div>
+
+<h2>Összefoglalás</h2>
+<div class="box summary">
+  <ul>
+    <li>Az $a_{n+2} = p\,a_{n+1} + q\,a_n$ rekurzió megoldásait a két kezdőérték egyértelműen meghatározza, és a megoldások lineáris kombinációja is megoldás.</li>
+    <li>Az $x^n$ mértani sorozat pontosan akkor megoldás, ha $x$ gyöke az $x^2 - px - q = 0$ <strong>karakterisztikus egyenletnek</strong>.</li>
+    <li><strong>Két különböző gyök</strong> ($\alpha \ne \beta$, akár komplex): $a_n = A\alpha^n + B\beta^n$. <strong>Kétszeres gyök</strong> ($r$): $a_n = (A + Bn)\,r^n$. Az $A$, $B$ együtthatókat a kezdőértékekből kapott lineáris egyenletrendszer adja.</li>
+    <li><strong>Binet-képlet:</strong> $F_n = \dfrac{\varphi^n - \psi^n}{\sqrt5}$, ahol $\varphi, \psi = \dfrac{1 \pm \sqrt5}{2}$. A képlet egészértékűségét a rekurzió garantálja, és $F_n$ a $\varphi^n/\sqrt5$-höz legközelebbi egész.</li>
+    <li><strong>Inhomogén eset:</strong> összes megoldás = egy partikuláris megoldás + a homogén rész összes megoldása. Az $a_{n+1} = c\,a_n + d$ esetben a fixponttal eltolt sorozat mértani; a próbált alakot $n$-nel szorozzuk, ha az maga is megoldja a homogén részt.</li>
+    <li>Visszafelé: $\alpha^n + \beta^n$ egész együtthatós rekurziót elégít ki, ha $\alpha + \beta$ és $\alpha\beta$ egész. Ez a <strong>konjugált trükk</strong> alapja a $(2 + \sqrt3)^n$ típusú feladatokban.</li>
+    <li>Komplex gyökök esetén a sorozat rezeg. Ha a gyök abszolút értéke $1$, és valamelyik hatványa $1$, a sorozat periodikus.</li>
+    <li>Fibonacci-oszthatóság: $F_{m+n} = F_{m-1}F_n + F_mF_{n+1}$, ebből $F_m \mid F_{km}$ és $\lnko(F_m;\,F_n) = F_{\lnko(m;\,n)}$.</li>
+  </ul>
+</div>
+
+</main>
+</body>
+</html>
