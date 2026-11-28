@@ -1,0 +1,722 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A koszinusztétel</title>
+<link rel="stylesheet" href="../../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../vendor/jsxgraph/jsxgraph.css">
+<link rel="stylesheet" href="../../assets/css/main.css">
+<script defer src="../../vendor/katex/katex.min.js"></script>
+<script defer src="../../vendor/katex/contrib/auto-render.min.js"></script>
+<script defer src="../../vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../../curriculum/curriculum.js"></script>
+<script defer src="../../assets/js/app.js"></script>
+</head>
+<body data-lesson="5-geometria-04">
+<main class="lesson">
+
+<h1>A koszinusztétel</h1>
+<p class="lead">Pitagorasz tétele csak derékszögű háromszögre érvényes. A koszinusztétel minden háromszögre megmondja, hogyan függ a harmadik oldal a másik kettőtől és az általuk bezárt szögtől. Vektorokkal két sorban bebizonyítjuk, majd eszközt kovácsolunk belőle a háromszögek megoldásához, a szögek típusának eldöntéséhez, a paralelogramma átlóihoz, a súlyvonal és a szögfelező hosszához, és levezetjük a Héron-képletet is.</p>
+
+<h2>Miért érdekes?</h2>
+<p>Egy hegy két oldalán lévő $A$ és $B$ pont között alagutat akarnak fúrni. A hegy miatt az $AB$ távolság közvetlenül nem mérhető, de van egy $P$ pont, ahonnan mindkettő látszik: lemérhető $PA = 850$&nbsp;m, $PB = 1120$&nbsp;m, és a két irány szöge, $\angle APB = 67{,}5^\circ$. Milyen hosszú lesz az alagút?</p>
+<p>A háromszögek egybevágóságánál tanultuk, hogy két oldal és a közbezárt szög <em>egyértelműen</em> meghatározza a háromszöget – tehát $AB$ is egy jól meghatározott szám. A szinusztétel azonban itt nem segít közvetlenül: abban minden oldal mellett a vele <em>szemközti</em> szög szerepel, nekünk pedig egyetlen olyan pár sincs, amelyben az oldalt és a vele szemközti szöget is ismernénk. Ugyanez a helyzet, ha mindhárom oldal adott, és a szögeket keressük. Hiányzik egy olyan összefüggés, amely <strong>három oldalt és egy szöget</strong> köt össze. Ez a koszinusztétel.</p>
+<p>Egy kísérlet is rávezet: ha két oldalt, $a$-t és $b$-t rögzítjük, és a köztük lévő $\gamma$ szöget növeljük, a harmadik oldal egyre hosszabb lesz. $\gamma = 90^\circ$-nál éppen $c^2 = a^2 + b^2$; hegyesszögnél $c^2$ ennél kisebb, tompaszögnél nagyobb. A koszinusztétel pontosan megmondja, <em>mennyivel</em>.</p>
+
+<h2>Jelölések és amit felhasználunk</h2>
+<p>Az $ABC$ háromszögben a szokásos módon $a = BC$, $b = CA$, $c = AB$, a szögek $\alpha$ (az $A$ csúcsnál), $\beta$ (a $B$-nél) és $\gamma$ (a $C$-nél). Így minden oldallal szemben az azonos nevű görög betűs szög áll, és például a $\gamma$ szöget az $a$ és a $b$ oldal fogja közre.</p>
+<p>A bizonyításokban ezeket használjuk:</p>
+<ul>
+  <li><strong>Skaláris szorzat:</strong> két vektor skaláris szorzata $\mathbf{u}\cdot\mathbf{v} = |\mathbf{u}|\,|\mathbf{v}|\cos\varphi$, ahol $\varphi$ a két vektor szöge ($0^\circ \le \varphi \le 180^\circ$). Speciálisan $\mathbf{u}\cdot\mathbf{u} = |\mathbf{u}|^2$, mert $\cos 0^\circ = 1$. A skaláris szorzás felcserélhető és az összeadásra (kivonásra) nézve disztributív, ezért a zárójelek úgy bonthatók fel, mint a számoknál. Koordinátákkal $\mathbf{u}\cdot\mathbf{v} = u_1v_1 + u_2v_2$.</li>
+  <li><strong>Szögfüggvények tetszőleges szögre</strong> (egységkör): $\cos(180^\circ - \alpha) = -\cos\alpha$, $\sin(180^\circ - \alpha) = \sin\alpha$, és mivel a $P_\alpha(\cos\alpha;\,\sin\alpha)$ pont az egységkörön van, minden szögre $\sin^2\alpha + \cos^2\alpha = 1$.</li>
+  <li>A $0^\circ$ és $180^\circ$ közötti szögeknél a koszinusz <strong>előjele</strong> eldönti a szög típusát: hegyesszögre pozitív, derékszögre $0$, tompaszögre negatív. Sőt, ezeket a szögeket a koszinuszuk <strong>egyértelműen</strong> meghatározza: az egységkör felső félkörének pontjait már az első koordinátájuk egyértelműen megadja. (A szinusszal nem így van: $\sin\alpha = \sin(180^\circ - \alpha)$.) A számológép <kbd>cos⁻¹</kbd> gombja mindig $0^\circ$ és $180^\circ$ közötti szöget ad.</li>
+  <li>A háromszög területe $T = \dfrac{ab\sin\gamma}{2}$, és a szinusztétel: $\dfrac{a}{\sin\alpha} = \dfrac{b}{\sin\beta} = \dfrac{c}{\sin\gamma} = 2R$.</li>
+</ul>
+
+<h2>A tétel és bizonyítása</h2>
+
+<div class="box thm" data-title="koszinusztétel">
+  <p>Bármely háromszögben bármelyik oldal négyzete egyenlő a másik két oldal négyzetösszegének és e két oldal, valamint az általuk közbezárt szög koszinusza kétszeres szorzatának különbségével:
+  $$c^2 = a^2 + b^2 - 2ab\cos\gamma.$$
+  Ugyanígy a másik két oldalra:
+  $$\begin{aligned}a^2 &= b^2 + c^2 - 2bc\cos\alpha,\\ b^2 &= a^2 + c^2 - 2ac\cos\beta.\end{aligned}$$</p>
+</div>
+
+<figure class="svg small">
+  <svg viewBox="0 0 300 200" role="img" aria-label="Az ABC háromszög a C csúcsból induló a és b vektorral; az A-ból B-be mutató vektor a mínusz b, a C-nél a gamma szög">
+    <polygon points="40,170 260,170 130,40" fill="var(--def-soft)" stroke="none"/>
+    <path d="M68,170 A28,28 0 0 0 55.93,146.98" fill="none" stroke="var(--fg-muted)" stroke-width="1.5"/>
+    <text x="74" y="160" font-size="15" fill="var(--fg-muted)">γ</text>
+    <line x1="40" y1="170" x2="250" y2="170" stroke="var(--blue)" stroke-width="2.5"/>
+    <polygon points="260,170 248,164 248,176" fill="var(--blue)"/>
+    <line x1="40" y1="170" x2="124" y2="50" stroke="var(--red)" stroke-width="2.5"/>
+    <polygon points="130,40 128.1,53.3 118.2,46.5" fill="var(--red)"/>
+    <line x1="260" y1="170" x2="137" y2="47" stroke="var(--green)" stroke-width="2.5"/>
+    <polygon points="130,40 142.7,44.3 134.3,52.7" fill="var(--green)"/>
+    <text x="24" y="188" font-size="16" fill="currentColor">C</text>
+    <text x="264" y="188" font-size="16" fill="currentColor">A</text>
+    <text x="124" y="30" font-size="16" fill="currentColor">B</text>
+    <text x="150" y="192" text-anchor="middle" font-size="17" fill="var(--blue)" font-weight="bold">b</text>
+    <text x="68" y="100" text-anchor="middle" font-size="17" fill="var(--red)" font-weight="bold">a</text>
+    <text x="206" y="100" font-size="17" fill="var(--green)" font-weight="bold">a − b</text>
+  </svg>
+  <figcaption>$\mathbf{a} = \vek{CB}$, $\mathbf{b} = \vek{CA}$; ekkor $\vek{AB} = \mathbf{a} - \mathbf{b}$, és a két vektor szöge éppen a háromszög $\gamma$ szöge.</figcaption>
+</figure>
+
+<div class="box proof" data-title="vektorokkal">
+  <p>Legyen $\mathbf{a} = \vek{CB}$ és $\mathbf{b} = \vek{CA}$. Ezek hossza $|\mathbf{a}| = a$ és $|\mathbf{b}| = b$, a két vektor szöge pedig a háromszög $C$ csúcsánál lévő szöge, $\gamma$. A vektorkivonás szerint
+  $$\vek{AB} = \vek{CB} - \vek{CA} = \mathbf{a} - \mathbf{b}.$$
+  Egy vektor hosszának négyzete a vektor önmagával vett skaláris szorzata, ezért
+  $$\begin{aligned}c^2 = |\mathbf{a} - \mathbf{b}|^2 &= (\mathbf{a} - \mathbf{b})\cdot(\mathbf{a} - \mathbf{b})\\ &= \mathbf{a}\cdot\mathbf{a} - 2\,\mathbf{a}\cdot\mathbf{b} + \mathbf{b}\cdot\mathbf{b}\\ &= a^2 - 2ab\cos\gamma + b^2.\end{aligned}$$
+  A második sorban a disztributivitást és a felcserélhetőséget ($\mathbf{b}\cdot\mathbf{a} = \mathbf{a}\cdot\mathbf{b}$) használtuk, a harmadikban a skaláris szorzat definícióját. A másik két alak ugyanígy adódik, ha a megfelelő csúcsból indítjuk a vektorokat.</p>
+</div>
+
+<div class="box note">
+  <p>A bizonyítás egyetlen esetszétválasztást sem igényelt: ugyanaz a számolás érvényes hegyes-, derék- és tompaszögű $\gamma$ esetén. Ez a vektoros módszer ereje. Aki a disztributivitásban bizonytalan, koordinátákkal is ellenőrizheti: ha $\mathbf{a}(a_1;\,a_2)$ és $\mathbf{b}(b_1;\,b_2)$, akkor
+  $$\begin{aligned}|\mathbf{a}-\mathbf{b}|^2 &= (a_1 - b_1)^2 + (a_2 - b_2)^2\\ &= (a_1^2 + a_2^2) + (b_1^2 + b_2^2)\\ &\quad - 2(a_1b_1 + a_2b_2),\end{aligned}$$
+  ami éppen $|\mathbf{a}|^2 + |\mathbf{b}|^2 - 2\,\mathbf{a}\cdot\mathbf{b}$.</p>
+</div>
+
+<h3>Második bizonyítás: koordinátákkal</h3>
+<p>Érdemes egy vektorok nélküli bizonyítást is látni, mert megmutatja, honnan jön a „javítótag”.</p>
+
+<figure class="svg">
+  <svg viewBox="0 0 370 205" role="img" aria-label="Koordináta-rendszer, a C csúcs az origóban, A a pozitív x tengelyen, B a második síknegyedben tompa gamma szöggel; B merőleges vetülete a T pont az x tengelyen">
+    <line x1="10" y1="160" x2="358" y2="160" stroke="var(--fg-muted)" stroke-width="1.2"/>
+    <polygon points="362,160 352,156 352,164" fill="var(--fg-muted)"/>
+    <line x1="170" y1="198" x2="170" y2="16" stroke="var(--fg-muted)" stroke-width="1.2"/>
+    <polygon points="170,12 166,22 174,22" fill="var(--fg-muted)"/>
+    <text x="352" y="178" font-size="14" fill="var(--fg-muted)" font-style="italic">x</text>
+    <text x="178" y="22" font-size="14" fill="var(--fg-muted)" font-style="italic">y</text>
+    <polygon points="170,160 330,160 115,64.7" fill="var(--def-soft)" stroke="currentColor" stroke-width="2"/>
+    <line x1="115" y1="64.7" x2="115" y2="160" stroke="var(--orange)" stroke-width="1.8" stroke-dasharray="5 4"/>
+    <polyline points="115,150 125,150 125,160" fill="none" stroke="var(--orange)" stroke-width="1.3"/>
+    <line x1="115" y1="160" x2="170" y2="160" stroke="var(--orange)" stroke-width="3"/>
+    <path d="M192,160 A22,22 0 0 0 159,141" fill="none" stroke="var(--fg-muted)" stroke-width="1.5"/>
+    <text x="188" y="142" font-size="15" fill="var(--fg-muted)">γ</text>
+    <text x="176" y="178" font-size="14" fill="currentColor">C(0; 0)</text>
+    <text x="300" y="178" font-size="14" fill="currentColor">A(<tspan font-style="italic">b</tspan>; 0)</text>
+    <text x="8" y="54" font-size="14" fill="currentColor">B(<tspan font-style="italic">a</tspan> cos γ; <tspan font-style="italic">a</tspan> sin γ)</text>
+    <text x="106" y="178" font-size="14" fill="var(--orange)">T</text>
+    <text x="122" y="122" font-size="16" fill="currentColor" font-style="italic">a</text>
+    <text x="250" y="152" font-size="16" fill="currentColor" font-style="italic">b</text>
+    <text x="230" y="104" font-size="16" fill="currentColor" font-style="italic">c</text>
+  </svg>
+  <figcaption>Tompa $\gamma$ esetén $\cos\gamma \lt 0$, ezért $B$ a $C$-től balra van: a narancssárga $CT$ szakasz hossza $|a\cos\gamma|$. A képlet ezt az esetet is külön vizsgálat nélkül kezeli.</figcaption>
+</figure>
+
+<div class="box proof" data-title="koordinátákkal">
+  <p>Helyezzük el a háromszöget úgy, hogy $C$ az origóba, $A$ a pozitív $x$ tengelyre kerüljön, $B$ pedig a felső félsíkba. Ekkor $A(b;\,0)$. A $CB$ szakasz hossza $a$, és a $CB$ félegyenes az $x$ tengely pozitív felével $\gamma$ szöget zár be, ezért a forgásszögek szögfüggvényeinek definíciója szerint $B(a\cos\gamma;\,a\sin\gamma)$ – akkor is, ha $\gamma$ tompaszög. A két pont távolságának képletével:
+  $$\begin{aligned}c^2 &= (a\cos\gamma - b)^2 + (a\sin\gamma)^2\\ &= a^2\cos^2\gamma - 2ab\cos\gamma + b^2\\ &\quad + a^2\sin^2\gamma\\ &= a^2(\cos^2\gamma + \sin^2\gamma)\\ &\quad + b^2 - 2ab\cos\gamma\\ &= a^2 + b^2 - 2ab\cos\gamma.\end{aligned}$$</p>
+</div>
+
+<h3>Pitagorasz tételének általánosítása</h3>
+<p>Ha $\gamma = 90^\circ$, akkor $\cos\gamma = 0$, és a tétel éppen $c^2 = a^2 + b^2$: <strong>a Pitagorasz-tétel a koszinusztétel speciális esete.</strong> A $-2ab\cos\gamma$ tag a „javítás”, amely megmutatja, mennyivel tér el $c^2$ a derékszögű esettől:</p>
+<ul>
+  <li>hegyes $\gamma$ esetén $\cos\gamma \gt 0$, a javítótag negatív, tehát $c^2 \lt a^2 + b^2$;</li>
+  <li>tompa $\gamma$ esetén $\cos\gamma \lt 0$, a javítótag pozitív, tehát $c^2 \gt a^2 + b^2$.</li>
+</ul>
+<p>A második bizonyítás ábrája a javítótag geometriai jelentését is mutatja: $a\cos\gamma$ a $CB$ oldal (előjeles) merőleges vetülete a $CA$ egyenesére, így $2ab\cos\gamma = 2\cdot b\cdot(a\cos\gamma)$ egy olyan téglalap területének kétszerese, amelynek oldalai $b$ és ez a vetület.</p>
+
+<p>Az alábbi ábrán $C$ rögzített; az $A$ pontot az egyenes mentén, a $B$ pontot szabadon mozgathatod. Figyeld a javítótag előjelét és a narancssárga vetületet!</p>
+
+<figure class="geo" data-bbox="-4.5,5.5,8.5,-4.3" data-hint="Húzd a B pontot (és az A-t a vízszintes egyenesen)! Figyeld, mikor lesz a 2ab·cos γ negatív.">
+  <script type="text/geo">
+    const f = (x, k) => x.toFixed(k).replace('.', ',').replace('-', '−');
+    const Cp = b.create('point', [0, 0], {name: 'C', fixed: true, color: C.gray, label: {offset: [-14, -12]}});
+    const track = b.create('segment', [[0.8, 0], [8, 0]], {visible: false, fixed: true});
+    const A = b.create('glider', [6, 0, track], {name: 'A', label: {offset: [6, -12]}});
+    const B = b.create('point', [2.0, 3.6], {name: 'B'});
+    B.on('drag', () => {
+      const x = Math.min(Math.max(B.X(), -4), 8), y = Math.min(Math.max(B.Y(), 0.4), 5.1);
+      if (x !== B.X() || y !== B.Y()) B.moveTo([x, y]);
+    });
+    const base = b.create('line', [Cp, A], {strokeColor: C.gray, strokeWidth: 1, dash: 2, fixed: true, highlight: false});
+    b.create('polygon', [Cp, A, B], {fillColor: C.blue, fillOpacity: 0.12, highlight: false,
+      vertices: {visible: false}, borders: {strokeColor: C.fg, strokeWidth: 2, highlight: false}});
+    const T = b.create('orthogonalprojection', [B, base], {name: 'T', size: 2, color: C.orange, label: {strokeColor: C.orange, offset: [-4, -14]}});
+    b.create('segment', [B, T], {strokeColor: C.orange, dash: 2, strokeWidth: 1.5, highlight: false});
+    b.create('segment', [Cp, T], {strokeColor: C.orange, strokeWidth: 4, highlight: false});
+    b.create('nonreflexangle', [A, Cp, B], {name: 'γ', radius: 0.6, fillColor: C.purple, strokeColor: C.purple, label: {strokeColor: C.purple, offset: [2, 2]}});
+    const g = () => [(A.X() + B.X()) / 3, (A.Y() + B.Y()) / 3];
+    const lab = (U, V, txt) => {
+      const pos = (i) => () => {
+        const m = [(U.X() + V.X()) / 2, (U.Y() + V.Y()) / 2], c = g();
+        const d = [m[0] - c[0], m[1] - c[1]], n = Math.hypot(d[0], d[1]) || 1;
+        return m[i] + 0.4 * d[i] / n;
+      };
+      b.create('text', [pos(0), pos(1), txt], {anchorX: 'middle', anchorY: 'middle', fontSize: 16, fixed: true, highlight: false, cssStyle: 'font-style:italic'});
+    };
+    lab(Cp, B, 'a'); lab(Cp, A, 'b'); lab(A, B, 'c');
+    const a = () => Cp.Dist(B), bb = () => Cp.Dist(A);
+    const gam = () => { const v = JXG.Math.Geometry.trueAngle(A, Cp, B); return Math.min(v, 360 - v); };
+    const corr = () => 2 * a() * bb() * Math.cos(gam() * Math.PI / 180);
+    const st = {fontSize: 14, fixed: true, highlight: false, anchorY: 'middle'};
+    b.create('text', [-4.2, -1.55, () => 'a = ' + f(a(), 2) + ',  b = ' + f(bb(), 2) + ',  γ = ' + f(gam(), 1) + '°'], st);
+    b.create('text', [-4.2, -2.2, () => 'a² + b² = ' + f(a() ** 2 + bb() ** 2, 2) + ',  2ab·cos γ = ' + f(corr(), 2)], st);
+    b.create('text', [-4.2, -2.85, () => 'a² + b² − 2ab·cos γ = ' + f(a() ** 2 + bb() ** 2 - corr(), 2) + ' = c²'], st);
+    b.create('text', [-4.2, -3.5, () => {
+      const d = corr();
+      if (Math.abs(gam() - 90) < 0.5) return 'γ ≈ 90°: c² = a² + b² (Pitagorasz)';
+      return d > 0 ? 'γ hegyesszög: c² &lt; a² + b²' : 'γ tompaszög: c² &gt; a² + b²';
+    }], {...st, strokeColor: C.purple});
+  </script>
+  <figcaption>A narancssárga $CT$ szakasz a $CB$ oldal vetülete a $CA$ egyenesére, hossza $a\,|{\cos\gamma}|$. Tompa $\gamma$ esetén a $T$ talppont a $C$ másik oldalára kerül, és $2ab\cos\gamma$ negatívvá válik.</figcaption>
+</figure>
+
+<div class="box note" data-title="a háromszög-egyenlőtlenség újra">
+  <p>Ha $a$ és $b$ rögzített, és $\gamma$ $0^\circ$-tól $180^\circ$-ig nő, akkor $\cos\gamma$ az $1$-től $-1$-ig csökken, így $c^2 = a^2 + b^2 - 2ab\cos\gamma$ folyamatosan nő. Mivel $-1 \lt \cos\gamma \lt 1$,
+  $$(a - b)^2 \lt c^2 \lt (a + b)^2,$$
+  azaz $|a - b| \lt c \lt a + b$. A koszinusztételből tehát a háromszög-egyenlőtlenség is kiolvasható.</p>
+</div>
+
+<div class="box history">
+  <p>A tétel trigonometria nélküli, geometriai alakja már Eukleidész <em>Elemek</em> című művében (i. e. 300 körül, II. könyv 12. és 13. tétel) szerepel: tompaszögű, illetve hegyesszögű háromszögre külön-külön, a fenti „vetületes téglalapokkal” megfogalmazva. Koszinuszos alakban, csillagászati számításokhoz a 15. századi szamarkandi matematikus, al-Kási használta rendszeresen – a franciák ma is „al-Kási-tételnek” nevezik.</p>
+</div>
+
+<h2>A szög típusa az oldalakból</h2>
+<p>A tételből kifejezhetjük a szög koszinuszát:
+$$\cos\gamma = \frac{a^2 + b^2 - c^2}{2ab}.$$
+Mivel a nevező pozitív, $\cos\gamma$ előjele megegyezik $a^2 + b^2 - c^2$ előjelével. A koszinusz előjele pedig eldönti a szög típusát.</p>
+
+<div class="box thm" data-title="a szög típusa">
+  <p>Az $ABC$ háromszögben
+  $$\begin{aligned}\gamma \lt 90^\circ &\iff c^2 \lt a^2 + b^2,\\ \gamma = 90^\circ &\iff c^2 = a^2 + b^2,\\ \gamma \gt 90^\circ &\iff c^2 \gt a^2 + b^2.\end{aligned}$$</p>
+</div>
+<div class="box proof">
+  <p>$a^2 + b^2 - c^2 = 2ab\cos\gamma$ és $2ab \gt 0$, ezért $a^2 + b^2 - c^2$ pontosan akkor pozitív, nulla, illetve negatív, ha $\cos\gamma$ az. A $0^\circ \lt \gamma \lt 180^\circ$ szögek közül a hegyesszögek koszinusza pozitív, a derékszögé $0$, a tompaszögeké negatív. Mivel a három eset kizárja egymást, és minden lehetőséget lefed, mindhárom „akkor és csak akkor” állítás igaz.</p>
+</div>
+
+<div class="box cor" data-title="a Pitagorasz-tétel megfordítása">
+  <p>Ha egy háromszögben $c^2 = a^2 + b^2$, akkor $\gamma = 90^\circ$. (A középső ekvivalencia egyik iránya; most egybevágóság nélkül kaptuk.)</p>
+</div>
+
+<p>Egy háromszög akkor hegyesszögű, ha <em>mindhárom</em> szöge hegyesszög. Mind a hármat meg kell vizsgálni? Nem: elég a leghosszabb oldallal szemközti szöget.</p>
+
+<div class="box lemma" data-title="a nem leghosszabb oldallal szemközti szög hegyesszög">
+  <p>Ha egy háromszögben az $a$ oldalnál van legalább ugyanolyan hosszú másik oldal ($a \le b$ vagy $a \le c$), akkor $\alpha$ hegyesszög.</p>
+</div>
+<div class="box proof">
+  <p>Legyen például $a \le b$. Ekkor $b^2 - a^2 \ge 0$, így $b^2 + c^2 - a^2 \ge c^2 \gt 0$, tehát $a^2 \lt b^2 + c^2$, és az előző tétel szerint $\alpha \lt 90^\circ$. Az $a \le c$ eset ugyanígy megy.</p>
+</div>
+
+<div class="box method" data-title="milyen szögű a háromszög?">
+  <p>Legyen $c$ a <strong>leghosszabb</strong> oldal (vagy az egyik leghosszabb). A lemma szerint a másik két szög biztosan hegyesszög, így a háromszög típusát egyedül $\gamma$ dönti el:</p>
+  <ul>
+    <li>$c^2 \lt a^2 + b^2$: <strong>hegyesszögű</strong>;</li>
+    <li>$c^2 = a^2 + b^2$: <strong>derékszögű</strong>;</li>
+    <li>$c^2 \gt a^2 + b^2$: <strong>tompaszögű</strong>.</li>
+  </ul>
+</div>
+
+<div class="box example" data-title="milyen szögű?">
+  <p><strong>Feladat.</strong> Milyen szögű az a háromszög, amelynek oldalai a) $6$, $7$, $10$; b) $5$, $6$, $7$; c) $8$, $15$, $17$?</p>
+  <p><strong>Megoldás.</strong> Mindig a leghosszabb oldal négyzetét vetjük össze a másik kettő négyzetösszegével.</p>
+  <p>a) $6^2 + 7^2 = 85 \lt 100 = 10^2$, tehát <strong>tompaszögű</strong>. A tompaszög nagysága is kijön:
+  $$\cos\gamma = \frac{85 - 100}{2\cdot 6\cdot 7} = -\frac{15}{84} \approx -0{,}1786,$$
+  így $\gamma \approx 100{,}29^\circ$.</p>
+  <p>b) $5^2 + 6^2 = 61 \gt 49 = 7^2$, tehát <strong>hegyesszögű</strong> (a másik két szög a lemma miatt biztosan hegyes).</p>
+  <p>c) $8^2 + 15^2 = 64 + 225 = 289 = 17^2$, tehát <strong>derékszögű</strong>.</p>
+  <p><em>Mire figyeljünk?</em> Ha az a) esetben a $6$-ot vennénk „$c$”-nek, $7^2 + 10^2 \gt 6^2$ jönne ki, és tévesen hegyesszögűnek mondanánk a háromszöget – pedig csak azt kaptuk meg, hogy a $6$-tal szemközti szög hegyes.</p>
+</div>
+
+<h2>A háromszög megoldása</h2>
+<p>Egy háromszöget <strong>megoldani</strong> annyit jelent, mint a megadott adatokból kiszámítani az összes oldalát és szögét. Az egybevágóság alapesetei megmondják, mely adatok határozzák meg a háromszöget; a szinusz- és a koszinusztétel azt, hogyan számoljuk ki a többit.</p>
+
+<div class="box method" data-title="mikor melyik tételt?">
+  <ul>
+    <li><strong>Három oldal</strong> adott: a koszinusztétellel két szöget számolunk ki (célszerűen először a leghosszabb oldallal szemközti szöget), a harmadikat a $180^\circ$-os szögösszegből. Megoldás csak akkor van, ha teljesül a háromszög-egyenlőtlenség; ekkor pontosan egy.</li>
+    <li><strong>Két oldal és a közbezárt szög</strong> adott: a koszinusztétellel a harmadik oldalt, majd a koszinusztétellel még egy szöget. Mindig pontosan egy megoldás van.</li>
+    <li><strong>Egy oldal és két szög</strong> adott: a harmadik szög a szögösszegből, a többi oldal a szinusztételből. (Ha a két szög összege kisebb $180^\circ$-nál, pontosan egy megoldás.)</li>
+    <li><strong>Két oldal és az egyikkel szemközti szög</strong> adott: szinusztétel; ez a kétértelmű eset – $0$, $1$ vagy $2$ háromszög lehet.</li>
+  </ul>
+  <p>Miért javasoljuk a szögekhez is a koszinusztételt? Mert a koszinusz $0^\circ$ és $180^\circ$ között <em>egyértelműen</em> meghatározza a szöget, a szinusz viszont nem: $\sin x$ ismeretében $x$ és $180^\circ - x$ is szóba jön. Ha mégis szinusztétellel számolunk szöget, azt a <strong>nem leghosszabb</strong> oldallal szemközti szögre tegyük – az a lemma szerint biztosan hegyesszög.</p>
+</div>
+
+<div class="box example" data-title="három oldalból">
+  <p><strong>Feladat.</strong> Oldjuk meg azt a háromszöget, amelynek oldalai $a = 7$, $b = 8$, $c = 13$!</p>
+  <p><strong>Megoldás.</strong> A háromszög-egyenlőtlenség teljesül ($13 \lt 7 + 8$). Kezdjük a leghosszabb oldallal szemközti $\gamma$-val:
+  $$\begin{aligned}\cos\gamma &= \frac{a^2 + b^2 - c^2}{2ab} = \frac{49 + 64 - 169}{112}\\ &= \frac{-56}{112} = -\frac12,\end{aligned}$$
+  tehát $\gamma = 120^\circ$ – pontosan, számológép nélkül, mert $\cos 120^\circ = -\cos 60^\circ = -\frac12$. Ezután
+  $$\begin{aligned}\cos\alpha &= \frac{b^2 + c^2 - a^2}{2bc} = \frac{64 + 169 - 49}{208}\\ &= \frac{23}{26} \approx 0{,}8846,\end{aligned}$$
+  így $\alpha \approx 27{,}80^\circ$, és végül $\beta = 180^\circ - \alpha - \gamma \approx 32{,}20^\circ$.</p>
+  <p><em>Ellenőrzés:</em> $\cos\beta = \dfrac{a^2 + c^2 - b^2}{2ac} = \dfrac{154}{182} = \dfrac{11}{13}$, és ebből is $\beta \approx 32{,}20^\circ$ adódik. ✓</p>
+</div>
+
+<div class="box example" data-title="két oldalból és a közbezárt szögből – egy csapda">
+  <p><strong>Feladat.</strong> Egy háromszögben $b = 8$, $c = 5$, $\alpha = 60^\circ$. Számítsuk ki a hiányzó oldalt és szögeket!</p>
+  <p><strong>Megoldás.</strong> Az $\alpha$ szöget a $b$ és a $c$ oldal fogja közre, ezért az $a$ oldalra írjuk fel a tételt:
+  $$\begin{aligned}a^2 &= b^2 + c^2 - 2bc\cos\alpha\\ &= 64 + 25 - 2\cdot 8\cdot 5\cdot\tfrac12 = 49,\end{aligned}$$
+  tehát $a = 7$. A szögek közül $\beta$ a leghosszabb ($b = 8$) oldallal szemközti:
+  $$\cos\beta = \frac{a^2 + c^2 - b^2}{2ac} = \frac{49 + 25 - 64}{70} = \frac17,$$
+  így $\beta \approx 81{,}79^\circ$, és $\gamma = 180^\circ - 60^\circ - \beta \approx 38{,}21^\circ$.</p>
+  <p><em>A csapda.</em> Ha $\beta$-t a szinusztétellel számolnánk, $\sin\beta = \dfrac{8\sin 60^\circ}{7} \approx 0{,}9897$ jönne ki, amiből a számológép $81{,}79^\circ$-ot ad – de ugyanilyen szinusza van a $98{,}21^\circ$-os szögnek is! A szinuszból nem dönthető el, melyik a jó (most a hegyesszög). A koszinusz $\frac17 \gt 0$ értéke viszont egyértelműen megmondja: $\beta$ hegyesszög. A szinusztétel itt csak a $\gamma$ szögre biztonságos, mert $c = 5$ nem a leghosszabb oldal.</p>
+</div>
+
+<div class="box example" data-title="az alagút">
+  <p><strong>Feladat.</strong> Oldjuk meg a bevezető feladatot: $PA = 850$&nbsp;m, $PB = 1120$&nbsp;m, $\angle APB = 67{,}5^\circ$. Milyen hosszú az $AB$ alagút?</p>
+  <p><strong>Megoldás.</strong> A $P$-nél lévő szöget éppen a két ismert oldal fogja közre, a keresett $AB$ vele szemben van:
+  $$\begin{aligned}AB^2 &= 850^2 + 1120^2\\ &\quad - 2\cdot 850\cdot 1120\cdot\cos 67{,}5^\circ\\ &\approx 1\,976\,900 - 728\,629\\ &= 1\,248\,271,\end{aligned}$$
+  így $AB \approx 1117$&nbsp;m.</p>
+  <p><em>Mire figyeljünk?</em> A részeredményeket ne kerekítsük durván: ha $\cos 67{,}5^\circ \approx 0{,}38$-cal számolnánk, $AB \approx 1119{,}5$&nbsp;m jönne ki $1117{,}3$&nbsp;m helyett – több mint két méter hiba egy alagútnál nem kevés. Érdemes az egész kifejezést egyben beírni a számológépbe (fok üzemmódban!).</p>
+</div>
+
+<details class="more"><summary>Kitekintés: a kétértelmű eset koszinusztétellel</summary>
+  <p>Ha $a$, $b$ és $\alpha$ adott (két oldal és az egyikkel szemközti szög), a koszinusztétel így szól: $a^2 = b^2 + c^2 - 2bc\cos\alpha$. Ez a $c$ ismeretlenre <em>másodfokú egyenlet</em>, és ahány pozitív megoldása van, annyi háromszög felel meg az adatoknak ($0$, $1$ vagy $2$). A másodfokú egyenletek megoldását egy másik leckében tanulod; ebben a leckében ilyen egyenletre nem lesz szükség.</p>
+</details>
+
+<h2>A paralelogramma-tétel</h2>
+
+<figure class="svg small">
+  <svg viewBox="0 0 300 185" role="img" aria-label="ABCD paralelogramma a és b oldallal, e és f átlóval; az A csúcsnál alfa, a B csúcsnál 180 fok mínusz alfa szög">
+    <polygon points="30,150 210,150 270,50 90,50" fill="var(--def-soft)" stroke="currentColor" stroke-width="2"/>
+    <line x1="30" y1="150" x2="270" y2="50" stroke="var(--red)" stroke-width="2.2" stroke-dasharray="7 4"/>
+    <line x1="210" y1="150" x2="90" y2="50" stroke="var(--blue)" stroke-width="2.2" stroke-dasharray="7 4"/>
+    <path d="M56,150 A26,26 0 0 0 43.4,127.7" fill="none" stroke="var(--fg-muted)" stroke-width="1.5"/>
+    <text x="63" y="147" font-size="13" fill="var(--fg-muted)">α</text>
+    <path d="M188,150 A22,22 0 0 1 221.3,131.1" fill="none" stroke="var(--fg-muted)" stroke-width="1.5"/>
+    <text x="176" y="145" text-anchor="end" font-size="13" fill="var(--fg-muted)">180° − α</text>
+    <text x="16" y="166" font-size="16" fill="currentColor">A</text>
+    <text x="212" y="168" font-size="16" fill="currentColor">B</text>
+    <text x="274" y="48" font-size="16" fill="currentColor">C</text>
+    <text x="78" y="44" font-size="16" fill="currentColor">D</text>
+    <text x="120" y="170" text-anchor="middle" font-size="16" fill="currentColor" font-style="italic">a</text>
+    <text x="48" y="96" text-anchor="middle" font-size="16" fill="currentColor" font-style="italic">b</text>
+    <text x="220" y="99" font-size="16" fill="var(--red)" font-style="italic">e</text>
+    <text x="106" y="81" font-size="16" fill="var(--blue)" font-style="italic">f</text>
+  </svg>
+  <figcaption>A paralelogramma két átlója: $e = AC$ és $f = BD$. A szomszédos szögek összege $180^\circ$.</figcaption>
+</figure>
+
+<div class="box thm" data-title="paralelogramma-tétel">
+  <p>A paralelogramma átlóinak négyzetösszege egyenlő az oldalainak négyzetösszegével:
+  $$e^2 + f^2 = 2(a^2 + b^2).$$</p>
+</div>
+
+<div class="box proof" data-title="koszinusztétellel">
+  <p>Legyen az $A$ csúcsnál lévő szög $\alpha$; a $B$-nél lévő szög ekkor $180^\circ - \alpha$ (társszögek a párhuzamos $AD$ és $BC$ oldal mellett). Az $f = BD$ átlót az $ABD$ háromszögben, az $e = AC$ átlót az $ABC$ háromszögben írjuk fel (mindkettőben két oldal $a$ és $b$):
+  $$\begin{aligned}f^2 &= a^2 + b^2 - 2ab\cos\alpha,\\ e^2 &= a^2 + b^2 - 2ab\cos(180^\circ - \alpha)\\ &= a^2 + b^2 + 2ab\cos\alpha.\end{aligned}$$
+  A két egyenlőséget összeadva a koszinuszos tagok kiesnek: $e^2 + f^2 = 2a^2 + 2b^2$.</p>
+</div>
+<div class="box proof" data-title="vektorokkal">
+  <p>Legyen $\mathbf{u} = \vek{AB}$ és $\mathbf{v} = \vek{AD}$. Ekkor $\vek{AC} = \mathbf{u} + \mathbf{v}$ és $\vek{DB} = \mathbf{u} - \mathbf{v}$. Jelölje $\mathbf{w}^2$ a $\mathbf{w}\cdot\mathbf{w} = |\mathbf{w}|^2$ szorzatot; így $\mathbf{u}^2 = a^2$ és $\mathbf{v}^2 = b^2$. A zárójeleket a skaláris szorzás disztributivitásával bontjuk fel:
+  $$\begin{aligned}e^2 + f^2 &= (\mathbf{u} + \mathbf{v})^2 + (\mathbf{u} - \mathbf{v})^2\\ &= (a^2 + 2\,\mathbf{u}\cdot\mathbf{v} + b^2)\\ &\quad + (a^2 - 2\,\mathbf{u}\cdot\mathbf{v} + b^2)\\ &= 2a^2 + 2b^2.\end{aligned}$$</p>
+</div>
+
+<div class="box note">
+  <p>Téglalapban a két átló egyenlő, és a tétel a Pitagorasz-tételre egyszerűsödik: $2e^2 = 2(a^2 + b^2)$. Rombuszban ($a = b$) az átlók merőlegesek és felezik egymást, így $(e/2)^2 + (f/2)^2 = a^2$ – ez is a tétel átrendezett alakja.</p>
+</div>
+
+<div class="box example" data-title="paralelogramma átlói">
+  <p><strong>Feladat.</strong> Egy paralelogramma oldalai $5$ és $7$ cm, egyik átlója $8$ cm. Milyen hosszú a másik átló, mekkorák a szögei, és mekkora a területe?</p>
+  <p><strong>Megoldás.</strong> A paralelogramma-tétel szerint $8^2 + f^2 = 2(25 + 49) = 148$, tehát $f^2 = 84$, $f = \sqrt{84} = 2\sqrt{21} \approx 9{,}17$ cm.</p>
+  <p>A $8$ cm-es átló a paralelogrammát két egybevágó, $5$, $7$, $8$ oldalú háromszögre bontja; ezekben a $8$-cal szemközti szög a paralelogramma egyik szöge, $\varphi$:
+  $$\cos\varphi = \frac{25 + 49 - 64}{2\cdot 5\cdot 7} = \frac{10}{70} = \frac17,$$
+  így $\varphi \approx 81{,}79^\circ$, a másik szög $180^\circ - \varphi \approx 98{,}21^\circ$. A terület két egybevágó háromszögé, azaz $T = 5\cdot 7\cdot\sin\varphi$. Itt $\sin\varphi \gt 0$, mert $0^\circ \lt \varphi \lt 180^\circ$, így
+  $$\sin\varphi = \sqrt{1 - \frac{1}{49}} = \frac{\sqrt{48}}{7} = \frac{4\sqrt3}{7},$$
+  tehát
+  $$T = 35\cdot\frac{4\sqrt3}{7} = 20\sqrt3 \approx 34{,}64 \text{ cm}^2.$$
+  <em>Miért jó ez az ötlet?</em> A $\sin\varphi$ értékét a $\sin^2\varphi + \cos^2\varphi = 1$ összefüggésből pontosan kaptuk, így az eredmény is pontos.</p>
+</div>
+
+<h2>Súlyvonal, Stewart-tétel, szögfelező</h2>
+
+<h3>A súlyvonal hossza</h3>
+<p>A $C$ csúcsból induló súlyvonal a $C$-t az $AB$ oldal $F$ felezőpontjával köti össze; hosszát $s_c$-vel jelöljük. (Vigyázat: a betű ugyanaz, mint a félkerület $s$ jele, de az index megkülönbözteti.)</p>
+
+<div class="box thm" data-title="a súlyvonal hossza">
+  <p>$$s_c^2 = \frac{2a^2 + 2b^2 - c^2}{4},$$ azaz $$s_c = \frac12\sqrt{2a^2 + 2b^2 - c^2}.$$</p>
+</div>
+<div class="box proof">
+  <p>Tükrözzük a $C$ csúcsot az $F$ pontra; a tükörkép legyen $C'$. Az $ACBC'$ négyszög átlói, $AB$ és $CC'$, felezik egymást $F$-ben, ezért a négyszög paralelogramma. Oldalai $a$ és $b$, átlói $c$ és $CC' = 2s_c$. A paralelogramma-tétel szerint
+  $$(2s_c)^2 + c^2 = 2(a^2 + b^2),$$
+  amiből $4s_c^2 = 2a^2 + 2b^2 - c^2$.</p>
+  <p><em>Vektorokkal ugyanez:</em> $\vek{CF} = \frac12(\mathbf{a} + \mathbf{b})$, így $4s_c^2 = (\mathbf{a}+\mathbf{b})^2 = a^2 + b^2 + 2ab\cos\gamma$, és itt $2ab\cos\gamma = a^2 + b^2 - c^2$ a koszinusztételből.</p>
+</div>
+
+<h3>A Stewart-tétel</h3>
+<p>Mi a helyzet, ha nem a felezőpontot, hanem az $AB$ oldal tetszőleges $D$ pontját kötjük össze $C$-vel? Az ilyen, csúcsot a szemközti oldal egy pontjával összekötő szakasz hossza is kifejezhető az oldalakból. Ez a Stewart-tétel; az érettségin nem kötelező tudni, de gyakran ez a leggyorsabb út, és a szögfelező hosszát is ebből kapjuk.</p>
+
+<figure class="svg small">
+  <svg viewBox="0 0 320 195" role="img" aria-label="ABC háromszög, a C csúcsot az AB oldal D pontjával összekötő d szakasz; AD = m, DB = n; a D-nél delta és 180 fok mínusz delta szög">
+    <polygon points="30,160 290,160 110,40" fill="var(--def-soft)" stroke="currentColor" stroke-width="2"/>
+    <line x1="110" y1="40" x2="180" y2="160" stroke="var(--orange)" stroke-width="2.5"/>
+    <path d="M158,160 A22,22 0 0 1 168.9,141" fill="none" stroke="var(--fg-muted)" stroke-width="1.5"/>
+    <text x="146" y="152" font-size="14" fill="var(--fg-muted)">δ</text>
+    <path d="M196,160 A16,16 0 0 0 172,146.2" fill="none" stroke="var(--fg-muted)" stroke-width="1.5"/>
+    <text x="196" y="146" font-size="13" fill="var(--fg-muted)">180° − δ</text>
+    <circle cx="180" cy="160" r="3" fill="currentColor"/>
+    <text x="16" y="176" font-size="16" fill="currentColor">A</text>
+    <text x="292" y="176" font-size="16" fill="currentColor">B</text>
+    <text x="104" y="32" font-size="16" fill="currentColor">C</text>
+    <text x="175" y="180" font-size="16" fill="currentColor">D</text>
+    <text x="105" y="178" text-anchor="middle" font-size="16" fill="currentColor" font-style="italic">m</text>
+    <text x="240" y="178" text-anchor="middle" font-size="16" fill="currentColor" font-style="italic">n</text>
+    <text x="56" y="96" text-anchor="middle" font-size="16" fill="currentColor" font-style="italic">b</text>
+    <text x="212" y="92" text-anchor="middle" font-size="16" fill="currentColor" font-style="italic">a</text>
+    <text x="152" y="104" font-size="16" fill="var(--orange)" font-style="italic">d</text>
+  </svg>
+  <figcaption>$AD = m$, $DB = n$, $m + n = c$; a $CD$ szakasz hossza $d$.</figcaption>
+</figure>
+
+<div class="box thm" data-title="Stewart-tétel">
+  <p>Ha az $ABC$ háromszög $AB$ oldalának $D$ pontjára $AD = m$, $DB = n$ és $CD = d$, akkor
+  $$a^2 m + b^2 n = c\,(d^2 + mn).$$
+  (Mindkét oldalnégyzetet a vele <em>nem szomszédos</em> szakaszdarabbal szorozzuk: az $a = BC$ oldal a $B$-nél, tehát az $n$ darab mellett van, ezért $m$-mel szorzódik.)</p>
+</div>
+<div class="box proof">
+  <p>Legyen $\delta = \angle ADC$; ekkor $\angle BDC = 180^\circ - \delta$ (mellékszögek). Írjuk fel a koszinusztételt az $ADC$ és a $BDC$ háromszögben a $D$-nél lévő szögre:
+  $$\begin{aligned}b^2 &= m^2 + d^2 - 2md\cos\delta,\\ a^2 &= n^2 + d^2 + 2nd\cos\delta,\end{aligned}$$
+  ahol felhasználtuk, hogy $\cos(180^\circ - \delta) = -\cos\delta$. Az első egyenlőséget $n$-nel, a másodikat $m$-mel szorozva és összeadva a $\cos\delta$-s tagok kiesnek ($-2mnd\cos\delta + 2mnd\cos\delta = 0$):
+  $$\begin{aligned}b^2 n + a^2 m &= m^2 n + n^2 m + d^2(m + n)\\ &= mn(m + n) + d^2(m + n)\\ &= c\,(mn + d^2).\end{aligned}$$</p>
+</div>
+
+<div class="box note">
+  <p>Felezőpontra ($m = n = c/2$) a Stewart-tétel így szól:
+  $$(a^2 + b^2)\cdot\frac c2 = c\left(d^2 + \frac{c^2}{4}\right),$$
+  amiből ismét $d^2 = (2a^2 + 2b^2 - c^2)/4$ – a súlyvonal képlete.</p>
+</div>
+
+<h3>A szögfelező hossza</h3>
+<p>Legyen $D$ a $\gamma$ szög szögfelezőjének és az $AB$ oldalnak a metszéspontja, a $CD$ szakasz hossza $f_c$. A szögfelezőtétel szerint $D$ a szemközti oldalt a szomszédos oldalak arányában osztja: $AD : DB = b : a$. Mivel $AD + DB = c$,
+$$AD = m = \frac{bc}{a + b}, \qquad DB = n = \frac{ac}{a + b}.$$</p>
+
+<div class="box thm" data-title="a szögfelező hossza">
+  <p>$$\begin{aligned}f_c^2 &= ab - mn = ab\left(1 - \frac{c^2}{(a + b)^2}\right)\\ &= \frac{ab\,(a + b + c)(a + b - c)}{(a + b)^2}.\end{aligned}$$
+  Szavakban: a szögfelező négyzete a két szomszédos oldal szorzatának és a szemközti oldalon keletkező két szakasz szorzatának a különbsége.</p>
+</div>
+<div class="box proof">
+  <p>A Stewart-tételbe az $m$ és $n$ fenti értékét írva a bal oldal
+  $$a^2\cdot\frac{bc}{a+b} + b^2\cdot\frac{ac}{a+b} = \frac{abc\,(a + b)}{a + b} = abc.$$
+  Tehát $abc = c\,(f_c^2 + mn)$, $c$-vel osztva $f_c^2 = ab - mn$. Végül a szorzatot kiszámolva, majd a nevezetes azonosságot használva
+  $$\begin{gathered}mn = \frac{abc^2}{(a+b)^2},\\ (a+b)^2 - c^2 = (a + b + c)(a + b - c),\end{gathered}$$
+  amiből $ab - mn$ a tételben szereplő két alakra hozható.</p>
+</div>
+
+<p>Az alábbi ábrán a háromszög csúcsai mozgathatók. A képletekből számolt és a ténylegesen „lemért” hosszak minden helyzetben egyeznek.</p>
+
+<figure class="geo" data-bbox="-0.6,6.2,9.6,-3.3" data-hint="Húzd a háromszög csúcsait!">
+  <script type="text/geo">
+    const f = (x) => x.toFixed(2).replace('.', ',');
+    const A = b.create('point', [0.3, 0.4], {name: 'A', label: {offset: [-14, -10]}});
+    const B = b.create('point', [8.6, 0.4], {name: 'B', label: {offset: [6, -10]}});
+    const Cc = b.create('point', [2.8, 5.0], {name: 'C', label: {offset: [-4, 12]}});
+    b.create('polygon', [A, B, Cc], {fillColor: C.blue, fillOpacity: 0.1, highlight: false,
+      vertices: {visible: false}, borders: {strokeColor: C.fg, strokeWidth: 2, highlight: false}});
+    const a = () => B.Dist(Cc), bb = () => A.Dist(Cc), c = () => A.Dist(B);
+    const F = b.create('midpoint', [A, B], {name: 'F', size: 2, color: C.green, label: {strokeColor: C.green, offset: [4, -12]}});
+    const D = b.create('point', [
+      () => (a() * A.X() + bb() * B.X()) / (a() + bb()),
+      () => (a() * A.Y() + bb() * B.Y()) / (a() + bb())], {name: 'D', size: 2, color: C.orange, label: {strokeColor: C.orange, offset: [-14, -12]}});
+    const sideAB = b.create('line', [A, B], {visible: false});
+    const H = b.create('orthogonalprojection', [Cc, sideAB], {name: '', size: 1, color: C.gray});
+    b.create('segment', [Cc, H], {strokeColor: C.gray, dash: 2, strokeWidth: 1.2, highlight: false});
+    b.create('segment', [Cc, F], {strokeColor: C.green, strokeWidth: 2.5, highlight: false});
+    b.create('segment', [Cc, D], {strokeColor: C.orange, strokeWidth: 2.5, highlight: false});
+    const sc = () => Math.sqrt(2 * a() ** 2 + 2 * bb() ** 2 - c() ** 2) / 2;
+    const fc = () => Math.sqrt(a() * bb() * ((a() + bb()) ** 2 - c() ** 2)) / (a() + bb());
+    const st = {fontSize: 14, fixed: true, highlight: false, anchorY: 'middle'};
+    b.create('text', [-0.3, -1.05, () => 'a = ' + f(a()) + ',  b = ' + f(bb()) + ',  c = ' + f(c())], st);
+    b.create('text', [-0.3, -1.7, () => 's<sub>c</sub>: képlettel ' + f(sc()) + ',  mérve ' + f(Cc.Dist(F))], {...st, strokeColor: C.green});
+    b.create('text', [-0.3, -2.35, () => 'f<sub>c</sub>: képlettel ' + f(fc()) + ',  mérve ' + f(Cc.Dist(D))], {...st, strokeColor: C.orange});
+    b.create('text', [-0.3, -2.95, () => 'magasság: ' + f(Cc.Dist(H))], {...st, strokeColor: C.gray});
+  </script>
+  <figcaption>Zöld: az $s_c$ súlyvonal, narancssárga: az $f_c$ szögfelező, szaggatott: a $C$-ből induló magasság. Megfigyelhető, hogy a szögfelező mindig a magasság és a súlyvonal „között” fut, és a hossza is a kettőé közé esik.</figcaption>
+</figure>
+
+<div class="box example" data-title="súlyvonal és szögfelező">
+  <p><strong>Feladat.</strong> Egy háromszögben $a = 4$, $b = 6$, $c = 5$. Milyen hosszú a $C$ csúcsból induló súlyvonal és szögfelező?</p>
+  <p><strong>Megoldás.</strong> A súlyvonal:
+  $$\begin{gathered}s_c^2 = \frac{2\cdot 16 + 2\cdot 36 - 25}{4} = \frac{79}{4},\\ s_c = \frac{\sqrt{79}}{2} \approx 4{,}44.\end{gathered}$$
+  A szögfelező a $c$ oldalt $AD = \frac{6\cdot 5}{10} = 3$ és $DB = \frac{4\cdot 5}{10} = 2$ részre osztja, így
+  $$\begin{gathered}f_c^2 = ab - mn = 24 - 3\cdot 2 = 18,\\ f_c = 3\sqrt2 \approx 4{,}24.\end{gathered}$$
+  <em>Ellenőrzés</em> a zárt képlettel: $f_c^2 = \dfrac{24\cdot 15\cdot 5}{100} = 18$. ✓</p>
+</div>
+
+<div class="box example" data-title="emelt szintű feladat: súlyvonalból vissza">
+  <p><strong>Feladat.</strong> Egy háromszög két oldala $6$ és $10$ cm, a harmadik oldalhoz tartozó súlyvonal $7$ cm. Milyen hosszú a harmadik oldal, mekkora a szemközti szög, és mekkora a háromszög területe?</p>
+  <p><strong>Megoldás.</strong> Legyen $a = 6$, $b = 10$, a keresett oldal $c$, és $s_c = 7$. A súlyvonal képletéből
+  $$\begin{gathered}49 = \frac{2\cdot 36 + 2\cdot 100 - c^2}{4},\\ 196 = 272 - c^2,\end{gathered}$$
+  így $c^2 = 76$, $c = 2\sqrt{19} \approx 8{,}72$ cm. A koszinusztétel szerint
+  $$\cos\gamma = \frac{36 + 100 - 76}{2\cdot 6\cdot 10} = \frac{60}{120} = \frac12,$$
+  tehát $\gamma = 60^\circ$, és a terület
+  $$\begin{aligned}T &= \frac{ab\sin\gamma}{2} = \frac{6\cdot 10\cdot\frac{\sqrt3}{2}}{2}\\ &= 15\sqrt3 \approx 25{,}98 \text{ cm}^2.\end{aligned}$$
+  <em>Miért jó ez az út?</em> A súlyvonal képlete $c^2$-re nézve elsőfokú, így egyetlen lépésben megkapjuk – nem kell külön segédháromszögekkel bajlódni.</p>
+</div>
+
+<h2>A Héron-képlet</h2>
+<p>Ha mindhárom oldal ismert, a területhez eddig két lépés kellett: koszinusztétellel egy szög koszinusza, abból a szinusza, végül $T = \frac{ab\sin\gamma}{2}$. Ezt a számolást egyszer s mindenkorra elvégezhetjük általánosan.</p>
+
+<div class="box thm" data-title="Héron-képlet">
+  <p>Ha a háromszög oldalai $a$, $b$, $c$, félkerülete $s = \dfrac{a + b + c}{2}$, akkor a területe
+  $$T = \sqrt{s(s - a)(s - b)(s - c)}.$$</p>
+</div>
+<div class="box proof">
+  <p><strong>1. A területet a szög szinuszával írjuk fel, és négyzetre emelünk.</strong> $T = \frac{ab\sin\gamma}{2}$, így $16T^2 = 4a^2b^2\sin^2\gamma$.</p>
+  <p><strong>2. A szinuszt a koszinusszal fejezzük ki,</strong> majd a koszinusztételt használjuk ($2ab\cos\gamma = a^2 + b^2 - c^2$):
+  $$\begin{aligned}16T^2 &= 4a^2b^2(1 - \cos^2\gamma)\\ &= (2ab)^2 - (2ab\cos\gamma)^2\\ &= (2ab)^2 - (a^2 + b^2 - c^2)^2.\end{aligned}$$</p>
+  <p><strong>3. Kétszer alkalmazzuk az $x^2 - y^2 = (x - y)(x + y)$ azonosságot:</strong>
+  $$\begin{aligned}16T^2 &= (2ab - a^2 - b^2 + c^2)\\ &\quad\cdot(2ab + a^2 + b^2 - c^2)\\ &= \bigl(c^2 - (a - b)^2\bigr)\bigl((a + b)^2 - c^2\bigr)\\ &= (c - a + b)(c + a - b)\\ &\quad\cdot(a + b - c)(a + b + c).\end{aligned}$$</p>
+  <p><strong>4. Áttérünk a félkerületre.</strong> $a + b + c = 2s$, és ebből $b + c - a = 2(s - a)$, $a + c - b = 2(s - b)$, $a + b - c = 2(s - c)$. Tehát
+  $$16T^2 = 2(s - a)\cdot 2(s - b)\cdot 2(s - c)\cdot 2s,$$
+  azaz $T^2 = s(s - a)(s - b)(s - c)$. Mivel $T \gt 0$, a pozitív négyzetgyököt kell venni.</p>
+</div>
+
+<div class="box note">
+  <p>A háromszög-egyenlőtlenség miatt $s - a$, $s - b$, $s - c$ mind pozitív (például $s - a = \frac{b + c - a}{2} \gt 0$), így a gyökjel alatt mindig pozitív szám áll. Ha valamelyik tényező $0$ vagy negatív lenne, az adatokhoz nem tartozna háromszög.</p>
+</div>
+
+<div class="box example" data-title="a 13–14–15-ös háromszög">
+  <p><strong>Feladat.</strong> Egy háromszög oldalai $13$, $14$ és $15$ cm. Számítsuk ki a területét, a $14$ cm-es oldalhoz tartozó magasságát, valamint a beírt és a köré írt kör sugarát!</p>
+  <p><strong>Megoldás.</strong> A félkerület $s = 21$, így
+  $$T = \sqrt{21\cdot 8\cdot 7\cdot 6} = \sqrt{7056} = 84 \text{ cm}^2.$$
+  (Fejben: $21\cdot 8\cdot 7\cdot 6 = (3\cdot 7)\cdot(2\cdot 4)\cdot 7\cdot(2\cdot 3) = 2^4\cdot 3^2\cdot 7^2$, ennek gyöke $4\cdot 3\cdot 7 = 84$.)</p>
+  <p>A $14$ cm-es oldalhoz tartozó magasság $m = 2T/14 = 12$ cm. A $T = r\cdot s$ képletből $r = 84/21 = 4$ cm, a $T = \frac{abc}{4R}$ képletből
+  $$R = \frac{13\cdot 14\cdot 15}{4\cdot 84} = \frac{2730}{336} = \frac{65}{8} = 8{,}125 \text{ cm}.$$</p>
+</div>
+
+<div class="box example" data-title="két út ugyanoda">
+  <p>A „három oldalból” példa $7$, $8$, $13$ oldalú háromszögének területe kétféleképpen. Mivel $\gamma = 120^\circ$,
+  $$T = \frac{7\cdot 8\cdot\sin 120^\circ}{2} = 28\cdot\frac{\sqrt3}{2} = 14\sqrt3.$$
+  Héron-képlettel $s = 14$, és
+  $$\begin{aligned}T &= \sqrt{14\cdot 7\cdot 6\cdot 1} = \sqrt{588}\\ &= \sqrt{196\cdot 3} = 14\sqrt3.\end{aligned}$$
+  A két eredmény egyezik. ✓</p>
+</div>
+
+<div class="box history">
+  <p>A képlet az alexandriai Hérón <em>Metrika</em> című munkájában maradt fenn (i. sz. 1. század), aki egy $7$, $8$, $9$ oldalú háromszög példáján mutatta be – akkor még szögfüggvények nélkül, tisztán geometriai úton. Arab források szerint már Arkhimédész is ismerte. A Stewart-tétel nevét Matthew Stewart skót matematikusról kapta, aki 1746-ban publikálta.</p>
+</div>
+
+<h2>Gyakori hibák</h2>
+<div class="box warn">
+  <ul>
+    <li><strong>Rossz szög a képletben.</strong> A $c^2 = a^2 + b^2 - 2ab\cos\gamma$ képletben $\gamma$ az $a$ és $b$ által <em>közbezárt</em>, a $c$-vel <em>szemközti</em> szög. Mindig ellenőrizd: a kiszámolt oldal szemben van-e a szöggel, a másik két oldal pedig közrefogja-e.</li>
+    <li><strong>Előjelhiba tompaszögnél.</strong> Ha $\gamma = 120^\circ$, akkor $\cos\gamma = -\frac12$, és $-2ab\cos\gamma = +ab$: a „mínusz” itt <em>hozzáadást</em> jelent. Például $a = 10$, $b = 6$ esetén $c^2 = 100 + 36 + 60 = 196$, nem $100 + 36 - 60$.</li>
+    <li><strong>Összevonás a zárójelen át.</strong> $a^2 + b^2 - 2ab\cos\gamma \ne (a - b)^2\cos\gamma$ és $\ne (a^2 + b^2 - 2ab)\cos\gamma$: a koszinusz csak a $2ab$ tagot szorozza.</li>
+    <li><strong>Elfelejtett gyökvonás:</strong> a tétel $c^2$-et adja, nem $c$-t.</li>
+    <li><strong>Szinusztétel szögre, a leghosszabb oldallal szemben.</strong> A szinuszból két szög is szóba jöhet ($x$ és $180^\circ - x$). Szöget inkább koszinusztétellel számolj.</li>
+    <li><strong>Héron-képletben a teljes kerület.</strong> $s$ a <em>fél</em>kerület. Ha $s$ helyett a teljes kerület kerül a képletbe, a gyökjel alatt minden tényező pozitív marad, de az eredmény sokszorosa a helyesnek: a 13–14–15-ös háromszögnél $\sqrt{42\cdot 29\cdot 28\cdot 27} \approx 960$ jönne ki $84$ helyett.</li>
+    <li><strong>Radián üzemmód a számológépen.</strong> Ha $\cos 60^\circ$ helyett $-0{,}95$ jön ki, a gép radiánban számol.</li>
+  </ul>
+</div>
+
+<h2>Feladatok</h2>
+
+<div class="exercise" data-difficulty="1">
+  <p>Egy háromszögben $b = 5$ cm, $c = 8$ cm, és az általuk közbezárt szög $\alpha = 60^\circ$. Milyen hosszú az $a$ oldal?</p>
+  <div class="check" data-answer="7" data-unit="cm" data-label="$a=$"></div>
+  <details class="solution"><p>Az $\alpha$ szöget $b$ és $c$ fogja közre, vele szemben $a$ van:
+  $$\begin{aligned}a^2 &= 25 + 64 - 2\cdot 5\cdot 8\cdot\tfrac12\\ &= 89 - 40 = 49,\end{aligned}$$
+  tehát $a = 7$ cm.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="1">
+  <p>Egy háromszög két oldala $10$ cm és $6$ cm, az általuk bezárt szög $120^\circ$. Milyen hosszú a harmadik oldal?</p>
+  <div class="check" data-answer="14" data-unit="cm"></div>
+  <details class="hint"><p>$\cos 120^\circ = -\frac12$. Vigyázz az előjelre!</p></details>
+  <details class="solution"><p>$$\begin{aligned}c^2 &= 10^2 + 6^2 - 2\cdot 10\cdot 6\cdot\left(-\tfrac12\right)\\ &= 100 + 36 + 60 = 196,\end{aligned}$$
+  tehát $c = 14$ cm. (Tompaszög esetén a harmadik oldal négyzete nagyobb, mint a két oldal négyzetösszege: $196 \gt 136$.)</p></details>
+</div>
+
+<div class="exercise" data-difficulty="1">
+  <p>Egy háromszög oldalainak aránya $3 : 5 : 7$. Mekkora a legnagyobb szöge?</p>
+  <div class="check" data-answer="120" data-unit="°"></div>
+  <details class="hint"><p>Az oldalak $3x$, $5x$, $7x$ alakúak. Mi történik $x$-szel a koszinusz kiszámításakor?</p></details>
+  <details class="solution"><p>Legyenek az oldalak $3x$, $5x$, $7x$ ($x \gt 0$). A legnagyobb szög a legnagyobb oldallal szemközti:
+  $$\begin{aligned}\cos\gamma &= \frac{9x^2 + 25x^2 - 49x^2}{2\cdot 3x\cdot 5x}\\ &= \frac{-15x^2}{30x^2} = -\frac12,\end{aligned}$$
+  tehát $\gamma = 120^\circ$. Az $x$ kiesett: a szögek csak az oldalak arányától függenek (a hasonló háromszögek szögei egyenlők).</p></details>
+</div>
+
+<div class="exercise" data-difficulty="1">
+  <p>Az alábbi oldalhosszúságú háromszögek közül melyek tompaszögűek? (Több helyes válasz is lehet.)</p>
+  <ul class="mc">
+    <li data-correct>$5$, $6$, $8$</li>
+    <li>$6$, $8$, $10$</li>
+    <li>$4$, $5$, $6$</li>
+    <li data-correct>$2$, $3$, $4$</li>
+  </ul>
+  <details class="solution"><p>A leghosszabb oldal négyzetét vetjük össze a másik kettő négyzetösszegével.</p>
+  <ul>
+    <li>$25 + 36 = 61 \lt 64$: tompaszögű.</li>
+    <li>$36 + 64 = 100$: derékszögű.</li>
+    <li>$16 + 25 = 41 \gt 36$: hegyesszögű.</li>
+    <li>$4 + 9 = 13 \lt 16$: tompaszögű.</li>
+  </ul></details>
+</div>
+
+<div class="exercise" data-difficulty="1">
+  <p>Oldd meg azt a háromszöget, amelynek oldalai $a = 5$, $b = 7$, $c = 9$ cm! A szögeket két tizedesjegyre kerekítve add meg.</p>
+  <div class="check" data-answer="95.74" data-tol="1e-3" data-unit="°" data-label="$\gamma=$"></div>
+  <div class="check" data-answer="33.56" data-tol="2e-3" data-unit="°" data-label="$\alpha=$"></div>
+  <details class="hint"><p>Kezdd a leghosszabb oldallal szemközti szöggel! A harmadik szöget a szögösszegből kapod.</p></details>
+  <details class="solution"><p>A háromszög-egyenlőtlenség teljesül ($9 \lt 5 + 7$). <strong>1. A leghosszabb oldallal szemközti szög.</strong> A $c = 9$ oldallal szemben $\gamma$ van:
+  $$\begin{aligned}\cos\gamma &= \frac{a^2 + b^2 - c^2}{2ab} = \frac{25 + 49 - 81}{70}\\ &= \frac{-7}{70} = -0{,}1,\end{aligned}$$
+  így $\gamma \approx 95{,}74^\circ$ – a háromszög tompaszögű.</p>
+  <p><strong>2. Egy második szög, szintén koszinusztétellel.</strong>
+  $$\begin{aligned}\cos\alpha &= \frac{b^2 + c^2 - a^2}{2bc} = \frac{49 + 81 - 25}{126}\\ &= \frac{105}{126} = \frac56 \approx 0{,}8333,\end{aligned}$$
+  így $\alpha \approx 33{,}56^\circ$.</p>
+  <p><strong>3. A harmadik szög a szögösszegből:</strong> $\beta = 180^\circ - \gamma - \alpha \approx 180^\circ - 95{,}74^\circ - 33{,}56^\circ = 50{,}70^\circ$.</p>
+  <p><em>Ellenőrzés:</em>
+  $$\cos\beta = \frac{25 + 81 - 49}{90} = \frac{57}{90} \approx 0{,}6333,$$
+  és ebből is $\beta \approx 50{,}70^\circ$. ✓</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Egy háromszögben $a = 12$ cm, $b = 7$ cm, és az általuk közbezárt szög $\gamma = 38^\circ$. Számítsd ki a harmadik oldalt (két tizedesjegyre) és a háromszög szögeit!</p>
+  <div class="check" data-answer="7.79" data-tol="2e-3" data-unit="cm" data-label="$c=$"></div>
+  <div class="check" data-answer="108.39" data-tol="1e-3" data-unit="°" data-label="$\alpha=$"></div>
+  <details class="hint"><p>A $c$ oldal után a leghosszabb, $a = 12$ cm-es oldallal szemközti szöget számold koszinusztétellel! Mit adna erre a szinusztétel?</p></details>
+  <details class="solution"><p><strong>1. A harmadik oldal.</strong> A $\gamma$ szöget $a$ és $b$ fogja közre, vele szemben $c$ van:
+  $$\begin{aligned}c^2 &= 144 + 49 - 2\cdot 12\cdot 7\cdot\cos 38^\circ\\ &\approx 193 - 132{,}39 = 60{,}61,\end{aligned}$$
+  tehát $c \approx 7{,}79$ cm.</p>
+  <p><strong>2. A leghosszabb oldallal szemközti szög.</strong> A leghosszabb oldal $a = 12$, vele szemben $\alpha$ van:
+  $$\begin{aligned}\cos\alpha &= \frac{b^2 + c^2 - a^2}{2bc}\\ &\approx \frac{49 + 60{,}61 - 144}{2\cdot 7\cdot 7{,}79} \approx -0{,}3155,\end{aligned}$$
+  így $\alpha \approx 108{,}39^\circ$ – tompaszög.</p>
+  <p><strong>3. A harmadik szög:</strong> $\beta = 180^\circ - 38^\circ - \alpha \approx 33{,}61^\circ$.</p>
+  <p><em>Mire figyeljünk?</em> Ha $\alpha$-t szinusztétellel számolnánk,
+  $$\sin\alpha = \frac{12\sin 38^\circ}{c} \approx 0{,}9489$$
+  jönne ki, amire a számológép $71{,}61^\circ$-ot ad – ez rossz, a helyes érték $180^\circ - 71{,}61^\circ = 108{,}39^\circ$. A szinusztétel csak a nem leghosszabb oldallal szemközti szögre biztonságos:
+  $$\sin\beta = \frac{7\sin 38^\circ}{c} \approx 0{,}5535,$$
+  amiből valóban $\beta \approx 33{,}61^\circ$. ✓</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Egy paralelogramma oldalai $6$ cm és $9$ cm, egyik átlója $10$ cm. Milyen hosszú a másik átló? (Gyökös alak is beírható, pl. <code>sqrt(2)</code>.)</p>
+  <div class="check" data-answer="sqrt(134)|11.58" data-tol="1e-3" data-unit="cm"></div>
+  <details class="solution"><p>A paralelogramma-tétel szerint $10^2 + f^2 = 2(6^2 + 9^2) = 2\cdot 117 = 234$, így $f^2 = 134$, $f = \sqrt{134} \approx 11{,}58$ cm.</p>
+  <p>Koszinusztétellel is mehet: a $10$ cm-es átlóval szemközti $\varphi$ szögre $\cos\varphi = \frac{36 + 81 - 100}{108} = \frac{17}{108}$; a másik átló a $180^\circ - \varphi$ szöggel szemben van, így $f^2 = 117 + 108\cdot\frac{17}{108} = 134$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Mekkora annak a háromszögnek a területe, amelynek oldalai $5$, $6$ és $7$ cm? Add meg pontosan vagy két tizedesjegyre kerekítve!</p>
+  <div class="check" data-answer="6*sqrt(6)|14.7" data-tol="1e-3" data-unit="cm²"></div>
+  <details class="solution"><p>Héron-képlettel: $s = 9$, $s - a = 4$, $s - b = 3$, $s - c = 2$, így
+  $$\begin{aligned}T &= \sqrt{9\cdot 4\cdot 3\cdot 2} = \sqrt{216}\\ &= \sqrt{36\cdot 6} = 6\sqrt6 \approx 14{,}70 \text{ cm}^2.\end{aligned}$$
+  <em>Másik út:</em> a $7$-tel szemközti szögre $\cos\gamma = \frac{25 + 36 - 49}{60} = \frac15$, $\sin\gamma = \sqrt{1 - \frac{1}{25}} = \frac{2\sqrt6}{5}$, és $T = \frac{5\cdot 6}{2}\cdot\frac{2\sqrt6}{5} = 6\sqrt6$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Egy háromszög oldalai $7$, $8$ és $9$ cm. Milyen hosszú a $8$ cm-es oldalhoz tartozó súlyvonal?</p>
+  <div class="check" data-answer="7" data-unit="cm"></div>
+  <details class="solution"><p>Legyen $a = 7$, $b = 8$, $c = 9$; a $b$ oldal felezőpontjába húzott $s_b$ súlyvonalra a képlet:
+  $$\begin{aligned}s_b^2 &= \frac{2\cdot 49 + 2\cdot 81 - 64}{4}\\ &= \frac{98 + 162 - 64}{4} = \frac{196}{4} = 49,\end{aligned}$$
+  tehát $s_b = 7$ cm.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="bizonyítás">
+  <p>Bizonyítsd be, hogy bármely háromszögben a súlyvonalak négyzetösszege az oldalak négyzetösszegének háromnegyede:
+  $$s_a^2 + s_b^2 + s_c^2 = \frac34\,(a^2 + b^2 + c^2)!$$</p>
+  <details class="solution"><p>A súlyvonal képletét mindhárom csúcsra felírva:
+  $$\begin{aligned}4s_a^2 &= 2b^2 + 2c^2 - a^2,\\ 4s_b^2 &= 2a^2 + 2c^2 - b^2,\\ 4s_c^2 &= 2a^2 + 2b^2 - c^2.\end{aligned}$$
+  Összeadva a jobb oldalon minden oldalnégyzet együtthatója $2 + 2 - 1 = 3$:
+  $$4(s_a^2 + s_b^2 + s_c^2) = 3(a^2 + b^2 + c^2),$$
+  amit $4$-gyel osztva kapjuk az állítást.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="szöveges">
+  <p>Egy kikötőből egyszerre indul két hajó egyenes vonalú pályán. Az egyik $18$ km/h, a másik $24$ km/h sebességgel halad, a két pálya $52^\circ$-os szöget zár be. Milyen messze lesznek egymástól $1{,}5$ óra múlva? (Két tizedesjegyre kerekítve.)</p>
+  <div class="check" data-answer="28.78" data-tol="2e-3" data-unit="km"></div>
+  <details class="solution"><p>$1{,}5$ óra alatt az egyik hajó $27$ km-t, a másik $36$ km-t tesz meg. A kikötő és a két hajó háromszöget alkot, a kikötőnél $52^\circ$-os szöggel, amelyet a két megtett út fog közre:
+  $$\begin{aligned}d^2 &= 27^2 + 36^2 - 2\cdot 27\cdot 36\cdot\cos 52^\circ\\ &\approx 2025 - 1196{,}85 = 828{,}15,\end{aligned}$$
+  így $d \approx 28{,}78$ km.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Az $ABC$ háromszögben $a = BC = 6$, $b = CA = 3$, $c = AB = 7$. Milyen hosszú a $C$ csúcsból induló szögfelező szakasz (a $C$ csúcstól az $AB$ oldalig)? (Pontos értéket vagy két tizedesjegyre kerekített értéket adj meg!)</p>
+  <div class="check" data-answer="8/3|2.67" data-tol="1e-3" data-label="$f_c=$"></div>
+  <details class="hint"><p>Először a szögfelezőtétellel számold ki, mekkora részekre osztja a szögfelező az $AB$ oldalt!</p></details>
+  <details class="solution"><p>A szögfelezőtétel szerint $AD : DB = b : a = 3 : 6 = 1 : 2$, így $AD = \frac73$ és $DB = \frac{14}{3}$. A szögfelező hossza
+  $$f_c^2 = ab - AD\cdot DB = 18 - \frac{98}{9} = \frac{64}{9},$$
+  tehát $f_c = \frac83 \approx 2{,}67$.</p>
+  <p><em>Ellenőrzés</em> a zárt képlettel: $f_c^2 = \dfrac{18\,(81 - 49)}{81} = \dfrac{576}{81} = \dfrac{64}{9}$. ✓</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="bizonyítás">
+  <p>Bizonyítsd be, hogy bármely háromszögben $a = b\cos\gamma + c\cos\beta$! (Ez a <em>vetületi tétel</em>.) Mi a jelentése, ha $\beta$ és $\gamma$ hegyesszög, és mi, ha $\gamma$ tompaszög?</p>
+  <details class="solution"><p>A koszinusztételből $\cos\gamma = \frac{a^2 + b^2 - c^2}{2ab}$ és $\cos\beta = \frac{a^2 + c^2 - b^2}{2ac}$. Ezért
+  $$\begin{aligned}&b\cos\gamma + c\cos\beta\\ &\quad= \frac{a^2 + b^2 - c^2}{2a} + \frac{a^2 + c^2 - b^2}{2a}\\ &\quad= \frac{2a^2}{2a} = a.\end{aligned}$$
+  <em>Jelentése:</em> bocsássunk merőlegest $A$-ból a $BC$ egyenesére, a talppont legyen $T$. Ha $\beta$ és $\gamma$ hegyes, $T$ a $BC$ szakaszon van, és $CT = b\cos\gamma$, $BT = c\cos\beta$: a két vetület összege az $a$ oldal. Ha $\gamma$ tompa, $T$ a $BC$ szakaszon kívül, a $C$ oldalán van, $\cos\gamma \lt 0$, és $a = BT - CT$: a „negatív vetület” éppen a kilógó részt vonja le.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Egy háromszög egyik szöge $60^\circ$, a vele szemközti oldal $7$ cm, a másik két oldal összege $13$ cm. Mekkora a háromszög területe? (A két oldalt külön nem kell kiszámolnod!)</p>
+  <div class="check" data-answer="10*sqrt(3)|17.32" data-tol="1e-3" data-unit="cm²"></div>
+  <details class="hint"><p>Írd a koszinusztételt $a^2 + b^2 = (a + b)^2 - 2ab$ alakba!</p></details>
+  <details class="solution"><p>Legyen $\gamma = 60^\circ$, $c = 7$, $a + b = 13$. A koszinusztétel:
+  $$\begin{aligned}49 &= a^2 + b^2 - ab\\ &= (a + b)^2 - 3ab = 169 - 3ab,\end{aligned}$$
+  így $ab = 40$. A terület
+  $$\begin{aligned}T &= \frac{ab\sin 60^\circ}{2} = \frac{40\cdot\frac{\sqrt3}{2}}{2}\\ &= 10\sqrt3 \approx 17{,}32 \text{ cm}^2.\end{aligned}$$
+  (A két oldal egyébként $5$ és $8$ cm: valóban $5 + 8 = 13$ és $5\cdot 8 = 40$.)</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Egy háromszög oldalai $5$, $7$ és $8$ cm. Mutasd meg, hogy egyik szöge $60^\circ$, és számítsd ki a beírt kör sugarát! (A köré írt kör sugarát is számold ki.)</p>
+  <div class="check" data-answer="sqrt(3)|1.73" data-tol="3e-3" data-unit="cm" data-label="$r=$"></div>
+  <details class="solution"><p>A $7$-tel szemközti szögre
+  $$\cos\varphi = \frac{25 + 64 - 49}{2\cdot 5\cdot 8} = \frac{40}{80} = \frac12,$$
+  tehát $\varphi = 60^\circ$. A terület $T = \frac{5\cdot 8\cdot\sin 60^\circ}{2} = 10\sqrt3$, a félkerület $s = 10$, így
+  $$r = \frac{T}{s} = \sqrt3 \approx 1{,}73 \text{ cm}.$$
+  A köré írt kör sugara a szinusztételből: $2R = \dfrac{7}{\sin 60^\circ} = \dfrac{14}{\sqrt3}$, így $R = \dfrac{7}{\sqrt3} = \dfrac{7\sqrt3}{3} \approx 4{,}04$ cm.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="bizonyítás">
+  <p>Bizonyítsd be, hogy ha egy háromszögben $c^2 = a^2 + b^2 + ab$, akkor $\gamma = 120^\circ$, és ekkor a háromszög területe $T = \frac{\sqrt3}{4}\,ab$! Adj meg három pozitív egész számot, amely ilyen háromszög oldalhossza!</p>
+  <details class="solution"><p>A koszinusztétellel összevetve $a^2 + b^2 - 2ab\cos\gamma = a^2 + b^2 + ab$, azaz $-2ab\cos\gamma = ab$, és $ab \gt 0$ miatt $\cos\gamma = -\frac12$. A $0^\circ$ és $180^\circ$ közötti szögek közül egyedül a $120^\circ$-nak ennyi a koszinusza, tehát $\gamma = 120^\circ$. A terület
+  $$T = \frac{ab\sin 120^\circ}{2} = \frac{ab}{2}\cdot\frac{\sqrt3}{2} = \frac{\sqrt3}{4}\,ab.$$</p>
+  <p>Egész példa: $a = 3$, $b = 5$ esetén $c^2 = 9 + 25 + 15 = 49$, $c = 7$ – ez a $3 : 5 : 7$ arányú háromszög a 3. feladatból. Egy másik: $a = 7$, $b = 8$, $c = 13$ ($49 + 64 + 56 = 169$), a „három oldalból” kidolgozott példa háromszöge.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="3">
+  <p>Az $ABCD$ konvex négyszögben $AB = 3$, $BC = 5$, $CD = 8$, $DA = 5$, és $\angle ABC = 120^\circ$. Mekkora a négyszög területe? Mekkora a $D$ csúcsnál lévő szög?</p>
+  <div class="check" data-answer="55*sqrt(3)/4|23.82" data-tol="1e-3" data-label="$T=$"></div>
+  <details class="hint"><p>Az $AC$ átló két háromszögre bontja a négyszöget. Az egyikben két oldal és a közbezárt szög ismert.</p></details>
+  <details class="solution"><p>Az $ABC$ háromszögben a koszinusztétel:
+  $$\begin{aligned}AC^2 &= 9 + 25 - 2\cdot 3\cdot 5\cdot\left(-\tfrac12\right)\\ &= 49, \quad\text{tehát}\quad AC = 7.\end{aligned}$$
+  Az $ABC$ háromszög területe $\frac{3\cdot 5\cdot\sin 120^\circ}{2} = \frac{15\sqrt3}{4}$.</p>
+  <p>Az $ACD$ háromszög oldalai $7$, $8$, $5$; Héron-képlettel $s = 10$:
+  $$T_{ACD} = \sqrt{10\cdot 3\cdot 2\cdot 5} = \sqrt{300} = 10\sqrt3.$$
+  Mivel a négyszög konvex, az $AC$ átló belül fut, és a terület a két rész összege:
+  $$T = 10\sqrt3 + \frac{15\sqrt3}{4} = \frac{55\sqrt3}{4} \approx 23{,}82.$$
+  A $D$-nél lévő szög az $ACD$ háromszögben az $AC = 7$ oldallal szemközti szög: $\cos\delta = \frac{25 + 64 - 49}{2\cdot 5\cdot 8} = \frac12$, tehát $\delta = 60^\circ$. (Érdekesség: $120^\circ + 60^\circ = 180^\circ$.)</p></details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="bizonyítás">
+  <p>Bizonyítsd be, hogy az $ABC$ háromszög $A$-ból és $B$-ből induló súlyvonala akkor és csak akkor merőleges egymásra, ha $a^2 + b^2 = 5c^2$!</p>
+  <details class="hint"><p>A súlypont harmadolja a súlyvonalakat. Nézd az $ABS$ háromszöget, ahol $S$ a súlypont!</p></details>
+  <details class="solution"><p>Legyen $S$ a súlypont. Mivel a súlypont harmadolja a súlyvonalakat (a csúcshoz közelebbi rész a hosszabb), $AS = \frac23 s_a$ és $BS = \frac23 s_b$. A súlyvonal képlete szerint
+  $$\begin{aligned}AS^2 + BS^2 &= \frac49\,(s_a^2 + s_b^2)\\ &= \frac19\bigl((2b^2 + 2c^2 - a^2)\\ &\qquad + (2a^2 + 2c^2 - b^2)\bigr)\\ &= \frac{a^2 + b^2 + 4c^2}{9}.\end{aligned}$$
+  Az $ABS$ háromszögben a két súlyvonal pontosan akkor merőleges, ha az $S$-nél lévő szög derékszög, ez pedig (a szög típusáról szóló tétel szerint) pontosan akkor teljesül, ha $AS^2 + BS^2 = AB^2 = c^2$, azaz
+  $$\begin{aligned}&\frac{a^2 + b^2 + 4c^2}{9} = c^2\\ &\iff a^2 + b^2 + 4c^2 = 9c^2\\ &\iff a^2 + b^2 = 5c^2.\end{aligned}$$
+  Mindegyik lépés ekvivalens, így az állítás mindkét iránya igaz. (Példa: az $a = \sqrt{11}$, $b = 3$, $c = 2$ oldalú háromszögben $a^2 + b^2 = 20 = 5c^2$, tehát ott a két súlyvonal merőleges.)</p></details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="bizonyítás">
+  <p>Az $ABC$ egyenlő szárú háromszögben $AB = AC$, és $D$ a $BC$ alap egy belső pontja. Bizonyítsd be, hogy
+  $$AD^2 = AB^2 - BD\cdot DC!$$
+  Mit kapsz, ha $D$ az alap felezőpontja?</p>
+  <details class="hint"><p>Alkalmazd a Stewart-tételt az $A$ csúcsból a $BC$ oldal $D$ pontjához húzott szakaszra!</p></details>
+  <details class="solution"><p>Jelölje $AB = AC = \ell$, $BD = m$, $DC = n$, $BC = m + n$. A Stewart-tétel ebben a helyzetben (az oldalnégyzetek a nem szomszédos szakaszdarabbal szorzódnak: $AC$ a $C$-nél, tehát az $n$ mellett van, ezért $m$-mel szorzódik):
+  $$AC^2\cdot m + AB^2\cdot n = BC\,(AD^2 + mn).$$
+  Itt a bal oldal $\ell^2(m + n)$, így $(m + n)$-nel osztva $\ell^2 = AD^2 + mn$, azaz $AD^2 = AB^2 - BD\cdot DC$.</p>
+  <p><em>Stewart-tétel nélkül, Pitagorasszal:</em> legyen $F$ a $BC$ alap felezőpontja; egyenlő szárú háromszögben $AF \perp BC$. Feltehetjük, hogy $D$ a $BF$ szakaszon van. Ekkor $AD^2 = AF^2 + FD^2$ és $AB^2 = AF^2 + FB^2$, így
+  $$\begin{aligned}AB^2 - AD^2 &= FB^2 - FD^2\\ &= (FB - FD)(FB + FD)\\ &= BD\cdot DC,\end{aligned}$$
+  mert $FB - FD = BD$ és $FB + FD = FC + FD = DC$.</p>
+  <p>Ha $D$ a felezőpont, $m = n = \frac{BC}{2}$, és $AD^2 = AB^2 - \left(\frac{BC}{2}\right)^2$: ez az $ADB$ derékszögű háromszögre felírt Pitagorasz-tétel (az alaphoz tartozó súlyvonal egyben magasság).</p></details>
+</div>
+
+<div class="box summary">
+  <ul>
+    <li><strong>Koszinusztétel:</strong> $c^2 = a^2 + b^2 - 2ab\cos\gamma$, ahol $\gamma$ az $a$ és $b$ által közbezárt, a $c$-vel szemközti szög. Vektoros bizonyítás: $\vek{AB} = \mathbf{a} - \mathbf{b}$, és $c^2 = (\mathbf{a} - \mathbf{b})^2$.</li>
+    <li><strong>Pitagorasz általánosítása:</strong> $\gamma = 90^\circ$ esetén $\cos\gamma = 0$. Szögkeresés: $\cos\gamma = \frac{a^2 + b^2 - c^2}{2ab}$ – a koszinusz $0^\circ$ és $180^\circ$ között egyértelműen meghatározza a szöget.</li>
+    <li><strong>A szög típusa:</strong> $\gamma$ hegyes / derék / tompa $\iff$ $c^2 \lt$ / $=$ / $\gt$ $a^2 + b^2$. A háromszög típusát a leghosszabb oldallal szemközti szög dönti el.</li>
+    <li><strong>Háromszög megoldása:</strong> három oldal vagy két oldal és a közbezárt szög esetén koszinusztétel; egy oldal és két szög, illetve két oldal és nem közbezárt szög esetén szinusztétel (az utóbbi kétértelmű lehet).</li>
+    <li><strong>Paralelogramma-tétel:</strong> $e^2 + f^2 = 2(a^2 + b^2)$. <strong>Súlyvonal:</strong> $s_c^2 = \frac{2a^2 + 2b^2 - c^2}{4}$.</li>
+    <li><strong>Stewart-tétel:</strong> $a^2 m + b^2 n = c\,(d^2 + mn)$. <strong>Szögfelező:</strong> $f_c^2 = ab - mn$, ahol $m = \frac{bc}{a+b}$, $n = \frac{ac}{a+b}$.</li>
+    <li><strong>Héron-képlet:</strong> $T = \sqrt{s(s - a)(s - b)(s - c)}$, $s = \frac{a + b + c}{2}$; levezetés: $16T^2 = (2ab)^2 - (a^2 + b^2 - c^2)^2$, majd kétszer szorzattá alakítás.</li>
+  </ul>
+</div>
+
+</main>
+</body>
+</html>

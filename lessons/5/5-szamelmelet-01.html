@@ -1,0 +1,725 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kongruenciák a versenyfeladatokban: megoldhatatlanság és hatványmaradékok</title>
+<link rel="stylesheet" href="../../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../vendor/jsxgraph/jsxgraph.css">
+<link rel="stylesheet" href="../../assets/css/main.css">
+<script defer src="../../vendor/katex/katex.min.js"></script>
+<script defer src="../../vendor/katex/contrib/auto-render.min.js"></script>
+<script defer src="../../vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../../curriculum/curriculum.js"></script>
+<script defer src="../../assets/js/app.js"></script>
+</head>
+<body data-lesson="5-szamelmelet-01">
+<main class="lesson">
+
+<h1>Kongruenciák a versenyfeladatokban: megoldhatatlanság és hatványmaradékok</h1>
+<p class="lead">Mi a $7^{7^7}$ utolsó jegye? Felírható-e a $2023$ három négyzetszám összegeként? Mindkét kérdésre néhány sorban válaszolunk kongruenciákkal. Megtanuljuk a kitevőt a maradékperiódussal redukálni, oszthatóságot bizonyítani kongruenciával és indukcióval, és a hatványok lehetséges maradékaiból bebizonyítani, hogy bizonyos egyenleteknek nincs egész megoldása.</p>
+
+<h2>Miért érdekes?</h2>
+<p>Két feladat, amely első ránézésre reménytelen:</p>
+<ol>
+  <li><strong>Mi a $7^{7^7}$ utolsó számjegye?</strong> Itt $7^7 = 823\,543$, tehát a kérdéses szám $7^{823\,543}$, egy majdnem hétszázezer jegyű szám ($695\,975$ jegye van). Kiszámolni reménytelen, de az utolsó jegyét fejben is megkaphatjuk.</li>
+  <li><strong>Vannak-e olyan $x$, $y$, $z$ egészek, amelyekre $x^2 + y^2 + z^2 = 2023$?</strong> Mivel $45^2 = 2025 \gt 2023$, mindhárom szám abszolút értéke legfeljebb $44$, így „csak” néhány ezer esetet kellene végigpróbálni. Ennél sokkal jobbat is tudunk: egyetlen sorban bebizonyítjuk, hogy <em>nincs</em> megoldás – és ugyanez az érv végtelen sok jobb oldalra egyszerre működik.</li>
+</ol>
+<p>Mindkét feladat a kongruenciák egy-egy tipikus versenyalkalmazása. Az elsőben a hatványok maradékainak periodikusságát használjuk, és azt, hogy a periódust a <em>kitevőben</em> is ki lehet használni. A másodikban azt, hogy egy négyzetszám $8$-cal osztva csak háromféle maradékot adhat. A lecke a <a href="../4/4-szamelmelet-03.html">Kongruenciák</a> és a <a href="../4/4-logika-04.html">A teljes indukció</a> című leckékre épül: a műveleti szabályokat (kongruenciák összeadása, szorzása, hatványozása), az egyszerűsítési tételt és az indukciós bizonyítás menetét ismertnek tekintjük.</p>
+
+<h2>Ismétlés: a hatványok maradékai periodikusak</h2>
+<p>A <a href="../3/3-szamelmelet-01.html">Maradékok számtana</a> című leckében láttuk, hogy az $a^1, a^2, a^3, \ldots$ hatványok $m$-mel vett maradékai egy idő után periodikusan ismétlődnek, mert minden maradék csak az előzőtől függ, és csak $m$-féle maradék van. Néhány példa (a táblázatban a maradékok állnak):</p>
+
+<table class="compact">
+  <thead><tr><th>$n$</th><th>$1$</th><th>$2$</th><th>$3$</th><th>$4$</th><th>$5$</th><th>$6$</th><th>$7$</th><th>$8$</th></tr></thead>
+  <tbody>
+    <tr><th>$7^n \bmod 10$</th><td>$7$</td><td>$9$</td><td>$3$</td><td>$1$</td><td>$7$</td><td>$9$</td><td>$3$</td><td>$1$</td></tr>
+    <tr><th>$2^n \bmod 10$</th><td>$2$</td><td>$4$</td><td>$8$</td><td>$6$</td><td>$2$</td><td>$4$</td><td>$8$</td><td>$6$</td></tr>
+    <tr><th>$3^n \bmod 7$</th><td>$3$</td><td>$2$</td><td>$6$</td><td>$4$</td><td>$5$</td><td>$1$</td><td>$3$</td><td>$2$</td></tr>
+    <tr><th>$2^n \bmod 12$</th><td>$2$</td><td>$4$</td><td>$8$</td><td>$4$</td><td>$8$</td><td>$4$</td><td>$8$</td><td>$4$</td></tr>
+  </tbody>
+</table>
+<p>(A $\bmod$ jelölés itt csak rövidítés: „$7^n \bmod 10$” a $7^n$ szám $10$-zel vett maradékát jelenti.) A $7^n$ és a $3^n$ sorában az ismétlődés rögtön az elején kezdődik, és van olyan hatvány, amely $1$-gyel kongruens: $7^4 \equiv 1 \pmod{10}$, $3^6 \equiv 1 \pmod 7$. A $2^n \bmod 12$ sorban viszont az ismétlődés csak a második tagtól indul ($4, 8, 4, 8, \ldots$), és a $2$ egyik pozitív kitevős hatványa sem kongruens $1$-gyel (mind páros). A kongruenciák nyelvén ezt így mondjuk ki:</p>
+
+<div class="box def" data-title="periódus">
+  <p>Legyen $a$ egész, $m$ pozitív egész. Ha valamely $s \ge 0$ és $p \ge 1$ egészekre
+  $$a^{s+p} \equiv a^s \pmod m,$$
+  akkor azt mondjuk, hogy az $a$ hatványainak maradékai modulo $m$ az $s$-edik kitevőtől kezdve $p$ <strong>periódussal</strong> ismétlődnek. Ha $s = 0$ is választható, azaz $a^p \equiv 1 \pmod m$, akkor a hatványok maradékai <strong>tisztán periodikusak</strong>. A legkisebb ilyen $p$ a <strong>maradékperiódus</strong> (a periódus a korábbi értelemben).</p>
+</div>
+<p>Például $7^4 \equiv 1 \pmod{10}$, tehát $p = 4$ periódus (sőt $8$, $12$, … is az), és $2^{2+2} = 16 \equiv 4 = 2^2 \pmod{12}$, tehát a $2$ hatványai modulo $12$ az $s = 2$ kitevőtől kezdve $p = 2$ periódussal ismétlődnek. Az $s = 1$ itt nem választható, mert $2^{1+2} = 8 \not\equiv 2 = 2^1 \pmod{12}$: a $2$ maradék soha nem tér vissza.</p>
+
+<p>A következő tétel mondja ki, miért hasznos a periódus: a kitevőt a periódus szerint szabad „redukálni”. Ez a lecke legfontosabb számolási eszköze.</p>
+
+<div class="box thm" data-title="a kitevő redukálása">
+  <p>Ha $a^{s+p} \equiv a^s \pmod m$, akkor minden $n \ge s$ és $t \ge 0$ egészre
+  $$a^{n + tp} \equiv a^n \pmod m.$$
+  Következésképpen ha $n, k \ge s$ és $n \equiv k \pmod p$, akkor $a^n \equiv a^k \pmod m$.</p>
+  <p>Speciálisan, ha $a^p \equiv 1 \pmod m$, akkor minden $n \ge 0$-ra $a^n \equiv a^r \pmod m$, ahol $r$ az $n$ kitevő $p$-vel vett maradéka.</p>
+</div>
+<div class="box proof">
+  <p>Először $t = 1$: ha $n \ge s$, akkor $n - s \ge 0$, és az $a^{s+p} \equiv a^s$ kongruenciát $a^{n-s}$-sel szorozva
+  $$\begin{aligned}
+  a^{n+p} &= a^{n-s} \cdot a^{s+p}\\
+  &\equiv a^{n-s} \cdot a^s = a^n \pmod m.
+  \end{aligned}$$
+  Ebből $t$ szerinti indukcióval kapjuk az állítást: $t = 0$-ra nyilvánvaló, és ha $a^{n+tp} \equiv a^n$, akkor az előbbit az $n + tp \ge s$ kitevőre alkalmazva
+  $$\begin{aligned}
+  a^{n+(t+1)p} &= a^{(n+tp)+p}\\
+  &\equiv a^{n+tp} \equiv a^n \pmod m.
+  \end{aligned}$$</p>
+  <p>Ha $n, k \ge s$ és $n \equiv k \pmod p$, mondjuk $n \ge k$, akkor $n = k + tp$ valamilyen $t \ge 0$ egészre, így $a^n = a^{k+tp} \equiv a^k$.</p>
+  <p>A speciális eset $s = 0$: ekkor $n = tp + r$, ahol $0 \le r \lt p$, és $a^n = a^{r + tp} \equiv a^r$. (Közvetlenül is: $a^n = (a^p)^t \cdot a^r \equiv 1^t \cdot a^r$.)</p>
+</div>
+
+<div class="box warn">
+  <p>A <a href="../4/4-szamelmelet-03.html">Kongruenciák</a> leckében azt tanultuk: <em>a kitevőt nem szabad a modulus szerint cserélni.</em> Ez továbbra is igaz! A tétel nem $m$, hanem a <strong>periódus</strong>, $p$ szerint redukálja a kitevőt. Modulo $10$-ben a $7$ kitevőjét modulo $4$ (nem modulo $10$!) szabad cserélni, mert $7^4 \equiv 1 \pmod{10}$.</p>
+</div>
+
+<p>Mikor tisztán periodikusak a maradékok, azaz mikor van $a^p \equiv 1$? A $2^n \bmod 12$ példa mutatja, hogy nem mindig. A döntő feltétel a relatív prímség.</p>
+
+<div class="box lemma" data-title="relatív prím alap">
+  <p>Ha $\lnko(a;\,m) = 1$, akkor van olyan $1 \le p \le m$ egész, amelyre $a^p \equiv 1 \pmod m$. Az $a$ hatványainak maradékai tehát tisztán periodikusak.</p>
+</div>
+<div class="box proof">
+  <p>Az $a^0, a^1, \ldots, a^m$ számok között $m + 1$ darab van, a lehetséges maradék viszont csak $m$ (a $0, 1, \ldots, m-1$), ezért kettőnek ugyanaz a maradéka: $a^i \equiv a^j \pmod m$ valamilyen $0 \le i \lt j \le m$ kitevőkre. Ha $i \ge 1$, akkor ez $a \cdot a^{i-1} \equiv a \cdot a^{j-1}$ alakú, és mivel $\lnko(a;\,m) = 1$, az egyszerűsítési tétel szerint $a^{i-1} \equiv a^{j-1}$. Ezt $i$-szer megismételve
+  $$a^0 \equiv a^{j-i}, \quad\text{azaz}\quad a^{j-i} \equiv 1 \pmod m,$$
+  és $p = j - i$ megfelel: $1 \le p \le m$.</p>
+</div>
+<p>A feltétel nem hagyható el: ha $\lnko(a;\,m) = d \gt 1$, akkor $a^p \equiv 1 \pmod m$ esetén $a^p - 1$ osztható volna $m$-mel, így $d$-vel is; de $d \mid a^p$, tehát $d \mid a^p - (a^p - 1) = 1$, ellentmondás. Ilyenkor csak „egy idő után periodikus” sorozatra számíthatunk, ahogy a $2^n \bmod 12$ példában.</p>
+
+<div class="box note">
+  <p>A tételben <em>bármelyik</em> $p$ jó, amelyre $a^p \equiv 1$, nem kell a legkisebbet megtalálni. Modulo $10$ például a $p = 4$ minden $10$-hez relatív prím alapra jó: $1^4 = 1$, $3^4 = 81$, $7^4 = 2401$, $9^4 = 6561$, mind $1$-re végződik. Ezért minden páratlan, $5$-re nem végződő szám hatványainak utolsó jegye $4$-es periódussal ismétlődik (a $9$-nél valójában már $2$ is periódus, de a $4$ is helyes).</p>
+</div>
+
+<h2>Kitevő a kitevőben: $7^{7^7}$ utolsó jegye</h2>
+<p>A $7^{7^7}$ jelölés $7^{(7^7)}$-t jelenti: a kitevő maga is egy hatvány. (Nem $(7^7)^7 = 7^{49}$-et!) Az utolsó jegy a $10$-zel vett maradék. Az ötlet: modulo $10$ a $7$ hatványai $4$ periódussal ismétlődnek, tehát a kitevőből <em>csak a $4$-gyel vett maradéka</em> számít. A kitevő, a $7^7$, maga is hatvány, ezért a maradékát modulo $4$ ugyanígy, egy második periódussal számoljuk ki.</p>
+
+<figure class="svg">
+  <div style="display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px 16px" role="img" aria-label="A 7 hatványainak maradékai: modulo 10 a 7, 9, 3, 1 kör négy kitevőosztállyal, modulo 4 a 3, 1 kör">
+  <svg width="300" viewBox="4 0 300 276" aria-hidden="true">
+    <defs>
+      <marker id="nyil-sz1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M0,0 L10,5 L0,10 z" fill="var(--accent)"/>
+      </marker>
+    </defs>
+    <!-- 7^n mod 10 -->
+    <text x="140" y="24" text-anchor="middle" font-size="20" fill="currentColor"><tspan>7</tspan><tspan font-size="13" dy="-8" font-style="italic">n</tspan><tspan dy="8"> maradéka mod 10</tspan></text>
+    <g stroke="var(--accent)" stroke-width="2" fill="none" marker-end="url(#nyil-sz1)">
+      <path d="M158,66 Q200,85 212,118"/>
+      <path d="M212,152 Q200,185 158,204"/>
+      <path d="M122,204 Q80,185 68,152"/>
+      <path d="M68,118 Q80,85 122,66"/>
+    </g>
+    <g font-size="18" text-anchor="middle" font-weight="600">
+      <circle cx="140" cy="55" r="20" fill="var(--def-soft)" stroke="currentColor" stroke-width="1.5"/>
+      <text x="140" y="61" fill="currentColor">7</text>
+      <circle cx="225" cy="135" r="20" fill="var(--def-soft)" stroke="currentColor" stroke-width="1.5"/>
+      <text x="225" y="141" fill="currentColor">9</text>
+      <circle cx="140" cy="215" r="20" fill="var(--def-soft)" stroke="var(--red)" stroke-width="3"/>
+      <text x="140" y="221" fill="var(--red)">3</text>
+      <circle cx="55" cy="135" r="20" fill="var(--def-soft)" stroke="currentColor" stroke-width="1.5"/>
+      <text x="55" y="141" fill="currentColor">1</text>
+    </g>
+    <g font-size="18" fill="var(--fg-muted)">
+      <text x="166" y="42" font-style="italic">n ≡ 1</text>
+      <text x="252" y="141" font-style="italic">n ≡ 2</text>
+      <text x="168" y="240" font-style="italic" fill="var(--red)">n ≡ 3</text>
+      <text x="14" y="179" font-style="italic">n ≡ 0</text>
+    </g>
+    <text x="140" y="266" text-anchor="middle" font-size="17" fill="var(--fg-muted)">(a kitevő maradéka mod 4)</text>
+  </svg>
+  <svg width="206" viewBox="322 44 206 218" aria-hidden="true">
+    <defs>
+      <marker id="nyil-sz2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M0,0 L10,5 L0,10 z" fill="var(--purple)"/>
+      </marker>
+    </defs>
+    <!-- 7^n mod 4 -->
+    <text x="430" y="70" text-anchor="middle" font-size="20" fill="currentColor"><tspan>7</tspan><tspan font-size="13" dy="-8" font-style="italic">n</tspan><tspan dy="8"> maradéka mod 4</tspan></text>
+    <g stroke="var(--purple)" stroke-width="2" fill="none" marker-end="url(#nyil-sz2)">
+      <path d="M392,118 Q430,88 468,118"/>
+      <path d="M468,152 Q430,182 392,152"/>
+    </g>
+    <g font-size="18" text-anchor="middle" font-weight="600">
+      <circle cx="375" cy="135" r="20" fill="var(--def-soft)" stroke="var(--red)" stroke-width="3"/>
+      <text x="375" y="141" fill="var(--red)">3</text>
+      <circle cx="485" cy="135" r="20" fill="var(--def-soft)" stroke="currentColor" stroke-width="1.5"/>
+      <text x="485" y="141" fill="currentColor">1</text>
+    </g>
+    <g font-size="18" text-anchor="middle" fill="var(--fg-muted)">
+      <text x="375" y="182" fill="var(--red)"><tspan font-style="italic">n</tspan> páratlan</text>
+      <text x="485" y="182"><tspan font-style="italic">n</tspan> páros</text>
+    </g>
+    <text x="430" y="226" text-anchor="middle" font-size="18" fill="currentColor">a kitevő, 7, páratlan,</text>
+    <text x="430" y="251" text-anchor="middle" font-size="18" fill="var(--red)">ezért 7<tspan font-size="13" dy="-8">7</tspan><tspan dy="8"> ≡ 3 (mod 4)</tspan></text>
+  </svg>
+  </div>
+  <figcaption>Két periódus egymásra épül. A kisebb ábra: a $7$ hatványai modulo $4$ ($7 \equiv -1$, ezért páratlan kitevőre $3$, párosra $1$). A nagyobb ábra: a $7$ hatványai modulo $10$, a kitevő $4$-gyel vett maradéka szerint. A $7^7 \equiv 3 \pmod 4$, ezért a $7^{7^7}$ a modulo $10$ körön az $n \equiv 3$ helyre, a $3$-ra jut.</figcaption>
+</figure>
+
+<div class="box example" data-title="$7^{7^7}$ utolsó jegye">
+  <p><strong>Feladat.</strong> Mi a $7^{7^7}$ utolsó számjegye?</p>
+  <p><strong>Megoldás.</strong> <em>1. lépés: periódus modulo $10$.</em> $7^2 = 49 \equiv -1 \pmod{10}$, ezért $7^4 \equiv (-1)^2 = 1 \pmod{10}$. A kitevő redukálásának tétele szerint $7^N \equiv 7^r \pmod{10}$, ahol $r$ az $N$ maradéka $4$-gyel osztva.</p>
+  <p><em>2. lépés: a kitevő maradéka modulo $4$.</em> Most $N = 7^7$. Modulo $4$: $7 \equiv -1$, így
+  $$7^7 \equiv (-1)^7 = -1 \equiv 3 \pmod 4.$$</p>
+  <p><em>3. lépés: összerakás.</em> $N = 7^7 \equiv 3 \pmod 4$, tehát
+  $$7^{7^7} \equiv 7^3 = 343 \equiv 3 \pmod{10}.$$
+  Az utolsó jegy $3$.</p>
+  <p><em>Kiegészítés: a két utolsó jegy.</em> $7^4 = 2401 \equiv 1 \pmod{100}$ is igaz! Ezért modulo $100$ is $4$ a periódus, és ugyanígy $7^{7^7} \equiv 7^3 = 343 \equiv 43 \pmod{100}$: a szám $43$-ra végződik.</p>
+  <p><em>Mire figyeljünk?</em> A második lépésben a kitevőt modulo $4$ kellett vizsgálni, nem modulo $10$. Aki a $7^7$ utolsó jegyét számolja ki ($3$), és azt írja a kitevőbe, véletlenül most jó eredményt kap (mert $3 \equiv 3 \pmod 4$), de ez szerencse: a módszer hibás, és például $7^{2^4}$-nél már rossz eredményre vezet (lásd a gyakori hibáknál).</p>
+</div>
+
+<div class="box method" data-title="toronyhatvány maradéka">
+  <p>Az $a^{b^c}$ maradékát modulo $m$ <strong>fentről lefelé haladva</strong> számoljuk:</p>
+  <ol>
+    <li>Keress egy $p$ periódust: $a^p \equiv 1 \pmod m$ (ha $\lnko(a;\,m) = 1$, a lemma szerint van ilyen; ha nem, keress $a^{s+p} \equiv a^s$ alakút).</li>
+    <li>Számold ki a $b^c$ kitevő maradékát modulo $p$ – ez maga is egy hatvány maradéka, tehát ugyanezzel a módszerrel megy (új modulus: $p$).</li>
+    <li>Helyettesítsd a kitevőt ezzel a maradékkal (előperiódus esetén vigyázz: a redukált kitevő legyen legalább $s$), és számold ki a kis hatványt.</li>
+  </ol>
+  <p>Minden emeletnél új, egyre kisebb modulus jön, ezért a torony gyorsan „elfogy”.</p>
+</div>
+
+<div class="box example" data-title="előperiódus: $2^{2026}$ két utolsó jegye">
+  <p><strong>Feladat.</strong> Mi a $2^{2026}$ két utolsó jegye?</p>
+  <p><strong>Megoldás.</strong> A $100$-zal vett maradék kell. Mivel $\lnko(2;\,100) = 2$, a $2$ egyik pozitív kitevős hatványa sem kongruens $1$-gyel modulo $100$, ezért $a^{s+p} \equiv a^s$ alakú periódust keresünk. Modulo $25$: $2^{10} = 1024 = 41 \cdot 25 - 1$, azaz $2^{10} \equiv -1 \pmod{25}$, így $2^{20} \equiv 1 \pmod{25}$, vagyis $25 \mid 2^{20} - 1$. Ezt $4$-gyel szorozva
+  $$100 \mid 4\,(2^{20} - 1) = 2^{22} - 2^2,$$
+  tehát $2^{2+20} \equiv 2^2 \pmod{100}$: a $2$ hatványai modulo $100$ az $s = 2$ kitevőtől kezdve $p = 20$ periódussal ismétlődnek.</p>
+  <p>Most $2026 = 101 \cdot 20 + 6$, azaz $2026 \equiv 6 \pmod{20}$, és $2026 \ge 2$, $6 \ge 2$. A tétel szerint
+  $$2^{2026} \equiv 2^6 = 64 \pmod{100}.$$
+  A két utolsó jegy: $64$.</p>
+  <p><em>Mire figyeljünk?</em> Az előperiódus miatt a redukált kitevőnek is legalább $s = 2$-nek kell lennie. Ha például $2^{2020}$-at keresnénk, a $2020 \equiv 0 \pmod{20}$ maradék helyett a $20$-at kell választani: $2^{2020} \equiv 2^{20} \equiv 76 \pmod{100}$, és nem $2^0 = 1$. (Valóban: $2^{2020}$ páros, nem végződhet $01$-re.)</p>
+</div>
+
+<h2>Oszthatóság kongruenciával és indukcióval</h2>
+<p>Az exponenciális kifejezések oszthatóságát kétféleképpen szoktuk bizonyítani: <strong>kongruenciával</strong> (a hatványok alapját kicsi, vele kongruens számra cseréljük), vagy <strong>teljes indukcióval</strong> (a $k+1$-edik kifejezést a $k$-adikból fejezzük ki). A két módszer össze is kapcsolható: az indukciós lépést kongruenciákkal végezzük. Mindhármat ugyanazon a feladaton mutatjuk meg.</p>
+
+<div class="box example" data-title="$13 \mid 4^{2n+1} + 3^{n+2}$ – három bizonyítás">
+  <p><strong>Feladat.</strong> Bizonyítsuk be, hogy minden nemnegatív egész $n$-re $13 \mid 4^{2n+1} + 3^{n+2}$.</p>
+  <p>Először nézzük meg kis $n$-ekre: $n = 0$: $4 + 9 = 13$; $n = 1$: $64 + 27 = 91 = 7 \cdot 13$; $n = 2$: $1024 + 81 = 1105 = 85 \cdot 13$. A sejtés tehát igaznak látszik.</p>
+  <p><strong>1. bizonyítás (kongruenciával).</strong> A kitevőkben csak $n$ maradjon: $4^{2n+1} = 4 \cdot 16^n$ és $3^{n+2} = 9 \cdot 3^n$. Modulo $13$: $16 \equiv 3$, tehát
+  $$\begin{aligned}
+  4^{2n+1} + 3^{n+2} &= 4 \cdot 16^n + 9 \cdot 3^n\\
+  &\equiv 4 \cdot 3^n + 9 \cdot 3^n\\
+  &= 13 \cdot 3^n \equiv 0 \pmod{13}.
+  \end{aligned}$$</p>
+  <p><strong>2. bizonyítás (indukcióval).</strong> Legyen $A(n) = 4^{2n+1} + 3^{n+2}$.</p>
+  <ul>
+    <li><em>Kezdőlépés.</em> $A(0) = 13$, osztható $13$-mal.</li>
+    <li><em>Indukciós lépés.</em> Tegyük fel, hogy valamely $k \ge 0$-ra $13 \mid A(k)$. Mivel $4^{2k+3} = 16 \cdot 4^{2k+1}$ és $3^{k+3} = 3 \cdot 3^{k+2}$, a $16$-ot $3 + 13$ alakba bontva
+    $$\begin{aligned}
+    A(k+1) &= 16 \cdot 4^{2k+1} + 3 \cdot 3^{k+2}\\
+    &= 3\,\bigl(4^{2k+1} + 3^{k+2}\bigr) + 13 \cdot 4^{2k+1}\\
+    &= 3\,A(k) + 13 \cdot 4^{2k+1}.
+    \end{aligned}$$
+    Az első tag a feltevés szerint, a második nyilvánvalóan osztható $13$-mal, így $13 \mid A(k+1)$.</li>
+  </ul>
+  <p>Az indukció elve szerint az állítás minden $n \ge 0$-ra igaz.</p>
+  <p><strong>3. bizonyítás (indukció kongruenciákkal).</strong> Az indukciós lépés rövidebben: modulo $13$
+  $$\begin{aligned}
+  A(k+1) &= 16 \cdot 4^{2k+1} + 3 \cdot 3^{k+2}\\
+  &\equiv 3 \cdot 4^{2k+1} + 3 \cdot 3^{k+2}\\
+  &= 3\,A(k),
+  \end{aligned}$$
+  és ha $A(k) \equiv 0$, akkor $A(k+1) \equiv 3 \cdot 0 = 0 \pmod{13}$.</p>
+  <p><em>Hogyan jöhetünk rá?</em> Mindhárom bizonyítás ugyanazon a megfigyelésen múlik: modulo $13$ a két tag „szorzója” lépésenként ugyanaz ($16 \equiv 3$ és $3$). Ha a két alap kongruens lesz, a kifejezés egy közös hatvány és egy együttható-összeg szorzata ($13 \cdot 3^n$), és csak az együtthatók összegét kell megnézni.</p>
+</div>
+
+<p>Az indukció ott igazán hasznos, ahol a kifejezésben a hatvány mellett az $n$ is szerepel „kívül”, mert ilyenkor a kongruencia egymagában nem elég: a $8n$ tag maradéka $n$-től függ.</p>
+
+<div class="box example" data-title="$64 \mid 9^{n+1} - 8n - 9$">
+  <p><strong>Feladat.</strong> Bizonyítsuk be, hogy minden nemnegatív egész $n$-re $64 \mid 9^{n+1} - 8n - 9$.</p>
+  <p><strong>Megoldás indukcióval.</strong> Legyen $B(n) = 9^{n+1} - 8n - 9$.</p>
+  <ul>
+    <li><em>Kezdőlépés.</em> $B(0) = 9 - 0 - 9 = 0$, és $64 \mid 0$.</li>
+    <li><em>Indukciós lépés.</em> Tegyük fel, hogy $64 \mid B(k)$ valamely $k \ge 0$-ra. A $9^{k+2} = 9 \cdot 9^{k+1}$ tagból kiemeljük a $9$-szeres $B(k)$-t:
+    $$\begin{aligned}
+    B(k+1) &= 9 \cdot 9^{k+1} - 8k - 17\\
+    &= 9\,(9^{k+1} - 8k - 9)\\
+    &\quad + 72k + 81 - 8k - 17\\
+    &= 9\,B(k) + 64k + 64.
+    \end{aligned}$$
+    Mindhárom tag osztható $64$-gyel, tehát $B(k+1)$ is.</li>
+  </ul>
+  <p><strong>Második megoldás (szorzattá alakítással és kongruenciával).</strong> Az $a^N - 1 = (a - 1)(a^{N-1} + \ldots + a + 1)$ azonosság szerint, $N = n + 1$ és $a = 9$ választással,
+  $$\begin{aligned}
+  B(n) &= (9^{n+1} - 1) - 8(n+1)\\
+  &= 8\,(9^n + \ldots + 9 + 1)\\
+  &\quad - 8(n+1)\\
+  &= 8\,\bigl[(9^n - 1) + \ldots\\
+  &\qquad + (9^1 - 1)\bigr].
+  \end{aligned}$$
+  (A zárójelben $n + 1$ tag volt, mindegyikből $1$-et vontunk le, a $9^0 - 1 = 0$ tagot elhagytuk.) Mivel $9 \equiv 1 \pmod 8$, minden $j$-re $9^j \equiv 1 \pmod 8$, azaz $8 \mid 9^j - 1$. Így a szögletes zárójel $8$-cal osztható, és $B(n)$ osztható $8 \cdot 8 = 64$-gyel.</p>
+  <p><em>Mire figyeljünk?</em> Kongruenciával „közvetlenül” modulo $64$ itt nehéz lenne dolgozni: $9$ hatványai modulo $64$ csak $8$-as periódussal ismétlődnek, és a $8n$ tag is változik. Az indukcióban a lépés kiszámolása mechanikus: <em>kiemeljük az előző kifejezést a megfelelő szorzóval, és megnézzük, mi marad.</em></p>
+</div>
+
+<div class="box method" data-title="exponenciális kifejezés oszthatósága">
+  <ul>
+    <li><strong>Kongruencia:</strong> írd át a hatványokat $c \cdot q^n$ alakba (a kitevőben csak $n$ maradjon), és keress olyan modulust, amelyben az alapok $1$-gyel, $-1$-gyel vagy egymással kongruensek. Gyors, de csak akkor működik közvetlenül, ha nincs a kifejezésben $n$-től függő „szabad” tag (mint a $8n$).</li>
+    <li><strong>Indukció:</strong> $A(k+1)$-ből emeld ki $A(k)$ megfelelő többszörösét (a szorzó általában az egyik alap), és bizonyítsd, hogy a maradék tag osztható. Az ilyen típusú feladatoknál szinte mindig működik – csak számolni kell.</li>
+    <li><strong>Kombinálva:</strong> az indukciós lépést modulo $m$ végezd: ha $A(k+1) \equiv c \cdot A(k) \pmod m$, kész is vagy.</li>
+  </ul>
+</div>
+
+<h2>Hatványok lehetséges maradékai</h2>
+<p>A megoldhatatlansági bizonyítások alapja az a kérdés: <em>milyen maradékot adhat egy négyzetszám (köbszám) egy adott modulussal osztva?</em> Mivel végtelen sok egész szám van, a választ nem kaphatjuk meg mindegyik kipróbálásával. De nem is kell: a hatványozási szabály szerint ha $x \equiv r \pmod m$, akkor $x^k \equiv r^k \pmod m$, tehát $x^k$ maradéka csak $x$ maradékától függ. Elég tehát minden maradékosztályból egyetlen számot kipróbálni.</p>
+
+<div class="box def" data-title="teljes maradékrendszer">
+  <p>Egész számok egy $m$ elemű halmaza <strong>teljes maradékrendszer modulo $m$</strong>, ha minden maradékosztályból pontosan egy elemet tartalmaz, azaz bármely egész szám pontosan egy elemével kongruens modulo $m$.</p>
+</div>
+<p>Például $\{0, 1, 2, \ldots, m-1\}$ mindig teljes maradékrendszer. Hatványok vizsgálatánál kényelmesebb a <em>szimmetrikus</em> választás, mert $(-r)^2 = r^2$ és $(-r)^3 = -r^3$, így a munka fele megspórolható:</p>
+<ul>
+  <li>modulo $8$: $\{0, \pm 1, \pm 2, \pm 3, 4\}$;</li>
+  <li>modulo $9$: $\{0, \pm 1, \pm 2, \pm 3, \pm 4\}$;</li>
+  <li>modulo $7$: $\{0, \pm 1, \pm 2, \pm 3\}$.</li>
+</ul>
+
+<div class="box thm" data-title="a végigpróbálás elve">
+  <p>Legyen $P(x_1, \ldots, x_j)$ egész együtthatós polinom (összeadással, kivonással, szorzással felépített kifejezés). Ha $x_i \equiv r_i \pmod m$ minden $i$-re, akkor
+  $$P(x_1, \ldots, x_j) \equiv P(r_1, \ldots, r_j) \pmod m.$$
+  Ezért $P$ lehetséges maradékait modulo $m$ megkapjuk, ha minden változó helyére egy teljes maradékrendszer összes elemét behelyettesítjük.</p>
+</div>
+<div class="box proof">
+  <p>A polinom tagjai $c\, x_1^{e_1} \cdots x_j^{e_j}$ alakú szorzatok. A hatványozási és a szorzási szabály szerint minden ilyen tag kongruens a $c\, r_1^{e_1} \cdots r_j^{e_j}$ taggal, az összeadási szabály szerint pedig az összegük is kongruens. Ha $x_i$ befutja az összes egész számot, akkor $r_i$ – a vele kongruens elem a teljes maradékrendszerből – befutja a maradékrendszer összes elemét, ezért a felsorolt maradékokon kívül más nem jöhet ki, és mindegyik ki is jön (a maradékrendszer elemeivel mint $x_i$ értékekkel).</p>
+</div>
+
+<h3>Négyzetszámok modulo $8$</h3>
+<div class="box thm" data-title="négyzetszámok modulo $8$">
+  <p>Minden $x$ egészre $x^2 \equiv 0$, $1$ vagy $4 \pmod 8$. Pontosabban:</p>
+  <ul>
+    <li>ha $x$ páratlan, akkor $x^2 \equiv 1 \pmod 8$;</li>
+    <li>ha $x \equiv 2 \pmod 4$, akkor $x^2 \equiv 4 \pmod 8$;</li>
+    <li>ha $4 \mid x$, akkor $x^2 \equiv 0 \pmod 8$ (sőt $16 \mid x^2$).</li>
+  </ul>
+</div>
+<div class="box proof">
+  <p><em>Végigpróbálással.</em> A $\{0, \pm1, \pm2, \pm3, 4\}$ teljes maradékrendszer elemeinek négyzetei:</p>
+  <table class="compact">
+    <thead><tr><th>$r$</th><th>$0$</th><th>$\pm 1$</th><th>$\pm 2$</th><th>$\pm 3$</th><th>$4$</th></tr></thead>
+    <tbody><tr><th>$r^2$</th><td>$0$</td><td>$1$</td><td>$4$</td><td>$9$</td><td>$16$</td></tr>
+    <tr><th>$r^2 \bmod 8$</th><td>$0$</td><td>$1$</td><td>$4$</td><td>$1$</td><td>$0$</td></tr></tbody>
+  </table>
+  <p>A páratlan maradékok ($\pm1$, $\pm3$) négyzete $1$, a $\pm 2$-é $4$, a $0$-é és a $4$-é $0$.</p>
+  <p><em>Közvetlenül, a páratlan esetre.</em> Ha $x = 2k + 1$, akkor
+  $$x^2 = 4k^2 + 4k + 1 = 4k(k+1) + 1,$$
+  és $k(k+1)$ két szomszédos egész szorzata, tehát páros: $k(k+1) = 2l$. Így $x^2 = 8l + 1$. Ha $x = 4k + 2$, akkor $x^2 = 16k^2 + 16k + 4 \equiv 4$; ha $x = 4k$, akkor $x^2 = 16k^2$.</p>
+</div>
+<p>Ez a „minden páratlan négyzetszám $8k + 1$ alakú” állítás a versenyfeladatok egyik leggyakrabban használt ténye. Érdemes összevetni a korábbról ismert, gyengébb állítással: négyzetszám modulo $4$ csak $0$ vagy $1$ lehet (ez a modulo $8$ tételből is következik). Modulo $3$ szintén csak $0$ vagy $1$ jöhet ki – ez viszont más, független információ, nem következik a modulo $8$ tételből. Modulo $5$ a $\{0, \pm1, \pm2\}$ teljes maradékrendszert végigpróbálva $0^2 = 0$, $(\pm1)^2 = 1$, $(\pm2)^2 = 4$: a négyzetszámok $5$-tel osztva csak $0$, $1$ vagy $4$ maradékot adnak.</p>
+
+<h3>Köbszámok modulo $9$ és modulo $7$</h3>
+<div class="box thm" data-title="köbszámok modulo $9$ és $7$">
+  <p>Minden $x$ egészre</p>
+  <ul>
+    <li>$x^3 \equiv 0$, $1$ vagy $-1 \pmod 9$; pontosabban $x^3 \equiv 0$, ha $3 \mid x$; $x^3 \equiv 1$, ha $x \equiv 1 \pmod 3$; és $x^3 \equiv -1$, ha $x \equiv -1 \pmod 3$;</li>
+    <li>$x^3 \equiv 0$, $1$ vagy $-1 \pmod 7$; pontosabban $x^3 \equiv 0$ pontosan akkor, ha $7 \mid x$.</li>
+  </ul>
+</div>
+<div class="box proof">
+  <p><em>Modulo $9$, végigpróbálással.</em> Elég a $0, 1, 2, 3, 4$ maradékot nézni, mert $(-r)^3 = -r^3$:
+  $$\begin{gathered}
+  0^3 = 0,\quad 1^3 = 1,\quad 2^3 = 8 \equiv -1,\\
+  3^3 = 27 \equiv 0,\quad 4^3 = 64 = 63 + 1 \equiv 1.
+  \end{gathered}$$
+  Így a $\pm1, \pm2, \pm3, \pm4$ köbei: $\pm1$, $\mp1$, $0$, $\pm1$. Csak $0$ és $\pm1$ jön ki.</p>
+  <p><em>Modulo $9$, közvetlenül.</em> Ha $3 \mid x$, akkor $27 \mid x^3$. Ha $x = 3k \pm 1$, akkor az $(a \pm b)^3$ azonosság szerint
+  $$\begin{aligned}
+  (3k \pm 1)^3 &= 27k^3 \pm 27k^2 + 9k \pm 1\\
+  &\equiv \pm 1 \pmod 9.
+  \end{aligned}$$
+  Ez a pontosabb állítást is adja: a köb maradéka modulo $9$ csak attól függ, mi az $x$ maradéka modulo $3$.</p>
+  <p><em>Modulo $7$.</em> A $0, 1, 2, 3$ köbei: $0$, $1$, $8 \equiv 1$, $27 = 28 - 1 \equiv -1$. A negatívak köbei ezek ellentettjei, így csak $0$, $1$, $-1$ jön ki, és $0$ csak a $0$ maradékból.</p>
+</div>
+<p>A tétel meglepő: a $9$ (illetve $7$) lehetséges maradék közül a köbszámok csak hármat vesznek fel! Hasonló „ritka” maradékhalmazok más hatványoknál és modulusoknál is előfordulnak, és éppen ezek adják a megoldhatatlansági bizonyítások erejét. Az alábbi ábrán ezt kísérletezve felfedezheted.</p>
+
+<figure class="geo" data-bbox="-6,6.4,6,-6.6" data-hint="Állítsd be a modulust (m) és a kitevőt (k) a csúszkákkal!">
+  <script type="text/geo">
+    const fix = {fixed: true, highlight: false};
+    const sm = b.create('slider', [[-5.4, 5.6], [0.6, 5.6], [2, 8, 16]], {
+      name: 'm', snapWidth: 1, digits: 0, precision: 0, withTicks: false,
+      label: {fontSize: 15, strokeColor: C.fg}
+    });
+    const sk = b.create('slider', [[-5.4, 4.7], [0.6, 4.7], [2, 2, 3]], {
+      name: 'k', snapWidth: 1, digits: 0, precision: 0, withTicks: false,
+      fillColor: C.purple, strokeColor: C.purple, highline: {strokeColor: C.purple},
+      label: {fontSize: 15, strokeColor: C.fg}
+    });
+    const M = () => Math.round(sm.Value());
+    const K = () => Math.round(sk.Value());
+    let key = '', memo = null;
+    const D = () => {
+      const m = M(), k = K(), kk = m + ',' + k;
+      if (kk === key) return memo;
+      const img = [];
+      for (let x = 0; x < m; x++) { let r = 1; for (let i = 0; i < k; i++) r = (r * x) % m; img.push(r); }
+      const set = new Set(img);
+      key = kk; memo = {img, set};
+      return memo;
+    };
+    const R = 2.9, cy = -0.15;
+    const ang = (i) => Math.PI / 2 - 2 * Math.PI * i / M();
+    const P = (i, r) => [r * Math.cos(ang(i)), cy + r * Math.sin(ang(i))];
+    b.create('circle', [[0, cy], R], {...fix, strokeColor: C.gray, strokeWidth: 1, dash: 2});
+    for (let x = 0; x < 16; x++) {
+      const ends = () => {
+        if (x >= M()) return null;
+        const y = D().img[x];
+        if (y === x) return null;
+        const p = P(x, R), q = P(y, R);
+        const dx = q[0] - p[0], dy = q[1] - p[1], d = Math.hypot(dx, dy), e = 0.3 / d;
+        return [p[0] + dx * e, p[1] + dy * e, q[0] - dx * e, q[1] - dy * e];
+      };
+      const g = (j) => () => { const e = ends(); return e ? e[j] : NaN; };
+      b.create('arrow', [[g(0), g(1)], [g(2), g(3)]], {...fix, strokeWidth: 1.6, strokeColor: C.blue, strokeOpacity: 0.75});
+      // hurok: x^k ≡ x
+      const lp = () => x < M() && D().img[x] === x;
+      b.create('circle', [[() => (lp() ? P(x, R + 0.02)[0] : NaN), () => (lp() ? P(x, R + 0.02)[1] : NaN)], 0.3],
+        {...fix, strokeColor: C.blue, strokeWidth: 1.6});
+      const hit = () => D().set.has(x);
+      b.create('point', [() => (x < M() ? P(x, R)[0] : NaN), () => (x < M() ? P(x, R)[1] : NaN)], {
+        ...fix, name: '', withLabel: false, size: () => (hit() ? 6 : 3),
+        fillColor: () => (hit() ? C.red : C.gray), strokeColor: () => (hit() ? C.red : C.gray)
+      });
+      b.create('text', [() => (x < M() ? P(x, R + 0.72)[0] : 0), () => (x < M() ? P(x, R + 0.72)[1] : 0), () => (x < M() ? String(x) : '')], {
+        ...fix, anchorX: 'middle', anchorY: 'middle', fontSize: 15,
+        strokeColor: () => (hit() ? C.red : C.muted), cssStyle: 'font-weight:600'
+      });
+    }
+    const sorted = () => [...D().set].sort((u, v) => u - v);
+    b.create('text', [-5.7, -4.75, () => 'előfordul: ' + sorted().join(', ')],
+      {...fix, anchorY: 'middle', fontSize: 15, strokeColor: C.red});
+    b.create('text', [-5.7, -5.55, () => {
+      const out = [];
+      for (let x = 0; x < M(); x++) if (!D().set.has(x)) out.push(x);
+      if (out.length === 0) return 'kimarad: semmi';
+      return out.length <= 8 ? 'kimarad: ' + out.join(', ') : 'kimarad: ' + out.length + ' maradék a ' + M() + ' közül';
+    }], {...fix, anchorY: 'middle', fontSize: 15, strokeColor: C.muted});
+    b.create('text', [-5.7, -6.3, () => (K() === 2 ? 'négyzetszámok' : 'köbszámok') + ' maradékai mod ' + M()],
+      {...fix, anchorY: 'middle', fontSize: 14, strokeColor: C.fg});
+  </script>
+  <figcaption>A kör pontjai a $0, 1, \ldots, m-1$ maradékok; minden $x$ maradékból nyíl mutat az $x^k$ maradékára (a kis kör azt jelzi, hogy $x^k \equiv x$). Pirosak azok a maradékok, amelyeket a $k$-adik hatványok felvesznek. Próbáld ki: $k = 2$, $m = 8$ (csak $0, 1, 4$); $k = 3$, $m = 9$ és $m = 7$ (csak $0, 1, m-1$); $k = 3$, $m = 5$ – itt minden maradék előfordul, a modulo $5$ vizsgálat köbszámokra semmit sem zár ki.</figcaption>
+</figure>
+
+<p>Összefoglalva a leggyakrabban használt maradékhalmazokat:</p>
+<table class="compact">
+  <thead><tr><th>kifejezés</th><th>modulus</th><th>lehetséges maradékok</th></tr></thead>
+  <tbody>
+    <tr><td>$x^2$</td><td>$3$</td><td>$0, 1$</td></tr>
+    <tr><td>$x^2$</td><td>$4$</td><td>$0, 1$</td></tr>
+    <tr><td>$x^2$</td><td>$5$</td><td>$0, 1, 4$</td></tr>
+    <tr><td>$x^2$</td><td>$8$</td><td>$0, 1, 4$</td></tr>
+    <tr><td>$x^3$</td><td>$7$</td><td>$0, 1, 6$</td></tr>
+    <tr><td>$x^3$</td><td>$9$</td><td>$0, 1, 8$</td></tr>
+  </tbody>
+</table>
+
+<h2>Megoldhatatlanság maradékokkal</h2>
+<div class="box def" data-title="diofantoszi egyenlet">
+  <p>Az olyan egyenletet, amelynek csak az <strong>egész</strong> megoldásait keressük, <strong>diofantoszi egyenletnek</strong> nevezzük (az ókori görög Diophantosz nevéből). Ha a feladat nem mondja másként, a változók negatív értékeket is felvehetnek.</p>
+</div>
+<p>A legegyszerűbb és leggyakoribb módszer a megoldhatatlanság bizonyítására: <em>ha egy egyenlet két oldala egyenlő, akkor bármely modulus szerint kongruens is.</em> Ha tehát találunk olyan $m$-et, amelyre a két oldal maradéka sosem egyezhet meg, az egyenletnek nincs egész megoldása.</p>
+
+<div class="box thm" data-title="moduláris akadály">
+  <p>Legyen $P$ és $Q$ egész együtthatós polinom. Ha a $P(x_1, \ldots, x_j) = Q(x_1, \ldots, x_j)$ egyenletnek van egész megoldása, akkor minden $m \ge 2$ modulusra a $P \equiv Q \pmod m$ kongruenciának is van megoldása az $m$ szerinti teljes maradékrendszerben. <strong>Kontrapozíció:</strong> ha van olyan $m$, hogy a változók helyére a teljes maradékrendszer elemeit írva a $P \equiv Q \pmod m$ kongruencia egyetlen esetben sem teljesül, akkor az egyenletnek nincs egész megoldása.</p>
+</div>
+<div class="box proof">
+  <p>Ha $P(x_1, \ldots, x_j) = Q(x_1, \ldots, x_j)$, akkor a két oldal különbsége $0$, ami minden $m$-mel osztható, tehát $P \equiv Q \pmod m$. Legyen $r_i$ az $x_i$-vel kongruens elem a teljes maradékrendszerből. A végigpróbálás elve szerint $P(r_1, \ldots) \equiv P(x_1, \ldots)$ és $Q(r_1, \ldots) \equiv Q(x_1, \ldots)$, így a tranzitivitás miatt $P(r_1, \ldots) \equiv Q(r_1, \ldots) \pmod m$. A második állítás ennek kontrapozíciója.</p>
+</div>
+
+<h3>Három négyzetszám összege: $x^2 + y^2 + z^2 = 8k + 7$</h3>
+<div class="box thm" data-title="$8k + 7$ nem három négyzetszám összege">
+  <p>A $8k + 7$ alakú számok ($k$ egész) nem írhatók fel három egész szám négyzetének összegeként: az
+  $$x^2 + y^2 + z^2 = 8k + 7$$
+  egyenletnek nincs egész megoldása.</p>
+</div>
+<div class="box proof">
+  <p>Modulo $8$ dolgozunk. A négyzetszámok tétele szerint minden négyzet $0$, $1$ vagy $4$ maradékot ad. Legyen a három szám közül $i$ darab páratlan (ezek négyzete $\equiv 1$), $j$ darab $\equiv 2 \pmod 4$ (ezek négyzete $\equiv 4$), a többi négyzete $\equiv 0$; itt $i + j \le 3$. Ekkor
+  $$x^2 + y^2 + z^2 \equiv i + 4j \pmod 8.$$
+  Az összes lehetőség ($4j$ modulo $8$ csak $0$ vagy $4$):</p>
+  <table class="compact">
+    <thead><tr><th>$i \backslash j$</th><th>$0$</th><th>$1$</th><th>$2$</th><th>$3$</th></tr></thead>
+    <tbody>
+      <tr><th>$0$</th><td>$0$</td><td>$4$</td><td>$0$</td><td>$4$</td></tr>
+      <tr><th>$1$</th><td>$1$</td><td>$5$</td><td>$1$</td><td>–</td></tr>
+      <tr><th>$2$</th><td>$2$</td><td>$6$</td><td>–</td><td>–</td></tr>
+      <tr><th>$3$</th><td>$3$</td><td>–</td><td>–</td><td>–</td></tr>
+    </tbody>
+  </table>
+  <p>A $7$ maradék sehol sem fordul elő. (Szavakkal: $7 = i + 4j$ modulo $8$-hoz $i$ páratlan kellene, így $i = 1$ vagy $3$; $i = 3$-nál $j = 0$, összeg $3$; $i = 1$-nél az összeg $1$ vagy $5$.) A jobb oldal viszont $8k + 7 \equiv 7 \pmod 8$. A moduláris akadály tétele szerint nincs egész megoldás.</p>
+</div>
+
+<div class="box example" data-title="a bevezető kérdés">
+  <p><strong>Feladat.</strong> Van-e olyan $x$, $y$, $z$ egész, amelyre $x^2 + y^2 + z^2 = 2023$?</p>
+  <p><strong>Megoldás.</strong> $2023 = 8 \cdot 252 + 7$, tehát $2023 \equiv 7 \pmod 8$. Az előző tétel szerint nincs ilyen $x$, $y$, $z$. (A néhány ezer eset végigpróbálása helyett elég volt egy maradékos osztás!)</p>
+  <p><em>Mire figyeljünk?</em> A tétel csak azt mondja, hogy a $8k + 7$ alakú számok <em>nem</em> állnak elő. Azt nem, hogy a többi mind előáll. A $2022 \equiv 6 \pmod 8$ például előáll, de ezt csak egy konkrét felbontás bizonyítja: $2022 = 43^2 + 13^2 + 2^2 = 1849 + 169 + 4$. Egy kongruencia-érvből sosem következik, hogy van megoldás – azt mindig konkrét megoldással kell igazolni.</p>
+</div>
+
+<div class="box history">
+  <p>Melyik pozitív egész írható fel három négyzetszám összegeként? A teljes választ Adrien-Marie Legendre adta meg $1798$-ban (és Carl Friedrich Gauss bizonyította teljesen $1801$-ben): <strong>pontosan azok, amelyek nem $4^a(8b + 7)$ alakúak.</strong> A tétel „nehéz” iránya – hogy a többi szám mind előáll – messze meghaladja ezt a leckét. A „könnyű” irány viszont már a mi eszközeinkkel bizonyítható; a $8b + 7$ esetet most láttuk, a $4^a$ szorzót a feladatok között intézed el.</p>
+</div>
+
+<h3>Két köbszám összege: $x^3 + y^3 = 9k + 4$</h3>
+<div class="box thm" data-title="két köb összege modulo $9$">
+  <p>Két egész szám köbének összege modulo $9$ csak $0$, $\pm1$ vagy $\pm2$ lehet. Ezért az
+  $$x^3 + y^3 = 9k + 4$$
+  egyenletnek nincs egész megoldása (és ugyanígy a $9k + 3$, $9k + 5$, $9k + 6$ jobb oldalakra sem).</p>
+</div>
+<div class="box proof">
+  <p>A köbszámok tétele szerint $x^3, y^3 \in \{0, 1, -1\}$ modulo $9$. A lehetséges összegek:</p>
+  <table class="compact">
+    <thead><tr><th>$+$</th><th>$0$</th><th>$1$</th><th>$-1$</th></tr></thead>
+    <tbody>
+      <tr><th>$0$</th><td>$0$</td><td>$1$</td><td>$-1$</td></tr>
+      <tr><th>$1$</th><td>$1$</td><td>$2$</td><td>$0$</td></tr>
+      <tr><th>$-1$</th><td>$-1$</td><td>$0$</td><td>$-2$</td></tr>
+    </tbody>
+  </table>
+  <p>Az összeg tehát $\{-2, -1, 0, 1, 2\}$ valamelyikével, azaz a $7, 8, 0, 1, 2$ maradékok valamelyikével kongruens. A $9k + 4 \equiv 4$ (és a $3$, $5$, $6$) nincs köztük, így a moduláris akadály tétele szerint nincs megoldás.</p>
+</div>
+
+<div class="box example" data-title="$x^3 + y^3 = 2020$">
+  <p><strong>Feladat.</strong> Oldjuk meg az egész számok körében: $x^3 + y^3 = 2020$.</p>
+  <p><strong>Megoldás.</strong> A $2020$ számjegyösszege $4$, tehát $2020 \equiv 4 \pmod 9$. Az előző tétel szerint nincs egész megoldás.</p>
+  <p><em>Miért nem elég modulo $7$?</em> Két köb összege modulo $7$: $\{0, \pm1\} + \{0, \pm1\} = \{0, \pm1, \pm2\}$, azaz a $0, 1, 2, 5, 6$ maradékok. Mivel $2020 = 7 \cdot 288 + 4$, a $2020 \equiv 4 \pmod 7$ – ez sem lehetséges! Tehát itt a $7$ is célba ér. Egy $9k + 4$ alakú szám viszont nem mindig ad $3$ vagy $4$ maradékot $7$-tel osztva (pl. $13 \equiv 6 \pmod 7$), ezért általában a $9$ a „jó” modulus.</p>
+</div>
+
+<p>Ugyanez a gondolat három köbre is működik: három $\{0, \pm1\}$-beli szám összege $\{0, \pm1, \pm2, \pm3\}$-ba esik, tehát <strong>$9k \pm 4$ alakú szám nem írható fel három köbszám összegeként.</strong></p>
+
+<div class="box history">
+  <p>Vajon minden más egész szám (amely nem $9k \pm 4$ alakú) felírható-e három egész szám köbének összegeként? Ez ma is nyitott kérdés. Sokáig a $33$ és a $42$ volt a két legkisebb „ismeretlen” eset $100$ alatt. Mindkettőt $2019$-ben oldották meg hatalmas számítógépes kereséssel (Andrew Booker, illetve Booker és Andrew Sutherland):
+  $$\begin{aligned}
+  42 = {}&(-80\,538\,738\,812\,075\,974)^3\\
+  &+ 80\,435\,758\,145\,817\,515^3\\
+  &+ 12\,602\,123\,297\,335\,631^3.
+  \end{aligned}$$
+  A moduláris akadályt viszont egy perc alatt be lehet bizonyítani – a két irány nehézsége között óriási a különbség.</p>
+</div>
+
+<h3>Hogyan válasszunk modulust?</h3>
+<div class="box method" data-title="a modulus megválasztása">
+  <ul>
+    <li><strong>Olyan modulust keress, ahol a szereplő hatványoknak kevés maradékuk van.</strong> Négyzeteknél: $3$, $4$, $5$, $8$ (a négyzetek ezek szerint rendre csak $2$, $2$, $3$, illetve $3$ maradékot vesznek fel; a $8$ zárja ki a legtöbbet, $5$-öt a $8$ közül); köböknél: $7$, $9$.</li>
+    <li><strong>Az együtthatók „tüntessenek el” tagokat.</strong> Ha a modulus osztja valamelyik együtthatót, az a tag modulo $m$ eltűnik: például $15x^2 - 7y^2 = 9$-ben modulo $3$ vagy $5$ az első tag $0$.</li>
+    <li><strong>Próbálkozz többel.</strong> Ha egy modulus nem vezet ellentmondásra, abból semmi sem következik – próbálj másikat. Ha több kis modulus sem segít, gyanakodj arra, hogy van megoldás, vagy más módszer kell.</li>
+    <li>A negatív és a nagy számokkal nem kell külön foglalkozni: a teljes maradékrendszer <em>minden</em> egészet lefed.</li>
+  </ul>
+</div>
+
+<div class="box example" data-title="$15x^2 - 7y^2 = 9$">
+  <p><strong>Feladat.</strong> Bizonyítsuk be, hogy a $15x^2 - 7y^2 = 9$ egyenletnek nincs egész megoldása.</p>
+  <p><strong>Első próbálkozás: modulo $3$.</strong> $15x^2 \equiv 0$ és $9 \equiv 0$, így $-7y^2 \equiv 0$, azaz $-y^2 \equiv 0$, $3 \mid y^2$ – ez lehetséges ($y = 0$, $y = 3$, …). Itt nincs ellentmondás.</p>
+  <p><strong>Második próbálkozás: modulo $5$.</strong> $15x^2 \equiv 0$, $-7 \equiv 3$ és $9 \equiv 4$, tehát a kongruencia:
+  $$3y^2 \equiv 4 \pmod 5.$$
+  A négyzetszámok modulo $5$: $y^2 \in \{0, 1, 4\}$, és $3 \cdot 0 = 0$, $3 \cdot 1 = 3$, $3 \cdot 4 = 12 \equiv 2$. A $4$ nem jön ki, tehát nincs egész megoldás.</p>
+  <p><em>Mire figyeljünk?</em> Az első modulus nem vezetett eredményre, de ez nem jelenti, hogy van megoldás – csak azt, hogy ez a modulus nem elég. A második ötlet az volt, hogy a $15$ együtthatót egy másik prímosztója ($5$) is eltüntesse, és a maradék, egyváltozós kongruenciát a négyzetek maradékain végigpróbálhassuk.</p>
+</div>
+
+<div class="box warn" data-title="a megfordítás nem igaz">
+  <p>Ha egy kongruencia egy (vagy néhány) modulusra megoldható, abból nem következik, hogy az egyenletnek van egész megoldása. Például az $x^2 = 2$ egyenlet modulo $7$ megoldható ($3^2 = 9 \equiv 2$), egész (sőt racionális) megoldása mégsincs, hiszen $\sqrt2$ irracionális. (Ennél az egyenletnél egy másik modulus már célba ér: modulo $3$ a négyzetek csak $0$ vagy $1$ maradékot adnak, a $2$-t nem.) Sőt, olyan egyenlet is van, amely <em>minden</em> modulusra megoldható, egész megoldása mégsincs – például $(x^2 - 2)(x^2 - 17)(x^2 - 34) = 0$; ennek bizonyítása túlmegy a leckén. A moduláris módszer tehát csak <em>megoldhatatlanság</em> bizonyítására jó.</p>
+</div>
+
+<details class="more"><summary>Kitekintés: mi jön a versenyszinten?</summary>
+  <p>A lemmában a $p$ periódust csak létezni láttuk ($p \le m$). A versenyszintű számelméletben bebizonyítjuk, hogy prím $q$ modulus és $q \nmid a$ esetén a $p = q - 1$ <em>mindig</em> megfelel (ez a kis Fermat-tétel), és ennek általánosítását tetszőleges modulusra. Ezekkel a periódust nem kell kikísérletezni. Ugyanott a magasabb hatványok (például a negyedik hatványok) maradékait is rendszeresen használjuk diofantoszi egyenletekben.</p>
+</details>
+
+<h2>Gyakori hibák</h2>
+<div class="box warn" data-title="a kitevő rossz modulus szerint">
+  <p>Modulo $10$-ben a kitevőt modulo $4$ (a periódus szerint) redukáljuk, nem modulo $10$. Például $7^{2^4} = 7^{16}$: helyesen $16 \equiv 0 \pmod 4$, így $7^{16} = (7^4)^4 \equiv 1 \pmod{10}$, az utolsó jegy $1$. Aki a kitevő utolsó jegyével ($6$) számol, $7^6 = 117\,649$ alapján $9$-et kap – rosszul. A kitevő utolsó jegye nem határozza meg a $4$-es maradékát: $16 \equiv 0$, de $26 \equiv 2 \pmod 4$.</p>
+</div>
+<div class="box warn" data-title="a $0$ maradék a kitevőben">
+  <p>Ha a kitevő maradéka $0$, akkor tisztán periodikus esetben az $a^0 = 1$ helyes (hiszen $a^p \equiv 1$), de előperiódusnál <em>nem</em>: ott a $0$ helyett a $p$-nek egy legalább $s$ nagyságú többszörösét kell a kitevőbe írni. Biztonságos szokás mindig $a^p$-vel (illetve ilyen többszörössel) számolni. A $2^{4}, 2^{8}, 2^{12}, \ldots$ utolsó jegye $6$, nem $1$: a $2$ hatványai modulo $10$ nem tisztán periodikusak ($\lnko(2;\,10) = 2$), a $2^0 = 1$ nincs benne az ismétlődő $2, 4, 8, 6$ szakaszban.</p>
+</div>
+<div class="box warn" data-title="toronyhatvány zárójelezése">
+  <p>$a^{b^c} = a^{(b^c)}$, nem $(a^b)^c = a^{bc}$. Például $2^{3^2} = 2^9 = 512$, de $(2^3)^2 = 64$.</p>
+</div>
+<div class="box warn" data-title="kimaradt eset a végigpróbálásnál">
+  <p>A végigpróbálásnál a teljes maradékrendszer <em>minden</em> elemét meg kell vizsgálni. Ha a négyzetszámoknál modulo $8$ csak a $0, 1, 2, 3$ maradékot nézzük (ez nem teljes maradékrendszer!), a $4$ kimarad. A lehetséges maradékok halmaza itt véletlenül nem változik ($4^2 = 16 \equiv 0$), de a pontosabb állítás elromlik: azt hihetnénk, hogy $x^2 \equiv 0 \pmod 8$ csak $8 \mid x$ esetén lehet, és minden más páros szám négyzete $\equiv 4$ – holott például $x = 4$-re $x^2 = 16 \equiv 0$. Más feladatban a kimaradt elem akár új maradékot is adhat. A szimmetrikus rendszer ($0, \pm1, \pm2, \pm3, 4$) segít, hogy semmi se maradjon ki.</p>
+</div>
+<div class="box warn" data-title="indukció: kezdőlépés és tartomány">
+  <p>Ha az állítás $n \ge 0$-ra szól, a kezdőlépés $n = 0$, nem $n = 1$. És az indukciós lépésben ne a bizonyítandót használd fel, hanem a $k$-ra vonatkozó feltevést: a cél $A(k+1)$-et $A(k)$ segítségével felírni.</p>
+</div>
+
+<h2>Feladatok</h2>
+
+<div class="exercise" data-difficulty="1">
+  <p>Milyen maradékokat adhat egy négyzetszám $7$-tel osztva? Sorold fel mindet (pontosvesszővel elválasztva)!</p>
+  <div class="check" data-type="set" data-answer="0;1;2;4"></div>
+  <details class="hint"><p>Próbáld végig a $\{0, \pm1, \pm2, \pm3\}$ teljes maradékrendszert!</p></details>
+  <details class="solution"><p>A $\{0, \pm1, \pm2, \pm3\}$ teljes maradékrendszer modulo $7$. A négyzetek: $0^2 = 0$, $(\pm1)^2 = 1$, $(\pm2)^2 = 4$, $(\pm3)^2 = 9 \equiv 2$. A végigpróbálás elve szerint minden négyzetszám maradéka $0$, $1$, $2$ vagy $4$, és mind a négy elő is fordul. A $3$, az $5$ és a $6$ maradék soha. (Így például $x^2 = 7k + 3$-nak nincs egész megoldása.)</p></details>
+</div>
+
+<div class="exercise" data-difficulty="1">
+  <p>Mennyi a $2^{10^{10}}$ maradéka $7$-tel osztva?</p>
+  <div class="check" data-answer="2"></div>
+  <details class="hint"><p>$2^3 = 8 \equiv 1 \pmod 7$, tehát a kitevő $3$-mal vett maradéka kell. Mi a $10$ maradéka $3$-mal osztva?</p></details>
+  <details class="solution"><p>$2^3 = 8 \equiv 1 \pmod 7$, ezért a kitevő redukálásának tétele szerint a kitevőt modulo $3$ redukálhatjuk. Modulo $3$: $10 \equiv 1$, így $10^{10} \equiv 1^{10} = 1 \pmod 3$. Tehát
+  $$2^{10^{10}} \equiv 2^1 = 2 \pmod 7.$$
+  A maradék $2$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="1">
+  <p>Van-e egész megoldása az $x^2 + y^2 = 2027$ egyenletnek?</p>
+  <ul class="mc">
+    <li>Van, például $x = 44$, $y = 9$.</li>
+    <li>Van, de csak negatív számokkal.</li>
+    <li data-correct>Nincs.</li>
+  </ul>
+  <details class="hint"><p>Vizsgáld modulo $4$!</p></details>
+  <details class="solution"><p>Négyzetszám modulo $4$ csak $0$ vagy $1$, így két négyzet összege $0$, $1$ vagy $2$. Viszont $2027 = 4 \cdot 506 + 3 \equiv 3 \pmod 4$. A moduláris akadály tétele szerint nincs egész megoldás (negatív sem, hiszen a teljes maradékrendszer minden egészet lefed). Az első válasz azért sem lehet jó, mert $44^2 + 9^2 = 1936 + 81 = 2017$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Mi a $2^{2^{2026}}$ utolsó számjegye?</p>
+  <div class="check" data-answer="6"></div>
+  <details class="hint"><p>A $2$ hatványainak utolsó jegyei: $2, 4, 8, 6, 2, \ldots$ (az $1$. kitevőtől $4$ periódussal). Mi a $2^{2026}$ maradéka $4$-gyel osztva – és mire kell figyelni, ha ez $0$?</p></details>
+  <details class="solution"><p>Modulo $10$: $2^5 = 32 \equiv 2 = 2^1$, tehát a $2$ hatványai az $s = 1$ kitevőtől $p = 4$ periódussal ismétlődnek. A kitevő $N = 2^{2026}$ osztható $4$-gyel, tehát $N \equiv 0 \equiv 4 \pmod 4$. Mivel $N \ge 1$ és $4 \ge 1$, a tétel szerint
+  $$2^{N} \equiv 2^4 = 16 \equiv 6 \pmod{10}.$$
+  Az utolsó jegy $6$. (Ha valaki a $0$ maradékból $2^0 = 1$-et írna, rosszul járna: a $0$ kitevő kisebb, mint az $s = 1$, ahonnan a periodicitás kezdődik.)</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>A következő számok közül melyekről bizonyítja a modulo $9$ vizsgálat, hogy <em>nem</em> írhatók fel három egész szám köbének összegeként? (Több helyes válasz is lehet.)</p>
+  <ul class="mc">
+    <li data-correct>$2020$</li>
+    <li data-correct>$2021$</li>
+    <li>$2022$</li>
+    <li>$2023$</li>
+    <li>$2024$</li>
+  </ul>
+  <details class="hint"><p>Három köb összege modulo $9$ csak $0, \pm1, \pm2, \pm3$ lehet. Számold ki a számjegyösszegeket!</p></details>
+  <details class="solution"><p>Három $\{0, \pm1\}$-beli maradék összege $\{0, \pm1, \pm2, \pm3\}$-ba esik, tehát csak a $\pm4$, azaz a $4$ és az $5$ maradék kizárt. A számjegyösszegek alapján modulo $9$: $2020 \equiv 4$, $2021 \equiv 5$, $2022 \equiv 6 \equiv -3$, $2023 \equiv 7 \equiv -2$, $2024 \equiv 8 \equiv -1$. A $2020$ és a $2021$ tehát biztosan nem áll elő. A többiről a modulo $9$ vizsgálat nem mond semmit (ebből még nem következik, hogy előállnak – csak az, hogy ez az érv nem zárja ki őket).</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Milyen maradékokat adhat $x^3 + y^3$ ($x$, $y$ egész) $7$-tel osztva? Sorold fel mindet $0$ és $6$ között, pontosvesszővel elválasztva!</p>
+  <div class="check" data-type="set" data-answer="0;1;2;5;6"></div>
+  <details class="solution"><p>A köbszámok modulo $7$ csak $0$, $1$, $-1$ maradékot adnak (mindhárom elő is fordul: $0^3$, $1^3$, $3^3 = 27 \equiv -1$). Két ilyen összege: $0$, $\pm1$, $\pm2$ (a $1 + (-1) = 0$ is). Ezek maradékként: $0, 1, 6, 2, 5$. Tehát $(x^3 + y^3) \bmod 7 \in \{0, 1, 2, 5, 6\}$, a $3$ és a $4$ soha nem fordul elő. Így például az $x^3 + y^3 = 7k + 3$ egyenletnek sincs egész megoldása.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="bizonyítás">
+  <p>Bizonyítsd be kétféleképpen – kongruenciával és teljes indukcióval –, hogy minden nemnegatív egész $n$-re
+  $$17 \mid 3 \cdot 5^{2n+1} + 2^{3n+1}.$$</p>
+  <details class="hint"><p>$5^{2n+1} = 5 \cdot 25^n$ és $2^{3n+1} = 2 \cdot 8^n$. Mi a $25$ maradéka $17$-tel osztva?</p></details>
+  <details class="solution"><p>Legyen $C(n) = 3 \cdot 5^{2n+1} + 2^{3n+1}$.</p>
+  <p><strong>Kongruenciával.</strong> $3 \cdot 5^{2n+1} = 15 \cdot 25^n$ és $2^{3n+1} = 2 \cdot 8^n$. Modulo $17$: $25 \equiv 8$, ezért
+  $$\begin{aligned}
+  C(n) &= 15 \cdot 25^n + 2 \cdot 8^n\\
+  &\equiv 15 \cdot 8^n + 2 \cdot 8^n\\
+  &= 17 \cdot 8^n \equiv 0 \pmod{17}.
+  \end{aligned}$$</p>
+  <p><strong>Indukcióval.</strong> <em>Kezdőlépés:</em> $C(0) = 15 + 2 = 17$. <em>Indukciós lépés:</em> tegyük fel, hogy $17 \mid C(k)$. Mivel $5^{2k+3} = 25 \cdot 5^{2k+1}$ és $2^{3k+4} = 8 \cdot 2^{3k+1}$, a $25 = 8 + 17$ bontással
+  $$\begin{aligned}
+  C(k+1) &= 25 \cdot 3 \cdot 5^{2k+1} + 8 \cdot 2^{3k+1}\\
+  &= 8\,C(k) + 17 \cdot 3 \cdot 5^{2k+1}.
+  \end{aligned}$$
+  Mindkét tag osztható $17$-tel, így $C(k+1)$ is. Az indukció elve szerint az állítás minden $n \ge 0$-ra igaz.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="bizonyítás">
+  <p>Bizonyítsd be, hogy ha $x$, $y$, $z$ egészek és $9 \mid x^3 + y^3 + z^3$, akkor a három szám közül legalább az egyik osztható $3$-mal!</p>
+  <details class="hint"><p>Indirekt: ha egyik sem osztható $3$-mal, akkor mindegyik köbe $\pm 1$ modulo $9$.</p></details>
+  <details class="solution"><p>Indirekt bizonyítunk. Tegyük fel, hogy egyik szám sem osztható $3$-mal. A köbszámok tétele szerint ekkor $x^3$, $y^3$, $z^3$ mindegyike $1$-gyel vagy $-1$-gyel kongruens modulo $9$. Három $\pm1$ összege páratlan szám $-3$ és $3$ között: $-3$, $-1$, $1$ vagy $3$. Egyik sem kongruens $0$-val modulo $9$ (hiszen abszolút értékük $1$ és $8$ közé esik). Tehát $9 \nmid x^3 + y^3 + z^3$, ellentmondás. Így legalább az egyik szám osztható $3$-mal.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="bizonyítás">
+  <p>Bizonyítsd be, hogy minden $n$ egész számra $30 \mid n^5 - n$.</p>
+  <details class="hint"><p>Elég megmutatni, hogy $2$, $3$ és $5$ is osztja (miért?). Mindegyiknél próbáld végig a teljes maradékrendszert!</p></details>
+  <details class="solution"><p><strong>Modulo $2$ és $3$.</strong> $n^5 - n = n(n^4 - 1) = (n-1)\,n\,(n+1)(n^2 + 1)$. Az $(n-1)n(n+1)$ három egymást követő egész szorzata, tehát osztható $2$-vel és $3$-mal.</p>
+  <p><strong>Modulo $5$, végigpróbálással.</strong> A $\{0, \pm1, \pm2\}$ teljes maradékrendszerben: $0^5 - 0 = 0$; $(\pm1)^5 \mp 1 = 0$; $(\pm2)^5 \mp 2 = \pm 32 \mp 2 = \pm30 \equiv 0$. A végigpróbálás elve szerint $n^5 - n \equiv 0 \pmod 5$ minden egész $n$-re.</p>
+  <p><strong>Összerakás.</strong> Legyen $N = n^5 - n$. Mivel $2 \mid N$, $N = 2u$. A $3 \mid 2u$ és $\lnko(3;\,2) = 1$ miatt $3 \mid u$, így $u = 3v$, $N = 6v$. Végül $5 \mid 6v$ és $\lnko(5;\,6) = 1$, ezért $5 \mid v$, tehát $30 \mid N$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Mely nemnegatív egész $n$-re négyzetszám a $2^n + 3$? Add meg az összes ilyen $n$-et!</p>
+  <div class="check" data-type="set" data-answer="0"></div>
+  <details class="hint"><p>Nézd meg $n = 0$-ra és $n = 1$-re külön, $n \ge 2$-re pedig modulo $4$!</p></details>
+  <details class="solution"><p>$n = 0$: $2^0 + 3 = 4 = 2^2$, négyzetszám. $n = 1$: $2 + 3 = 5$, nem négyzetszám. Ha $n \ge 2$, akkor $4 \mid 2^n$, így $2^n + 3 \equiv 3 \pmod 4$. Egy négyzetszám modulo $4$ csak $0$ vagy $1$, tehát $n \ge 2$ esetén $2^n + 3$ nem négyzetszám. Az egyetlen megoldás $n = 0$.</p>
+  <p><em>Tanulság:</em> a modulo $4$ érv csak $n \ge 2$-re működik; a kis eseteket külön kell megvizsgálni, és köztük éppen megoldás bújik meg.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="bizonyítás">
+  <p>Bizonyítsd be teljes indukcióval, hogy minden pozitív egész $n$-re
+  $$25 \mid 2^{n+2} \cdot 3^n + 5n - 4.$$</p>
+  <details class="hint"><p>$2^{k+3} \cdot 3^{k+1} = 6 \cdot 2^{k+2} \cdot 3^k$. Emeld ki a feltevésben szereplő kifejezés $6$-szorosát!</p></details>
+  <details class="solution"><p>Legyen $D(n) = 2^{n+2} \cdot 3^n + 5n - 4$.</p>
+  <p><em>Kezdőlépés.</em> $D(1) = 8 \cdot 3 + 5 - 4 = 25$.</p>
+  <p><em>Indukciós lépés.</em> Tegyük fel, hogy $25 \mid D(k)$ valamely $k \ge 1$-re. Mivel $2^{k+3} \cdot 3^{k+1} = 6 \cdot 2^{k+2} \cdot 3^k$,
+  $$\begin{aligned}
+  D(k+1) &= 6 \cdot 2^{k+2} \cdot 3^k + 5k + 1\\
+  &= 6\,\bigl(2^{k+2} \cdot 3^k + 5k - 4\bigr)\\
+  &\quad - 30k + 24 + 5k + 1\\
+  &= 6\,D(k) - 25k + 25.
+  \end{aligned}$$
+  Mindhárom tag osztható $25$-tel, tehát $25 \mid D(k+1)$. Az indukció elve szerint az állítás minden $n \ge 1$-re igaz.</p>
+  <p><em>Megjegyzés.</em> Kongruenciával közvetlenül itt nehezebb: $2^{n+2} \cdot 3^n = 4 \cdot 6^n$, és a $6$ hatványai modulo $25$ csak $5$ hosszú periódussal ismétlődnek ($6^5 = 7776 \equiv 1$), miközben az $5n - 4$ tag is változik. Az indukció itt a természetes eszköz.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="3">
+  <p>Mi a $3^{3^{2026}}$ két utolsó jegye? (A választ kétjegyű számként írd be.)</p>
+  <div class="check" data-answer="83"></div>
+  <details class="hint"><p>Modulo $100$: $3^{20} \equiv 1$ (számold ki: $3^{10} = 59\,049$). A kitevő maradéka modulo $20$ kell: modulo $20$ pedig $3^4 = 81 \equiv 1$.</p></details>
+  <details class="solution"><p><em>1. emelet: periódus modulo $100$.</em> $3^{10} = 59\,049 \equiv 49 \pmod{100}$, így
+  $$3^{20} \equiv 49^2 = 2401 \equiv 1 \pmod{100}.$$
+  Tehát $3^N \equiv 3^r \pmod{100}$, ahol $r$ az $N$ maradéka $20$-szal osztva.</p>
+  <p><em>2. emelet: a kitevő modulo $20$.</em> $3^4 = 81 \equiv 1 \pmod{20}$, és $2026 = 4 \cdot 506 + 2$, így
+  $$3^{2026} \equiv 3^2 = 9 \pmod{20}.$$</p>
+  <p><em>Összerakás.</em> $N = 3^{2026} \equiv 9 \pmod{20}$, tehát
+  $$3^{3^{2026}} \equiv 3^9 = 19\,683 \equiv 83 \pmod{100}.$$
+  A két utolsó jegy: $83$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="bizonyítás">
+  <p>Van-e olyan $n$ egész szám, amelyre $n^2 + 3n + 5$ osztható $121$-gyel?</p>
+  <ul class="mc">
+    <li>Van, például $n = 4$.</li>
+    <li>Van, de csak negatív $n$.</li>
+    <li data-correct>Nincs ilyen $n$.</li>
+  </ul>
+  <details class="hint"><p>Szorozd meg $4$-gyel, és használd, hogy $(2n + 3)^2 = 4n^2 + 12n + 9$: így $4(n^2 + 3n + 5) = (2n + 3)^2 + 11$.</p></details>
+  <details class="solution"><p>Indirekt: tegyük fel, hogy $121 \mid n^2 + 3n + 5$. Ekkor $121$ osztja a $4$-szeresét is:
+  $$\begin{aligned}
+  4\,(n^2 + 3n + 5) &= 4n^2 + 12n + 20\\
+  &= (4n^2 + 12n + 9) + 11\\
+  &= (2n + 3)^2 + 11.
+  \end{aligned}$$
+  Mivel $11 \mid 121$, ebből $11 \mid (2n+3)^2 + 11$, tehát $11 \mid (2n+3)^2$. A $11$ prím, és ha egy prím oszt egy szorzatot, akkor valamelyik tényezőt osztja (ha nem osztaná $2n + 3$-at, akkor relatív prím volna hozzá, és akkor a másik tényezőt, ugyanazt a $2n + 3$-at kellene osztania). Így $11 \mid 2n + 3$, és ezért $121 \mid (2n+3)^2$. De akkor
+  $$11 = \bigl[(2n + 3)^2 + 11\bigr] - (2n + 3)^2$$
+  két $121$-gyel osztható szám különbsége, tehát $121 \mid 11$ – ellentmondás. Nincs ilyen $n$.</p>
+  <p>(Az első válasz rossz: $n = 4$-re $16 + 12 + 5 = 33$, ami $11$-gyel osztható, $121$-gyel nem. Valóban: $11 \mid n^2 + 3n + 5$ sokszor teljesül – pontosan akkor, ha $n \equiv 4 \pmod{11}$ –, de a $121$-gyel való oszthatóság sosem.)</p></details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="bizonyítás">
+  <p>Bizonyítsd be, hogy ha $a \ge 0$ és $b \ge 0$ egészek, akkor a $4^a(8b + 7)$ szám nem írható fel három egész szám négyzetének összegeként!</p>
+  <details class="hint"><p>Indukció $a$ szerint. Ha $x^2 + y^2 + z^2$ osztható $4$-gyel, mit tudsz $x$, $y$, $z$ paritásáról? (Négyzetek modulo $4$!)</p></details>
+  <details class="solution"><p>Rögzített $b$ mellett $a$ szerinti indukcióval bizonyítunk.</p>
+  <p><em>Kezdőlépés, $a = 0$.</em> A $8b + 7$ nem három négyzetszám összege – ez a lecke tétele.</p>
+  <p><em>Segédállítás.</em> Ha $4 \mid x^2 + y^2 + z^2$, akkor $x$, $y$, $z$ mind párosak. Valóban, modulo $4$ a négyzetek $0$ (páros számnál) vagy $1$ (páratlannál), így $x^2 + y^2 + z^2 \equiv$ a páratlanok száma $\pmod 4$. Ez a szám $0$, $1$, $2$ vagy $3$, és csak $0$ esetén osztható $4$-gyel: nincs páratlan közöttük.</p>
+  <p><em>Indukciós lépés.</em> Tegyük fel, hogy $4^k(8b + 7)$ nem három négyzetszám összege, és indirekt módon, hogy $4^{k+1}(8b + 7) = x^2 + y^2 + z^2$. A bal oldal osztható $4$-gyel, ezért a segédállítás szerint $x = 2x'$, $y = 2y'$, $z = 2z'$. Behelyettesítve és $4$-gyel osztva:
+  $$4^{k}(8b + 7) = x'^2 + y'^2 + z'^2,$$
+  ami ellentmond az indukciós feltevésnek. Így $4^{k+1}(8b + 7)$ sem áll elő.</p>
+  <p>Az indukció elve szerint az állítás minden $a \ge 0$-ra igaz. (Például a $28 = 4 \cdot 7$, a $60 = 4 \cdot 15$ és a $112 = 16 \cdot 7$ sem három négyzetszám összege.)</p></details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="bizonyítás">
+  <p>Az $x$, $y$, $z$ pozitív egészekre $x^2 + y^2 = z^2$. Bizonyítsd be, hogy $60 \mid xyz$!</p>
+  <details class="hint"><p>Bizonyítsd külön: $3 \mid xy$ (négyzetek mod $3$), $5 \mid xyz$ (mod $5$), $4 \mid xy$ (mod $4$, majd mod $8$). A végén használd, hogy $3$, $4$, $5$ páronként relatív prímek.</p></details>
+  <details class="solution"><p><strong>$3 \mid xy$.</strong> Ha sem $x$, sem $y$ nem osztható $3$-mal, akkor $x^2 \equiv y^2 \equiv 1 \pmod 3$, így $z^2 \equiv 2 \pmod 3$ – de négyzet modulo $3$ csak $0$ vagy $1$. Tehát $3 \mid x$ vagy $3 \mid y$.</p>
+  <p><strong>$5 \mid xyz$.</strong> Négyzet modulo $5$: $0$, $1$ vagy $4$. Ha $5 \nmid x$ és $5 \nmid y$, akkor $x^2, y^2 \in \{1, 4\}$, és az összeg $1 + 1 = 2$, $1 + 4 = 5 \equiv 0$ vagy $4 + 4 = 8 \equiv 3$. A $2$ és a $3$ nem lehet négyzetszám $5$-tel vett maradéka, ezért csak $z^2 \equiv 0$ lehet, azaz $5 \mid z^2$, és mivel $5$ prím, $5 \mid z$.</p>
+  <p><strong>$4 \mid xy$.</strong> Ha $x$ és $y$ is páratlan volna, $x^2 + y^2 \equiv 2 \pmod 4$ lenne, de négyzetszám $4$-gyel osztva csak $0$ vagy $1$ maradékot ad. Ha mindkettő páros, akkor $4 \mid xy$ nyilván. Marad az eset, hogy pontosan az egyik páros, mondjuk $x$ páratlan, $y$ páros (fordítva ugyanígy); ekkor $z$ páratlan. Ha $y \equiv 2 \pmod 4$ volna, akkor a négyzetek modulo $8$ tétele szerint
+  $$z^2 = x^2 + y^2 \equiv 1 + 4 = 5 \pmod 8,$$
+  de $z$ páratlan, így $z^2 \equiv 1 \pmod 8$ – ellentmondás. Tehát $4 \mid y$, így $4 \mid xy$.</p>
+  <p><strong>Összerakás.</strong> Legyen $N = xyz$. Az előzőek szerint $3 \mid N$, $4 \mid N$ és $5 \mid N$. $N = 4u$; mivel $3 \mid 4u$ és $\lnko(3;\,4) = 1$, $3 \mid u$, azaz $N = 12v$; mivel $5 \mid 12v$ és $\lnko(5;\,12) = 1$, $5 \mid v$. Így $60 \mid N$. (Példa: $3 \cdot 4 \cdot 5 = 60$, $5 \cdot 12 \cdot 13 = 780 = 13 \cdot 60$.)</p></details>
+</div>
+
+<div class="box summary">
+  <ul>
+    <li><strong>Periódus:</strong> ha $a^{s+p} \equiv a^s \pmod m$, akkor $n, k \ge s$ és $n \equiv k \pmod p$ esetén $a^n \equiv a^k \pmod m$. Ha $a^p \equiv 1$, a kitevőt a $p$-vel vett maradékára cserélhetjük. Ha $\lnko(a;\,m) = 1$, mindig van ilyen $1 \le p \le m$.</li>
+    <li><strong>A kitevőt a periódus szerint redukáljuk, nem a modulus szerint.</strong> Toronyhatványnál fentről lefelé: $7^{7^7}$-nél $7^4 \equiv 1 \pmod{10}$, $7^7 \equiv 3 \pmod 4$, így az utolsó jegy $7^3 \to 3$. Előperiódusnál (pl. $2^n \bmod 100$) a redukált kitevő legalább $s$ legyen.</li>
+    <li><strong>Exponenciális kifejezés oszthatósága:</strong> kongruenciával (az alapok kongruenssé tétele, pl. $13 \mid 4 \cdot 16^n + 9 \cdot 3^n$, mert $16 \equiv 3$), vagy indukcióval ($A(k+1) = c \cdot A(k) + {}$osztható tag); ha $n$ „kívül” is szerepel (pl. $9^{n+1} - 8n - 9$), az indukció a természetes út.</li>
+    <li><strong>Teljes maradékrendszer:</strong> minden maradékosztályból egy elem. Egy polinom értékének maradéka csak a változók maradékától függ, ezért a lehetséges maradékok végigpróbálással megkaphatók.</li>
+    <li><strong>Hatványmaradékok:</strong> $x^2 \equiv 0, 1, 4 \pmod 8$ (páratlan négyzet $\equiv 1$); $x^3 \equiv 0, \pm1 \pmod 9$; $x^3 \equiv 0, \pm1 \pmod 7$.</li>
+    <li><strong>Moduláris akadály:</strong> ha egy diofantoszi egyenlet két oldala modulo $m$ sosem lehet kongruens, nincs egész megoldás. Így: $x^2 + y^2 + z^2 \ne 8k + 7$; $x^3 + y^3 \ne 9k + 4$; három köb összege $\ne 9k \pm 4$. A megfordítás nem igaz: ha egy modulus nem ad ellentmondást, az semmit sem bizonyít.</li>
+  </ul>
+</div>
+
+</main>
+</body>
+</html>

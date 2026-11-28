@@ -1,0 +1,784 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Feltételes valószínűség és függetlenség</title>
+<link rel="stylesheet" href="../../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../vendor/jsxgraph/jsxgraph.css">
+<link rel="stylesheet" href="../../assets/css/main.css">
+<script defer src="../../vendor/katex/katex.min.js"></script>
+<script defer src="../../vendor/katex/contrib/auto-render.min.js"></script>
+<script defer src="../../vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../../curriculum/curriculum.js"></script>
+<script defer src="../../assets/js/app.js"></script>
+</head>
+<body data-lesson="5-valszam-01">
+<main class="lesson">
+
+<h1>Feltételes valószínűség és függetlenség</h1>
+<p class="lead">Hogyan változik egy esemény valószínűsége, ha megtudjuk, hogy egy másik esemény bekövetkezett? Ebben a leckében a valószínűséget a klasszikus modellnél általánosabban, néhány egyszerű tulajdonsággal (a Kolmogorov-axiómákkal) írjuk le. Utána bevezetjük a feltételes valószínűséget, és megismerjük a szorzási szabályt, a teljes valószínűség tételét, a Bayes-tételt és az események függetlenségét – az emelt érettségi valószínűségszámításának gerincét.</p>
+
+<h2>Miért érdekes?</h2>
+<p>Egy ritka betegség a lakosság $1\%$-át érinti. Van rá egy szűrőteszt, amely a betegek $99\%$-ánál pozitív eredményt ad, az egészségeseknek pedig csak $5\%$-ánál jelez tévesen betegséget. Valakinek pozitív lett a tesztje. Mennyi a valószínűsége, hogy valóban beteg?</p>
+<p>A legtöbben – sok orvost is beleértve – $90\%$ fölötti értékre tippelnek, hiszen „a teszt $99\%$-ban pontos”. A helyes válasz meglepő: <strong>alig $17\%$</strong>, pontosan $\frac16$. A pozitív eredményt kapók nagy többsége egészséges! A lecke közepén pontosan kiszámoljuk, miért.</p>
+<p>A rejtély kulcsa az, hogy két különböző kérdést könnyű összekeverni: „mennyi az esélye, hogy egy <em>beteg</em> tesztje pozitív?” ($99\%$) és „mennyi az esélye, hogy egy <em>pozitív tesztű</em> ember beteg?”. Mindkettő <em>feltételes</em> valószínűség: egy esemény valószínűsége akkor, ha egy másikról már tudjuk, hogy bekövetkezett. Ehhez előbb pontosan meg kell mondanunk, mi is a valószínűség.</p>
+
+<h2>A valószínűség mint halmazfüggvény</h2>
+<p>A <a href="../4/4-valszam-02.html">klasszikus valószínűségi modellben</a> az $\Omega$ eseménytér véges volt, és az elemi események egyenlően valószínűek; ekkor $\P(A) = \frac{|A|}{|\Omega|}$. Sok kísérlet azonban nem ilyen. Egy cinkelt (szándékosan torzított) dobókockánál a $6$-os gyakrabban jön ki, mint a többi szám; egy feldobott rajzszög hegyével fölfelé és oldalra dőlve is leeshet, de a két kimenetel nem egyforma esélyű. Ilyenkor is beszélünk valószínűségről: a <a href="../2/2-valszam-02.html">relatív gyakoriság</a> sok kísérletnél egy szám körül ingadozik – ezt a számot tekintjük az esemény valószínűségének.</p>
+<p>Melyek azok a tulajdonságok, amelyeket a valószínűségtől minden esetben elvárunk? Gondoljunk a relatív gyakoriságra! Ha $n$ kísérletből az $A$ esemény $k_A$-szor következett be, akkor a relatív gyakorisága $\frac{k_A}{n}$. Ez</p>
+<ul>
+  <li>sosem negatív;</li>
+  <li>a biztos eseményre ($\Omega$-ra) $\frac{n}{n} = 1$;</li>
+  <li>két egymást kizáró eseményre <em>összeadódik</em>: ha $A$ és $B$ sosem következik be egyszerre, akkor „$A$ vagy $B$” pontosan $k_A + k_B$-szer következett be.</li>
+</ul>
+<p>Andrej Kolmogorov orosz matematikus felismerése az volt, hogy <em>ez a három tulajdonság elég</em>: minden más tulajdonság már ezekből levezethető. Ezért ezeket választjuk a valószínűség definíciójának.</p>
+
+<div class="box def" data-title="valószínűség (Kolmogorov-axiómák, véges eseménytér)">
+  <p>Legyen $\Omega$ egy nem üres véges halmaz (az eseménytér), és $\mathcal E$ az $\Omega$ összes részhalmazának, vagyis az összes eseménynek a halmaza. <strong>Valószínűségnek</strong> nevezünk egy olyan $\P\colon \mathcal E \to \R$ leképezést, amely minden $A$ eseményhez egy $\P(A)$ valós számot rendel úgy, hogy</p>
+  <ol>
+    <li><strong>(nemnegativitás)</strong> minden $A \subseteq \Omega$ eseményre $\P(A) \ge 0$;</li>
+    <li><strong>(normáltság)</strong> $\P(\Omega) = 1$;</li>
+    <li><strong>(additivitás)</strong> ha $A \cap B = \emptyset$, akkor $\P(A \cup B) = \P(A) + \P(B)$.</li>
+  </ol>
+  <p>Az $(\Omega,\, \P)$ párt <strong>valószínűségi mezőnek</strong> nevezzük.</p>
+</div>
+
+<p>A $\P$ tehát egy <a href="../5/5-logika-01.html">leképezés</a>, amelynek az értelmezési tartománya nem számokból, hanem <em>halmazokból</em> (eseményekből) áll – ezért mondjuk <strong>halmazfüggvénynek</strong>. A klasszikus modell ennek egy speciális esete: a $\P(A) = \frac{|A|}{|\Omega|}$ leképezés teljesíti mindhárom axiómát (az elsőt és a másodikat nyilván, a harmadikat az összeadási szabály miatt, ahogy a <a href="../4/4-valszam-02.html">klasszikus modellről szóló leckében</a> bizonyítottuk).</p>
+
+<h3>Az axiómák következményei</h3>
+<p>A klasszikus modellben a valószínűség tulajdonságait elemszámokból vezettük le. Most megmutatjuk, hogy <em>csak az axiómákból</em> is következnek – így minden valószínűségi mezőben érvényesek, nemcsak az egyenlően valószínű kimenetelek esetén.</p>
+
+<div class="box thm" data-title="a valószínűség tulajdonságai">
+  <p>Bármely valószínűségi mezőben, tetszőleges $A, B \subseteq \Omega$ eseményekre:</p>
+  <ol type="a">
+    <li>$\P(\emptyset) = 0$;</li>
+    <li>ha $A_1, A_2, \dots, A_k$ páronként kizárják egymást, akkor $\P(A_1 \cup \dots \cup A_k) = \P(A_1) + \dots + \P(A_k)$;</li>
+    <li>$\P(\overline{A}) = 1 - \P(A)$;</li>
+    <li>$\P(A \setminus B) = \P(A) - \P(A \cap B)$;</li>
+    <li>ha $A \subseteq B$, akkor $\P(A) \le \P(B)$; speciálisan $\P(A) \le 1$;</li>
+    <li>$\P(A \cup B) = \P(A) + \P(B) - \P(A \cap B)$.</li>
+  </ol>
+</div>
+<div class="box proof">
+  <p>a) Az $\emptyset$ és az $\Omega$ kizárja egymást, és $\emptyset \cup \Omega = \Omega$. A 3. axióma szerint $\P(\Omega) = \P(\emptyset) + \P(\Omega)$, amiből $\P(\emptyset) = 0$.</p>
+  <p>b) A 3. axiómát lépésenként alkalmazzuk. Az $A_1 \cup \dots \cup A_{k-1}$ unió és az $A_k$ kizárja egymást: ha egy elemi esemény mindkettőben benne volna, akkor valamelyik $A_i$-ben ($i \lt k$) és $A_k$-ban is benne volna, holott ezek kizárják egymást. Ezért
+  $$\begin{aligned}&\P(A_1 \cup \dots \cup A_k)\\ &\quad = \P(A_1 \cup \dots \cup A_{k-1}) + \P(A_k).\end{aligned}$$
+  Ugyanígy leválasztjuk az $A_{k-1}$-et, majd az $A_{k-2}$-t, és így tovább; minden lépésben az eddigi unió és a következő esemény kizárja egymást. Végül $\P(A_1) + \P(A_2) + \dots + \P(A_k)$-t kapjuk.</p>
+  <p>c) $A$ és $\overline{A}$ kizárja egymást, uniójuk $\Omega$, így $\P(A) + \P(\overline{A}) = \P(\Omega) = 1$.</p>
+  <p>d) $A$ a diszjunkt $A \cap B$ és $A \setminus B$ halmazok uniója, ezért $\P(A) = \P(A \cap B) + \P(A \setminus B)$. Átrendezve kapjuk az állítást.</p>
+  <p>e) Ha $A \subseteq B$, akkor $B \cap A = A$, így d) szerint $\P(B) - \P(A) = \P(B \setminus A) \ge 0$ az 1. axióma miatt. Mivel minden $A$ részhalmaza $\Omega$-nak, $\P(A) \le \P(\Omega) = 1$.</p>
+  <p>f) $A \cup B$ a diszjunkt $A$ és $B \setminus A$ uniója, így $\P(A \cup B) = \P(A) + \P(B \setminus A)$, és d) szerint (a betűket felcserélve) $\P(B \setminus A) = \P(B) - \P(A \cap B)$.</p>
+</div>
+
+<p>Véges eseménytéren egy valószínűséget nagyon egyszerű megadni: elég megmondani az elemi események valószínűségét.</p>
+<p>Az összegek rövid felírásához a $\sum$ (<strong>szumma</strong>, a görög nagy szigma) jelet használjuk:
+$$\sum_{i=1}^{n} x_i = x_1 + x_2 + \dots + x_n.$$
+A jel alá írt feltétel azt mondja meg, mely tagokat kell összeadni: például $\sum_{\omega_i \in A} p_i$ azoknak a $p_i$ számoknak az összege, amelyekre $\omega_i \in A$.</p>
+
+<div class="box thm" data-title="valószínűség véges eseménytéren">
+  <p>Legyen $\Omega = \{\omega_1;\ \omega_2;\ \dots;\ \omega_n\}$, és $p_i = \P(\{\omega_i\})$. Ekkor $p_i \ge 0$, $p_1 + p_2 + \dots + p_n = 1$, és minden $A$ eseményre
+  $$\P(A) = \sum_{\omega_i \in A} p_i,$$
+  vagyis $\P(A)$ az $A$-hoz tartozó elemi események valószínűségeinek összege. Megfordítva: ha $p_1, \dots, p_n$ tetszőleges nemnegatív számok, amelyek összege $1$, akkor ez a képlet valószínűséget határoz meg.</p>
+</div>
+<div class="box proof">
+  <p>$p_i \ge 0$ az 1. axióma miatt. Minden $A$ esemény a saját elemeinek megfelelő egyelemű események uniója, és ezek páronként kizárják egymást, ezért az előző tétel b) része szerint $\P(A)$ ezek valószínűségeinek összege. Speciálisan $A = \Omega$ esetén $p_1 + \dots + p_n = \P(\Omega) = 1$.</p>
+  <p>Megfordítva: ha a $\P(A)$ számot az összeggel értelmezzük, akkor az nemnegatív tagok összegeként nemnegatív, $\P(\Omega) = p_1 + \dots + p_n = 1$, és ha $A \cap B = \emptyset$, akkor $A \cup B$ minden eleme pontosan az egyikben van, így az $A \cup B$-hez tartozó összeg az $A$-hoz és a $B$-hez tartozó összeg összege. Mindhárom axióma teljesül.</p>
+</div>
+
+<div class="box example" data-title="cinkelt kocka">
+  <p>Egy cinkelt kockánál a $6$-os valószínűsége $0{,}3$, a többi öt szám egyformán valószínű. Mennyi a valószínűsége, hogy páros számot dobunk?</p>
+  <p>A többi öt szám valószínűségeinek összege $1 - 0{,}3 = 0{,}7$, így mindegyiké $0{,}7 : 5 = 0{,}14$. Ez valószínűségi mező ($6$ nemnegatív szám, összegük $1$), és
+  $$\P(\{2;\ 4;\ 6\}) = 0{,}14 + 0{,}14 + 0{,}3 = 0{,}58.$$
+  Itt a „kedvező / összes” képlet hibás lenne: $\frac36 = 0{,}5$ csak szabályos kockára igaz. A tétel szerinti összegzés viszont minden kockára működik.</p>
+</div>
+
+<details class="more"><summary>Kitekintés: végtelen eseménytér</summary>
+  <p>Ha az eseménytér végtelen (például addig dobunk egy érmével, amíg fejet nem kapunk – ez akárhány dobásig tarthat), akkor a 3. axiómát erősebb alakban követeljük meg: megszámlálhatóan végtelen sok, páronként kizáró esemény uniójának valószínűsége a valószínűségek (végtelen) összege. Ez a <em>$\sigma$-additivitás</em>. Bizonyos végtelen eseményterek esetén (például ha egy szakaszon „véletlenszerűen” választunk egy pontot) kiderül, hogy nem lehet <em>minden</em> részhalmazhoz értelmes módon valószínűséget rendelni; ilyenkor csak bizonyos részhalmazokat tekintünk eseménynek. Ezek a kérdések a felsőbb matematikába tartoznak; az emelt érettségin a véges modell elegendő.</p>
+</details>
+
+<div class="box history">
+  <p>A valószínűségszámítás a $17$. századi szerencsejáték-problémákból indult (Pascal és Fermat levelezése, $1654$), de sokáig nem volt pontos alapja. Kolmogorov $1933$-ban megjelent könyve (<em>A valószínűségszámítás alapfogalmai</em>) a valószínűséget halmazokon értelmezett függvényként, néhány axiómával írta le, és ezzel a valószínűségszámítást a matematika többi ágával egyenrangú, szigorú elméletté tette. Rényi Alfréd magyar matematikus később olyan axiómarendszert is felépített, amelyben éppen a feltételes valószínűség az alapfogalom.</p>
+</div>
+
+<h2>Feltételes valószínűség</h2>
+<p>Két szabályos kockával dobunk (egy pirossal és egy kékkel), de az eredményt nem látjuk. Annyit elárulnak, hogy a dobott számok összege $9$. Mennyi most a valószínűsége, hogy van $6$-os a dobások között?</p>
+<p>Az összes $36$ elemi eseményből már csak azok jöhetnek szóba, amelyekben az összeg $9$:
+$$B = \{(3;\,6),\ (4;\,5),\ (5;\,4),\ (6;\,3)\}.$$
+Ezek továbbra is egyenlően valószínűek, tehát a <em>$B$ lett az új eseménytér</em>. A négy közül kettőben van $6$-os, így a válasz $\frac24 = \frac12$. (Az információ nélkül ugyanez a valószínűség $\frac{11}{36}$ volt.) Ha $A$ jelöli a „van $6$-os” eseményt, akkor a kedvező esetek az $A \cap B$ elemei, tehát a válasz
+$$\frac{|A \cap B|}{|B|} = \frac{|A \cap B| : |\Omega|}{|B| : |\Omega|} = \frac{\P(A \cap B)}{\P(B)}.$$
+A jobb oldali kifejezés már nem hivatkozik elemszámokra, ezért tetszőleges valószínűségi mezőben is értelmes. A relatív gyakoriságokkal is ugyanerre jutunk: ha $n$ kísérletből $B$ $k_B$-szer, $A$ és $B$ együtt $k_{AB}$-szer következett be, akkor azokban a kísérletekben, amelyekben $B$ bekövetkezett, $A$ relatív gyakorisága $\frac{k_{AB}}{k_B} = \frac{k_{AB}/n}{k_B/n}$.</p>
+
+<div class="box def" data-title="feltételes valószínűség">
+  <p>Legyen $A$ és $B$ két esemény, és $\P(B) \gt 0$. Az $A$ esemény <strong>$B$ feltétel melletti valószínűsége</strong>
+  $$\P(A \mid B) = \frac{\P(A \cap B)}{\P(B)}.$$
+  Olvasása: „$A$ valószínűsége, feltéve, hogy $B$ bekövetkezett”, röviden „$A$ feltéve $B$”.</p>
+</div>
+
+<figure class="svg">
+  <svg viewBox="0 0 400 170" role="img" aria-label="Venn-diagram: az Omega keretben két metsző kör, A és B; a B kör kiemelve mint új eseménytér, az A és B közös része színezve">
+    <defs>
+      <clipPath id="vsz51-clipA"><circle cx="160" cy="85" r="62"/></clipPath>
+    </defs>
+    <rect x="5" y="5" width="390" height="160" rx="6" fill="none" stroke="currentColor" stroke-width="1.5"/>
+    <circle cx="245" cy="85" r="62" fill="var(--def)" fill-opacity="0.12"/>
+    <circle cx="245" cy="85" r="62" fill="var(--thm)" fill-opacity="0.45" clip-path="url(#vsz51-clipA)"/>
+    <circle cx="160" cy="85" r="62" fill="none" stroke="currentColor" stroke-width="1.5"/>
+    <circle cx="245" cy="85" r="62" fill="none" stroke="var(--def)" stroke-width="3"/>
+    <text x="16" y="27" font-size="16" fill="currentColor">Ω</text>
+    <text x="120" y="91" font-size="17" fill="currentColor" font-style="italic">A</text>
+    <text x="280" y="91" font-size="17" fill="var(--def)" font-style="italic">B</text>
+    <text x="202" y="90" text-anchor="middle" font-size="13" fill="currentColor"><tspan font-style="italic">A</tspan>∩<tspan font-style="italic">B</tspan></text>
+    <text x="345" y="150" text-anchor="middle" font-size="13" fill="var(--def)">új eseménytér</text>
+  </svg>
+  <figcaption>Ha tudjuk, hogy $B$ bekövetkezett, a kék kör lesz az új eseménytér. $\P(A \mid B)$ azt méri, hogy $B$ „valószínűségtömegéből” mekkora részt foglal el $A \cap B$.</figcaption>
+</figure>
+
+<p>A feltételes valószínűség tehát „átméretezi” a valószínűségeket: a $B$-n kívüli elemi események valószínűségét $0$-ra állítja, a $B$-belieket pedig ugyanazzal a $\frac{1}{\P(B)}$ számmal szorozza, hogy összegük $1$ legyen. Ezért nem meglepő, hogy maga is valószínűség.</p>
+
+<div class="box thm" data-title="a feltételes valószínűség valószínűség">
+  <p>Ha $\P(B) \gt 0$, akkor az $A \mapsto \P(A \mid B)$ leképezés teljesíti a Kolmogorov-axiómákat. Következésképpen a valószínűség minden tulajdonsága érvényes rá, például
+  $$\P(\overline{A} \mid B) = 1 - \P(A \mid B).$$</p>
+</div>
+<div class="box proof">
+  <p>1. $\P(A \mid B) = \frac{\P(A \cap B)}{\P(B)} \ge 0$, mert a számláló nemnegatív, a nevező pozitív.</p>
+  <p>2. $\P(\Omega \mid B) = \frac{\P(\Omega \cap B)}{\P(B)} = \frac{\P(B)}{\P(B)} = 1$.</p>
+  <p>3. Ha $A_1 \cap A_2 = \emptyset$, akkor az $A_1 \cap B$ és $A_2 \cap B$ halmazok is diszjunktak, és uniójuk $(A_1 \cup A_2) \cap B$. Így
+  $$\begin{aligned}\P(A_1 \cup A_2 \mid B) &= \frac{\P(A_1 \cap B) + \P(A_2 \cap B)}{\P(B)}\\ &= \P(A_1 \mid B) + \P(A_2 \mid B).\end{aligned}$$</p>
+</div>
+
+<div class="box warn" data-title="a feltétel iránya számít">
+  <p>$\P(A \mid B)$ és $\P(B \mid A)$ általában <em>nem</em> egyenlő: a számlálójuk ugyanaz, $\P(A \cap B)$, de az egyiknél $\P(B)$-vel, a másiknál $\P(A)$-val osztunk. A kockás példában $\P(\text{van 6-os} \mid \text{az összeg 9}) = \frac12$, de
+  $$\P(\text{az összeg 9} \mid \text{van 6-os}) = \frac{2}{11},$$
+  mert $6$-os $11$ dobásban van, és ezek közül kettőben $9$ az összeg. Hasonlóan: a kosárlabdázók többsége magas, de a magas emberek többsége nem kosárlabdázó.</p>
+</div>
+
+<h3>Feltételes valószínűség táblázatból</h3>
+<p>Ha egy sokaság elemeit két szempont szerint osztályozzuk, az adatokat <strong>kétszempontú gyakorisági táblázatba</strong> (kontingenciatáblázatba) foglalhatjuk. Ha a sokaságból egy elemet véletlenszerűen (mindegyiket ugyanakkora eséllyel) választunk, akkor a feltételes valószínűség egyszerűen egy sor vagy egy oszlop <em>belsejében</em> vett arány.</p>
+
+<div class="box example" data-title="sportolás és nem">
+  <p>Egy iskola $400$ végzőséről a következőt tudjuk:</p>
+  <table class="compact">
+    <thead><tr><th></th><th>sportol</th><th>nem sportol</th><th>összesen</th></tr></thead>
+    <tbody>
+      <tr><td>lány</td><td>$72$</td><td>$108$</td><td>$180$</td></tr>
+      <tr><td>fiú</td><td>$132$</td><td>$88$</td><td>$220$</td></tr>
+      <tr><td>összesen</td><td>$204$</td><td>$196$</td><td>$400$</td></tr>
+    </tbody>
+  </table>
+  <p>Véletlenszerűen kiválasztunk egy végzőst. Legyen $L$ = „lányt választunk”, $S$ = „sportoló diákot választunk”.</p>
+  <ul>
+    <li>$\P(S) = \frac{204}{400} = 0{,}51$ – az egész iskolára vonatkozó arány.</li>
+    <li>$\P(S \mid L) = \frac{\P(S \cap L)}{\P(L)} = \frac{72/400}{180/400} = \frac{72}{180} = 0{,}4$ – a <em>lány</em> sor belsejében vett arány: a lányok $40\%$-a sportol.</li>
+    <li>$\P(S \mid \overline{L}) = \frac{132}{220} = 0{,}6$: a fiúk $60\%$-a sportol.</li>
+    <li>$\P(L \mid S) = \frac{72}{204} = \frac{6}{17} \approx 0{,}353$ – a <em>sportol</em> oszlop belsejében vett arány: a sportolók $35{,}3\%$-a lány.</li>
+  </ul>
+  <p><em>Mire figyeljünk?</em> A „lányok hány százaléka sportol?” és a „sportolók hány százaléka lány?” két különböző kérdés: az elsőben a lány sor, a másodikban a sportol oszlop az új eseménytér. A szövegben a feltételt a „közülük”, „azok közül, akik…”, „ha tudjuk, hogy…” fordulatok jelzik.</p>
+</div>
+
+<div class="box example" data-title="két gyerek">
+  <p>Egy családban két gyerek van. Tegyük fel, hogy mindkét gyerek egymástól függetlenül, egyenlő eséllyel fiú vagy lány, vagyis az $\Omega = \{FF;\ FL;\ LF;\ LL\}$ eseménytér (az idősebb gyerek áll elöl) négy eleme egyenlően valószínű.</p>
+  <p><strong>a)</strong> Tudjuk, hogy <em>van</em> fiú a gyerekek között. Mennyi a valószínűsége, hogy mindkettő fiú?</p>
+  <p><strong>b)</strong> Tudjuk, hogy az <em>idősebb</em> gyerek fiú. Mennyi most a valószínűsége, hogy mindkettő fiú?</p>
+  <p><strong>Megoldás.</strong> a) A feltétel: $B = \{FF;\ FL;\ LF\}$, a kérdéses esemény $A = \{FF\}$, $A \cap B = \{FF\}$. Így $\P(A \mid B) = \frac{1/4}{3/4} = \frac13$.</p>
+  <p>b) A feltétel most $B' = \{FF;\ FL\}$, és $\P(A \mid B') = \frac{1/4}{2/4} = \frac12$.</p>
+  <p><em>Miért más a két eredmény?</em> A „van fiú” kevesebbet árul el, mint „az idősebb fiú”: az első három esetet hagy meg, a második csak kettőt. A gyakori hibás érvelés („a másik gyerek fiú vagy lány, tehát $\frac12$”) hallgatólagosan feltételezi, hogy tudjuk, <em>melyik</em> a fiú – az a) részben ezt nem tudjuk.</p>
+</div>
+
+<h2>A szorzási szabály és a fadiagram</h2>
+<p>A feltételes valószínűség definícióját átrendezve egy rendkívül hasznos képletet kapunk: két esemény együttes bekövetkezésének valószínűségét lépésenként számolhatjuk ki.</p>
+
+<div class="box thm" data-title="szorzási szabály">
+  <p>Ha $\P(B) \gt 0$, akkor
+  $$\P(A \cap B) = \P(B) \cdot \P(A \mid B),$$
+  és ha $\P(A) \gt 0$, akkor ugyanez $\P(A) \cdot \P(B \mid A)$ is. Általában, ha $\P(A_1 \cap A_2 \cap \dots \cap A_{n-1}) \gt 0$, akkor
+  $$\begin{aligned}&\P(A_1 \cap A_2 \cap \dots \cap A_n)\\ &\quad = \P(A_1) \cdot \P(A_2 \mid A_1)\\ &\qquad \cdot \P(A_3 \mid A_1 \cap A_2) \cdots\\ &\qquad \cdot \P(A_n \mid A_1 \cap \dots \cap A_{n-1}).\end{aligned}$$</p>
+</div>
+<div class="box proof">
+  <p>Az első képlet a definíció mindkét oldalának $\P(B)$-vel való szorzása. Az általános alakhoz jelölje $M_k = A_1 \cap \dots \cap A_k$. Mivel $M_k \supseteq M_{n-1}$ minden $k \le n - 1$ esetén, a monotonitás miatt $\P(M_k) \ge \P(M_{n-1}) \gt 0$, tehát minden feltételes valószínűség értelmes. A definíció szerint $\P(A_{k+1} \mid M_k) = \frac{\P(M_{k+1})}{\P(M_k)}$, ezért a jobb oldal
+  $$\begin{aligned}&\P(M_1) \cdot \frac{\P(M_2)}{\P(M_1)} \cdot \frac{\P(M_3)}{\P(M_2)}\\ &\quad \cdots \frac{\P(M_n)}{\P(M_{n-1})} = \P(M_n),\end{aligned}$$
+  mert minden számláló egyszerűsödik a következő tényező nevezőjével.</p>
+</div>
+
+<p>A szorzási szabály akkor igazán erős, ha egy kísérlet <strong>lépésekben</strong> zajlik (egymás utáni húzások, dobások, döntések). Ilyenkor a második lépés valószínűségeit az első lépés eredményének ismeretében könnyű megadni – ezek éppen feltételes valószínűségek. A lépéseket <strong>fadiagramon</strong> ábrázoljuk:</p>
+<ul>
+  <li>minden elágazásnál az ágakra a lehetséges következő eredmények feltételes valószínűségét írjuk (feltéve az odáig vezető utat); egy csomópontból induló ágak valószínűségeinek összege $1$;</li>
+  <li>egy teljes út (a gyökértől egy levélig) valószínűsége az ágak valószínűségeinek <strong>szorzata</strong> – ez a szorzási szabály;</li>
+  <li>egy esemény valószínűsége a hozzá tartozó utak valószínűségeinek <strong>összege</strong> – mert a különböző utak egymást kizárják.</li>
+</ul>
+
+<figure class="svg">
+  <svg viewBox="0 0 400 250" role="img" aria-label="Fadiagram két húzásra egy 5 piros és 3 fehér golyót tartalmazó dobozból, visszatevés nélkül">
+    <circle cx="28" cy="125" r="5" fill="currentColor"/>
+    <line x1="32" y1="121" x2="158" y2="68" stroke="currentColor" stroke-width="1.5"/>
+    <line x1="32" y1="129" x2="158" y2="182" stroke="currentColor" stroke-width="1.5"/>
+    <text x="86" y="82" text-anchor="end" font-size="15" fill="currentColor">5/8</text>
+    <text x="86" y="182" text-anchor="end" font-size="15" fill="currentColor">3/8</text>
+    <text x="170" y="68" text-anchor="middle" font-size="17" fill="var(--red)" font-weight="700">P</text>
+    <text x="170" y="194" text-anchor="middle" font-size="17" fill="var(--fg-muted)" font-weight="700">F</text>
+    <line x1="182" y1="58" x2="298" y2="28" stroke="currentColor" stroke-width="1.5"/>
+    <line x1="182" y1="66" x2="298" y2="94" stroke="currentColor" stroke-width="1.5"/>
+    <line x1="182" y1="184" x2="298" y2="156" stroke="currentColor" stroke-width="1.5"/>
+    <line x1="182" y1="192" x2="298" y2="222" stroke="currentColor" stroke-width="1.5"/>
+    <text x="238" y="36" text-anchor="middle" font-size="15" fill="currentColor">4/7</text>
+    <text x="238" y="102" text-anchor="middle" font-size="15" fill="currentColor">3/7</text>
+    <text x="238" y="160" text-anchor="middle" font-size="15" fill="currentColor">5/7</text>
+    <text x="238" y="226" text-anchor="middle" font-size="15" fill="currentColor">2/7</text>
+    <text x="310" y="32" text-anchor="middle" font-size="17" fill="var(--red)" font-weight="700">P</text>
+    <text x="310" y="100" text-anchor="middle" font-size="17" fill="var(--fg-muted)" font-weight="700">F</text>
+    <text x="310" y="162" text-anchor="middle" font-size="17" fill="var(--red)" font-weight="700">P</text>
+    <text x="310" y="228" text-anchor="middle" font-size="17" fill="var(--fg-muted)" font-weight="700">F</text>
+    <text x="330" y="32" font-size="16" fill="currentColor">20/56</text>
+    <text x="330" y="100" font-size="16" fill="currentColor">15/56</text>
+    <text x="330" y="162" font-size="16" fill="currentColor">15/56</text>
+    <text x="330" y="228" font-size="16" fill="currentColor">6/56</text>
+    <text x="170" y="245" text-anchor="middle" font-size="13" fill="var(--fg-muted)">1. húzás</text>
+    <text x="310" y="245" text-anchor="middle" font-size="13" fill="var(--fg-muted)">2. húzás</text>
+  </svg>
+  <figcaption>Két húzás visszatevés nélkül egy $5$ piros ($P$) és $3$ fehér ($F$) golyót tartalmazó dobozból. A második szint ágain feltételes valószínűségek állnak. A levelek mellett az út valószínűsége, vagyis az ágakon álló számok szorzata (például $\frac58 \cdot \frac47 = \frac{20}{56}$); ezek összege $1$.</figcaption>
+</figure>
+
+<div class="box example" data-title="húzás visszatevés nélkül">
+  <p>Egy dobozban $5$ piros és $3$ fehér golyó van. Visszatevés nélkül húzunk (az a) és b) részben kettőt, a c) részben hármat).</p>
+  <p><strong>a)</strong> Mennyi a valószínűsége, hogy a két golyó egyforma színű? A két megfelelő út ($PP$ és $FF$) valószínűségét összeadjuk:
+  $$\P = \frac58 \cdot \frac47 + \frac38 \cdot \frac27 = \frac{20 + 6}{56} = \frac{13}{28}.$$</p>
+  <p><strong>b)</strong> Mennyi a valószínűsége, hogy a <em>második</em> golyó piros? Ez a $PP$ és az $FP$ út:
+  $$\P = \frac{20}{56} + \frac{15}{56} = \frac{35}{56} = \frac58.$$
+  Érdekes: ugyanannyi, mint az első golyónál! Ez nem véletlen: ha a golyókat megszámozzuk, akkor szimmetria miatt bármelyik golyó ugyanakkora eséllyel kerül a második helyre, mint az első helyre.</p>
+  <p><strong>c)</strong> Most hármat húzunk. Mennyi a valószínűsége, hogy a három golyó közül egyik sem fehér? A szorzási szabály három eseményre (az $i$-edik húzás piros):
+  $$\P = \frac58 \cdot \frac47 \cdot \frac36 = \frac{60}{336} = \frac{5}{28}.$$
+  <em>Ellenőrzés kombinatorikával:</em> $\binom53 \big/ \binom83 = \frac{10}{56} = \frac{5}{28}$. ✓</p>
+</div>
+
+<h2>A teljes valószínűség tétele</h2>
+<p>Sokszor egy esemény valószínűségét azért nehéz közvetlenül kiszámolni, mert több, egymástól különböző „úton” is bekövetkezhet. Ilyenkor az eseményteret esetekre bontjuk, és esetenként számolunk.</p>
+
+<div class="box def" data-title="teljes eseményrendszer">
+  <p>A $B_1, B_2, \dots, B_n$ események <strong>teljes eseményrendszert</strong> alkotnak, ha páronként kizárják egymást, és az uniójuk a biztos esemény: $B_1 \cup \dots \cup B_n = \Omega$. Más szóval: a kísérlet minden elvégzésekor közülük <em>pontosan egy</em> következik be.</p>
+</div>
+<p>A legegyszerűbb teljes eseményrendszer egy esemény és az ellentettje: $B$, $\overline{B}$. Egy fadiagram első szintjének ágai is mindig teljes eseményrendszert alkotnak.</p>
+
+<figure class="svg">
+  <svg viewBox="0 0 420 180" role="img" aria-label="Az Omega téglalap négy sávra bontva B1, B2, B3, B4; egy A ellipszis mind a négy sávba belelóg">
+    <defs>
+      <clipPath id="vsz51-ell"><ellipse cx="212" cy="104" rx="165" ry="46"/></clipPath>
+    </defs>
+    <rect x="10" y="10" width="400" height="160" rx="6" fill="none" stroke="currentColor" stroke-width="1.5"/>
+    <g clip-path="url(#vsz51-ell)">
+      <rect x="10" y="10" width="100" height="160" fill="var(--def)" fill-opacity="0.35"/>
+      <rect x="110" y="10" width="90" height="160" fill="var(--thm)" fill-opacity="0.35"/>
+      <rect x="200" y="10" width="120" height="160" fill="var(--example)" fill-opacity="0.35"/>
+      <rect x="320" y="10" width="90" height="160" fill="var(--note)" fill-opacity="0.4"/>
+    </g>
+    <line x1="110" y1="10" x2="110" y2="170" stroke="currentColor" stroke-width="1.5"/>
+    <line x1="200" y1="10" x2="200" y2="170" stroke="currentColor" stroke-width="1.5"/>
+    <line x1="320" y1="10" x2="320" y2="170" stroke="currentColor" stroke-width="1.5"/>
+    <ellipse cx="212" cy="104" rx="165" ry="46" fill="none" stroke="currentColor" stroke-width="2"/>
+    <text x="60" y="36" text-anchor="middle" font-size="16" fill="currentColor" font-style="italic">B<tspan font-size="12" dy="4">1</tspan></text>
+    <text x="155" y="36" text-anchor="middle" font-size="16" fill="currentColor" font-style="italic">B<tspan font-size="12" dy="4">2</tspan></text>
+    <text x="260" y="36" text-anchor="middle" font-size="16" fill="currentColor" font-style="italic">B<tspan font-size="12" dy="4">3</tspan></text>
+    <text x="365" y="36" text-anchor="middle" font-size="16" fill="currentColor" font-style="italic">B<tspan font-size="12" dy="4">4</tspan></text>
+    <text x="82" y="109" text-anchor="middle" font-size="13" fill="currentColor"><tspan font-style="italic">A</tspan>∩<tspan font-style="italic">B</tspan><tspan font-size="10" dy="3">1</tspan></text>
+    <text x="155" y="109" text-anchor="middle" font-size="13" fill="currentColor"><tspan font-style="italic">A</tspan>∩<tspan font-style="italic">B</tspan><tspan font-size="10" dy="3">2</tspan></text>
+    <text x="260" y="109" text-anchor="middle" font-size="13" fill="currentColor"><tspan font-style="italic">A</tspan>∩<tspan font-style="italic">B</tspan><tspan font-size="10" dy="3">3</tspan></text>
+    <text x="345" y="109" text-anchor="middle" font-size="13" fill="currentColor"><tspan font-style="italic">A</tspan>∩<tspan font-style="italic">B</tspan><tspan font-size="10" dy="3">4</tspan></text>
+    <text x="212" y="166" text-anchor="middle" font-size="16" fill="currentColor" font-style="italic">A</text>
+  </svg>
+  <figcaption>A $B_1, \dots, B_4$ teljes eseményrendszer az $A$ eseményt is négy, egymást kizáró részre bontja: $A = (A \cap B_1) \cup \dots \cup (A \cap B_4)$.</figcaption>
+</figure>
+
+<div class="box thm" data-title="a teljes valószínűség tétele">
+  <p>Ha $B_1, B_2, \dots, B_n$ teljes eseményrendszer, és $\P(B_i) \gt 0$ minden $i$-re, akkor bármely $A$ eseményre
+  $$\P(A) = \sum_{i=1}^{n} \P(A \mid B_i)\,\P(B_i).$$
+  Speciálisan, ha $0 \lt \P(B) \lt 1$:
+  $$\P(A) = \P(A \mid B)\,\P(B) + \P(A \mid \overline{B})\,\P(\overline{B}).$$</p>
+</div>
+<div class="box proof">
+  <p>Mivel a $B_i$-k uniója $\Omega$, ezért $A = A \cap \Omega = (A \cap B_1) \cup \dots \cup (A \cap B_n)$. A jobb oldali halmazok páronként diszjunktak, mert $(A \cap B_i) \cap (A \cap B_j) \subseteq B_i \cap B_j = \emptyset$, ha $i \ne j$. A valószínűség additivitása (az előző tétel b) része) és a szorzási szabály szerint
+  $$\begin{aligned}\P(A) &= \sum_{i=1}^{n} \P(A \cap B_i)\\ &= \sum_{i=1}^{n} \P(A \mid B_i)\,\P(B_i).\end{aligned}$$</p>
+</div>
+<p>Ha $x_1, \dots, x_n$ számok és $q_1, \dots, q_n$ nemnegatív <em>súlyok</em>, amelyek összege $1$, akkor a $q_1 x_1 + \dots + q_n x_n$ számot az $x_i$-k <strong>súlyozott átlagának</strong> nevezzük. Ez mindig a legkisebb és a legnagyobb $x_i$ közé esik: ha minden $x_i$-t a legnagyobbra cserélünk, az összeg nem csökken, és éppen a legnagyobb $x_i$ lesz (mert a súlyok összege $1$); ugyanígy a legkisebbel. A tétel jelentése tehát: $\P(A)$ a $\P(A \mid B_i)$ feltételes valószínűségek súlyozott átlaga, a súlyok az esetek valószínűségei. A fadiagramon ez éppen az $A$-ba vezető utak összegzése.</p>
+
+<div class="box example" data-title="három gyár">
+  <p>Egy áruház egy alkatrészt három gyártól vásárol: az alkatrészek $50\%$-a az I., $30\%$-a a II., $20\%$-a a III. gyárból származik. Az I. gyár termékeinek $2\%$-a, a II.-énak $3\%$-a, a III.-énak $5\%$-a hibás. Mennyi a valószínűsége, hogy egy véletlenszerűen kiválasztott alkatrész hibás?</p>
+  <p><strong>Megoldás.</strong> Legyen $G_1, G_2, G_3$ az, hogy az alkatrész az I., II., illetve III. gyárból való – ez teljes eseményrendszer –, és $H$ = „az alkatrész hibás”. A szöveg $\P(H \mid G_i)$ értékeket ad meg (a „$2\%$-a hibás” az I. gyár termékei <em>közül</em> értendő). A tétel szerint
+  $$\begin{aligned}\P(H) &= 0{,}02 \cdot 0{,}5 + 0{,}03 \cdot 0{,}3 + 0{,}05 \cdot 0{,}2\\ &= 0{,}010 + 0{,}009 + 0{,}010 = 0{,}029.\end{aligned}$$
+  Az alkatrészek $2{,}9\%$-a hibás – ez a három hibaarány súlyozott átlaga.</p>
+</div>
+
+<div class="box example" data-title="golyó átrakása">
+  <p>Az első dobozban $3$ piros és $2$ fehér, a másodikban $2$ piros és $4$ fehér golyó van. Az első dobozból véletlenszerűen átteszünk egy golyót a másodikba, majd a másodikból húzunk egyet. Mennyi a valószínűsége, hogy ez piros?</p>
+  <p><strong>Megoldás.</strong> Az esetek aszerint, hogy milyen golyót raktunk át: $B$ = „pirosat raktunk át” ($\P(B) = \frac35$), $\overline{B}$ = „fehéret” ($\frac25$). Ha pirosat, a második dobozban $7$ golyóból $3$ piros; ha fehéret, $7$-ből $2$. Tehát
+  $$\P(\text{piros}) = \frac37 \cdot \frac35 + \frac27 \cdot \frac25 = \frac{9 + 4}{35} = \frac{13}{35}.$$
+  <em>Mire figyeljünk?</em> A második húzás kimenetele az első lépéstől függ, ezért közvetlenül nem lehet „kedvező / összes” alapon számolni; az esetekre bontás teszi egyszerűvé a feladatot.</p>
+</div>
+
+<h2>A Bayes-tétel</h2>
+<p>A teljes valószínűség tétele „előre” számol: ismerjük az okokat ($B_i$) és azt, hogy egy-egy ok mellett mennyire valószínű az okozat ($A$). A gyakorlatban viszont gyakran fordított a kérdés: <em>megfigyeltük</em> az okozatot, és arra vagyunk kíváncsiak, melyik ok mennyire valószínű. Az alkatrész hibás – melyik gyárból jöhetett? A teszt pozitív – beteg-e az illető? Ezt a „visszafelé következtetést” a Bayes-tétel adja.</p>
+
+<div class="box thm" data-title="Bayes-tétel">
+  <p>Ha $\P(A) \gt 0$ és $\P(B) \gt 0$, akkor
+  $$\P(B \mid A) = \frac{\P(A \mid B)\,\P(B)}{\P(A)}.$$
+  Ha $B_1, \dots, B_n$ teljes eseményrendszer, $\P(B_i) \gt 0$ minden $i$-re és $\P(A) \gt 0$, akkor bármely $k$-ra
+  $$\P(B_k \mid A) = \frac{\P(A \mid B_k)\,\P(B_k)}{\displaystyle\sum_{i=1}^{n} \P(A \mid B_i)\,\P(B_i)}.$$</p>
+</div>
+<div class="box proof">
+  <p>A szorzási szabályt kétféleképpen alkalmazzuk $A \cap B$-re: $\P(B \mid A)\,\P(A) = \P(A \cap B) = \P(A \mid B)\,\P(B)$. Elosztva $\P(A) \gt 0$-val kapjuk az első alakot. A második alakhoz $B = B_k$ választással ugyanezt írjuk fel, és a nevezőben a $\P(A)$-t a teljes valószínűség tétele szerint fejtjük ki.</p>
+</div>
+<p>A $\P(B_k)$ számokat <strong>a priori</strong> (a megfigyelés előtti), a $\P(B_k \mid A)$ számokat <strong>a posteriori</strong> (a megfigyelés utáni) valószínűségeknek nevezzük. A Bayes-tétel azt írja le, hogyan kell egy új információ fényében <em>frissíteni</em> a véleményünket. A képlet szerkezete jól megjegyezhető: a számláló az egyik út a fadiagramon, a nevező az összes olyan út, amely $A$-ba vezet.</p>
+
+<div class="box example" data-title="melyik gyárból jött?">
+  <p>Folytassuk a három gyár példáját! Egy alkatrészről kiderült, hogy hibás. Mennyi a valószínűsége, hogy az egyes gyárakból származik?</p>
+  <p>$$\begin{aligned}\P(G_1 \mid H) &= \frac{0{,}010}{0{,}029} = \frac{10}{29} \approx 0{,}345,\\ \P(G_2 \mid H) &= \frac{0{,}009}{0{,}029} = \frac{9}{29} \approx 0{,}310,\\ \P(G_3 \mid H) &= \frac{0{,}010}{0{,}029} = \frac{10}{29} \approx 0{,}345.\end{aligned}$$
+  A három szám összege $1$ (a feltételes valószínűség is valószínűség!). Figyeljük meg: a III. gyár csak az alkatrészek $20\%$-át adja, mégis a hibás alkatrészek $34{,}5\%$-a onnan jön, mert ott a legnagyobb a hibaarány. A hiba megfigyelése a III. gyár esélyét $0{,}2$-ről $0{,}345$-re növelte, az I. gyárét $0{,}5$-ről $0{,}345$-re csökkentette.</p>
+</div>
+
+<h3>Az orvosi teszt: hamis pozitív és hamis negatív</h3>
+<p>Térjünk vissza a bevezető kérdéshez! Egy diagnosztikai tesztnek két jellemzője van:</p>
+<ul>
+  <li><strong>érzékenysége</strong> (szenzitivitása): $\P(\text{pozitív} \mid \text{beteg})$ – a betegek hányad részét „kapja el”;</li>
+  <li><strong>fajlagossága</strong> (specificitása): $\P(\text{negatív} \mid \text{egészséges})$ – az egészségesek hányad részénél ad helyesen negatív eredményt.</li>
+</ul>
+<p>Kétféleképpen tévedhet. <strong>Hamis pozitív</strong> az eredmény, ha egy egészséges ember tesztje pozitív; ennek valószínűsége egy egészséges embernél $1 - \text{fajlagosság}$. <strong>Hamis negatív</strong>, ha egy beteg ember tesztje negatív; ennek valószínűsége egy betegnél $1 - \text{érzékenység}$.</p>
+
+<div class="box example" data-title="pozitív teszt – mennyire beteg?">
+  <p>A betegség előfordulási aránya $1\%$, a teszt érzékenysége $99\%$, fajlagossága $95\%$. Legyen $D$ = „a vizsgált ember beteg”, $T$ = „a teszt pozitív”. A megadott adatok:
+  $$\begin{gathered}\P(D) = 0{,}01,\\ \P(T \mid D) = 0{,}99,\quad \P(T \mid \overline{D}) = 0{,}05.\end{gathered}$$
+  A teljes valószínűség tétele szerint
+  $$\begin{aligned}\P(T) &= 0{,}99 \cdot 0{,}01 + 0{,}05 \cdot 0{,}99\\ &= 0{,}0099 + 0{,}0495 = 0{,}0594,\end{aligned}$$
+  és a Bayes-tétel szerint
+  $$\P(D \mid T) = \frac{0{,}0099}{0{,}0594} = \frac16 \approx 0{,}167.$$</p>
+  <p><strong>Miért ilyen kicsi?</strong> Képzeljünk el $10\,000$ embert (lásd az alábbi fadiagramot)! Közülük $100$ beteg, ebből $99$-nek pozitív a tesztje. A $9900$ egészségesnek viszont $5\%$-a, azaz $495$ ember kap téves pozitív eredményt. A pozitívak összesen $99 + 495 = 594$-en vannak, és közülük csak $99$ beteg: $\frac{99}{594} = \frac16$. Az ok: kevés a beteg, ezért a sok egészséges kis százaléka is több embert jelent, mint a kevés beteg nagy százaléka.</p>
+  <p><strong>Negatív eredmény esetén</strong> viszont szinte biztosan egészséges a vizsgált. A negatív eredményhez vezető két út valószínűsége $\P(\overline{T} \cap D) = 0{,}01 \cdot 0{,}01 = 0{,}0001$ és $\P(\overline{T} \cap \overline{D}) = 0{,}95 \cdot 0{,}99 = 0{,}9405$, így
+  $$\P(D \mid \overline{T}) = \frac{0{,}0001}{0{,}0001 + 0{,}9405} \approx 0{,}0001.$$
+  Ezért jó <em>szűrőteszt</em> az ilyen: aki negatív, azt megnyugtatja, a pozitívakat pedig egy második, pontosabb vizsgálatra küldik.</p>
+  <p><strong>Ismételt teszt.</strong> Tegyük fel, hogy a pozitív eredményű embert újra teszteljük, és a második teszt (a vizsgált ember egészségi állapota mellett) ugyanilyen érzékenységgel és fajlagossággal működik, az első eredménytől függetlenül. Pontosabban: feltesszük, hogy
+  $$\begin{gathered}\P(T_2 \mid D \cap T_1) = \P(T_2 \mid D) = 0{,}99,\\ \P(T_2 \mid \overline{D} \cap T_1) = \P(T_2 \mid \overline{D}) = 0{,}05.\end{gathered}$$
+  Most minden valószínűséget az első pozitív teszt ismeretében számolunk, vagyis a Bayes-tételt a $\P(\,\cdot \mid T_1)$ valószínűségre alkalmazzuk (ez a fenti tétel szerint maga is valószínűség). Ebben az új a priori valószínűség az előző a posteriori: ${\P(D \mid T_1)} = \frac16$. Ha a második teszt is pozitív:
+  $$\begin{aligned}&\P(D \mid T_1 \cap T_2)\\ &\quad = \frac{0{,}99 \cdot \frac16}{0{,}99 \cdot \frac16 + 0{,}05 \cdot \frac56}\\ &\quad = \frac{0{,}99}{0{,}99 + 0{,}25} \approx 0{,}798.\end{aligned}$$
+  Két pozitív teszt után már közel $80\%$ a betegség valószínűsége.</p>
+</div>
+
+<figure class="svg">
+  <svg viewBox="0 0 460 225" role="img" aria-label="Fadiagram természetes gyakoriságokkal: 10000 főből 100 beteg és 9900 egészséges; a betegek közül 99 pozitív, 1 negatív; az egészségesek közül 495 pozitív, 9405 negatív">
+    <text x="230" y="22" text-anchor="middle" font-size="16" fill="currentColor" font-weight="700">10 000 fő</text>
+    <line x1="215" y1="30" x2="125" y2="92" stroke="currentColor" stroke-width="1.5"/>
+    <line x1="245" y1="30" x2="335" y2="92" stroke="currentColor" stroke-width="1.5"/>
+    <text x="160" y="56" text-anchor="end" font-size="14" fill="var(--fg-muted)">1%</text>
+    <text x="300" y="56" font-size="14" fill="var(--fg-muted)">99%</text>
+    <text x="115" y="110" text-anchor="middle" font-size="16" fill="currentColor">100 beteg</text>
+    <text x="345" y="110" text-anchor="middle" font-size="16" fill="currentColor">9 900 egészséges</text>
+    <line x1="105" y1="118" x2="65" y2="180" stroke="currentColor" stroke-width="1.5"/>
+    <line x1="125" y1="118" x2="165" y2="180" stroke="currentColor" stroke-width="1.5"/>
+    <line x1="335" y1="118" x2="295" y2="180" stroke="currentColor" stroke-width="1.5"/>
+    <line x1="355" y1="118" x2="395" y2="180" stroke="currentColor" stroke-width="1.5"/>
+    <text x="78" y="150" text-anchor="end" font-size="14" fill="var(--fg-muted)">99%</text>
+    <text x="152" y="150" font-size="14" fill="var(--fg-muted)">1%</text>
+    <text x="308" y="150" text-anchor="end" font-size="14" fill="var(--fg-muted)">5%</text>
+    <text x="382" y="150" font-size="14" fill="var(--fg-muted)">95%</text>
+    <text x="58" y="200" text-anchor="middle" font-size="15" fill="var(--red)" font-weight="700">99 pozitív</text>
+    <text x="172" y="200" text-anchor="middle" font-size="15" fill="currentColor">1 negatív</text>
+    <text x="288" y="200" text-anchor="middle" font-size="15" fill="var(--orange)" font-weight="700">495 pozitív</text>
+    <text x="402" y="200" text-anchor="middle" font-size="15" fill="currentColor">9 405 negatív</text>
+    <text x="58" y="218" text-anchor="middle" font-size="12" fill="var(--fg-muted)">valódi pozitív</text>
+    <text x="288" y="218" text-anchor="middle" font-size="12" fill="var(--fg-muted)">hamis pozitív</text>
+    <text x="172" y="218" text-anchor="middle" font-size="12" fill="var(--fg-muted)">hamis negatív</text>
+  </svg>
+  <figcaption>Ugyanaz a fadiagram valószínűségek helyett „természetes gyakoriságokkal”: a pozitív tesztűek közül ($99 + 495 = 594$ fő) csak $99$ beteg, tehát ${\P(D \mid T)} = \frac{99}{594} = \frac16$.</figcaption>
+</figure>
+
+<p>Az alábbi ábrán a teljes valószínűség tételét és a Bayes-tételt <strong>területekkel</strong> láthatod. A téglalap a teljes sokaság; a bal oldali oszlop szélessége a betegek aránya, a jobb oldalié az egészségeseké. Az oszlopok alsó, élénk színű része azoknak felel meg, akiknek a tesztje pozitív. A pozitív tesztűek a két élénk terület; közülük a betegek aránya a piros terület része az élénk területek összegében. A kezdeti $1\%$-os beteg aránynál a bal oldali sáv szinte láthatatlanul keskeny – éppen ez a lényeg! Húzd fel a beteg arányt $10\%$-ra, figyeld a piros terület növekedését, majd húzd vissza.</p>
+
+<figure class="geo" data-bbox="-0.5,6.7,10.5,-6.1" data-hint="Húzd a három csúszkát! Figyeld meg, mekkora lesz a piros terület az élénk területekhez képest, ha a betegség ritka.">
+  <script type="text/geo">
+    const narrow = b.canvasWidth < 480, fs = narrow ? 12 : 14;
+    const T = {fixed: true, highlight: false};
+    const H = 6, W = 10;
+    const sOpt = {withLabel: false, withTicks: false, snapWidth: 0.005, highlight: false};
+    const sp = b.create('slider', [[4.6, -0.8], [10.0, -0.8], [0.005, 0.01, 0.5]], sOpt);
+    const sse = b.create('slider', [[4.6, -1.7], [10.0, -1.7], [0.5, 0.99, 1]], {...sOpt, snapWidth: 0.01});
+    const ssp = b.create('slider', [[4.6, -2.6], [10.0, -2.6], [0.5, 0.95, 1]], {...sOpt, snapWidth: 0.01});
+    const p = () => sp.Value(), se = () => sse.Value(), spc = () => ssp.Value();
+    const box = (x0, y0, x1, y1, col, op) => {
+      const c = b.create('curve', [[0], [0]], {strokeWidth: 0, fillColor: col, fillOpacity: op, ...T});
+      c.updateDataArray = function () {
+        const a = x0(), bb = x1(), c0 = y0(), c1 = y1();
+        this.dataX = [a, bb, bb, a, a]; this.dataY = [c0, c0, c1, c1, c0];
+      };
+      return c;
+    };
+    box(() => 0, () => 0, () => W * p(), () => H * se(), C.red, 0.85);
+    box(() => 0, () => H * se(), () => W * p(), () => H, C.red, 0.2);
+    box(() => W * p(), () => 0, () => W, () => H * (1 - spc()), C.orange, 0.8);
+    box(() => W * p(), () => H * (1 - spc()), () => W, () => H, C.gray, 0.15);
+    const div = b.create('curve', [[0], [0]], {strokeColor: C.fg, strokeWidth: 1.5, ...T});
+    div.updateDataArray = function () { this.dataX = [W * p(), W * p()]; this.dataY = [0, H]; };
+    b.create('curve', [[0, W, W, 0, 0], [0, 0, H, H, 0]], {strokeColor: C.fg, strokeWidth: 1.5, ...T});
+    b.create('text', [0, 6.35, 'beteg ↓'], {anchorY: 'middle', fontSize: fs, strokeColor: C.red, cssStyle: 'font-weight:600', ...T});
+    b.create('text', [W, 6.35, 'egészséges'], {anchorX: 'right', anchorY: 'middle', fontSize: fs, strokeColor: C.muted, cssStyle: 'font-weight:600', ...T});
+    const pct = (x) => (Math.round(x * 1000) / 10).toString().replace('.', ',') + '%';
+    const f4 = (x) => x.toFixed(4).replace('.', ',');
+    b.create('text', [-0.4, -0.8, () => 'beteg arány: ' + pct(p())], {anchorY: 'middle', fontSize: fs, ...T});
+    b.create('text', [-0.4, -1.7, () => 'érzékenység: ' + pct(se())], {anchorY: 'middle', fontSize: fs, ...T});
+    b.create('text', [-0.4, -2.6, () => 'fajlagosság: ' + pct(spc())], {anchorY: 'middle', fontSize: fs, ...T});
+    const tp = () => p() * se(), fp = () => (1 - p()) * (1 - spc());
+    b.create('text', [-0.4, -3.5, () => 'P(pozitív) = ' + f4(tp()) + ' + ' + f4(fp()) + ' = ' + f4(tp() + fp())],
+      {anchorY: 'middle', fontSize: fs, ...T});
+    b.create('text', [-0.4, -4.3, () => 'P(beteg | pozitív) = ' + f4(tp() / (tp() + fp())) + ' ≈ ' + pct(tp() / (tp() + fp()))],
+      {anchorY: 'middle', fontSize: fs + 1, strokeColor: C.red, cssStyle: 'font-weight:700', ...T});
+    b.create('text', [-0.4, -5.1, () => {
+      const fn = p() * (1 - se()), tn = (1 - p()) * spc();
+      return 'P(egészséges | negatív) = ' + f4(tn / (tn + fn));
+    }], {anchorY: 'middle', fontSize: fs, ...T});
+    b.create('text', [-0.4, -5.8, () => Math.abs(se() + spc() - 1) < 1e-9 ? 'A teszt eredménye független a betegségtől!' : ''],
+      {anchorY: 'middle', fontSize: fs, strokeColor: C.purple, cssStyle: 'font-weight:600', ...T});
+  </script>
+  <figcaption>Területdiagram a szűrőteszthez. Élénk piros: beteg és pozitív (valódi pozitív); halvány piros: beteg és negatív (hamis negatív); narancs: egészséges és pozitív (hamis pozitív); szürke: egészséges és negatív. Próbáld ki: mekkora beteg arány mellett lesz $\P(\text{beteg} \mid \text{pozitív})$ már $50\%$ fölött? És mi történik, ha az érzékenység és a fajlagosság is $50\%$?</figcaption>
+</figure>
+
+<div class="box method" data-title="Bayes-feladatok megoldása">
+  <ol>
+    <li>Nevezd el az eseményeket betűvel! Keresd meg a teljes eseményrendszert (az „okokat”: gyárak, beteg/egészséges, dobozok).</li>
+    <li>Írd fel a megadott adatokat valószínűségként, és <em>gondold végig a feltétel irányát</em>: „a hibás termékek $3\%$-a…” vagy „a II. gyár termékeinek $3\%$-a…”?</li>
+    <li>Rajzolj fadiagramot: első szint az okok, második szint a megfigyelés.</li>
+    <li>A keresett a posteriori valószínűség: a megfelelő út valószínűsége osztva a megfigyelésbe vezető összes út valószínűségének összegével.</li>
+    <li>Ellenőrzés: a lehetséges okok a posteriori valószínűségeinek összege $1$. Ha zavarnak a kis számok, számolj egy elképzelt $10\,000$ fős (vagy $1000$ darabos) sokasággal!</li>
+  </ol>
+</div>
+
+<div class="box history">
+  <p>Thomas Bayes ($1701$ körül – $1761$) angol lelkész és matematikus volt. A róla elnevezett gondolatmenetet tartalmazó dolgozatát halála után barátja, Richard Price adta ki $1763$-ban. A tétel mai, általános alakját és a sokféle alkalmazását Pierre-Simon Laplace dolgozta ki. Ma a Bayes-féle gondolkodás a statisztika, a gépi tanulás, a levélszemétszűrők és az orvosi döntéshozatal egyik alapja.</p>
+</div>
+
+<h2>Független események</h2>
+<p>Előfordul, hogy egy esemény bekövetkezése semmit sem árul el egy másikról: ha tudjuk, hogy $B$ bekövetkezett, $A$ esélye ugyanannyi marad. A lányok és fiúk példájában a sportolás aránya függött a nemtől ($0{,}4 \ne 0{,}6$). De ha két különböző kockával dobunk, a piros kocka eredménye nem befolyásolja a kékét. A $\P(A \mid B) = \P(A)$ egyenlőséget a definíció szerint így írhatjuk:
+$$\begin{gathered}\frac{\P(A \cap B)}{\P(B)} = \P(A)\\ \iff \P(A \cap B) = \P(A)\,\P(B).\end{gathered}$$
+A második (alsó) alak szimmetrikus $A$-ban és $B$-ben, és akkor is értelmes, ha $\P(B) = 0$. Ezért ezt választjuk definíciónak.</p>
+
+<div class="box def" data-title="független események">
+  <p>Az $A$ és $B$ esemény <strong>független</strong>, ha
+  $$\P(A \cap B) = \P(A) \cdot \P(B).$$
+  Ha ez nem teljesül, a két eseményt <strong>összefüggőnek</strong> (nem függetlennek) mondjuk.</p>
+</div>
+
+<div class="box thm" data-title="a függetlenség jelentése">
+  <p>Ha $\P(B) \gt 0$, akkor $A$ és $B$ pontosan akkor független, ha $\P(A \mid B) = \P(A)$. Ha $0 \lt \P(B) \lt 1$, akkor ez azzal is egyenértékű, hogy $\P(A \mid B) = \P(A \mid \overline{B})$.</p>
+</div>
+<div class="box proof">
+  <p>Az első állítás a fenti átalakítás: $\P(B) \gt 0$ esetén a $\P(A \cap B) = \P(A)\,\P(B)$ egyenlőséget $\P(B)$-vel osztva, illetve $\P(A \mid B) = \P(A)$-t $\P(B)$-vel szorozva egymásba vihetők.</p>
+  <p>A másodikhoz a teljes valószínűség tétele szerint $\P(A) = \P(A \mid B)\,\P(B) + \P(A \mid \overline{B})\,(1 - \P(B))$, Ha $\P(A \mid B) = \P(A \mid \overline{B}) = c$, akkor ebből $\P(A) = c\,\P(B) + c\,(1 - \P(B)) = c$, tehát $\P(A \mid B) = \P(A)$. Megfordítva, ha $\P(A \mid B) = \P(A)$, akkor az egyenletből $\P(A)(1 - \P(B)) = \P(A \mid \overline{B})(1 - \P(B))$, és $1 - \P(B) \gt 0$-val osztva $\P(A \mid \overline{B}) = \P(A) = \P(A \mid B)$.</p>
+</div>
+
+<div class="box example" data-title="függetlenség két kockánál">
+  <p>Két kockával dobunk. Legyen $A$ = „a piros kockán páros szám van”, $\P(A) = \frac12$.</p>
+  <p><strong>a)</strong> $B$ = „az összeg $7$”: $\P(B) = \frac{6}{36} = \frac16$. Az $A \cap B$ elemei $(2;\,5)$, $(4;\,3)$, $(6;\,1)$, tehát $\P(A \cap B) = \frac{3}{36} = \frac{1}{12} = \frac12 \cdot \frac16$. <strong>$A$ és $B$ független</strong> – bár mindkettő a piros kockáról is szól!</p>
+  <p><strong>b)</strong> $C$ = „az összeg $8$”: $\P(C) = \frac{5}{36}$, $A \cap C = \{(2;\,6),\ (4;\,4),\ (6;\,2)\}$, így $\P(A \cap C) = \frac{3}{36}$, de $\P(A)\,\P(C) = \frac{5}{72} \ne \frac{6}{72}$. <strong>$A$ és $C$ nem független:</strong> $\P(C \mid A) = \frac{3/36}{1/2} = \frac16 \gt \frac{5}{36}$, vagyis a páros piros szám kissé növeli a $8$-as összeg esélyét.</p>
+  <p><em>Tanulság:</em> a függetlenség a valószínűségekről szóló <em>számszerű</em> állítás, nem „ok-okozati” elszigeteltség. Ki kell számolni! (Az összeg $7$ azért különleges, mert a piros kocka bármely eredményéhez pontosan egy kék szám tartozik, amellyel $7$ lesz az összeg.)</p>
+</div>
+
+<div class="box thm" data-title="ellentett események függetlensége">
+  <p>Ha $A$ és $B$ független, akkor $A$ és $\overline{B}$, $\overline{A}$ és $B$, valamint $\overline{A}$ és $\overline{B}$ is független.</p>
+</div>
+<div class="box proof">
+  <p>$\P(A \cap \overline{B}) = \P(A \setminus B) = \P(A) - \P(A \cap B) = \P(A) - \P(A)\,\P(B) = \P(A)\,(1 - \P(B)) = \P(A)\,\P(\overline{B})$. Tehát $A$ és $\overline{B}$ független. A szerepeket felcserélve $\overline{A}$ és $B$ is független, és az elsőt az ($\overline{A}$, $B$) párra alkalmazva $\overline{A}$ és $\overline{B}$ is.</p>
+</div>
+
+<h3>Kizáró vagy független?</h3>
+<p>A két fogalmat gyakran összekeverik, pedig szinte ellentétesek. Kizárás: $A \cap B = \emptyset$ – ez a <em>halmazokról</em> szóló állítás. Függetlenség: $\P(A \cap B) = \P(A)\P(B)$ – ez a <em>valószínűségekről</em> szóló állítás.</p>
+
+<div class="box thm" data-title="kizáró $\ne$ független">
+  <p>Ha $\P(A) \gt 0$ és $\P(B) \gt 0$, és $A$ és $B$ kizárja egymást, akkor $A$ és $B$ <em>nem</em> független.</p>
+</div>
+<div class="box proof">
+  <p>Ha $A \cap B = \emptyset$, akkor $\P(A \cap B) = \P(\emptyset) = 0$, viszont $\P(A)\,\P(B) \gt 0$ két pozitív szám szorzataként. A kettő tehát nem egyenlő.</p>
+</div>
+<p>Szemléletesen: ha $A$ és $B$ kizárja egymást, akkor a $B$ bekövetkezéséből <em>biztosan</em> tudjuk, hogy $A$ nem következett be – ez a lehető legerősebb összefüggés: $\P(A \mid B) = 0 \ne \P(A)$. Például egy kockadobásnál a „páros” és a „páratlan” esemény kizárja egymást, és egyáltalán nem független. A tétel megfordítása viszont nem igaz: abból, hogy két esemény nem független, nem következik, hogy kizárják egymást. Például a fenti példa $A$ és $C$ eseménye (a piros kockán páros szám van, illetve az összeg $8$) nem független, mégis a $(2;\,6)$ dobásnál mindkettő bekövetkezik. A tételből kontrapozícióval az is következik, hogy két pozitív valószínűségű független esemény sosem zárja ki egymást: a fenti $A$ és $B$ (az összeg $7$) eseménynek például közös eleme a $(2;\,5)$ dobás.</p>
+
+<h3>Több esemény függetlensége</h3>
+<p>Három vagy több eseménynél nem elég, hogy bármely kettő független legyen.</p>
+
+<div class="box def" data-title="páronkénti és teljes függetlenség">
+  <p>Az $A_1, \dots, A_n$ események <strong>páronként függetlenek</strong>, ha közülük bármely kettő független. <strong>Teljesen függetlenek</strong>, ha közülük bármely (legalább kettő) kiválasztott $A_{i_1}, \dots, A_{i_k}$ eseményre
+  $$\P(A_{i_1} \cap \dots \cap A_{i_k}) = \P(A_{i_1}) \cdots \P(A_{i_k}).$$
+  Három eseményre ez négy egyenlőség: a három páronkénti és $\P(A \cap B \cap C) = \P(A)\,\P(B)\,\P(C)$.</p>
+</div>
+
+<div class="box example" data-title="páronként független, de nem teljesen">
+  <p>Két szabályos érmét dobunk fel: $\Omega = \{FF;\ FI;\ IF;\ II\}$, mind a négy elemi esemény valószínűsége $\frac14$. Legyen $A$ = „az első érme fej”, $B$ = „a második érme fej”, $C$ = „a két érme egyforma”. Mindhárom valószínűsége $\frac12$, és bármely kettő együtt csak $FF$ esetén következik be:
+  $$\begin{gathered}\P(A \cap B) = \P(A \cap C) = \P(B \cap C)\\ = \frac14 = \frac12 \cdot \frac12,\end{gathered}$$
+  tehát páronként függetlenek. De $\P(A \cap B \cap C) = \P(\{FF\}) = \frac14 \ne \frac18$. Nem is lehetnek teljesen függetlenek: ha $A$ és $B$ bekövetkezett, akkor $C$ <em>biztosan</em> bekövetkezett.</p>
+</div>
+
+<h3>Független kísérletek</h3>
+<p>Mikor jogos függetlenséget feltételezni? A tapasztalat szerint akkor, ha az események fizikailag egymástól elszigetelt kísérletekre vonatkoznak (két külön kocka, egymás utáni érmedobások, visszatevéses húzások, egymástól függetlenül működő alkatrészek). A klasszikus modell ezt a tapasztalatot vissza is adja:</p>
+
+<div class="box thm" data-title="két kocka függetlensége">
+  <p>Két kockával dobva (a $36$ elemi esemény egyenlően valószínű) ha $A$ csak a piros, $B$ csak a kék kocka eredményétől függ, akkor $A$ és $B$ független.</p>
+</div>
+<div class="box proof">
+  <p>Legyen $H = \{1;\ \dots;\ 6\}$. Ha $A$ csak a piros kockától függ, akkor van olyan $A_1 \subseteq H$, hogy $A = A_1 \times H$ (a piros szám $A_1$-beli, a kék bármi); hasonlóan $B = H \times B_1$. Ekkor $A \cap B = A_1 \times B_1$, és a Descartes-szorzat elemszáma szerint
+  $$\begin{aligned}\P(A \cap B) &= \frac{|A_1| \cdot |B_1|}{36} = \frac{6\,|A_1|}{36} \cdot \frac{6\,|B_1|}{36}\\ &= \P(A)\,\P(B).\end{aligned}$$</p>
+</div>
+<p>Az ilyen „független kísérletekből” összetett modellekben teljesen független események valószínűségeit egyszerűen összeszorozzuk. Az ellentett eseményekre vonatkozó tétel több eseményre is érvényes; mi három eseményre bizonyítjuk.</p>
+
+<div class="box lemma" data-title="ellentettek teljes függetlensége">
+  <p>Ha $A$, $B$, $C$ teljesen független, akkor $\overline{A}$, $B$, $C$ is teljesen független, és ezért $\overline{A}$, $\overline{B}$, $\overline{C}$ is az.</p>
+</div>
+<div class="box proof">
+  <p>A páronkénti függetlenség megvan: $B$ és $C$ független, $\overline{A}$ pedig az ellentett eseményekre vonatkozó tétel szerint $B$-vel is és $C$-vel is független. A hármas metszet: ${\overline{A} \cap B \cap C} = {(B \cap C) \setminus A}$, így a tulajdonságok d) része szerint
+  $$\begin{aligned}&\P(\overline{A} \cap B \cap C)\\ &\quad = \P(B \cap C) - \P(A \cap B \cap C)\\ &\quad = \P(B)\,\P(C) - \P(A)\,\P(B)\,\P(C)\\ &\quad = \P(\overline{A})\,\P(B)\,\P(C).\end{aligned}$$
+  Ugyanezt a cserét (a szerepek felcserélésével) egymás után $B$-re és $C$-re is elvégezve kapjuk, hogy $\overline{A}$, $\overline{B}$, $\overline{C}$ is teljesen független.</p>
+</div>
+
+<div class="box example" data-title="megbízhatóság: soros és párhuzamos kapcsolás">
+  <p>Egy berendezés három alkatrésze egymástól függetlenül működik (az „$X$ működik” események teljesen függetlenek), mindegyik $0{,}9$ valószínűséggel. Mennyi a berendezés működésének valószínűsége, ha</p>
+  <p><strong>a)</strong> <em>sorosan</em> vannak kapcsolva (mindháromnak működnie kell)? $\P = 0{,}9^3 = 0{,}729$.</p>
+  <p><strong>b)</strong> <em>párhuzamosan</em> vannak kapcsolva (elég, ha egy működik)? Az ellentett esemény: mindhárom elromlik. Az előző segédtétel szerint az elromlások is teljesen függetlenek, így ennek valószínűsége $0{,}1^3 = 0{,}001$, így $\P = 0{,}999$.</p>
+  <p><strong>c)</strong> az $X$ alkatrész sorba van kötve az egymással párhuzamos $Y$ és $Z$ párral? Az $Y$, $Z$ pár akkor hibás, ha mindkettő elromlik: $\P(Y \cup Z) = 1 - 0{,}1^2 = 0{,}99$. Mivel $X$ független az $Y \cup Z$ eseménytől (a teljes függetlenségből: $\P(X \cap (Y \cup Z)) = \P(X \cap Y) + \P(X \cap Z) - \P(X \cap Y \cap Z) = \P(X)\,\P(Y \cup Z)$), ezért $\P = 0{,}9 \cdot 0{,}99 = 0{,}891$.</p>
+</div>
+
+<div class="box history">
+  <p>A $17$. századi francia lovag, de Méré úr tapasztalatból tudta, hogy érdemes fogadni arra, hogy egy kockával négyszer dobva lesz $6$-os. Úgy vélte, hogy két kockával $24$-szer dobva egy dupla hatosra ugyanilyen jó fogadni – de veszített. Pascal a függetlenség és az ellentett esemény segítségével megmutatta, miért: $1 - \left(\frac56\right)^4 \approx 0{,}518$, viszont $1 - \left(\frac{35}{36}\right)^{24} \approx 0{,}491$.</p>
+</div>
+
+<h2>Gyakori hibák</h2>
+<div class="box warn" data-title="a feltétel felcserélése">
+  <p>$\P(A \mid B)$ helyett $\P(B \mid A)$-t számolni a leggyakoribb hiba – a jogban „az ügyész tévedésének” is hívják. „Ha a vádlott ártatlan, csak $0{,}1\%$ az esélye, hogy a nyomok egyeznek” <em>nem</em> jelenti, hogy „ha a nyomok egyeznek, csak $0{,}1\%$ az esélye, hogy ártatlan”. A kettő közötti kapcsolatot a Bayes-tétel adja, és ehhez az a priori valószínűségek is kellenek.</p>
+</div>
+<div class="box warn" data-title="az alapgyakoriság elhanyagolása">
+  <p>Ritka esemény ($\P(B)$ kicsi) esetén még egy nagyon pontos jelzés mellett is kicsi lehet $\P(B \mid A)$, mert a hamis jelzések száma túlnőheti a valódiakét. A Bayes-tételben mindig szerepel a $\P(B)$ szorzó – nem hagyható el.</p>
+</div>
+<div class="box warn" data-title="kizáró és független">
+  <p>„Független, tehát $\P(A \cup B) = \P(A) + \P(B)$” – hibás. Az összeadás a <em>kizáró</em> eseményekre igaz, a szorzás ($\P(A \cap B) = \P(A)\P(B)$) a <em>függetlenekre</em>. Független eseményekre $\P(A \cup B) = \P(A) + \P(B) - \P(A)\P(B) = 1 - \P(\overline{A})\,\P(\overline{B})$.</p>
+</div>
+<div class="box warn" data-title="a szerencsejátékos tévedése">
+  <p>„Ötször egymás után fej jött ki, most már biztosan írás jön.” Szabályos érme egymás utáni dobásai függetlenek: a hatodik dobás fej valószínűsége az előzmények ismeretében is $\frac12$. Az érmének nincs emlékezete.</p>
+</div>
+<div class="box warn" data-title="$\P(A \mid B)$ nem $\P(A \cap B)$">
+  <p>„A lányok $40\%$-a sportol” azt jelenti, hogy $\P(S \mid L) = 0{,}4$, nem azt, hogy $\P(S \cap L) = 0{,}4$ (a sportoló lányok az <em>összes</em> diák $18\%$-át teszik ki). A feltételes valószínűségnél mindig a feltétel adja az „összes” esetet.</p>
+</div>
+
+<h2>Feladatok</h2>
+
+<div class="exercise" data-difficulty="1">
+  <p>Egy kísérletben $\P(A) = 0{,}6$, $\P(B) = 0{,}5$ és $\P(A \cup B) = 0{,}8$. Számítsd ki $\P(A \mid B)$ és $\P(B \mid A)$ értékét! Független-e a két esemény? (Írd be $\P(A \mid B)$ értékét!)</p>
+  <div class="check" data-answer="0.6|3/5" data-label="$\P(A \mid B) =$"></div>
+  <details class="hint"><p>Először a szita képletéből határozd meg $\P(A \cap B)$-t!</p></details>
+  <details class="solution">
+    <p>A szita szerint $\P(A \cap B) = \P(A) + \P(B) - \P(A \cup B) = 0{,}6 + 0{,}5 - 0{,}8 = 0{,}3$. Így
+    $$\begin{gathered}\P(A \mid B) = \frac{0{,}3}{0{,}5} = 0{,}6,\\ \P(B \mid A) = \frac{0{,}3}{0{,}6} = 0{,}5.\end{gathered}$$
+    Mivel $\P(A)\,\P(B) = 0{,}6 \cdot 0{,}5 = 0{,}3 = \P(A \cap B)$, a két esemény <strong>független</strong>. Ezt az is mutatja, hogy $\P(A \mid B) = \P(A)$ és $\P(B \mid A) = \P(B)$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="1">
+  <p>Egy szabályos kockával dobtunk, és megtudtuk, hogy a dobott szám páratlan. Mennyi a valószínűsége, hogy prímszámot dobtunk?</p>
+  <div class="check" data-answer="2/3" data-tol="1e-3"></div>
+  <details class="solution">
+    <p>A feltétel $B = \{1;\ 3;\ 5\}$, a prímszámok $A = \{2;\ 3;\ 5\}$, $A \cap B = \{3;\ 5\}$ (az $1$ nem prím). Klasszikus modellben $\P(A \mid B) = \frac{|A \cap B|}{|B|} = \frac23$. (Feltétel nélkül $\P(A) = \frac36 = \frac12$ volna: a „páratlan” információ növelte a prím esélyét.)</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="1">
+  <p>Egy iskola $500$ diákjáról tudjuk:</p>
+  <table class="compact">
+    <thead><tr><th></th><th>szemüveges</th><th>nem szemüveges</th></tr></thead>
+    <tbody>
+      <tr><td>$9$–$10.$ évfolyam</td><td>$60$</td><td>$190$</td></tr>
+      <tr><td>$11$–$12.$ évfolyam</td><td>$90$</td><td>$160$</td></tr>
+    </tbody>
+  </table>
+  <p>Véletlenszerűen kiválasztunk egy diákot. a) Mennyi a valószínűsége, hogy szemüveges, ha tudjuk, hogy $11$–$12.$ évfolyamos? b) Mennyi a valószínűsége, hogy $11$–$12.$ évfolyamos, ha tudjuk, hogy szemüveges? c) Független-e a „szemüveges” és a „$11$–$12.$ évfolyamos” esemény? (Írd be a b) rész eredményét!)</p>
+  <div class="check" data-answer="0.6|3/5" data-label="b) $\P =$"></div>
+  <details class="solution">
+    <p>Legyen $S$ = „szemüveges”, $F$ = „$11$–$12.$ évfolyamos”. A sor- és oszlopösszegek: $|F| = 90 + 160 = 250$, $|S| = 60 + 90 = 150$, és $|S \cap F| = 90$.</p>
+    <p>a) $\P(S \mid F) = \frac{90}{250} = 0{,}36$ (az $F$ sor belsejében vett arány).</p>
+    <p>b) $\P(F \mid S) = \frac{90}{150} = 0{,}6$ (a szemüveges oszlop belsejében vett arány).</p>
+    <p>c) $\P(S) = \frac{150}{500} = 0{,}3$, de $\P(S \mid F) = 0{,}36 \ne 0{,}3$, tehát <strong>nem függetlenek</strong>: a felsőbb évesek között nagyobb a szemüvegesek aránya. (Ugyanez: $\P(S \cap F) = 0{,}18$, de $\P(S)\,\P(F) = 0{,}3 \cdot 0{,}5 = 0{,}15$.)</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="1">
+  <p>Két kockával dobunk (egy pirossal és egy kékkel). Legyen $A$ = „a piros kockán páros szám van”, $B$ = „a kék kockán páratlan szám van”, $C$ = „az összeg páros”, $D$ = „mindkét kockán $6$-os van”, $E$ = „az összeg $7$”. Melyik eseménypárok <em>függetlenek</em>? (Több jó válasz is lehet.)</p>
+  <ul class="mc">
+    <li data-correct>$A$ és $B$</li>
+    <li data-correct>$A$ és $C$</li>
+    <li>$C$ és $D$</li>
+    <li>$D$ és $E$</li>
+    <li data-correct>$B$ és $E$</li>
+  </ul>
+  <details class="solution">
+    <p>$\P(A) = \P(B) = \P(C) = \frac12$, $\P(D) = \frac{1}{36}$, $\P(E) = \frac16$.</p>
+    <ul>
+      <li>$A$ és $B$ két külön kockáról szól: független (a tétel szerint), $\P(A \cap B) = \frac{9}{36} = \frac14$.</li>
+      <li>$A \cap C$: a piros páros és az összeg páros, vagyis mindkét szám páros: $\frac{9}{36} = \frac14 = \frac12 \cdot \frac12$. Független.</li>
+      <li>$C \cap D = D$ (a $12$ páros), $\P(C \cap D) = \frac{1}{36} \ne \frac12 \cdot \frac{1}{36}$. Nem független.</li>
+      <li>$D$ és $E$ kizárja egymást (a $12$ nem $7$), mindkettő pozitív valószínűségű, tehát nem független.</li>
+      <li>$B \cap E$: kék páratlan ($1$, $3$, $5$), és hozzá a piros szám $6$, $4$, $2$: $\frac{3}{36} = \frac{1}{12} = \frac12 \cdot \frac16$. Független.</li>
+    </ul>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Egy dobozban $4$ piros és $6$ kék golyó van. Visszatevés nélkül egymás után kihúzunk kettőt. a) Mennyi a valószínűsége, hogy a második golyó piros? b) Mennyi a valószínűsége, hogy az első golyó piros volt, ha tudjuk, hogy a második piros? (Írd be az a) rész eredményét!)</p>
+  <div class="check" data-answer="0.4|2/5" data-label="a) $\P =$"></div>
+  <details class="hint"><p>Bontsd esetekre aszerint, hogy az első golyó milyen színű!</p></details>
+  <details class="solution">
+    <p>Legyen $A_1$, $A_2$ az, hogy az első, illetve a második golyó piros.</p>
+    <p>a) A teljes valószínűség tétele szerint
+    $$\begin{aligned}\P(A_2) &= \P(A_2 \mid A_1)\,\P(A_1)\\ &\quad + \P(A_2 \mid \overline{A_1})\,\P(\overline{A_1})\\ &= \frac39 \cdot \frac{4}{10} + \frac49 \cdot \frac{6}{10}\\ &= \frac{12 + 24}{90} = \frac25.\end{aligned}$$
+    Ugyanannyi, mint az első golyónál – ahogy a kidolgozott példában is láttuk, ez szimmetria miatt van így.</p>
+    <p>b) A Bayes-tétel szerint
+    $$\P(A_1 \mid A_2) = \frac{\P(A_1 \cap A_2)}{\P(A_2)} = \frac{12/90}{36/90} = \frac13.$$
+    Szemléletesen: ha a második golyó piros, akkor a maradék $9$ golyóból $3$ piros, és az első golyó ezek bármelyike lehetett.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="szöveges">
+  <p>Egy üzemben két gép gyárt csavarokat: az első gép a termelés $60\%$-át adja, és termékeinek $3\%$-a selejt; a második gép a termelés $40\%$-át adja, és termékeinek $5\%$-a selejt. a) A csavarok hány százaléka selejt? b) Egy véletlenszerűen kiválasztott csavar selejtes. Mennyi a valószínűsége, hogy a második gép gyártotta? (Írd be a b) rész eredményét!)</p>
+  <div class="check" data-answer="10/19" data-tol="1e-3" data-label="b) $\P =$"></div>
+  <details class="solution">
+    <p>Legyen $G_1$, $G_2$ az, hogy a csavart az első, illetve a második gép gyártotta (teljes eseményrendszer), $S$ = „selejtes”.</p>
+    <p>a) $\P(S) = 0{,}03 \cdot 0{,}6 + 0{,}05 \cdot 0{,}4 = 0{,}018 + 0{,}020 = 0{,}038$, tehát a csavarok $3{,}8\%$-a selejt.</p>
+    <p>b) $\P(G_2 \mid S) = \frac{0{,}020}{0{,}038} = \frac{20}{38} = \frac{10}{19} \approx 0{,}526$. Bár a második gép gyártja a csavarok kisebb részét, a selejtesek többsége tőle származik.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="szöveges">
+  <p>Egy készülékben az $X$ alkatrész sorba van kötve az egymással párhuzamosan kapcsolt $Y$ és $Z$ alkatrészből álló egységgel. Az alkatrészek egymástól függetlenül működnek (a „működik” események teljesen függetlenek): $X$ $0{,}95$, $Y$ és $Z$ egyaránt $0{,}8$ valószínűséggel. Mennyi a valószínűsége, hogy a készülék működik?</p>
+  <div class="check" data-answer="0.912"></div>
+  <details class="solution">
+    <p>A készülék akkor működik, ha $X$ működik, és $Y$, $Z$ közül legalább az egyik működik. Az $Y$–$Z$ egység akkor nem működik, ha mindkettő elromlik; a függetlenség (és az ellentett eseményekre vonatkozó tétel) miatt ennek valószínűsége $0{,}2 \cdot 0{,}2 = 0{,}04$. Így az egység $0{,}96$ valószínűséggel működik. A teljes függetlenség miatt $X$ független az egység működésétől, vagyis az $Y \cup Z$ eseménytől (ugyanúgy, mint a megbízhatósági példa c) részében: $\P(X \cap (Y \cup Z)) = \P(X)\,\P(Y \cup Z)$), ezért
+    $$\P = 0{,}95 \cdot 0{,}96 = 0{,}912.$$</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Az $A$ és $B$ esemény független, $\P(A) = 0{,}3$ és $\P(B) = 0{,}4$. Mennyi a valószínűsége, hogy a) legalább az egyik; b) pontosan az egyik következik be? (Írd be a b) rész eredményét!)</p>
+  <div class="check" data-answer="0.46" data-label="b) $\P =$"></div>
+  <details class="solution">
+    <p>A függetlenség miatt $\P(A \cap B) = 0{,}3 \cdot 0{,}4 = 0{,}12$.</p>
+    <p>a) $\P(A \cup B) = 0{,}3 + 0{,}4 - 0{,}12 = 0{,}58$. Ellenőrzés az ellentettel: „egyik sem” $= \overline{A} \cap \overline{B}$, ezek is függetlenek, $\P = 0{,}7 \cdot 0{,}6 = 0{,}42$, és $1 - 0{,}42 = 0{,}58$. ✓</p>
+    <p>b) Pontosan az egyik: legalább az egyik, de nem mindkettő: $0{,}58 - 0{,}12 = 0{,}46$. (Más úton: $\P(A \cap \overline{B}) + \P(\overline{A} \cap B) = 0{,}3 \cdot 0{,}6 + 0{,}7 \cdot 0{,}4 = 0{,}18 + 0{,}28 = 0{,}46$.)</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Egy kalapban három kártya van: az egyiknek mindkét oldala piros, a másiknak mindkét oldala fehér, a harmadiknak az egyik oldala piros, a másik fehér. Véletlenszerűen kihúzunk egy kártyát, és (nem nézve) letesszük az asztalra. A felül lévő oldal piros. Mennyi a valószínűsége, hogy az alsó oldal is piros?</p>
+  <div class="check" data-answer="2/3" data-tol="1e-3"></div>
+  <details class="hint"><p>A „fele-fele, hiszen két piros oldalú kártya jöhet szóba” válasz hibás. Hány piros <em>oldal</em> lehet felül?</p></details>
+  <details class="solution">
+    <p><strong>Első megoldás (oldalakkal).</strong> A $6$ oldal mindegyike egyenlő eséllyel kerül felülre. A feltétel („felül piros”) $3$ oldalnak kedvez: a piros–piros kártya $2$ oldalának és a vegyes kártya piros oldalának. Ezek közül $2$ esetben piros az alsó oldal is (a piros–piros kártyánál). Tehát $\P = \frac23$.</p>
+    <p><strong>Második megoldás (Bayes).</strong> Legyen $K_1$, $K_2$, $K_3$ az, hogy a piros–piros, a fehér–fehér, illetve a vegyes kártyát húztuk (mindegyik $\frac13$), $F$ = „felül piros”. $\P(F \mid K_1) = 1$, $\P(F \mid K_2) = 0$, $\P(F \mid K_3) = \frac12$. Így
+    $$\P(K_1 \mid F) = \frac{\frac13}{\frac13 + 0 + \frac16} = \frac{1/3}{1/2} = \frac23.$$</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="szöveges">
+  <p>Egy dobozban $10$ érme van: $7$ szabályos, és $3$ hamis, amelynek mindkét oldalán fej van. Véletlenszerűen kiveszünk egy érmét, és kétszer feldobjuk: mindkétszer fej lett. Mennyi a valószínűsége, hogy hamis érmét vettünk ki?</p>
+  <div class="check" data-answer="12/19" data-tol="1e-3"></div>
+  <details class="solution">
+    <p>Legyen $H$ = „hamis érmét vettünk ki”, $\P(H) = 0{,}3$, $\P(\overline{H}) = 0{,}7$, és $K$ = „két fej”. Hamis érmével biztosan két fej lesz: $\P(K \mid H) = 1$. Szabályos érménél a két dobás négy egyenlően valószínű kimenetele közül egy kedvező: $\P(K \mid \overline{H}) = \frac14$. A Bayes-tétel szerint
+    $$\begin{aligned}\P(H \mid K) &= \frac{1 \cdot 0{,}3}{1 \cdot 0{,}3 + \frac14 \cdot 0{,}7}\\ &= \frac{0{,}3}{0{,}475} = \frac{12}{19} \approx 0{,}632.\end{aligned}$$
+    A két fej $30\%$-ról $63\%$-ra növelte a hamis érme valószínűségét.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="szöveges">
+  <p>Egy levelezőrendszerbe érkező levelek $40\%$-a kéretlen reklámlevél (spam). A „nyeremény” szó a spamek $25\%$-ában, a többi levélnek csak $2\%$-ában fordul elő. Egy beérkező levélben szerepel a „nyeremény” szó. Mennyi a valószínűsége, hogy spam?</p>
+  <div class="check" data-answer="25/28" data-tol="1e-3"></div>
+  <details class="solution">
+    <p>Legyen $S$ = „a levél spam”, $N$ = „szerepel benne a szó”. $\P(S) = 0{,}4$, $\P(N \mid S) = 0{,}25$, $\P(N \mid \overline{S}) = 0{,}02$. A két út valószínűsége $\P(N \cap S) = 0{,}25 \cdot 0{,}4 = 0{,}1$ és $\P(N \cap \overline{S}) = 0{,}02 \cdot 0{,}6 = 0{,}012$, így a Bayes-tétel szerint
+    $$\begin{aligned}\P(S \mid N) &= \frac{0{,}1}{0{,}1 + 0{,}012} = \frac{0{,}1}{0{,}112}\\ &= \frac{25}{28} \approx 0{,}893.\end{aligned}$$
+    A levélszemétszűrők sok ilyen „árulkodó” szó együttes figyelembevételével, ugyanezen az elven döntenek.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="3">
+  <p>Az első dobozban $4$ fehér és $2$ fekete, a másodikban $3$ fehér és $5$ fekete golyó van. Az első dobozból véletlenszerűen kiveszünk két golyót, és áttesszük a másodikba, majd a második dobozból húzunk egy golyót. a) Mennyi a valószínűsége, hogy ez fehér? b) Ha fehér golyót húztunk, mennyi a valószínűsége, hogy mindkét átrakott golyó fehér volt? (Írd be az a) rész eredményét!)</p>
+  <div class="check" data-answer="13/30" data-tol="1e-3" data-label="a) $\P =$"></div>
+  <details class="hint"><p>Az átrakott két golyóban $0$, $1$ vagy $2$ fehér lehet – ez a teljes eseményrendszer. Az esetek valószínűségét kombinációkkal kapod.</p></details>
+  <details class="solution">
+    <p>Legyen $B_k$ az, hogy az átrakott golyók közül $k$ fehér ($k = 0, 1, 2$). Az első dobozból két golyót $\binom62 = 15$-féleképpen vehetünk ki, egyenlő eséllyel:
+    $$\begin{gathered}\P(B_2) = \frac{\binom42}{15} = \frac{6}{15},\\ \P(B_1) = \frac{4 \cdot 2}{15} = \frac{8}{15},\\ \P(B_0) = \frac{\binom22}{15} = \frac{1}{15}.\end{gathered}$$
+    Az átrakás után a második dobozban $10$ golyó van, ebből $3 + k$ fehér, így $\P(W \mid B_k) = \frac{3 + k}{10}$, ahol $W$ = „fehéret húzunk”.</p>
+    <p>a) A teljes valószínűség tétele szerint
+    $$\begin{aligned}\P(W) &= \frac{5}{10} \cdot \frac{6}{15} + \frac{4}{10} \cdot \frac{8}{15} + \frac{3}{10} \cdot \frac{1}{15}\\ &= \frac{30 + 32 + 3}{150} = \frac{65}{150} = \frac{13}{30}.\end{aligned}$$</p>
+    <p>b) A Bayes-tétel szerint
+    $$\begin{aligned}\P(B_2 \mid W) &= \frac{30/150}{65/150} = \frac{30}{65}\\ &= \frac{6}{13} \approx 0{,}462.\end{aligned}$$</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="szöveges">
+  <p>Egy betegség előfordulási aránya $0{,}5\%$. A rá kifejlesztett teszt érzékenysége $98\%$, fajlagossága $97\%$.</p>
+  <p>a) Mennyi a valószínűsége, hogy egy pozitív tesztű ember beteg? (Három tizedesjegy pontossággal, vagy törtként.)</p>
+  <p>b) Legalább mekkora fajlagosság kellene (a többi adat változatlansága mellett) ahhoz, hogy egy pozitív tesztű ember legalább $50\%$ valószínűséggel beteg legyen?</p>
+  <div class="check" data-answer="98/695" data-tol="5e-4" data-label="a) $\P =$"></div>
+  <details class="solution">
+    <p>Legyen $D$ = „beteg”, $T$ = „pozitív”. $\P(D) = 0{,}005$, $\P(T \mid D) = 0{,}98$, $\P(T \mid \overline{D}) = 1 - 0{,}97 = 0{,}03$.</p>
+    <p>a) A pozitív eredményhez vezető két út: $\P(T \cap D) = 0{,}98 \cdot 0{,}005 = 0{,}0049$ és $\P(T \cap \overline{D}) = 0{,}03 \cdot 0{,}995 = 0{,}02985$. Így
+    $$\begin{aligned}\P(D \mid T) &= \frac{0{,}0049}{0{,}0049 + 0{,}02985}\\ &= \frac{0{,}0049}{0{,}03475} = \frac{98}{695}\\ &\approx 0{,}141.\end{aligned}$$</p>
+    <p>b) Legyen a fajlagosság $f$; ekkor $\P(T \mid \overline{D}) = 1 - f$. A feltétel:
+    $$\frac{0{,}0049}{0{,}0049 + 0{,}995\,(1 - f)} \ge \frac12.$$
+    A nevező pozitív, így átszorozva és rendezve: $0{,}0098 \ge 0{,}0049 + 0{,}995\,(1 - f)$, vagyis $0{,}995\,(1 - f) \le 0{,}0049$, azaz
+    $$\begin{gathered}1 - f \le \frac{0{,}0049}{0{,}995} \approx 0{,}004925,\\ f \ge 0{,}995075\ldots\end{gathered}$$
+    A fajlagosságnak tehát körülbelül $99{,}51\%$-nak kellene lennie. Ritka betegségnél a hamis pozitív arányt az előfordulási aránynál is kisebbre kell szorítani ahhoz, hogy a pozitív eredmény „inkább beteg” jelentésű legyen.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="Monty Hall-probléma">
+  <p>Egy vetélkedőben három zárt ajtó van; az egyik mögött autó, a másik kettő mögött kecske. A játékos választ egy ajtót (mondjuk az $1$-est). Ekkor a műsorvezető, aki tudja, hol az autó, a másik két ajtó közül kinyit egyet, amely mögött kecske van (ha mindkettő mögött kecske van, egyenlő eséllyel választ közülük), majd felajánlja, hogy a játékos válthat a harmadik, zárt ajtóra. Tegyük fel, hogy a műsorvezető a $3$-as ajtót nyitotta ki. Mennyi a valószínűsége, hogy a játékos nyer, ha vált?</p>
+  <div class="check" data-answer="2/3" data-tol="1e-3"></div>
+  <details class="hint"><p>Legyen $A_i$ = „az autó az $i$-edik ajtó mögött van”, $M$ = „a műsorvezető a $3$-as ajtót nyitja ki”. Számold ki $\P(M \mid A_i)$-t mindhárom esetben!</p></details>
+  <details class="solution">
+    <p>Az a priori valószínűségek $\P(A_1) = \P(A_2) = \P(A_3) = \frac13$. A műsorvezető viselkedéséből:</p>
+    <ul>
+      <li>ha az autó az $1$-es mögött van, a $2$-es és a $3$-as közül egyenlő eséllyel nyit: $\P(M \mid A_1) = \frac12$;</li>
+      <li>ha a $2$-es mögött, akkor csak a $3$-ast nyithatja: $\P(M \mid A_2) = 1$;</li>
+      <li>ha a $3$-as mögött, azt nem nyithatja ki: $\P(M \mid A_3) = 0$.</li>
+    </ul>
+    <p>A Bayes-tétel szerint
+    $$\begin{aligned}\P(A_2 \mid M) &= \frac{1 \cdot \frac13}{\frac12 \cdot \frac13 + 1 \cdot \frac13 + 0}\\ &= \frac{1/3}{1/2} = \frac23,\end{aligned}$$
+    és $\P(A_1 \mid M) = \frac13$. Váltással tehát $\frac23$ eséllyel nyer, maradással csak $\frac13$-dal.</p>
+    <p><em>Szemléletesen:</em> az első választás $\frac13$ eséllyel jó, és ezt a műsorvezető ajtónyitása nem változtatja meg (ő mindig tud kecskét mutatni). Váltással a játékos pontosan akkor nyer, ha először rosszul választott, ennek esélye $\frac23$. A „két ajtó maradt, tehát fele-fele” érvelés azért hibás, mert a műsorvezető <em>nem véletlenszerűen</em> nyit ajtót: a döntése információt hordoz.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="bizonyítás">
+  <p>Legyen $0 \lt \P(A)$ és $0 \lt \P(B) \lt 1$. Bizonyítsd be, hogy</p>
+  <p>a) ha $\P(A \mid B) \gt \P(A)$, akkor $\P(B \mid A) \gt \P(B)$ (vagyis ha $B$ „kedvez” $A$-nak, akkor $A$ is „kedvez” $B$-nek);</p>
+  <p>b) ha $\P(A \mid B) \gt \P(A)$, akkor $\P(A \mid \overline{B}) \lt \P(A)$.</p>
+  <details class="hint"><p>a) Írd át mindkét egyenlőtlenséget a $\P(A \cap B)$ és a $\P(A)\,\P(B)$ szorzat összehasonlítására! b) A teljes valószínűség tétele szerint $\P(A)$ a két feltételes valószínűség súlyozott átlaga.</p></details>
+  <details class="solution">
+    <p>a) Mivel $\P(B) \gt 0$, a feltétel $\frac{\P(A \cap B)}{\P(B)} \gt \P(A)$ ekvivalens azzal, hogy $\P(A \cap B) \gt \P(A)\,\P(B)$. Ezt $\P(A) \gt 0$-val osztva $\frac{\P(A \cap B)}{\P(A)} \gt \P(B)$, azaz $\P(B \mid A) \gt \P(B)$. (Az átalakítások mindegyike ekvivalens, tehát a két állítás valójában egyenértékű: mindkettő azt mondja, hogy $\P(A \cap B) \gt \P(A)\,\P(B)$.)</p>
+    <p>b) Legyen $q = \P(B)$, $0 \lt q \lt 1$. A teljes valószínűség tétele szerint
+    $$\P(A) = q\,\P(A \mid B) + (1 - q)\,\P(A \mid \overline{B}).$$
+    Ha $\P(A \mid \overline{B}) \ge \P(A)$ volna, akkor a feltétel $\P(A \mid B) \gt \P(A)$ miatt a jobb oldal nagyobb volna, mint $q\,\P(A) + (1 - q)\,\P(A) = \P(A)$ – ellentmondás. Tehát $\P(A \mid \overline{B}) \lt \P(A)$.</p>
+    <p><em>Megjegyzés:</em> szavakkal: ha egy tünet megléte növeli egy betegség valószínűségét, akkor a hiánya csökkenti. A b) rész feltételében a $\P(B) \lt 1$ kell, különben $\overline{B}$ valószínűsége $0$ lenne, és $\P(A \mid \overline{B})$ nem volna értelmezve.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="bizonyítás">
+  <p>Egy szabályos tetraéder alakú dobótest négy lapja közül egy piros, egy kék, egy zöld, a negyedik pedig mindhárom színnel be van festve. Feldobjuk, és megnézzük az alsó lapját; mind a négy lap egyenlő eséllyel kerül alulra. Legyen $A$, $B$, $C$ az, hogy az alsó lapon van piros, kék, illetve zöld szín. Bizonyítsd be, hogy $A$, $B$, $C$ páronként független, de nem teljesen független!</p>
+  <details class="solution">
+    <p>Piros szín két lapon van (a pirosan és a háromszínűn), ezért $\P(A) = \frac24 = \frac12$; ugyanígy $\P(B) = \P(C) = \frac12$.</p>
+    <p>Két szín egyszerre csak a háromszínű lapon van, ezért $\P(A \cap B) = \P(A \cap C) = \P(B \cap C) = \frac14 = \frac12 \cdot \frac12$. Mindhárom pár független.</p>
+    <p>Mindhárom szín is csak a háromszínű lapon van: $\P(A \cap B \cap C) = \frac14$, de $\P(A)\,\P(B)\,\P(C) = \frac18$. Tehát a három esemény nem teljesen független. (Szemléletesen: ha tudjuk, hogy az alsó lapon van piros és kék is, akkor az csak a háromszínű lap lehet, így a zöld is biztosan rajta van: $\P(C \mid A \cap B) = 1 \ne \frac12$.) Ez a példa Szergej Bernstein orosz matematikustól származik.</p>
+  </details>
+</div>
+
+<div class="box summary">
+  <ul>
+    <li>A valószínűség egy $\P\colon \mathcal E \to \R$ halmazfüggvény, amelyre $\P(A) \ge 0$, $\P(\Omega) = 1$, és kizáró eseményekre $\P(A \cup B) = \P(A) + \P(B)$ (Kolmogorov-axiómák). Ebből következik minden további tulajdonság: $\P(\emptyset) = 0$, $\P(\overline{A}) = 1 - \P(A)$, monotonitás, szita.</li>
+    <li>Véges eseménytéren a valószínűséget az elemi események nemnegatív, $1$ összegű valószínűségei határozzák meg; a klasszikus modell ennek speciális esete.</li>
+    <li>Feltételes valószínűség: $\P(A \mid B) = \frac{\P(A \cap B)}{\P(B)}$, ha $\P(B) \gt 0$; a $B$ lesz az új eseménytér. Ez is valószínűség. Általában $\P(A \mid B) \ne \P(B \mid A)$.</li>
+    <li>Szorzási szabály: $\P(A \cap B) = \P(B)\,\P(A \mid B)$; a fadiagramon az ágak mentén szorzunk, a kedvező utakat összeadjuk.</li>
+    <li>Teljes valószínűség tétele: teljes eseményrendszerre $\P(A) = \sum \P(A \mid B_i)\,\P(B_i)$.</li>
+    <li>Bayes-tétel: $\P(B_k \mid A) = \P(A \mid B_k)\,\P(B_k) : \P(A)$, ahol $\P(A)$-t a teljes valószínűség tételével számoljuk – az a priori valószínűségből a megfigyelés után a posteriori valószínűség lesz. Ritka eseménynél a hamis pozitívak túlsúlyba kerülhetnek.</li>
+    <li>$A$ és $B$ független, ha $\P(A \cap B) = \P(A)\,\P(B)$, azaz (ha $\P(B) \gt 0$) $\P(A \mid B) = \P(A)$. Ellentettjeik is függetlenek. Pozitív valószínűségű kizáró események sosem függetlenek. Több eseménynél a páronkénti függetlenség kevesebb, mint a teljes függetlenség.</li>
+  </ul>
+</div>
+
+</main>
+</body>
+</html>

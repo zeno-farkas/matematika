@@ -1,0 +1,921 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sorozatok határértéke</title>
+<link rel="stylesheet" href="../../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../vendor/jsxgraph/jsxgraph.css">
+<link rel="stylesheet" href="../../assets/css/main.css">
+<script defer src="../../vendor/katex/katex.min.js"></script>
+<script defer src="../../vendor/katex/contrib/auto-render.min.js"></script>
+<script defer src="../../vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../../curriculum/curriculum.js"></script>
+<script defer src="../../assets/js/app.js"></script>
+</head>
+<body data-lesson="5-fuggveny-08">
+<main class="lesson">
+
+<h1>Sorozatok határértéke</h1>
+<p class="lead">Mit jelent pontosan, hogy egy sorozat „tart valahová”? Ebben a leckében a szemléletes képet egy szigorú, kvantorokkal megfogalmazott definícióra cseréljük, bebizonyítjuk a határérték alaptulajdonságait és a műveleti szabályokat, megismerjük a rendőr-elvet és a monoton korlátos sorozatok tételét – végül ezekkel az eszközökkel megszületik az analízis egyik legfontosabb száma, az $e$.</p>
+
+<h2>Miért érdekes?</h2>
+<p>Tegyünk be gondolatban $1$ forintot egy bankba, amely <em>évi $100\,\%$</em> kamatot ad. Egy év múlva $2$ Ft-unk lesz. De mi történik, ha a bank félévente írja jóvá a kamatot, mindig a felét, $50\,\%$-ot? Akkor az első félév után $1{,}5$ Ft-unk van, és a második félévben már ez kamatozik: az év végére $1{,}5^2 = 2{,}25$ Ft lesz. Ha az évet $n$ egyenlő részre osztjuk, és minden rész végén $\frac{100}{n}\,\%$ kamatot írnak jóvá, akkor egy év múlva
+$$a_n = \left(1 + \frac{1}{n}\right)^{n}$$
+forintunk lesz. Minél sűrűbben tőkésítenek, annál többet kapunk – de vajon <em>akármennyit</em>?</p>
+
+<table class="compact">
+  <tr><th>tőkésítés</th><th>$n$</th><th>$a_n$ (Ft)</th></tr>
+  <tr><td>évente</td><td>$1$</td><td>$2$</td></tr>
+  <tr><td>félévente</td><td>$2$</td><td>$2{,}25$</td></tr>
+  <tr><td>negyedévente</td><td>$4$</td><td>$2{,}4414$</td></tr>
+  <tr><td>havonta</td><td>$12$</td><td>$2{,}6130$</td></tr>
+  <tr><td>naponta</td><td>$365$</td><td>$2{,}7146$</td></tr>
+  <tr><td>óránként</td><td>$8760$</td><td>$2{,}7181$</td></tr>
+</table>
+
+<p>A számok nőnek, de egyre lassabban, és úgy tűnik, egy $2{,}718\ldots$ körüli érték felé „tartanak”. Két kérdés vetődik fel. (1) Mit jelent <em>pontosan</em>, hogy egy sorozat egy szám felé tart? (2) Hogyan <em>bizonyíthatjuk</em> be, hogy van ilyen szám, ha a táblázatból csak véges sok tagot látunk? A lecke végére mindkettőre pontos választ adunk.</p>
+
+<h2>Mit jelent pontosan, hogy $\frac1n$ tart a $0$-hoz?</h2>
+<p>Az $\frac11, \frac12, \frac13, \ldots$ sorozatról mindenki azt mondaná, hogy „a $0$-hoz tart”. De mi ennek a pontos tartalma? Nézzünk meg néhány kézenfekvő, de <strong>rossz</strong> próbálkozást.</p>
+<ul>
+  <li><em>„A tagok egyre közelebb kerülnek a $0$-hoz.”</em> Ez az $1 + \frac1n$ sorozatra is igaz (a tagok csökkennek, tehát egyre közelebb vannak a $0$-hoz), pedig ez a sorozat nyilván nem a $0$-hoz, hanem az $1$-hez tart. A „közeledés” még nem „odaérkezés”.</li>
+  <li><em>„A tagok tetszőlegesen közel kerülnek a $0$-hoz.”</em> A $0, 1, 0, 1, 0, 1, \ldots$ sorozatnak végtelen sok tagja <em>pontosan</em> $0$, mégsem mondanánk, hogy a $0$-hoz tart, hiszen újra és újra „elszalad” $1$-be.</li>
+</ul>
+<p>A helyes megfogalmazás egy <strong>játékként</strong> képzelhető el. A kihívó megad egy pozitív hibahatárt, $\varepsilon$-t (például $\varepsilon = 0{,}01$). Nekünk egy olyan sorszámot, $N$-et kell mondanunk, hogy az $N$-edik tag <em>után</em> a sorozat <em>összes</em> tagja $\varepsilon$-nál közelebb legyen a $0$-hoz. Az $\frac1n$ sorozatnál ez könnyű: $\frac1n \lt 0{,}01$ pontosan akkor, ha $n \gt 100$, tehát $N = 100$ jó válasz. Ha a kihívó $\varepsilon = 0{,}000\,001$-et mond, akkor $N = 1\,000\,000$ a válaszunk. Akármilyen kicsi $\varepsilon$-t mond, mindig tudunk válaszolni: <em>ez</em> az, amit a „$0$-hoz tart” jelent.</p>
+
+<div class="box def" data-title="sorozat határértéke, konvergens sorozat">
+  <p>Az $(a_n)$ valós számsorozat <strong>határértéke</strong> az $A$ valós szám, ha minden $\varepsilon \gt 0$ számhoz létezik olyan $N$ természetes szám, hogy minden $n \gt N$ sorszámra $\abs{a_n - A} \lt \varepsilon$. Kvantorokkal:
+  $$\forall \varepsilon \gt 0\ \ \exists N \in \N\ \ \forall n \gt N\colon\ \abs{a_n - A} \lt \varepsilon.$$
+  Ilyenkor azt mondjuk, hogy a sorozat <strong>konvergens</strong>, és <strong>az $A$-hoz tart</strong> (vagy $A$-hoz konvergál). Jelölés:
+  $$\lim_{n\to\infty} a_n = A \quad\text{vagy}\quad a_n \to A.$$
+  Az $\varepsilon$-hoz tartozó (egyik) megfelelő $N$ számot <strong>küszöbindexnek</strong> nevezzük, jele gyakran $N(\varepsilon)$.</p>
+</div>
+
+<p><strong>Szemléletesen:</strong> az $\abs{a_n - A} \lt \varepsilon$ egyenlőtlenség azt jelenti, hogy $a_n$ távolsága $A$-tól kisebb $\varepsilon$-nál, vagyis $A - \varepsilon \lt a_n \lt A + \varepsilon$. Ha a sorozatot az $(n;\,a_n)$ pontokkal ábrázoljuk, ez egy $A$ körüli, $2\varepsilon$ szélességű vízszintes sáv, az <strong>$\varepsilon$-sáv</strong>. A definíció szerint <em>akármilyen keskeny</em> sávot veszünk, a sorozatnak csak véges sok tagja (legfeljebb az első $N$) eshet kívülre.</p>
+
+<figure class="geo wide" data-bbox="-3.2,3.2,42,-3.6" data-keepaspect="false" data-ratio="1.2" data-axis="false" data-hint="Válassz sorozatot a felső csúszkával, szűkítsd a sávot az ε csúszkával, és próbáld ki az A pontot is (függőlegesen húzható)!">
+  <script type="text/geo">
+    const fx = {fixed: true, highlight: false};
+    const seqs = [
+      {f: (n) => 1 / n, A: 0, tex: 'a_n = \\dfrac{1}{n}'},
+      {f: (n) => (2 * n + 1) / (n + 3), A: 2, tex: 'a_n = \\dfrac{2n+1}{n+3}'},
+      {f: (n) => 1 + (n % 2 ? -1 : 1) * 2 / n, A: 1, tex: 'a_n = 1 + (-1)^n\\cdot\\dfrac{2}{n}'},
+      {f: (n) => (n % 2 ? -1 : 1), A: 1, tex: 'a_n = (-1)^n'}
+    ];
+    const fm = (v, k) => (Math.abs(v) < 5e-10 ? 0 : v).toFixed(k).replace('.', ',').replace('-', '−');
+    // saját tengelyek (a csúszkák alatt ne fusson tovább az y-tengely)
+    b.create('arrow', [[-0.8, 0], [41.9, 0]], {...fx, strokeColor: C.muted, strokeWidth: 1.5});
+    b.create('arrow', [[0, -1.75], [0, 3.1]], {...fx, strokeColor: C.muted, strokeWidth: 1.5});
+    // az n-tengely számfeliratai a tábla alján, egy vonalzón (hogy ne takarják az ε-sávot és a pontokat)
+    const narrow = b.canvasWidth < 500;
+    b.create('segment', [[0, -1.75], [41.5, -1.75]], {...fx, strokeColor: C.muted, strokeWidth: 1, strokeOpacity: 0.6});
+    for (let k = 5; k <= 40; k += 5) {
+      b.create('segment', [[k, -0.06], [k, 0.06]], {...fx, strokeColor: C.muted, strokeWidth: 1});
+      b.create('segment', [[k, -1.75], [k, -1.65]], {...fx, strokeColor: C.muted, strokeWidth: 1});
+      if (!narrow || k % 10 === 0) b.create('text', [k, -1.92, String(k)], {...fx, fontSize: 12, strokeColor: C.muted, anchorX: 'middle', anchorY: 'middle'});
+    }
+    b.create('text', [41.6, -1.92, 'n'], {...fx, fontSize: 13, strokeColor: C.muted, cssStyle: 'font-style:italic', anchorX: 'middle', anchorY: 'middle'});
+    for (const y of [-1, 1, 2]) {
+      b.create('segment', [[-0.3, y], [0.3, y]], {...fx, strokeColor: C.muted, strokeWidth: 1});
+      b.create('text', [-0.6, y, y < 0 ? '−1' : String(y)], {...fx, fontSize: 12, strokeColor: C.muted, anchorX: 'right', anchorY: 'middle'});
+    }
+    b.create('text', [41.6, 0.22, 'n'], {...fx, fontSize: 14, strokeColor: C.muted, cssStyle: 'font-style:italic', anchorX: 'middle'});
+    b.create('text', [0.6, 3.0, 'aₙ'], {...fx, fontSize: 14, strokeColor: C.muted, cssStyle: 'font-style:italic', anchorY: 'middle'});
+    const S = b.create('slider', [[3, -2.45], [14, -2.45], [1, 1, 4]], {name: 'sorozat', snapWidth: 1, precision: 0, withTicks: false});
+    const E = b.create('slider', [[3, -3.15], [14, -3.15], [0.02, 0.3, 1]], {name: 'ε', snapWidth: 0.01, precision: 2, withTicks: false,
+      fillColor: C.green, strokeColor: C.green, highline: {strokeColor: C.green}});
+    const yax = b.create('segment', [[0, -1.6], [0, 2.4]], {visible: false, fixed: true});
+    const Ap = b.create('glider', [0, 0, yax], {name: 'A', size: 5, label: {offset: [-24, 12], strokeColor: C.blue}});
+    Ap.on('drag', () => { Ap.moveTo([0, Math.round(Ap.Y() * 20) / 20]); });
+    const cur = () => seqs[Math.round(S.Value()) - 1];
+    const eps = () => E.Value();
+    const inside = (s, n) => Math.abs(s.f(n) - Ap.Y()) < eps() - 1e-12;
+    const M = 20000;
+    let memo = {key: '', last: 0};
+    const lastOut = () => {
+      const s = cur();
+      const key = S.Value() + '|' + Ap.Y() + '|' + eps();
+      if (memo.key === key) return memo.last;
+      let last = 0;
+      for (let n = 1; n <= M; n++) if (!inside(s, n)) last = n;
+      memo = {key, last};
+      return last;
+    };
+    const pt = (px, py) => b.create('point', [px, py], {visible: false, withLabel: false});
+    const xL = 0, xR = 41.5;
+    b.create('polygon', [pt(xL, () => Ap.Y() - eps()), pt(xR, () => Ap.Y() - eps()), pt(xR, () => Ap.Y() + eps()), pt(xL, () => Ap.Y() + eps())],
+      {...fx, fillColor: C.green, fillOpacity: C.fill, vertices: {visible: false}, borders: {visible: false}});
+    for (const sg of [1, -1]) {
+      b.create('segment', [[xL, () => Ap.Y() + sg * eps()], [xR, () => Ap.Y() + sg * eps()]], {...fx, strokeColor: C.green, strokeWidth: 1.5, dash: 2});
+    }
+    b.create('segment', [[xL, () => Ap.Y()], [xR, () => Ap.Y()]], {...fx, strokeColor: C.green, strokeWidth: 1});
+    // a küszöbindex helye
+    b.create('segment', [[() => { const N = lastOut(); return N >= 1 && N <= 40 ? N + 0.5 : -50; }, -1.6],
+                         [() => { const N = lastOut(); return N >= 1 && N <= 40 ? N + 0.5 : -50; }, 2.4]],
+      {...fx, strokeColor: C.orange, strokeWidth: 2, dash: 3});
+    for (let n = 1; n <= 40; n++) {
+      b.create('point', [n, () => cur().f(n)], {...fx, name: '', size: narrow ? 1.8 : 2.5,
+        strokeColor: () => (inside(cur(), n) ? C.blue : C.red), fillColor: () => (inside(cur(), n) ? C.blue : C.red)});
+    }
+    b.create('text', [16, 3.1, () => cur().tex], {...fx, useKatex: true, fontSize: 16, anchorY: 'top'});
+    // a sorozatváltáskor az A pont a „várt” helyre ugrik
+    let lastS = Math.round(S.Value());
+    Ap.moveTo([0, seqs[lastS - 1].A]);
+    const fig = b.containerObj.closest('figure');
+    let panel = fig.querySelector('.fv-panel');
+    if (!panel) { panel = document.createElement('div'); panel.className = 'fv-panel'; panel.setAttribute('aria-live', 'polite'); b.containerObj.after(panel); }
+    panel.style.cssText = 'margin:.5rem auto .2rem;max-width:34rem;text-align:left;line-height:1.55;font-variant-numeric:tabular-nums;';
+    const render = () => {
+      const s = Math.round(S.Value());
+      if (s !== lastS) { lastS = s; Ap.moveTo([0, seqs[s - 1].A]); return; }
+      const N = lastOut();
+      let msg;
+      if (N > M / 2) msg = '<span style="color:' + C.red + '">A sávon kívül még a ' + M + '. tag közelében is vannak tagok: úgy tűnik, végtelen sok tag esik kívülre. Ennél az ε-nál nincs jó küszöbindex, tehát A = ' + fm(Ap.Y(), 2) + ' nem határértéke a sorozatnak.</span>';
+      else if (N === 0) msg = 'Minden tag a sávban van: már N = 0 is jó küszöbindex.';
+      else msg = 'Az utolsó sávon kívüli (piros) tag sorszáma ' + N + '. Tehát <span style="color:' + C.orange + '">N(ε) = ' + N + '</span> jó küszöbindex: minden n &gt; ' + N + ' esetén |a<sub>n</sub> − A| &lt; ε.';
+      panel.innerHTML = '<div style="color:' + C.green + '">A = ' + fm(Ap.Y(), 2) + ', ε = ' + fm(eps(), 2) + ': a sáv ' + fm(Ap.Y() - eps(), 2) + ' és ' + fm(Ap.Y() + eps(), 2) + ' között van.</div><div>' + msg + '</div>';
+    };
+    render();
+    b.on('update', render);
+  </script>
+  <figcaption>A sorozat első $40$ tagja; a sávba eső tagok kékek, a kívül esők pirosak, a narancs szaggatott vonal a küszöbindex után áll. Az első három sorozatnál akármilyen keskeny sávot választasz, mindig van küszöbindex (csak egyre nagyobb). A $(-1)^n$ sorozatnál ha $\varepsilon \le 1$, akkor bármilyen $A$-t választasz, végtelen sok tag kívül marad.</figcaption>
+</figure>
+
+<div class="box note" data-title="amit a definícióból érdemes kiolvasni">
+  <ul>
+    <li><strong>Az $N$ függ az $\varepsilon$-tól.</strong> Kisebb hibahatárhoz általában nagyobb küszöbindex kell; a definíció csak azt követeli, hogy <em>minden</em> $\varepsilon$-hoz legyen <em>valamilyen</em> $N$.</li>
+    <li><strong>Nem kell a legkisebb $N$.</strong> Ha $N$ jó küszöbindex, akkor minden nagyobb szám is az. Ezért a bizonyításokban nyugodtan becsülhetünk durván: elég <em>egy</em> jó $N$-et találni.</li>
+    <li><strong>Az első néhány tag nem számít.</strong> Ha véges sok tagot megváltoztatunk, elhagyunk vagy a sorozat elé írunk, a határérték nem változik. Speciálisan, ha $a_n \to A$, akkor az eggyel eltolt $(a_{n+1})$ sorozat is $A$-hoz tart (ugyanaz az $N$ jó).</li>
+    <li><strong>A $\lt\varepsilon$ helyett $\le\varepsilon$ is írható</strong> (ha minden $\varepsilon$-ra $\le\varepsilon$ teljesül, akkor $\frac\varepsilon2$-re is, abból pedig $\lt\varepsilon$ következik). Ugyanígy $\varepsilon$ helyett $2\varepsilon$, $5\varepsilon$ stb. is elég.</li>
+  </ul>
+</div>
+
+<h3>A kvantorok sorrendje</h3>
+<p>A definíció három kvantorának sorrendje lényeges. A „$\forall \varepsilon\ \exists N$” azt jelenti, hogy az $N$-et az $\varepsilon$ <em>ismeretében</em> választhatjuk meg. Ha felcserélnénk őket,
+$$\exists N\ \ \forall \varepsilon \gt 0\ \ \forall n \gt N\colon\ \abs{a_n - A} \lt \varepsilon,$$
+akkor egyetlen $N$-nek <em>minden</em> $\varepsilon$-ra jónak kellene lennie. Ekkor egy rögzített $n \gt N$-re $\abs{a_n - A}$ kisebb volna minden pozitív számnál, vagyis $\abs{a_n - A} = 0$: a sorozat az $N$-edik tag után <em>állandóan</em> $A$ volna. Ez sokkal erősebb (és sokkal ritkábban teljesül), mint a határérték fogalma: az $\frac1n$ sorozat például nem ilyen.</p>
+
+<p>A definíció tagadása a kvantoros állítások tagadási szabályával (minden $\leftrightarrow$ létezik, és a végén az egyenlőtlenség megfordul): <em>az $A$ nem határértéke az $(a_n)$ sorozatnak</em>, ha
+$$\exists \varepsilon \gt 0\ \ \forall N \in \N\ \ \exists n \gt N\colon\ \abs{a_n - A} \ge \varepsilon,$$
+azaz van olyan $\varepsilon$-sáv, amelyből a sorozat <em>végtelen sok</em> tagja kilóg (bármilyen messze megyünk, utána is van kilógó tag).</p>
+
+<h3>Az első bizonyítások a definícióval</h3>
+
+<div class="box example" data-title="$\frac1n \to 0$, és általánosabban $\frac{c}{n} \to 0$">
+  <p><strong>Állítás.</strong> $\displaystyle\lim_{n\to\infty} \frac1n = 0$.</p>
+  <p><strong>Bizonyítás.</strong> Legyen $\varepsilon \gt 0$ tetszőleges. Azt kell elérnünk, hogy $\abs{\frac1n - 0} = \frac1n \lt \varepsilon$ legyen, ez pedig ekvivalens azzal, hogy $n \gt \frac1\varepsilon$. Válasszunk tehát egy $\frac1\varepsilon$-nál nem kisebb $N$ természetes számot (ilyen van, hiszen a természetes számok akármilyen nagyok lehetnek). Ekkor minden $n \gt N$ esetén $n \gt \frac1\varepsilon$, így $\frac1n \lt \varepsilon$. ✓</p>
+  <p>Ugyanígy látható, hogy bármely $c$ valós számra $\frac{c}{n} \to 0$ (ha $c \ne 0$, válasszuk $N \ge \frac{\abs{c}}{\varepsilon}$-t), és $\frac{1}{n^k} \to 0$ minden pozitív egész $k$-ra (mert $0 \lt \frac1{n^k} \le \frac1n$). Hasonlóan $\frac{1}{\sqrt n} \to 0$: itt $\frac1{\sqrt n} \lt \varepsilon \iff n \gt \frac1{\varepsilon^2}$.</p>
+</div>
+
+<div class="box example" data-title="küszöbindex kiszámítása">
+  <p><strong>Feladat.</strong> Igazoljuk, hogy $a_n = \dfrac{2n+1}{n+3} \to 2$, és adjunk meg küszöbindexet $\varepsilon = 0{,}01$-hez!</p>
+  <p><strong>Megoldás.</strong> Először a távolságot hozzuk egyszerű alakra (közös nevezővel):
+  $$\begin{aligned}\abs{a_n - 2} &= \abs{\frac{2n+1-2(n+3)}{n+3}}\\ &= \abs{\frac{-5}{n+3}} = \frac{5}{n+3}.\end{aligned}$$
+  A $\frac{5}{n+3} \lt \varepsilon$ egyenlőtlenség (a nevező pozitív) ekvivalens azzal, hogy $n + 3 \gt \frac5\varepsilon$, azaz $n \gt \frac5\varepsilon - 3$. Tehát bármely $N \ge \frac5\varepsilon - 3$ természetes szám jó küszöbindex – ezzel a határértéket bebizonyítottuk.</p>
+  <p>$\varepsilon = 0{,}01$ esetén $n \gt 500 - 3 = 497$ kell: a legkisebb jó küszöbindex $N = 497$. (A $497$. tag még pontosan $0{,}01$ távolságra van $2$-től, ez nem kisebb $\varepsilon$-nál; a $498$.-tól kezdve minden tag a sávban van.) Néhány érték:</p>
+  <table class="compact">
+    <tr><th>$\varepsilon$</th><td>$0{,}1$</td><td>$0{,}01$</td><td>$0{,}001$</td></tr>
+    <tr><th>legkisebb $N(\varepsilon)$</th><td>$47$</td><td>$497$</td><td>$4997$</td></tr>
+  </table>
+  <p><em>Mire figyeljünk?</em> A legkisebb küszöbindexet csak azért tudtuk pontosan meghatározni, mert $\abs{a_n - 2}$ egyszerű volt. Bonyolultabb sorozatnál elég $\abs{a_n - A}$-t felülről becsülni egy egyszerűbb kifejezéssel (pl. $\frac{5}{n+3} \lt \frac5n$), és ahhoz keresni $N$-et.</p>
+</div>
+
+<h3>Divergens sorozatok, a végtelenbe tartás</h3>
+
+<div class="box def" data-title="divergens sorozat">
+  <p>Az a sorozat, amely nem konvergens (azaz egyetlen valós szám sem határértéke), <strong>divergens</strong>.</p>
+</div>
+
+<div class="box example" data-title="a $(-1)^n$ sorozat divergens">
+  <p><strong>Állítás.</strong> A $-1, 1, -1, 1, \ldots$ sorozatnak egyetlen $A$ szám sem határértéke.</p>
+  <p><strong>Bizonyítás.</strong> Indirekt: tegyük fel, hogy $(-1)^n \to A$. Legyen $\varepsilon = 1$; ehhez van olyan $N$, hogy $n \gt N$ esetén $\abs{(-1)^n - A} \lt 1$. Vegyünk egy $N$-nél nagyobb páros és egy páratlan sorszámot! Ezekre $\abs{1 - A} \lt 1$ és $\abs{-1 - A} \lt 1$. A háromszög-egyenlőtlenséggel
+  $$\begin{aligned}2 &= \abs{(1 - A) + (A + 1)}\\ &\le \abs{1 - A} + \abs{A + 1} \lt 1 + 1 = 2,\end{aligned}$$
+  ami ellentmondás. Szemléletesen: egy $2$ szélességű nyitott sávba nem fér bele egyszerre a $-1$ és az $1$.</p>
+</div>
+
+<p>A divergens sorozatok között kitüntetett szerepűek azok, amelyek „minden határon túl nőnek”.</p>
+
+<div class="box def" data-title="végtelenbe tartó sorozat">
+  <p>Az $(a_n)$ sorozat <strong>$+\infty$-be tart</strong> (jelölés: $\lim\limits_{n\to\infty} a_n = +\infty$ vagy $a_n \to +\infty$), ha minden $K$ valós számhoz létezik olyan $N$, hogy minden $n \gt N$ esetén $a_n \gt K$:
+  $$\forall K \in \R\ \ \exists N \in \N\ \ \forall n \gt N\colon\ a_n \gt K.$$
+  Hasonlóan: $a_n \to -\infty$, ha $\forall K\ \exists N\ \forall n \gt N\colon\ a_n \lt K$.</p>
+</div>
+
+<p>Itt is egy játékról van szó: a kihívó egy akármilyen nagy $K$ korlátot mond, nekünk pedig olyan $N$-et kell mondanunk, amely után a sorozat <em>minden</em> tagja $K$ fölött van. Fontos: a $+\infty$ <em>nem valós szám</em>, a végtelenbe tartó sorozat <strong>divergens</strong>. Azt mondjuk, hogy határértéke $+\infty$ (tágabb értelemben vett határérték), de nem konvergens.</p>
+
+<div class="box example" data-title="végtelenbe tartó sorozatok">
+  <ol>
+    <li>$\sqrt{n} \to +\infty$: adott $K \gt 0$ esetén $\sqrt n \gt K \iff n \gt K^2$, tehát $N \ge K^2$ jó. (Ha $K \le 0$, akkor $N = 0$ is jó.)</li>
+    <li>$n^2 - 10n \to +\infty$: $n \ge 20$ esetén $n - 10 \ge \frac{n}{2}$, így $n^2 - 10n = n(n - 10) \ge \frac{n^2}{2} \ge \frac{n}{2}$. Adott $K$-hoz tehát $N \ge \max(20;\,2K)$ jó: ekkor $n \gt N$ esetén $n^2 - 10n \ge \frac n2 \gt K$.</li>
+    <li>$-n^3 \to -\infty$, hiszen $-n^3 \le -n \lt K$, ha $n \gt -K$.</li>
+  </ol>
+</div>
+
+<div class="box warn" data-title="nem korlátos $\ne$ végtelenbe tartó">
+  <p>A $+\infty$-be tartó sorozat felülről nem korlátos, de a megfordítás nem igaz. Az $a_n = (-1)^n\cdot n$, azaz $-1, 2, -3, 4, \ldots$ sorozat sem alulról, sem felülről nem korlátos, mégsem tart sem $+\infty$-be, sem $-\infty$-be (minden $K \gt 0$ esetén $K$ fölött és $-K$ alatt is végtelen sok tagja van). Az $1, 0, 2, 0, 3, 0, \ldots$ sorozat felülről nem korlátos, de nem tart $+\infty$-be: a $K = 1$ fölé soha nem kerül az összes tag.</p>
+</div>
+
+<h2>Egyértelműség és korlátosság</h2>
+<p>Ahhoz, hogy a $\lim a_n$ jelölésnek értelme legyen, tudnunk kell, hogy egy sorozatnak legfeljebb <em>egy</em> határértéke lehet.</p>
+
+<div class="box thm" data-title="a határérték egyértelmű">
+  <p>Egy sorozatnak legfeljebb egy határértéke van: ha $a_n \to A$ és $a_n \to B$, akkor $A = B$.</p>
+</div>
+
+<div class="box proof">
+  <p>Indirekt: tegyük fel, hogy $A \ne B$, és legyen $\varepsilon = \frac{\abs{A - B}}{2} \gt 0$. Az $A$-hoz tartozó küszöbindex legyen $N_1$, a $B$-hez tartozó $N_2$. Ha $n \gt \max(N_1;\,N_2)$, akkor egyszerre $\abs{a_n - A} \lt \varepsilon$ és $\abs{a_n - B} \lt \varepsilon$, így a háromszög-egyenlőtlenség szerint
+  $$\begin{aligned}\abs{A - B} &\le \abs{A - a_n} + \abs{a_n - B}\\ &\lt 2\varepsilon = \abs{A - B}.\end{aligned}$$
+  Egy szám nem lehet kisebb önmagánál – ellentmondás. Szemléletesen: $A$ és $B$ köré két diszjunkt sávot rajzolhatunk, és a sorozat nem lehet „egy idő után” mindkettőben.</p>
+</div>
+
+<div class="box thm" data-title="konvergens sorozat korlátos">
+  <p>Minden konvergens sorozat korlátos.</p>
+</div>
+
+<div class="box proof">
+  <p>Legyen $a_n \to A$. Az $\varepsilon = 1$ választáshoz van olyan $N$, hogy $n \gt N$ esetén $\abs{a_n - A} \lt 1$, ezért a háromszög-egyenlőtlenséggel
+  $$\begin{aligned}\abs{a_n} &= \abs{(a_n - A) + A}\\ &\le \abs{a_n - A} + \abs{A} \lt 1 + \abs{A}.\end{aligned}$$
+  Az első $N$ tag véges sok szám, ezek közül is van legnagyobb abszolút értékű. Legyen
+  $$K = \max\bigl(\abs{a_1};\,\abs{a_2};\,\ldots;\,\abs{a_N};\,1 + \abs{A}\bigr).$$
+  Ekkor minden $n$-re $\abs{a_n} \le K$, vagyis $-K \le a_n \le K$: a sorozat korlátos.</p>
+</div>
+
+<p>A tétel megfordítása nem igaz: a $(-1)^n$ sorozat korlátos, de divergens. A tétel <strong>kontrapozíciója</strong> viszont igaz, és hasznos: <em>ha egy sorozat nem korlátos, akkor divergens</em>. Így például az $(-1)^n\cdot n$ sorozat divergens.</p>
+
+<p>A műveleti szabályok bizonyításához és a becslésekhez még két egyszerű, de sokat használt állításra lesz szükségünk.</p>
+
+<div class="box lemma" data-title="a határérték és a rendezés">
+  <p>Ha $a_n \to A$, $b_n \to B$, és egy indextől kezdve $a_n \le b_n$, akkor $A \le B$.</p>
+</div>
+
+<div class="box proof">
+  <p>Indirekt: tegyük fel, hogy $A \gt B$, és legyen $\varepsilon = \frac{A - B}{2}$. Elég nagy $n$-re (amikor mindkét sorozat a saját $\varepsilon$-sávjában van, és már $a_n \le b_n$ is teljesül)
+  $$b_n \lt B + \varepsilon = \frac{A + B}{2} = A - \varepsilon \lt a_n,$$
+  ami ellentmond az $a_n \le b_n$ feltételnek.</p>
+</div>
+
+<div class="box warn">
+  <p>A <em>szigorú</em> egyenlőtlenség nem öröklődik: $\frac1n \gt 0$ minden $n$-re, mégis $\lim \frac1n = 0$, nem pedig $\gt 0$. Szigorú $a_n \lt b_n$-ből is csak $A \le B$ következik.</p>
+</div>
+
+<p>A $0$-hoz tartó sorozatokat <strong>nullsorozatnak</strong> is nevezzük. Közvetlenül a definícióból látszik, hogy $a_n \to A$ pontosan akkor, ha $(a_n - A)$ nullsorozat, és $a_n \to 0$ pontosan akkor, ha $\abs{a_n} \to 0$.</p>
+
+<div class="box lemma" data-title="nullsorozat szorozva korlátos sorozattal">
+  <p>Ha $a_n \to 0$ és $(b_n)$ korlátos, akkor $a_n b_n \to 0$.</p>
+</div>
+
+<div class="box proof">
+  <p>Legyen $\abs{b_n} \le K$ minden $n$-re, ahol $K \gt 0$. Adott $\varepsilon \gt 0$-hoz az $\frac{\varepsilon}{K}$ hibahatárhoz van olyan $N$, hogy $n \gt N$ esetén $\abs{a_n} \lt \frac{\varepsilon}{K}$. Ekkor $\abs{a_n b_n} \le K\abs{a_n} \lt \varepsilon$.</p>
+</div>
+
+<p>Például $\frac{(-1)^n}{n} \to 0$, mert $\frac1n \to 0$ és $\abs{(-1)^n} = 1$.</p>
+
+<h2>Műveletek határértékekkel</h2>
+<p>Ha minden határértéket a definícióból kellene kiszámolnunk, a bonyolultabb sorozatoknál elvesznénk a becslésekben. A következő tétel lehetővé teszi, hogy egy összetett sorozat határértékét az egyszerűbb részeiből „rakjuk össze”.</p>
+
+<div class="box thm" data-title="műveletek konvergens sorozatokkal">
+  <p>Legyen $a_n \to A$ és $b_n \to B$ ($A, B \in \R$), és $c$ valós szám. Ekkor</p>
+  <ol>
+    <li>$c\cdot a_n \to c\cdot A$;</li>
+    <li>$a_n + b_n \to A + B$ és $a_n - b_n \to A - B$;</li>
+    <li>$a_n\cdot b_n \to A\cdot B$;</li>
+    <li>ha $B \ne 0$ és minden $n$-re $b_n \ne 0$, akkor $\dfrac{a_n}{b_n} \to \dfrac{A}{B}$.</li>
+  </ol>
+</div>
+
+<div class="box proof">
+  <p><strong>Az összeg határértéke (2.).</strong> Legyen $\varepsilon \gt 0$. A „felezés trükkje”: mindkét sorozattól csak $\frac\varepsilon2$ pontosságot kérünk. Van olyan $N_1$, hogy $n \gt N_1$ esetén $\abs{a_n - A} \lt \frac\varepsilon2$, és van olyan $N_2$, hogy $n \gt N_2$ esetén $\abs{b_n - B} \lt \frac\varepsilon2$. Legyen $N = \max(N_1;\,N_2)$. Ha $n \gt N$, akkor mindkét becslés érvényes, és a háromszög-egyenlőtlenséggel
+  $$\begin{aligned}
+  &\abs{(a_n + b_n) - (A + B)} =\\
+  &\quad= \abs{(a_n - A) + (b_n - B)}\\
+  &\quad\le \abs{a_n - A} + \abs{b_n - B}\\
+  &\quad\lt \tfrac\varepsilon2 + \tfrac\varepsilon2 = \varepsilon.
+  \end{aligned}$$</p>
+  <p><strong>A konstansszoros (1.)</strong> az előző lemmából: $c\,a_n - cA = (a_n - A)\cdot c$ nullsorozat és (állandó, tehát) korlátos sorozat szorzata. A <strong>különbség</strong> ebből és az összegből: $a_n - b_n = a_n + (-1)\cdot b_n$.</p>
+  <p><strong>A szorzat határértéke (3.).</strong> Egy ügyes „hozzáadunk és elveszünk” lépéssel:
+  $$a_n b_n - AB = a_n(b_n - B) + B(a_n - A).$$
+  Az első tag egy korlátos sorozat (a konvergens $(a_n)$ az előző tétel szerint korlátos) és egy nullsorozat szorzata, tehát nullsorozat; a második tag egy állandó és egy nullsorozat szorzata, tehát szintén nullsorozat. Két nullsorozat összege a 2. pont szerint nullsorozat, így $a_n b_n - AB \to 0$, azaz $a_n b_n \to AB$.</p>
+</div>
+
+<details class="more"><summary>A hányados határértékének bizonyítása (4.)</summary>
+  <p>Elég belátni, hogy $\frac1{b_n} \to \frac1B$, mert utána $\frac{a_n}{b_n} = a_n\cdot\frac1{b_n}$, és alkalmazható a szorzatszabály.</p>
+  <p><em>1. lépés: a nevező „nem kerül közel a $0$-hoz”.</em> Az $\varepsilon = \frac{\abs B}{2}$ hibahatárhoz van olyan $N_0$, hogy $n \gt N_0$ esetén $\abs{b_n - B} \lt \frac{\abs B}2$. A háromszög-egyenlőtlenségből $\abs{B} = \abs{(B - b_n) + b_n} \le \abs{B - b_n} + \abs{b_n}$, ezért
+  $$\abs{b_n} \ge \abs{B} - \abs{B - b_n} \gt \abs B - \tfrac{\abs B}{2} = \tfrac{\abs B}{2}.$$</p>
+  <p><em>2. lépés: becslés.</em> Ha $n \gt N_0$, akkor
+  $$\abs{\frac1{b_n} - \frac1B} = \frac{\abs{B - b_n}}{\abs{b_n}\abs{B}} \le \frac{2}{B^2}\cdot\abs{b_n - B}.$$
+  A jobb oldal egy állandó és egy nullsorozat szorzata, tehát $0$-hoz tart; adott $\varepsilon$-hoz válasszunk olyan $N \ge N_0$-t, hogy $n \gt N$ esetén $\abs{b_n - B} \lt \frac{B^2\varepsilon}{2}$. Ekkor $\abs{\frac1{b_n} - \frac1B} \lt \varepsilon$.</p>
+  <p>(Ha $B \ne 0$, akkor az 1. lépés szerint egy indextől kezdve $b_n \ne 0$ biztosan teljesül; ha néhány korábbi tag $0$, azokat egyszerűen elhagyjuk – véges sok tag a határértéket nem befolyásolja.)</p>
+</details>
+
+<div class="box cor" data-title="hatványok, gyökök, eltolás">
+  <ul>
+    <li>A szorzatszabályt ismételten alkalmazva (teljes indukcióval): ha $a_n \to A$, akkor $a_n^k \to A^k$ minden pozitív egész $k$-ra.</li>
+    <li>Ha $a_n \ge 0$ és $a_n \to A$, akkor $\sqrt{a_n} \to \sqrt{A}$ (ezt az egyik feladatban bizonyítod).</li>
+    <li>Ha $a_n \to A$, akkor $a_{n+1} \to A$ és $a_{n-1} \to A$ is – a rekurzív sorozatoknál ezt fogjuk kihasználni.</li>
+  </ul>
+</div>
+
+<h3>Műveletek, ha végtelen is szerepel</h3>
+<p>A $+\infty$-be tartó sorozatokra is vannak „szabályok”. Mindegyik a definícióból egy-két sorral igazolható; az elsőt bebizonyítjuk, a többi hasonló.</p>
+
+<div class="box thm" data-title="szabályok végtelen határértékkel">
+  <ol>
+    <li>Ha $a_n \to +\infty$, akkor $\dfrac1{a_n} \to 0$. Megfordítva: ha $a_n \gt 0$ és $a_n \to 0$, akkor $\dfrac{1}{a_n} \to +\infty$.</li>
+    <li>Ha $a_n \to +\infty$ és $(b_n)$ alulról korlátos (pl. konvergens), akkor $a_n + b_n \to +\infty$.</li>
+    <li>Ha $a_n \to +\infty$ és $b_n \to B \gt 0$ (vagy $b_n \to +\infty$), akkor $a_n b_n \to +\infty$.</li>
+    <li>(<em>Becslés lefelé.</em>) Ha egy indextől kezdve $a_n \ge c_n$ és $c_n \to +\infty$, akkor $a_n \to +\infty$.</li>
+  </ol>
+</div>
+
+<div class="box proof">
+  <p><strong>1.</strong> Legyen $\varepsilon \gt 0$. A $K = \frac{1}{\varepsilon}$ korláthoz van olyan $N$, hogy $n \gt N$ esetén $a_n \gt \frac1\varepsilon \gt 0$. Ekkor $0 \lt \frac{1}{a_n} \lt \varepsilon$, tehát $\abs{\frac1{a_n} - 0} \lt \varepsilon$. A megfordítás ugyanígy: adott $K \gt 0$-hoz az $\varepsilon = \frac1K$ hibahatár után $0 \lt a_n \lt \frac1K$, így $\frac1{a_n} \gt K$.</p>
+  <p><strong>3.</strong> (vázlat) Az $\varepsilon = \frac B2$ hibahatár után $b_n \gt \frac B2$, így $a_n b_n \gt \frac{B}{2}a_n$, és ez minden $K$-t meghalad, ha $a_n \gt \frac{2K}{B}$.</p>
+  <p><strong>4.</strong> Adott $K$-hoz van olyan $N_1$, hogy $n \gt N_1$ esetén $c_n \gt K$, és van olyan $N_2$, amelytől kezdve $a_n \ge c_n$. Ha $n \gt \max(N_1;\,N_2)$, akkor $a_n \ge c_n \gt K$.</p>
+</div>
+
+<div class="box warn" data-title="határozatlan alakok">
+  <p>Vannak esetek, amikor a részek határértékéből <em>semmi</em> nem következik az eredményre. Ezeket <strong>határozatlan alakoknak</strong> nevezzük; ilyenkor a kifejezést előbb át kell alakítani. Példák:</p>
+  <ul>
+    <li>$\infty - \infty$: &nbsp;$n^2 - n \to +\infty$, &nbsp;$(n+3) - n \to 3$, &nbsp;$n - n^2 \to -\infty$;</li>
+    <li>$0\cdot\infty$: &nbsp;$\frac1n\cdot n^2 \to +\infty$, &nbsp;$\frac5n\cdot n \to 5$, &nbsp;$\frac1{n^2}\cdot n \to 0$;</li>
+    <li>$\frac{\infty}{\infty}$: &nbsp;$\frac{n^2}{n} \to +\infty$, &nbsp;$\frac{2n}{n} \to 2$, &nbsp;$\frac{n}{n^2} \to 0$;</li>
+    <li>$\frac00$: &nbsp;$\frac{1/n}{1/n^2} \to +\infty$, &nbsp;$\frac{3/n}{1/n} \to 3$, &nbsp;$\frac{1/n^2}{1/n} \to 0$.</li>
+  </ul>
+  <p>Mindegyik sorban ugyanaz az alak, mégis háromféle eredmény jön ki.</p>
+  <p>A „$1^\infty$” is határozatlan: $\left(1 + \frac1n\right)^n$ alapja $1$-hez, kitevője $+\infty$-be tart, a határértéke mégsem $1$ (a bevezető táblázata szerint $2{,}7$ felé tart)!</p>
+</div>
+
+<h2>Osztás a legnagyobb hatvánnyal</h2>
+<p>Ha a számlálóban és a nevezőben is $n$ polinomja áll, mindkettő $+\infty$-be tarthat – ez $\frac\infty\infty$ alak, a hányadosszabály közvetlenül nem alkalmazható. A fogás: a törtet <strong>bővítjük $\frac{1}{n^k}$-nal</strong>, ahol $n^k$ a nevezőben előforduló legmagasabb hatvány. Ettől a tört értéke nem változik, és ha a számláló foka nem nagyobb a nevezőénél, akkor minden tag vagy állandó, vagy $\frac{c}{n^j}$ alakú lesz, ami $0$-hoz tart. (A nagyobb fokú számláló esetét lásd lent.)</p>
+
+<div class="box example" data-title="$\dfrac{n^2+1}{2n^2-n} \to \dfrac12$">
+  <p>A nevező minden $n \ge 1$-re pozitív ($2n^2 - n = n(2n - 1) \gt 0$), tehát a sorozat értelmezett. A számlálót és a nevezőt is elosztjuk $n^2$-tel:
+  $$\frac{n^2+1}{2n^2-n} = \frac{1 + \frac{1}{n^2}}{2 - \frac{1}{n}}.$$
+  Most már minden rész konvergens: $\frac1{n^2} \to 0$ és $\frac1n \to 0$, ezért a számláló $1 + 0 = 1$-hez, a nevező $2 - 0 = 2 \ne 0$-hoz tart. A hányadosszabály szerint
+  $$\lim_{n\to\infty}\frac{n^2+1}{2n^2-n} = \frac{1}{2}.$$</p>
+  <p><em>Miért jó ez az ötlet?</em> Nagy $n$-re a számlálóban az $n^2$, a nevezőben a $2n^2$ „dominál”, a többi tag hozzájuk képest elhanyagolható. Az $n^2$-tel való osztás ezt a szemléletes érvet teszi pontossá.</p>
+</div>
+
+<div class="box thm" data-title="polinomok hányadosa">
+  <p>Legyen $P(n) = a_p n^p + \ldots + a_1 n + a_0$ és $Q(n) = b_q n^q + \ldots + b_1 n + b_0$, ahol $a_p \ne 0$, $b_q \ne 0$, és $Q(n) \ne 0$ a vizsgált $n$-ekre. Ekkor
+  $$\lim_{n\to\infty}\frac{P(n)}{Q(n)} = \begin{cases} 0, & \text{ha } p \lt q,\\[2pt] \dfrac{a_p}{b_q}, & \text{ha } p = q,\\[6pt] +\infty \text{ vagy } -\infty, & \text{ha } p \gt q,\end{cases}$$
+  az utolsó esetben aszerint, hogy $\frac{a_p}{b_q}$ pozitív vagy negatív.</p>
+</div>
+
+<div class="box proof">
+  <p>Ha $p \le q$, osszunk $n^q$-val. A nevező $b_q + \frac{b_{q-1}}{n} + \ldots + \frac{b_0}{n^q} \to b_q \ne 0$. A számláló minden tagja $\frac{a_j}{n^{q-j}}$ alakú; ha $j \lt q$, ez $0$-hoz tart. Ha $p \lt q$, a számláló minden tagja ilyen, így a számláló $0$-hoz tart, a hányados is. Ha $p = q$, a számlálóban az $a_p$ tag megmarad, a hányados $\frac{a_p}{b_q}$.</p>
+  <p>Ha $p \gt q$, írjuk így:
+  $$\frac{P(n)}{Q(n)} = n^{p-q}\cdot\frac{P(n)/n^p}{Q(n)/n^q}.$$
+  A tört az előzőek szerint $\frac{a_p}{b_q} \ne 0$-hoz tart, $n^{p-q} \ge n \to +\infty$, így a 4. szabály szerint $n^{p-q} \to +\infty$. Ha $\frac{a_p}{b_q} \gt 0$, a végtelenre vonatkozó 3. szabály szerint a szorzat $+\infty$-be tart; ha negatív, a $(-1)$-szerese tart $+\infty$-be, tehát a szorzat $-\infty$-be.</p>
+</div>
+
+<div class="box example" data-title="két további eset">
+  <p>(a) $\displaystyle\frac{3n^3 - n + 4}{n^4 + 1} = \frac{\frac{3}{n} - \frac{1}{n^3} + \frac{4}{n^4}}{1 + \frac{1}{n^4}} \to \frac{0}{1} = 0.$</p>
+  <p>(b) $\dfrac{n^3+1}{5n^2+n}$: itt a számláló foka nagyobb. Osszunk $n^2$-tel: $\dfrac{n + \frac{1}{n^2}}{5 + \frac1n}$. A nevező $5$ és $6$ közé esik, a számláló nagyobb $n$-nél, tehát a tört nagyobb, mint $\frac{n}{6}$, ami $+\infty$-be tart. Így a „becslés lefelé” szabály (a végtelenre vonatkozó 4. szabály) szerint a sorozat is $+\infty$-be tart.</p>
+</div>
+
+<h2>A rendőr-elv</h2>
+<p>Gyakran egy sorozatot nem tudunk közvetlenül kiszámolni, de két egyszerűbb, <em>ugyanoda tartó</em> sorozat közé tudjuk szorítani. Ilyenkor a középsőnek is oda kell tartania – mint amikor két rendőr közrefog valakit, és bekísérik az őrsre: neki is velük kell mennie.</p>
+
+<figure class="svg wide">
+  <svg viewBox="0 0 520 220" role="img" aria-label="A rendőr-elv: a felső piros és az alsó kék pontsorozat ugyanahhoz az A értékhez tart, a közöttük haladó zöld pontsorozat is.">
+    <line x1="30" y1="110" x2="505" y2="110" stroke="currentColor" stroke-width="1.5" stroke-dasharray="6 4"/>
+    <text x="503" y="116" font-size="20" fill="currentColor" font-style="italic">A</text>
+    <g fill="var(--blue)"><circle cx="40" cy="194.0" r="3.5"/><circle cx="63" cy="152.0" r="3.5"/><circle cx="86" cy="138.0" r="3.5"/><circle cx="109" cy="131.0" r="3.5"/><circle cx="132" cy="126.8" r="3.5"/><circle cx="155" cy="124.0" r="3.5"/><circle cx="178" cy="122.0" r="3.5"/><circle cx="201" cy="120.5" r="3.5"/><circle cx="224" cy="119.3" r="3.5"/><circle cx="247" cy="118.4" r="3.5"/><circle cx="270" cy="117.6" r="3.5"/><circle cx="293" cy="117.0" r="3.5"/><circle cx="316" cy="116.5" r="3.5"/><circle cx="339" cy="116.0" r="3.5"/><circle cx="362" cy="115.6" r="3.5"/><circle cx="385" cy="115.3" r="3.5"/><circle cx="408" cy="114.9" r="3.5"/><circle cx="431" cy="114.7" r="3.5"/><circle cx="454" cy="114.4" r="3.5"/><circle cx="477" cy="114.2" r="3.5"/></g>
+    <g fill="var(--red)"><circle cx="40" cy="33.0" r="3.5"/><circle cx="63" cy="71.5" r="3.5"/><circle cx="86" cy="84.3" r="3.5"/><circle cx="109" cy="90.8" r="3.5"/><circle cx="132" cy="94.6" r="3.5"/><circle cx="155" cy="97.2" r="3.5"/><circle cx="178" cy="99.0" r="3.5"/><circle cx="201" cy="100.4" r="3.5"/><circle cx="224" cy="101.4" r="3.5"/><circle cx="247" cy="102.3" r="3.5"/><circle cx="270" cy="103.0" r="3.5"/><circle cx="293" cy="103.6" r="3.5"/><circle cx="316" cy="104.1" r="3.5"/><circle cx="339" cy="104.5" r="3.5"/><circle cx="362" cy="104.9" r="3.5"/><circle cx="385" cy="105.2" r="3.5"/><circle cx="408" cy="105.5" r="3.5"/><circle cx="431" cy="105.7" r="3.5"/><circle cx="454" cy="105.9" r="3.5"/><circle cx="477" cy="106.2" r="3.5"/></g>
+    <g fill="var(--green)"><circle cx="40" cy="162.5" r="4"/><circle cx="63" cy="83.8" r="4"/><circle cx="86" cy="127.5" r="4"/><circle cx="109" cy="96.9" r="4"/><circle cx="132" cy="120.5" r="4"/><circle cx="155" cy="101.3" r="4"/><circle cx="178" cy="117.5" r="4"/><circle cx="201" cy="103.4" r="4"/><circle cx="224" cy="115.8" r="4"/><circle cx="247" cy="104.8" r="4"/><circle cx="270" cy="114.8" r="4"/><circle cx="293" cy="105.6" r="4"/><circle cx="316" cy="114.0" r="4"/><circle cx="339" cy="106.3" r="4"/><circle cx="362" cy="113.5" r="4"/><circle cx="385" cy="106.7" r="4"/><circle cx="408" cy="113.1" r="4"/><circle cx="431" cy="107.1" r="4"/><circle cx="454" cy="112.8" r="4"/><circle cx="477" cy="107.4" r="4"/></g>
+    <g font-size="20" font-style="italic">
+      <text x="56" y="38" fill="var(--red)">b<tspan font-size="14" dy="5">n</tspan></text>
+      <text x="56" y="204" fill="var(--blue)">a<tspan font-size="14" dy="5">n</tspan></text>
+      <text x="8" y="168" fill="var(--green)">c<tspan font-size="14" dy="5">n</tspan></text>
+    </g>
+  </svg>
+  <figcaption>A piros $(b_n)$ felülről, a kék $(a_n)$ alulról közelít az $A$-hoz; a zöld $(c_n)$ ingadozik, de a kettő közé van szorítva, ezért neki is $A$ a határértéke.</figcaption>
+</figure>
+
+<div class="box thm" data-title="rendőr-elv">
+  <p>Ha $a_n \to A$, $b_n \to A$, és egy indextől kezdve $a_n \le c_n \le b_n$, akkor $c_n \to A$ is teljesül.</p>
+</div>
+
+<div class="box proof">
+  <p>Legyen $\varepsilon \gt 0$. Van olyan $N_1$, hogy $n \gt N_1$ esetén $A - \varepsilon \lt a_n$, van olyan $N_2$, hogy $n \gt N_2$ esetén $b_n \lt A + \varepsilon$, és $N_3$, amelytől kezdve $a_n \le c_n \le b_n$. Ha $n \gt \max(N_1;\,N_2;\,N_3)$, akkor
+  $$A - \varepsilon \lt a_n \le c_n \le b_n \lt A + \varepsilon,$$
+  vagyis $\abs{c_n - A} \lt \varepsilon$.</p>
+</div>
+
+<p>Figyeld meg: a tétel nem csak kiszámolja a határértéket, hanem <em>bizonyítja is</em>, hogy $(c_n)$ konvergens – ezt előre nem kell tudni. Gyakori speciális eset: ha $\abs{c_n - A} \le b_n$ és $b_n \to 0$, akkor $c_n \to A$ (itt $A - b_n \le c_n \le A + b_n$).</p>
+
+<div class="box example" data-title="egyre több tagú összeg">
+  <p><strong>Feladat.</strong> Számítsuk ki a határértékét:
+  $$s_n = \frac{n}{n^2+1} + \frac{n}{n^2+2} + \ldots + \frac{n}{n^2+n}.$$</p>
+  <p><strong>Megoldás.</strong> Az összeg $n$ tagú, és a tagok száma $n$-nel együtt nő – ezért a „tagonként vegyük a határértéket” ötlet itt <em>nem</em> működik (minden tag $0$-hoz tart, az összeg mégsem, lásd lent). Becsüljük az összeget! Mindegyik tag nevezője $n^2 + 1$ és $n^2 + n$ közé esik, ezért mindegyik tag $\frac{n}{n^2+n}$ és $\frac{n}{n^2+1}$ közé. Az $n$ tagot összeadva:
+  $$\frac{n^2}{n^2+n} \le s_n \le \frac{n^2}{n^2+1}.$$
+  Mindkét szélső sorozat $1$-hez tart (osztás $n^2$-tel: $\frac{1}{1 + 1/n}$ és $\frac{1}{1 + 1/n^2}$). A rendőr-elv szerint $s_n \to 1$.</p>
+</div>
+
+<h3>A $q^n$ sorozat határértéke</h3>
+<p>Az egyik legfontosabb nevezetes határérték a $q^n$ sorozaté. Szemléletesen: ha $\abs q \lt 1$, a hatványok egyre kisebbek. De például $0{,}99^n$ csökkenése nagyon lassú – honnan tudjuk, hogy <em>minden</em> pozitív szám alá lemegy? Itt segít a Bernoulli-egyenlőtlenség: $(1 + h)^n \ge 1 + nh$, ha $h \ge -1$ és $n$ pozitív egész.</p>
+
+<div class="box thm" data-title="a $q^n$ sorozat határértéke">
+  <ul>
+    <li>Ha $\abs q \lt 1$, akkor $q^n \to 0$.</li>
+    <li>Ha $q = 1$, akkor $q^n = 1 \to 1$.</li>
+    <li>Ha $q \gt 1$, akkor $q^n \to +\infty$.</li>
+    <li>Ha $q \le -1$, akkor $(q^n)$ divergens (és nem is tart sem $+\infty$-be, sem $-\infty$-be).</li>
+  </ul>
+</div>
+
+<div class="box proof">
+  <p><strong>$\abs q \lt 1$.</strong> Ha $q = 0$, a sorozat állandóan $0$. Ha $0 \lt \abs q \lt 1$, akkor $\frac{1}{\abs q} \gt 1$, így felírható $\frac1{\abs q} = 1 + h$ alakban, ahol $h \gt 0$. A Bernoulli-egyenlőtlenséggel
+  $$\frac{1}{\abs{q}^n} = (1 + h)^n \ge 1 + nh \gt nh,$$
+  tehát
+  $$0 \lt \abs{q^n} \lt \frac{1}{h}\cdot\frac{1}{n}.$$
+  A jobb oldal $0$-hoz tart, a rendőr-elv szerint $\abs{q^n} \to 0$, azaz $q^n \to 0$. (Konkrét küszöbindex is adódik: $N \ge \frac{1}{h\varepsilon}$.)</p>
+  <p><strong>$q \gt 1$.</strong> Legyen $q = 1 + h$, $h \gt 0$. Ekkor $q^n \ge 1 + nh \gt nh$, és $nh \gt K$, ha $n \gt \frac{K}{h}$. Így $q^n \to +\infty$.</p>
+  <p><strong>$q \le -1$.</strong> Ha $q = -1$, a sorozat $-1, 1, -1, \ldots$, ez divergens (fent bizonyítottuk). Ha $q \lt -1$, akkor $\abs{q^n} = \abs{q}^n \to +\infty$, tehát a sorozat nem korlátos, így divergens. Az előjele váltakozik, ezért nem is tarthat egyik végtelenbe sem.</p>
+</div>
+
+<div class="box note">
+  <p>A Bernoulli-becslés durva: $q = 0{,}9$ esetén $h = \frac19$, és $\varepsilon = 0{,}001$-hez $N = 9000$ adódik, pedig valójában már $n = 66$-tól $0{,}9^n \lt 0{,}001$. A határérték bizonyításához azonban nem a legkisebb küszöbindex kell, hanem <em>valamelyik</em> – és a durva becslés minden $\varepsilon$-ra működik.</p>
+</div>
+
+<div class="box example" data-title="hatványok hányadosa">
+  <p><strong>Feladat.</strong> $\displaystyle\lim_{n\to\infty}\frac{2^n + 3^{n+1}}{3^n - 2^{n+1}} = ?$</p>
+  <p><strong>Megoldás.</strong> Itt a „legnagyobb hatvány” a $3^n$: osszuk el vele a számlálót és a nevezőt!
+  $$\frac{2^n + 3^{n+1}}{3^n - 2^{n+1}} = \frac{\left(\frac23\right)^n + 3}{1 - 2\left(\frac23\right)^n}.$$
+  Mivel $\abs{\frac23} \lt 1$, $\left(\frac23\right)^n \to 0$, így a számláló $3$-hoz, a nevező $1$-hez tart; a határérték $3$. (A nevező sosem $0$: $n \ge 2$ esetén $2\left(\frac23\right)^n \le \frac89 \lt 1$, $n = 1$-re pedig $3 - 4 = -1$.)</p>
+</div>
+
+<div class="box example" data-title="$\sqrt[n]{a} \to 1$ minden $a \gt 0$ esetén">
+  <p><strong>Bizonyítás.</strong> Ha $a = 1$, a sorozat állandó. Ha $a \gt 1$, akkor $\sqrt[n]{a} \gt 1$, legyen $\sqrt[n]{a} = 1 + x_n$, ahol $x_n \gt 0$. A Bernoulli-egyenlőtlenséggel
+  $$a = (1 + x_n)^n \ge 1 + n x_n,$$
+  így
+  $$0 \lt x_n \le \frac{a-1}{n}.$$
+  A rendőr-elv szerint $x_n \to 0$, azaz $\sqrt[n]{a} \to 1$. Ha $0 \lt a \lt 1$, akkor $\frac1a \gt 1$, és a hányadosszabály szerint $\sqrt[n]{a} = \dfrac{1}{\sqrt[n]{1/a}} \to \dfrac11 = 1$.</p>
+</div>
+
+<div class="box example" data-title="gyökös különbség: gyöktelenítés">
+  <p><strong>Feladat.</strong> $\displaystyle\lim_{n\to\infty}\left(\sqrt{n^2+n} - n\right) = ?$</p>
+  <p><strong>Megoldás.</strong> Ez $\infty - \infty$ alak. Bővítsünk a „konjugálttal”, $\sqrt{n^2+n} + n$-nel, és használjuk az $(x - y)(x + y) = x^2 - y^2$ azonosságot:
+  $$\begin{aligned}\sqrt{n^2+n} - n &= \frac{(n^2 + n) - n^2}{\sqrt{n^2+n} + n}\\ &= \frac{n}{\sqrt{n^2+n} + n}.\end{aligned}$$
+  Most osszunk $n$-nel (a gyökjel alá $n^2$-ként visszük be, $n \gt 0$):
+  $$\frac{n}{\sqrt{n^2+n} + n} = \frac{1}{\sqrt{1 + \frac1n} + 1}.$$
+  Végül $\sqrt{1 + \frac1n} \to 1$, mert
+  $$0 \le \sqrt{1 + \tfrac1n} - 1 = \frac{1/n}{\sqrt{1 + \frac1n} + 1} \le \frac1n.$$
+  Így a határérték $\frac{1}{1 + 1} = \frac12$. (Érdekes: a két tag külön-külön $+\infty$-be tart, különbségük mégis $\frac12$-hez.)</p>
+</div>
+
+<h2>Monoton korlátos sorozatok</h2>
+<p>Eddig mindig tudtuk (vagy sejtettük), mi a határérték, és azt bizonyítottuk. De mi van, ha nem tudjuk előre? A bevezető kamatszámításos sorozatánál például csak annyit láttunk, hogy a tagok nőnek, és nem lépnek túl egy bizonyos értéket. Elég-e ez a konvergenciához?</p>
+
+<figure class="svg wide">
+  <svg viewBox="0 0 520 205" role="img" aria-label="Monoton növő, felülről korlátos sorozat pontjai egy A érték alatt torlódnak; fölötte a K felső korlát.">
+    <line x1="30" y1="40" x2="495" y2="40" stroke="var(--red)" stroke-width="1.5"/>
+    <text x="500" y="46" font-size="20" fill="var(--red)" font-style="italic">K</text>
+    <line x1="30" y1="58" x2="495" y2="58" stroke="currentColor" stroke-width="1.5" stroke-dasharray="6 4"/>
+    <text x="500" y="72" font-size="20" fill="currentColor" font-style="italic">A</text>
+    <g fill="var(--blue)"><circle cx="40" cy="166.0" r="3.5"/><circle cx="63" cy="112.0" r="3.5"/><circle cx="86" cy="94.0" r="3.5"/><circle cx="109" cy="85.0" r="3.5"/><circle cx="132" cy="79.6" r="3.5"/><circle cx="155" cy="76.0" r="3.5"/><circle cx="178" cy="73.4" r="3.5"/><circle cx="201" cy="71.5" r="3.5"/><circle cx="224" cy="70.0" r="3.5"/><circle cx="247" cy="68.8" r="3.5"/><circle cx="270" cy="67.8" r="3.5"/><circle cx="293" cy="67.0" r="3.5"/><circle cx="316" cy="66.3" r="3.5"/><circle cx="339" cy="65.7" r="3.5"/><circle cx="362" cy="65.2" r="3.5"/><circle cx="385" cy="64.8" r="3.5"/><circle cx="408" cy="64.4" r="3.5"/><circle cx="431" cy="64.0" r="3.5"/><circle cx="454" cy="63.7" r="3.5"/><circle cx="477" cy="63.4" r="3.5"/></g>
+    <text x="52" y="176" font-size="20" font-style="italic" fill="var(--blue)">a<tspan font-size="14" dy="5">n</tspan></text>
+  </svg>
+  <figcaption>Egy monoton növő sorozat, amelynek $K$ felső korlátja. A tagok nem léphetnek $K$ fölé, és nem is fordulhatnak vissza, ezért egy $A \le K$ érték alatt „torlódnak” – ez az $A$ a határérték.</figcaption>
+</figure>
+
+<p>Szemléletesen a válasz igen: a növő sorozat tagjai mindig feljebb lépnek, de egy „plafon” alatt maradnak; valahol meg kell „sűrűsödniük”. Hogy ez a hely <em>valóban egy szám</em>, az a valós számok teljességén múlik: a számegyenesen nincsenek „lyukak”. A <a href="5-fuggveny-05.html">Sorozatok és tulajdonságaik</a> leckében ezt így fogadtuk el: <strong>minden felülről korlátos sorozatnak van legkisebb felső korlátja</strong> (szuprémuma). Ebből a tétel könnyen következik.</p>
+
+<div class="box thm" data-title="monoton korlátos sorozatok tétele">
+  <p>Minden monoton és korlátos valós számsorozat konvergens. Részletesebben: ha $(a_n)$ monoton növő és felülről korlátos, akkor konvergens, és határértéke a legkisebb felső korlátja (tehát nem nagyobb egyik felső korlátjánál sem); ha monoton csökkenő és alulról korlátos, akkor konvergens, és határértéke nem kisebb egyik alsó korlátjánál sem.</p>
+</div>
+
+<div class="box proof">
+  <p>Legyen $(a_n)$ monoton növő és felülről korlátos, és legyen $S$ a legkisebb felső korlátja (ilyen van: ezt fogadtuk el). Legyen $\varepsilon \gt 0$. Az $S - \varepsilon$ kisebb $S$-nél, ezért nem felső korlát: van olyan $N$ sorszám, amelyre $a_N \gt S - \varepsilon$. A monotonitás miatt minden $n \gt N$ esetén $a_N \le a_n$, és $S$ felső korlát, így
+  $$S - \varepsilon \lt a_N \le a_n \le S,$$
+  vagyis $\abs{a_n - S} \lt \varepsilon$. Tehát $a_n \to S$. Mivel $S$ a <em>legkisebb</em> felső korlát, minden $K$ felső korlátra $S \le K$.</p>
+  <p>Ha $(a_n)$ monoton csökkenő és alulról korlátos (pl. $a_n \ge k$), akkor $(-a_n)$ monoton növő és felülről korlátos ($-a_n \le -k$), tehát az előzőek szerint konvergens, határértéke legyen $T \le -k$. A konstansszoros szabály szerint $a_n = (-1)\cdot(-a_n) \to -T \ge k$.</p>
+</div>
+
+<div class="box note" data-title="miért kell ehhez a valós számok?">
+  <p>A racionális számok körében az állítás <em>hamis</em>. Az $1;\ 1{,}4;\ 1{,}41;\ 1{,}414;\ 1{,}4142;\ \ldots$ sorozat ($\sqrt2$ egyre hosszabb tizedes közelítései) csupa racionális számból áll, monoton növő, és felülről korlátos (pl. $2$ korlátja). Határértéke a $\sqrt2$, ami irracionális: a racionális számok között tehát <em>nincs</em> határértéke, a számegyenesen „lyukba” tartana. A valós számok halmaza éppen azzal több, hogy ezeket a lyukakat betömi. A tétel tehát éppen a valós számok „teljességén” múlik.</p>
+</div>
+
+<p>A tétel csak a határérték <em>létezését</em> garantálja, az értékét nem adja meg. Rekurzív sorozatoknál a két dolgot így választjuk szét: (1) monotonitás és korlátosság igazolása (gyakran teljes indukcióval) – ebből a konvergencia; (2) a rekurzióban határátmenet, amelyből egy egyenlet adódik a határértékre.</p>
+
+<div class="box example" data-title="rekurzív sorozat: $a_{n+1} = \sqrt{2 + a_n}$">
+  <p><strong>Feladat.</strong> Legyen $a_1 = 0$ és $a_{n+1} = \sqrt{2 + a_n}$. Konvergens-e a sorozat, és ha igen, mi a határértéke?</p>
+  <p><strong>Megoldás.</strong> Az első tagok: $0;\ \sqrt2 \approx 1{,}414;\ \approx 1{,}848;\ \approx 1{,}962$. A <a href="5-fuggveny-05.html">Sorozatok és tulajdonságaik</a> leckében bebizonyítottuk, hogy a sorozat szigorúan nő és $2$ alatt marad; röviden megismételjük.</p>
+  <p><em>Korlátosság: $0 \le a_n \lt 2$ minden $n$-re.</em> Teljes indukcióval: $a_1 = 0$. Ha $0 \le a_n \lt 2$, akkor $2 \le 2 + a_n \lt 4$, így $0 \lt \sqrt2 \le a_{n+1} \lt 2$.</p>
+  <p><em>Monotonitás.</em> Mivel mindkét oldal nemnegatív, $a_{n+1} \gt a_n \iff 2 + a_n \gt a_n^2 \iff (2 - a_n)(1 + a_n) \gt 0$, ami igaz, mert $a_n \lt 2$ és $a_n \ge 0$. A sorozat tehát szigorúan monoton növő.</p>
+  <p><em>Konvergencia.</em> Monoton növő és felülről korlátos, tehát a monoton korlátos sorozatok tétele szerint konvergens; legyen $L$ a határértéke. A rendezési lemma szerint $L \ge 0$.</p>
+  <p><em>A határérték.</em> A rekurziót négyzetre emelve $a_{n+1}^2 = 2 + a_n$. Ha $n \to \infty$, a bal oldal (eltolás és szorzatszabály) $L^2$-hez, a jobb oldal $2 + L$-hez tart. A határérték egyértelműsége miatt $L^2 = 2 + L$, azaz $(L - 2)(L + 1) = 0$, így $L = 2$ vagy $L = -1$. Mivel $L \ge 0$, $\lim a_n = 2$. (A Sorozatok és tulajdonságaik leckében ez a gondolatmenet még csak sejtés volt – most a konvergencia birtokában bizonyítás.)</p>
+</div>
+
+<div class="box warn" data-title="előbb a konvergencia, aztán az egyenlet!">
+  <p>A határérték-egyenlet csak akkor ad helyes eredményt, ha a sorozat konvergenciáját már beláttuk. Az $a_1 = 1$, $a_{n+1} = 2a_n$ sorozatra az „$L = 2L$, tehát $L = 0$” okoskodás hamis eredményt adna: a sorozat $1, 2, 4, 8, \ldots$, ami $+\infty$-be tart. A hiba: feltettük, hogy van (véges) határérték, pedig nincs.</p>
+</div>
+
+<h2>Az $e$ szám</h2>
+<p>Térjünk vissza a bevezető sorozatához: $a_n = \left(1 + \frac1n\right)^n$. Bebizonyítjuk, hogy monoton növő és felülről korlátos; a monoton korlátos sorozatok tétele szerint tehát konvergens. Mindkét bizonyítás kulcsa a számtani és mértani közép közötti egyenlőtlenség $m$ darab nemnegatív számra:
+$$\sqrt[m]{x_1 x_2 \cdots x_m} \le \frac{x_1 + x_2 + \ldots + x_m}{m},$$
+ahol egyenlőség csak akkor áll, ha mind az $m$ szám egyenlő.</p>
+
+<div class="box thm" data-title="$\left(1+\frac1n\right)^n$ szigorúan monoton növő">
+  <p>Minden pozitív egész $n$-re $$\left(1 + \frac1n\right)^n \lt \left(1 + \frac1{n+1}\right)^{n+1}.$$</p>
+</div>
+
+<div class="box proof">
+  <p>Alkalmazzuk a számtani–mértani egyenlőtlenséget $m = n + 1$ számra: $n$ darab $1 + \frac1n$ és egy darab $1$. A számtani közepük
+  $$\frac{n\left(1 + \frac1n\right) + 1}{n+1} = \frac{n + 2}{n + 1} = 1 + \frac{1}{n+1},$$
+  a mértani közepük $\sqrt[n+1]{\left(1 + \frac1n\right)^n\cdot 1}$. A számok nem mind egyenlők ($1 + \frac1n \ne 1$), ezért az egyenlőtlenség szigorú:
+  $$\sqrt[n+1]{\left(1 + \tfrac1n\right)^n} \lt 1 + \frac{1}{n+1}.$$
+  Mindkét oldal pozitív, $(n+1)$-edik hatványra emelve éppen az állítást kapjuk.</p>
+</div>
+
+<div class="box thm" data-title="$\left(1+\frac1n\right)^n$ felülről korlátos">
+  <p>Minden pozitív egész $n$-re $$\left(1 + \frac1n\right)^n \lt 4.$$</p>
+</div>
+
+<div class="box proof">
+  <p>Most $m = n + 2$ számot veszünk: $n$ darab $1 + \frac1n$-et és két darab $\frac12$-et. Az összegük $n\left(1 + \frac1n\right) + \frac12 + \frac12 = n + 2$, tehát a számtani közepük pontosan $1$. A számok nem mind egyenlők, ezért
+  $$\sqrt[n+2]{\left(1 + \tfrac1n\right)^n\cdot\tfrac12\cdot\tfrac12} \lt 1,$$
+  azaz
+  $$\frac14\left(1 + \frac1n\right)^n \lt 1.$$
+  Ebből $\left(1 + \frac1n\right)^n \lt 4$.</p>
+  <p><em>Hogyan jöhetünk rá?</em> Azt szeretnénk, hogy a számtani közép egy „szép” állandó legyen. Az $n$ darab $1 + \frac1n$ összege $n + 1$; ha még két számot hozzáveszünk, amelyek összege $1$, a közép éppen $\frac{n+2}{n+2} = 1$ lesz. A két $\frac12$ szorzata $\frac14$ – innen a $4$-es korlát.</p>
+</div>
+
+<div class="box def" data-title="az $e$ szám">
+  <p>Az $\left(1 + \frac1n\right)^n$ sorozat monoton növő és felülről korlátos, ezért konvergens. Határértékét $e$-vel jelöljük:
+  $$e = \lim_{n\to\infty}\left(1 + \frac1n\right)^n \approx 2{,}718\,281\,828.$$</p>
+</div>
+
+<p>A korlátból egyelőre csak $2 \lt e \le 4$ következik (az első tag $2$, és a sorozat szigorúan nő). Egy „ellenkező irányból” közelítő sorozattal sokkal pontosabb becslést kapunk.</p>
+
+<div class="box thm" data-title="közrefogás két sorozattal">
+  <p>A $b_n = \left(1 + \frac1n\right)^{n+1}$ sorozat szigorúan monoton csökkenő, és $e$-hez tart. Ezért minden $n$-re
+  $$\left(1 + \frac1n\right)^n \lt e \lt \left(1 + \frac1n\right)^{n+1}.$$</p>
+</div>
+
+<div class="box proof">
+  <p><em>Csökkenés.</em> Elég megmutatni, hogy $\frac{1}{b_n} \lt \frac{1}{b_{n+1}}$. Itt $\frac1{b_n} = \left(\frac{n}{n+1}\right)^{n+1}$. Vegyünk $n + 2$ számot: $n+1$ darab $\frac{n}{n+1}$-et és egy $1$-et. Számtani közepük
+  $$\frac{(n+1)\cdot\frac{n}{n+1} + 1}{n+2} = \frac{n+1}{n+2},$$
+  és a számok nem mind egyenlők, így
+  $$\left(\frac{n}{n+1}\right)^{n+1} \lt \left(\frac{n+1}{n+2}\right)^{n+2},$$
+  ami éppen $\frac{1}{b_n} \lt \frac{1}{b_{n+1}}$, azaz $b_{n+1} \lt b_n$.</p>
+  <p><em>Határérték.</em> $b_n = a_n\cdot\left(1 + \frac1n\right) \to e\cdot 1 = e$ a szorzatszabály szerint.</p>
+  <p><em>A közrefogás.</em> $(a_n)$ szigorúan nő és $e$-hez tart, ezért minden tagja kisebb $e$-nél (hiszen $a_n \lt a_{n+1} \le e$). Hasonlóan $(b_n)$ szigorúan csökken és $e$-hez tart, ezért $b_n \gt b_{n+1} \ge e$.</p>
+</div>
+
+<p>Következmény: $n = 5$-re $e \lt b_5 = \left(\frac65\right)^6 \approx 2{,}986 \lt 3$, így $2 \lt e \lt 3$. Mivel $b_n - a_n = \frac{a_n}{n} \lt \frac{3}{n}$, a két korlát közti rés $n$ növelésével akármilyen kicsi lesz: $n = 1000$-re már $2{,}7169 \lt e \lt 2{,}7197$.</p>
+
+<figure class="geo wide" data-bbox="-5,4.3,66,1.5" data-keepaspect="false" data-ratio="1.4" data-hint="Húzd az n csúszkát, és figyeld, hogyan szorul a két sorozat közé az e!">
+  <script type="text/geo">
+    const fx = {fixed: true, highlight: false};
+    const fm = (v, k) => v.toFixed(k).replace('.', ',');
+    const a = (n) => Math.pow(1 + 1 / n, n), bb = (n) => Math.pow(1 + 1 / n, n + 1);
+    for (const y of [2, 2.5, 3, 3.5, 4]) {
+      b.create('segment', [[0, y], [62, y]], {...fx, strokeColor: C.gray, strokeOpacity: 0.3, strokeWidth: 1});
+      b.create('text', [-0.8, y, fm(y, 1).replace(',0', '')], {...fx, fontSize: 12, strokeColor: C.muted, anchorX: 'right', anchorY: 'middle'});
+    }
+    b.create('segment', [[0, 1.85], [0, 4.2]], {...fx, strokeColor: C.muted, strokeWidth: 1.5});
+    b.create('segment', [[0, Math.E], [62, Math.E]], {...fx, strokeColor: C.fg, strokeWidth: 1.5, dash: 2});
+    b.create('text', [62.4, Math.E, 'e'], {...fx, fontSize: 16, cssStyle: 'font-style:italic', anchorY: 'middle'});
+    const narrow = b.canvasWidth < 500;
+    for (let k = 10; k <= 60; k += 10) {
+      b.create('segment', [[k, 2], [k, 2.04]], {...fx, strokeColor: C.muted, strokeWidth: 1});
+      b.create('text', [k, 1.91, String(k)], {...fx, fontSize: 12, strokeColor: C.muted, anchorX: 'middle', anchorY: 'middle'});
+    }
+    b.create('text', [64, 1.91, 'n'], {...fx, fontSize: 13, strokeColor: C.muted, cssStyle: 'font-style:italic', anchorX: 'middle', anchorY: 'middle'});
+    const n = b.create('slider', [[22, 1.7], [50, 1.7], [1, 5, 60]], {name: 'n', snapWidth: 1, precision: 0, withTicks: false});
+    const N = () => Math.round(n.Value());
+    for (let k = 1; k <= 60; k++) {
+      b.create('point', [k, a(k)], {...fx, name: '', size: narrow ? 1.5 : 2, strokeColor: C.blue, fillColor: C.blue});
+      b.create('point', [k, bb(k)], {...fx, name: '', size: narrow ? 1.5 : 2, strokeColor: C.orange, fillColor: C.orange});
+    }
+    b.create('segment', [[() => N(), () => a(N())], [() => N(), () => bb(N())]], {...fx, strokeColor: C.red, strokeWidth: 3});
+    b.create('point', [() => N(), () => a(N())], {...fx, name: '', size: 4, strokeColor: C.blue, fillColor: C.blue});
+    b.create('point', [() => N(), () => bb(N())], {...fx, name: '', size: 4, strokeColor: C.orange, fillColor: C.orange});
+    const fig = b.containerObj.closest('figure');
+    let panel = fig.querySelector('.fv-panel');
+    if (!panel) { panel = document.createElement('div'); panel.className = 'fv-panel'; panel.setAttribute('aria-live', 'polite'); b.containerObj.after(panel); }
+    panel.style.cssText = 'margin:.5rem auto .2rem;max-width:34rem;text-align:left;line-height:1.55;font-variant-numeric:tabular-nums;';
+    const render = () => {
+      const k = N();
+      panel.innerHTML = '<div><span style="color:' + C.blue + '">a<sub>' + k + '</sub> ≈ ' + fm(a(k), 5) + '</span> &lt; e ≈ 2,71828 &lt; <span style="color:' + C.orange + '">b<sub>' + k + '</sub> ≈ ' + fm(bb(k), 5) + '</span></div>' +
+        '<div style="color:' + C.red + '">a rés: b<sub>' + k + '</sub> − a<sub>' + k + '</sub> = a<sub>' + k + '</sub>/' + k + ' ≈ ' + fm(bb(k) - a(k), 5) + '</div>';
+    };
+    render();
+    b.on('update', render);
+  </script>
+  <figcaption>Kék pontok: $a_n = \left(1 + \frac1n\right)^n$ (alulról nő), narancs pontok: $b_n = \left(1 + \frac1n\right)^{n+1}$ (felülről csökken). A szaggatott vonal az $e$ magassága; a piros szakasz az $n$-edik „közrefogó intervallum”, amely egyre rövidebb.</figcaption>
+</figure>
+
+<div class="box example" data-title="határértékek az $e$-vel">
+  <p>(a) A szorzatszabállyal:
+  $$\begin{aligned}\left(1 + \tfrac1n\right)^{2n+1} &= \left(1 + \tfrac1n\right)^{n}\cdot\left(1 + \tfrac1n\right)^{n}\cdot\left(1 + \tfrac1n\right)\\ &\to e\cdot e\cdot 1 = e^2.\end{aligned}$$</p>
+  <p>(b) $\left(1 + \frac{1}{n+1}\right)^{n}$: írjuk fel az eltolt sorozat segítségével!
+  $$\left(1 + \tfrac{1}{n+1}\right)^{n} = \frac{\left(1 + \frac{1}{n+1}\right)^{n+1}}{1 + \frac1{n+1}} \to \frac{e}{1} = e.$$</p>
+  <p><em>Mire figyeljünk?</em> Ahol csak lehet, a kifejezést az $a_n$ (vagy egy eltoltja) és konvergens sorozatok szorzatára, hányadosára bontjuk – így „$1^\infty$” helyett csak a műveleti szabályokat kell használni.</p>
+</div>
+
+<div class="box history">
+  <p>A kamatos kamat folytonos tőkésítésének kérdését Jakob Bernoulli vizsgálta 1683-ban; ő látta be, hogy a kapott összeg $2$ és $3$ között marad. Az $e$ jelölés Leonhard Eulertől származik (1730 körül), aki az $e$ számot $18$ tizedesjegyig ki is számolta, és megmutatta, hogy irracionális. Ma tudjuk, hogy az $e$ nem is gyöke egyetlen egész együtthatós polinomnak sem (Hermite, 1873). Az $e$ a folytonos növekedési folyamatok „természetes” alapja – a deriválásnál látni fogjuk, miért.</p>
+</div>
+
+<h2>Gyakori hibák</h2>
+
+<div class="box warn" data-title="tagonkénti határérték változó számú tagnál">
+  <p>A „tagonként vehetjük a határértéket” szabály csak <em>rögzített számú</em> tagra igaz. Az
+  $$\underbrace{\tfrac1n + \tfrac1n + \ldots + \tfrac1n}_{n\ \text{darab}} = 1$$
+  minden $n$-re, pedig minden tagja $0$-hoz tart. A „$0 + 0 + \ldots = 0$” okoskodás hibás, mert a tagok száma $n$-nel együtt nő.</p>
+</div>
+
+<div class="box warn" data-title="további tipikus tévedések">
+  <ul>
+    <li><strong>„A határértéket a sorozat sosem éri el.”</strong> Dehogynem érheti el: az állandó sorozat minden tagja egyenlő a határértékkel, és a $\frac{(-1)^n + 1}{n}$ sorozat minden páratlan tagja $0$, ami a határértéke.</li>
+    <li><strong>„$\infty - \infty = 0$”, „$\frac\infty\infty = 1$”.</strong> Ezek határozatlan alakok – előbb át kell alakítani (kiemelés, osztás a legnagyobb hatvánnyal, gyöktelenítés).</li>
+    <li><strong>„$1^\infty = 1$”.</strong> Az $\left(1 + \frac1n\right)^n$ példája mutatja, hogy nem.</li>
+    <li><strong>Hányadosszabály $0$-hoz tartó nevezővel.</strong> A szabály csak $B \ne 0$ esetén alkalmazható.</li>
+    <li><strong>Az $N$ nem függhet $n$-től.</strong> „Legyen $N = n + 1$” értelmetlen: az $N$-et $\varepsilon$ ismeretében, de <em>minden</em> $n$ előtt kell rögzíteni.</li>
+    <li><strong>Rekurzív sorozatnál az egyenlet a konvergencia bizonyítása nélkül</strong> (lásd fent: $a_{n+1} = 2a_n$).</li>
+  </ul>
+</div>
+
+<h2>Feladatok</h2>
+
+<div class="exercise" data-difficulty="1">
+  <p>Melyik állítás jelenti pontosan azt, hogy $\lim\limits_{n\to\infty} a_n = A$?</p>
+  <ul class="mc">
+    <li>$\exists N\ \forall \varepsilon \gt 0\ \forall n \gt N\colon\ \abs{a_n - A} \lt \varepsilon$</li>
+    <li data-correct>$\forall \varepsilon \gt 0\ \exists N\ \forall n \gt N\colon\ \abs{a_n - A} \lt \varepsilon$</li>
+    <li>$\forall \varepsilon \gt 0\ \exists n\colon\ \abs{a_n - A} \lt \varepsilon$</li>
+    <li>$\forall n\colon\ \abs{a_{n+1} - A} \lt \abs{a_n - A}$</li>
+  </ul>
+  <details class="solution">
+    <p>A második a definíció. A többi:</p>
+    <ul>
+      <li>Az első (felcserélt kvantorok) azt jelenti, hogy a sorozat egy indextől kezdve <em>állandóan</em> $A$; az $\frac1n \to 0$ erre ellenpélda (konvergens, de nem teljesíti).</li>
+      <li>A harmadik csak azt mondja, hogy van $A$-hoz tetszőlegesen közeli tag. A $0, 1, 0, 1, \ldots$ sorozat $A = 0$-val teljesíti, pedig divergens.</li>
+      <li>A negyedik az „egyre közelebb kerül” megfogalmazása. Az $1 + \frac1n$ sorozat $A = 0$-val teljesíti, pedig nem a $0$-hoz tart.</li>
+    </ul>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="1">
+  <p>Számítsd ki: $\displaystyle\lim_{n\to\infty}\frac{5 - 2n^2}{4n^2 + 3n}$.</p>
+  <div class="check" data-answer="-1/2"></div>
+  <details class="hint"><p>Oszd el a számlálót és a nevezőt $n^2$-tel!</p></details>
+  <details class="solution">
+    <p>$n^2$-tel osztva:
+    $$\frac{5 - 2n^2}{4n^2 + 3n} = \frac{\frac{5}{n^2} - 2}{4 + \frac{3}{n}} \to \frac{0 - 2}{4 + 0} = -\frac12.$$
+    (Ellenőrzés a polinomok hányadosáról szóló tétellel: azonos fokszám, a főegyütthatók hányadosa $\frac{-2}{4}$.)</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="1">
+  <p>Az $a_n = \dfrac{3n-1}{n+2}$ sorozat határértéke $3$. Melyik az a legkisebb $n$, amelytől kezdve (azt is beleértve) minden tagra $\abs{a_n - 3} \lt 0{,}01$?</p>
+  <div class="check" data-answer="699" data-label="$n=$"></div>
+  <details class="solution">
+    <p>$\abs{a_n - 3} = \abs{\frac{3n - 1 - 3n - 6}{n+2}} = \frac{7}{n+2}$. A $\frac{7}{n+2} \lt 0{,}01$ egyenlőtlenség ekvivalens azzal, hogy $n + 2 \gt 700$, azaz $n \gt 698$. Mivel $\frac{7}{n+2}$ csökkenő, ha egy tagra teljesül, minden későbbire is. A legkisebb ilyen $n$ tehát $699$ (a $698$. tagra $\frac{7}{700} = 0{,}01$, ami nem kisebb $0{,}01$-nél). A legkisebb küszöbindex így $N = 698$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="1">
+  <p>Jelöld meg az összes konvergens sorozatot!</p>
+  <ul class="mc">
+    <li data-correct>$\dfrac{(-1)^n}{n}$</li>
+    <li>$(-1)^n$</li>
+    <li data-correct>$\dfrac{n}{n+1}$</li>
+    <li>$\sqrt{n}$</li>
+    <li data-correct>$0{,}9^n$</li>
+    <li>$(-1{,}1)^n$</li>
+    <li data-correct>$\left(1 + \dfrac1n\right)^n$</li>
+  </ul>
+  <details class="solution">
+    <ul>
+      <li>$\frac{(-1)^n}{n} \to 0$: nullsorozat ($\frac1n$) és korlátos sorozat szorzata.</li>
+      <li>$(-1)^n$: korlátos, de divergens (bizonyítottuk).</li>
+      <li>$\frac{n}{n+1} = \frac{1}{1 + 1/n} \to 1$.</li>
+      <li>$\sqrt n \to +\infty$, tehát divergens.</li>
+      <li>$0{,}9^n \to 0$, mert $\abs{0{,}9} \lt 1$.</li>
+      <li>$(-1{,}1)^n$: $q \le -1$, nem korlátos, divergens.</li>
+      <li>$\left(1 + \frac1n\right)^n \to e$: monoton növő és korlátos.</li>
+    </ul>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Melyik állítás igaz minden sorozatra? (Több is lehet.)</p>
+  <ul class="mc">
+    <li data-correct>Ha $(a_n)$ konvergens, akkor korlátos.</li>
+    <li>Ha $(a_n)$ korlátos, akkor konvergens.</li>
+    <li>Ha $a_n b_n \to 0$, akkor $a_n \to 0$ vagy $b_n \to 0$.</li>
+    <li>Ha $a_n \to A$ és minden $n$-re $a_n \gt 0$, akkor $A \gt 0$.</li>
+    <li data-correct>Ha $(a_n)$ és $(a_n + b_n)$ konvergens, akkor $(b_n)$ is konvergens.</li>
+    <li>Ha $a_n \to +\infty$ és $b_n \to +\infty$, akkor $a_n - b_n \to 0$.</li>
+  </ul>
+  <details class="solution">
+    <ul>
+      <li>Igaz: ezt tételként bizonyítottuk.</li>
+      <li>Hamis: $(-1)^n$ korlátos és divergens.</li>
+      <li>Hamis: $a_n = 1, 0, 1, 0, \ldots$ és $b_n = 0, 1, 0, 1, \ldots$ szorzata állandóan $0$, de egyik sem konvergens.</li>
+      <li>Hamis: $a_n = \frac1n \gt 0$, de a határérték $0$. Csak $A \ge 0$ következik.</li>
+      <li>Igaz: $b_n = (a_n + b_n) - a_n$ két konvergens sorozat különbsége.</li>
+      <li>Hamis: $a_n = n + 1$, $b_n = n$ esetén a különbség $1$; ez $\infty - \infty$ határozatlan alak.</li>
+    </ul>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="bizonyítás">
+  <p>A definíció alapján bizonyítsd be, hogy $\displaystyle\lim_{n\to\infty}\frac{2n^2+1}{n^2+n} = 2$, és adj meg egy (nem feltétlenül a legkisebb) küszöbindexet tetszőleges $\varepsilon \gt 0$-hoz!</p>
+  <details class="hint"><p>Hozd közös nevezőre $a_n - 2$-t, majd becsüld felülről egy egyszerűbb törttel!</p></details>
+  <details class="solution">
+    <p>Közös nevezőre hozva:
+    $$\begin{aligned}\abs{a_n - 2} &= \abs{\frac{2n^2 + 1 - 2n^2 - 2n}{n^2+n}}\\ &= \frac{2n - 1}{n^2 + n}.\end{aligned}$$
+    (Itt $2n - 1 \gt 0$.) Becsüljük: a számlálót növelve ($2n - 1 \lt 2n$) és a nevezőt csökkentve ($n^2 + n \gt n^2$) a tört nő:
+    $$\frac{2n-1}{n^2+n} \lt \frac{2n}{n^2} = \frac{2}{n}.$$
+    Adott $\varepsilon \gt 0$-hoz válasszunk egy $N \ge \frac{2}{\varepsilon}$ természetes számot. Ha $n \gt N$, akkor $\frac2n \lt \varepsilon$, így $\abs{a_n - 2} \lt \frac2n \lt \varepsilon$. Ezzel a határértéket igazoltuk, és $N(\varepsilon) = \frac2\varepsilon$ (felfelé kerekítve) jó küszöbindex.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="bizonyítás">
+  <p>A definíció alapján bizonyítsd be, hogy $\displaystyle\lim_{n\to\infty}\frac{n^2+1}{n+5} = +\infty$, és adj meg tetszőleges $K$-hoz egy megfelelő $N(K)$ küszöbindexet!</p>
+  <details class="hint"><p>Becsüld a törtet <em>alulról</em> egy egyszerűbb kifejezéssel: a számlálót csökkentsd, a nevezőt növeld! Mikor igaz, hogy $n + 5 \le 2n$?</p></details>
+  <details class="solution">
+    <p>A számlálót csökkentve ($n^2 + 1 \gt n^2$) a tört csökken. Ha $n \ge 5$, akkor $n + 5 \le 2n$, így a nevezőt növelve a tört tovább csökken:
+    $$\frac{n^2+1}{n+5} \gt \frac{n^2}{n+5} \ge \frac{n^2}{2n} = \frac{n}{2}.$$
+    Adott $K$-hoz válasszunk egy $N \ge \max(5;\,2K)$ természetes számot. Ha $n \gt N$, akkor $n \ge 5$ miatt érvényes a becslés, és $n \gt 2K$ miatt
+    $$\frac{n^2+1}{n+5} \gt \frac n2 \gt K.$$
+    Ezzel a definíció feltételét igazoltuk: $N(K) = \max(5;\,2K)$ (felfelé kerekítve) jó küszöbindex.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="bizonyítás">
+  <p>Bizonyítsd be, hogy az $a_n = (-1)^n\cdot\dfrac{n}{n+1}$ sorozat divergens!</p>
+  <details class="hint"><p>Kövesd a $(-1)^n$ sorozatra adott bizonyítást! Mekkora legalább a páros indexű tagok és mekkora legfeljebb a páratlan indexű tagok értéke?</p></details>
+  <details class="solution">
+    <p>Először becsüljük a tagokat. Páros $n \ge 2$ esetén
+    $$a_n = \frac{n}{n+1} = 1 - \frac{1}{n+1} \ge 1 - \frac13 = \frac23,$$
+    páratlan $m \ge 1$ esetén pedig
+    $$a_m = -\frac{m}{m+1} = -1 + \frac{1}{m+1} \le -\frac12.$$
+    Így bármely páros $n$ és páratlan $m$ esetén
+    $$a_n - a_m \ge \frac23 + \frac12 = \frac76 \gt 1.$$</p>
+    <p>Indirekt: tegyük fel, hogy $a_n \to A$. Az $\varepsilon = \frac12$ hibahatárhoz van olyan $N$, hogy minden $n \gt N$ esetén $\abs{a_n - A} \lt \frac12$. Vegyünk egy $N$-nél nagyobb páros $n$ és páratlan $m$ sorszámot! A háromszög-egyenlőtlenséggel
+    $$\begin{aligned}a_n - a_m &= (a_n - A) + (A - a_m)\\ &\le \abs{a_n - A} + \abs{A - a_m}\\ &\lt \tfrac12 + \tfrac12 = 1,\end{aligned}$$
+    ami ellentmond az $a_n - a_m \gt 1$ becslésnek. Tehát egyetlen $A$ sem határértéke a sorozatnak: a sorozat divergens. (Szemléletesen: a páros tagok $\frac23$ fölött, a páratlanok $-\frac12$ alatt vannak, ezek nem férnek bele egyszerre egy $1$ szélességű sávba.)</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Számítsd ki: $\displaystyle\lim_{n\to\infty}\frac{2^{n+1} + 3^n}{3^{n+1} - 2^n}$.</p>
+  <div class="check" data-answer="1/3"></div>
+  <details class="solution">
+    <p>Osszunk $3^n$-nel:
+    $$\frac{2^{n+1} + 3^n}{3^{n+1} - 2^n} = \frac{2\left(\frac23\right)^n + 1}{3 - \left(\frac23\right)^n}.$$
+    Mivel $\left(\frac23\right)^n \to 0$, a számláló $1$-hez, a nevező $3$-hoz tart, a határérték $\frac13$. (A nevező pozitív, mert $3^{n+1} \gt 3^n \gt 2^n$.)</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Számítsd ki: $\displaystyle\lim_{n\to\infty}\left(\sqrt{n^2+3n} - \sqrt{n^2-n}\right)$.</p>
+  <div class="check" data-answer="2"></div>
+  <details class="hint"><p>Bővíts a két gyök összegével!</p></details>
+  <details class="solution">
+    <p>A két gyök összegével bővítve:
+    $$\begin{aligned}&\sqrt{n^2+3n} - \sqrt{n^2-n} =\\ &= \frac{(n^2 + 3n) - (n^2 - n)}{\sqrt{n^2+3n} + \sqrt{n^2-n}}\\ &= \frac{4n}{\sqrt{n^2+3n} + \sqrt{n^2-n}}.\end{aligned}$$
+    $n$-nel osztva (a gyök alatt $n^2$-tel):
+    $$\frac{4}{\sqrt{1 + \frac3n} + \sqrt{1 - \frac1n}}.$$
+    A két gyök $1$-hez tart: $\abs{\sqrt{1 + x} - 1} = \frac{\abs x}{\sqrt{1+x} + 1} \le \abs{x}$, ha $x \ge -1$, és itt $x = \frac3n$ ill. $x = -\frac1n$ nullsorozat. A határérték így $\frac{4}{1 + 1} = 2$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Számítsd ki a rendőr-elvvel:
+  $$\lim_{n\to\infty} s_n,\quad\text{ahol}$$
+  $$\begin{aligned}s_n = {}&\frac{1}{\sqrt{n^2+1}} + \frac{1}{\sqrt{n^2+2}} +{}\\ &+ \ldots + \frac{1}{\sqrt{n^2+n}}.\end{aligned}$$</p>
+  <div class="check" data-answer="1"></div>
+  <details class="solution">
+    <p>Az összeg $n$ tagú, a legkisebb tag $\frac{1}{\sqrt{n^2+n}}$, a legnagyobb $\frac{1}{\sqrt{n^2+1}}$. Így
+    $$\frac{n}{\sqrt{n^2+n}} \le s_n \le \frac{n}{\sqrt{n^2+1}}.$$
+    $n$-nel osztva a bal oldal $\frac{1}{\sqrt{1 + 1/n}}$, a jobb oldal $\frac{1}{\sqrt{1 + 1/n^2}}$; mindkettő $1$-hez tart (a gyökök $1$-hez tartanak, mint az előző feladatban). A rendőr-elv szerint $s_n \to 1$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="bizonyítás">
+  <p>Bizonyítsd be, hogy $\displaystyle\lim_{n\to\infty}\frac{n}{2^n} = 0$!</p>
+  <details class="hint"><p>Először lásd be teljes indukcióval, hogy $n \ge 4$ esetén $2^n \ge n^2$.</p></details>
+  <details class="solution">
+    <p><em>Segédállítás: $n \ge 4$ esetén $2^n \ge n^2$.</em> $n = 4$-re $16 \ge 16$. Ha $2^n \ge n^2$ valamely $n \ge 4$-re, akkor
+    $$2^{n+1} = 2\cdot 2^n \ge 2n^2 \ge (n+1)^2,$$
+    ahol az utolsó lépés $n^2 \ge 2n + 1$, ami $n \ge 3$-ra igaz ($n^2 - 2n - 1 = (n-1)^2 - 2 \ge 2 \gt 0$).</p>
+    <p><em>A határérték.</em> $n \ge 4$-re $0 \lt \frac{n}{2^n} \le \frac{n}{n^2} = \frac1n$, és $\frac1n \to 0$. A rendőr-elv szerint $\frac{n}{2^n} \to 0$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Számítsd ki: $\displaystyle\lim_{n\to\infty}\left(1 - \frac1n\right)^n$. (Az $e$ számot <code>e</code>-vel írhatod.)</p>
+  <div class="check" data-answer="1/e" data-tol="1e-4"></div>
+  <details class="hint"><p>$1 - \frac1n = \frac{n-1}{n}$, ennek a reciproka $1 + \frac{1}{n-1}$.</p></details>
+  <details class="solution">
+    <p>$n \ge 2$-re
+    $$\left(1 - \frac1n\right)^n = \left(\frac{n-1}{n}\right)^n = \frac{1}{\left(1 + \frac{1}{n-1}\right)^n}.$$
+    A nevező:
+    $$\left(1 + \tfrac1{n-1}\right)^{n} = \left(1 + \tfrac{1}{n-1}\right)^{n-1}\cdot\left(1 + \tfrac1{n-1}\right).$$
+    Az első tényező az $a_{n-1}$ eltolt sorozat, ez $e$-hez tart, a második $1$-hez. A nevező tehát $e \ne 0$-hoz tart, a hányadosszabály szerint a határérték $\frac1e \approx 0{,}3679$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Legyen $a_1 = 0$ és $a_{n+1} = \sqrt{6 + a_n}$. Bizonyítsd be, hogy a sorozat konvergens, és számítsd ki a határértékét!</p>
+  <div class="check" data-answer="3"></div>
+  <details class="solution">
+    <p><em>Korlátosság: $0 \le a_n \lt 3$.</em> Indukcióval: $a_1 = 0$. Ha $0 \le a_n \lt 3$, akkor $6 \le 6 + a_n \lt 9$, így $0 \le \sqrt6 \le a_{n+1} \lt 3$.</p>
+    <p><em>Monotonitás.</em> A tagok nemnegatívak, ezért $a_{n+1} \gt a_n \iff 6 + a_n \gt a_n^2 \iff (3 - a_n)(2 + a_n) \gt 0$, ami igaz, mert $a_n \lt 3$ és $a_n \ge 0$. A sorozat szigorúan monoton növő.</p>
+    <p><em>Konvergencia és határérték.</em> Monoton növő és felülről korlátos, tehát konvergens; legyen $L = \lim a_n$, ekkor $L \ge 0$. Az $a_{n+1}^2 = 6 + a_n$ egyenlőségben határértéket véve $L^2 = 6 + L$, azaz $(L - 3)(L + 2) = 0$. Mivel $L \ge 0$, $L = 3$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="bizonyítás">
+  <p>Bizonyítsd be, hogy ha $a_n \ge 0$ minden $n$-re és $a_n \to A$, akkor $\sqrt{a_n} \to \sqrt{A}$!</p>
+  <details class="hint"><p>Válaszd szét az $A = 0$ és az $A \gt 0$ esetet; az utóbbiban bővíts $\sqrt{a_n} + \sqrt{A}$-val.</p></details>
+  <details class="solution">
+    <p>A rendezési lemma szerint $A \ge 0$.</p>
+    <p><em>$A = 0$.</em> Adott $\varepsilon \gt 0$-hoz az $\varepsilon^2$ hibahatárhoz van olyan $N$, hogy $n \gt N$ esetén $0 \le a_n \lt \varepsilon^2$, így $0 \le \sqrt{a_n} \lt \varepsilon$.</p>
+    <p><em>$A \gt 0$.</em> Ekkor
+    $$\abs{\sqrt{a_n} - \sqrt A} = \frac{\abs{a_n - A}}{\sqrt{a_n} + \sqrt{A}} \le \frac{\abs{a_n - A}}{\sqrt A}.$$
+    A jobb oldal egy állandó és egy nullsorozat szorzata, tehát $0$-hoz tart; a rendőr-elv szerint $\sqrt{a_n} - \sqrt A \to 0$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="3">
+  <p>Számítsd ki: $\displaystyle\lim_{n\to\infty}\sqrt[n]{2^n + 3^n + 5^n}$.</p>
+  <div class="check" data-answer="5"></div>
+  <details class="hint"><p>Fogd közre a gyök alatti összeget $5^n$ és $3\cdot 5^n$ között!</p></details>
+  <details class="solution">
+    <p>Mivel $5^n \le 2^n + 3^n + 5^n \le 3\cdot 5^n$, és az $n$-edik gyökvonás a nemnegatív számok körében megőrzi a rendezést,
+    $$5 \le \sqrt[n]{2^n + 3^n + 5^n} \le 5\sqrt[n]{3}.$$
+    A kidolgozott példa szerint $\sqrt[n]{3} \to 1$, így a jobb oldal $5$-höz tart; a bal oldal állandó $5$. A rendőr-elv szerint a határérték $5$. (Általában: az ilyen összegben a legnagyobb alap „győz”.)</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="bizonyítás">
+  <p>Bizonyítsd be, hogy $\displaystyle\lim_{n\to\infty}\sqrt[n]{n} = 1$!</p>
+  <details class="hint"><p>Írd fel $n$-et $n$ tényező szorzataként: $\sqrt n\cdot\sqrt n\cdot 1\cdots 1$, és alkalmazd a számtani–mértani egyenlőtlenséget!</p></details>
+  <details class="solution">
+    <p>Legyen $n \ge 2$. Az $n$ darab szám: kétszer $\sqrt n$ és $(n-2)$-szer $1$. Szorzatuk $n$, így a számtani–mértani egyenlőtlenség szerint
+    $$\begin{aligned}\sqrt[n]{n} &\le \frac{2\sqrt n + (n - 2)}{n}\\ &= 1 + \frac{2}{\sqrt n} - \frac2n \lt 1 + \frac{2}{\sqrt n}.\end{aligned}$$
+    Másrészt $n \ge 1$ miatt $\sqrt[n]{n} \ge 1$. Tehát
+    $$1 \le \sqrt[n]{n} \lt 1 + \frac{2}{\sqrt n},$$
+    és $\frac{2}{\sqrt n} \to 0$ (mert $\frac{1}{\sqrt n} \to 0$). A rendőr-elv szerint $\sqrt[n]{n} \to 1$.</p>
+    <p><em>Megjegyzés:</em> itt a Bernoulli-egyenlőtlenség, amely a $\sqrt[n]{a}$-nál működött, nem elég: $n = (1 + x_n)^n \ge 1 + n x_n$-ből csak $x_n \le \frac{n-1}{n} \lt 1$ következne. A számtani–mértani trükk finomabb becslést ad.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="3">
+  <p>Legyen $a_1 = 2$ és $a_{n+1} = \dfrac{a_n}{2} + \dfrac{1}{a_n}$. Mutasd meg, hogy a sorozat konvergens, és számítsd ki a határértékét! (Gyökös alakban <code>sqrt(…)</code>-ként írhatod be.)</p>
+  <div class="check" data-answer="sqrt(2)" data-tol="1e-6"></div>
+  <details class="hint"><p>A számtani–mértani egyenlőtlenség az $a_n$ és $\frac{2}{a_n}$ számokra alsó korlátot ad.</p></details>
+  <details class="solution">
+    <p><em>Pozitivitás:</em> indukcióval minden tag pozitív ($a_1 = 2$, és pozitív számból a képlet pozitívat ad).</p>
+    <p><em>Alsó korlát.</em> $a_{n+1} = \dfrac{a_n + \frac{2}{a_n}}{2}$ az $a_n$ és $\frac2{a_n}$ számtani közepe, így legalább a mértani közepük:
+    $$a_{n+1} \ge \sqrt{a_n\cdot\frac{2}{a_n}} = \sqrt2.$$
+    Tehát $a_n \ge \sqrt2$ minden $n \ge 2$-re, és $a_1 = 2 \ge \sqrt 2$ is.</p>
+    <p><em>Monotonitás.</em> $$a_{n+1} - a_n = \frac{1}{a_n} - \frac{a_n}{2} = \frac{2 - a_n^2}{2a_n} \le 0,$$ mert $a_n^2 \ge 2$. A sorozat monoton csökkenő.</p>
+    <p><em>Határérték.</em> Monoton csökkenő és alulról korlátos, tehát konvergens; $L = \lim a_n \ge \sqrt2 \gt 0$. Mivel $L \ne 0$, a hányadosszabály alkalmazható: a rekurzióban határértéket véve $L = \frac{L}{2} + \frac{1}{L}$, azaz $L^2 = 2$, és $L \gt 0$ miatt $L = \sqrt2$.</p>
+    <p><em>Érdekesség:</em> a tagok $2;\ \frac32;\ \frac{17}{12};\ \frac{577}{408};\ \ldots$ – mind racionálisak, és a negyedik tag eltérése $\sqrt2$-től már kisebb, mint $3\cdot 10^{-6}$ ($\frac{577}{408} \approx 1{,}414\,216$, $\sqrt 2 \approx 1{,}414\,214$). Ez újabb példa arra, hogy racionális számok monoton korlátos sorozatának határértéke lehet irracionális.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="bizonyítás">
+  <p>Bizonyítsd be, hogy ha $a_n \to A$, akkor a tagok számtani közepei is $A$-hoz tartanak:
+  $$\frac{a_1 + a_2 + \ldots + a_n}{n} \to A.$$
+  Igaz-e a megfordítás?</p>
+  <details class="hint"><p>Bontsd az összeget két részre: az első $N_1$ tagra (ezek eltérése $A$-tól egy rögzített szám) és a többire (ezek már közel vannak $A$-hoz).</p></details>
+  <details class="solution">
+    <p>Legyen $\varepsilon \gt 0$, és $N_1$ olyan, hogy $k \gt N_1$ esetén $\abs{a_k - A} \lt \frac\varepsilon2$. Jelölje $S = \abs{a_1 - A} + \ldots + \abs{a_{N_1} - A}$ (ez egy rögzített szám). Ha $n \gt N_1$, akkor a háromszög-egyenlőtlenséggel
+    $$\begin{aligned}
+    &\abs{\frac{a_1 + \ldots + a_n}{n} - A} =\\
+    &\quad= \abs{\frac{(a_1 - A) + \ldots + (a_n - A)}{n}}\\
+    &\quad\lt \frac{S}{n} + \frac{(n - N_1)\cdot\frac\varepsilon2}{n}\\
+    &\quad\le \frac{S}{n} + \frac\varepsilon2.
+    \end{aligned}$$
+    Válasszunk olyan $N \ge N_1$-et, amelyre $N \ge \frac{2S}{\varepsilon}$. Ekkor $n \gt N$ esetén $\frac{S}{n} \lt \frac\varepsilon2$, így az eltérés kisebb $\varepsilon$-nál.</p>
+    <p><em>A megfordítás hamis:</em> az $a_n = (-1)^n$ sorozat divergens, de számtani közepei $-\frac1n$ vagy $0$ (páratlan, illetve páros $n$-re), ezek $0$-hoz tartanak.</p>
+  </details>
+</div>
+
+<div class="box summary">
+  <ul>
+    <li>$\lim a_n = A$ jelentése: $\forall \varepsilon \gt 0\ \exists N\ \forall n \gt N\colon \abs{a_n - A} \lt \varepsilon$ – minden $\varepsilon$-sávon kívül csak véges sok tag van. A kvantorok sorrendje lényeges: $N$ függhet $\varepsilon$-tól.</li>
+    <li>$a_n \to +\infty$: $\forall K\ \exists N\ \forall n \gt N\colon a_n \gt K$. Ami nem konvergens, az divergens (a végtelenbe tartó sorozatok is).</li>
+    <li>A határérték egyértelmű; konvergens sorozat korlátos (de korlátos sorozat nem feltétlenül konvergens). A $\le$ reláció öröklődik a határértékre, a $\lt$ nem.</li>
+    <li>Műveletek: összeg, különbség, szorzat, hányados (ha $B \ne 0$) határértéke a határértékek összege, …, hányadosa. Nullsorozat szorozva korlátos sorozattal nullsorozat. Határozatlan alakok: $\infty - \infty$, $0\cdot\infty$, $\frac\infty\infty$, $\frac00$, $1^\infty$.</li>
+    <li>Polinomok hányadosánál osszunk a nevező legnagyobb hatványával; gyökös különbségnél bővítsünk a konjugálttal; $q^n$ alakú tagoknál osszunk a legnagyobb alapú hatvánnyal.</li>
+    <li>Rendőr-elv: $a_n \le c_n \le b_n$, $a_n \to A$, $b_n \to A$ $\Rightarrow$ $c_n \to A$. Nevezetes határértékek: $q^n \to 0$, ha $\abs q \lt 1$ (Bernoulli-egyenlőtlenséggel); $\sqrt[n]{a} \to 1$ ($a \gt 0$); $\sqrt[n]{n} \to 1$.</li>
+    <li>Monoton és korlátos sorozat konvergens (a valós számok teljességéből: növő sorozat határértéke a legkisebb felső korlátja). Rekurzív sorozatnál: előbb monotonitás és korlátosság, utána a határérték-egyenlet.</li>
+    <li>$\left(1 + \frac1n\right)^n$ szigorúan nő, $\left(1 + \frac1n\right)^{n+1}$ szigorúan csökken (mindkettő a számtani–mértani egyenlőtlenségből), közös határértékük $e \approx 2{,}718\,28$, és $\left(1 + \frac1n\right)^n \lt e \lt \left(1 + \frac1n\right)^{n+1}$.</li>
+  </ul>
+</div>
+
+</main>
+</body>
+</html>

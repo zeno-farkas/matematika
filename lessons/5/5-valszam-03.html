@@ -1,0 +1,827 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Valószínűségi változó és várható érték</title>
+<link rel="stylesheet" href="../../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../vendor/jsxgraph/jsxgraph.css">
+<link rel="stylesheet" href="../../assets/css/main.css">
+<script defer src="../../vendor/katex/katex.min.js"></script>
+<script defer src="../../vendor/katex/contrib/auto-render.min.js"></script>
+<script defer src="../../vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../../curriculum/curriculum.js"></script>
+<script defer src="../../assets/js/app.js"></script>
+</head>
+<body data-lesson="5-valszam-03">
+<main class="lesson">
+
+<h1>Valószínűségi változó és várható érték</h1>
+<p class="lead">Sok véletlen kísérletnek egy szám a „végeredménye”: a dobott pontszám, a találatok száma, a kifizetett nyeremény. Ebben a leckében ezeket a véletlentől függő számokat, a valószínűségi változókat vizsgáljuk. Megadjuk az eloszlásukat, kiszámoljuk a várható értéküket és a szórásukat, és levezetjük a binomiális eloszlás várható értékét. Végül eldöntjük, igazságos-e egy szerencsejáték, és megnézzük, hogyan számol egy biztosító.</p>
+
+<h2>Miért érdekes?</h2>
+<p>Egy jótékonysági vásáron ezt a játékot kínálják: $200$&nbsp;Ft-ért egyszer dobhatsz egy szabályos dobókockával. Hatos dobásért $600$&nbsp;Ft-ot, ötösért $300$&nbsp;Ft-ot fizetnek, más dobásért semmit. Megéri játszani?</p>
+<p>Egyetlen játékban nyerhetsz is, veszíthetsz is, ezért egyetlen dobás alapján nem lehet válaszolni. Gondoljunk inkább arra, mi történik, ha sokan, sokszor játszanak! $600$ játékban nagyjából $100$-szor jön hatos, $100$-szor ötös, és $400$-szor más szám. A szervezők ekkor $600 \cdot 200 = 120\,000$&nbsp;Ft-ot szednek be, és körülbelül
+$$100 \cdot 600 + 100 \cdot 300 = 90\,000 \text{ Ft-ot}$$
+fizetnek ki. Egy játékra tehát átlagosan $150$&nbsp;Ft kifizetés jut, vagyis a játékos játékonként átlagosan $50$&nbsp;Ft-ot veszít.</p>
+<p>Ez a „játékonként átlagosan” szám a lecke főszereplője, a <strong>várható érték</strong>. Most pontosan megfogalmazzuk, mit jelent, megnézzük, miért jó az előbbi számolás, és azt is, mennyire lehet rá hagyatkozni.</p>
+
+<h2>A valószínűségi változó</h2>
+<p>Egy szabályos kocka dobásánál az eseménytér $\Omega = \{1;\ 2;\ 3;\ 4;\ 5;\ 6\}$, és a kimenetel maga is egy szám. Dobjunk fel viszont három érmét egymás után! Most az eseménytér elemei fej–írás sorozatok (F a fej, I az írás):
+$$\Omega = \{\text{FFF},\ \text{FFI},\ \text{FIF},\ \text{IFF},\ \text{FII},\ \text{IFI},\ \text{IIF},\ \text{III}\}.$$
+Ezek nem számok. Ha viszont azt kérdezzük, <em>hány fejet</em> dobtunk, akkor minden kimenetelhez egy számot rendelünk: az $\text{FIF}$-hez a $2$-t, a $\text{III}$-hez a $0$-t. Ez egy függvény, amelynek értelmezési tartománya az eseménytér.</p>
+
+<div class="box def" data-title="valószínűségi változó">
+  <p>Legyen $\Omega$ egy véletlen kísérlet eseménytere. <strong>Valószínűségi változónak</strong> nevezünk minden olyan $X$ függvényt, amely $\Omega$ minden $\omega$ elemi eseményéhez egy $X(\omega)$ valós számot rendel:
+  $$X\colon \Omega \to \R.$$
+  Ha $x$ egy valós szám, akkor $\{X = x\}$ jelöli azt az eseményt, hogy $X$ értéke $x$:
+  $$\{X = x\} = \{\omega \in \Omega : X(\omega) = x\}.$$
+  Ennek valószínűségét röviden $\P(X = x)$-szel jelöljük. Ugyanígy értelmezzük az $\{X \le x\}$, $\{X \gt x\}$ stb. eseményeket is.</p>
+</div>
+
+<p>A valószínűségi változókat általában nagy betűkkel jelöljük ($X$, $Y$, $Z$, $S$), az értékeiket kis betűkkel ($x$, $x_i$, $k$).</p>
+
+<figure class="svg">
+  <svg viewBox="0 0 420 272" role="img" aria-label="A három érmedobás nyolc kimenetele nyilakkal a fejek számához: 0, 1, 2 vagy 3">
+    <defs>
+      <marker id="vv-ah-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--blue)"/></marker>
+      <marker id="vv-ah-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--green)"/></marker>
+      <marker id="vv-ah-o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--orange)"/></marker>
+      <marker id="vv-ah-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--red)"/></marker>
+    </defs>
+    <rect x="20" y="12" width="140" height="252" rx="16" fill="var(--def-soft)" stroke="currentColor" stroke-width="1.5"/>
+    <text x="38" y="38" font-size="18" fill="currentColor">Ω</text>
+    <g font-size="15" fill="currentColor" text-anchor="middle" font-family="monospace">
+      <text x="104" y="44">III</text>
+      <text x="104" y="88">FII</text><text x="104" y="110">IFI</text><text x="104" y="132">IIF</text>
+      <text x="104" y="176">FFI</text><text x="104" y="198">FIF</text><text x="104" y="220">IFF</text>
+      <text x="104" y="254">FFF</text>
+    </g>
+    <g stroke-width="1.6" fill="none">
+      <line x1="132" y1="39" x2="290" y2="39" stroke="var(--blue)" marker-end="url(#vv-ah-b)"/>
+      <line x1="132" y1="83" x2="290" y2="105" stroke="var(--green)" marker-end="url(#vv-ah-g)"/>
+      <line x1="132" y1="105" x2="290" y2="107" stroke="var(--green)" marker-end="url(#vv-ah-g)"/>
+      <line x1="132" y1="127" x2="290" y2="109" stroke="var(--green)" marker-end="url(#vv-ah-g)"/>
+      <line x1="132" y1="171" x2="290" y2="193" stroke="var(--orange)" marker-end="url(#vv-ah-o)"/>
+      <line x1="132" y1="193" x2="290" y2="195" stroke="var(--orange)" marker-end="url(#vv-ah-o)"/>
+      <line x1="132" y1="215" x2="290" y2="197" stroke="var(--orange)" marker-end="url(#vv-ah-o)"/>
+      <line x1="132" y1="249" x2="290" y2="249" stroke="var(--red)" marker-end="url(#vv-ah-r)"/>
+    </g>
+    <line x1="300" y1="28" x2="300" y2="262" stroke="currentColor" stroke-width="1.5"/>
+    <g fill="currentColor"><circle cx="300" cy="39" r="4"/><circle cx="300" cy="107" r="4"/><circle cx="300" cy="195" r="4"/><circle cx="300" cy="249" r="4"/></g>
+    <g font-size="16" fill="currentColor"><text x="312" y="44">0</text><text x="312" y="112">1</text><text x="312" y="200">2</text><text x="312" y="254">3</text></g>
+    <g font-size="15" fill="var(--fg-muted)" text-anchor="middle"><text x="378" y="44">1/8</text><text x="378" y="112">3/8</text><text x="378" y="200">3/8</text><text x="378" y="254">1/8</text></g>
+    <text x="300" y="20" font-size="14" fill="currentColor" text-anchor="middle" font-style="italic">X</text>
+    <text x="378" y="20" font-size="14" fill="var(--fg-muted)" text-anchor="middle">valószínűség</text>
+  </svg>
+  <figcaption>A „fejek száma” valószínűségi változó: minden kimenetelhez egy számot rendel. Az $\{X = 1\}$ esemény a három zöld nyíl kezdőpontjából áll, ezért $\P(X = 1) = \frac38$.</figcaption>
+</figure>
+
+<div class="box note" data-title="függvény, nem „változó”">
+  <p>Az elnevezés kicsit félrevezető: $X$ nem olyan változó, mint egy egyenlet ismeretlenje, hanem függvény. A véletlen a kísérlet kimenetelében van. Amint a kimenetel ismert, $X(\omega)$ egy jól meghatározott szám. Ezért mondhatjuk szemléletesen, hogy a valószínűségi változó egy <em>véletlentől függő szám</em>. Ebben a leckében az eseménytér mindig véges, ezért egy valószínűségi változónak csak véges sok értéke lehet.</p>
+</div>
+
+<div class="box example" data-title="két kocka, sokféle valószínűségi változó">
+  <p>Dobjunk fel egy piros és egy kék kockát! Az eseménytér a $36$ rendezett pár: $(a;\,b)$, ahol $a$ a piros, $b$ a kék kocka dobása. Ugyanezen az eseménytéren sok valószínűségi változó értelmezhető, például:</p>
+  <ul>
+    <li>$S$ a dobott számok összege: $S\big((2;\,5)\big) = 7$;</li>
+    <li>$M$ a nagyobbik dobott szám: $M\big((2;\,5)\big) = 5$;</li>
+    <li>$K$ a dobott számok különbségének abszolút értéke: $K\big((2;\,5)\big) = 3$.</li>
+  </ul>
+  <p>Az $\{S = 7\}$ esemény hat elemi eseményből áll: $(1;\,6)$, $(2;\,5)$, $(3;\,4)$, $(4;\,3)$, $(5;\,2)$, $(6;\,1)$. Így $\P(S = 7) = \frac{6}{36} = \frac16$. Az $\{M \le 2\}$ esemény elemei $(1;\,1)$, $(1;\,2)$, $(2;\,1)$, $(2;\,2)$, tehát $\P(M \le 2) = \frac{4}{36} = \frac19$.</p>
+</div>
+
+<h2>Az eloszlás</h2>
+<p>A gyakorlatban ritkán érdekes, hogy pontosan melyik kimenetel melyik számot kapja. Az viszont fontos, hogy a valószínűségi változó <em>milyen értékeket</em> vesz fel, és <em>mekkora valószínűséggel</em>.</p>
+
+<div class="box def" data-title="eloszlás, eloszlástáblázat">
+  <p>Legyenek az $X$ valószínűségi változó (különböző) lehetséges értékei $x_1, x_2, \dots, x_k$, és legyen $p_i = \P(X = x_i)$. Az $X$ <strong>eloszlása</strong> az $(x_i;\, p_i)$ párok összessége. Táblázatba rendezve ez az <strong>eloszlástáblázat</strong>:</p>
+  <table class="compact">
+    <tbody>
+      <tr><th>$x_i$</th><td>$x_1$</td><td>$x_2$</td><td>$\dots$</td><td>$x_k$</td></tr>
+      <tr><th>$p_i$</th><td>$p_1$</td><td>$p_2$</td><td>$\dots$</td><td>$p_k$</td></tr>
+    </tbody>
+  </table>
+  <p>Az eloszlást oszlopdiagrammal is ábrázolhatjuk: az $x_i$ helyre $p_i$ magasságú oszlopot állítunk.</p>
+</div>
+
+<div class="box thm" data-title="az eloszlás alaptulajdonsága">
+  <p>Bármely eloszlásban $p_i \ge 0$ minden $i$-re, és
+  $$p_1 + p_2 + \dots + p_k = 1.$$</p>
+</div>
+<div class="box proof">
+  <p>A $p_i$ egy esemény valószínűsége, ezért nemnegatív. Az $\{X = x_1\}, \dots, \{X = x_k\}$ események páronként kizárják egymást, hiszen $X$ függvény, és egy kimenetelhez csak egy értéket rendel. Az uniójuk $\Omega$, mert minden kimenetelhez tartozik valamilyen érték, és az az $x_i$-k egyike. Egymást kizáró események uniójának valószínűsége a valószínűségek összege, így
+  $$p_1 + \dots + p_k = \P(\Omega) = 1.$$</p>
+</div>
+
+<p>Ez a tétel jó ellenőrzés: ha egy kiszámolt eloszlásban a valószínűségek összege nem $1$, valahol hibáztunk. Megfordítva, ha $x_1, \dots, x_k$ különböző számok, és a $p_i \ge 0$ számok összege $1$, akkor – ha a $p_i$-k racionálisak – egy egyenlő cikkekre osztott szerencsekerék alkalmas cikkeire írt számokkal könnyű olyan kísérletet készíteni, amelyben egy valószínűségi változónak éppen ez az eloszlása. Ezért a feladatokban sokszor csak az eloszlástáblázatot adjuk meg.</p>
+
+<div class="box example" data-title="nevezetes eloszlások kicsiben">
+  <p><strong>Kockadobás.</strong> A dobott szám eloszlásában minden érték egyformán valószínű:</p>
+  <table class="compact">
+    <tbody>
+      <tr><th>$x_i$</th><td>$1$</td><td>$2$</td><td>$3$</td><td>$4$</td><td>$5$</td><td>$6$</td></tr>
+      <tr><th>$p_i$</th><td>$\frac16$</td><td>$\frac16$</td><td>$\frac16$</td><td>$\frac16$</td><td>$\frac16$</td><td>$\frac16$</td></tr>
+    </tbody>
+  </table>
+  <p><strong>Három érme, a fejek száma.</strong> A $8$ egyenlően valószínű sorozat közül $\binom{3}{k}$ tartalmaz pontosan $k$ fejet (ki kell választani a fejek helyét), így $\P(X = k) = \binom{3}{k} : 8$:</p>
+  <table class="compact">
+    <tbody>
+      <tr><th>$k$</th><td>$0$</td><td>$1$</td><td>$2$</td><td>$3$</td></tr>
+      <tr><th>$\P(X = k)$</th><td>$\frac18$</td><td>$\frac38$</td><td>$\frac38$</td><td>$\frac18$</td></tr>
+    </tbody>
+  </table>
+  <p><strong>Két kocka összege.</strong> A $36$ egyenlően valószínű párból az $s$ összeget adók száma $s = 2$-től $s = 7$-ig egyesével nő $1$-től $6$-ig, utána szimmetrikusan csökken:</p>
+  <table class="compact">
+    <tbody>
+      <tr><th>$s$</th><td>$2$</td><td>$3$</td><td>$4$</td><td>$5$</td><td>$6$</td><td>$7$</td><td>$8$</td><td>$9$</td><td>$10$</td><td>$11$</td><td>$12$</td></tr>
+      <tr><th>$36\cdot p$</th><td>$1$</td><td>$2$</td><td>$3$</td><td>$4$</td><td>$5$</td><td>$6$</td><td>$5$</td><td>$4$</td><td>$3$</td><td>$2$</td><td>$1$</td></tr>
+    </tbody>
+  </table>
+  <p>Ellenőrzés: $1 + 2 + 3 + 4 + 5 + 6 + 5 + 4 + 3 + 2 + 1 = 36$, tehát a valószínűségek összege valóban $1$.</p>
+</div>
+
+<figure class="svg">
+  <svg viewBox="0 0 480 248" role="img" aria-label="A két kocka összegének eloszlása oszlopdiagramon, alatta az alátámasztási pont a 7-nél">
+    <line x1="16" y1="190" x2="464" y2="190" stroke="currentColor" stroke-width="1.5"/>
+    <g fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.5">
+      <rect x="26" y="165" width="28" height="25"/>
+      <rect x="66" y="140" width="28" height="50"/>
+      <rect x="106" y="115" width="28" height="75"/>
+      <rect x="146" y="90" width="28" height="100"/>
+      <rect x="186" y="65" width="28" height="125"/>
+      <rect x="226" y="40" width="28" height="150"/>
+      <rect x="266" y="65" width="28" height="125"/>
+      <rect x="306" y="90" width="28" height="100"/>
+      <rect x="346" y="115" width="28" height="75"/>
+      <rect x="386" y="140" width="28" height="50"/>
+      <rect x="426" y="165" width="28" height="25"/>
+    </g>
+    <g font-size="14" fill="var(--fg-muted)" text-anchor="middle">
+      <text x="40" y="159">1/36</text><text x="80" y="134">2/36</text><text x="120" y="109">3/36</text><text x="160" y="84">4/36</text>
+      <text x="200" y="59">5/36</text><text x="240" y="34">6/36</text><text x="280" y="59">5/36</text><text x="320" y="84">4/36</text>
+      <text x="360" y="109">3/36</text><text x="400" y="134">2/36</text><text x="440" y="159">1/36</text>
+    </g>
+    <g font-size="14" fill="currentColor" text-anchor="middle">
+      <text x="40" y="207">2</text><text x="80" y="207">3</text><text x="120" y="207">4</text><text x="160" y="207">5</text>
+      <text x="200" y="207">6</text><text x="240" y="207">7</text><text x="280" y="207">8</text><text x="320" y="207">9</text>
+      <text x="360" y="207">10</text><text x="400" y="207">11</text><text x="440" y="207">12</text>
+    </g>
+    <polygon points="240,214 229,234 251,234" fill="var(--red)"/>
+    <text x="260" y="231" font-size="15" fill="var(--red)">E(<tspan font-style="italic">S</tspan>) = 7</text>
+    <text x="16" y="20" font-size="14" fill="var(--fg-muted)">P(<tspan font-style="italic">S</tspan> = <tspan font-style="italic">s</tspan>)</text>
+  </svg>
+  <figcaption>A két kocka összegének eloszlása. Ha az oszlopokat súlyoknak képzeljük egy súlytalan rúdon, a rúd a $7$-nél alátámasztva van egyensúlyban: ez lesz a várható érték.</figcaption>
+</figure>
+
+<p>Az előző leckében találkoztunk két fontos eloszlással. Most már valószínűségi változók nyelvén is megfogalmazhatjuk őket.</p>
+<ul>
+  <li><strong>Binomiális eloszlás.</strong> Egy kísérletet $n$-szer, egymástól függetlenül megismétlünk, és minden alkalommal $p$ valószínűséggel következik be egy $A$ esemény (a „siker”). Ha $X$ a sikerek száma, akkor
+  $$\P(X = k) = \binom{n}{k} p^k (1-p)^{n-k},$$
+  ahol $k = 0, 1, \dots, n$.
+  Azt mondjuk, hogy $X$ <em>binomiális eloszlású</em>, $n$ és $p$ paraméterrel. A három érme fejeinek száma ilyen, $n = 3$ és $p = \frac12$ paraméterrel. A binomiális tétel szerint a valószínűségek összege valóban $1$: $\big(p + (1-p)\big)^n = 1^n = 1$.</li>
+  <li><strong>Hipergeometrikus eloszlás.</strong> $N$ tárgy közül $K$ megjelölt. Visszatevés nélkül kihúzunk $n$ tárgyat, és $X$ a kihúzott megjelöltek száma. Ekkor
+  $$\P(X = k) = \frac{\binom{K}{k}\binom{N-K}{n-k}}{\binom{N}{n}}.$$</li>
+</ul>
+
+<h2>A várható érték</h2>
+<h3>Mit várhatunk hosszú távon?</h3>
+<p>Dobjunk egy kockával nagyon sokszor, mondjuk $N$-szer, és jelölje $k_i$, hogy hány dobás lett $i$ ($i = 1, \dots, 6$). A dobott számok átlaga
+$$\begin{aligned}&\frac{1\cdot k_1 + 2\cdot k_2 + \dots + 6\cdot k_6}{N} \\ &\quad = 1\cdot \frac{k_1}{N} + 2\cdot \frac{k_2}{N} + \dots + 6\cdot \frac{k_6}{N}.\end{aligned}$$
+A $\frac{k_i}{N}$ hányadosok relatív gyakoriságok. Tudjuk, hogy sok kísérletnél a relatív gyakoriságok a valószínűségek körül stabilizálódnak, itt $\frac16$ körül. Az átlag ezért nagy $N$ esetén közel lesz ehhez a számhoz:
+$$\begin{aligned}&1\cdot\frac16 + 2\cdot\frac16 + \dots + 6\cdot\frac16 \\ &\quad = \frac{21}{6} = 3{,}5.\end{aligned}$$
+Ugyanez a gondolat bármely $X$ valószínűségi változóra működik: ha $X$ értékeit sok ismétlésben megfigyeljük, az átlaguk az $x_i \cdot \frac{k_i}{N}$ szorzatok összege, és ez közel van az $x_i p_i$ szorzatok összegéhez.</p>
+
+<div class="box def" data-title="várható érték">
+  <p>Ha az $X$ valószínűségi változó lehetséges értékei $x_1, \dots, x_k$, és $p_i = \P(X = x_i)$, akkor $X$ <strong>várható értéke</strong>
+  $$\begin{aligned}\E(X) &= x_1 p_1 + x_2 p_2 + \dots + x_k p_k \\ &= \sum_{i=1}^{k} x_i p_i.\end{aligned}$$
+  Vagyis a várható érték az értékek súlyozott átlaga, ahol a súlyok a valószínűségek.</p>
+</div>
+
+<figure class="geo" data-bbox="-0.13,7.35,1.05,-1.25" data-keepaspect="false" data-ratio="1.45" data-hint="A gombokkal választhatod ki, hány dobást mutasson az ábra. Az „új sorozat” új, véletlen dobássorozatot készít.">
+  <script type="text/geo">
+    const narrow = b.canvasWidth < 480, fs = narrow ? 11 : 14;
+    const T = {fixed: true, highlight: false};
+    const MAX = 1000;
+    let seed = 20261128;
+    const rnd = () => {
+      seed = (seed + 0x6D2B79F5) | 0;
+      let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+    let avg = [];
+    const gen = () => { avg = []; let s = 0; for (let i = 1; i <= MAX; i++) { s += 1 + Math.floor(rnd() * 6); avg.push(s / i); } };
+    gen();
+    let N = 100;
+    const fmt = (x, d) => x.toFixed(d).replace('.', ',');
+    for (let y = 1; y <= 6; y++) {
+      b.create('segment', [[0, y], [1, y]], {strokeColor: C.grid, strokeWidth: 1, ...T});
+      b.create('text', [-0.02, y, String(y)], {anchorX: 'right', anchorY: 'middle', fontSize: fs, strokeColor: C.muted, ...T});
+    }
+    b.create('segment', [[0, 0.75], [1, 0.75]], {strokeColor: C.fg, strokeWidth: 1.5, ...T});
+    for (let j = 0; j <= 4; j++) {
+      const tk = () => Math.round(N * j / 4), tx = () => tk() / N;
+      b.create('segment', [[tx, 0.65], [tx, 0.85]], {strokeColor: C.fg, strokeWidth: 1, ...T});
+      b.create('text', [tx, 0.35, () => String(tk())], {anchorX: 'middle', anchorY: 'middle', fontSize: fs, strokeColor: C.muted, ...T});
+    }
+    b.create('segment', [[0, 3.5], [1, 3.5]], {strokeColor: C.orange, strokeWidth: 2, dash: 2, ...T});
+    b.create('text', [1, 3.8, 'E(X) = 3,5'], {anchorX: 'right', anchorY: 'middle', fontSize: fs, strokeColor: C.orange, cssStyle: 'font-weight:600', ...T});
+    const cur = b.create('curve', [[0], [0]], {strokeColor: C.blue, strokeWidth: 2, ...T});
+    cur.updateDataArray = function () {
+      const X = [], Y = [];
+      for (let i = 1; i <= N; i++) { X.push(i / N); Y.push(avg[i - 1]); }
+      this.dataX = X; this.dataY = Y;
+    };
+    b.create('point', [1, () => avg[N - 1]], {name: '', size: 4, fixed: true, strokeColor: C.blue, fillColor: C.blue, highlight: false, showInfobox: false});
+    b.create('text', [0, 6.9, () => N + ' dobás átlaga: ' + fmt(avg[N - 1], 3) + '   (eltérés a 3,5-től: ' + fmt(Math.abs(avg[N - 1] - 3.5), 3) + ')'],
+      {anchorY: 'middle', fontSize: fs, strokeColor: C.blue, cssStyle: 'font-weight:600', ...T});
+    const unit = b.canvasWidth / 1.18;
+    let x = -0.11;
+    const mk = (label, fn) => {
+      const bt = b.create('button', [x, -0.62, label, () => { fn(); b.update(); }], {fixed: true, fontSize: fs, anchorY: 'middle'});
+      bt.rendNodeButton.className = 'btn';
+      bt.rendNodeButton.style.whiteSpace = 'nowrap';
+      const wpx = bt.rendNodeButton.offsetWidth || (label.length * fs * 0.62 + 30);
+      x += (wpx + (narrow ? 6 : 10)) / unit;
+    };
+    mk(narrow ? '10' : '10 dobás', () => { N = 10; });
+    mk(narrow ? '100' : '100 dobás', () => { N = 100; });
+    mk(narrow ? '1000' : '1000 dobás', () => { N = 1000; });
+    mk(narrow ? 'új sorozat' : 'új sorozat', () => { seed = Math.floor(Math.random() * 2147483647); gen(); });
+  </script>
+  <figcaption>Egy kockadobás-sorozat futó átlaga: a vízszintes tengelyen a dobások sorszáma, a függőlegesen az addigi dobások átlaga áll. Az elején az átlag nagyokat ugrál, később egyre közelebb marad a narancs vonalhoz, a $3{,}5$-hez. Készíts több új sorozatot, és hasonlítsd össze a $10$ és az $1000$ dobás utáni eltérést!</figcaption>
+</figure>
+
+<div class="box note" data-title="a nagy számok törvénye, szemléletesen">
+  <p>Ha egy kísérletet egymástól függetlenül sokszor megismétlünk, akkor az $X$ valószínűségi változó megfigyelt értékeinek átlaga nagy valószínűséggel közel lesz $\E(X)$-hez, és annál közelebb, minél több az ismétlés. Ennek pontos megfogalmazása és bizonyítása túlmegy ezen a leckén. Nekünk most a szemléletes tartalma a fontos: <em>a várható érték a hosszú távú átlag.</em></p>
+  <p>A törvény nem azt mondja, hogy a véletlen eltérések „kiegyenlítődnek”. A kocka nem emlékszik: öt hatos után is $\frac16$ a hatos valószínűsége. Az átlag azért közeledik a várható értékhez, mert a korábbi eltérés egyre több dobás között oszlik szét.</p>
+</div>
+
+<div class="box example" data-title="első várható értékek">
+  <p><strong>Kockadobás.</strong> $\E(X) = (1 + 2 + 3 + 4 + 5 + 6) \cdot \frac16 = 3{,}5$. A várható érték tehát nem feltétlenül lehetséges érték: $3{,}5$-öt soha nem dobunk. A „várható” szó azt jelenti, hogy hosszú távon átlagosan ennyit kapunk.</p>
+  <p><strong>Három érme, a fejek száma.</strong>
+  $$\begin{aligned}\E(X) &= 0\cdot\frac18 + 1\cdot\frac38 + 2\cdot\frac38 + 3\cdot\frac18 \\ &= \frac{12}{8} = 1{,}5.\end{aligned}$$
+  Ez érthető: három dobásból átlagosan a fele fej.</p>
+  <p><strong>Két kocka összege.</strong> A táblázatból
+  $$\begin{aligned}36\cdot\E(S) &= 2\cdot 1 + 3\cdot 2 + 4\cdot 3 + 5\cdot 4 \\ &\quad + 6\cdot 5 + 7\cdot 6 + 8\cdot 5 \\ &\quad + 9\cdot 4 + 10\cdot 3 + 11\cdot 2 \\ &\quad + 12\cdot 1 = 252,\end{aligned}$$
+  így $\E(S) = 252 : 36 = 7$. Számolás nélkül is látszik: az eloszlás szimmetrikus a $7$-re, mert $\P(S = 7 + d) = \P(S = 7 - d)$, így a $7$ fölötti és alatti értékek „kiegyensúlyozzák” egymást.</p>
+</div>
+
+<p>A várható értéket az elemi események szintjén is kiszámolhatjuk. Ez a bizonyításokban és a klasszikus modellben is hasznos.</p>
+
+<div class="box thm" data-title="várható érték elemi eseményenként">
+  <p>Ha $\Omega = \{\omega_1;\ \omega_2;\ \dots;\ \omega_m\}$ véges eseménytér, akkor
+  $$\E(X) = \sum_{j=1}^{m} X(\omega_j)\cdot \P\big(\{\omega_j\}\big).$$</p>
+</div>
+<div class="box proof">
+  <p>Csoportosítsuk a jobb oldal tagjait aszerint, hogy $X(\omega_j)$ melyik $x_i$ értékkel egyenlő! Azok az $\omega_j$-k, amelyekre $X(\omega_j) = x_i$, éppen az $\{X = x_i\}$ esemény elemei. Ezekben a tagokban $X(\omega_j) = x_i$ kiemelhető, és a megmaradó $\P(\{\omega_j\})$ valószínűségek összege $\P(X = x_i) = p_i$, mert az esemény a páronként kizáró $\{\omega_j\}$ elemi eseményekből áll. Minden tag pontosan egy csoportba kerül, így a jobb oldal $x_1 p_1 + \dots + x_k p_k = \E(X)$.</p>
+</div>
+
+<div class="box cor" data-title="a klasszikus modellben">
+  <p>Ha az $\Omega$ eseménytér $m$ eleme egyenlően valószínű, akkor
+  $$\E(X) = \frac{X(\omega_1) + X(\omega_2) + \dots + X(\omega_m)}{m}.$$
+  A várható érték tehát az $X$ értékeinek átlaga az egész eseménytéren. Például $\E(S)$ a két kocka $6 \times 6$-os összegtáblázatában álló $36$ szám átlaga, ami $7$.</p>
+</div>
+
+<h2>A várható érték tulajdonságai</h2>
+
+<div class="box thm" data-title="a várható érték alaptulajdonságai">
+  <ol>
+    <li>Ha $X$ csak egyetlen $c$ értéket vesz fel, akkor $\E(X) = c$.</li>
+    <li>Ha $X$ legkisebb értéke $m$, legnagyobb értéke $M$, akkor $m \le \E(X) \le M$. Speciálisan, ha $X \ge 0$, akkor $\E(X) \ge 0$.</li>
+    <li>Bármely $a$, $b$ valós számra
+    $$\E(aX + b) = a\,\E(X) + b.$$</li>
+  </ol>
+</div>
+<div class="box proof">
+  <p><strong>1.</strong> Ekkor $k = 1$, $p_1 = 1$, így $\E(X) = c\cdot 1 = c$.</p>
+  <p><strong>2.</strong> Minden $i$-re $m \le x_i \le M$. Ezt $p_i \ge 0$-val szorozva, majd összeadva:
+  $$\begin{gathered}m(p_1 + \dots + p_k) \le \E(X), \\ \E(X) \le M(p_1 + \dots + p_k),\end{gathered}$$
+  és a zárójelben álló összeg $1$.</p>
+  <p><strong>3.</strong> Ha $a = 0$, akkor $aX + b$ az állandó $b$, és az 1. pont szerint a várható értéke $b$. Ha $a \ne 0$, akkor az $aX + b$ valószínűségi változó lehetséges értékei $ax_1 + b, \dots, ax_k + b$. Ezek különbözők, hiszen $ax_i + b = ax_j + b$-ből $x_i = x_j$ következik. Továbbá $aX + b$ pontosan akkor $ax_i + b$, ha $X = x_i$, tehát $\P(aX + b = ax_i + b) = p_i$. A definíció szerint
+  $$\begin{aligned}\E(aX + b) &= \sum_{i=1}^k (ax_i + b)\,p_i \\ &= a\sum_{i=1}^k x_i p_i + b\sum_{i=1}^k p_i \\ &= a\,\E(X) + b.\end{aligned}$$</p>
+</div>
+
+<p>A 3. tulajdonság szerint a várható érték „együtt mozog” a mértékegység-váltással és az eltolással. Ha egy játékban a kifizetés $K$ forint, és a tét $t$ forint, akkor a nyereség várható értéke $\E(K - t) = \E(K) - t$. Ha egy hőmérséklet várható értéke $20\ ^\circ\mathrm{C}$, akkor Fahrenheit-fokban ($F = 1{,}8\,C + 32$) a várható érték $1{,}8 \cdot 20 + 32 = 68\ ^\circ\mathrm{F}$. Egy fontos speciális eset ($a = 1$, $b = -\E(X)$):
+$$\E\big(X - \E(X)\big) = 0,$$
+azaz a várható értéktől való eltérés várható értéke $0$. Ez ugyanaz a jelenség, mint a statisztikában: az átlagtól való eltérések összege $0$.</p>
+
+<p>Sokszor nem magának $X$-nek, hanem valamilyen belőle számolt mennyiségnek (pl. $X^2$-nek) kell a várható értéke. Ha $g$ egy valós függvény, akkor $g(X)$ is valószínűségi változó: az $\omega$ kimenetelhez a $g\big(X(\omega)\big)$ számot rendeli.</p>
+
+<div class="box lemma" data-title="függvény várható értéke">
+  <p>Ha $X$ eloszlása $(x_i;\, p_i)$, $i = 1, \dots, k$, és $g$ egy valós függvény, akkor
+  $$\E\big(g(X)\big) = \sum_{i=1}^{k} g(x_i)\,p_i.$$</p>
+</div>
+<div class="box proof">
+  <p>A nehézség az, hogy a $g(x_1), \dots, g(x_k)$ számok között lehetnek egyenlők (például $g(x) = x^2$ esetén $g(-1) = g(1)$), ezért ezek nem feltétlenül <em>különböző</em> értékek. Legyenek $Y = g(X)$ különböző értékei $y_1, \dots, y_r$. Az $\{Y = y_j\}$ esemény azoknak az $\{X = x_i\}$ eseményeknek az uniója, amelyekre $g(x_i) = y_j$. Ezek páronként kizárják egymást, így
+  $$\P(Y = y_j) = \sum_{i:\ g(x_i) = y_j} p_i.$$
+  Ezért
+  $$\begin{aligned}\E(Y) &= \sum_{j=1}^{r} y_j \sum_{i:\ g(x_i) = y_j} p_i \\ &= \sum_{j=1}^{r}\ \sum_{i:\ g(x_i) = y_j} g(x_i)\,p_i.\end{aligned}$$
+  Itt minden $i$ index pontosan egy $j$-nél szerepel (annál, amelyre $y_j = g(x_i)$), tehát a kettős összeg éppen $\sum_{i=1}^k g(x_i)\,p_i$.</p>
+</div>
+
+<div class="box cor">
+  <p>Ha $g$ és $h$ valós függvények, $c$ valós szám, akkor
+  $$\E\big(g(X) + h(X)\big) = \E\big(g(X)\big) + \E\big(h(X)\big),$$
+  $$\E\big(c\cdot g(X)\big) = c\cdot\E\big(g(X)\big).$$
+  (A segédtétel szerint mindkét oldal $\sum (g(x_i) + h(x_i))p_i$, illetve $\sum c\,g(x_i)p_i$, és az összeg szétbontható.)</p>
+</div>
+
+<div class="box warn" data-title="$\E\big(g(X)\big)$ általában nem $g\big(\E(X)\big)$">
+  <p>Kockadobásnál $\E(X) = 3{,}5$, de
+  $$\begin{aligned}\E(X^2) &= \frac{1 + 4 + 9 + 16 + 25 + 36}{6} \\ &= \frac{91}{6} \approx 15{,}17,\end{aligned}$$
+  ami nem $3{,}5^2 = 12{,}25$. Ugyanígy $\E\!\left(\frac1X\right) = \frac{49}{120} \approx 0{,}41$, ami nem $\frac{1}{3{,}5} \approx 0{,}29$. A várható érték csak a lineáris $aX + b$ alakú kifejezésekkel cserélhető fel.</p>
+</div>
+
+<h2>A szórás</h2>
+<p>Két játékban ugyanakkora lehet a nyereség várható értéke, mégis nagyon különbözhetnek. Az egyikben ($A$) biztosan $0$&nbsp;Ft-ot nyerünk. A másikban ($B$) egy pénzfeldobáson $\frac12$ valószínűséggel $10\,000$&nbsp;Ft-ot nyerünk, $\frac12$ valószínűséggel ugyanennyit veszítünk. A várható érték mindkettőnél $0$, de $B$ sokkal kockázatosabb: az eredmény messze eshet a várható értéktől. A statisztikában az adatok szóródását a szórással mértük. Ugyanezt tesszük a valószínűségi változókkal is, csak az átlag helyett a várható értéket vesszük.</p>
+
+<div class="box def" data-title="szórásnégyzet, szórás">
+  <p>Legyen $\mu = \E(X)$. Az $X$ valószínűségi változó <strong>szórásnégyzete</strong> a várható értéktől való eltérés négyzetének várható értéke:
+  $$\D^2(X) = \E\big((X - \mu)^2\big) = \sum_{i=1}^{k} (x_i - \mu)^2\, p_i,$$
+  a <strong>szórása</strong> pedig ennek négyzetgyöke: $\D(X) = \sqrt{\D^2(X)}$.</p>
+  <p>A szórásnégyzet nemnegatív számok súlyozott összege, ezért $\D^2(X) \ge 0$, és a gyök létezik. A szórás mértékegysége ugyanaz, mint $X$-é.</p>
+  <p>A statisztikában az adatsor szórását $\sigma$-val jelöltük. Valószínűségi változónál a $\D(X)$ jelölést használjuk, de néha $\sigma(X)$ is előfordul.</p>
+</div>
+
+<p>A második egyenlőség a „függvény várható értéke” segédtételből következik, a $g(x) = (x - \mu)^2$ függvénnyel. A kapcsolat a statisztikával ugyanaz, mint a várható értéknél: ha $X$ értékeit sok ismétlésben megfigyeljük, a relatív gyakoriságok közel vannak a $p_i$-khez, ezért a megfigyelt adatok szórása közel lesz $\D(X)$-hez.</p>
+
+<div class="box thm" data-title="a szórásnégyzet másik alakja">
+  <p>$$\D^2(X) = \E(X^2) - \big(\E(X)\big)^2.$$
+  Szavakban: a szórásnégyzet a négyzet várható értéke mínusz a várható érték négyzete.</p>
+</div>
+<div class="box proof">
+  <p>Legyen $\mu = \E(X)$. Minden $i$-re $(x_i - \mu)^2 = x_i^2 - 2\mu x_i + \mu^2$. Ezt $p_i$-vel szorozva és összeadva:
+  $$\begin{aligned}\D^2(X) &= \sum x_i^2 p_i - 2\mu \sum x_i p_i \\ &\quad + \mu^2 \sum p_i \\ &= \E(X^2) - 2\mu\cdot\mu + \mu^2\cdot 1 \\ &= \E(X^2) - \mu^2.\end{aligned}$$
+  (Az első összeg a segédtétel szerint $\E(X^2)$.)</p>
+</div>
+
+<div class="box cor">
+  <p>Minden valószínűségi változóra $\E(X^2) \ge \big(\E(X)\big)^2$, hiszen a különbség $\D^2(X) \ge 0$.</p>
+</div>
+
+<div class="box thm" data-title="a szórás tulajdonságai">
+  <ol>
+    <li>Bármely $a$, $b$ valós számra $\D(aX + b) = \abs{a}\cdot\D(X)$. Speciálisan az eltolás nem változtat a szóráson, és $\D(-X) = \D(X)$.</li>
+    <li>$\D(X) = 0$ pontosan akkor, ha van olyan $c$ szám, amelyre $\P(X = c) = 1$.</li>
+  </ol>
+</div>
+<div class="box proof">
+  <p><strong>1.</strong> Legyen $\mu = \E(X)$. Ekkor $\E(aX + b) = a\mu + b$, és az eltérés $(aX + b) - (a\mu + b) = a(X - \mu)$. A segédtétel szerint (a $g(x) = a^2(x - \mu)^2$ függvénnyel)
+  $$\begin{aligned}\D^2(aX + b) &= \sum_{i=1}^k a^2 (x_i - \mu)^2 p_i \\ &= a^2\,\D^2(X).\end{aligned}$$
+  Gyököt vonva $\D(aX + b) = \sqrt{a^2}\cdot\D(X) = \abs{a}\cdot\D(X)$.</p>
+  <p><strong>2.</strong> Ha $\P(X = c) = 1$, akkor a többi érték valószínűsége $0$, így $\mu = c$. A $\D^2(X)$ összegében a $c$ értékhez tartozó tag $(c - c)^2\cdot 1 = 0$, a többi tagban pedig $p_i = 0$, vagyis $\D^2(X) = 0$. Megfordítva, ha $\D^2(X) = 0$, akkor a nemnegatív $(x_i - \mu)^2 p_i$ tagok mind $0$-k. Tehát minden $i$-re $x_i = \mu$ vagy $p_i = 0$. Így a $\mu$-től különböző értékek valószínűségeinek összege $0$, és $\P(X = \mu) = 1$.</p>
+</div>
+
+<div class="box example" data-title="kocka és kockapár">
+  <p><strong>Egy kocka.</strong> $\E(X) = \frac72$, $\E(X^2) = \frac{91}{6}$, így
+  $$\D^2(X) = \frac{91}{6} - \frac{49}{4} = \frac{182 - 147}{12} = \frac{35}{12},$$
+  és $\D(X) = \sqrt{\frac{35}{12}} \approx 1{,}71$. A dobott szám tehát „tipikusan” $1{,}7$-del tér el a $3{,}5$-től.</p>
+  <p><strong>Két kocka összege.</strong> $\E(S) = 7$. A négyzetek várható értéke a táblázatból:
+  $$\begin{aligned}36\cdot\E(S^2) &= 4\cdot 1 + 9\cdot 2 + 16\cdot 3 \\ &\quad + 25\cdot 4 + 36\cdot 5 + 49\cdot 6 \\ &\quad + 64\cdot 5 + 81\cdot 4 + 100\cdot 3 \\ &\quad + 121\cdot 2 + 144\cdot 1 = 1974,\end{aligned}$$
+  így $\E(S^2) = \frac{1974}{36} = \frac{329}{6}$. Ebből $\D^2(S) = \frac{329}{6} - 49 = \frac{35}{6} \approx 5{,}83$, és $\D(S) \approx 2{,}42$.</p>
+  <p><strong>Mire figyeljünk?</strong> A második alakban a várható érték <em>négyzetét</em> vonjuk ki, és a végén ne felejtsünk el gyököt vonni! A definíció szerinti számolás ugyanezt adja, csak több törttel.</p>
+</div>
+
+<h2>A binomiális eloszlás várható értéke és szórása</h2>
+<p>Ha egy kockával $600$-szor dobunk, „várhatóan” $100$ hatost kapunk, vagyis $600 \cdot \frac16$-ot. Azt sejtjük, hogy egy $n$ és $p$ paraméterű binomiális eloszlású valószínűségi változó várható értéke $np$. A definíció szerint
+$$\E(X) = \sum_{k=0}^{n} k\binom{n}{k}p^k(1-p)^{n-k},$$
+és ezt az összeget kell kiszámolnunk. A kulcs egy egyszerű azonosság.</p>
+
+<div class="box lemma" data-title="kiemelési azonosság">
+  <p>Ha $1 \le k \le n$ egészek, akkor
+  $$k\binom{n}{k} = n\binom{n-1}{k-1}.$$</p>
+</div>
+<div class="box proof">
+  <p><strong>Számolással.</strong>
+  $$\begin{aligned}k\binom{n}{k} &= k\cdot\frac{n!}{k!\,(n-k)!} \\ &= \frac{n!}{(k-1)!\,(n-k)!} \\ &= n\cdot\frac{(n-1)!}{(k-1)!\,\big((n-1)-(k-1)\big)!} \\ &= n\binom{n-1}{k-1}.\end{aligned}$$</p>
+  <p><strong>Kombinatorikusan.</strong> Számoljuk meg kétféleképpen, hányféleképpen választhatunk $n$ ember közül egy $k$ tagú bizottságot és annak elnökét! Ha előbb a bizottságot választjuk ($\binom{n}{k}$-féleképpen), majd a tagjai közül az elnököt ($k$-féleképpen), akkor $k\binom{n}{k}$ lehetőséget kapunk. Ha előbb az elnököt választjuk ($n$-féleképpen), majd a többi $n - 1$ ember közül a további $k - 1$ tagot, akkor $n\binom{n-1}{k-1}$ lehetőséget. A két szám ugyanazt számolja meg, tehát egyenlő.</p>
+</div>
+
+<div class="box thm" data-title="a binomiális eloszlás várható értéke">
+  <p>Ha $X$ binomiális eloszlású $n$ és $p$ paraméterrel, akkor
+  $$\E(X) = np.$$</p>
+</div>
+<div class="box proof">
+  <p>Legyen $q = 1 - p$. Az összeg $k = 0$-hoz tartozó tagja $0$, a többi tagban pedig alkalmazzuk az azonosságot:
+  $$\begin{aligned}\E(X) &= \sum_{k=1}^{n} k\binom{n}{k}p^kq^{n-k} \\ &= \sum_{k=1}^{n} n\binom{n-1}{k-1}p^kq^{n-k} \\ &= np\sum_{k=1}^{n}\binom{n-1}{k-1}p^{k-1}q^{(n-1)-(k-1)}.\end{aligned}$$
+  Itt kiemeltünk egy $n$-et és egy $p$-t. Írjunk $j$-t a $k - 1$ helyére! Ha $k$ végigfut az $1, \dots, n$ értékeken, akkor $j$ a $0, \dots, n - 1$ értékeken fut végig:
+  $$\begin{aligned}\E(X) &= np\sum_{j=0}^{n-1}\binom{n-1}{j}p^{j}q^{(n-1)-j} \\ &= np\,(p + q)^{n-1}.\end{aligned}$$
+  Az utolsó lépés a binomiális tétel. Mivel $p + q = 1$, így $\E(X) = np$.</p>
+</div>
+
+<p>Az eredmény a szemléletnek megfelelő: $n$ kísérletben, ha mindegyik $p$ valószínűséggel sikeres, átlagosan $np$ siker van. (Egy későbbi leckében egy rövidebb, más ötletű bizonyítást is látunk.) Ugyanezzel a módszerrel a szórás is kiszámolható.</p>
+
+<div class="box thm" data-title="a binomiális eloszlás szórása">
+  <p>Ha $X$ binomiális eloszlású $n$ és $p$ paraméterrel, akkor
+  $$\D^2(X) = np(1-p),$$
+  $$\D(X) = \sqrt{np(1-p)}.$$</p>
+</div>
+<div class="box proof">
+  <p>Legyen $q = 1 - p$. Ha $n = 1$, akkor $X$ csak a $0$ és az $1$ értéket veszi fel, ezért $X^2 = X$, és $\D^2(X) = \E(X) - \E(X)^2 = p - p^2 = pq$. Legyen most $n \ge 2$. Az azonosságot kétszer alkalmazva, $2 \le k \le n$ esetén
+  $$\begin{aligned}k(k-1)\binom{n}{k} &= n\,(k-1)\binom{n-1}{k-1} \\ &= n(n-1)\binom{n-2}{k-2}.\end{aligned}$$
+  Számoljuk ki először $X(X-1)$ várható értékét! A $k = 0$ és $k = 1$ tag $0$, így
+  $$\begin{aligned}&\E\big(X(X-1)\big) \\ &\quad= \sum_{k=2}^{n} n(n-1)\binom{n-2}{k-2}p^kq^{n-k} \\ &\quad= n(n-1)p^2\sum_{j=0}^{n-2}\binom{n-2}{j}p^jq^{(n-2)-j} \\ &\quad= n(n-1)p^2(p+q)^{n-2} \\ &\quad= n(n-1)p^2.\end{aligned}$$
+  Mivel $X^2 = X(X-1) + X$, a segédtétel következménye szerint
+  $$\begin{aligned}\E(X^2) &= \E\big(X(X-1)\big) + \E(X) \\ &= n(n-1)p^2 + np.\end{aligned}$$
+  Végül
+  $$\begin{aligned}\D^2(X) &= n(n-1)p^2 + np - (np)^2 \\ &= np - np^2 = np(1-p).\end{aligned}$$</p>
+</div>
+
+<p>Rögzített $n$ mellett a szórás $p = \frac12$-nél a legnagyobb, mert $p(1 - p) = \frac14 - \left(p - \frac12\right)^2 \le \frac14$. Ha $p$ közel van $0$-hoz vagy $1$-hez, a kimenetel szinte biztos, ezért kicsi a szóródás. Próbáld ki az ábrán!</p>
+
+<figure class="geo" data-bbox="-0.13,1.32,1.05,-0.58" data-keepaspect="false" data-ratio="1.4" data-hint="Húzd az n és a p csúszka kék pontját!">
+  <script type="text/geo">
+    const narrow = b.canvasWidth < 480, fs = narrow ? 11 : 14;
+    const T = {fixed: true, highlight: false};
+    const MAXN = 30;
+    const sn = b.create('slider', [[0.08, -0.33], [0.62, -0.33], [1, 10, MAXN]], {name: 'n', snapWidth: 1, precision: 0, label: {fontSize: fs}});
+    const sp = b.create('slider', [[0.08, -0.47], [0.62, -0.47], [0, 0.3, 1]], {name: 'p', snapWidth: 0.05, precision: 2, label: {fontSize: fs}});
+    const n = () => Math.round(sn.Value());
+    const p = () => Math.round(sp.Value() * 100) / 100;
+    const binom = (m, k) => { let r = 1; for (let i = 1; i <= k; i++) r = r * (m - k + i) / i; return r; };
+    let key = '', probs = [], pmax = 1;
+    const sync = () => {
+      const kk = n() + '|' + p();
+      if (kk === key) return;
+      key = kk;
+      const N = n(), P = p();
+      probs = [];
+      for (let k = 0; k <= N; k++) probs.push(binom(N, k) * Math.pow(P, k) * Math.pow(1 - P, N - k));
+      const m = Math.max(...probs);
+      pmax = [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.8, 1].find((v) => v >= m - 1e-12) || 1;
+    };
+    const u = (k) => (k + 0.5) / (n() + 1);
+    const w = () => 0.36 / (n() + 1);
+    const fmt = (x, d) => x.toFixed(d).replace('.', ',');
+    for (let j = 1; j <= 4; j++) b.create('segment', [[0, j / 4], [1, j / 4]], {strokeColor: C.grid, strokeWidth: 1, ...T});
+    for (const j of [0, 2, 4]) {
+      b.create('text', [-0.015, j / 4, () => { sync(); return j === 0 ? '0' : fmt(pmax * j / 4, 2); }], {anchorX: 'right', anchorY: 'middle', fontSize: fs, strokeColor: C.muted, ...T});
+    }
+    const pt = (fx, fy) => b.create('point', [fx, fy], {visible: false, withLabel: false});
+    for (let k = 0; k <= MAXN; k++) {
+      const on = () => k <= n();
+      const xl = () => (on() ? u(k) - w() : -5), xr = () => (on() ? u(k) + w() : -5);
+      const yt = () => { sync(); return on() ? probs[k] / pmax : 0; };
+      b.create('polygon', [pt(xl, 0), pt(xr, 0), pt(xr, yt), pt(xl, yt)], {
+        fillColor: C.blue, fillOpacity: 0.35, highlight: false, fixed: true,
+        vertices: {visible: false}, borders: {strokeColor: C.blue, strokeWidth: 1.5, highlight: false}
+      });
+      const step = () => { const N = n(); return narrow ? (N <= 10 ? 1 : N <= 20 ? 2 : 5) : (N <= 15 ? 1 : 5); };
+      b.create('text', [() => (on() ? u(k) : -5), -0.06, () => (on() && k % step() === 0 ? String(k) : '')], {anchorX: 'middle', anchorY: 'middle', fontSize: fs, strokeColor: C.muted, ...T});
+    }
+    b.create('segment', [[0, 0], [1, 0]], {strokeColor: C.fg, strokeWidth: 1.5, ...T});
+    const mu = () => n() * p();
+    const sd = () => Math.sqrt(n() * p() * (1 - p()));
+    const uE = () => (mu() + 0.5) / (n() + 1);
+    b.create('segment', [[uE, 0], [uE, 1.03]], {strokeColor: C.red, strokeWidth: 2, dash: 2, ...T});
+    b.create('segment', [[() => (mu() - sd() + 0.5) / (n() + 1), -0.15], [() => (mu() + sd() + 0.5) / (n() + 1), -0.15]], {strokeColor: C.orange, strokeWidth: 5, ...T});
+    b.create('point', [uE, -0.15], {name: '', size: 4, fixed: true, strokeColor: C.red, fillColor: C.red, highlight: false, showInfobox: false});
+    b.create('text', [0, 1.25, () => 'E(X) = np = ' + fmt(mu(), 2)], {anchorY: 'middle', fontSize: fs, strokeColor: C.red, cssStyle: 'font-weight:600', ...T});
+    b.create('text', [0, 1.14, () => 'D(X) = √(np(1 − p)) ≈ ' + fmt(sd(), 2)], {anchorY: 'middle', fontSize: fs, strokeColor: C.orange, cssStyle: 'font-weight:600', ...T});
+  </script>
+  <figcaption>A binomiális eloszlás oszlopdiagramja (a függőleges beosztás automatikusan igazodik). A piros szaggatott vonal a várható érték, $np$. Ez az eloszlás „súlypontja”. Alul a narancs szakasz az $\intcc{\E(X) - \D(X)}{\E(X) + \D(X)}$ intervallum. Figyeld meg, hogyan nő a szórás $n$-nel, és hogy rögzített $n$ mellett $p = 0{,}5$-nél a legszélesebb az eloszlás!</figcaption>
+</figure>
+
+<div class="box example" data-title="tíz kocka hatosai">
+  <p><strong>Feladat.</strong> Tíz szabályos kockával dobunk. Mennyi a hatosok számának várható értéke és szórása? Egy játékban $150$&nbsp;Ft a részvételi díj, és minden hatosért $100$&nbsp;Ft-ot fizetnek. Mennyi a játékos nyereségének várható értéke és szórása?</p>
+  <p><strong>Megoldás.</strong> A kockák egymástól függetlenül esnek, mindegyik $\frac16$ valószínűséggel hatos. A hatosok $X$ száma tehát binomiális eloszlású, $n = 10$ és $p = \frac16$ paraméterrel:
+  $$\E(X) = 10\cdot\frac16 = \frac53 \approx 1{,}67,$$
+  $$\begin{aligned}\D(X) &= \sqrt{10\cdot\frac16\cdot\frac56} = \sqrt{\frac{50}{36}} \\ &= \frac{5\sqrt2}{6} \approx 1{,}18.\end{aligned}$$
+  A nyereség $G = 100X - 150$ forint. A tulajdonságok szerint
+  $$\E(G) = 100\cdot\frac53 - 150 = \frac{50}{3} \approx 16{,}67 \text{ Ft},$$
+  $$\D(G) = 100\cdot\D(X) \approx 117{,}9 \text{ Ft}.$$
+  A játék a játékosnak kedvez: hosszú távon játékonként átlagosan kb. $16{,}7$&nbsp;Ft-ot nyer. Egy-egy játék eredménye viszont ennél jóval nagyobb mértékben ingadozik.</p>
+  <p><strong>Miért jó ez az ötlet?</strong> Nem kellett felírnunk $G$ eloszlását. Elég volt $X$ várható értéke és szórása, a többit az $aX + b$ alakra vonatkozó tételek elvégezték.</p>
+</div>
+
+<h2>Szerencsejátékok és az igazságos játék</h2>
+
+<div class="box def" data-title="nyereség, igazságos játék">
+  <p>Egy szerencsejátékban a játékos <strong>nyeresége</strong> a $G = K - t$ valószínűségi változó, ahol $K$ a kifizetés, $t$ a befizetett tét. (Ha a játékos veszít, $G$ negatív.) A játék <strong>igazságos</strong>, ha
+  $$\E(G) = 0.$$
+  Ha $\E(G) \lt 0$, a játék a játékosra nézve kedvezőtlen, ha $\E(G) \gt 0$, akkor kedvező.</p>
+</div>
+
+<p>Mivel $\E(G) = \E(K) - t$, a játék pontosan akkor igazságos, ha a tét egyenlő a kifizetés várható értékével: $t = \E(K)$. Ezt <em>igazságos tétnek</em> is nevezik. Egy igazságos játékban hosszú távon a játékonkénti átlagos nyereség $0$ közelébe kerül: egyik fél sem nyer játékonként átlagosan.</p>
+
+<div class="box example" data-title="a vásári kockajáték">
+  <p><strong>Feladat.</strong> Igazságos-e a bevezetőben leírt játék? Mekkora tét mellett lenne az? Ha a tét marad $200$&nbsp;Ft, mennyit kellene a hatosért fizetni, hogy igazságos legyen?</p>
+  <p><strong>Megoldás.</strong> A kifizetés eloszlása:</p>
+  <table class="compact">
+    <tbody>
+      <tr><th>$K$ (Ft)</th><td>$600$</td><td>$300$</td><td>$0$</td></tr>
+      <tr><th>valószínűség</th><td>$\frac16$</td><td>$\frac16$</td><td>$\frac46$</td></tr>
+    </tbody>
+  </table>
+  <p>$\E(K) = (600 + 300) : 6 = 150$&nbsp;Ft, így $\E(G) = 150 - 200 = -50$&nbsp;Ft. A játék nem igazságos, a játékosra nézve kedvezőtlen. Az igazságos tét $150$&nbsp;Ft lenne.</p>
+  <p>Ha a hatosért $x$ forintot fizetnek, akkor $\E(K) = (x + 300) : 6$. Ez pontosan akkor $200$, ha $x + 300 = 1200$, azaz $x = 900$&nbsp;Ft.</p>
+  <p><strong>Szórás.</strong> Az eredeti játékban $G$ értékei $400$, $100$, $-200$ ($\frac16$, $\frac16$, $\frac46$ valószínűséggel):
+  $$\begin{aligned}\E(G^2) &= \frac{160\,000 + 10\,000 + 4\cdot 40\,000}{6} \\ &= 55\,000,\end{aligned}$$
+  $\D^2(G) = 55\,000 - 2\,500 = 52\,500$, $\D(G) \approx 229$&nbsp;Ft. Egy játékban tehát a véletlen ingadozás sokkal nagyobb, mint az $50$&nbsp;Ft-os átlagos veszteség. Ezért „érezheti” valaki egy-két játék után, hogy jól járt. Hosszú távon azonban a nagy számok törvénye érvényesül: sok játékban a játékonkénti átlagos veszteség közel lesz az $50$&nbsp;Ft-hoz ($100$ játékban tehát nagyjából $5000$&nbsp;Ft-ot veszít).</p>
+</div>
+
+<div class="box example" data-title="rulett: azonos várható érték, különböző kockázat">
+  <p><strong>Feladat.</strong> Az európai rulettkeréken $37$ egyformán valószínű mező van: a $0$ (zöld), valamint az $1$–$36$ számok, ezek közül $18$ piros és $18$ fekete. Hasonlítsd össze két $1$ zsetonos tét nyereségének várható értékét és szórását!</p>
+  <ul>
+    <li>(a) Pirosra teszünk: piros esetén a tét mellé $1$ zsetont kapunk, különben elveszítjük a tétet.</li>
+    <li>(b) Egyetlen számra teszünk: találat esetén a tét mellé $35$ zsetont kapunk, különben elveszítjük a tétet.</li>
+  </ul>
+  <p><strong>Megoldás.</strong> (a) $G_a = 1$ ($\frac{18}{37}$ valószínűséggel) vagy $G_a = -1$ ($\frac{19}{37}$ valószínűséggel):
+  $$\E(G_a) = \frac{18 - 19}{37} = -\frac{1}{37} \approx -0{,}027.$$
+  $G_a^2 = 1$ mindig, így $\D^2(G_a) = 1 - \frac{1}{37^2} \approx 0{,}9993$, $\D(G_a) \approx 1{,}00$.</p>
+  <p>(b) $G_b = 35$ ($\frac{1}{37}$ valószínűséggel) vagy $G_b = -1$ ($\frac{36}{37}$ valószínűséggel):
+  $$\E(G_b) = \frac{35 - 36}{37} = -\frac{1}{37}.$$
+  $\E(G_b^2) = \frac{1225 + 36}{37} = \frac{1261}{37} \approx 34{,}08$, így $\D^2(G_b) \approx 34{,}08$, és $\D(G_b) \approx 5{,}84$.</p>
+  <p><strong>Értelmezés.</strong> A kaszinó előnye mindkét tétnél ugyanannyi: minden feltett zseton után átlagosan $\frac{1}{37} \approx 2{,}7\%$ marad a kaszinónál. A számra tett tét szórása viszont majdnem hatszoros: ritkán nyer, de akkor sokat. A várható érték a hosszú távú eredményt mutatja, a szórás a kockázatot.</p>
+</div>
+
+<div class="box example" data-title="iskolai lottó">
+  <p><strong>Feladat.</strong> Egy iskolai sorsoláson a $20$ szám közül $3$-at húznak ki. A játékos egy $100$&nbsp;Ft-os szelvényen $3$ számot jelöl meg. Két találatért $1000$&nbsp;Ft-ot, három találatért $20\,000$&nbsp;Ft-ot fizetnek. Mennyi a nyereség várható értéke?</p>
+  <p><strong>Megoldás.</strong> A találatok $X$ száma hipergeometrikus eloszlású ($N = 20$, $K = 3$, $n = 3$). Az összes eset $\binom{20}{3} = 1140$.
+  $$\P(X = 3) = \frac{1}{1140},$$
+  $$\P(X = 2) = \frac{\binom32\binom{17}{1}}{1140} = \frac{51}{1140}.$$
+  A kifizetés várható értéke
+  $$\begin{aligned}\E(K) &= \frac{20\,000 + 51\cdot 1000}{1140} \\ &= \frac{71\,000}{1140} \approx 62{,}28 \text{ Ft},\end{aligned}$$
+  a nyereségé $\E(G) = \E(K) - 100 \approx -37{,}72$&nbsp;Ft. A szervezők tehát hosszú távon a befizetések kb. $37{,}7\%$-át megtartják. Jótékonysági célra ez rendben is van, de a játékos szempontjából a játék kedvezőtlen.</p>
+</div>
+
+<div class="box example" data-title="tippeljünk-e a teszten?">
+  <p><strong>Feladat.</strong> Egy teszt minden kérdésére $4$ válasz közül pontosan egy helyes. A helyes válasz $3$ pontot ér, a rossz válasz $1$ pont levonással jár, az üresen hagyott kérdés $0$ pontot ér. Érdemes-e tippelni, ha (a) semmit sem tudunk a kérdésről, (b) egy rossz választ biztosan ki tudunk zárni?</p>
+  <p><strong>Megoldás.</strong> (a) Véletlen tippnél a kapott pontszám $\frac14$ valószínűséggel $3$, $\frac34$ valószínűséggel $-1$:
+  $$\E = 3\cdot\frac14 - 1\cdot\frac34 = 0.$$
+  A pontozás tehát éppen úgy van kitalálva, hogy a vaktippelés igazságos játék legyen: hosszú távon kérdésenként átlagosan $0$ pontot hoz.</p>
+  <p>(b) A maradék $3$ válasz közül tippelve
+  $$\E = 3\cdot\frac13 - 1\cdot\frac23 = \frac13 \gt 0.$$
+  Ekkor érdemes tippelni. Ha két rossz választ is kizárunk, a várható érték $3\cdot\frac12 - \frac12 = 1$ pont kérdésenként.</p>
+</div>
+
+<h2>Biztosítás</h2>
+<p>A biztosítás is véletlentől függő kifizetésről szól, csak itt a „szervező” a biztosító, és a „játékos” azért fizet, hogy egy esetleges nagy kárt ne neki kelljen viselnie.</p>
+
+<div class="box example" data-title="lakásbiztosítás">
+  <p><strong>Feladat.</strong> Egy biztosító tapasztalatai szerint egy lakásban egy év alatt $0{,}002$ valószínűséggel keletkezik nagy kár (átlagosan $2\,000\,000$&nbsp;Ft), $0{,}03$ valószínűséggel kisebb kár (átlagosan $100\,000$&nbsp;Ft), egyébként nincs kár. A biztosító egyszerűsített modelljében a kárkifizetés $X$ ezt a három értéket veszi fel. Az éves díj $10\,000$&nbsp;Ft. Mennyi egy szerződés várható haszna a biztosítónak? Mekkora a kifizetés szórása?</p>
+  <p><strong>Megoldás.</strong>
+  $$\begin{aligned}\E(X) &= 0{,}002\cdot 2\,000\,000 + 0{,}03\cdot 100\,000 \\ &= 4000 + 3000 = 7000 \text{ Ft}.\end{aligned}$$
+  A biztosító várható haszna szerződésenként $10\,000 - 7000 = 3000$&nbsp;Ft (ebből kell fedeznie a működési költségeit is).
+  $$\begin{aligned}\E(X^2) &= 0{,}002\cdot(2\cdot 10^6)^2 + 0{,}03\cdot(10^5)^2 \\ &= 8\cdot 10^9 + 3\cdot 10^8 = 8{,}3\cdot 10^9,\end{aligned}$$
+  $\D^2(X) = 8{,}3\cdot 10^9 - 7000^2 = 8\,251\,000\,000$, tehát $\D(X) \approx 90\,800$&nbsp;Ft.</p>
+  <p><strong>Értelmezés.</strong> Egyetlen háztartás szempontjából a kár nagyon bizonytalan: a szórás közel $13$-szorosa a várható értéknek. A biztosítónak viszont sok tízezer szerződése van, és a nagy számok törvénye szerint a szerződésenkénti átlagos kifizetés közel lesz a $7000$&nbsp;Ft-hoz. A biztosító bevétele így jól tervezhető.</p>
+</div>
+
+<div class="box note" data-title="miért kötünk biztosítást, ha a várható érték ellenünk szól?">
+  <p>A biztosított nyeresége a fenti példában $\E(X) - 10\,000 = -3000$&nbsp;Ft, vagyis a biztosítás a biztosítottra nézve „kedvezőtlen játék”. Mégis ésszerű megkötni: egy bizonytalan, esetleg tönkretevő $2$ milliós kár helyett biztos, kicsi kiadást vállalunk. A döntésben tehát nemcsak a várható érték számít, hanem a kockázat is, amelyet a szórás mér. Ugyanezért lottózik sok ember negatív várható értékű játékban: a kis tétért cserébe a nagy nyeremény esélyét „vásárolja meg”.</p>
+</div>
+
+<div class="box history">
+  <p>A várható érték gondolata szerencsejátékokból született. 1654-ben Blaise Pascal és Pierre de Fermat leveleikben azt vitatták meg, hogyan kell igazságosan elosztani a tétet egy félbeszakadt játszma után. Christiaan Huygens 1657-ben megjelent könyve, a <em>De ratiociniis in ludo aleae</em> (A szerencsejátékokban való okoskodásról) már rendszeresen használta a játék „értékét”, vagyis a várható értéket. A nagy számok törvényének első bizonyítása Jakob Bernoulli <em>Ars Conjectandi</em> című, 1713-ban, halála után kiadott művében jelent meg.</p>
+</div>
+
+<h2>Gyakori hibák</h2>
+<div class="box warn" data-title="tipikus tévedések">
+  <ul>
+    <li><strong>„A várható érték a legvalószínűbb érték.”</strong> Nem: kockadobásnál $\E(X) = 3{,}5$, ami nem is lehetséges érték. A legvalószínűbb érték és a várható érték általában különbözik.</li>
+    <li><strong>A tét elfelejtése.</strong> Az igazságosság a <em>nyereség</em> várható értékén múlik, nem a kifizetésén. $\E(K) \gt 0$ még nem jelenti, hogy a játék kedvező: $\E(K)$-t a téttel kell összevetni.</li>
+    <li><strong>Hibás eloszlás.</strong> Ha a valószínűségek összege nem $1$, kimaradt vagy kétszer szerepel egy eset. Mindig ellenőrizzük!</li>
+    <li><strong>$\E(X^2) = \E(X)^2$.</strong> Általában nem igaz. A kettő különbsége éppen a szórásnégyzet.</li>
+    <li><strong>A szórás transzformálása.</strong> $\D(aX + b) = \abs{a}\D(X)$, nem $a\D(X) + b$. Az eltolás nem változtat a szóráson, és $\D(-X) = \D(X) \ge 0$.</li>
+    <li><strong>Szórás és szórásnégyzet keverése.</strong> A $\D^2(X)$ mértékegysége az $X$ mértékegységének négyzete. Ne felejtsünk el gyököt vonni!</li>
+    <li><strong>„Három kocka, mindegyik $\frac16$, tehát $\frac12$ az esély.”</strong> Annak a valószínűsége, hogy három kocka közül legalább egyen hatos van, $1 - \left(\frac56\right)^3 = \frac{91}{216} \lt \frac12$. A hatosok számának <em>várható értéke</em> viszont valóban $3\cdot\frac16 = \frac12$. A kettő nem ugyanaz.</li>
+    <li><strong>A binomiális képlet rossz helyen.</strong> Az $np$ képlet a független, azonos valószínűségű ismétlésekre vonatkozik. Visszatevés nélküli húzásnál hipergeometrikus az eloszlás (bár a várható érték képlete hasonló, lásd a feladatokat).</li>
+  </ul>
+</div>
+
+<h2>Feladatok</h2>
+
+<div class="exercise" data-difficulty="1">
+  <p>Egy szabályos kockával dobunk. Ha a dobott szám prím, annyi pontot kapunk, amennyi a dobott szám, egyébként $0$ pontot. Írd fel a kapott pontszám eloszlását, és számold ki a várható értékét!</p>
+  <div class="check" data-answer="5/3" data-label="$\E(X) =$"></div>
+  <details class="solution">
+    <p>A prímek a kockán: $2$, $3$, $5$. Az $1$, $4$, $6$ dobásnál $0$ pontot kapunk. Az eloszlás:</p>
+    <table class="compact"><tbody>
+      <tr><th>$x_i$</th><td>$0$</td><td>$2$</td><td>$3$</td><td>$5$</td></tr>
+      <tr><th>$p_i$</th><td>$\frac12$</td><td>$\frac16$</td><td>$\frac16$</td><td>$\frac16$</td></tr>
+    </tbody></table>
+    <p>(Ellenőrzés: $\frac12 + 3\cdot\frac16 = 1$.) A várható érték
+    $$\begin{aligned}\E(X) &= 0\cdot\frac12 + \frac{2 + 3 + 5}{6} \\ &= \frac{10}{6} = \frac53 \approx 1{,}67.\end{aligned}$$</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="1">
+  <p>Az $X$ valószínűségi változó eloszlása:</p>
+  <table class="compact"><tbody>
+    <tr><th>$x_i$</th><td>$-1$</td><td>$0$</td><td>$2$</td><td>$5$</td></tr>
+    <tr><th>$p_i$</th><td>$0{,}2$</td><td>$p$</td><td>$0{,}3$</td><td>$0{,}1$</td></tr>
+  </tbody></table>
+  <p>Mennyi $p$? Számold ki $X$ várható értékét és szórását!</p>
+  <div class="check" data-answer="0.4" data-label="$p =$"></div>
+  <div class="check" data-answer="0.9" data-label="$\E(X) =$"></div>
+  <div class="check" data-answer="sqrt(3.09)" data-tol="2e-3" data-label="$\D(X) \approx$"></div>
+  <details class="solution">
+    <p>A valószínűségek összege $1$: $0{,}2 + p + 0{,}3 + 0{,}1 = 1$, így $p = 0{,}4$.</p>
+    <p>$\E(X) = -1\cdot 0{,}2 + 0 + 2\cdot 0{,}3 + 5\cdot 0{,}1 = -0{,}2 + 0{,}6 + 0{,}5 = 0{,}9$.</p>
+    <p>$\E(X^2) = 1\cdot 0{,}2 + 0 + 4\cdot 0{,}3 + 25\cdot 0{,}1 = 3{,}9$, így
+    $$\D^2(X) = 3{,}9 - 0{,}9^2 = 3{,}09,$$
+    $$\D(X) = \sqrt{3{,}09} \approx 1{,}76.$$</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="1">
+  <p>Melyik táblázat lehet egy valószínűségi változó eloszlástáblázata? (Több helyes válasz is lehet.)</p>
+  <ul class="mc">
+    <li>Értékek: $1$, $2$, $3$; valószínűségek: $0{,}5$, $0{,}3$, $0{,}3$.</li>
+    <li data-correct>Értékek: $0$, $1$, $2$; valószínűségek: $\frac12$, $\frac13$, $\frac16$.</li>
+    <li>Értékek: $-1$, $0$, $1$; valószínűségek: $0{,}6$, $-0{,}1$, $0{,}5$.</li>
+    <li data-correct>Értékek: $-2$, $4$, $8$; valószínűségek: $\frac14$, $\frac14$, $\frac12$.</li>
+  </ul>
+  <details class="solution">
+    <p>A valószínűségek nemnegatívak, és az összegük $1$. Az első táblázatban az összeg $1{,}1$, a harmadikban van negatív szám, ezért ezek nem lehetnek eloszlások. A második ($\frac12 + \frac13 + \frac16 = 1$) és a negyedik ($\frac14 + \frac14 + \frac12 = 1$) jó. Az, hogy az értékek negatívak is lehetnek, nem baj: csak a valószínűségekre van megkötés.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="1">
+  <p>Négy szabályos érmét dobunk fel. Mennyi a fejek számának várható értéke és szórása?</p>
+  <div class="check" data-answer="2" data-label="$\E(X) =$"></div>
+  <div class="check" data-answer="1" data-label="$\D(X) =$"></div>
+  <details class="solution">
+    <p>A fejek $X$ száma binomiális eloszlású, $n = 4$, $p = \frac12$ paraméterrel. Így $\E(X) = 4\cdot\frac12 = 2$, és $\D(X) = \sqrt{4\cdot\frac12\cdot\frac12} = 1$.</p>
+    <p><em>Ellenőrzés a definícióval:</em> az eloszlás $\frac{1}{16}, \frac{4}{16}, \frac{6}{16}, \frac{4}{16}, \frac{1}{16}$, ebből $\E(X^2) = (0 + 4 + 24 + 36 + 16) : 16 = 5$, és $\D^2(X) = 5 - 4 = 1$. ✓</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="1">
+  <p>Egy város júliusi déli hőmérsékletének (Celsius-fokban mérve) várható értéke $25\ ^\circ\mathrm{C}$, szórása $4\ ^\circ\mathrm{C}$. Mennyi a várható érték és a szórás Fahrenheit-fokban? (Az átváltás: $F = 1{,}8\,C + 32$.)</p>
+  <div class="check" data-answer="77" data-label="várható érték:" data-unit="°F"></div>
+  <div class="check" data-answer="7.2" data-label="szórás:" data-unit="°F"></div>
+  <details class="solution">
+    <p>A tulajdonságok szerint $\E(1{,}8\,C + 32) = 1{,}8\cdot 25 + 32 = 77\ ^\circ\mathrm{F}$, és $\D(1{,}8\,C + 32) = 1{,}8\cdot 4 = 7{,}2\ ^\circ\mathrm{F}$. A $+32$ eltolás a szórást nem változtatja meg.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Két szabályos kockával dobunk. Legyen $K$ a dobott számok különbségének abszolút értéke. Írd fel $K$ eloszlását, és számold ki a várható értékét és a szórásnégyzetét!</p>
+  <div class="check" data-answer="35/18" data-label="$\E(K) =$"></div>
+  <div class="check" data-answer="665/324" data-tol="2e-3" data-label="$\D^2(K) =$"></div>
+  <details class="hint"><p>Készíts $6 \times 6$-os táblázatot, és számold meg, hányszor szerepel benne a $0, 1, \dots, 5$!</p></details>
+  <details class="solution">
+    <p>A $36$ egyenlően valószínű párból $\abs{a - b} = d$ esetén a párok száma: $d = 0$-ra $6$ (az átló), $d \ge 1$-re $2(6 - d)$ (a két mellékátló, mindkettőben $6 - d$ elem). Az eloszlás:</p>
+    <table class="compact"><tbody>
+      <tr><th>$d$</th><td>$0$</td><td>$1$</td><td>$2$</td><td>$3$</td><td>$4$</td><td>$5$</td></tr>
+      <tr><th>$36\cdot p$</th><td>$6$</td><td>$10$</td><td>$8$</td><td>$6$</td><td>$4$</td><td>$2$</td></tr>
+    </tbody></table>
+    <p>(Összeg: $36$. ✓)
+    $$\begin{aligned}\E(K) &= \frac{0 + 10 + 16 + 18 + 16 + 10}{36} \\ &= \frac{70}{36} = \frac{35}{18} \approx 1{,}94,\end{aligned}$$
+    $$\begin{aligned}\E(K^2) &= \frac{0 + 10 + 32 + 54 + 64 + 50}{36} \\ &= \frac{210}{36} = \frac{35}{6}.\end{aligned}$$
+    Így
+    $$\begin{aligned}\D^2(K) &= \frac{35}{6} - \frac{1225}{324} = \frac{1890 - 1225}{324} \\ &= \frac{665}{324} \approx 2{,}05,\end{aligned}$$
+    és $\D(K) \approx 1{,}43$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="szöveges">
+  <p>Egy dobozban $3$ piros és $5$ fehér golyó van. A játékos $300$&nbsp;Ft-ot fizet, majd visszatevés nélkül kihúz két golyót. Ha pontosan egy piros van köztük, visszakapja a $300$&nbsp;Ft-ot. Ha mindkettő piros, $x$ forintot kap, ha egyik sem, semmit. Mekkora $x$ esetén igazságos a játék?</p>
+  <div class="check" data-answer="1300" data-label="$x =$" data-unit="Ft"></div>
+  <details class="solution">
+    <p>Az összes eset $\binom82 = 28$. Két piros: $\binom32 = 3$ eset; pontosan egy piros: $3\cdot 5 = 15$ eset; nincs piros: $\binom52 = 10$ eset ($3 + 15 + 10 = 28$ ✓). A kifizetés várható értéke
+    $$\E(K) = x\cdot\frac{3}{28} + 300\cdot\frac{15}{28} = \frac{3x + 4500}{28}.$$
+    A játék akkor igazságos, ha ez egyenlő a téttel: $(3x + 4500) : 28 = 300$, azaz $3x + 4500 = 8400$, így $x = 1300$&nbsp;Ft.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Egy $20$ kérdéses teszt minden kérdésére $4$ válasz közül pontosan egy helyes. Egy diák minden kérdésre vaktában, a többitől függetlenül tippel. A helyes válasz $3$ pontot ér, a rossz $1$ pont levonással jár. Legyen $X$ a helyes válaszok, $Y$ a pontszám. Mennyi $\E(X)$, $\E(Y)$ és $\D(Y)$?</p>
+  <div class="check" data-answer="5" data-label="$\E(X) =$"></div>
+  <div class="check" data-answer="0" data-label="$\E(Y) =$"></div>
+  <div class="check" data-answer="sqrt(60)" data-tol="1e-3" data-label="$\D(Y) \approx$"></div>
+  <details class="solution">
+    <p>$X$ binomiális eloszlású, $n = 20$, $p = \frac14$ paraméterrel: $\E(X) = 5$, $\D(X) = \sqrt{20\cdot\frac14\cdot\frac34} = \sqrt{\frac{15}{4}}$.</p>
+    <p>A rossz válaszok száma $20 - X$, így $Y = 3X - (20 - X) = 4X - 20$. A tulajdonságok szerint $\E(Y) = 4\cdot 5 - 20 = 0$ és
+    $$\D(Y) = 4\cdot\sqrt{\frac{15}{4}} = 2\sqrt{15} = \sqrt{60} \approx 7{,}75.$$
+    A vaktippelés várhatóan $0$ pontot hoz, de a pontszám jelentősen ingadozik.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Egy feleletválasztós teszten minden kérdésnél $n$ válasz közül pontosan egy helyes ($n \ge 2$). A helyes válasz $1$ pontot ér, a rossz válasz $c$ pont levonással jár, az üres $0$ pontot ér. (a) Mekkora legyen $c$, hogy a vaktippelés igazságos játék legyen? Add meg $n = 5$ esetén! (b) Ha ezzel a $c$-vel $n = 5$, és a diák egy rossz választ ki tud zárni, mennyi a tippelés várható pontszáma?</p>
+  <div class="check" data-answer="1/4" data-label="(a) $c =$"></div>
+  <div class="check" data-answer="1/16" data-label="(b) várható pontszám:"></div>
+  <details class="solution">
+    <p>(a) Vaktippnél $\frac1n$ valószínűséggel $1$ pont, $\frac{n-1}{n}$ valószínűséggel $-c$ pont:
+    $$\E = \frac1n - c\cdot\frac{n-1}{n} = 0 \iff c = \frac{1}{n-1}.$$
+    $n = 5$ esetén $c = \frac14$.</p>
+    <p>(b) A maradék $4$ válasz közül tippelve
+    $$\E = \frac14\cdot 1 - \frac34\cdot\frac14 = \frac{4 - 3}{16} = \frac{1}{16} \gt 0.$$
+    Általában, ha $m$ rossz választ zárunk ki, a várható érték $\frac{m}{(n - m)(n - 1)}$, ami $m \ge 1$ esetén pozitív. Aki tud valamit, annak érdemes tippelnie.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="szöveges">
+  <p>Egy biztosító kerékpárlopás elleni biztosítást kínál. Egy kerékpárt egy év alatt $3\%$ valószínűséggel lopnak el, ekkor a biztosító $150\,000$&nbsp;Ft-ot fizet. Mekkora legyen az éves díj, ha a biztosító azt szeretné, hogy a várható haszna a díj $20\%$-a legyen?</p>
+  <div class="check" data-answer="5625" data-unit="Ft"></div>
+  <details class="solution">
+    <p>A kifizetés várható értéke $0{,}03\cdot 150\,000 = 4500$&nbsp;Ft. Ha a díj $D$, akkor a várható haszon $D - 4500$, és ennek $0{,}2D$-nek kell lennie:
+    $$\begin{gathered}D - 4500 = 0{,}2D \iff 0{,}8D = 4500 \\ \iff D = 5625 \text{ Ft}.\end{gathered}$$</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="szöveges">
+  <p>A „koronás kocka” játékban a játékos $1$ zsetont tesz egy számra ($1$-től $6$-ig), majd három kockát dobnak. Ha a szám egyik kockán sem jön ki, a játékos elveszíti a tétet. Ha $k$ kockán jön ki ($k = 1, 2, 3$), visszakapja a tétet, és mellé $k$ zsetont nyer. Mennyi a nyereség várható értéke? (Sokan azt hiszik, hogy a játék igazságos, mert „három kocka, mindegyik $\frac16$”.)</p>
+  <div class="check" data-answer="-17/216" data-tol="1e-3"></div>
+  <details class="hint"><p>A választott szám előfordulásainak $X$ száma binomiális eloszlású. A nyereség $X$, ha $X \ge 1$, és $-1$, ha $X = 0$.</p></details>
+  <details class="solution">
+    <p>$X$ binomiális eloszlású, $n = 3$, $p = \frac16$ paraméterrel:
+    $$\P(X = 0) = \frac{125}{216},\ \ \P(X = 1) = \frac{75}{216},$$
+    $$\P(X = 2) = \frac{15}{216},\ \ \P(X = 3) = \frac{1}{216}.$$
+    A nyereség várható értéke
+    $$\begin{aligned}\E(G) &= \frac{-125 + 1\cdot 75 + 2\cdot 15 + 3\cdot 1}{216} \\ &= -\frac{17}{216} \approx -0{,}079.\end{aligned}$$
+    <em>Ügyesebben:</em> $G = X$, kivéve az $X = 0$ esetet, amikor $G = -1 = X - 1$. Pontosabban: $G = g(X)$, ahol $g(x) = x - h(x)$, és $h(0) = 1$, $h(x) = 0$, ha $x \ge 1$. A segédtétel következménye szerint $\E(G) = \E(X) - \E\big(h(X)\big)$, és $\E\big(h(X)\big) = 1\cdot\P(X = 0)$. Így $\E(G) = \E(X) - \P(X = 0) = \frac12 - \frac{125}{216} = -\frac{17}{216}$. A „három kocka, mindegyik $\frac16$” gondolat a várható nyereményt ($\E(X) = \frac12$) jól adja, de elfelejti, hogy ha egyik kockán sem jön ki a szám, akkor a teljes tétet elveszítjük. A játékos tehát feltett zsetononként kb. $7{,}9\%$-ot veszít.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="szöveges">
+  <p>Egy pékség minden reggel egy kávézónak szállít egy bizonyos fajta süteményből. A kávézó darabját $150$&nbsp;Ft-ért veszi, $400$&nbsp;Ft-ért adja el, ami estig nem fogy el, azt kidobja. A napi kereslet (hány darabot vennének meg) a tapasztalat szerint így oszlik el:</p>
+  <table class="compact"><tbody>
+    <tr><th>kereslet</th><td>$20$</td><td>$21$</td><td>$22$</td><td>$23$</td><td>$24$</td></tr>
+    <tr><th>valószínűség</th><td>$0{,}1$</td><td>$0{,}2$</td><td>$0{,}3$</td><td>$0{,}25$</td><td>$0{,}15$</td></tr>
+  </tbody></table>
+  <p>Hány darabot rendeljen a kávézó naponta, hogy a napi haszon várható értéke a lehető legnagyobb legyen? Mennyi ez a várható haszon?</p>
+  <div class="check" data-answer="23" data-label="rendelés:" data-unit="db"></div>
+  <div class="check" data-answer="5350" data-label="várható haszon:" data-unit="Ft"></div>
+  <details class="hint"><p>Mennyivel változik a várható haszon, ha $s$ helyett $s + 1$ darabot rendel? Az $(s + 1)$-edik darab csak akkor fogy el, ha a kereslet legalább $s + 1$.</p></details>
+  <details class="solution">
+    <p>Nyilván $20$ és $24$ közötti mennyiséget érdemes rendelni. Ha $s$ darabot rendel, és a kereslet $D$, akkor a haszon $400\cdot\min(s;\,D) - 150s$, ahol $\min(s;\,D)$ az $s$ és a $D$ közül a kisebbik (hiszen legfeljebb annyit ad el, amennyi van, és amennyit kérnek).</p>
+    <p><strong>Határhaszon.</strong> Az $(s + 1)$-edik darab $150$&nbsp;Ft-ba kerül, és pontosan akkor hoz $400$&nbsp;Ft bevételt, ha $D \ge s + 1$. A várható haszon változása tehát
+    $$400\cdot\P(D \ge s + 1) - 150.$$
+    Ez akkor pozitív, ha $\P(D \ge s + 1) \gt 0{,}375$. A táblázatból $\P(D \ge 21) = 0{,}9$, $\P(D \ge 22) = 0{,}7$, $\P(D \ge 23) = 0{,}4$, $\P(D \ge 24) = 0{,}15$. A $21.$, $22.$ és $23.$ darab még megéri, a $24.$ már nem, tehát $23$ darabot kell rendelni.</p>
+    <p><strong>A várható haszon $s = 23$-nál.</strong> A bevétel $400\cdot\min(23;\,D)$. Ez $D = 20, 21, 22$ esetén $400 D$, $D \ge 23$ esetén $400\cdot 23$:
+    $$\begin{aligned}\E(\text{bevétel}) &= 400\,(20\cdot 0{,}1 + 21\cdot 0{,}2 \\ &\qquad + 22\cdot 0{,}3 + 23\cdot 0{,}4) \\ &= 400\cdot 22 = 8800,\end{aligned}$$
+    így a várható haszon $8800 - 23\cdot 150 = 5350$&nbsp;Ft. (Összehasonlításul: $s = 22$-nél $5340$&nbsp;Ft, $s = 24$-nél $5260$&nbsp;Ft.)</p>
+    <p><strong>Tanulság.</strong> Nem a legvalószínűbb keresletet ($22$) és nem is a várható keresletet ($\E(D) = 22{,}15$) kell rendelni. A döntés azon múlik, hogy egy eladott darab haszna ($250$&nbsp;Ft) hogyan aránylik egy kidobott darab veszteségéhez ($150$&nbsp;Ft).</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="bizonyítás">
+  <p>Legyen $\mu = \E(X)$, és $c$ tetszőleges valós szám. Bizonyítsd be a következő egyenlőséget:
+  $$\E\big((X - c)^2\big) = \D^2(X) + (\mu - c)^2.$$
+  Mit jelent ez arra a kérdésre, hogy melyik $c$ számra a legkisebb az $\E\big((X - c)^2\big)$ „átlagos négyzetes hiba”?</p>
+  <details class="hint"><p>Írd fel $x - c$-t $(x - \mu) + (\mu - c)$ alakban, és emeld négyzetre!</p></details>
+  <details class="solution">
+    <p>Minden $x$ valós számra
+    $$\begin{aligned}(x - c)^2 &= \big((x - \mu) + (\mu - c)\big)^2 \\ &= (x - \mu)^2 + 2(\mu - c)(x - \mu) \\ &\quad + (\mu - c)^2.\end{aligned}$$
+    Írjuk be az $x_i$ értékeket, szorozzunk $p_i$-vel, és adjuk össze (a segédtétel és következménye szerint):
+    $$\begin{aligned}&\E\big((X - c)^2\big) \\ &\quad= \D^2(X) + 2(\mu - c)\,\E(X - \mu) \\ &\qquad + (\mu - c)^2.\end{aligned}$$
+    Mivel $\E(X - \mu) = \E(X) - \mu = 0$, a középső tag eltűnik, és kész vagyunk.</p>
+    <p>A jobb oldal első tagja nem függ $c$-től, a második nemnegatív, és pontosan akkor $0$, ha $c = \mu$. Tehát az átlagos négyzetes hiba akkor a legkisebb, ha $c = \E(X)$, és ekkor éppen $\D^2(X)$. Ha egy véletlen számot egyetlen számmal kell „megtippelnünk”, és a hibát a négyzetével mérjük, akkor a várható érték a legjobb tipp. Ez a szórásnégyzet egy újabb jelentése: a lehető legkisebb átlagos négyzetes hiba.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="bizonyítás">
+  <p>(a) Legyen $X$ olyan valószínűségi változó, amelynek értékei a $0, 1, \dots, n$ számok közül kerülnek ki. Bizonyítsd be a következő egyenlőséget:
+  $$\E(X) = \sum_{k=1}^{n} \P(X \ge k).$$
+  (b) Ennek segítségével számold ki két kockadobás közül a nagyobbik dobott szám várható értékét!</p>
+  <div class="check" data-answer="161/36" data-label="(b)"></div>
+  <details class="hint"><p>(a) Írd fel minden $k$-ra $\P(X \ge k)$-t a $\P(X = j)$ valószínűségek összegeként, és számold meg, hányszor szerepel $\P(X = j)$ a teljes összegben! (b) Mikor kisebb a nagyobbik szám $k$-nál?</p></details>
+  <details class="solution">
+    <p>(a) Legyen $q_j = \P(X = j)$. Ekkor $\P(X \ge k) = q_k + q_{k+1} + \dots + q_n$, mert az $\{X = j\}$ események páronként kizárják egymást. Írjuk egymás alá ezeket az összegeket $k = 1, \dots, n$-re:
+    $$\begin{aligned}\P(X \ge 1) &= q_1 + q_2 + \dots + q_n\\ \P(X \ge 2) &= \phantom{q_1 + {}} q_2 + \dots + q_n\\ &\ \ \vdots\\ \P(X \ge n) &= \phantom{q_1 + q_2 + \dots + {}} q_n\end{aligned}$$
+    A $q_j$ pontosan a $k = 1, 2, \dots, j$ sorokban szerepel, azaz $j$-szer. Így az összeg $1\cdot q_1 + 2\cdot q_2 + \dots + n\cdot q_n = \E(X)$ (a $0\cdot q_0$ tag nem számít).</p>
+    <p>(b) Legyen $M$ a nagyobbik szám. $M \le k - 1$ pontosan akkor, ha mindkét dobás legfeljebb $k - 1$. Ez $(k - 1)^2$ pár a $36$-ból. Tehát $\P(M \ge k) = 1 - (k-1)^2 : 36$, és
+    $$\begin{aligned}\E(M) &= \sum_{k=1}^{6}\left(1 - \frac{(k-1)^2}{36}\right) \\ &= 6 - \frac{0 + 1 + 4 + 9 + 16 + 25}{36} \\ &= 6 - \frac{55}{36} = \frac{161}{36} \approx 4{,}47.\end{aligned}$$
+    <em>Ellenőrzés:</em> $\P(M = k) = \big(k^2 - (k-1)^2\big) : 36 = (2k - 1) : 36$, és $\sum_{k=1}^{6} k(2k - 1) = 1 + 6 + 15 + 28 + 45 + 66 = 161$. ✓</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="bizonyítás">
+  <p>$N$ tárgy közül $K$ megjelölt. Visszatevés nélkül kihúzunk $n$ tárgyat ($n \le N$), és legyen $X$ a kihúzott megjelöltek száma (hipergeometrikus eloszlás). Bizonyítsd be a következő egyenlőséget:
+  $$\E(X) = n\cdot\frac{K}{N}.$$
+  Mennyi az ötöslottóban (a $90$ számból $5$-öt húznak, mi $5$ számot jelölünk meg) a találatok számának várható értéke?</p>
+  <div class="check" data-answer="5/18" data-label="lottó:"></div>
+  <details class="hint"><p>Használd a $k\binom{K}{k} = K\binom{K-1}{k-1}$ azonosságot, majd a Vandermonde-azonosságot! A végén $\binom{N-1}{n-1}$ és $\binom{N}{n}$ hányadosát is ugyanez az azonosság adja meg.</p></details>
+  <details class="solution">
+    <p>Használjuk azt a megállapodást, hogy $\binom{a}{b} = 0$, ha $b \lt 0$ vagy $b \gt a$. Így minden összeg írható $k = 0$-tól $n$-ig. A definíció szerint
+    $$\binom{N}{n}\E(X) = \sum_{k=0}^{n} k\binom{K}{k}\binom{N-K}{n-k}.$$
+    Ha $K = 0$, akkor $X = 0$ és az állítás igaz. Ha $K \ge 1$, a $k = 0$ tag $0$, a többiben $k\binom{K}{k} = K\binom{K-1}{k-1}$ (ha $k \gt K$, mindkét oldal $0$). Írjunk $j$-t $k - 1$ helyére:
+    $$\begin{aligned}&\binom{N}{n}\E(X) \\ &\quad= K\sum_{j=0}^{n-1}\binom{K-1}{j}\binom{N-K}{(n-1)-j} \\ &\quad= K\binom{N-1}{n-1}.\end{aligned}$$
+    Itt a Vandermonde-azonosságot használtuk ($(K - 1) + (N - K) = N - 1$). Végül a kiemelési azonosság szerint $n\binom{N}{n} = N\binom{N-1}{n-1}$, azaz $\binom{N-1}{n-1} : \binom{N}{n} = \frac{n}{N}$. Tehát
+    $$\E(X) = K\cdot\frac{n}{N} = n\cdot\frac{K}{N}.$$
+    (Ha $n = 0$, akkor $X = 0$, és az állítás nyilvánvaló.)</p>
+    <p>Érdekes, hogy ez ugyanaz, mint a binomiális $np$, ha $p = \frac{K}{N}$, vagyis ha a megjelöltek arányát vesszük. A várható érték tehát nem függ attól, hogy visszatesszük-e a tárgyakat. A szórás viszont igen.</p>
+    <p>Ötöslottó: $N = 90$, $K = 5$ (a mi számaink), $n = 5$ (a kihúzottak): $\E(X) = 5\cdot\frac{5}{90} = \frac{5}{18} \approx 0{,}28$ találat szelvényenként.</p>
+  </details>
+</div>
+
+<div class="box summary">
+  <ul>
+    <li>A <strong>valószínűségi változó</strong> az eseménytéren értelmezett valós értékű függvény, azaz véletlentől függő szám. <strong>Eloszlása</strong> az $(x_i;\, p_i = \P(X = x_i))$ párok összessége, ahol $p_i \ge 0$ és $\sum p_i = 1$.</li>
+    <li>A <strong>várható érték</strong> $\E(X) = \sum x_i p_i$, az értékek valószínűségekkel súlyozott átlaga. A nagy számok törvénye szerint (szemléletesen) ez a hosszú távú átlag. Nem kell lehetséges értéknek lennie.</li>
+    <li>Tulajdonságok: $\E(aX + b) = a\E(X) + b$, $\min x_i \le \E(X) \le \max x_i$, és $\E\big(g(X)\big) = \sum g(x_i)p_i$. Általában viszont $\E\big(g(X)\big) \ne g\big(\E(X)\big)$.</li>
+    <li>A <strong>szórásnégyzet</strong> $\D^2(X) = \E\big((X - \E(X))^2\big) = \E(X^2) - \E(X)^2$, a <strong>szórás</strong> ennek gyöke. $\D(aX + b) = \abs{a}\D(X)$. A szórás a kockázatot, a várható értéktől való tipikus eltérést méri.</li>
+    <li>Binomiális eloszlásnál $\E(X) = np$ és $\D(X) = \sqrt{np(1 - p)}$. A bizonyítás kulcsa a $k\binom{n}{k} = n\binom{n-1}{k-1}$ azonosság és a binomiális tétel.</li>
+    <li>Egy játék <strong>igazságos</strong>, ha a nyereség várható értéke $0$, vagyis a tét egyenlő a kifizetés várható értékével. A szerencsejátékok és a biztosítások a szervezőnek kedveznek. A biztosítás mégis ésszerű lehet, mert csökkenti a kockázatot.</li>
+  </ul>
+</div>
+
+</main>
+</body>
+</html>

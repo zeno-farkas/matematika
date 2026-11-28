@@ -1,0 +1,531 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ismétléses kombináció és binomiális azonosságok</title>
+<link rel="stylesheet" href="../../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../vendor/jsxgraph/jsxgraph.css">
+<link rel="stylesheet" href="../../assets/css/main.css">
+<script defer src="../../vendor/katex/katex.min.js"></script>
+<script defer src="../../vendor/katex/contrib/auto-render.min.js"></script>
+<script defer src="../../vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../../curriculum/curriculum.js"></script>
+<script defer src="../../assets/js/app.js"></script>
+</head>
+<body data-lesson="5-kombinatorika-01">
+<main class="lesson">
+
+<h1>Ismétléses kombináció és binomiális azonosságok</h1>
+<p class="lead">A kiválasztási feladatok negyedik típusában a sorrend nem számít, de ugyanazt az elemet többször is választhatjuk. Egy ügyes kódolással – golyókkal és pálcikákkal – ezt a típust visszavezetjük a már ismert $\binom{n}{k}$ számokra, és megszámoljuk vele egy egyenlet egész megoldásait is. A lecke második felében azonosságokat bizonyítunk úgy, hogy ugyanazt a halmazt kétféleképpen számoljuk meg.</p>
+
+<h2>Miért érdekes?</h2>
+<p>A fagyizóban négyféle fagylalt kapható: vanília, csoki, eper és pisztácia. Egy nagy kehelybe $10$ gombócot kérünk. A kehelyben a gombócok sorrendje nem számít, csak az, hogy melyik ízből hány gombóc van benne. Ugyanabból az ízből többet is kérhetünk, akár mind a tízet is. <strong>Hányféle kelyhet állíthatunk össze?</strong></p>
+<p>Az eddigi képleteink közül egyik sem jó:</p>
+<ul>
+  <li>$\binom{4}{10}$ itt nem segít: egy négyelemű halmaznak nincs tízelemű részhalmaza, tehát négy elemből <em>ismétlés nélkül</em> nem lehet tízet kiválasztani (ilyen kiválasztás $0$ van).</li>
+  <li>$4^{10} = 1\,048\,576$ a gombócok <em>sorozatainak</em> száma (első gombóc, második gombóc, …). Ez túl sok, hiszen ugyanazt a kelyhet sokszor számolja.</li>
+  <li>Csábító a sorozatok számát $10!$-sal osztani, de $\frac{4^{10}}{10!} \approx 0{,}29$ még csak nem is egész szám. Az osztás azért hibás, mert nem minden kelyhet számoltunk ugyanannyiszor: a „tíz vanília” kelyhet a sorozatok között egyszer, a „két vanília, egy csoki, hét pisztácia” kelyhet viszont sokszor találjuk.</li>
+</ul>
+<p>Ez a kérdés sok álruhában előkerül. Hányféleképpen osztható szét $10$ egyforma cukor $4$ gyerek között? Hány nemnegatív egész megoldása van az $x_1 + x_2 + x_3 + x_4 = 10$ egyenletnek? Hány tagja lesz az $(a+b+c+d)^{10}$ kifejtésének összevonás után? Kiderül, hogy mind a négy ugyanaz a feladat, és a válasz $\binom{13}{3} = 286$.</p>
+
+<h2>Ismétlés: a négy kiválasztási típus</h2>
+<p>A <a href="../4/4-kombinatorika-01.html">Permutációk, variációk, kombinációk</a> leckében két kérdés szerint osztályoztuk a kiválasztási feladatokat: számít-e a sorrend, és lehet-e ismétlés. Ha $n$ elemből $k$-t választunk:</p>
+<table>
+  <thead><tr><th></th><th>számít a sorrend</th><th>nem számít a sorrend</th></tr></thead>
+  <tbody>
+    <tr><th>nincs ismétlés</th>
+      <td>variáció<br>$\dfrac{n!}{(n-k)!}$</td>
+      <td>kombináció<br>$\dbinom{n}{k}$</td></tr>
+    <tr><th>lehet ismétlés</th>
+      <td>ismétléses variáció<br>$n^k$</td>
+      <td><strong>ismétléses kombináció</strong><br><small>ez a lecke</small></td></tr>
+  </tbody>
+</table>
+<p>Az előző leckékből még ezeket használjuk: $\binom{n}{k} = \binom{n}{n-k}$ (szimmetria); egy $m$ hosszú, $0$-kból és $1$-esekből álló sorozatot, amelyben pontosan $r$ darab $1$-es van, $\binom{m}{r}$-féleképpen írhatunk fel (az $1$-esek helyét kell kiválasztani); és a <a href="../4/4-kombinatorika-02.html">Pascal-háromszög</a> leckéből a kombinatorikus bizonyítás ötlete: ha ugyanazt a halmazt kétféleképpen számoljuk meg, a két eredmény egyenlő.</p>
+
+<h2>Az ismétléses kombináció</h2>
+<div class="box def" data-title="ismétléses kombináció">
+  <p>Legyen $n$ különböző fajta elemünk (pl. $n$ íz), és mindegyik fajtából tetszőlegesen sok, egymástól megkülönböztethetetlen példány áll rendelkezésre. Ha ezekből $k$ darabot választunk úgy, hogy a sorrend nem számít, és egy fajtából többet is választhatunk, akkor az $n$ elem egy <strong>$k$-adosztályú ismétléses kombinációját</strong> kapjuk.</p>
+  <p>Egy ilyen kiválasztást egyértelműen leír az, hogy az egyes fajtákból hány darabot választottunk: az $(x_1;\,x_2;\,\ldots;\,x_n)$ szám-$n$-es, ahol
+  $$\begin{gathered}x_1, x_2, \ldots, x_n \ge 0 \text{ egészek, és}\\ x_1 + x_2 + \dots + x_n = k.\end{gathered}$$</p>
+</div>
+<p>Az ismétlés nélküli kombinációval szemben itt $k$ nagyobb is lehet $n$-nél: négy ízből tíz gombóc is választható. Egyes tankönyvek az ismétléses kombinációk számát $C_n^{k,i}$-vel jelölik; mi mindig kiírjuk a képletet.</p>
+
+<div class="box example" data-title="kis eset felsorolással">
+  <p>Három íz ($a$, $b$, $c$) közül három gombócot kérünk. Írjuk fel rendszerezve az összes kelyhet (betűrendben, hogy semmit se hagyjunk ki és semmit se írjunk kétszer):</p>
+  <p class="center">$aaa$, $aab$, $aac$, $abb$, $abc$, $acc$, $bbb$, $bbc$, $bcc$, $ccc$.</p>
+  <p>Ez $10$ kehely. A <em>sorozatok</em> száma viszont $3^3 = 27$. Nézzük meg, melyik kelyhet hány sorozat adja!</p>
+  <ul>
+    <li>A három egyforma gombócos kelyheket ($aaa$, $bbb$, $ccc$) egy-egy sorozat adja.</li>
+    <li>A „kettő egyforma, egy más” kelyheket ($aab$, $aac$, $abb$, $bbc$, $acc$, $bcc$: hat darab) három-három sorozat: $aab$, $aba$, $baa$.</li>
+    <li>Az $abc$ kelyhet $3! = 6$ sorozat adja.</li>
+  </ul>
+  <p>Valóban $3\cdot 1 + 6\cdot 3 + 1\cdot 6 = 27$. Mivel az egyes kelyheket nem ugyanannyiszor számoltuk (hol $1$-szer, hol $3$-szor, hol $6$-szor), nincs olyan közös ismétlésszám, amellyel a $27$-et elosztva az osztás elve szerint a kelyhek számát kapnánk. Új ötlet kell.</p>
+</div>
+
+<h2>Golyók és pálcikák</h2>
+<p>Az ötlet: rakjuk a kehely gombócait egy sorba, ízek szerint rendezve: előre a vaníliákat, utánuk a csokikat, aztán az epreket, végül a pisztáciákat. Mivel ez a sorrend rögzített, a sor magában még nem árul el semmit – de ha a különböző ízek közé egy-egy <strong>pálcikát</strong> teszünk határjelzőnek, akkor a gombócokat egyforma <strong>golyókként</strong> rajzolhatjuk le, és a sorból mégis leolvasható a kehely.</p>
+
+<figure class="svg wide">
+  <svg viewBox="0 0 512 176" role="img" aria-label="Tíz golyó és három pálcika egy sorban: két kék golyó, pálcika, egy piros golyó, két pálcika egymás mellett, hét narancs golyó; alattuk a 0–1 kód 0010110000000"><text x="58" y="24" text-anchor="middle" font-size="14" fill="var(--blue)" font-weight="700">vanília</text><text x="58" y="46" text-anchor="middle" font-size="17" fill="var(--blue)" font-weight="700">2</text><text x="148" y="24" text-anchor="middle" font-size="14" fill="var(--red)" font-weight="700">csoki</text><text x="148" y="46" text-anchor="middle" font-size="17" fill="var(--red)" font-weight="700">1</text><text x="202" y="24" text-anchor="middle" font-size="14" fill="var(--green)" font-weight="700">eper</text><text x="202" y="46" text-anchor="middle" font-size="17" fill="var(--green)" font-weight="700">0</text><text x="364" y="24" text-anchor="middle" font-size="14" fill="var(--orange)" font-weight="700">pisztácia</text><text x="364" y="46" text-anchor="middle" font-size="17" fill="var(--orange)" font-weight="700">7</text><circle cx="40" cy="84" r="12" fill="var(--blue)" fill-opacity="0.85" stroke="var(--blue)" stroke-width="1.5"/><text x="40" y="142" text-anchor="middle" font-size="18" fill="var(--fg-muted)" font-weight="400">0</text><circle cx="76" cy="84" r="12" fill="var(--blue)" fill-opacity="0.85" stroke="var(--blue)" stroke-width="1.5"/><text x="76" y="142" text-anchor="middle" font-size="18" fill="var(--fg-muted)" font-weight="400">0</text><line x1="112" y1="62" x2="112" y2="106" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><text x="112" y="142" text-anchor="middle" font-size="18" fill="currentColor" font-weight="700">1</text><circle cx="148" cy="84" r="12" fill="var(--red)" fill-opacity="0.85" stroke="var(--red)" stroke-width="1.5"/><text x="148" y="142" text-anchor="middle" font-size="18" fill="var(--fg-muted)" font-weight="400">0</text><line x1="184" y1="62" x2="184" y2="106" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><text x="184" y="142" text-anchor="middle" font-size="18" fill="currentColor" font-weight="700">1</text><line x1="220" y1="62" x2="220" y2="106" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><text x="220" y="142" text-anchor="middle" font-size="18" fill="currentColor" font-weight="700">1</text><circle cx="256" cy="84" r="12" fill="var(--orange)" fill-opacity="0.85" stroke="var(--orange)" stroke-width="1.5"/><text x="256" y="142" text-anchor="middle" font-size="18" fill="var(--fg-muted)" font-weight="400">0</text><circle cx="292" cy="84" r="12" fill="var(--orange)" fill-opacity="0.85" stroke="var(--orange)" stroke-width="1.5"/><text x="292" y="142" text-anchor="middle" font-size="18" fill="var(--fg-muted)" font-weight="400">0</text><circle cx="328" cy="84" r="12" fill="var(--orange)" fill-opacity="0.85" stroke="var(--orange)" stroke-width="1.5"/><text x="328" y="142" text-anchor="middle" font-size="18" fill="var(--fg-muted)" font-weight="400">0</text><circle cx="364" cy="84" r="12" fill="var(--orange)" fill-opacity="0.85" stroke="var(--orange)" stroke-width="1.5"/><text x="364" y="142" text-anchor="middle" font-size="18" fill="var(--fg-muted)" font-weight="400">0</text><circle cx="400" cy="84" r="12" fill="var(--orange)" fill-opacity="0.85" stroke="var(--orange)" stroke-width="1.5"/><text x="400" y="142" text-anchor="middle" font-size="18" fill="var(--fg-muted)" font-weight="400">0</text><circle cx="436" cy="84" r="12" fill="var(--orange)" fill-opacity="0.85" stroke="var(--orange)" stroke-width="1.5"/><text x="436" y="142" text-anchor="middle" font-size="18" fill="var(--fg-muted)" font-weight="400">0</text><circle cx="472" cy="84" r="12" fill="var(--orange)" fill-opacity="0.85" stroke="var(--orange)" stroke-width="1.5"/><text x="472" y="142" text-anchor="middle" font-size="18" fill="var(--fg-muted)" font-weight="400">0</text><text x="16" y="142" text-anchor="end" font-size="13" fill="var(--fg-muted)"></text><line x1="22" y1="120" x2="490" y2="120" stroke="var(--border)" stroke-width="1"/><text x="256" y="168" text-anchor="middle" font-size="15" fill="var(--fg-muted)">13 hely: 10 golyó (0) és 3 pálcika (1)</text></svg>
+  <figcaption>A „két vanília, egy csoki, nulla eper, hét pisztácia” kehely kódja. A négy íz között három határ van, ezért három pálcika kell. Az eper helyén két pálcika áll egymás mellett: közöttük nincs golyó. Ha a golyót $0$-val, a pálcikát $1$-gyel jelöljük, a kehely egy $13$ hosszú $0$–$1$ sorozat lesz, amelyben pontosan három $1$-es van.</figcaption>
+</figure>
+
+<p>Ez a kódolás mindkét irányban működik.</p>
+<ul>
+  <li><strong>Kehelyből sorozat.</strong> $x_1$ golyó, pálcika, $x_2$ golyó, pálcika, $x_3$ golyó, pálcika, $x_4$ golyó. A sorozat hossza $x_1 + x_2 + x_3 + x_4 + 3 = 10 + 3 = 13$, és pontosan $3$ darab $1$-es van benne.</li>
+  <li><strong>Sorozatból kehely.</strong> Vegyünk <em>bármilyen</em> $13$ hosszú sorozatot, amelyben három $1$-es és tíz $0$ van! Az első $1$-es előtti $0$-k száma legyen a vaníliák száma, az első és a második $1$-es közötti $0$-k száma a csokiké, és így tovább, az utolsó $1$-es utáni $0$-k száma a pisztáciáké. Ezek nemnegatív egészek, és összegük $10$, tehát egy kelyhet kaptunk – és éppen azt, amelynek a kódja ez a sorozat.</li>
+</ul>
+<p>Így a kelyhek és a sorozatok <strong>kölcsönösen egyértelműen</strong> megfelelnek egymásnak: minden kehelynek pontosan egy kódja van, és minden sorozat pontosan egy kehely kódja. A kelyhek száma tehát a sorozatok számával egyenlő. A sorozatot az határozza meg, hogy a $13$ hely közül melyik $3$ helyen áll pálcika: $\binom{13}{3} = 286$.</p>
+
+<figure class="geo wide" data-bbox="0,3.3,14,-3.1" data-hint="Húzd a pálcikák tetején lévő lila fogantyúkat! A pálcikák a 13 hely bármelyikére kerülhetnek.">
+  <script type="text/geo">
+    const N = 13, narrow = b.canvasWidth < 520, fs = narrow ? 12 : 15;
+    const names = ['vanília', 'csoki', 'eper', 'pisztácia'];
+    const cols = [C.blue, C.red, C.green, C.orange];
+    const fx = {fixed: true, highlight: false, showInfobox: false};
+    const pos = [3, 5, 6];
+    const HY = 1.35;
+    const group = (i) => pos.filter((p) => p < i).length;
+    const sorted = () => pos.slice().sort((a, c) => a - c);
+    const counts = () => { const s = sorted(); return [s[0] - 1, s[1] - s[0] - 1, s[2] - s[1] - 1, N - s[2]]; };
+    for (let i = 1; i <= N; i++) {
+      b.create('point', [i, 0], {...fx, name: '', size: narrow ? 8 : 13,
+        visible: () => !pos.includes(i),
+        fillColor: () => cols[group(i)], strokeColor: () => cols[group(i)], fillOpacity: 0.85});
+      b.create('text', [i, -1.25, () => (pos.includes(i) ? '1' : '0')],
+        {...fx, anchorX: 'middle', fontSize: fs + 2, strokeColor: () => (pos.includes(i) ? C.fg : C.muted),
+         cssStyle: 'font-weight:' + '700'});
+    }
+    const bars = pos.map((s, j) => {
+      const P = b.create('point', [s, HY], {name: '', face: '[]', size: narrow ? 7 : 8, color: C.purple, showInfobox: false});
+      b.create('segment', [[() => pos[j], -0.8], [() => pos[j], HY]], {...fx, strokeColor: C.fg, strokeWidth: narrow ? 4 : 5});
+      const fix = () => {
+        let t = Math.max(1, Math.min(N, Math.round(P.X())));
+        const others = pos.filter((_, i) => i !== j);
+        if (others.includes(t)) {
+          const dir = t >= pos[j] ? 1 : -1;
+          let found = null;
+          for (let d = 1; d < N && found === null; d++)
+            for (const c of [t + dir * d, t - dir * d])
+              if (c >= 1 && c <= N && !others.includes(c)) { found = c; break; }
+          t = found;
+        }
+        pos[j] = t;
+        if (P.X() !== t || P.Y() !== HY) P.moveTo([t, HY]);
+      };
+      P.on('drag', fix); P.on('up', fix);
+      return P;
+    });
+    const xs = narrow ? [0.3, 3.7, 6.8, 9.8] : [0.6, 4.0, 7.2, 10.2];
+    names.forEach((nm, g) => b.create('text', [xs[g], 2.65, () => nm + ': ' + counts()[g]],
+      {...fx, fontSize: fs, strokeColor: cols[g], cssStyle: 'font-weight:700'}));
+    b.create('text', [7, -2.35, () => 'kód: ' + Array.from({length: N}, (_, i) => (pos.includes(i + 1) ? '1' : '0')).join('') +
+      '   (' + counts().join(' + ') + ' = 10)'], {...fx, anchorX: 'middle', fontSize: fs, strokeColor: C.muted});
+  </script>
+  <figcaption>A pálcikák bármelyik $3$ helyre tehetők – mindegyik elrendezés egy kelyhet ad, és minden kehely pontosan egy elrendezésből jön. Próbáld ki: tedd a három pálcikát egymás mellé, vagy a sor elejére! (Mit jelent, ha az első helyen pálcika áll?)</figcaption>
+</figure>
+
+<p>A gondolatmenet szó szerint ugyanígy megy tetszőleges $n$ fajtára és $k$ kiválasztott elemre: $k$ golyó és $n-1$ pálcika, összesen $n+k-1$ hely.</p>
+
+<div class="box thm" data-title="az ismétléses kombinációk száma">
+  <p>$n$ különböző elem $k$-adosztályú ismétléses kombinációinak száma ($n \ge 1$, $k \ge 0$ egészek)
+  $$\binom{n+k-1}{k} = \binom{n+k-1}{n-1}.$$</p>
+</div>
+<div class="box proof" data-title="golyókkal és pálcikákkal">
+  <p>Egy ismétléses kombinációt az $(x_1;\,\ldots;\,x_n)$ gyakoriságok írnak le, ahol $x_i \ge 0$ egészek és $x_1 + \dots + x_n = k$. Rendeljük hozzá a következő $0$–$1$ sorozatot: $x_1$ darab $0$, egy $1$-es, $x_2$ darab $0$, egy $1$-es, …, egy $1$-es, $x_n$ darab $0$. Ebben $n-1$ darab $1$-es és $k$ darab $0$ van, a hossza $n+k-1$.</p>
+  <p>Megfordítva: legyen adott egy $n+k-1$ hosszú sorozat pontosan $n-1$ darab $1$-essel. Az $1$-esek a $0$-kat $n$ (esetleg üres) csoportra vágják: az első $1$-es előtti, a szomszédos $1$-esek közötti és az utolsó $1$-es utáni csoportra. Ha $x_i$ az $i$-edik csoport hossza, akkor $x_i \ge 0$ és $x_1 + \dots + x_n = k$, és a hozzárendelés éppen ezt a sorozatot adja. Különböző kiválasztásokhoz különböző sorozat tartozik (hiszen a sorozatból a kiválasztás visszaolvasható), és minden sorozat valamelyik kiválasztásból keletkezik. A kétféle objektum tehát kölcsönösen egyértelműen megfelel egymásnak, így számuk egyenlő.</p>
+  <p>A sorozatokat az határozza meg, hogy az $n+k-1$ hely közül melyik $n-1$ helyen áll $1$-es; ez $\binom{n+k-1}{n-1}$ lehetőség. A szimmetria miatt ez egyenlő $\binom{n+k-1}{(n+k-1)-(n-1)} = \binom{n+k-1}{k}$-val (a $0$-k helyét is választhatjuk).</p>
+</div>
+
+<div class="box note">
+  <p><strong>Ellenőrzés a kis eseteken.</strong> Három íz, három gombóc: $\binom{3+3-1}{3} = \binom{5}{3} = 10$ – egyezik a felsorolással. A <a href="../4/4-kombinatorika-01.html">Permutációk, variációk, kombinációk</a> lecke kitekintésében ígért eset, öt íz és három gombóc: $\binom{7}{3} = 35$. A bevezető kérdés, négy íz és tíz gombóc: $\binom{13}{10} = \binom{13}{3} = 286$.</p>
+  <p><strong>Melyik szám melyik?</strong> A felső szám mindig „golyók + pálcikák”, azaz $n + k - 1$. Alul vagy a golyók száma ($k$), vagy a pálcikák száma ($n-1$) áll – a kettő ugyanazt adja. A pálcikák száma eggyel kevesebb a fajták számánál: $n$ csoportot $n-1$ határ választ el.</p>
+</div>
+
+<p>Érdemes ismerni egy második, egészen más bizonyítást is: ez az ismétléses kombinációt egy ismétlés nélküli kombinációvá „húzza szét”.</p>
+<div class="box proof" data-title="második bizonyítás, eltolással">
+  <p>Számozzuk meg a fajtákat $1$-től $n$-ig. Egy ismétléses kombinációt írjunk fel a kiválasztott elemek sorszámainak nem csökkenő sorozataként: $a_1 \le a_2 \le \dots \le a_k$, ahol $1 \le a_i \le n$. (Például négy íz és öt gombóc esetén a „két vanília, három eper” kehely: $1, 1, 3, 3, 3$.)</p>
+  <p>Toljuk el az $i$-edik tagot $i-1$-gyel: legyen $b_i = a_i + (i-1)$. Mivel $a_{i+1} \ge a_i$, ezért $b_{i+1} = a_{i+1} + i \ge a_i + i \gt b_i$: a $b_i$ számok <em>szigorúan</em> nőnek. Továbbá $b_1 = a_1 \ge 1$ és $b_k = a_k + k - 1 \le n + k - 1$. A példában $1, 2, 5, 6, 7$.</p>
+  <p>Így minden ismétléses kombinációhoz az $\{1;\ 2;\ \ldots;\ n+k-1\}$ halmaz egy $k$ elemű részhalmazát rendeltük. Megfordítva, egy $b_1 \lt b_2 \lt \dots \lt b_k$ részhalmazból az $a_i = b_i - (i-1)$ visszatolással nem csökkenő sorozatot kapunk, $1 \le a_1$ és $a_k \le n$ értékekkel. A megfeleltetés tehát kölcsönösen egyértelmű, és az ismétléses kombinációk száma $\binom{n+k-1}{k}$.</p>
+</div>
+
+<h2>Egyenletek egész megoldásai</h2>
+<p>A definíció szerint egy ismétléses kombináció nem más, mint az $x_1 + \dots + x_n = k$ egyenlet egy nemnegatív egész megoldása. Ugyanez a „golyók és rekeszek” nyelvén: $k$ egyforma golyót teszünk $n$ különböző (megszámozott) rekeszbe, és $x_i$ az $i$-edik rekeszbe került golyók száma. A tételt tehát így is kimondhatjuk:</p>
+
+<div class="box cor" data-title="nemnegatív egész megoldások">
+  <p>Ha $n \ge 1$ és $k \ge 0$ egészek, akkor az
+  $$x_1 + x_2 + \dots + x_n = k$$
+  egyenletnek $\binom{n+k-1}{n-1}$ olyan megoldása van, amelyben minden $x_i$ nemnegatív egész. Ugyanennyiféleképpen tehető $k$ egyforma golyó $n$ különböző rekeszbe.</p>
+</div>
+
+<p>Mi a helyzet, ha minden $x_i$-nek <em>pozitívnak</em> kell lennie (minden rekeszbe kerül legalább egy golyó)? Két ötlettel is célba érünk.</p>
+
+<div class="box cor" data-title="pozitív egész megoldások">
+  <p>Ha $1 \le n \le k$ egészek, akkor az $x_1 + x_2 + \dots + x_n = k$ egyenletnek $\binom{k-1}{n-1}$ olyan megoldása van, amelyben minden $x_i$ pozitív egész. (Ha $n \gt k$, nincs ilyen megoldás.)</p>
+</div>
+<div class="box proof">
+  <p><strong>1. út: helyettesítés.</strong> Legyen $y_i = x_i - 1$. Az $x_i \ge 1$ feltétel éppen $y_i \ge 0$-t jelenti, és az egyenlet $y_1 + \dots + y_n = k - n$ lesz. Ennek a nemnegatív megoldásai kölcsönösen egyértelműen megfelelnek az eredeti pozitív megoldásoknak, számuk az előző következmény szerint
+  $$\binom{n + (k-n) - 1}{n-1} = \binom{k-1}{n-1}.$$</p>
+  <p><strong>2. út: rések.</strong> Rakjuk a $k$ golyót egy sorba. A golyók között $k-1$ rés van. Ha ezek közül $n-1$ résbe egy-egy pálcikát teszünk, a golyók $n$ nem üres csoportra oszlanak; és minden pozitív megoldás pontosan egy ilyen választásból jön (két pálcika nem kerülhet egy résbe, és a sor elejére vagy végére sem, mert akkor üres csoport keletkezne). A rések kiválasztásainak száma $\binom{k-1}{n-1}$.</p>
+</div>
+
+<figure class="svg">
+  <svg viewBox="0 0 476 154" role="img" aria-label="Tíz golyó egy sorban, köztük kilenc rés; két résbe pálcika kerül, a harmadik és a nyolcadik golyó után, így a csoportok 3, 5 és 2 golyósak"><text x="84" y="30" text-anchor="middle" font-size="17" fill="var(--blue)" font-weight="700"><tspan font-style="italic">x</tspan><tspan font-size="12" dy="4">1</tspan><tspan dy="-4"> = 3</tspan></text><text x="260" y="30" text-anchor="middle" font-size="17" fill="var(--red)" font-weight="700"><tspan font-style="italic">x</tspan><tspan font-size="12" dy="4">2</tspan><tspan dy="-4"> = 5</tspan></text><text x="414" y="30" text-anchor="middle" font-size="17" fill="var(--orange)" font-weight="700"><tspan font-style="italic">x</tspan><tspan font-size="12" dy="4">3</tspan><tspan dy="-4"> = 2</tspan></text><circle cx="40" cy="72" r="12" fill="var(--blue)" fill-opacity="0.85" stroke="var(--blue)" stroke-width="1.5"/><circle cx="84" cy="72" r="12" fill="var(--blue)" fill-opacity="0.85" stroke="var(--blue)" stroke-width="1.5"/><circle cx="128" cy="72" r="12" fill="var(--blue)" fill-opacity="0.85" stroke="var(--blue)" stroke-width="1.5"/><circle cx="172" cy="72" r="12" fill="var(--red)" fill-opacity="0.85" stroke="var(--red)" stroke-width="1.5"/><circle cx="216" cy="72" r="12" fill="var(--red)" fill-opacity="0.85" stroke="var(--red)" stroke-width="1.5"/><circle cx="260" cy="72" r="12" fill="var(--red)" fill-opacity="0.85" stroke="var(--red)" stroke-width="1.5"/><circle cx="304" cy="72" r="12" fill="var(--red)" fill-opacity="0.85" stroke="var(--red)" stroke-width="1.5"/><circle cx="348" cy="72" r="12" fill="var(--red)" fill-opacity="0.85" stroke="var(--red)" stroke-width="1.5"/><circle cx="392" cy="72" r="12" fill="var(--orange)" fill-opacity="0.85" stroke="var(--orange)" stroke-width="1.5"/><circle cx="436" cy="72" r="12" fill="var(--orange)" fill-opacity="0.85" stroke="var(--orange)" stroke-width="1.5"/><line x1="62" y1="66" x2="62" y2="78" stroke="var(--fg-faint)" stroke-width="2" stroke-dasharray="2 2"/><text x="62" y="122" text-anchor="middle" font-size="16" fill="var(--fg-muted)" font-weight="400">1</text><line x1="106" y1="66" x2="106" y2="78" stroke="var(--fg-faint)" stroke-width="2" stroke-dasharray="2 2"/><text x="106" y="122" text-anchor="middle" font-size="16" fill="var(--fg-muted)" font-weight="400">2</text><line x1="150" y1="48" x2="150" y2="96" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><text x="150" y="122" text-anchor="middle" font-size="16" fill="currentColor" font-weight="700">3</text><line x1="194" y1="66" x2="194" y2="78" stroke="var(--fg-faint)" stroke-width="2" stroke-dasharray="2 2"/><text x="194" y="122" text-anchor="middle" font-size="16" fill="var(--fg-muted)" font-weight="400">4</text><line x1="238" y1="66" x2="238" y2="78" stroke="var(--fg-faint)" stroke-width="2" stroke-dasharray="2 2"/><text x="238" y="122" text-anchor="middle" font-size="16" fill="var(--fg-muted)" font-weight="400">5</text><line x1="282" y1="66" x2="282" y2="78" stroke="var(--fg-faint)" stroke-width="2" stroke-dasharray="2 2"/><text x="282" y="122" text-anchor="middle" font-size="16" fill="var(--fg-muted)" font-weight="400">6</text><line x1="326" y1="66" x2="326" y2="78" stroke="var(--fg-faint)" stroke-width="2" stroke-dasharray="2 2"/><text x="326" y="122" text-anchor="middle" font-size="16" fill="var(--fg-muted)" font-weight="400">7</text><line x1="370" y1="48" x2="370" y2="96" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><text x="370" y="122" text-anchor="middle" font-size="16" fill="currentColor" font-weight="700">8</text><line x1="414" y1="66" x2="414" y2="78" stroke="var(--fg-faint)" stroke-width="2" stroke-dasharray="2 2"/><text x="414" y="122" text-anchor="middle" font-size="16" fill="var(--fg-muted)" font-weight="400">9</text><text x="238" y="146" text-anchor="middle" font-size="16" fill="var(--fg-muted)">9 rés a golyók között – ebből 2-be teszünk pálcikát</text></svg>
+  <figcaption>Az $x_1 + x_2 + x_3 = 10$ egyenlet pozitív megoldása: a $9$ résből $2$-t választunk. Itt a $3$. és a $8$. rés kapott pálcikát, ez a $(3;\,5;\,2)$ megoldás.</figcaption>
+</figure>
+
+<div class="box example" data-title="$x_1 + x_2 + x_3 = 10$">
+  <p><strong>Nemnegatív egész megoldások:</strong> $n = 3$, $k = 10$, így $10$ golyó és $2$ pálcika: $\binom{12}{2} = 66$.</p>
+  <p><strong>Pozitív egész megoldások:</strong> $\binom{9}{2} = 36$. Helyettesítéssel ugyanez: $y_1 + y_2 + y_3 = 7$ nemnegatív megoldásainak száma $\binom{9}{2} = 36$.</p>
+  <p><em>Ellenőrzés más úton.</em> Ha $x_1 = j$ ($0 \le j \le 10$), akkor $x_2 + x_3 = 10 - j$, aminek $11 - j$ nemnegatív megoldása van ($x_2 = 0, 1, \ldots, 10-j$). Összesen $11 + 10 + \dots + 1 = \frac{11\cdot 12}{2} = 66$. A Gauss-féle összegzés és a pálcikás módszer ugyanazt adja.</p>
+</div>
+
+<p>Három ismeretlen esetén a megoldásokat le is rajzolhatjuk: az $(x_1;\,x_2)$ pár már meghatározza $x_3 = k - x_1 - x_2$-t, így a nemnegatív megoldások a koordináta-rendszer azon rácspontjai, amelyekre $x_1 \ge 0$, $x_2 \ge 0$ és $x_1 + x_2 \le k$ – egy háromszög rácspontjai.</p>
+
+<figure class="geo" data-bbox="-1.3,12.4,12.4,-1.3" data-hint="Állítsd be a k csúszkát, és húzd a piros pontot a rácspontokon!">
+  <script type="text/geo">
+    const narrow = b.canvasWidth < 420, fs = narrow ? 12 : 15;
+    const fx = {fixed: true, highlight: false, showInfobox: false};
+    const s = b.create('slider', [[0.5, 11.5], [4.5, 11.5], [1, 10, 10]], {name: 'k', snapWidth: 1, precision: 0, withLabel: false});
+    const k = () => Math.round(s.Value());
+    b.create('text', [narrow ? 5.5 : 5.1, 11.5, () => 'k = ' + k()], {fixed: true, highlight: false, anchorY: 'middle', fontSize: fs});
+    b.create('polygon', [[0, 0], [() => k(), 0], [0, () => k()]], {...fx, fillColor: C.blue, fillOpacity: C.fill * 0.6,
+      borders: {strokeColor: C.muted, strokeWidth: 1.5, dash: 2, highlight: false}, vertices: {visible: false}});
+    const pos = (x, y) => x >= 1 && y >= 1 && x + y <= k() - 1;
+    for (let x = 0; x <= 10; x++) for (let y = 0; x + y <= 10; y++) {
+      b.create('point', [x, y], {...fx, name: '', size: narrow ? 2.5 : 3.5,
+        visible: () => x + y <= k(),
+        fillColor: () => (pos(x, y) ? C.green : C.gray), strokeColor: () => (pos(x, y) ? C.green : C.gray)});
+    }
+    const P = b.create('point', [3, 2], {name: '', size: narrow ? 7 : 6, color: C.red, showInfobox: false});
+    const clamp = () => {
+      let x = Math.max(0, Math.round(P.X())), y = Math.max(0, Math.round(P.Y()));
+      while (x + y > k()) { if (x >= y) x--; else y--; }
+      if (x !== P.X() || y !== P.Y()) P.moveTo([x, y]);
+    };
+    P.on('drag', clamp); P.on('up', clamp); s.on('drag', clamp); s.on('up', clamp);
+    const X = () => Math.round(P.X()), Y = () => Math.round(P.Y());
+    const tx = narrow ? 4.6 : 5.6;
+    b.create('text', [tx, 10.1, () => 'x₁ + x₂ + x₃ = ' + k()], {...fx, fontSize: fs, cssStyle: 'font-weight:700'});
+    b.create('text', [tx, 9.0, () => '(x₁; x₂; x₃) = (' + X() + '; ' + Y() + '; ' + (k() - X() - Y()) + ')'], {...fx, fontSize: fs, strokeColor: C.red});
+    b.create('text', [tx, 7.9, () => 'nemnegatív: ' + ((k() + 1) * (k() + 2) / 2)], {...fx, fontSize: fs, strokeColor: C.gray});
+    b.create('text', [tx, 6.8, () => 'ebből pozitív: ' + ((k() - 1) * (k() - 2) / 2)], {...fx, fontSize: fs, strokeColor: C.green});
+    b.create('arrow', [[-0.6, 0], [12.1, 0]], {...fx, strokeColor: C.muted, strokeWidth: 1.5, layer: 2});
+    b.create('arrow', [[0, -0.6], [0, 12.1]], {...fx, strokeColor: C.muted, strokeWidth: 1.5, layer: 2});
+    for (let t = 2; t <= 10; t += 2) {
+      b.create('text', [t, -0.7, String(t)], {...fx, anchorX: 'middle', fontSize: fs - 2, strokeColor: C.muted});
+      b.create('text', [-0.45, t, String(t)], {...fx, anchorX: 'right', fontSize: fs - 2, strokeColor: C.muted});
+    }
+    b.create('text', [11.7, -0.75, 'x₁'], {...fx, fontSize: fs});
+    b.create('text', [-1.15, 11.9, 'x₂'], {...fx, fontSize: fs});
+  </script>
+  <figcaption>Minden rácspont a háromszögben az $x_1 + x_2 + x_3 = k$ egyenlet egy nemnegatív megoldása ($x_3$ a hiányzó rész). A háromszög soraiban $k+1$, $k$, …, $1$ pont van: összesen $\binom{k+2}{2}$. A zöld pontok a pozitív megoldások: ezek egy kisebb háromszöget alkotnak, $\binom{k-1}{2}$ ponttal.</figcaption>
+</figure>
+
+<h3>Átalakítási fogások</h3>
+<p>Az érettségi és a versenyfeladatok ritkán kérdezik szó szerint a nemnegatív megoldásokat. Néhány egyszerű átalakítással azonban szinte mindig erre az alapesetre vezethetők vissza.</p>
+<div class="box method" data-title="visszavezetés az alapesetre">
+  <ol>
+    <li><strong>Alsó korlát ($x_i \ge c_i$).</strong> Legyen $y_i = x_i - c_i \ge 0$. Az egyenlet jobb oldala $c_1 + \dots + c_n$-nel csökken. (A pozitív megoldás ennek az a speciális esete, amikor minden $c_i = 1$.)</li>
+    <li><strong>Egyenlőtlenség ($x_1 + \dots + x_n \le k$).</strong> Vezessünk be egy új, „maradék” ismeretlent: $x_{n+1} = k - (x_1 + \dots + x_n) \ge 0$. Ekkor $x_1 + \dots + x_n + x_{n+1} = k$, és ennek a nemnegatív megoldásait kell megszámolni: $\binom{n+k}{n}$.</li>
+    <li><strong>Felső korlát ($x_i \le d$).</strong> Számoljuk meg a <em>rossz</em> megoldásokat, ahol valamelyik $x_i \ge d+1$ (ez alsó korlát!), és vonjuk le őket az összesből. Ha egyszerre több változó is túl nagy lehet, a <a href="../4/4-logika-01.html">logikai szita</a> kell.</li>
+    <li><strong>Paritás, oszthatóság.</strong> Ha pl. minden $x_i$ páratlan pozitív szám, írjuk $x_i = 2y_i + 1$ alakba ($y_i \ge 0$), és osszuk el az egyenletet $2$-vel.</li>
+  </ol>
+</div>
+
+<div class="box warn" data-title="mikor NEM pálcika?">
+  <p>A golyók és pálcikák módszere csak akkor jó, ha a kiválasztott (szétosztott) dolgok <strong>egyformák</strong>, és csak a darabszámok számítanak. Ha $5$ <em>különböző</em> könyvet osztunk szét $3$ gyerek között, minden könyvről külön döntjük el, ki kapja: ez ismétléses variáció, $3^5 = 243$ lehetőség. Ha viszont $5$ egyforma könyvet osztunk szét, csak az számít, ki hány könyvet kap: $\binom{7}{2} = 21$ lehetőség.</p>
+</div>
+
+<h2>Kidolgozott példák</h2>
+
+<div class="box example" data-title="fagylalt feltételekkel">
+  <p>Négy ízből ($v$, $cs$, $e$, $p$) kérünk $10$ gombócot. Hányféle kehely lehetséges, ha a) mindegyik ízből legalább egy gombóc kerül bele; b) legalább két vanília kerül bele?</p>
+  <p><strong>a)</strong> Ez az $x_v + x_{cs} + x_e + x_p = 10$ egyenlet pozitív megoldásainak száma: $\binom{10-1}{4-1} = \binom{9}{3} = 84$. Szemléletesen: először mind a négy ízből beteszünk egy gombócot (ez kötelező, egyféleképpen megy), majd a maradék $6$ gombócot szabadon választjuk: $\binom{6+4-1}{3} = \binom{9}{3} = 84$.</p>
+  <p><strong>b)</strong> Tegyünk be előre két vaníliát; a maradék $8$ gombóc tetszőleges: $\binom{8+3}{3} = \binom{11}{3} = 165$.</p>
+  <p><em>Mire figyeljünk?</em> A „legalább” feltételt mindig úgy kezeljük, hogy a kötelező részt előre kiosztjuk – ez a helyettesítés szöveges változata.</p>
+</div>
+
+<div class="box example" data-title="három dobókocka">
+  <p>a) Három egyforma dobókockával egyszerre dobunk, és csak azt jegyezzük fel, milyen számok jöttek ki (a sorrendjük nem számít, hiszen a kockák megkülönböztethetetlenek). Hány különböző feljegyzés lehetséges?<br>
+  b) Egy piros, egy kék és egy zöld kockával dobunk. Hányféleképpen lehet a dobott számok összege $10$?</p>
+  <p><strong>a)</strong> A hat lehetséges szám közül választunk hármat, ismétléssel, sorrend nélkül: $\binom{6+3-1}{3} = \binom{8}{3} = 56$. (Ha a kockák különböző színűek, a sorrend is számít: $6^3 = 216$ kimenetel. A két szám nem egymás többszöröse – ugyanaz a jelenség, mint a bevezetőben.)</p>
+  <p><strong>b)</strong> Most a színek miatt a kockák különbözők, tehát az $x_1 + x_2 + x_3 = 10$ egyenlet olyan megoldásait keressük, ahol $1 \le x_i \le 6$. Legyen $y_i = x_i - 1$: ekkor $y_1 + y_2 + y_3 = 7$ és $0 \le y_i \le 5$.</p>
+  <ul>
+    <li>Felső korlát nélkül: $\binom{7+2}{2} = \binom{9}{2} = 36$ megoldás.</li>
+    <li>Rossz, ha valamelyik $y_i \ge 6$. Ha $y_1 \ge 6$, akkor $z_1 = y_1 - 6$ helyettesítéssel $z_1 + y_2 + y_3 = 1$, ennek $\binom{3}{2} = 3$ megoldása van. Ugyanennyi a rossz megoldás $y_2$-re és $y_3$-ra.</li>
+    <li>Két változó egyszerre nem lehet legalább $6$, hiszen $6 + 6 \gt 7$. A rossz halmazok tehát páronként diszjunktak, a logikai szita itt egyszerű kivonás.</li>
+  </ul>
+  <p>A jó megoldások száma $36 - 3\cdot 3 = 27$. (Ellenőrzésként a rossz $(y_1;\,y_2;\,y_3)$ megoldások: a $(7;\,0;\,0)$ $3$ permutációja és a $(6;\,1;\,0)$ $6$ permutációja – valóban $9$ darab.)</p>
+</div>
+
+<div class="box example" data-title="jegyösszeg">
+  <p>Hány olyan négyjegyű szám van, amelynek a számjegyeinek összege $9$?</p>
+  <p>Legyenek a jegyek $a$, $b$, $c$, $d$: $a + b + c + d = 9$, ahol $1 \le a \le 9$ és $0 \le b, c, d \le 9$. Az első jegy nem lehet $0$, ezért $a' = a - 1 \ge 0$, és
+  $$a' + b + c + d = 8.$$
+  Itt a felső korlátokkal nem kell törődnünk: ha az összeg $8$, egyik tag sem lehet $9$-nél nagyobb (és $a = a' + 1 \le 9$). A megoldások száma $\binom{8+3}{3} = \binom{11}{3} = 165$.</p>
+  <p><em>Mire figyeljünk?</em> Ha a jegyösszeg például $20$ volna, a felső korlátok már számítanának ($b = 15$ nem számjegy), és a rossz eseteket le kellene vonni.</p>
+</div>
+
+<div class="box example" data-title="egyenlőtlenség megoldásai">
+  <p>Hány nemnegatív egész megoldása van az $x_1 + x_2 + x_3 \le 10$ egyenlőtlenségnek?</p>
+  <p><strong>1. megoldás (maradékváltozó).</strong> Legyen $x_4 = 10 - x_1 - x_2 - x_3$. Az egyenlőtlenség nemnegatív megoldásai kölcsönösen egyértelműen megfelelnek az $x_1 + x_2 + x_3 + x_4 = 10$ egyenlet nemnegatív megoldásainak, ezek száma $\binom{13}{3} = 286$.</p>
+  <p><strong>2. megoldás (esetekre bontás).</strong> Ha az összeg pontosan $s$, akkor $\binom{s+2}{2}$ megoldás van, így a keresett szám
+  $$\begin{aligned}&\binom{2}{2} + \binom{3}{2} + \dots + \binom{12}{2}\\ &\quad = 1 + 3 + 6 + \dots + 66.\end{aligned}$$
+  Ennek a tizenegy háromszögszámnak az összege valóban $286$ – ellenőrizd! Az első megoldás összeadás nélkül adta meg az eredményt.</p>
+  <p><em>Érdekesség:</em> a $286$ éppen a bevezető fagyikérdés válasza. Nem véletlen: a kehelyben a pisztáciák száma a „maradék” $x_4$.</p>
+</div>
+
+<h2>Binomiális azonosságok kombinatorikus bizonyítása</h2>
+<p>A Pascal-szabályt kétféleképpen bizonyítottuk: a képlettel számolva, és úgy, hogy egy halmaz részhalmazait kétféleképpen számoltuk meg. Most ezt a második módszert alkalmazzuk rendszeresen.</p>
+<div class="box method" data-title="kombinatorikus bizonyítás">
+  <ol>
+    <li>Találj egy <strong>konkrét halmazt</strong> (bizottságok, utak, sorozatok), amelynek az elemszáma az azonosság egyik oldala.</li>
+    <li>Számold meg ugyanezt a halmazt <strong>más sorrendben döntve</strong> vagy <strong>más szempont szerint esetekre bontva</strong>; ez adja a másik oldalt.</li>
+    <li>Mivel ugyanazt számoltuk meg, a két kifejezés egyenlő.</li>
+  </ol>
+  <p>A bal és a jobb oldal alakja gyakran elárulja a történetet: a szorzat egymás utáni döntéseket (szorzási szabály), az összeg egymást kizáró eseteket (összeadási szabály) sugall.</p>
+</div>
+
+<h3>Bizottság elnökkel</h3>
+<div class="box thm" data-title="elnökös azonosság">
+  <p>Ha $1 \le k \le n$ egészek, akkor
+  $$k\binom{n}{k} = n\binom{n-1}{k-1}.$$</p>
+</div>
+<div class="box proof" data-title="kombinatorikus bizonyítás">
+  <p>Egy $n$ fős osztályból $k$ fős bizottságot választunk, és a bizottság egyik tagját elnöknek nevezzük ki. Számoljuk meg az ilyen „bizottság elnökkel” választásokat kétféle sorrendben!</p>
+  <ul>
+    <li><strong>Előbb a bizottság, aztán az elnök.</strong> A bizottság $\binom{n}{k}$-féle lehet, és bármelyiknek a $k$ tagja közül $k$-féleképpen választhatunk elnököt. A szorzási szabály szerint $k\binom{n}{k}$ lehetőség.</li>
+    <li><strong>Előbb az elnök, aztán a többiek.</strong> Az elnök az $n$ diák bármelyike lehet. A bizottság többi $k-1$ tagját a maradék $n-1$ diák közül választjuk: $\binom{n-1}{k-1}$-féleképpen. Összesen $n\binom{n-1}{k-1}$ lehetőség.</li>
+  </ul>
+  <p>Ugyanazt a halmazt számoltuk meg kétszer, tehát $k\binom{n}{k} = n\binom{n-1}{k-1}$.</p>
+</div>
+<div class="box proof" data-title="algebrai bizonyítás">
+  <p>A képlettel, felhasználva, hogy $k! = k\cdot(k-1)!$ és $n! = n\cdot(n-1)!$, valamint $(n-1)-(k-1) = n-k$:
+  $$\begin{aligned}k\binom{n}{k} &= \frac{k\cdot n!}{k!\,(n-k)!} = \frac{n!}{(k-1)!\,(n-k)!}\\ &= \frac{n\cdot(n-1)!}{(k-1)!\,(n-k)!} = n\binom{n-1}{k-1}.\end{aligned}$$</p>
+</div>
+<p>Az azonosságot átrendezve $\binom{n}{k} = \frac{n}{k}\binom{n-1}{k-1}$. Ezt ismételve gyorsan számolhatunk, pl.
+$$\binom{12}{5} = \frac{12}{5}\binom{11}{4} = \frac{12}{5}\cdot 330 = 792,$$
+és ha végig alkalmazzuk, visszakapjuk a jól ismert szorzatképletet:
+$$\binom{n}{k} = \frac{n}{k}\cdot\frac{n-1}{k-1}\cdot\ldots\cdot\frac{n-k+1}{1}.$$</p>
+
+<h3>A Vandermonde-azonosság</h3>
+<p>Egy osztályba $m$ fiú és $n$ lány jár. Hányféleképpen választhatunk közülük $k$ fős csapatot? Egyrészt nyilván $\binom{m+n}{k}$-féleképpen. Másrészt bontsuk esetekre aszerint, hány fiú kerül a csapatba!</p>
+
+<div class="box thm" data-title="Vandermonde-azonosság">
+  <p>Ha $m$, $n$, $k$ nemnegatív egészek, akkor
+  $$\sum_{j=0}^{k}\binom{m}{j}\binom{n}{k-j} = \binom{m+n}{k},$$
+  azaz kiírva
+  $$\begin{aligned}&\binom{m}{0}\binom{n}{k} + \binom{m}{1}\binom{n}{k-1} + \dots\\ &\quad + \binom{m}{k}\binom{n}{0} = \binom{m+n}{k}.\end{aligned}$$
+  Itt megállapodás szerint $\binom{a}{b} = 0$, ha $b \gt a$: egy $a$ elemű halmaznak nincs $b$ elemű részhalmaza. (A faktoriálisos képletet eddig csak $b \le a$ esetén használtuk.)</p>
+</div>
+<div class="box proof" data-title="kombinatorikus bizonyítás">
+  <p>A jobb oldal az $m$ fiúból és $n$ lányból álló osztály $k$ fős csapatainak száma. Csoportosítsuk a csapatokat a bennük lévő fiúk $j$ száma szerint ($j = 0, 1, \ldots, k$); minden csapat pontosan egy csoportba kerül. A $j$ fiús csapatokban a fiúkat $\binom{m}{j}$-féleképpen, a mellettük lévő $k-j$ lányt $\binom{n}{k-j}$-féleképpen választhatjuk, a szorzási szabály szerint $\binom{m}{j}\binom{n}{k-j}$ ilyen csapat van. (Ha $j \gt m$ vagy $k - j \gt n$, ilyen csapat nincs, és a szorzat is $0$ – ezért kényelmes a megállapodás.) Az összeadási szabály szerint a csapatok száma a bal oldali összeg.</p>
+</div>
+
+<div class="box example" data-title="ellenőrzés számokkal">
+  <p>$m = 5$ fiú, $n = 7$ lány, $k = 4$ fős csapat. Fiúk száma szerint:
+  $$\begin{aligned}&\binom{5}{0}\binom{7}{4} + \binom{5}{1}\binom{7}{3} + \binom{5}{2}\binom{7}{2}\\ &\quad + \binom{5}{3}\binom{7}{1} + \binom{5}{4}\binom{7}{0}\\ &= 35 + 175 + 210 + 70 + 5 = 495,\end{aligned}$$
+  és valóban $\binom{12}{4} = 11\,880 : 24 = 495$.</p>
+</div>
+
+<h3>A Pascal-háromszög sorának négyzetösszege</h3>
+<p>Adjuk össze a Pascal-háromszög egy sorában álló számok <em>négyzetét</em>: $1^2 + 1^2 = 2$, $1^2 + 2^2 + 1^2 = 6$, $1^2 + 3^2 + 3^2 + 1^2 = 20$, $1^2 + 4^2 + 6^2 + 4^2 + 1^2 = 70$. Ezek éppen a $2$., $4$., $6$., $8$. sor középső elemei: $\binom{2}{1} = 2$, $\binom{4}{2} = 6$, $\binom{6}{3} = 20$, $\binom{8}{4} = 70$.</p>
+
+<div class="box thm" data-title="a négyzetösszeg">
+  <p>Minden $n \ge 0$ egészre
+  $$\binom{n}{0}^2 + \binom{n}{1}^2 + \dots + \binom{n}{n}^2 = \binom{2n}{n}.$$</p>
+</div>
+<div class="box proof" data-title="a Vandermonde-azonosságból">
+  <p>A szimmetria miatt $\binom{n}{j} = \binom{n}{n-j}$, ezért $\binom{n}{j}^2 = \binom{n}{j}\binom{n}{n-j}$. A Vandermonde-azonosság $m = n$, $k = n$ választással:
+  $$\sum_{j=0}^{n}\binom{n}{j}^2 = \sum_{j=0}^{n}\binom{n}{j}\binom{n}{n-j} = \binom{2n}{n}.$$
+  Szavakban: $n$ fiúból és $n$ lányból $n$ fős csapatot választunk. Ha $j$ fiú kerül be, akkor a lányok közül $n-j$ kerül be – vagy ami ugyanaz, $j$ lány marad ki. A $j$ fiús csapatok száma tehát $\binom{n}{j}\cdot\binom{n}{j}$.</p>
+</div>
+
+<div class="box proof" data-title="rácsutakkal">
+  <p>Az $A(0;\,0)$ pontból a $B(n;\,n)$ pontba vezető jobbra–felfelé lépő rácsutak száma $\binom{2n}{n}$. Minden ilyen út $2n$ lépésből áll, és az $n$-edik lépés után pontosan egyszer áll az $x + y = n$ egyenes valamelyik rácspontján, a $(j;\,n-j)$ ponton ($0 \le j \le n$). Az ezen a ponton átmenő utak száma: $A$-ból a $(j;\,n-j)$ pontba $\binom{n}{j}$ út vezet, onnan $B$-be ($n-j$ jobbra és $j$ felfelé lépés) $\binom{n}{j}$, összesen $\binom{n}{j}^2$. Az esetek kizárják egymást, és minden utat lefednek, így $\sum_j \binom{n}{j}^2 = \binom{2n}{n}$.</p>
+</div>
+
+<figure class="svg small">
+  <svg viewBox="0 0 330 300" role="img" aria-label="4-szer 4-es négyzetrács; az A(0;0) és B(4;4) közötti rácsutak a mellékátló öt pontjának egyikén haladnak át; a pontok mellett 1, 16, 36, 16, 1 áll"><g stroke="var(--fg-muted)" stroke-opacity="0.45" stroke-width="1.2"><line x1="46" y1="262" x2="46" y2="54"/><line x1="46" y1="262" x2="254" y2="262"/><line x1="98" y1="262" x2="98" y2="54"/><line x1="46" y1="210" x2="254" y2="210"/><line x1="150" y1="262" x2="150" y2="54"/><line x1="46" y1="158" x2="254" y2="158"/><line x1="202" y1="262" x2="202" y2="54"/><line x1="46" y1="106" x2="254" y2="106"/><line x1="254" y1="262" x2="254" y2="54"/><line x1="46" y1="54" x2="254" y2="54"/></g><line x1="32" y1="40" x2="268" y2="276" stroke="var(--purple)" stroke-width="2" stroke-dasharray="6 4"/><polyline points="46,262 98,262 98,210 98,158 150,158 202,158 202,106 254,106 254,54" fill="none" stroke="var(--orange)" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" stroke-opacity="0.9"/><circle cx="46" cy="54" r="6" fill="var(--purple)"/><text x="56" y="45" font-size="15" fill="var(--purple)" font-weight="700" paint-order="stroke" stroke="var(--bg-elev)" stroke-width="4" stroke-linejoin="round">1</text><circle cx="98" cy="106" r="6" fill="var(--purple)"/><text x="108" y="97" font-size="15" fill="var(--purple)" font-weight="700" paint-order="stroke" stroke="var(--bg-elev)" stroke-width="4" stroke-linejoin="round">16</text><circle cx="150" cy="158" r="6" fill="var(--purple)"/><text x="160" y="149" font-size="15" fill="var(--purple)" font-weight="700" paint-order="stroke" stroke="var(--bg-elev)" stroke-width="4" stroke-linejoin="round">36</text><circle cx="202" cy="210" r="6" fill="var(--purple)"/><text x="212" y="201" font-size="15" fill="var(--purple)" font-weight="700" paint-order="stroke" stroke="var(--bg-elev)" stroke-width="4" stroke-linejoin="round">16</text><circle cx="254" cy="262" r="6" fill="var(--purple)"/><text x="264" y="253" font-size="15" fill="var(--purple)" font-weight="700" paint-order="stroke" stroke="var(--bg-elev)" stroke-width="4" stroke-linejoin="round">1</text><circle cx="46" cy="262" r="5" fill="currentColor"/><text x="38" y="284" font-size="15" fill="currentColor" font-style="italic">A</text><circle cx="254" cy="54" r="5" fill="currentColor"/><text x="262" y="46" font-size="15" fill="currentColor" font-style="italic">B</text><text x="258" y="286" font-size="13" fill="var(--purple)" text-anchor="middle">x + y = 4</text></svg>
+  <figcaption>$n = 4$: a $B$-be vezető minden út pontosan egyszer metszi a lila átlót. A pontok mellé írt szám az adott ponton átmenő utak száma; összegük $1 + 16 + 36 + 16 + 1 = 70 = \binom{8}{4}$. A narancs út a $(2;\,2)$ ponton megy át.</figcaption>
+</figure>
+
+<details class="more"><summary>Kitekintés: a Vandermonde-azonosság algebrai bizonyítása</summary>
+  <p>A binomiális tétel szerint $(1+x)^m = \sum_i \binom{m}{i}x^i$ és $(1+x)^n = \sum_j \binom{n}{j}x^j$. Ha a két polinomot összeszorozzuk, az $x^k$ együtthatója a $\binom{m}{i}\binom{n}{j}$ szorzatok összege az $i + j = k$ párokra, azaz $\sum_j \binom{m}{j}\binom{n}{k-j}$. Másrészt a szorzat $(1+x)^{m+n}$, amelyben $x^k$ együtthatója $\binom{m+n}{k}$. A két együttható egyenlő, mert ugyanannak a polinomnak a kifejtett alakjáról van szó. (Ennek pontos indoklása – hogy egy polinom kifejtett alakja egyértelmű – a polinomokról szóló későbbi leckében kerül elő. A kombinatorikus bizonyításnak erre nincs szüksége.)</p>
+</details>
+
+<div class="box history">
+  <p>Az azonosságot Alexandre-Théophile Vandermonde francia matematikus közölte $1772$-ben, de Kínában Csu Si-csie (Zhu Shijie) már $1303$-ban leírta; ezért nevezik néha Csu–Vandermonde-azonosságnak. A golyók és pálcikák módszerét William Feller tette közismertté az $1950$-ben megjelent valószínűségszámítás-tankönyvében („stars and bars”: csillagok és pálcikák).</p>
+</div>
+
+<h2>Gyakori hibák</h2>
+<div class="box warn" data-title="rossz paraméterek">
+  <p>„$10$ gombóc $4$ ízből” esetén a válasz $\binom{13}{3}$, nem $\binom{14}{4}$ és nem $\binom{13}{4}$. A pálcikák száma a fajták számánál <strong>eggyel kevesebb</strong>, a felső szám pedig golyók + pálcikák. Ha bizonytalan vagy, nézd meg egy kis esetre: $1$ íz és $k$ gombóc esetén a válasz nyilván $1$, és valóban $\binom{k}{0} = 1$.</p>
+</div>
+<div class="box warn" data-title="nemnegatív vagy pozitív?">
+  <p>Mindig olvasd el, megengedett-e a $0$! „Mindenki kap cukrot”: pozitív megoldás, $\binom{k-1}{n-1}$. „Lehet, hogy valaki nem kap”: nemnegatív megoldás, $\binom{n+k-1}{n-1}$. A két képlet keverése az egyik leggyakoribb pontvesztés.</p>
+</div>
+<div class="box warn" data-title="elfelejtett felső korlát">
+  <p>Számjegyek, dobókockák, korlátozott készlet esetén a változóknak felső korlátjuk is van. A $\binom{n+k-1}{n-1}$ képlet a korlát nélküli esetet számolja; a túl nagy értékeket tartalmazó megoldásokat külön le kell vonni (ld. a dobókockás példát).</p>
+</div>
+<div class="box warn" data-title="osztás a sorrendek számával">
+  <p>A sorrendes számolás eredményét ($n^k$) <strong>nem</strong> szabad $k!$-sal osztani: a kiválasztásokat nem ugyanannyiszor számoltuk (a „három vanília” kelyhet egyszer, a „vanília, csoki, eper” kelyhet hatszor). Az osztás csak ismétlés nélküli esetben működik.</p>
+</div>
+
+<h2>Feladatok</h2>
+
+<div class="exercise" data-difficulty="1">
+  <p>Egy dominókészlet minden köve két mezőből áll, mindkét mezőn $0$, $1$, …, $6$ pötty lehet, és minden lehetséges pár pontosan egyszer szerepel (a $2$–$5$ és az $5$–$2$ ugyanaz a kő, és a $3$–$3$-as „dupla” kő is létezik). Hány kőből áll a készlet?</p>
+  <div class="check" data-answer="28" data-unit="kő"></div>
+  <details class="hint"><p>Egy kő: $7$-féle pöttyszámból $2$ kiválasztása, ismétléssel, sorrend nélkül.</p></details>
+  <details class="solution"><p>Egy kő a $7$ pöttyszám ($0$–$6$) egy másodosztályú ismétléses kombinációja, így a kövek száma $\binom{7+2-1}{2} = \binom{8}{2} = 28$.</p>
+  <p>Ellenőrzés másképp: a duplák száma $7$, a nem dupla kövek két különböző pöttyszámot tartalmaznak: $\binom{7}{2} = 21$. Összesen $7 + 21 = 28$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="1">
+  <p>Hányféleképpen osztható szét $8$ egyforma cukorka $3$ gyerek között úgy, hogy mindenki kapjon legalább egyet?</p>
+  <div class="check" data-answer="21"></div>
+  <details class="solution"><p>Az $x_1 + x_2 + x_3 = 8$ egyenlet pozitív egész megoldásait számoljuk: a $8$ cukorka közötti $7$ résből $2$-t választunk, $\binom{7}{2} = 21$. (Helyettesítéssel: mindenki előre kap egyet, a maradék $5$ cukorkát szabadon osztjuk szét: $\binom{5+2}{2} = 21$.)</p></details>
+</div>
+
+<div class="exercise" data-difficulty="1">
+  <p>Egy ismétléses kombinációt golyókkal ($0$) és pálcikákkal ($1$) kódoltunk, a kód: $01001100000$. Melyik kiválasztást kódolja, ha a fajták sorrendje rögzített?</p>
+  <ul class="mc">
+    <li>$4$ fajtából $8$ elem: $(1;\,2;\,1;\,4)$</li>
+    <li data-correct>$4$ fajtából $8$ elem: $(1;\,2;\,0;\,5)$</li>
+    <li>$3$ fajtából $8$ elem: $(1;\,2;\,5)$</li>
+    <li>$3$ fajtából $11$ elem: $(1;\,2;\,8)$</li>
+  </ul>
+  <details class="solution"><p>A kódban $3$ darab $1$-es (pálcika) van, tehát $4$ fajta van, és $8$ darab $0$ (golyó), tehát $8$ elemet választottunk. Az első $1$-es előtt $1$ golyó áll, az első és a második között $2$, a második és a harmadik $1$-es egymás mellett van ($0$ golyó), az utolsó után $5$ golyó. A kiválasztás $(1;\,2;\,0;\,5)$, és valóban $1 + 2 + 0 + 5 = 8$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="1">
+  <p>Hány tagból áll az $(a+b+c+d)^5$ hatvány kifejtése az egynemű tagok összevonása után?</p>
+  <div class="check" data-answer="56" data-unit="tag"></div>
+  <details class="hint"><p>Minden tag $a^{i}b^{j}c^{l}d^{m}$ alakú (együtthatóval). Mit tudsz a kitevők összegéről?</p></details>
+  <details class="solution"><p>Ha a zárójeleket felbontjuk, minden szorzat öt betű szorzata (mind az öt tényezőből egy-egy betű), tehát $a^ib^jc^ld^m$ alakú, ahol $i + j + l + m = 5$, és a kitevők nemnegatív egészek. Összevonás után minden ilyen kitevő-négyes pontosan egy tagot ad (az együttható pozitív, így egyik tag sem esik ki). A tagok száma tehát az $i + j + l + m = 5$ egyenlet nemnegatív megoldásainak száma: $\binom{5+3}{3} = \binom{8}{3} = 56$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Hány megoldása van az $x + y + z + w = 20$ egyenletnek a pozitív páratlan egész számok körében?</p>
+  <div class="check" data-answer="165"></div>
+  <details class="hint"><p>Írd az ismeretleneket $2a + 1$ alakba!</p></details>
+  <details class="solution"><p>Legyen $x = 2a + 1$, $y = 2b + 1$, $z = 2c + 1$, $w = 2d + 1$, ahol $a, b, c, d \ge 0$ egészek; így minden pozitív páratlan szám pontosan egyszer áll elő. Behelyettesítve $2(a + b + c + d) + 4 = 20$, azaz $a + b + c + d = 8$. Ennek a nemnegatív megoldásai száma $\binom{8+3}{3} = \binom{11}{3} = 165$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Hány megoldása van az $x_1 + x_2 + x_3 + x_4 = 12$ egyenletnek a nemnegatív egészek körében, ha $x_1 \le 3$?</p>
+  <div class="check" data-answer="290"></div>
+  <details class="solution"><p>Az összes nemnegatív megoldás: $\binom{15}{3} = 455$. A rossz megoldásokban $x_1 \ge 4$; az $x_1' = x_1 - 4$ helyettesítéssel $x_1' + x_2 + x_3 + x_4 = 8$, aminek $\binom{11}{3} = 165$ nemnegatív megoldása van. A jó megoldások száma $455 - 165 = 290$.</p>
+  <p>Ellenőrzés esetekre bontással: ha $x_1 = j$, akkor a maradék háromnak $12 - j$ az összege, $\binom{14-j}{2}$ megoldás: $\binom{14}{2} + \binom{13}{2} + \binom{12}{2} + \binom{11}{2} = 91 + 78 + 66 + 55 = 290$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="szöveges">
+  <p>Egy liftbe a földszinten $6$ ember száll be, és mindegyikük kiszáll az $1$–$10$. emeletek valamelyikén (fölfelé senki sem száll be). A liftkezelő csak azt jegyzi fel, melyik emeleten hány ember szállt ki. Hányféle feljegyzés lehetséges? És hányféleképpen szállhatnak ki, ha azt is figyeljük, ki melyik emeleten szállt ki?</p>
+  <div class="check" data-type="set" data-answer="5005;1000000" data-placeholder="két szám ;-vel elválasztva"></div>
+  <details class="solution"><p><strong>Feljegyzések.</strong> Az embereket itt egyformának tekintjük (csak a darabszámok számítanak): $6$ egyforma golyót teszünk $10$ rekeszbe (emeletbe). Ez $\binom{6+9}{9} = \binom{15}{6} = 5005$ lehetőség.</p>
+  <p><strong>Személy szerint.</strong> Mind a $6$ ember egymástól függetlenül $10$ emelet közül választ: ismétléses variáció, $10^6 = 1\,000\,000$ lehetőség. A különbség nagy, és a két szám nem egymás egész számú többszöröse ($10^6 : 5005$ nem egész) – ugyanaz a jelenség, mint a bevezetőben.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Hány olyan ötjegyű szám van, amelynek a számjegyei balról jobbra haladva nem csökkennek (például $11\,358$ vagy $22\,222$)?</p>
+  <div class="check" data-answer="1287"></div>
+  <details class="hint"><p>Lehet-e ilyen számban $0$ jegy? Egy nem csökkenő jegysorozatot mi határoz meg egyértelműen?</p></details>
+  <details class="solution"><p>Az első jegy legalább $1$, és a jegyek nem csökkennek, így egyik jegy sem lehet $0$: minden jegy az $1, 2, \ldots, 9$ közül való. Egy nem csökkenő sorrendet egyértelműen meghatároz az, hogy melyik jegyből hány darab szerepel: ha tudjuk, hogy két $1$-es, egy $3$-as és két $7$-es van, a szám csak $11\,377$ lehet. A számok tehát kölcsönösen egyértelműen megfelelnek a $9$ jegy ötödosztályú ismétléses kombinációinak, a számuk $\binom{9+5-1}{5} = \binom{13}{5} = 1287$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Hány olyan $(a;\,b;\,c)$ egész számhármas van, amelyre $1 \le a \le b \le c \le 10$?</p>
+  <div class="check" data-answer="220"></div>
+  <details class="solution"><p><strong>1. megoldás.</strong> Egy ilyen hármast egyértelműen meghatároz az $\{a;\,b;\,c\}$ „kehely”, vagyis hogy az $1$–$10$ számok közül melyiket hányszor választottuk (a nem csökkenő sorrend már adott). Ez $10$ elem harmadosztályú ismétléses kombinációja: $\binom{12}{3} = 220$.</p>
+  <p><strong>2. megoldás (eltolással).</strong> Az $a \lt b + 1 \lt c + 2$ számok az $\{1;\ \ldots;\ 12\}$ halmaz három különböző eleme, és minden háromelemű részhalmaz pontosan egy hármasból jön. Ez is $\binom{12}{3} = 220$.</p>
+  <p><strong>3. megoldás (különbségekkel).</strong> Legyen $u = a - 1$, $v = b - a$, $w = c - b$, $t = 10 - c$. Ezek nemnegatív egészek, $u + v + w + t = 9$, és a hármas ezekből visszaállítható. A megoldások száma $\binom{12}{3} = 220$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="bizonyítás">
+  <p>Bizonyítsd be kombinatorikusan (bizottság elnökkel és titkárral), hogy ha $2 \le k \le n$, akkor
+  $$k(k-1)\binom{n}{k} = n(n-1)\binom{n-2}{k-2}.$$</p>
+  <details class="solution"><p>Egy $n$ fős osztályból $k$ fős bizottságot választunk, és a bizottság két különböző tagját elnöknek, illetve titkárnak nevezzük ki. Számoljuk meg ezeket kétféleképpen!</p>
+  <p><strong>Előbb a bizottság:</strong> $\binom{n}{k}$-féle, utána az elnök a $k$ tag közül $k$-féle, a titkár a maradék $k-1$ tag közül $(k-1)$-féle. Összesen $k(k-1)\binom{n}{k}$.</p>
+  <p><strong>Előbb a tisztségviselők:</strong> az elnök $n$-féle, a titkár (aki nem az elnök) $(n-1)$-féle lehet, a bizottság maradék $k-2$ tagját a többi $n-2$ diák közül választjuk: $\binom{n-2}{k-2}$. Összesen $n(n-1)\binom{n-2}{k-2}$.</p>
+  <p>A két szám ugyanazt számolja, tehát egyenlő. (Az elnökös azonosság kétszeri alkalmazásával algebrailag is megkapható: $k(k-1)\binom{n}{k} = (k-1)\,n\binom{n-1}{k-1} = n\cdot(n-1)\binom{n-2}{k-2}$, ahol a második lépésben az elnökös azonosságot $n-1$ és $k-1$ számokra alkalmaztuk.)</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="szöveges">
+  <p>Egy $6$ fiúból és $8$ lányból álló csoportból $5$ fős csapatot választunk. Hány olyan csapat van, amelyben legalább $3$ lány van? Számold ki esetekre bontással, majd ellenőrizd a Vandermonde-azonossággal: az összes eset összege $\binom{14}{5}$.</p>
+  <div class="check" data-answer="1316" data-unit="csapat"></div>
+  <details class="hint"><p>Bontsd esetekre aszerint, hogy pontosan $3$, $4$ vagy $5$ lány kerül a csapatba!</p></details>
+  <details class="solution"><p>Ha pontosan $j$ lány kerül a csapatba, akkor a lányokat $\binom{8}{j}$-, a mellettük lévő $5-j$ fiút $\binom{6}{5-j}$-féleképpen választhatjuk, a szorzási szabály szerint ez $\binom{8}{j}\binom{6}{5-j}$ csapat. Az esetek kizárják egymást, így
+  $$\begin{aligned}&\binom{8}{3}\binom{6}{2} + \binom{8}{4}\binom{6}{1} + \binom{8}{5}\binom{6}{0}\\ &= 56\cdot 15 + 70\cdot 6 + 56\cdot 1\\ &= 840 + 420 + 56 = 1316.\end{aligned}$$</p>
+  <p><em>Ellenőrzés.</em> A maradék esetek ($0$, $1$, $2$ lány): $\binom{6}{5} = 6$, $\binom{8}{1}\binom{6}{4} = 8\cdot 15 = 120$, $\binom{8}{2}\binom{6}{3} = 28\cdot 20 = 560$. Az összes eset: $6 + 120 + 560 + 1316 = 2002$, és valóban $\binom{14}{5} = \frac{14\cdot 13\cdot 12\cdot 11\cdot 10}{120} = 2002$, ahogy a Vandermonde-azonosság állítja.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="3">
+  <p>Az $1, 2, \ldots, 20$ számok közül hányféleképpen választhatunk ki hármat úgy, hogy semelyik kettő ne legyen szomszédos (azaz ne különbözzenek $1$-gyel)?</p>
+  <div class="check" data-answer="816"></div>
+  <details class="hint"><p>Jelöld a kiválasztott számokat golyóval, a többit pálcikával – vagy gondolj a kiválasztott számok közötti hézagokra!</p></details>
+  <details class="solution"><p><strong>1. megoldás (hézagokkal).</strong> Legyen a kiválasztott három szám $a \lt b \lt c$. Jelölje $g_0 = a - 1$ az $a$ előtti, $g_1 = b - a - 1$ és $g_2 = c - b - 1$ a közbülső, $g_3 = 20 - c$ a $c$ utáni ki nem választott számok számát. Ekkor $g_0 + g_1 + g_2 + g_3 = 17$, és a feltétel: $g_1 \ge 1$, $g_2 \ge 1$, míg $g_0, g_3 \ge 0$. A $g_1' = g_1 - 1$, $g_2' = g_2 - 1$ helyettesítéssel $g_0 + g_1' + g_2' + g_3 = 15$, aminek $\binom{18}{3} = 816$ nemnegatív megoldása van. Mivel a $g$-kből a kiválasztás visszaállítható, ennyi a keresett szám.</p>
+  <p><strong>2. megoldás (összehúzással).</strong> Az $a \lt b - 1 \lt c - 2$ számok az $\{1;\ \ldots;\ 18\}$ halmaz három különböző eleme (mert $b - a \ge 2$ és $c - b \ge 2$). Megfordítva, ha $p \lt q \lt r$ az $\{1;\ \ldots;\ 18\}$ elemei, akkor $p$, $q + 1$, $r + 2$ egy megengedett hármas. A megfeleltetés kölcsönösen egyértelmű, így a válasz $\binom{18}{3} = \frac{18\cdot 17\cdot 16}{6} = 816$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="3">
+  <p>Hány megoldása van az $x_1 + x_2 + x_3 = 15$ egyenletnek, ha $x_1$, $x_2$, $x_3$ olyan egészek, amelyekre $0 \le x_i \le 7$?</p>
+  <div class="check" data-answer="28"></div>
+  <details class="hint"><p>Jelölje $A_i$ azoknak a megoldásoknak a halmazát, amelyekben $x_i \ge 8$. Lehet-e egyszerre két változó legalább $8$?</p></details>
+  <details class="solution"><p>Korlát nélkül $\binom{15+2}{2} = \binom{17}{2} = 136$ nemnegatív megoldás van. Jelölje $A_i$ azokat, amelyekben $x_i \ge 8$. Az $x_1' = x_1 - 8$ helyettesítéssel $x_1' + x_2 + x_3 = 7$, így $\abs{A_1} = \binom{9}{2} = 36$, és ugyanígy $\abs{A_2} = \abs{A_3} = 36$. Két változó nem lehet egyszerre legalább $8$, mert $8 + 8 = 16 \gt 15$; így a metszetek üresek, a logikai szita szerint $\abs{A_1 \cup A_2 \cup A_3} = 3\cdot 36 = 108$. A jó megoldások száma $136 - 108 = 28$.</p>
+  <p><em>Ellenőrzés.</em> Ha $x_1 = j$, akkor $x_2 + x_3 = 15 - j$ és $x_2, x_3 \le 7$, ami csak $j \ge 1$ esetén lehetséges, és akkor $x_2$ a $8 - j, \ldots, 7$ értékeket veheti fel: $j$ lehetőség. Összesen $1 + 2 + \dots + 7 = 28$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="bizonyítás">
+  <p>Bizonyítsd be, hogy ha $0 \le j \le k \le n$ egészek, akkor
+  $$\binom{n}{k}\binom{k}{j} = \binom{n}{j}\binom{n-j}{k-j}.$$
+  Alkalmazásként írd át $\binom{10}{6}\binom{6}{2}$-t az azonosság jobb oldalának alakjába, és számold ki az értékét!</p>
+  <div class="check" data-answer="3150"></div>
+  <details class="hint"><p>Egy $n$ fős klubból bizottságot, a bizottságból pedig albizottságot választunk.</p></details>
+  <details class="solution"><p>Egy $n$ fős klubból $k$ fős bizottságot, ezen belül $j$ fős albizottságot választunk. Számoljuk meg a (bizottság, albizottság) párokat!</p>
+  <p><strong>Előbb a bizottság:</strong> $\binom{n}{k}$, majd a bizottságból az albizottság $\binom{k}{j}$: összesen $\binom{n}{k}\binom{k}{j}$.</p>
+  <p><strong>Előbb az albizottság:</strong> közvetlenül a klubból $\binom{n}{j}$-féle; a bizottság többi $k-j$ tagja a klub albizottságon kívüli $n-j$ tagja közül kerül ki: $\binom{n-j}{k-j}$. Összesen $\binom{n}{j}\binom{n-j}{k-j}$.</p>
+  <p>A két szám ugyanazt számolja, tehát egyenlő. (A $j = 1$ eset éppen az elnökös azonosság: az „egyfős albizottság” az elnök.)</p>
+  <p><strong>Alkalmazás:</strong> $n = 10$, $k = 6$, $j = 2$: $\binom{10}{6}\binom{6}{2} = \binom{10}{2}\binom{8}{4} = 45\cdot 70 = 3150$. (Közvetlenül: $210\cdot 15 = 3150$.)</p></details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="bizonyítás">
+  <p>Bizonyítsd be, hogy minden $n \ge 1$ egészre
+  $$\sum_{k=0}^{n-1}\binom{n}{k}\binom{n}{k+1} = \binom{2n}{n+1},$$
+  és számold ki az összeg értékét $n = 6$ esetén!</p>
+  <div class="check" data-answer="792" data-label="$n = 6$ esetén:"></div>
+  <details class="hint"><p>Írd át az egyik tényezőt a szimmetria segítségével, hogy a Vandermonde-azonosság alakja jöjjön ki!</p></details>
+  <details class="solution"><p>A szimmetria miatt $\binom{n}{k+1} = \binom{n}{n-k-1}$, így a bal oldal
+  $$\sum_{k=0}^{n-1}\binom{n}{k}\binom{n}{(n-1)-k}.$$
+  Ez pontosan a Vandermonde-azonosság bal oldala, ha ott $m = n$ fiú, $n$ lány és $n-1$ fős csapat szerepel. Tehát az összeg $\binom{2n}{n-1}$, ami a szimmetria szerint $\binom{2n}{2n-(n-1)} = \binom{2n}{n+1}$.</p>
+  <p>Kombinatorikus értelmezés: $n$ fiúból és $n$ lányból $n-1$ fős csapatot választunk; ha $k$ fiú kerül be, a lányok közül $n-1-k$ kerül be, vagyis $k+1$ lány marad ki: $\binom{n}{k}\binom{n}{k+1}$ lehetőség.</p>
+  <p>$n = 6$ esetén $\binom{12}{7} = \binom{12}{5} = 792$. Ellenőrzés: $1\cdot 6 + 6\cdot 15 + 15\cdot 20 + 20\cdot 15 + 15\cdot 6 + 6\cdot 1 = 6 + 90 + 300 + 300 + 90 + 6 = 792$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="bizonyítás">
+  <p>Legyen $p$ prímszám. Bizonyítsd be, hogy ha $1 \le k \le p-1$, akkor $p \mid \binom{p}{k}$! Ellenőrizd az állítást $p = 7$ esetén a Pascal-háromszög $7$. során!</p>
+  <details class="hint"><p>Az elnökös azonosság szerint $k\binom{p}{k} = p\binom{p-1}{k-1}$. Hol szerepel a $p$ prímtényező?</p></details>
+  <details class="solution"><p>Az elnökös azonosság szerint
+  $$k\binom{p}{k} = p\binom{p-1}{k-1}.$$
+  A jobb oldal osztható $p$-vel, tehát a bal oldal is: a $k\binom{p}{k}$ szám prímtényezős felbontásában szerepel a $p$. Mivel $1 \le k \le p-1$, a $k$ minden prímtényezője legfeljebb $k \lt p$, így $k$ felbontásában $p$ nem szerepel. A szorzat felbontása a két tényező felbontásának egyesítése, ezért a $p$ prímtényező $\binom{p}{k}$ felbontásában van, azaz $p \mid \binom{p}{k}$.</p>
+  <p><em>Ellenőrzés:</em> a $7$. sor $1, 7, 21, 35, 35, 21, 7, 1$, és a belső elemek ($7, 21, 35, 35, 21, 7$) mind oszthatók $7$-tel.</p>
+  <p><em>Megjegyzés:</em> a feltétel lényeges. Összetett számra az állítás nem igaz: $\binom{4}{2} = 6$ nem osztható $4$-gyel. A bizonyítás azért működik, mert a $p$ prímtényező nem „oszolhat meg” a két tényező, $k$ és $\binom{p}{k}$ között. Összetett számnál ez megtörténhet: $2\binom{4}{2} = 4\binom{3}{1}$, és itt a $4 = 2\cdot 2$ egyik $2$-es tényezője a $k = 2$-be, a másik a $\binom{4}{2} = 6$-ba kerül.</p></details>
+</div>
+
+<div class="box summary">
+  <ul>
+    <li><strong>Ismétléses kombináció:</strong> $n$ fajtából $k$ elem kiválasztása, sorrend nélkül, ismétléssel. Leírja az $(x_1;\,\ldots;\,x_n)$ gyakoriság-$n$-es, $x_i \ge 0$, $\sum x_i = k$. Száma $\binom{n+k-1}{k} = \binom{n+k-1}{n-1}$.</li>
+    <li><strong>Golyók és pálcikák:</strong> $k$ golyó és $n-1$ pálcika egy sorban – egy $n+k-1$ hosszú $0$–$1$ sorozat $n-1$ darab $1$-essel. A kódolás kölcsönösen egyértelmű, ezért a darabszámok egyenlők.</li>
+    <li><strong>Egyenletek:</strong> $x_1 + \dots + x_n = k$ nemnegatív egész megoldásainak száma $\binom{n+k-1}{n-1}$, pozitív megoldásaié $\binom{k-1}{n-1}$ (helyettesítés $y_i = x_i - 1$, vagy $n-1$ rés a $k-1$-ből). Alsó korlát: helyettesítés; $\le$: maradékváltozó; felső korlát: komplementer és logikai szita.</li>
+    <li><strong>Kombinatorikus bizonyítás:</strong> ugyanazt a halmazt kétféleképpen számoljuk meg. Bizottság elnökkel: $k\binom{n}{k} = n\binom{n-1}{k-1}$.</li>
+    <li><strong>Vandermonde:</strong> $\sum_{j}\binom{m}{j}\binom{n}{k-j} = \binom{m+n}{k}$ (fiúk és lányok); speciálisan $\sum_{k}\binom{n}{k}^2 = \binom{2n}{n}$ (rácsutak az átlón át).</li>
+    <li>A sorrendes számolás eredményét ismétlés esetén nem lehet $k!$-sal osztani; egyforma tárgyaknál pálcika, különbözőknél $n^k$.</li>
+  </ul>
+</div>
+
+</main>
+</body>
+</html>

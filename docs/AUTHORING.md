@@ -121,6 +121,7 @@ Minden geometria-lecke és a legtöbb függvény-lecke kapjon ábrát; ahol a mo
 - Osztályok: `figure.geo.small` (keskeny), `figure.geo.wide` (teljes szélesség).
 - Hasznos elemek: `point, glider, segment, line, circle, polygon, angle, midpoint, perpendicular, parallel, intersection, functiongraph, curve, slider, text, arrow, integral, riemannsum, tangent, reflection, transform, inequality`.
 - Csúszka: `const s = b.create('slider', [[x1,y],[x2,y],[min, kezdő, max]], {name: 'a', snapWidth: 1});` majd `s.Value()`. A felirat a csúszka végénél kezdődik – hagyj neki helyet a bbox-ban.
+- A csúszka feliratának `offset`-je nem hat; ha a gomb maximumnál takarja a feliratot, `withLabel: false` és saját `text`. Egy-egy tengelyfelirat elrejtése: `b.defaultAxes.y.defaultTicks.generateLabelText = (t, z, v) => (Math.abs(v + 1) < 1e-9 ? '' : String(v).replace('.', ','))` (a v érték a felirat helye).
 - A tengely- és csúszkafeliratok automatikusan tizedesvesszővel jelennek meg (magyar `intl`). Saját dinamikus szövegben a számot magad alakítsd: `x.toFixed(2).replace('.', ',')`.
 - Rétegek: a `segment` alapból a `curve` fölött van; ha egy görbének takarnia kell, adj `layer`-t. Gomb (`button`) `y` koordinátája a függőleges közepe. JSXGraph-szövegben a többszörös szóköz összeesik.
 - A `≠` jel a tábla betűtípusában rosszul jelenhet meg – használj `{useKatex: true}` szöveget `\ne`-vel.

@@ -1,0 +1,702 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Binomiális és hipergeometrikus eloszlás</title>
+<link rel="stylesheet" href="../../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../vendor/jsxgraph/jsxgraph.css">
+<link rel="stylesheet" href="../../assets/css/main.css">
+<script defer src="../../vendor/katex/katex.min.js"></script>
+<script defer src="../../vendor/katex/contrib/auto-render.min.js"></script>
+<script defer src="../../vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../../curriculum/curriculum.js"></script>
+<script defer src="../../assets/js/app.js"></script>
+</head>
+<body data-lesson="5-valszam-02">
+<main class="lesson">
+
+<h1>Binomiális és hipergeometrikus eloszlás</h1>
+<p class="lead">Mekkora eséllyel következik be egy esemény pontosan $k$-szor, ha egy kísérletet $n$-szer, egymástól függetlenül megismétlünk? És mi változik, ha egy dobozból visszatevés nélkül húzunk? Ebben a leckében levezetjük a két alapvető képletet – a binomiális és a hipergeometrikus eloszlásét –, megtanuljuk a „legalább egy” típusú feladatok fogását, és megvizsgáljuk, mikor ad a két modell szinte ugyanakkora valószínűséget.</p>
+
+<h2>Miért érdekes?</h2>
+<p>Egy üzem csavarjainak $5\%$-a selejtes. A minőségellenőr a gyártósorról $20$ csavart vesz le véletlenszerűen, és akkor engedi tovább a terméket, ha köztük legfeljebb $1$ selejtes van. Mekkora valószínűséggel engedi tovább?</p>
+<p>Most kicsit másképp: egy $100$ darabos dobozban <em>pontosan</em> $5$ selejtes csavar van, és az ellenőr ebből a dobozból vesz ki $20$-at. Ugyanaz a selejtarány, ugyanakkora minta – vajon ugyanakkora-e az esély?</p>
+<p>A lecke végére mindkét kérdésre pontos választ adunk: az első esetben a valószínűség $\approx 0{,}736$, a másodikban $\approx 0{,}739$. A két szám közel van egymáshoz, de nem egyenlő – és meg fogjuk érteni, miért. Ehhez két dolog kell: a <a href="../4/4-kombinatorika-02.html">binomiális együtthatók</a> ismerete, és a <a href="../5/5-valszam-01.html">feltételes valószínűségről és a függetlenségről</a> tanultak.</p>
+
+<h2>Bernoulli-kísérlet és független ismétlés</h2>
+<p>Sok kísérletnél csak egyetlen dolog érdekel minket: bekövetkezik-e egy bizonyos esemény, vagy nem. Kockadobásnál: hatost dobunk-e? Büntetőnél: gól lesz-e? Egy legyártott terméknél: selejtes-e? Az ilyen „igen–nem” kísérletnek külön neve van.</p>
+
+<div class="box def" data-title="Bernoulli-kísérlet, siker, kudarc">
+  <p>Egy kísérletet <strong>Bernoulli-kísérletnek</strong> nevezünk, ha csak azt figyeljük, hogy egy kiszemelt $A$ esemény bekövetkezik-e. Ha $A$ bekövetkezik, <strong>sikerről</strong>, ha nem, <strong>kudarcról</strong> beszélünk. A siker valószínűségét $p$-vel, a kudarcét $q$-val jelöljük:
+  $$\begin{gathered} p = \P(A), \qquad q = \P(\overline{A}) = 1 - p,\\ 0 \le p \le 1. \end{gathered}$$</p>
+</div>
+
+<p>A „siker” szó itt nem értékítélet: ha a selejtes termékeket számoljuk, akkor a selejt a „siker”. A lényeg, hogy két kimenetelt különböztetünk meg, és tudjuk, mekkora az egyik valószínűsége.</p>
+
+<p>Ezután ugyanazt a Bernoulli-kísérletet többször megismételjük: tízszer dobunk kockával, húsz terméket vizsgálunk meg. Ahhoz, hogy számolni tudjunk, fel kell tennünk, hogy az ismétlések nem befolyásolják egymást. <a href="../5/5-valszam-01.html">Az előző leckében</a> két eseményt akkor neveztünk függetlennek, ha $\P(A \cap B) = \P(A)\cdot\P(B)$. Ezt most kiterjesztjük több kísérletre.</p>
+
+<div class="box def" data-title="független ismétlés">
+  <p>Egy kísérletet <strong>$n$-szer függetlenül ismétlünk meg</strong>, ha minden ismétlésnél ugyanazok a feltételek (ugyanaz a $p$), és bárhogyan választunk ki az $1.$, $2.$, …, $n.$ ismétléshez egy-egy eseményt ($A_1$-et az elsőhöz, $A_2$-t a másodikhoz és így tovább), annak a valószínűsége, hogy ezek mind bekövetkeznek, a valószínűségeik szorzata:
+  $$\begin{gathered} \P(A_1 \cap A_2 \cap \ldots \cap A_n) =\\ = \P(A_1)\cdot\P(A_2)\cdot\ldots\cdot\P(A_n). \end{gathered}$$</p>
+</div>
+
+<div class="box note" data-title="a függetlenség modellfeltevés">
+  <p>A függetlenséget a valóságos helyzetekben nem bebizonyítjuk, hanem <em>feltesszük</em>, mert a kísérlet fizikai leírása ezt sugallja. Egy kocka nem „emlékszik” az előző dobásra; egy érme sem tudja, hogy már ötször fej volt. Ilyenkor a független ismétlés jó modell. Ha viszont egy $32$ lapos pakliból egymás után, visszatevés nélkül húzunk lapokat, akkor az első húzás megváltoztatja a második esélyeit – ez már nem független ismétlés (lásd később).</p>
+</div>
+
+<p>A legfontosabb példa a dobozból való húzás, amelyben a kihúzott golyót minden húzás után visszatesszük.</p>
+
+<div class="box def" data-title="visszatevéses mintavétel">
+  <p>Egy dobozban $N$ golyó van, közülük $M$ piros, $N - M$ fehér. <strong>Visszatevéses mintavételnél</strong> egymás után $n$-szer húzunk egy golyót, megnézzük a színét, és visszatesszük, mielőtt a következőt húznánk. Így minden húzás előtt ugyanaz a doboz tartalma.</p>
+</div>
+
+<div class="box thm" data-title="a visszatevéses húzások függetlenek">
+  <p>Visszatevéses mintavételnél minden egyes húzás $p = \dfrac{M}{N}$ valószínűséggel piros, és a húzások egymástól függetlenek. Speciálisan: ha előre megmondjuk, melyik $k$ húzás legyen piros és melyik $n-k$ fehér, ennek a valószínűsége
+  $$\left(\frac{M}{N}\right)^{k}\left(\frac{N-M}{N}\right)^{n-k} = p^k q^{n-k}.$$</p>
+</div>
+
+<div class="box proof">
+  <p>Számozzuk meg a golyókat $1$-től $N$-ig. Egy elemi esemény a kihúzott golyók sorszámainak sorozata, $(g_1;\,g_2;\,\ldots;\,g_n)$, ahol minden $g_i$ bármelyik golyó lehet. Az ilyen sorozatok száma ismétléses variációként $N^n$, és mind egyenlően valószínűek, tehát a klasszikus modellben dolgozhatunk.</p>
+  <p>Rögzítsük, hogy az $i$-edik húzás eredménye egy előre adott $A_i$ golyóhalmazba essen ($i = 1, \ldots, n$; például „piros” vagy „fehér”). A kedvező sorozatok száma a szorzási szabály szerint $|A_1|\cdot|A_2|\cdot\ldots\cdot|A_n|$, így
+  $$\begin{aligned} \P &= \frac{|A_1|\cdot|A_2|\cdot\ldots\cdot|A_n|}{N\cdot N\cdot\ldots\cdot N}\\ &= \frac{|A_1|}{N}\cdot\frac{|A_2|}{N}\cdot\ldots\cdot\frac{|A_n|}{N}. \end{aligned}$$
+  Ha csak az $i$-edik húzásra teszünk feltételt (a többi $A_j$ az összes golyó), ugyanígy $\P(\text{az } i\text{-edik húzás } A_i\text{-be esik}) = |A_i|/N$. A fenti szorzat tehát éppen az egyes húzások valószínűségeinek szorzata – ez a függetlenség. Ha $k$ előre megadott húzásnál $A_i$ a piros golyók halmaza ($|A_i| = M$), a többinél a fehéreké ($|A_i| = N-M$), akkor a szorzat $\left(\frac{M}{N}\right)^{k}\left(\frac{N-M}{N}\right)^{n-k}$.</p>
+</div>
+
+<h2>A binomiális képlet levezetése</h2>
+<p>Kezdjük egy kis esettel, amelyet még végig is rajzolhatunk.</p>
+
+<div class="box example" data-title="három dobás, pontosan két hatos">
+  <p>Egy szabályos kockával háromszor dobunk. Mekkora a valószínűsége, hogy pontosan két hatost dobunk?</p>
+  <p>Jelölje H a hatost (siker, $p = \frac16$), N a nem hatost (kudarc, $q = \frac56$). A kedvező dobássorozatok: HHN, HNH, NHH. A függetlenség miatt mindegyik valószínűsége ugyanannyi:
+  $$\begin{aligned} \P(\text{HHN}) &= \tfrac16 \cdot \tfrac16 \cdot \tfrac56 = \tfrac{5}{216},\\ \P(\text{HNH}) &= \tfrac16 \cdot \tfrac56 \cdot \tfrac16 = \tfrac{5}{216},\\ \P(\text{NHH}) &= \tfrac56 \cdot \tfrac16 \cdot \tfrac16 = \tfrac{5}{216}. \end{aligned}$$
+  A három sorozat egymást kizáró esemény, ezért a valószínűségek összeadódnak:
+  $$\begin{aligned} \P(\text{pontosan két hatos}) &= 3 \cdot \frac{5}{216} = \frac{15}{216}\\ &= \frac{5}{72} \approx 0{,}069. \end{aligned}$$</p>
+  <p><em>Miért jó ez az ötlet?</em> Két dolgot számoltunk ki külön: <strong>hányféle sorrendben</strong> jöhet a két siker ($3$-féle), és <strong>egy ilyen sorrend</strong> mekkora valószínűségű ($p^2q$). Az első egy kombinatorikai kérdés: a három dobás közül melyik kettő legyen hatos – ez $\binom32 = 3$.</p>
+</div>
+
+<figure class="svg">
+  <svg viewBox="0 0 440 310" role="img" aria-label="Fadiagram három független kísérletre; a pontosan két sikert tartalmazó három út kiemelve">
+    <g fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.55">
+      <path d="M30 155 L120 80 M30 155 L120 230"/>
+      <path d="M120 80 L210 42 M120 80 L210 118 M120 230 L210 192 M120 230 L210 268"/>
+      <path d="M210 42 L300 23 M210 42 L300 61 M210 118 L300 99 M210 118 L300 137 M210 192 L300 173 M210 192 L300 211 M210 268 L300 249 M210 268 L300 287"/>
+    </g>
+    <g fill="none" stroke="var(--orange)" stroke-width="3.2" stroke-linecap="round">
+      <path d="M30 155 L120 80 L210 42 L300 61"/>
+      <path d="M120 80 L210 118 L300 99"/>
+      <path d="M30 155 L120 230 L210 192 L300 173"/>
+    </g>
+    <g fill="currentColor">
+      <circle cx="30" cy="155" r="3.5"/>
+      <circle cx="120" cy="80" r="3.5"/><circle cx="120" cy="230" r="3.5"/>
+      <circle cx="210" cy="42" r="3.5"/><circle cx="210" cy="118" r="3.5"/><circle cx="210" cy="192" r="3.5"/><circle cx="210" cy="268" r="3.5"/>
+    </g>
+    <g font-size="14" fill="currentColor" font-style="italic">
+      <text x="62" y="108">p</text><text x="62" y="202">q</text>
+      <text x="158" y="54">p</text><text x="158" y="112">q</text><text x="158" y="204">p</text><text x="158" y="262">q</text>
+    </g>
+    <g font-size="15" fill="currentColor">
+      <text x="310" y="28">SSS</text><text x="310" y="66" fill="var(--orange)" font-weight="700">SSK</text>
+      <text x="310" y="104" fill="var(--orange)" font-weight="700">SKS</text><text x="310" y="142">SKK</text>
+      <text x="310" y="178" fill="var(--orange)" font-weight="700">KSS</text><text x="310" y="216">KSK</text>
+      <text x="310" y="254">KKS</text><text x="310" y="292">KKK</text>
+    </g>
+    <g font-size="14" fill="currentColor" font-style="italic">
+      <text x="360" y="28">p³</text><text x="360" y="66">p²q</text><text x="360" y="104">p²q</text><text x="360" y="142">pq²</text>
+      <text x="360" y="178">p²q</text><text x="360" y="216">pq²</text><text x="360" y="254">pq²</text><text x="360" y="292">q³</text>
+    </g>
+  </svg>
+  <figcaption>Három független ismétlés fadiagramja (S = siker, K = kudarc). Minden elágazásnál felfelé a siker ($p$), lefelé a kudarc ($q$) ágán megyünk; egy út valószínűsége az ágak szorzata. A pontosan két sikert tartalmazó $\binom32 = 3$ út (narancssárga) mindegyike $p^2q$ valószínűségű.</figcaption>
+</figure>
+
+<p>Ugyanez a gondolatmenet működik általában is.</p>
+
+<div class="box thm" data-title="binomiális képlet">
+  <p>Ha egy $p$ sikervalószínűségű Bernoulli-kísérletet $n$-szer függetlenül megismétlünk, akkor annak a valószínűsége, hogy <strong>pontosan $k$-szor</strong> lesz siker ($k = 0, 1, \ldots, n$):
+  $$p_k = \binom{n}{k}\, p^k (1-p)^{n-k} = \binom{n}{k}\, p^k q^{n-k}.$$</p>
+</div>
+
+<div class="box proof">
+  <p>Az eredményt egy $n$ hosszú S–K sorozattal írhatjuk le. A „pontosan $k$ siker” esemény azoknak a sorozatoknak a halmaza, amelyekben pontosan $k$ darab S áll.</p>
+  <p><strong>1. Hány ilyen sorozat van?</strong> Egy ilyen sorozatot egyértelműen meghatároz, hogy az $n$ hely közül melyik $k$ helyen áll S. Ez egy $k$ elemű részhalmaz kiválasztása az $\{1, 2, \ldots, n\}$ halmazból, tehát $\binom{n}{k}$ sorozat van.</p>
+  <p><strong>2. Mekkora egy sorozat valószínűsége?</strong> Egy rögzített sorozatban $k$ helyen siker, $n-k$ helyen kudarc áll. A független ismétlés definíciója szerint a sorozat valószínűsége az egyes eredmények valószínűségeinek szorzata: $k$-szor $p$ és $(n-k)$-szor $q$, azaz $p^kq^{n-k}$ – a sorozattól függetlenül.</p>
+  <p><strong>3. Összegzés.</strong> Két különböző sorozat egymást kizáró esemény (nem valósulhat meg egyszerre), ezért a valószínűségeik összeadódnak: $\binom{n}{k}$ darab $p^kq^{n-k}$ összege $\binom{n}{k}p^kq^{n-k}$.</p>
+</div>
+
+<div class="box def" data-title="binomiális eloszlás">
+  <p>Az $n$ független ismétlésből adódó sikerszám lehetséges értékei $0, 1, \ldots, n$. A hozzájuk tartozó
+  $$p_k = \binom{n}{k}\, p^k q^{n-k} \qquad (k = 0, 1, \ldots, n)$$
+  valószínűségek együttesét <strong>$n$-edrendű, $p$ paraméterű binomiális eloszlásnak</strong> nevezzük. Azt írja le, hogyan „oszlik el” az összesen $1$ valószínűség a lehetséges sikerszámok között.</p>
+</div>
+
+<div class="box thm" data-title="a binomiális valószínűségek összege 1">
+  <p>$$p_0 + p_1 + \ldots + p_n = \sum_{k=0}^{n} \binom{n}{k} p^k q^{n-k} = 1.$$</p>
+</div>
+
+<div class="box proof">
+  <p>A <a href="../4/4-kombinatorika-02.html">binomiális tétel</a> szerint $\displaystyle\sum_{k=0}^{n}\binom{n}{k}p^kq^{n-k} = (p+q)^n$, és $p + q = 1$, így az összeg $1^n = 1$. (Valószínűségi szempontból ez nem meglepő: a „$0$ siker”, „$1$ siker”, …, „$n$ siker” események páronként kizárják egymást, és egyikük biztosan bekövetkezik.) Innen ered az eloszlás neve is: a valószínűségek éppen a $(p+q)^n$ binomiális kifejtés tagjai.</p>
+</div>
+
+<p>Az alábbi ábrán tetszőleges $n$ és $p$ mellett megnézheted a binomiális eloszlást oszlopdiagramon. Az oszlop magassága a $p_k$ valószínűség.</p>
+
+<figure class="geo wide" data-bbox="-3.4,1.48,31.2,-0.62" data-keepaspect="false" data-ratio="1.25" data-hint="Húzd a csúszkákat: n a kísérletek száma, p a siker valószínűsége, k a kiemelt sikerszám (legfeljebb n).">
+  <script type="text/geo">
+    const narrow = b.canvasWidth < 480, fs = narrow ? 11 : 14, fsi = narrow ? 12 : 15;
+    const T = {fixed: true, highlight: false};
+    const sn = b.create('slider', [[1, -0.3], [12, -0.3], [1, 10, 30]], {name: 'n', snapWidth: 1, precision: 0, label: {fontSize: fsi}, withTicks: false});
+    const sp = b.create('slider', [[18, -0.3], [26, -0.3], [0.01, 0.3, 0.99]], {name: 'p', snapWidth: 0.01, precision: 2, label: {fontSize: fsi}, withTicks: false});
+    const sk = b.create('slider', [[1, -0.5], [12, -0.5], [0, 3, 30]], {name: 'k', snapWidth: 1, precision: 0, label: {fontSize: fsi}, withTicks: false});
+    const fitK = () => { const n = Math.round(sn.Value()), v = Math.min(Math.round(sk.Value()), n); sk.setMax(n); sk.setValue(v); };
+    fitK(); sn.on('drag', fitK);
+    const binom = (n, k) => { if (k < 0 || k > n) return 0; let r = 1; for (let i = 1; i <= k; i++) r = r * (n - k + i) / i; return r; };
+    let key = '', vals = [], topv = 1, modes = [];
+    const TOPS = [0.08, 0.12, 0.16, 0.2, 0.32, 0.4, 0.6, 0.8, 1];
+    const upd = () => {
+      const n = Math.round(sn.Value()), p = sp.Value(), kk = n + '|' + p;
+      if (kk === key) return;
+      key = kk; vals = [];
+      for (let k = 0; k <= n; k++) vals.push(binom(n, k) * Math.pow(p, k) * Math.pow(1 - p, n - k));
+      const m = Math.max(...vals);
+      topv = TOPS.find((t) => t >= m - 1e-12) || 1;
+      modes = []; vals.forEach((v, k) => { if (v >= m * (1 - 1e-9)) modes.push(k); });
+    };
+    const N = () => Math.round(sn.Value());
+    const K = () => Math.min(Math.round(sk.Value()), N());
+    const S = () => 29.6 / Math.max(N(), 10);
+    const ppu = b.canvasWidth / 34.6;
+    const step = () => [1, 2, 5, 10].find((t) => t * S() * ppu >= (narrow ? 18 : 22)) || 10;
+    const fmt = (x, d) => x.toFixed(d).replace('.', ',');
+    for (let j = 1; j <= 4; j++) {
+      b.create('segment', [[-0.6, j / 4], [30.6, j / 4]], {strokeColor: C.grid, strokeWidth: 1, dash: 2, layer: 1, ...T});
+      b.create('text', [-0.8, j / 4, () => { upd(); return fmt(topv * j / 4, 2); }], {anchorX: 'right', anchorY: 'middle', fontSize: fs, strokeColor: C.muted, ...T});
+    }
+    b.create('segment', [[-0.6, 0], [30.6, 0]], {strokeColor: C.muted, strokeWidth: 1.5, ...T});
+    for (let k = 0; k <= 30; k++) {
+      const bar = b.create('curve', [[0], [0]], {strokeWidth: 0, fillOpacity: 0.85,
+        fillColor: () => (k === K() ? C.orange : (modes.includes(k) ? C.green : C.blue)), ...T});
+      bar.updateDataArray = function () {
+        upd();
+        if (k > N()) { this.dataX = []; this.dataY = []; return; }
+        const h = vals[k] / topv, w = 0.38 * S(), x = k * S();
+        this.dataX = [x - w, x + w, x + w, x - w, x - w];
+        this.dataY = [0, 0, h, h, 0];
+      };
+      b.create('text', [() => k * S(), -0.07, () => (k <= N() && k % step() === 0) ? '' + k : ''], {anchorX: 'middle', anchorY: 'middle', fontSize: fs, strokeColor: C.muted, ...T});
+    }
+    b.create('text', [0, 1.38, () => { upd(); return 'P(pontosan ' + K() + ' siker) = ' + fmt(vals[K()], 4); }], {anchorY: 'middle', fontSize: fsi, strokeColor: C.orange, cssStyle: 'font-weight:600', ...T});
+    b.create('text', [0, 1.25, () => { upd(); let s = 0; for (let i = 0; i <= K(); i++) s += vals[i]; return 'P(legfeljebb ' + K() + ' siker) = ' + fmt(Math.min(s, 1), 4); }], {anchorY: 'middle', fontSize: fsi, ...T});
+    b.create('text', [0, 1.12, () => { upd(); return 'legvalószínűbb: k = ' + modes.join(' és ') + ',  mert (n+1)p = ' + fmt((N() + 1) * sp.Value(), 2); }], {anchorY: 'middle', fontSize: fsi, strokeColor: C.green, ...T});
+  </script>
+  <figcaption>A binomiális eloszlás oszlopdiagramja. Narancssárga a kiemelt $k$, zöld a legvalószínűbb sikerszám. A függőleges tengely beosztása a legmagasabb oszlophoz igazodik. Figyeld meg: $p = 0{,}5$-nél a diagram szimmetrikus, és a legmagasabb oszlop mindig $(n+1)p$ közelében van.</figcaption>
+</figure>
+
+<h3>A legvalószínűbb sikerszám</h3>
+<p>Az ábrán látszik, hogy a valószínűségek $k$ növekedtével előbb nőnek, aztán csökkennek. Hol van a csúcs? Ezt két szomszédos valószínűség hányadosából tudhatjuk meg.</p>
+
+<div class="box thm" data-title="a legvalószínűbb sikerszám">
+  <p>Legyen $0 \lt p \lt 1$ és $m = (n+1)p$. Ekkor
+  $$\begin{gathered} p_{k+1} \gt p_k \iff k+1 \lt m,\\ p_{k+1} = p_k \iff k + 1 = m. \end{gathered}$$
+  Következésképpen ha $m$ nem egész, akkor a legvalószínűbb sikerszám az $m$-nél kisebb legnagyobb egész szám; ha $m$ egész (és $1 \le m \le n$), akkor két legvalószínűbb sikerszám van: $m-1$ és $m$.</p>
+</div>
+
+<div class="box proof">
+  <p>Ha $0 \le k \le n-1$, a binomiális együttható képletéből
+  $$\begin{aligned} \frac{\binom{n}{k+1}}{\binom{n}{k}} &= \frac{n!}{(k+1)!\,(n-k-1)!}\cdot\frac{k!\,(n-k)!}{n!}\\ &= \frac{n-k}{k+1}, \end{aligned}$$
+  ezért
+  $$\frac{p_{k+1}}{p_k} = \frac{n-k}{k+1}\cdot\frac{p}{q}.$$
+  Mivel minden tényező pozitív, $p_{k+1} \gt p_k$ pontosan akkor, ha $(n-k)p \gt (k+1)q$. Behelyettesítve $q = 1-p$-t:
+  $$\begin{aligned} (n-k)p &\gt (k+1)(1-p)\\ np - kp &\gt k + 1 - kp - p\\ (n+1)p &\gt k+1. \end{aligned}$$
+  Ugyanígy $p_{k+1} = p_k \iff (n+1)p = k+1$. A valószínűségek tehát addig nőnek, amíg $k + 1 \lt m$, utána (egy esetleges egyenlőség után) csökkennek. Ha $m$ nem egész, a növekedés az $m$ alatti legnagyobb egész indexig tart, onnan csökkenés jön – ott a maximum. Ha $m$ egész, akkor $p_{m-1} = p_m$, előttük nő, utánuk csökken a sorozat.</p>
+</div>
+
+<div class="box example" data-title="legvalószínűbb sikerszám">
+  <p><strong>a)</strong> Egy kosárlabdázó $0{,}3$ valószínűséggel talál be egy hárompontost, a dobások függetlenek. $20$ dobásból hány találat a legvalószínűbb?</p>
+  <p>$m = 21 \cdot 0{,}3 = 6{,}3$, ez nem egész, így a legvalószínűbb $6$ találat. Ellenőrzés: $p_5 \approx 0{,}1789$, $p_6 \approx 0{,}1916$, $p_7 \approx 0{,}1643$.</p>
+  <p><strong>b)</strong> Egy szabályos érmét $11$-szer dobunk fel. $m = 12 \cdot \frac12 = 6$ egész, tehát két legvalószínűbb fejszám van: $5$ és $6$, mindkettőé $\binom{11}{5}/2^{11} = 462/2048 \approx 0{,}2256$.</p>
+  <p><em>Mire figyeljünk?</em> A legvalószínűbb érték sem „nagyon valószínű”: az a) részben is csak kb. $19\%$ az esélye. Annál valószínűbb, hogy valamelyik másik érték jön ki.</p>
+</div>
+
+<div class="box example" data-title="selejtes csavarok – a bevezető első kérdése">
+  <p>A csavarok $5\%$-a selejtes, egymástól függetlenül. $20$ csavart vizsgálunk. Mekkora a valószínűsége, hogy a) pontosan $1$; b) legfeljebb $1$; c) legalább $2$ selejtes van köztük?</p>
+  <p>Itt a „siker” a selejt: $n = 20$, $p = 0{,}05$, $q = 0{,}95$.</p>
+  <p><strong>a)</strong> $p_1 = \binom{20}{1} \cdot 0{,}05 \cdot 0{,}95^{19} = 20 \cdot 0{,}05 \cdot 0{,}95^{19} = 0{,}95^{19} \approx 0{,}3774$.</p>
+  <p><strong>b)</strong> $p_0 = 0{,}95^{20} \approx 0{,}3585$, így $\P(\text{legfeljebb } 1) = p_0 + p_1 \approx 0{,}7358$.</p>
+  <p><strong>c)</strong> A „legalább $2$” a „legfeljebb $1$” ellentett eseménye: $1 - 0{,}7358 = 0{,}2642$. Így nem kell a $p_2 + p_3 + \ldots + p_{20}$ tizenkilenc tagú összeget kiszámolni.</p>
+</div>
+
+<h2>„Legalább egy”: a komplementer módszer</h2>
+<p>A gyakorlatban talán a leggyakoribb kérdés: <em>mekkora az esélye, hogy legalább egyszer bekövetkezik?</em> A „legalább egy siker” sok esetből áll ($1, 2, \ldots, n$ siker), az ellentettje viszont egyetlen eset: <em>egyszer sem</em>.</p>
+
+<div class="box thm" data-title="legalább egy siker">
+  <p>Ha egy $p$ sikervalószínűségű kísérletet $n$-szer függetlenül megismétlünk, akkor
+  $$\begin{aligned} \P(\text{legalább egy}) &= 1 - \P(\text{egy sem})\\ &= 1 - q^n = 1 - (1-p)^n. \end{aligned}$$
+  Általánosabban: ha $A_1, \ldots, A_n$ független kísérletekhez tartozó események, valószínűségeik $p_1, \ldots, p_n$, akkor
+  $$\begin{gathered} \P(\text{legalább egy bekövetkezik}) =\\ = 1 - (1-p_1)(1-p_2)\cdots(1-p_n). \end{gathered}$$</p>
+</div>
+
+<div class="box proof">
+  <p>A „legalább egy $A_i$ bekövetkezik” esemény $A_1 \cup \ldots \cup A_n$. A De Morgan-azonosság szerint az ellentettje $\overline{A_1} \cap \ldots \cap \overline{A_n}$: „egyik sem következik be”. A független kísérletekre a szorzási szabály alapján ennek valószínűsége $(1-p_1)\cdots(1-p_n)$, az ellentett esemény valószínűségét pedig $1$-ből kivonva kapjuk. Ha minden $p_i = p$, ez $1 - q^n$; ez egyben a binomiális képletből is adódik: $1 - p_0 = 1 - \binom{n}{0}p^0q^n$.</p>
+</div>
+
+<div class="box history" data-title="de Méré lovag problémája">
+  <p>1654-ben Antoine Gombaud, ismertebb nevén de Méré lovag, a szenvedélyes szerencsejátékos, azt kérdezte Blaise Pascaltól, miért nyer többször azon a fogadáson, hogy egy kockával $4$ dobásból legalább egy hatost dob, mint azon, hogy két kockával $24$ dobásból legalább egy dupla hatost dob. Az ő (hibás) érvelése szerint a kettő egyforma: $4 \cdot \frac16 = 24 \cdot \frac1{36} = \frac23$. A helyes számolás:
+  $$\begin{aligned} 1 - \left(\tfrac56\right)^4 &\approx 0{,}5177,\\ 1 - \left(\tfrac{35}{36}\right)^{24} &\approx 0{,}4914. \end{aligned}$$
+  Az első fogadás tehát kedvező ($50\%$ fölött), a második kedvezőtlen. Pascal és Fermat erről folytatott levelezését szokás a valószínűségszámítás születésének tekinteni. A Bernoulli-kísérlet Jakob Bernoulli svájci matematikus nevét viseli, akinek <em>Ars Conjectandi</em> című műve (1713) elsőként tárgyalta rendszeresen az ismételt kísérleteket.</p>
+</div>
+
+<div class="box example" data-title="hány dobás kell?">
+  <p>Legalább hányszor kell egy kockával dobnunk ahhoz, hogy legalább $90\%$ valószínűséggel legyen a dobások között hatos?</p>
+  <p>A feltétel: $1 - \left(\frac56\right)^n \ge 0{,}9$, azaz $\left(\frac56\right)^n \le 0{,}1$. Mivel $0 \lt \frac56 \lt 1$, a $\left(\frac56\right)^n$ hatványok $n$ növekedtével szigorúan csökkennek (minden lépésben $\frac56$-dal szorzunk). Elég tehát megkeresni az első olyan $n$-et, amelyre a hatvány már $0{,}1$ alá esik. Néhány érték:</p>
+  <table class="compact">
+    <thead><tr><th>$n$</th><th>$10$</th><th>$11$</th><th>$12$</th><th>$13$</th><th>$14$</th></tr></thead>
+    <tbody><tr><td>$\left(\frac56\right)^n$</td><td>$0{,}1615$</td><td>$0{,}1346$</td><td>$0{,}1122$</td><td>$0{,}0935$</td><td>$0{,}0779$</td></tr></tbody>
+  </table>
+  <p>Tehát legalább $13$ dobás kell. (A $12$ még kevés: akkor a hatos esélye csak $1 - 0{,}1122 \approx 0{,}888$.)</p>
+</div>
+
+<details class="more"><summary>Kitekintés: logaritmussal egy lépésben</summary>
+  <p>A <a href="../5/5-fuggveny-03.html">logaritmus</a> ismeretében a $\left(\frac56\right)^n \le 0{,}1$ egyenlőtlenség egy lépésben megoldható: mindkét oldal $10$-es alapú logaritmusát véve, és figyelembe véve, hogy $\lg\frac56 \lt 0$ (így osztáskor a reláció megfordul), $n \ge \dfrac{\lg 0{,}1}{\lg (5/6)} \approx 12{,}63$. Ebben a leckében a hatványok táblázatával dolgozunk; az ötlet ugyanaz.</p>
+</details>
+
+<div class="box example" data-title="riasztórendszer – különböző valószínűségek">
+  <p>Egy épületben három egymástól függetlenül működő érzékelő van. Betöréskor az első $0{,}9$, a második $0{,}8$, a harmadik $0{,}7$ valószínűséggel jelez. Mekkora a valószínűsége, hogy legalább az egyik jelez?</p>
+  <p>Egyik sem jelez: $0{,}1 \cdot 0{,}2 \cdot 0{,}3 = 0{,}006$. Tehát legalább egy jelez: $1 - 0{,}006 = 0{,}994$.</p>
+  <p><em>Mire figyeljünk?</em> Az összeadás itt értelmetlen eredményt adna: $0{,}9 + 0{,}8 + 0{,}7 = 2{,}4 \gt 1$. Az események nem zárják ki egymást, ezért valószínűségeik nem adhatók össze.</p>
+</div>
+
+<div class="box warn" data-title="a leggyakoribb hiba: n · p">
+  <p>„Egy dobásnál $\frac16$ a hatos esélye, tehát $6$ dobásnál $6 \cdot \frac16 = 1$, vagyis biztos, hogy lesz hatos.” – <strong>Hamis!</strong> Ugyanígy $7$ dobásnál $\frac76 \gt 1$ jönne ki, ami valószínűségként lehetetlen. A helyes érték $1 - \left(\frac56\right)^6 \approx 0{,}665$. Az $np$ szorzat azért túl nagy, mert a „$2$ hatos”, „$3$ hatos” stb. eseteket többször számolja. (Az $np$ szám jelentését – a hatosok <em>átlagos</em> számát – a <a href="../5/5-valszam-03.html">következő leckében</a> ismerjük meg.)</p>
+</div>
+
+<h2>Visszatevés nélküli mintavétel: a hipergeometrikus eloszlás</h2>
+<p>A minőségellenőr nem teszi vissza a megvizsgált csavart a dobozba, a lottóhúzáson sem kerülnek vissza a kihúzott golyók. Ilyenkor a húzások <em>nem</em> függetlenek.</p>
+
+<div class="box def" data-title="visszatevés nélküli mintavétel">
+  <p>Egy dobozban $N$ golyó van, közülük $M$ piros (megjelölt), $N-M$ fehér. <strong>Visszatevés nélküli mintavételnél</strong> $n$ golyót húzunk ki úgy, hogy a kihúzott golyót nem tesszük vissza ($n \le N$). Ez ugyanaz, mintha az $n$ golyót egyszerre markolnánk ki: minden $n$ elemű részhalmaz egyenlő eséllyel lesz a minta.</p>
+</div>
+
+<div class="box thm" data-title="hipergeometrikus képlet">
+  <p>Visszatevés nélküli mintavételnél annak a valószínűsége, hogy a mintában <strong>pontosan $k$ piros</strong> golyó van:
+  $$\P(\text{pontosan } k \text{ piros}) = \frac{\dbinom{M}{k}\dbinom{N-M}{n-k}}{\dbinom{N}{n}}.$$
+  (Ha $k \gt M$ vagy $n - k \gt N - M$, a megfelelő binomiális együttható $0$, és a valószínűség is $0$.)</p>
+</div>
+
+<div class="box proof">
+  <p>Az elemi események a golyók $n$ elemű részhalmazai, ezek száma $\binom{N}{n}$, és egyenlően valószínűek – klasszikus modell. Egy kedvező mintát úgy kapunk, hogy az $M$ piros közül kiválasztunk $k$-t ($\binom{M}{k}$-féleképpen), és ettől függetlenül az $N-M$ fehér közül $n-k$-t ($\binom{N-M}{n-k}$-féleképpen). A szorzási szabály szerint a kedvező esetek száma $\binom{M}{k}\binom{N-M}{n-k}$, és ezt osztjuk az összes eset számával.</p>
+</div>
+
+<div class="box def" data-title="hipergeometrikus eloszlás">
+  <p>Az $N$, $M$, $n$ paraméterű <strong>hipergeometrikus eloszlás</strong> a fenti
+  $$h_k = \frac{\binom{M}{k}\binom{N-M}{n-k}}{\binom{N}{n}}$$
+  valószínűségek együttese, ahol $k$ a lehetséges pirosszámokon fut végig: $k$ legalább $0$ és legalább $n - (N-M)$, legfeljebb $n$ és legfeljebb $M$.</p>
+</div>
+
+<div class="box note" data-title="egyenként húzva ugyanez jön ki">
+  <p>Ha a golyókat egymás után húzzuk, és a sorrendet is figyeljük, a feltételes valószínűségekkel is számolhatunk. Annak a valószínűsége, hogy először $k$ piros, aztán $n-k$ fehér jön, a <a href="../5/5-valszam-01.html">szorzási szabály</a> szerint:
+  $$\begin{gathered} \frac{M}{N}\cdot\frac{M-1}{N-1}\cdots\frac{M-k+1}{N-k+1}\;\cdot\\ \cdot\;\frac{N-M}{N-k}\cdots\frac{N-M-(n-k)+1}{N-n+1}. \end{gathered}$$
+  Bármely más sorrendben ugyanezek a számlálók és nevezők szerepelnek, csak más sorrendben, így minden sorrend valószínűsége ugyanez. A sorrendek száma $\binom{n}{k}$; beszorozva és a faktoriálisokat kiírva éppen a hipergeometrikus képletet kapjuk:
+  $$\binom{n}{k}\cdot\frac{\frac{M!}{(M-k)!}\cdot\frac{(N-M)!}{(N-M-n+k)!}}{\frac{N!}{(N-n)!}} = \frac{\binom{M}{k}\binom{N-M}{n-k}}{\binom{N}{n}}.$$
+  (Az egyenlőséghez írjuk ki mindkét oldalon a binomiális együtthatókat faktoriálisokkal: mindkét oldalon $n!\,M!\,(N-M)!\,(N-n)!$ áll a számlálóban és $k!\,(n-k)!\,(M-k)!\,(N-M-n+k)!\,N!$ a nevezőben.)</p>
+  <p>Ebből az is látszik, miért nem függetlenek a húzások: ha az első piros volt, a második $\frac{M-1}{N-1}$ valószínűséggel piros, ha fehér volt, $\frac{M}{N-1}$ valószínűséggel – a második húzás esélye függ az elsőtől.</p>
+</div>
+
+<div class="box example" data-title="ötöslottó">
+  <p>Az ötöslottón $90$ számból húznak ki $5$-öt. Mi kitöltünk egy szelvényt $5$ számmal. Mekkora a valószínűsége, hogy pontosan $2$ találatunk lesz?</p>
+  <p><em>Modell:</em> a $90$ szám a doboz; a „piros” golyók a mi $5$ számunk ($M = 5$), a többi $85$ „fehér”. A húzás egy $n = 5$ elemű, visszatevés nélküli minta. A találatok száma a mintába került piros golyók száma:
+  $$\begin{aligned} \P(2 \text{ találat}) &= \frac{\binom52\binom{85}{3}}{\binom{90}{5}} = \frac{10 \cdot 98\,770}{43\,949\,268}\\ &\approx 0{,}0225. \end{aligned}$$
+  Tehát körülbelül minden $44$. szelvény ér kettest. A többi érték: $\P(0) \approx 0{,}746$, $\P(1) \approx 0{,}230$, $\P(3) \approx 0{,}00081$, $\P(4) \approx 0{,}0000097$, $\P(5) = 1/43\,949\,268$.</p>
+</div>
+
+<p>A „legalább egy” módszere visszatevés nélkül is működik, csak az „egy sem” valószínűségét a hipergeometrikus képlet adja:
+$$\P(\text{legalább egy piros}) = 1 - \frac{\binom{N-M}{n}}{\binom{N}{n}}.$$
+Például az ötöslottón legalább egy találatunk
+$$1 - \frac{\binom{85}{5}}{\binom{90}{5}} \approx 1 - 0{,}746 = 0{,}254$$
+valószínűséggel lesz – ez az előző példa $\P(0)$ értékének kiegészítője. (Gyakorolni a 7. feladatban lehet.)</p>
+
+<h2>Selejtes termékek, minőségellenőrzés</h2>
+<p>A két modell legfontosabb gyakorlati alkalmazása a minőségellenőrzés: egy nagy szállítmányt nem lehet (vagy nem érdemes) darabonként megvizsgálni, ezért egy véletlen mintából következtetünk.</p>
+
+<div class="box example" data-title="átvétel egy kis tételből">
+  <p>Egy $50$ darabos tételben $4$ hibás alkatrész van. A vevő $5$ darabot választ ki véletlenszerűen (visszatevés nélkül), és csak akkor veszi át a tételt, ha legfeljebb $1$ hibásat talál. Mekkora az átvétel valószínűsége?</p>
+  <p>Hipergeometrikus modell: $N = 50$, $M = 4$, $n = 5$.
+  $$\begin{aligned} h_0 &= \frac{\binom{46}{5}}{\binom{50}{5}} = \frac{1\,370\,754}{2\,118\,760} \approx 0{,}6470,\\ h_1 &= \frac{\binom41\binom{46}{4}}{\binom{50}{5}} = \frac{4 \cdot 163\,185}{2\,118\,760} \approx 0{,}3081. \end{aligned}$$
+  Az átvétel valószínűsége $h_0 + h_1 \approx 0{,}955$. Vagyis ez az ellenőrzés a $8\%$-ban hibás tételt is $95\%$-os eséllyel átengedi – ha a vevő szigorúbb akar lenni, nagyobb mintát kell vennie, vagy kevesebb hibát szabad megengednie.</p>
+</div>
+
+<p>Nagy tömegtermelésnél a tétel mérete gyakorlatilag végtelen, a selejtarány pedig ismeretlen $p$. Ilyenkor a binomiális modellt használjuk, és azt vizsgáljuk, hogyan függ az átvétel valószínűsége $p$-től. Egy <strong>átvételi terv</strong> két számból áll: a minta $n$ elemszámából és a megengedett selejtek $c$ számából. A tételt átvesszük, ha a mintában legfeljebb $c$ selejtes van:
+$$\P(\text{átvétel}) = \sum_{k=0}^{c}\binom{n}{k}p^k(1-p)^{n-k}.$$
+Ezt $p$ függvényében ábrázolva kapjuk a terv <em>működési jelleggörbéjét</em>.</p>
+
+<figure class="geo" data-bbox="-0.075,1.34,0.535,-0.12" data-keepaspect="false" data-ratio="1.35" data-hint="Húzd a görbén lévő pontot, és állítsd át a terv két számát (n és c) a csúszkákkal.">
+  <script type="text/geo">
+    const narrow = b.canvasWidth < 480, fs = narrow ? 12 : 15;
+    const T = {fixed: true, highlight: false};
+    const sn = b.create('slider', [[0.05, 1.23], [0.22, 1.23], [5, 10, 50]], {name: 'n', snapWidth: 1, precision: 0, label: {fontSize: fs}, withTicks: false});
+    const sc = b.create('slider', [[0.33, 1.23], [0.43, 1.23], [0, 1, 5]], {name: 'c', snapWidth: 1, precision: 0, label: {fontSize: fs}, withTicks: false});
+    const binom = (n, k) => { let r = 1; for (let i = 1; i <= k; i++) r = r * (n - k + i) / i; return r; };
+    const f = (x) => { const n = Math.round(sn.Value()), c = Math.round(sc.Value()); let s = 0;
+      for (let k = 0; k <= Math.min(c, n); k++) s += binom(n, k) * Math.pow(x, k) * Math.pow(1 - x, n - k); return s; };
+    const g = b.create('functiongraph', [f, 0, 0.5], {strokeColor: C.blue, strokeWidth: 2.5});
+    const P = b.create('glider', [0.08, f(0.08), g], {name: '', size: 4});
+    b.create('segment', [P, () => [P.X(), 0]], {strokeColor: C.muted, dash: 2, strokeWidth: 1.2, ...T});
+    b.create('segment', [P, () => [0, P.Y()]], {strokeColor: C.muted, dash: 2, strokeWidth: 1.2, ...T});
+    const fmt = (x, d) => x.toFixed(d).replace('.', ',');
+    b.create('text', [0.05, 1.09, () => 'p = ' + fmt(P.X(), 3) + '  →  P(átvétel) = ' + fmt(f(P.X()), 4)], {anchorY: 'middle', fontSize: fs, strokeColor: C.orange, cssStyle: 'font-weight:600', ...T});
+    for (let i = 1; i <= 5; i++) {
+      b.create('segment', [[i / 10, 0], [i / 10, 1]], {strokeColor: C.grid, strokeWidth: 1, layer: 1, ...T});
+      b.create('text', [i / 10, -0.05, fmt(i / 10, 1)], {anchorX: 'middle', anchorY: 'middle', fontSize: fs - 1, strokeColor: C.muted, ...T});
+    }
+    for (let i = 1; i <= 5; i++) {
+      b.create('segment', [[0, i / 5], [0.5, i / 5]], {strokeColor: C.grid, strokeWidth: 1, layer: 1, ...T});
+      b.create('text', [-0.012, i / 5, fmt(i / 5, 1)], {anchorX: 'right', anchorY: 'middle', fontSize: fs - 1, strokeColor: C.muted, ...T});
+    }
+    b.create('text', [-0.012, -0.05, '0'], {anchorX: 'right', anchorY: 'middle', fontSize: fs - 1, strokeColor: C.muted, ...T});
+    b.create('segment', [[0, 0], [0.5, 0]], {strokeColor: C.muted, strokeWidth: 1.5, ...T});
+    b.create('segment', [[0, 0], [0, 1]], {strokeColor: C.muted, strokeWidth: 1.5, ...T});
+    b.create('text', [0.525, 0, 'p'], {anchorX: 'middle', anchorY: 'middle', fontSize: fs, cssStyle: 'font-style:italic', ...T});
+  </script>
+  <figcaption>Az átvételi terv működési jelleggörbéje: a vízszintes tengelyen a selejtarány ($p$), a függőlegesen az átvétel valószínűsége. Jó a terv, ha kis $p$-nél a görbe $1$ közelében, nagy $p$-nél $0$ közelében van. Minél nagyobb a minta, annál meredekebben esik a görbe – annál jobban „megkülönbözteti” a jó és a rossz szállítmányt.</figcaption>
+</figure>
+
+<div class="box example" data-title="egy átvételi terv kiértékelése">
+  <p>Az $n = 10$, $c = 1$ terv esetén $\P(\text{átvétel}) = (1-p)^{10} + 10p(1-p)^9$. Néhány érték:</p>
+  <table class="compact">
+    <thead><tr><th>$p$</th><th>$0{,}01$</th><th>$0{,}02$</th><th>$0{,}05$</th><th>$0{,}1$</th><th>$0{,}2$</th></tr></thead>
+    <tbody><tr><td>$\P(\text{átvétel})$</td><td>$0{,}996$</td><td>$0{,}984$</td><td>$0{,}914$</td><td>$0{,}736$</td><td>$0{,}376$</td></tr></tbody>
+  </table>
+  <p>Egy $10\%$-ban selejtes szállítmányt ez a terv még csaknem háromnegyed eséllyel átenged – a vevő számára ez valószínűleg túl engedékeny. Az ábrán kipróbálhatod, hogy nagyobb $n$ mellett (ugyanakkora $c/n$ arány esetén is) hogyan javul a megkülönböztetés.</p>
+</div>
+
+<div class="box method" data-title="melyik modell kell?">
+  <ol>
+    <li><strong>Mi a kísérlet, és mi a siker?</strong> Fogalmazd meg pontosan, melyik eseményt számolod.</li>
+    <li><strong>Rögzített számú ismétlés van-e?</strong> Mindkét modell rögzített $n$-et követel (nem „addig dobunk, amíg…”).</li>
+    <li><strong>Függetlenek és azonos esélyűek-e az ismétlések?</strong> Ha igen (kocka, érme, visszatevéses húzás, „a termékek $5\%$-a selejtes” típusú megfogalmazás), akkor <strong>binomiális</strong>.</li>
+    <li><strong>Véges, ismert összetételű sokaságból húzunk visszatevés nélkül?</strong> (Lottó, kártya, „a $100$ darabból $5$ selejtes”.) Akkor <strong>hipergeometrikus</strong>.</li>
+    <li><strong>„Legalább egy”?</strong> Számold az ellentett eseményt („egy sem”), és vond ki $1$-ből.</li>
+  </ol>
+</div>
+
+<h2>A két modell összehasonlítása</h2>
+
+<div class="box example" data-title="ugyanaz a doboz, kétféle húzás">
+  <p>Egy dobozban $8$ piros és $12$ kék golyó van. $5$ golyót húzunk. Mekkora a valószínűsége, hogy pontosan $2$ piros lesz köztük, ha a) visszatevéssel; b) visszatevés nélkül húzunk?</p>
+  <p><strong>a)</strong> Binomiális modell, $p = \frac{8}{20} = 0{,}4$:
+  $$\begin{aligned} \binom52 \cdot 0{,}4^2 \cdot 0{,}6^3 &= 10 \cdot 0{,}16 \cdot 0{,}216\\ &= 0{,}3456. \end{aligned}$$</p>
+  <p><strong>b)</strong> Hipergeometrikus modell, $N = 20$, $M = 8$, $n = 5$:
+  $$\begin{aligned} \frac{\binom82\binom{12}{3}}{\binom{20}{5}} &= \frac{28 \cdot 220}{15\,504} = \frac{6160}{15\,504}\\ &= \frac{385}{969} \approx 0{,}3973. \end{aligned}$$</p>
+  <p>A különbség jelentős, mert a minta ($5$ golyó) a doboz tartalmának negyede. Visszatevés nélkül a minta jobban „hasonlít” a dobozra: a $2$ piros (a $40\%$-hoz legközelebbi arány) valószínűbb, a szélsőséges esetek ritkábbak. Például $5$ piros visszatevéssel $0{,}4^5 \approx 0{,}0102$, visszatevés nélkül $\binom85/\binom{20}5 = 56/15\,504 \approx 0{,}0036$ valószínűségű.</p>
+</div>
+
+<table class="compact">
+  <thead><tr><th></th><th>visszatevéssel</th><th>visszatevés nélkül</th></tr></thead>
+  <tbody>
+    <tr><td>a húzások</td><td>függetlenek</td><td>nem függetlenek</td></tr>
+    <tr><td>a piros esélye egy húzásnál</td><td>mindig $\frac{M}{N}$</td><td>feltétel nélkül $\frac{M}{N}$, de függ a korábbi húzásoktól</td></tr>
+    <tr><td>a pirosak száma</td><td>$0$-tól $n$-ig bármi</td><td>legfeljebb $M$, legalább $n-(N-M)$</td></tr>
+    <tr><td>képlet</td><td>$\binom{n}{k}p^kq^{n-k}$</td><td>$\binom{M}{k}\binom{N-M}{n-k}\big/\binom{N}{n}$</td></tr>
+    <tr><td>ha $n = N$</td><td>továbbra is véletlen</td><td>biztosan $M$ piros</td></tr>
+  </tbody>
+</table>
+
+<h3>Mikor közelíti a binomiális a hipergeometrikust?</h3>
+<p>Intuitívan: ha a doboz hatalmas, és csak néhány golyót húzunk, akkor szinte mindegy, hogy visszatesszük-e őket – egy-két golyó kivétele alig változtat az arányokon. Ezt a hipergeometrikus valószínűség „egyenként húzva” felírt alakja pontosan meg is mutatja.</p>
+
+<div class="box thm" data-title="a binomiális közelítés">
+  <p>Legyen $p = \dfrac{M}{N}$, $q = 1 - p$, és tegyük fel, hogy $n \le M$ és $n \le N - M$. A hipergeometrikus valószínűség felírható így:
+  $$\begin{gathered} h_k = \binom{n}{k}\cdot \underbrace{\frac{M}{N}\cdot\frac{M-1}{N-1}\cdots\frac{M-k+1}{N-k+1}}_{k \text{ tényező}}\;\cdot\\ \cdot\;\underbrace{\frac{N-M}{N-k}\cdots\frac{N-M-n+k+1}{N-n+1}}_{n-k \text{ tényező}}. \end{gathered}$$
+  Ha $n$ sokkal kisebb $M$-nél és $N-M$-nél, akkor az első csoport mind a $k$ tényezője közel van $p$-hez, a második csoport mind az $n-k$ tényezője $q$-hoz. Pontosabban: ha $r$ az $M$ és az $N-M$ közül a kisebbik, akkor
+  $$\left(1 - \frac{n}{r}\right)^{n} \le \frac{h_k}{\binom{n}{k}p^kq^{n-k}} \le \left(\frac{N}{N-n}\right)^{n}.$$
+  Rögzített $n$ és $p$ mellett $N$ növelésével mindkét korlát egyre közelebb kerül $1$-hez, így
+  $$h_k \approx \binom{n}{k}p^kq^{n-k}.$$
+  Gyakorlati ökölszabály: ha a minta a sokaságnak legfeljebb kb. $10\%$-a ($n \le N/10$), a binomiális modell jó közelítést ad.</p>
+</div>
+
+<div class="box proof">
+  <p>A felírás a fenti megjegyzésből jön ($\binom{n}{k}$ sorrend, mindegyik ugyanakkora valószínűségű). Becsüljük meg a tényezőket egyenként, <em>arányaikat</em> nézve $p$-hez, illetve $q$-hoz.</p>
+  <p><strong>Első csoport.</strong> Egy tényező $\frac{M-i}{N-i}$, ahol $0 \le i \le k-1$, tehát $i \lt n$. Felülről:
+  $$\begin{aligned} \frac{M}{N} - \frac{M-i}{N-i} &= \frac{M(N-i) - N(M-i)}{N(N-i)}\\ &= \frac{i\,(N-M)}{N(N-i)} \ge 0, \end{aligned}$$
+  vagyis a tényező legfeljebb $p$. Alulról: a nevezőt $N$-re növelve a tört csökken, így
+  $$\begin{aligned} \frac{M-i}{N-i} &\ge \frac{M-i}{N} = p\left(1 - \frac{i}{M}\right)\\ &\ge p\left(1 - \frac{n}{M}\right). \end{aligned}$$</p>
+  <p><strong>Második csoport.</strong> Egy tényező $\frac{N-M-j}{N-k-j}$, ahol $0 \le j \le n-k-1$, tehát $j \lt n$ és $k + j \lt n$. Alulról ugyanúgy, mint előbb:
+  $$\begin{aligned} \frac{N-M-j}{N-k-j} &\ge \frac{N-M-j}{N}\\ &= q\left(1 - \frac{j}{N-M}\right)\\ &\ge q\left(1 - \frac{n}{N-M}\right). \end{aligned}$$
+  Felülről: a számláló legfeljebb $N-M$, a nevező nagyobb $N-n$-nél, így
+  $$\frac{N-M-j}{N-k-j} \lt \frac{N-M}{N-n} = q\cdot\frac{N}{N-n}.$$</p>
+  <p><strong>Összeszorzás.</strong> Mind az $n$ tényező alsó becslésében $p$, illetve $q$ szorzója $1 - \frac{n}{M}$ vagy $1 - \frac{n}{N-M}$, ezek mindegyike legalább $1 - \frac{n}{r}$, ami a feltevés miatt nemnegatív. A felső becslésekben a szorzó $1$ vagy $\frac{N}{N-n}$, tehát legfeljebb $\frac{N}{N-n}$. A nemnegatív becsléseket összeszorozva, és a $k + (n-k) = n$ tényező szorzatát $T$-vel jelölve
+  $$\begin{gathered} p^kq^{n-k}\left(1 - \frac{n}{r}\right)^{n} \le T\\ \le p^kq^{n-k}\left(\frac{N}{N-n}\right)^{n}. \end{gathered}$$
+  Mindhárom részt $\binom{n}{k}$-val szorozva a középen $\binom{n}{k}T = h_k$ áll; $\binom{n}{k}p^kq^{n-k}$-val osztva kapjuk az állítást. Mivel az <em>arányt</em> becsültük, a $\binom{n}{k}$ szorzó nem rontja el a becslést.</p>
+  <p>Ha $n$ és $p$ rögzített, $N$ pedig nő, akkor $r$ is nő (hiszen $M = pN$ és $N - M = qN$), ezért $\frac{n}{r}$ és $\frac{N}{N-n} - 1 = \frac{n}{N-n}$ is egyre kisebb; egy $1$-hez nagyon közeli szám $n$-edik hatványa (rögzített $n$ mellett) szintén közel van $1$-hez. Például $N = 10\,000$, $p = 0{,}2$, $n = 5$ esetén $r = 2000$, és
+  $$\begin{aligned} \left(1 - \tfrac{5}{2000}\right)^5 &\approx 0{,}9876,\\ \left(\tfrac{10\,000}{9995}\right)^5 &\approx 1{,}0025, \end{aligned}$$
+  tehát minden $h_k$ a megfelelő binomiális valószínűségtől legfeljebb kb. $1{,}3\%$-kal (a saját nagyságához mérten) tér el. (Ez a becslés durva: a valóságos eltérés még kisebb, lásd a táblázatot.)</p>
+</div>
+
+<p>Nézzük számokkal! Legyen $n = 5$, és a sokaságban a pirosak aránya mindig $p = 0{,}2$ ($M = 0{,}2N$):</p>
+<table class="compact">
+  <thead><tr><th>$k$</th><th>$0$</th><th>$1$</th><th>$2$</th><th>$3$</th><th>$4$</th></tr></thead>
+  <tbody>
+    <tr><td>$N = 20$</td><td>$0{,}2817$</td><td>$0{,}4696$</td><td>$0{,}2167$</td><td>$0{,}0310$</td><td>$0{,}0010$</td></tr>
+    <tr><td>$N = 50$</td><td>$0{,}3106$</td><td>$0{,}4313$</td><td>$0{,}2098$</td><td>$0{,}0442$</td><td>$0{,}0040$</td></tr>
+    <tr><td>$N = 100$</td><td>$0{,}3193$</td><td>$0{,}4201$</td><td>$0{,}2073$</td><td>$0{,}0478$</td><td>$0{,}0051$</td></tr>
+    <tr><td>$N = 1000$</td><td>$0{,}3269$</td><td>$0{,}4106$</td><td>$0{,}2051$</td><td>$0{,}0509$</td><td>$0{,}0063$</td></tr>
+    <tr><td>binomiális</td><td>$0{,}3277$</td><td>$0{,}4096$</td><td>$0{,}2048$</td><td>$0{,}0512$</td><td>$0{,}0064$</td></tr>
+  </tbody>
+</table>
+<p>Ahogy $N$ nő, a hipergeometrikus valószínűségek egyre közelebb kerülnek a binomiálisakhoz. $N = 100$-nál ($n/N = 5\%$) az eltérés már csak század nagyságrendű. A bevezető második kérdésénél ($N = 100$, $M = 5$, $n = 20$) a minta a doboz $20\%$-a, mégis közeli lesz a két eredmény – számoljuk ki!</p>
+
+<div class="box example" data-title="selejtes csavarok – a bevezető második kérdése">
+  <p>Egy $100$ darabos dobozban pontosan $5$ selejtes csavar van, ebből $20$-at veszünk ki (visszatevés nélkül). Mekkora a valószínűsége, hogy legfeljebb $1$ selejtes van köztük?</p>
+  <p>Hipergeometrikus modell: $N = 100$, $M = 5$, $n = 20$. Egy selejtes sincs, ha mind a $20$ a $95$ jó közül való. A binomiális együtthatókat faktoriálisokkal kiírva sok minden kiesik:
+  $$\begin{aligned} h_0 &= \frac{\binom{95}{20}}{\binom{100}{20}} = \frac{95!\cdot 80!}{75!\cdot 100!}\\ &= \frac{80\cdot 79\cdot 78\cdot 77\cdot 76}{100\cdot 99\cdot 98\cdot 97\cdot 96}\\ &\approx 0{,}3193. \end{aligned}$$
+  Pontosan egy selejtes: a $5$ selejtesből egyet, a $95$ jóból $19$-et választunk:
+  $$h_1 = \frac{5\cdot\binom{95}{19}}{\binom{100}{20}} \approx 0{,}4201.$$
+  Tehát $\P(\text{legfeljebb } 1) = h_0 + h_1 \approx 0{,}7395$. A binomiális modell (első kérdés) $0{,}7358$-at adott: közeli, de nem ugyanaz – a pontos válaszhoz a hipergeometrikus modell kell.</p>
+  <p><em>Érdekesség:</em> $h_0$ és $h_1$ éppen a fenti táblázat $N = 100$ sorának $k = 0$ és $k = 1$ értéke, pedig ott $M = 20$ és $n = 5$ volt! Ez nem véletlen: a „piros” és a „kihúzott” szerep felcserélhető (ezt bizonyítja az utolsó feladat). Itt a $20$ kihúzott csavar és az $5$ selejtes cserél szerepet.</p>
+</div>
+
+<figure class="geo wide" data-bbox="-1.9,1.5,10.7,-0.62" data-keepaspect="false" data-ratio="1.25" data-hint="Állítsd a csúszkákat: N a doboz mérete, p a pirosak aránya, n a minta mérete.">
+  <script type="text/geo">
+    const narrow = b.canvasWidth < 480, fs = narrow ? 11 : 14, fsi = narrow ? 12 : 15;
+    const T = {fixed: true, highlight: false};
+    const sN = b.create('slider', [[0.2, -0.3], [4.2, -0.3], [10, 20, 200]], {name: 'N', snapWidth: 10, precision: 0, label: {fontSize: fsi}, withTicks: false});
+    const sp = b.create('slider', [[6.5, -0.3], [8.7, -0.3], [0.1, 0.3, 0.9]], {name: 'p', snapWidth: 0.1, precision: 1, label: {fontSize: fsi}, withTicks: false});
+    const sn = b.create('slider', [[0.2, -0.5], [4.2, -0.5], [1, 6, 10]], {name: 'n', snapWidth: 1, precision: 0, label: {fontSize: fsi}, withTicks: false});
+    const binom = (n, k) => { if (k < 0 || k > n) return 0; let r = 1; for (let i = 1; i <= k; i++) r = r * (n - k + i) / i; return r; };
+    let key = '', vb = [], vh = [], topv = 1, dmax = 0, M = 0;
+    const TOPS = [0.2, 0.32, 0.4, 0.6, 0.8, 1];
+    const upd = () => {
+      const N = Math.round(sN.Value()), p = Math.round(sp.Value() * 10) / 10, n = Math.round(sn.Value()), kk = N + '|' + p + '|' + n;
+      if (kk === key) return;
+      key = kk; M = Math.round(p * N); vb = []; vh = []; dmax = 0;
+      for (let k = 0; k <= n; k++) {
+        vb.push(binom(n, k) * Math.pow(p, k) * Math.pow(1 - p, n - k));
+        vh.push(binom(M, k) * binom(N - M, n - k) / binom(N, n));
+        dmax = Math.max(dmax, Math.abs(vb[k] - vh[k]));
+      }
+      const m = Math.max(...vb, ...vh);
+      topv = TOPS.find((t) => t >= m - 1e-12) || 1;
+    };
+    const n = () => Math.round(sn.Value());
+    const fmt = (x, d) => x.toFixed(d).replace('.', ',');
+    for (let j = 1; j <= 4; j++) {
+      b.create('segment', [[-0.6, j / 4], [10.6, j / 4]], {strokeColor: C.grid, strokeWidth: 1, dash: 2, layer: 1, ...T});
+      b.create('text', [-0.7, j / 4, () => { upd(); return fmt(topv * j / 4, 2); }], {anchorX: 'right', anchorY: 'middle', fontSize: fs, strokeColor: C.muted, ...T});
+    }
+    b.create('segment', [[-0.6, 0], [10.6, 0]], {strokeColor: C.muted, strokeWidth: 1.5, ...T});
+    for (let k = 0; k <= 10; k++) {
+      const bb = b.create('curve', [[0], [0]], {strokeWidth: 0, fillColor: C.blue, fillOpacity: 0.85, ...T});
+      bb.updateDataArray = function () {
+        upd();
+        if (k > n()) { this.dataX = []; this.dataY = []; return; }
+        const h = vb[k] / topv;
+        this.dataX = [k - 0.4, k - 0.02, k - 0.02, k - 0.4, k - 0.4]; this.dataY = [0, 0, h, h, 0];
+      };
+      const bh = b.create('curve', [[0], [0]], {strokeWidth: 0, fillColor: C.orange, fillOpacity: 0.85, ...T});
+      bh.updateDataArray = function () {
+        upd();
+        if (k > n()) { this.dataX = []; this.dataY = []; return; }
+        const h = vh[k] / topv;
+        this.dataX = [k + 0.02, k + 0.4, k + 0.4, k + 0.02, k + 0.02]; this.dataY = [0, 0, h, h, 0];
+      };
+      b.create('text', [k, -0.08, () => k <= n() ? '' + k : ''], {anchorX: 'middle', anchorY: 'middle', fontSize: fs, strokeColor: C.muted, ...T});
+    }
+    b.create('text', [-0.5, 1.4, 'binomiális (visszatevéssel)'], {anchorY: 'middle', fontSize: fsi, strokeColor: C.blue, cssStyle: 'font-weight:600', ...T});
+    b.create('text', [-0.5, 1.27, () => { upd(); return 'hipergeometrikus (N = ' + Math.round(sN.Value()) + ', M = ' + M + ')'; }], {anchorY: 'middle', fontSize: fsi, strokeColor: C.orange, cssStyle: 'font-weight:600', ...T});
+    b.create('text', [-0.5, 1.14, () => { upd(); return 'legnagyobb eltérés: ' + fmt(dmax, 4) + '   (n/N = ' + fmt(100 * n() / Math.round(sN.Value()), 0) + '%)'; }], {anchorY: 'middle', fontSize: fsi, ...T});
+  </script>
+  <figcaption>A két eloszlás egymás mellett: kék a binomiális ($n$, $p$), narancssárga a hipergeometrikus ($N$, $M = pN$, $n$). Növeld $N$-et, és figyeld, ahogy a két oszlop egyre egyformább lesz! Kis $N$-nél a narancssárga oszlopok a középső értékek körül magasabbak.</figcaption>
+</figure>
+
+<div class="box note" data-title="mit jelent ez a gyakorlatban?">
+  <p>Közvélemény-kutatásnál egy $10$ milliós országból $1000$ embert kérdeznek meg, természetesen mindenkit csak egyszer – a mintavétel tehát visszatevés nélküli. Mivel azonban $n/N = 0{,}0001$, nyugodtan számolhatunk binomiális modellel, ami sokkal egyszerűbb: nem kell ismerni a sokaság pontos méretét, csak az arányt.</p>
+</div>
+
+<h2>Gyakori hibák</h2>
+
+<div class="box warn" data-title="elmarad a binomiális együttható">
+  <p>„$10$ érmedobásból pontosan $3$ fej valószínűsége $0{,}5^3 \cdot 0{,}5^7$.” – Ez csak <em>egy adott sorrend</em> (pl. FFFIIIIIII) valószínűsége. A $3$ fej $\binom{10}{3} = 120$-féle helyen lehet, a helyes érték $120/1024 \approx 0{,}117$.</p>
+</div>
+
+<div class="box warn" data-title="„legalább kettő” $\ne 1 - \P(\text{egy sem})$">
+  <p>A „legalább $2$” ellentettje a „legfeljebb $1$”, azaz „$0$ vagy $1$”. Tehát $\P(\text{legalább } 2) = 1 - p_0 - p_1$; a $p_1$ kivonása gyakran elmarad.</p>
+</div>
+
+<div class="box warn" data-title="binomiális modell visszatevés nélküli húzásra">
+  <p>Ha egy $32$ lapos magyar kártyából $5$ lapot osztanak, az ászok számára <em>nem</em> a $\binom5k\left(\frac18\right)^k\left(\frac78\right)^{5-k}$ képlet érvényes, hanem a hipergeometrikus: $\binom4k\binom{28}{5-k}\big/\binom{32}{5}$. A minta a pakli $15\%$-a, a hiba nem elhanyagolható. Fordítva: „a termékek $5\%$-a selejtes” típusú megfogalmazásnál nincs véges doboz, ott a binomiális a helyes modell.</p>
+</div>
+
+<div class="box warn" data-title="összekevert kitevők">
+  <p>A $\binom{n}{k}p^kq^{n-k}$ képletben a $p$ kitevője a <em>sikerek</em>, a $q$ kitevője a <em>kudarcok</em> száma; a kettő összege mindig $n$. Ha a feladat a kudarcokat kérdezi, vagy mást tekint „sikernek”, mint te, előbb tisztázd, mi a $p$!</p>
+</div>
+
+<h2>Feladatok</h2>
+
+<div class="exercise" data-difficulty="1">
+  <p>Egy szabályos érmét $6$-szor feldobunk. Mekkora a valószínűsége, hogy pontosan $4$-szer kapunk fejet?</p>
+  <div class="check" data-answer="15/64" data-tol="1e-3"></div>
+  <details class="solution"><p>$n = 6$, $p = q = \frac12$, $k = 4$:
+  $$\binom64\left(\frac12\right)^4\left(\frac12\right)^2 = \frac{15}{64} \approx 0{,}234.$$</p></details>
+</div>
+
+<div class="exercise" data-difficulty="1">
+  <p>Egy kockával $5$-ször dobunk. Mekkora a valószínűsége, hogy legalább egyszer hatost dobunk? (Három tizedesjegy pontossággal, vagy tört alakban.)</p>
+  <div class="check" data-answer="4651/7776" data-tol="1e-3"></div>
+  <details class="hint"><p>Mi az ellentett esemény?</p></details>
+  <details class="solution"><p>Az ellentett esemény: egyik dobás sem hatos, ennek valószínűsége $\left(\frac56\right)^5 = \frac{3125}{7776}$. Így
+  $$\begin{aligned} \P(\text{legalább egy hatos}) &= 1 - \frac{3125}{7776}\\ &= \frac{4651}{7776} \approx 0{,}598. \end{aligned}$$</p></details>
+</div>
+
+<div class="exercise" data-difficulty="1">
+  <p>Egy dobozban $6$ piros és $4$ fehér golyó van. Hármat húzunk. Mekkora a valószínűsége, hogy pontosan $2$ piros lesz köztük, ha a) visszatevés nélkül; b) visszatevéssel húzunk?</p>
+  <div class="check" data-label="a)" data-answer="1/2"></div>
+  <div class="check" data-label="b)" data-answer="0.432"></div>
+  <details class="solution">
+    <p><strong>a)</strong> Hipergeometrikus modell, $N = 10$, $M = 6$, $n = 3$:
+    $$\frac{\binom62\binom41}{\binom{10}{3}} = \frac{15 \cdot 4}{120} = \frac12.$$</p>
+    <p><strong>b)</strong> Binomiális modell, $p = 0{,}6$:
+    $$\binom32 \cdot 0{,}6^2 \cdot 0{,}4 = 3 \cdot 0{,}36 \cdot 0{,}4 = 0{,}432.$$</p>
+    <p>Visszatevés nélkül a „pontosan $2$ piros” – a dobozbeli $60\%$-os arányhoz legközelebbi eset – valószínűbb.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="1">
+  <p>Melyik helyzetben írja le <strong>pontosan</strong> a binomiális eloszlás a megadott szám valószínűségeit? (Több helyes válasz is lehet.)</p>
+  <ul class="mc">
+    <li data-correct>Egy kockával $10$-szer dobunk; a hatosok száma.</li>
+    <li>Egy $32$ lapos pakliból $5$ lapot osztanak; az ászok száma.</li>
+    <li data-correct>Egy játékos $10$ büntetőt rúg, mindegyiket $0{,}8$ valószínűséggel, a többitől függetlenül értékesíti; a gólok száma.</li>
+    <li>Egy $30$ fős osztályból (amelyben $16$ lány van) $5$ tanulót sorsolnak ki; a kisorsolt lányok száma.</li>
+    <li>Egy érmét addig dobunk, amíg fejet nem kapunk; a dobások száma.</li>
+  </ul>
+  <details class="solution"><p>Az első és a harmadik: rögzített számú, független, azonos sikervalószínűségű ismétlés. A második és a negyedik visszatevés nélküli húzás véges sokaságból – ott a hipergeometrikus eloszlás a pontos modell. Az ötödiknél nincs rögzített kísérletszám (a dobások száma maga a kérdés), így ez egyik modellbe sem illik.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="szöveges">
+  <p>Egy $10$ kérdéses tesztben minden kérdésnél $4$ válasz közül pontosan egy helyes. Valaki minden kérdésnél véletlenszerűen tippel. Mekkora a valószínűsége, hogy legalább $8$ jó válasza lesz? (Tört alakban, vagy legalább négy értékes jegyre.)</p>
+  <div class="check" data-answer="109/262144" data-tol="2e-6"></div>
+  <details class="solution"><p>$n = 10$, $p = \frac14$, $q = \frac34$, így $p_k = \binom{10}{k}\cdot 3^{10-k}\big/4^{10}$. A „legalább $8$” a $k = 8, 9, 10$ esetek összege; $\binom{10}{8} = 45$, $\binom{10}{9} = 10$, $\binom{10}{10} = 1$:
+  $$\begin{aligned} p_8 + p_9 + p_{10} &= \frac{45 \cdot 9 + 10 \cdot 3 + 1}{4^{10}}\\ &= \frac{436}{1\,048\,576} = \frac{109}{262\,144}\\ &\approx 0{,}000416. \end{aligned}$$
+  Tippeléssel tehát körülbelül $2400$ kitöltésből egyszer sikerülne.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Legalább hányszor kell egy kockával dobni, hogy legalább $99\%$ valószínűséggel legyen hatos a dobások között?</p>
+  <div class="check" data-answer="26"></div>
+  <details class="hint"><p>$\left(\frac56\right)^{10} \approx 0{,}1615$. Ebből a további hatványok szorzással gyorsan számolhatók.</p></details>
+  <details class="solution"><p>A feltétel $1 - \left(\frac56\right)^n \ge 0{,}99$, azaz $\left(\frac56\right)^n \le 0{,}01$. A hatványok szigorúan csökkennek. $\left(\frac56\right)^{20} = \left(\left(\frac56\right)^{10}\right)^2 \approx 0{,}0261$, és innen $\frac56$-dal szorozva: $n = 21$: $0{,}0217$; $22$: $0{,}0181$; $23$: $0{,}0151$; $24$: $0{,}0126$; $25$: $0{,}0105$; $26$: $0{,}0087$. Az első $0{,}01$ alatti érték $n = 26$-nál van, tehát legalább $26$ dobás kell.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="minőségellenőrzés">
+  <p>Egy $30$ darabos szállítmányban $3$ hibás termék van. Az ellenőr $4$ terméket vizsgál meg (visszatevés nélkül). Mekkora a valószínűsége, hogy legalább egy hibásat talál?</p>
+  <div class="check" data-answer="73/203" data-tol="1e-3"></div>
+  <details class="solution"><p>Az ellentett esemény: mind a $4$ a $27$ jó közül való. Ennek valószínűsége
+  $$\frac{\binom{27}{4}}{\binom{30}{4}} = \frac{17\,550}{27\,405} = \frac{130}{203}.$$
+  Így a kérdéses valószínűség $1 - \frac{130}{203} = \frac{73}{203} \approx 0{,}360$. (Egyenként húzva ugyanez: $\frac{27}{30}\cdot\frac{26}{29}\cdot\frac{25}{28}\cdot\frac{24}{27} = \frac{130}{203}$.)</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Az ötöslottón ($90$ számból $5$-öt húznak) egy szelvénnyel játszunk. Hányszor valószínűbb a pontosan $2$ találat, mint a pontosan $3$ találat? (Tört alakban vagy egy tizedesjegyre.)</p>
+  <div class="check" data-answer="83/3" data-tol="2e-3"></div>
+  <details class="solution"><p>A két valószínűség hányadosában a közös $\binom{90}{5}$ nevező kiesik:
+  $$\frac{\binom52\binom{85}{3}}{\binom53\binom{85}{2}} = \frac{\binom{85}{3}}{\binom{85}{2}} = \frac{83}{3} \approx 27{,}7,$$
+  mert $\binom52 = \binom53 = 10$, és a legvalószínűbb sikerszámnál látott módon $\binom{85}{3}\big/\binom{85}{2} = \frac{85-2}{3}$. Maguk a valószínűségek: $\P(2) \approx 0{,}02247$, $\P(3) = \frac{10 \cdot 3570}{43\,949\,268} \approx 0{,}000812$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Egy kockával $25$-ször dobunk. Hány hatos a legvalószínűbb? Igazold számolással is a két szomszédos értékkel!</p>
+  <div class="check" data-answer="4"></div>
+  <details class="solution"><p>$m = (n+1)p = \frac{26}{6} \approx 4{,}33$, nem egész, így a legvalószínűbb érték $4$. Ellenőrzés a hányadosokkal: $\frac{p_4}{p_3} = \frac{22}{4}\cdot\frac15 = 1{,}1 \gt 1$ és $\frac{p_5}{p_4} = \frac{21}{5}\cdot\frac15 = 0{,}84 \lt 1$. Számszerűen $p_3 \approx 0{,}1929$, $p_4 \approx 0{,}2122$, $p_5 \approx 0{,}1782$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="szöveges">
+  <p>Egy családban $4$ gyerek van; tegyük fel, hogy minden gyerek egymástól függetlenül $\frac12$ valószínűséggel fiú. Melyik a valószínűbb: hogy $2$ fiú és $2$ lány van, vagy hogy a nemek aránya $3 : 1$ (bármelyik javára)? Add meg a $3 : 1$ arány valószínűségét!</p>
+  <div class="check" data-answer="1/2"></div>
+  <details class="solution"><p>$\P(2 \text{ fiú}) = \binom42/16 = \frac{6}{16} = \frac38$. A $3 : 1$ arány: $3$ fiú vagy $1$ fiú, ezek kizárják egymást:
+  $$\frac{\binom43 + \binom41}{16} = \frac{8}{16} = \frac12.$$
+  Tehát – sokak megérzésével ellentétben – a $3 : 1$ arány a valószínűbb. (A maradék $\frac18$ a $4 : 0$ arányé.) A „$2$ fiú” egyetlen sikerszám, a „$3 : 1$” viszont kettő együtt.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="szöveges">
+  <p>Anna és Bea legfeljebb öt játszmás mérkőzést játszik: az nyer, aki előbb nyer $3$ játszmát. Anna minden játszmát $0{,}6$ valószínűséggel nyer meg, a játszmák függetlenek. Mekkora valószínűséggel nyeri meg Anna a mérkőzést?</p>
+  <div class="check" data-answer="0.68256" data-tol="1e-4"></div>
+  <details class="hint"><p>Képzeld el, hogy a mérkőzés eldőlése után is lejátszanák mind az $5$ játszmát. Változik-e ettől a győztes?</p></details>
+  <details class="solution">
+    <p><strong>Ötlet.</strong> Tegyük fel, hogy mindig mind az $5$ játszmát lejátsszák. Anna pontosan akkor ér el előbb $3$ győzelmet, ha az $5$ játszmából legalább $3$-at megnyer: ekkor Bea legfeljebb $2$-t nyer, tehát sosem éri el a $3$ győzelmet; ha viszont Anna legfeljebb $2$-t nyer, akkor Bea nyer legalább $3$-at, és Anna sosem ér célba. A fölösleges játszmák lejátszása tehát nem változtat a győztesen, viszont így $n = 5$ független ismétlésünk van:
+    $$\begin{aligned} \P &= \binom53 0{,}6^3 \cdot 0{,}4^2 + \binom54 0{,}6^4 \cdot 0{,}4 + {}\\ &\quad + 0{,}6^5\\ &= 0{,}3456 + 0{,}2592 + 0{,}07776\\ &= 0{,}68256. \end{aligned}$$</p>
+    <p><strong>Ellenőrzés közvetlenül.</strong> Anna $3{:}0$-ra nyer: $0{,}6^3$; $3{:}1$-re: az utolsó játszmát ő nyeri, előtte $3$-ból $2$-t: $\binom32 0{,}6^3 \cdot 0{,}4$; $3{:}2$-re: $\binom42 0{,}6^3\cdot 0{,}4^2$. Összesen $0{,}6^3(1 + 1{,}2 + 0{,}96) = 0{,}216 \cdot 3{,}16 = 0{,}68256$. ✓</p>
+    <p>Figyeld meg: a $0{,}6$-os játszmánkénti előny $0{,}68$-os mérkőzésbeli előnnyé nő – a hosszabb mérkőzés a jobb játékosnak kedvez.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="minőségellenőrzés">
+  <p><strong>Kétlépcsős ellenőrzés.</strong> Egy $100$ darabos tételben $5$ hibás van. Először $2$ darabot vizsgálnak meg: ha egyik sem hibás, átveszik a tételt; ha mindkettő hibás, elutasítják. Ha pontosan $1$ hibás, a maradék $98$ közül még $2$ darabot vizsgálnak, és csak akkor veszik át, ha ezek egyike sem hibás. Mekkora az átvétel valószínűsége? (Négy tizedesjegyre.)</p>
+  <div class="check" data-answer="0.99027" data-tol="1e-4"></div>
+  <details class="hint"><p>Használd a teljes valószínűség tételét az első minta eredménye szerint. A második minta egy $98$ darabos, $4$ hibást tartalmazó tételből való.</p></details>
+  <details class="solution">
+    <p><strong>Első minta</strong> ($N = 100$, $M = 5$, $n = 2$):
+    $$\begin{aligned} \P(0 \text{ hibás}) &= \frac{\binom{95}{2}}{\binom{100}{2}} = \frac{4465}{4950},\\ \P(1 \text{ hibás}) &= \frac{5 \cdot 95}{4950} = \frac{475}{4950}. \end{aligned}$$</p>
+    <p><strong>Második minta</strong>, feltéve, hogy az elsőben $1$ hibás volt: ekkor a maradék $98$ darabban $4$ hibás van, és
+    $$\P(\text{nincs hibás} \mid \ldots) = \frac{\binom{94}{2}}{\binom{98}{2}} = \frac{4371}{4753}.$$</p>
+    <p><strong>Teljes valószínűség tétele:</strong>
+    $$\begin{aligned} \P(\text{átvétel}) &= \frac{4465}{4950} + \frac{475}{4950}\cdot\frac{4371}{4753}\\ &\approx 0{,}90202 + 0{,}08825\\ &\approx 0{,}9903. \end{aligned}$$
+    (Pontosan $\frac{2\,329\,837}{2\,352\,735}$.) Egy $5\%$-ban hibás tétel tehát $99\%$-os eséllyel átjut – ez a terv nagyon engedékeny.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="Bayes">
+  <p>Egy zsákban két érme van: egy szabályos, és egy cinkelt, amely $0{,}8$ valószínűséggel mutat fejet. Véletlenszerűen kiveszünk egyet, és $5$-ször feldobjuk: $4$ fej és $1$ írás lett. Mekkora a valószínűsége, hogy a cinkelt érmét vettük ki? (Három tizedesjegyre.)</p>
+  <div class="check" data-answer="8192/11317" data-tol="1e-3"></div>
+  <details class="solution">
+    <p>Legyen $Z$ = „a cinkelt érmét vettük ki”, $A$ = „$5$ dobásból pontosan $4$ fej”. Adott érme mellett a dobások függetlenek, így a feltételes valószínűségek binomiálisak:
+    $$\begin{aligned} \P(A \mid Z) &= \binom54 0{,}8^4 \cdot 0{,}2 = 0{,}4096,\\ \P(A \mid \overline{Z}) &= \binom54 0{,}5^5 = 0{,}15625. \end{aligned}$$
+    A Bayes-tétel szerint
+    $$\begin{aligned} \P(Z \mid A) &= \frac{\frac12 \cdot 0{,}4096}{\frac12 \cdot 0{,}4096 + \frac12 \cdot 0{,}15625}\\ &= \frac{0{,}4096}{0{,}56585} = \frac{8192}{11\,317}\\ &\approx 0{,}724. \end{aligned}$$</p>
+    <p><em>Megjegyzés:</em> a $\binom54$ szorzó mindkét tagban szerepel, ezért kiesik – ugyanezt kapnánk, ha egy konkrét sorrendet (pl. FFFFI) figyeltünk volna meg.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="bizonyítás">
+  <p>Egy $p$ sikervalószínűségű kísérletet $n$-szer függetlenül megismétlünk. Bizonyítsd be, hogy annak a valószínűsége, hogy a sikerek száma páros (a $0$-t is beleértve):
+  $$\frac{1 + (1-2p)^n}{2}.$$
+  Mi következik ebből $p = \frac12$ esetén?</p>
+  <details class="hint"><p>Írd fel a binomiális tételt $(q+p)^n$-re és $(q-p)^n$-re, és add össze a kettőt!</p></details>
+  <details class="solution">
+    <p>A binomiális tétel szerint
+    $$\begin{aligned} (q+p)^n &= \sum_{k=0}^{n}\binom{n}{k}p^kq^{n-k},\\ (q-p)^n &= \sum_{k=0}^{n}\binom{n}{k}(-1)^kp^kq^{n-k}, \end{aligned}$$
+    ahol $(q+p)^n = 1$ és $(q-p)^n = (1-2p)^n$.
+    A két egyenlőséget összeadva a páratlan $k$-jú tagok kiesnek (egyszer $+$, egyszer $-$ előjellel szerepelnek), a páros $k$-júak megduplázódnak:
+    $$\begin{aligned} 1 + (1-2p)^n &= 2\sum_{k \text{ páros}}\binom{n}{k}p^kq^{n-k}\\ &= 2\,\P(\text{páros sok siker}). \end{aligned}$$
+    Ebből az állítás következik. Ha $p = \frac12$, akkor $1 - 2p = 0$, tehát (ha $n \ge 1$) a páros sok siker valószínűsége pontosan $\frac12$ – ez a <a href="../4/4-kombinatorika-02.html">váltakozó összeg</a> azonosságának, $\sum_k (-1)^k\binom nk = 0$-nak valószínűségi alakja. Ellenőrzés kis esetre: $n = 1$-nél a páros (azaz $0$) sikerszám valószínűsége $q = \frac{1 + (1-2p)}{2}$. ✓</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="bizonyítás">
+  <p>Bizonyítsd be a hipergeometrikus valószínűségek „szimmetriáját”:
+  $$\frac{\binom{M}{k}\binom{N-M}{n-k}}{\binom{N}{n}} = \frac{\binom{n}{k}\binom{N-n}{M-k}}{\binom{N}{M}}$$
+  a) faktoriálisokkal számolva; b) valószínűségi okoskodással (mi a szerepe a „piros” és a „kihúzott” tulajdonságnak?).</p>
+  <details class="solution">
+    <p><strong>a)</strong> A bal oldal faktoriálisokkal:
+    $$\begin{gathered} \frac{M!}{k!\,(M-k)!}\;\cdot\\ \cdot\;\frac{(N-M)!}{(n-k)!\,(N-M-n+k)!}\;\cdot\\ \cdot\;\frac{n!\,(N-n)!}{N!}. \end{gathered}$$
+    A jobb oldal:
+    $$\begin{gathered} \frac{n!}{k!\,(n-k)!}\;\cdot\\ \cdot\;\frac{(N-n)!}{(M-k)!\,(N-n-M+k)!}\;\cdot\\ \cdot\;\frac{M!\,(N-M)!}{N!}. \end{gathered}$$
+    Mindkét oldalon a számlálóban $M!\,(N-M)!\,n!\,(N-n)!$, a nevezőben $k!\,(n-k)!\,(M-k)!\,(N-M-n+k)!\,N!$ áll (hiszen $N-M-n+k = N-n-M+k$), tehát a két oldal egyenlő.</p>
+    <p><strong>b)</strong> Képzeljük el, hogy az $N$ golyóból két, egymástól független sorsolással választunk: egy $M$ elemű „piros” halmazt és egy $n$ elemű „kihúzott” halmazt, mindkettőt egyenletesen véletlenül. Kérdés: mekkora az esélye, hogy a két halmaz közös része pontosan $k$ elemű? Ha a piros halmaz egy rögzített $R$, akkor a feltételes valószínűség – ez éppen a hipergeometrikus modell – a bal oldal, és ez nem függ attól, melyik $R$-ről van szó. A teljes valószínűség tétele szerint (az $R$ lehetséges értékei szerint bontva) a keresett valószínűség is a bal oldallal egyenlő. Ha viszont a kihúzott halmazt rögzítjük ($D$), és a pirosat sorsoljuk, akkor $N$ golyóból $M$-et választunk, és azt kérdezzük, hány esik a $D$ $n$ eleme közé – ez az $N$, $n$, $M$ paraméterű hipergeometrikus valószínűség, a jobb oldal, ismét $D$-től függetlenül. Ugyanannak a valószínűségnek két kiszámítása adja a két oldalt, tehát ezek egyenlők: a „piros” és a „kihúzott” szerepe felcserélhető.</p>
+  </details>
+</div>
+
+<div class="box summary">
+  <ul>
+    <li><strong>Bernoulli-kísérlet:</strong> csak a siker ($p$) vagy kudarc ($q = 1-p$) számít. Független ismétlésnél az eredménysorozat valószínűsége a valószínűségek szorzata.</li>
+    <li><strong>Visszatevéses mintavétel</strong> ($p = M/N$) független ismétlés.</li>
+    <li><strong>Binomiális eloszlás:</strong> $n$ független ismétlésből pontosan $k$ siker valószínűsége $\binom{n}{k}p^k(1-p)^{n-k}$: $\binom nk$ sorrend, mindegyik $p^kq^{n-k}$ valószínűségű. Az összeg a binomiális tétel szerint $1$.</li>
+    <li>A legvalószínűbb sikerszám $(n+1)p$ közelében van: az alatta lévő legnagyobb egész, illetve ha $(n+1)p$ egész, akkor $(n+1)p - 1$ és $(n+1)p$.</li>
+    <li><strong>„Legalább egy”:</strong> $\P = 1 - \P(\text{egy sem}) = 1 - (1-p)^n$; különböző valószínűségeknél $1 - (1-p_1)\cdots(1-p_n)$. Nem $np$!</li>
+    <li><strong>Visszatevés nélküli mintavétel, hipergeometrikus eloszlás:</strong> $\P(k \text{ piros}) = \binom{M}{k}\binom{N-M}{n-k}\big/\binom{N}{n}$; a húzások nem függetlenek.</li>
+    <li><strong>Minőségellenőrzés:</strong> ismert összetételű tételnél hipergeometrikus, ismert selejtarányú tömegtermelésnél binomiális modell; az átvételi terv ($n$, $c$) jelleggörbéje mutatja, mennyire választja szét a jó és rossz szállítmányt.</li>
+    <li><strong>Közelítés:</strong> ha a minta a sokaság kis része (kb. $n \le N/10$), a hipergeometrikus valószínűségek jól közelíthetők a $p = M/N$ paraméterű binomiálisakkal.</li>
+  </ul>
+</div>
+
+</main>
+</body>
+</html>

@@ -1,0 +1,962 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Függvények kompozíciója és inverze</title>
+<link rel="stylesheet" href="../../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../vendor/jsxgraph/jsxgraph.css">
+<link rel="stylesheet" href="../../assets/css/main.css">
+<script defer src="../../vendor/katex/katex.min.js"></script>
+<script defer src="../../vendor/katex/contrib/auto-render.min.js"></script>
+<script defer src="../../vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../../curriculum/curriculum.js"></script>
+<script defer src="../../assets/js/app.js"></script>
+</head>
+<body data-lesson="5-fuggveny-01">
+<main class="lesson">
+
+<h1>Függvények kompozíciója és inverze</h1>
+<p class="lead">Két függvényt egymás után is alkalmazhatunk: ez a kompozíció. Egy függvény hatását néha vissza is lehet csinálni: ezt teszi az inverz függvény. Ebben a leckében pontosan definiáljuk mindkét fogalmat, bebizonyítjuk, mikor létezik inverz, és hogyan kapjuk meg a grafikonját és a képletét. A végén az első függvényegyenleteket is megoldjuk.</p>
+
+<h2>Miért érdekes?</h2>
+<p>Egy webáruház két kedvezményt ad egyszerre: $20\%$ árengedményt és egy $1000$ Ft-os kupont. Az árengedmény a $p$ árhoz a $k(p) = 0{,}8p$ árat rendeli, a kupon az $u(p) = p - 1000$ árat. Az áruház dönti el, milyen sorrendben számol, és ez nem mindegy:</p>
+<ul>
+  <li>előbb engedmény, aztán kupon: $u\bigl(k(p)\bigr) = 0{,}8p - 1000$;</li>
+  <li>előbb kupon, aztán engedmény: $k\bigl(u(p)\bigr) = 0{,}8\,(p - 1000) = 0{,}8p - 800$.</li>
+</ul>
+<p>Egy $10\,000$ Ft-os terméknél az első sorrendben $7000$ Ft-ot, a másodikban $7200$ Ft-ot fizetünk. Két függvény egymás utáni alkalmazása tehát új függvényt ad, és a sorrend számít.</p>
+<p>A fordított kérdés is felmerül. Valaki az első sorrendben $7000$ Ft-ot fizetett. Mennyi volt az eredeti ár? Ehhez a lépéseket fordított sorrendben kell visszacsinálni: előbb visszaadjuk a kupont ($7000 + 1000 = 8000$), aztán „visszacsináljuk” a $0{,}8$-del való szorzást ($8000 : 0{,}8 = 10\,000$). Az eredeti ár $10\,000$ Ft. Ez a visszafelé számolás az <em>inverz függvény</em> lényege. Hogy mikor lehet egyáltalán visszafelé számolni, és miért éppen fordított a sorrend, azt ebben a leckében bebizonyítjuk.</p>
+
+<h2>Emlékeztető: függvények és leképezések</h2>
+<p>Egy $f$ függvény az <strong>értelmezési tartománya</strong> ($D_f$) minden eleméhez pontosan egy értéket rendel. A felvett értékek halmaza az <strong>értékkészlet</strong> ($R_f$). Ha azt is meg akarjuk mondani, melyik halmazba esnek az értékek, az $f\colon A \to B$ jelölést használjuk: itt $D_f = A$ és $R_f \subseteq B$. Ha egy függvényt csak képlettel adunk meg, az értelmezési tartománya a valós számok legbővebb olyan részhalmaza, amelyen a képlet értelmes.</p>
+
+<div class="box def" data-title="injektív, szürjektív, bijektív">
+  <p>Legyen $f\colon A \to B$.</p>
+  <ul>
+    <li>$f$ <strong>injektív</strong> (kölcsönösen egyértelmű), ha különböző helyeken különböző értéket vesz fel:
+    $$\forall x_1, x_2 \in A\colon\ x_1 \ne x_2 \Rightarrow f(x_1) \ne f(x_2).$$
+    Ezzel egyenértékű a kontrapozíciója: $f(x_1) = f(x_2) \Rightarrow x_1 = x_2$. A bizonyításokban többnyire ezt az alakot használjuk.</li>
+    <li>$f$ <strong>szürjektív</strong> (ráképezés $B$-re), ha $B$ minden eleme felvett érték, vagyis $R_f = B$.</li>
+    <li>$f$ <strong>bijektív</strong> (bijekció), ha injektív és szürjektív is: $B$ minden eleme <em>pontosan egy</em> $A$-beli elem képe.</li>
+  </ul>
+</div>
+<p>Az $f\colon D_f \to R_f$ függvény mindig szürjektív, hiszen $R_f$ éppen a felvett értékek halmaza. Ezért ha a hozzárendelést $D_f$ és $R_f$ között nézzük, akkor <strong>a bijektivitás ugyanazt jelenti, mint az injektivitás</strong>. Valós függvényeknél emiatt elég az injektivitást vizsgálni.</p>
+
+<div class="box lemma" data-title="a szigorúan monoton függvény injektív">
+  <p>Ha $f$ a $D_f$ halmazon szigorúan monoton (növő vagy csökkenő), akkor injektív.</p>
+</div>
+<div class="box proof">
+  <p>Legyen $f$ szigorúan monoton növő, és legyen $x_1 \ne x_2$, mondjuk $x_1 \lt x_2$. A definíció szerint ekkor $f(x_1) \lt f(x_2)$, tehát $f(x_1) \ne f(x_2)$. Ha pedig $x_2 \lt x_1$, akkor ugyanígy $f(x_2) \lt f(x_1)$. Szigorúan csökkenő függvényre ugyanez a gondolatmenet működik a relációk megfordításával.</p>
+</div>
+
+<h2>Függvények kompozíciója</h2>
+<p>A bevezető példában egy szám előbb az egyik „gépbe” ment be, aztán a kimenete a másikba. Ezt a műveletet általánosan is definiáljuk.</p>
+
+<div class="box def" data-title="kompozíció (összetett függvény)">
+  <p>Legyen $f$ és $g$ két függvény. Az $f$ és a $g$ <strong>kompozíciója</strong> (összetétele) az az $f \circ g$ függvény (olvasd: „$f$ kör $g$”), amelyre
+  $$(f \circ g)(x) = f\bigl(g(x)\bigr),$$
+  és amelynek értelmezési tartománya
+  $$D_{f \circ g} = \{\, x \in D_g \mid g(x) \in D_f \,\}.$$
+  A $g$ a <strong>belső függvény</strong>, az $f$ a <strong>külső függvény</strong>.</p>
+</div>
+
+<figure class="svg">
+  <svg viewBox="8 0 458 122" role="img" aria-label="Két gép egymás után: az x először a g gépbe megy, a kimenet, g(x), az f gépbe, ennek kimenete f(g(x)). A két gép együtt az f kör g függvény. Példa: 1-ből 4, abból 16 lesz.">
+    <rect x="64" y="24" width="297" height="70" rx="12" fill="none" stroke="var(--thm)" stroke-width="1.8" stroke-dasharray="7 5"/>
+    <text x="212" y="17" text-anchor="middle" font-size="16" fill="var(--thm)"><tspan font-style="italic">f</tspan> ∘ <tspan font-style="italic">g</tspan></text>
+    <rect x="75" y="36" width="70" height="46" rx="8" fill="var(--def-soft)" stroke="var(--def)" stroke-width="2"/>
+    <rect x="280" y="36" width="70" height="46" rx="8" fill="var(--def-soft)" stroke="var(--def)" stroke-width="2"/>
+    <text x="110" y="54" text-anchor="middle" font-size="19" fill="currentColor" font-style="italic">g</text>
+    <text x="110" y="76" text-anchor="middle" font-size="17" fill="var(--fg-muted)"><tspan font-style="italic">x</tspan> + 3</text>
+    <text x="315" y="54" text-anchor="middle" font-size="19" fill="currentColor" font-style="italic">f</text>
+    <text x="315" y="76" text-anchor="middle" font-size="17" fill="var(--fg-muted)"><tspan font-style="italic">x</tspan>²</text>
+    <text x="22" y="64" text-anchor="middle" font-size="18" fill="currentColor" font-style="italic">x</text>
+    <text x="213" y="64" text-anchor="middle" font-size="17" fill="currentColor" font-style="italic">g(x)</text>
+    <text x="432" y="64" text-anchor="middle" font-size="17" fill="currentColor" font-style="italic">f(g(x))</text>
+    <line x1="38" y1="58" x2="63.0" y2="58.0" stroke="currentColor" stroke-width="2"/><polygon points="73.0,58.0 63.0,62.5 63.0,53.5" fill="currentColor"/>
+    <line x1="147" y1="58" x2="173.0" y2="58.0" stroke="currentColor" stroke-width="2"/><polygon points="183.0,58.0 173.0,62.5 173.0,53.5" fill="currentColor"/>
+    <line x1="243" y1="58" x2="268.0" y2="58.0" stroke="currentColor" stroke-width="2"/><polygon points="278.0,58.0 268.0,62.5 268.0,53.5" fill="currentColor"/>
+    <line x1="352" y1="58" x2="378.0" y2="58.0" stroke="currentColor" stroke-width="2"/><polygon points="388.0,58.0 378.0,62.5 378.0,53.5" fill="currentColor"/>
+    <text x="22" y="116" text-anchor="middle" font-size="17" fill="var(--accent)">1</text>
+    <text x="213" y="116" text-anchor="middle" font-size="17" fill="var(--accent)">4</text>
+    <text x="432" y="116" text-anchor="middle" font-size="17" fill="var(--accent)">16</text>
+  </svg>
+  <figcaption>Az $f \circ g$ „gép” belsejében előbb a $g$, aztán az $f$ dolgozik. A $g(x) = x + 3$, $f(x) = x^2$ esetben az $1$-ből $4$, abból $16$ lesz.</figcaption>
+</figure>
+
+<div class="box note" data-title="az olvasás iránya">
+  <p>Az $f \circ g$ jelben a betűk sorrendje fordított a végrehajtás sorrendjéhez képest: <strong>előbb a jobb oldali</strong> ($g$), <strong>aztán a bal oldali</strong> ($f$) függvény hat. Ez az $f\bigl(g(x)\bigr)$ írásmódból adódik: a zárójel belsejét számoljuk ki először.</p>
+  <p>Az értelmezési tartomány feltétele is a „gépsorból” jön. Az $x$ csak akkor juthat végig, ha a $g$ gép elfogadja ($x \in D_g$), <em>és</em> a $g$ kimenete az $f$ gépnek is megfelelő bemenet ($g(x) \in D_f$).</p>
+</div>
+
+<div class="box example" data-title="a sorrend számít">
+  <p><strong>Feladat.</strong> Legyen $f(x) = x^2$ és $g(x) = x + 3$ (mindkettő $\R$-en értelmezett). Add meg az $f \circ g$ és a $g \circ f$ függvényt, és számítsd ki mindkettő értékét az $x = 1$ helyen!</p>
+  <p><strong>Megoldás.</strong> Mindkét függvény minden valós számra értelmes, így mindkét kompozíció értelmezési tartománya $\R$.
+  $$\begin{aligned} (f \circ g)(x) &= f(x + 3) = (x + 3)^2,\\ (g \circ f)(x) &= g(x^2) = x^2 + 3. \end{aligned}$$
+  Az $1$ helyen: $(f \circ g)(1) = 4^2 = 16$, de $(g \circ f)(1) = 1 + 3 = 4$.</p>
+  <p><strong>Mire figyeljünk?</strong> Egyetlen hely, ahol a két érték különbözik, elég ahhoz, hogy a két függvény különböző legyen. Ez egy <em>ellenpélda</em> arra az állításra, hogy a kompozíció felcserélhető. Általában tehát $f \circ g \ne g \circ f$. Vannak persze olyan párok, amelyekre a két sorrend ugyanazt adja (például $f(x) = x + 1$ és $g(x) = x + 5$), de ez kivételes eset.</p>
+</div>
+
+<p>A kompozíció tehát nem felcserélhető, de van egy fontos műveleti tulajdonsága: három függvény összetételénél a zárójelezés mindegy.</p>
+
+<div class="box thm" data-title="a kompozíció asszociatív">
+  <p>Bármely $f$, $g$, $h$ függvényre
+  $$(f \circ g) \circ h = f \circ (g \circ h),$$
+  vagyis a két oldal értelmezési tartománya ugyanaz, és ezen minden helyen ugyanaz az értékük.</p>
+</div>
+<div class="box proof">
+  <p><strong>Az értelmezési tartomány.</strong> A definíció szerint $x \in D_{(f \circ g) \circ h}$ pontosan akkor, ha $x \in D_h$ és $h(x) \in D_{f \circ g}$, azaz $h(x) \in D_g$ és $g\bigl(h(x)\bigr) \in D_f$. Másrészt $x \in D_{f \circ (g \circ h)}$ pontosan akkor, ha $x \in D_{g \circ h}$ (azaz $x \in D_h$ és $h(x) \in D_g$), és $(g \circ h)(x) = g\bigl(h(x)\bigr) \in D_f$. Mindkét esetben ugyanaz a három feltétel adódott:
+  $$x \in D_h, \quad h(x) \in D_g, \quad g\bigl(h(x)\bigr) \in D_f.$$</p>
+  <p><strong>Az értékek.</strong> Egy ilyen $x$-re
+  $$\begin{aligned} \bigl((f \circ g) \circ h\bigr)(x) &= (f \circ g)\bigl(h(x)\bigr)\\ &= f\Bigl(g\bigl(h(x)\bigr)\Bigr), \end{aligned}$$
+  és
+  $$\begin{aligned} \bigl(f \circ (g \circ h)\bigr)(x) &= f\bigl((g \circ h)(x)\bigr)\\ &= f\Bigl(g\bigl(h(x)\bigr)\Bigr). \end{aligned}$$</p>
+</div>
+<p>Ezért a zárójelet el is hagyhatjuk: $f \circ g \circ h$ azt jelenti, hogy előbb $h$, aztán $g$, végül $f$ hat. Egy függvényt önmagával is összetehetünk: $f \circ f$, $f \circ f \circ f$ stb. Ezt a függvény <em>iterálásának</em> is nevezik.</p>
+<p>Külön nevet kap az az $\mathrm{id}$ függvény, amely minden számhoz önmagát rendeli: $\mathrm{id}(x) = x$. Ez az <strong>identikus függvény</strong>, a kompozíció „semleges eleme”: ha $\mathrm{id}$ az $\R$-en értelmezett, akkor bármely $f$-re $f \circ \mathrm{id} = \mathrm{id} \circ f = f$. Az identikus függvényt egy $H$ halmazra szűkítve is használjuk; ezt $\mathrm{id}_H$ jelöli.</p>
+
+<h3>Az összetett függvény értelmezési tartománya</h3>
+<div class="box method" data-title="az $f \circ g$ értelmezési tartománya">
+  <ol>
+    <li>Határozd meg $D_g$-t és $D_f$-et.</li>
+    <li>Írd fel a feltételt: $x \in D_g$ <em>és</em> $g(x) \in D_f$. A második feltétel egy egyenlőtlenség vagy egy kizárás, amelyben $g(x)$ képlete szerepel.</li>
+    <li>Oldd meg, és vedd a két feltétel igazsághalmazának metszetét.</li>
+    <li>Csak <em>ezután</em> egyszerűsítsd a képletet. Az egyszerűsített képlet „nem emlékszik” a kizárt helyekre.</li>
+  </ol>
+</div>
+
+<div class="box example" data-title="$f(x) = \dfrac{1}{x - 2}$ és $g(x) = \sqrt{x}$">
+  <p><strong>Feladat.</strong> Add meg az $f \circ g$ és a $g \circ f$ függvény képletét és értelmezési tartományát!</p>
+  <p><strong>Megoldás.</strong> $D_f = \R \setminus \{2\}$, $D_g = \intco{0}{\infty}$.</p>
+  <p><strong>$f \circ g$:</strong> a képlet $(f \circ g)(x) = \dfrac{1}{\sqrt{x} - 2}$. Feltételek: $x \in D_g$, azaz $x \ge 0$, és $g(x) \in D_f$, azaz $\sqrt{x} \ne 2$. Nemnegatív $x$-re $\sqrt{x} = 2 \iff x = 4$ (a négyzetgyök definíciója szerint), tehát
+  $$D_{f \circ g} = \intco{0}{4} \;\cup\; \intoo{4}{\infty}.$$</p>
+  <p><strong>$g \circ f$:</strong> a képlet $(g \circ f)(x) = \sqrt{\dfrac{1}{x - 2}}$. Feltételek: $x \ne 2$, és $\frac{1}{x - 2} \ge 0$. Egy tört, amelynek számlálója $1 \gt 0$, pontosan akkor nemnegatív, ha a nevezője pozitív (nulla nem lehet). Tehát $x - 2 \gt 0$, és
+  $$D_{g \circ f} = \intoo{2}{\infty}.$$</p>
+  <p><strong>Mire figyeljünk?</strong> A két kompozíció nemcsak képletben, hanem értelmezési tartományban is különbözik. A $g \circ f$-nél a $\sqrt{\phantom{x}}$ külső függvény feltétele (nemnegatív bemenet) a <em>belső függvény értékére</em> vonatkozik, ezért itt egy törtes egyenlőtlenséget kellett megoldani.</p>
+</div>
+
+<div class="box example" data-title="egyszerűsítés csak a végén: $x^2$ és $\sqrt{x}$">
+  <p><strong>Feladat.</strong> Legyen $f(x) = x^2$ és $g(x) = \sqrt{x}$. Egyezik-e az $f \circ g$ vagy a $g \circ f$ függvény az $\R$-en értelmezett identikus függvénnyel?</p>
+  <p><strong>Megoldás.</strong> $(f \circ g)(x) = \bigl(\sqrt{x}\bigr)^2 = x$, de csak ott, ahol $\sqrt{x}$ értelmes: $D_{f \circ g} = \intco{0}{\infty}$. Az $f \circ g$ tehát az identikus függvény $\intco{0}{\infty}$-re szűkítve, nem pedig $\R$-en: például a $-1$ helyen nincs értelmezve. Grafikonja csak egy félegyenes.</p>
+  <p>$(g \circ f)(x) = \sqrt{x^2}$, és ez minden valós $x$-re értelmes, hiszen $x^2 \ge 0$. A tanult azonosság szerint $\sqrt{x^2} = |x|$. Tehát $g \circ f$ az abszolútérték-függvény, nem az identikus függvény: $(g \circ f)(-3) = 3 \ne -3$.</p>
+  <p>A négyzetgyökvonás tehát „visszacsinálja” a négyzetre emelést, de csak nemnegatív számokra. Erre a tényre az inverz függvénynél visszatérünk.</p>
+</div>
+
+<p>Az alábbi ábrán a kompozíció kiszámítását a grafikonokon követheted. Az $x$ helyről függőlegesen a belső függvény grafikonjához megyünk, onnan vízszintesen az $y = x$ egyeneshez (így a kapott érték az $x$-tengelyre „átkerül” bemenetnek), aztán függőlegesen a külső függvény grafikonjához. Végül vízszintesen visszatérünk az $x$ hely fölé: ez a pont az összetett függvény grafikonján van.</p>
+
+<figure class="geo" data-bbox="-3.5,5.5,5.5,-3" data-axis="true" data-hint="Húzd a kék x pontot az x-tengelyen, és a gombbal cseréld meg a sorrendet!">
+  <script type="text/geo">
+    const fx = {fixed: true, highlight: false};
+    const F = (x) => (x >= 0 ? Math.sqrt(x) : NaN);   // f(x) = √x
+    const G = (x) => 4 - x * x;                        // g(x) = 4 − x²
+    let swap = false;
+    const inner = (x) => (swap ? F(x) : G(x));
+    const outer = (x) => (swap ? G(x) : F(x));
+    const comp = (x) => { const u = inner(x); return Number.isFinite(u) ? outer(u) : NaN; };
+    b.create('line', [[0, 0], [1, 1]], {...fx, strokeColor: C.gray, dash: 2, strokeWidth: 1.3});
+    b.create('functiongraph', [comp, -3.5, 5.5], {...fx, strokeColor: C.purple, strokeWidth: 7, strokeOpacity: 0.4});
+    b.create('functiongraph', [G, -3.5, 5.5], {...fx, strokeColor: C.blue, strokeWidth: 2.5});
+    b.create('functiongraph', [F, 0, 5.5], {...fx, strokeColor: C.red, strokeWidth: 2.5});
+    b.create('text', [0.2, 4.45, 'g'], {...fx, fontSize: 17, strokeColor: C.blue, cssStyle: 'font-style:italic'});
+    b.create('text', [4.75, 2.6, 'f'], {...fx, fontSize: 17, strokeColor: C.red, cssStyle: 'font-style:italic'});
+    b.create('text', [3.25, 4.75, 'y = x'], {...fx, fontSize: 14, strokeColor: C.muted});
+    const track = b.create('segment', [[-3.3, 0], [5.3, 0]], {visible: false, fixed: true});
+    const X = b.create('glider', [1, 0, track], {name: 'x', size: 5, label: {offset: [-4, -16], cssStyle: 'font-style:italic'}});
+    const xv = () => X.X();
+    const u = () => inner(xv());
+    const v = () => outer(u());
+    const okU = () => Number.isFinite(u());
+    const okV = () => okU() && Number.isFinite(v());
+    const dl = {...fx, strokeColor: C.muted, strokeWidth: 1.6, dash: 2};
+    b.create('segment', [[xv, 0], [xv, u]], {...dl, visible: okU});
+    b.create('segment', [[xv, u], [u, u]], {...dl, visible: okU});
+    b.create('segment', [[u, u], [u, v]], {...dl, visible: okV});
+    b.create('segment', [[u, v], [xv, v]], {...dl, visible: okV});
+    const pt = {...fx, name: '', size: 3, strokeColor: C.fg, fillColor: C.fg};
+    b.create('point', [xv, u], {...pt, visible: okU});
+    b.create('point', [u, u], {...pt, size: 2, visible: okU});
+    b.create('point', [u, v], {...pt, visible: okV});
+    b.create('point', [xv, v], {...pt, size: 4, strokeColor: C.purple, fillColor: C.purple, visible: okV});
+    const fig = b.containerObj.closest('figure');
+    let panel = fig.querySelector('.fv-panel');
+    if (!panel) { panel = document.createElement('div'); panel.className = 'fv-panel'; (fig.querySelector('.geo-hint') || b.containerObj).after(panel); }
+    panel.style.cssText = 'margin:.5rem auto .2rem;max-width:32rem;text-align:left;line-height:1.55;font-variant-numeric:tabular-nums;';
+    panel.innerHTML = '';
+    const info = document.createElement('div');
+    info.setAttribute('aria-live', 'polite');
+    const btn = document.createElement('button');
+    btn.className = 'btn';
+    btn.type = 'button';
+    btn.textContent = 'Sorrend cseréje';
+    btn.style.marginTop = '.4rem';
+    panel.append(info, btn);
+    const fmt = (t) => { const r = Math.round(t * 100) / 100; return (r === 0 ? 0 : r).toFixed(2).replace('.', ',').replace('-', '−'); };
+    const col = (c, s) => '<span style="color:' + c + '">' + s + '</span>';
+    const render = () => {
+      const x = xv();
+      let s = '<div>' + col(C.blue, '<i>g</i>(<i>x</i>) = 4 − <i>x</i>²') + ', &nbsp;' + col(C.red, '<i>f</i>(<i>x</i>) = √<i>x</i>') + '</div>';
+      if (!swap) {
+        s += '<div>' + col(C.purple, '<strong>(<i>f</i> ∘ <i>g</i>)(<i>x</i>) = <i>f</i>(<i>g</i>(<i>x</i>)) = √(4 − <i>x</i>²)</strong>') + '</div>';
+        s += '<div>' + (u() < 0
+          ? '<i>x</i> = ' + fmt(x) + ' → <i>g</i>(<i>x</i>) = ' + fmt(u()) + ' &lt; 0, ezért <i>f</i>(<i>g</i>(<i>x</i>)) nincs értelmezve.'
+          : '<i>x</i> = ' + fmt(x) + ' → <i>g</i>(<i>x</i>) = ' + fmt(u()) + ' → <i>f</i>(<i>g</i>(<i>x</i>)) = ' + fmt(v())) + '</div>';
+      } else {
+        s += '<div>' + col(C.purple, '<strong>(<i>g</i> ∘ <i>f</i>)(<i>x</i>) = <i>g</i>(<i>f</i>(<i>x</i>)) = 4 − (√<i>x</i>)² = 4 − <i>x</i>, de csak <i>x</i> ≥ 0 esetén</strong>') + '</div>';
+        s += '<div>' + (x < 0
+          ? '<i>x</i> = ' + fmt(x) + ' &lt; 0: <i>f</i>(<i>x</i>) nincs értelmezve, így <i>g</i>(<i>f</i>(<i>x</i>)) sem.'
+          : '<i>x</i> = ' + fmt(x) + ' → <i>f</i>(<i>x</i>) = ' + fmt(u()) + ' → <i>g</i>(<i>f</i>(<i>x</i>)) = ' + fmt(v())) + '</div>';
+      }
+      info.innerHTML = s;
+    };
+    btn.addEventListener('click', () => { swap = !swap; b.update(); render(); });
+    render();
+    b.on('update', render);
+  </script>
+  <figcaption>Kék: $g(x) = 4 - x^2$, piros: $f(x) = \sqrt{x}$, vastag lila: az összetett függvény grafikonja. Az $f \circ g$ csak a $\intcc{-2}{2}$ intervallumon értelmezett, mert máshol $g(x) \lt 0$. A gombbal a $g \circ f$-re váltva egy félegyenest kapunk: a képlete $4 - x$, de negatív $x$-re nincs értelmezve.</figcaption>
+</figure>
+
+<h3>Összetett függvény felbontása</h3>
+<p>Gyakran a fordított feladat a hasznos: egy bonyolultabb függvényt írjunk fel egyszerűbbek kompozíciójaként. Például
+$$\begin{gathered} h(x) = \sqrt{2x + 5} = (f \circ g)(x),\\ \text{ahol } g(x) = 2x + 5 \text{ és } f(x) = \sqrt{x}. \end{gathered}$$
+A felbontás nem egyértelmű. A $k(x) = \dfrac{1}{x^2 + 1}$ függvény felírható úgy is, hogy a belső függvény $x^2 + 1$, a külső $\frac1x$, és úgy is, hogy a belső $x^2$, a külső $\frac{1}{x + 1}$.</p>
+<p>A korábban tanult <strong>függvénytranszformációk</strong> is kompozíciók. Legyen
+$$s(x) = x - c, \quad e(x) = x + c, \quad n(x) = 2x.$$
+Ekkor</p>
+<ul>
+  <li>$f(x - c) = (f \circ s)(x)$: a vízszintes eltolás a <strong>bemenetet</strong> változtatja meg, ezért ez egy <em>belső</em> függvény;</li>
+  <li>$f(x) + c = (e \circ f)(x)$ és $2f(x) = (n \circ f)(x)$: a függőleges eltolás és nyújtás a <strong>kimenetet</strong> változtatja meg, ezért ezek <em>külső</em> függvények.</li>
+</ul>
+<p>Ezért nem mindegy a transzformációk sorrendje sem. Az $f(x) = |x|$ függvényre $c = 3$ esetén
+$$\begin{aligned} (e \circ n \circ f)(x) &= 2|x| + 3,\\ (n \circ e \circ f)(x) &= 2\bigl(|x| + 3\bigr) = 2|x| + 6. \end{aligned}$$
+Az elsőnél előbb nyújtunk, aztán $3$-mal eltolunk; a másodiknál előbb eltolunk, aztán nyújtunk, és így az eltolás is megkétszereződik.</p>
+
+<h2>Az inverz függvény</h2>
+<p>A bevezetőben visszafelé számoltunk: a fizetett árból meghatároztuk az eredetit. Ehhez az kellett, hogy minden lehetséges fizetett árhoz <em>pontosan egy</em> eredeti ár tartozzon. Ha két különböző eredeti árból ugyanaz a végösszeg jönne ki, a végösszegből nem tudnánk eldönteni, melyik volt az eredeti. Ez a gondolat vezet az inverz függvény definíciójához.</p>
+
+<div class="box def" data-title="inverz függvény">
+  <p>Legyen $f$ injektív függvény. Az $f$ <strong>inverze</strong> az az $f^{-1}$ függvény, amelynek értelmezési tartománya $R_f$, és amely minden $y \in R_f$ elemhez azt az (egyetlen) $x \in D_f$ számot rendeli, amelyre $f(x) = y$:
+  $$f^{-1}(y) = x \iff f(x) = y$$ (ahol $x \in D_f$ és $y \in R_f$).
+  Ha $f$-nek van inverze, azt mondjuk, hogy $f$ <strong>invertálható</strong>.</p>
+</div>
+<p>A definíció értelmes: mivel $y \in R_f$, van olyan $x \in D_f$, amelyre $f(x) = y$; és mivel $f$ injektív, ilyen $x$ csak egy van. Az $f^{-1}$ tehát valóban függvény: minden $y \in R_f$ elemhez pontosan egy értéket rendel.</p>
+
+<figure class="svg wide">
+  <svg viewBox="0 0 560 230" role="img" aria-label="Bal oldalt: az f(x) = 2x − 1 függvény az 1, 2, 3 számokat az 1, 3, 5 számokba viszi, és minden nyíl megfordítható; ez az inverz. Jobb oldalt: az f(x) = x² függvény a −2-t és a 2-t is a 4-be viszi, így a 4-ből visszafelé nem egyértelmű, hova kell menni.">
+    <text x="140" y="18" text-anchor="middle" font-size="20" fill="currentColor"><tspan font-style="italic">f</tspan>(<tspan font-style="italic">x</tspan>) = 2<tspan font-style="italic">x</tspan> − 1</text>
+    <text x="430" y="18" text-anchor="middle" font-size="20" fill="currentColor"><tspan font-style="italic">f</tspan>(<tspan font-style="italic">x</tspan>) = <tspan font-style="italic">x</tspan>²</text>
+    <g fill="var(--bg-sunk)" stroke="var(--fg-muted)" stroke-width="1.5">
+      <ellipse cx="60" cy="125" rx="42" ry="78"/><ellipse cx="220" cy="125" rx="42" ry="78"/>
+      <ellipse cx="350" cy="125" rx="42" ry="78"/><ellipse cx="510" cy="125" rx="42" ry="78"/>
+    </g>
+    <g font-size="19" fill="var(--fg-muted)" text-anchor="middle">
+      <text x="60" y="35"><tspan font-style="italic">D</tspan><tspan font-size="14" dy="4" font-style="italic">f</tspan></text>
+      <text x="220" y="35"><tspan font-style="italic">R</tspan><tspan font-size="14" dy="4" font-style="italic">f</tspan></text>
+      <text x="350" y="35"><tspan font-style="italic">D</tspan><tspan font-size="14" dy="4" font-style="italic">f</tspan></text>
+      <text x="510" y="35"><tspan font-style="italic">R</tspan><tspan font-size="14" dy="4" font-style="italic">f</tspan></text>
+    </g>
+    <line x1="72" y1="67" x2="198.0" y2="67.0" stroke="var(--blue)" stroke-width="2"/><polygon points="208.0,67.0 198.0,71.5 198.0,62.5" fill="var(--blue)"/>
+    <line x1="208" y1="83" x2="82.0" y2="83.0" stroke="var(--red)" stroke-width="2" stroke-dasharray="6 4"/><polygon points="72.0,83.0 82.0,78.5 82.0,87.5" fill="var(--red)"/>
+    <line x1="72" y1="117" x2="198.0" y2="117.0" stroke="var(--blue)" stroke-width="2"/><polygon points="208.0,117.0 198.0,121.5 198.0,112.5" fill="var(--blue)"/>
+    <line x1="208" y1="133" x2="82.0" y2="133.0" stroke="var(--red)" stroke-width="2" stroke-dasharray="6 4"/><polygon points="72.0,133.0 82.0,128.5 82.0,137.5" fill="var(--red)"/>
+    <line x1="72" y1="167" x2="198.0" y2="167.0" stroke="var(--blue)" stroke-width="2"/><polygon points="208.0,167.0 198.0,171.5 198.0,162.5" fill="var(--blue)"/>
+    <line x1="208" y1="183" x2="82.0" y2="183.0" stroke="var(--red)" stroke-width="2" stroke-dasharray="6 4"/><polygon points="72.0,183.0 82.0,178.5 82.0,187.5" fill="var(--red)"/>
+    <line x1="362" y1="75" x2="488.1" y2="96.3" stroke="var(--blue)" stroke-width="2"/><polygon points="498.0,98.0 487.4,100.8 488.9,91.9" fill="var(--blue)"/>
+    <line x1="362" y1="125" x2="488.1" y2="103.7" stroke="var(--blue)" stroke-width="2"/><polygon points="498.0,102.0 488.9,108.1 487.4,99.2" fill="var(--blue)"/>
+    <line x1="362" y1="175" x2="488.0" y2="165.7" stroke="var(--blue)" stroke-width="2"/><polygon points="498.0,165.0 488.4,170.2 487.7,161.2" fill="var(--blue)"/>
+    <g fill="currentColor">
+      <circle cx="60" cy="75" r="4"/><circle cx="60" cy="125" r="4"/><circle cx="60" cy="175" r="4"/>
+      <circle cx="220" cy="75" r="4"/><circle cx="220" cy="125" r="4"/><circle cx="220" cy="175" r="4"/>
+      <circle cx="356" cy="75" r="4"/><circle cx="356" cy="125" r="4"/><circle cx="356" cy="175" r="4"/>
+      <circle cx="510" cy="100" r="4"/><circle cx="510" cy="165" r="4"/>
+    </g>
+    <g font-size="20" fill="currentColor">
+      <text x="46" y="81" text-anchor="end">1</text><text x="46" y="131" text-anchor="end">2</text><text x="46" y="181" text-anchor="end">3</text>
+      <text x="232" y="81">1</text><text x="232" y="131">3</text><text x="232" y="181">5</text>
+      <text x="345" y="81" text-anchor="end">−2</text><text x="345" y="131" text-anchor="end">2</text><text x="345" y="181" text-anchor="end">3</text>
+      <text x="522" y="106">4</text><text x="522" y="171">9</text>
+    </g>
+    <text x="140" y="58" text-anchor="middle" font-size="19" fill="var(--blue)" font-style="italic">f</text>
+    <text x="140" y="205" text-anchor="middle" font-size="19" fill="var(--red)"><tspan font-style="italic">f</tspan><tspan font-size="14" dy="-6">−1</tspan></text>
+    <text x="430" y="214" text-anchor="middle" font-size="19" fill="var(--red)"><tspan font-style="italic">f</tspan><tspan font-size="14" dy="-6">−1</tspan><tspan dy="6">(4) = ?</tspan></text>
+  </svg>
+  <figcaption>Bal oldalt az $f$ injektív, ezért minden nyíl megfordítható: a fordított nyilak (piros) adják az $f^{-1}$ függvényt. Jobb oldalt $f(-2) = f(2) = 4$, így a $4$-ből visszafelé két irányba is mehetnénk: ez nem függvény.</figcaption>
+</figure>
+
+<div class="box thm" data-title="az inverz alaptulajdonságai">
+  <p>Legyen $f$ injektív. Ekkor:</p>
+  <ol>
+    <li>$D_{f^{-1}} = R_f$ és $R_{f^{-1}} = D_f$;</li>
+    <li>$f^{-1}\bigl(f(x)\bigr) = x$ minden $x \in D_f$ esetén, azaz $f^{-1} \circ f = \mathrm{id}_{D_f}$;</li>
+    <li>$f\bigl(f^{-1}(y)\bigr) = y$ minden $y \in R_f$ esetén, azaz $f \circ f^{-1} = \mathrm{id}_{R_f}$;</li>
+    <li>$f^{-1}$ is injektív, és $\bigl(f^{-1}\bigr)^{-1} = f$.</li>
+  </ol>
+</div>
+<div class="box proof">
+  <p><strong>1.</strong> $D_{f^{-1}} = R_f$ a definíció része. Az $f^{-1}$ értékei $D_f$-beli számok; és minden $x \in D_f$ fel is lép értékként, hiszen $f^{-1}\bigl(f(x)\bigr) = x$ (lásd a 2. pontot). Tehát $R_{f^{-1}} = D_f$.</p>
+  <p><strong>2.</strong> Legyen $x \in D_f$ és $y = f(x)$. Ekkor $y \in R_f$, és $x$ az a (egyetlen) $D_f$-beli szám, amelyet $f$ az $y$-ba visz. A definíció szerint $f^{-1}(y) = x$, vagyis $f^{-1}\bigl(f(x)\bigr) = x$.</p>
+  <p><strong>3.</strong> Legyen $y \in R_f$ és $x = f^{-1}(y)$. A definíció szerint ez éppen azt jelenti, hogy $f(x) = y$, azaz $f\bigl(f^{-1}(y)\bigr) = y$.</p>
+  <p><strong>4.</strong> Ha $f^{-1}(y_1) = f^{-1}(y_2)$, akkor mindkét oldalra $f$-et alkalmazva a 3. pont szerint $y_1 = y_2$. Tehát $f^{-1}$ injektív. Inverzének értelmezési tartománya $R_{f^{-1}} = D_f$, és az $x \in D_f$ elemhez azt az $y$-t rendeli, amelyre $f^{-1}(y) = x$, vagyis (a definíció szerint) amelyre $f(x) = y$. Ez éppen $f(x)$.</p>
+</div>
+
+<p>A 2. pont azt mondja, hogy $f^{-1}$ „visszacsinálja” $f$-et. A következő tétel szerint ez a tulajdonság jellemzi is az invertálható függvényeket: egy függvény hatását pontosan akkor lehet visszacsinálni, ha injektív.</p>
+
+<div class="box thm" data-title="invertálhatóság és injektivitás">
+  <p>Egy $f$ függvényhez pontosan akkor létezik olyan $R_f$-en értelmezett $g$ függvény, amelyre
+  $$g\bigl(f(x)\bigr) = x \quad \text{minden } x \in D_f \text{ esetén},$$
+  ha $f$ injektív. Ekkor $g = f^{-1}$.</p>
+</div>
+<div class="box proof">
+  <p><strong>Ha $f$ injektív</strong>, akkor az előző tétel szerint $g = f^{-1}$ megfelel.</p>
+  <p><strong>Ha van ilyen $g$</strong>, akkor $f$ injektív: ha $f(x_1) = f(x_2)$, akkor mindkét oldalra $g$-t alkalmazva
+  $$x_1 = g\bigl(f(x_1)\bigr) = g\bigl(f(x_2)\bigr) = x_2.$$
+  A $g$ egyértelmű is: tetszőleges $y \in R_f$ felírható $y = f(x)$ alakban egy $x \in D_f$ számmal, és erre $g(y) = g\bigl(f(x)\bigr) = x = f^{-1}(y)$. Tehát $g = f^{-1}$.</p>
+</div>
+
+<div class="box note" data-title="bijekció és inverz">
+  <p>Általános halmazok között a tétel így szól: egy $f\colon A \to B$ leképezésnek pontosan akkor van $B$-n értelmezett inverze ($f^{-1}\colon B \to A$), ha $f$ <strong>bijektív</strong>. Az injektivitás kell ahhoz, hogy a visszafelé hozzárendelés egyértelmű legyen; a szürjektivitás ahhoz, hogy $B$ <em>minden</em> elemére értelmes legyen. Valós függvényeknél az inverzet $R_f$-en értelmezzük, ezért ott csak az injektivitást kell ellenőrizni.</p>
+</div>
+
+<div class="box warn" data-title="$f^{-1}(x)$ nem azonos $\dfrac{1}{f(x)}$-szel">
+  <p>A $-1$ felső index itt <strong>nem hatványkitevő</strong>! Ha $f(x) = 2x$, akkor $f^{-1}(x) = \frac{x}{2}$ (hiszen ez csinálja vissza a kétszerezést), ezzel szemben $\frac{1}{f(x)} = \frac{1}{2x}$. Például $f^{-1}(4) = 2$, de $\frac{1}{f(4)} = \frac18$. A reciprokot, ha félreérthető, mindig $\frac{1}{f(x)}$ alakban írjuk.</p>
+</div>
+
+<h3>Mikor létezik inverz?</h3>
+<p>Az injektivitást közvetlenül a definícióból is ellenőrizhetjük, de a leggyakoribb elégséges feltétel a szigorú monotonitás. Ilyenkor az inverz monotonitását is megkapjuk.</p>
+
+<div class="box thm" data-title="szigorúan monoton függvény inverze">
+  <p>Ha $f$ a $D_f$ halmazon szigorúan monoton növő, akkor invertálható, és $f^{-1}$ az $R_f$ halmazon szintén szigorúan monoton növő. Ugyanez igaz szigorúan monoton csökkenő függvényre is (az inverz is csökkenő).</p>
+</div>
+<div class="box proof">
+  <p>A segédtétel szerint $f$ injektív, tehát invertálható. Legyen $y_1, y_2 \in R_f$, $y_1 \lt y_2$, és $x_1 = f^{-1}(y_1)$, $x_2 = f^{-1}(y_2)$. Indirekt tegyük fel, hogy $x_1 \ge x_2$. Ha $x_1 = x_2$, akkor $y_1 = f(x_1) = f(x_2) = y_2$. Ha $x_1 \gt x_2$, akkor $f$ növekedése miatt $y_1 = f(x_1) \gt f(x_2) = y_2$. Mindkét eset ellentmond az $y_1 \lt y_2$ feltevésnek, tehát $x_1 \lt x_2$, azaz $f^{-1}(y_1) \lt f^{-1}(y_2)$. A csökkenő eset ugyanígy bizonyítható.</p>
+</div>
+
+<div class="box note" data-title="a megfordítás nem igaz">
+  <p>A szigorú monotonitás <em>elégséges</em>, de nem szükséges feltétel. A reciprokfüggvény, $f(x) = \frac1x$, a teljes értelmezési tartományán ($\R \setminus \{0\}$) nem monoton, mégis injektív: $\frac{1}{x_1} = \frac{1}{x_2}$ esetén mindkét oldal reciprokát véve $x_1 = x_2$. Ráadásul $f^{-1} = f$, hiszen $y = \frac1x \iff x = \frac1y$. A reciprokfüggvény tehát önmaga inverze.</p>
+</div>
+
+<div class="box method" data-title="vízszintes egyenes próbája">
+  <p>A grafikonnak az $y = c$ vízszintes egyenesre eső pontjai pontosan az $f(x) = c$ egyenlet megoldásainak felelnek meg. Ezért:</p>
+  <p style="text-align:center"><strong>$f$ pontosan akkor injektív, ha a grafikonját minden vízszintes egyenes legfeljebb egy pontban metszi.</strong></p>
+  <p>Grafikonról így gyorsan sejthető az injektivitás. Bizonyításnak azonban a rajz nem elég: kell egy számolás (például a monotonitás igazolása, vagy annak megmutatása, hogy $f(x) = c$-nek legfeljebb egy megoldása van).</p>
+</div>
+
+<h3>Az $x^2$ inverze a $\intco{0}{\infty}$ intervallumon</h3>
+<figure class="svg small">
+  <svg viewBox="20 10 230 215" role="img" aria-label="Az y = x² parabola; az y = 4 vízszintes egyenes két pontban, a −2 és a 2 helyen metszi.">
+    <line x1="30" y1="200" x2="236" y2="200" stroke="var(--fg-muted)" stroke-width="1.5"/>
+    <polygon points="242,200 233,196 233,204" fill="var(--fg-muted)"/>
+    <line x1="130" y1="218" x2="130" y2="18" stroke="var(--fg-muted)" stroke-width="1.5"/>
+    <polygon points="130,12 126,21 134,21" fill="var(--fg-muted)"/>
+    <line x1="34" y1="88" x2="230" y2="88" stroke="var(--red)" stroke-width="2" stroke-dasharray="7 4"/>
+    <line x1="74" y1="88" x2="74" y2="200" stroke="var(--fg-muted)" stroke-width="1.2" stroke-dasharray="3 3"/>
+    <line x1="186" y1="88" x2="186" y2="200" stroke="var(--fg-muted)" stroke-width="1.2" stroke-dasharray="3 3"/>
+    <polyline fill="none" stroke="var(--blue)" stroke-width="3" points="60.0,25.0 63.5,42.1 67.0,58.3 70.5,73.6 74.0,88.0 77.5,101.6 81.0,114.3 84.5,126.1 88.0,137.0 91.5,147.1 95.0,156.3 98.5,164.6 102.0,172.0 105.5,178.6 109.0,184.3 112.5,189.1 116.0,193.0 119.5,196.1 123.0,198.3 126.5,199.6 130.0,200.0 133.5,199.6 137.0,198.3 140.5,196.1 144.0,193.0 147.5,189.1 151.0,184.3 154.5,178.6 158.0,172.0 161.5,164.6 165.0,156.3 168.5,147.1 172.0,137.0 175.5,126.1 179.0,114.3 182.5,101.6 186.0,88.0 189.5,73.6 193.0,58.3 196.5,42.1 200.0,25.0"/>
+    <circle cx="74" cy="88" r="4.5" fill="var(--red)"/><circle cx="186" cy="88" r="4.5" fill="var(--red)"/>
+    <g font-size="15" fill="currentColor" text-anchor="middle">
+      <text x="74" y="217">−2</text><text x="186" y="217">2</text>
+      <text x="141" y="82" text-anchor="start" fill="var(--red)"><tspan font-style="italic">y</tspan> = 4</text>
+      <text x="207" y="36" text-anchor="start" fill="var(--blue)"><tspan font-style="italic">y</tspan> = <tspan font-style="italic">x</tspan>²</text>
+      <text x="240" y="217" font-style="italic">x</text><text x="142" y="24" font-style="italic">y</text>
+    </g>
+  </svg>
+  <figcaption>Az $y = 4$ egyenes két pontban metszi a parabolát: $f(-2) = f(2) = 4$. Az $x^2$ az $\R$-en nem injektív.</figcaption>
+</figure>
+<p>Az $f(x) = x^2$ függvény $\R$-en nem invertálható, mert $f(-2) = f(2)$. Ha azonban az értelmezési tartományát <strong>leszűkítjük</strong> egy olyan halmazra, amelyen már injektív, akkor a szűkített függvénynek lesz inverze. Az új függvény a régi képletet használja, de kisebb értelmezési tartománnyal; jelölésben ezt az értelmezési tartomány megadásával jelezzük.</p>
+
+<div class="box thm" data-title="a négyzetgyökfüggvény a négyzetfüggvény inverze">
+  <p>Az $f\colon \intco{0}{\infty} \to \R$, $f(x) = x^2$ függvény szigorúan monoton növő, értékkészlete $\intco{0}{\infty}$, és inverze a négyzetgyökfüggvény:
+  $$f^{-1}(x) = \sqrt{x}, \qquad D_{f^{-1}} = \intco{0}{\infty}.$$</p>
+</div>
+<div class="box proof">
+  <p><strong>Monotonitás.</strong> Ha $0 \le x_1 \lt x_2$, akkor
+  $$x_2^2 - x_1^2 = (x_2 - x_1)(x_2 + x_1) \gt 0,$$
+  mert $x_2 - x_1 \gt 0$ és $x_2 + x_1 \gt 0$ (hiszen $x_2 \gt 0$ és $x_1 \ge 0$). Tehát $f(x_1) \lt f(x_2)$.</p>
+  <p><strong>Értékkészlet.</strong> Minden $x^2$ nemnegatív. Fordítva: ha $y \ge 0$, akkor $x = \sqrt{y} \ge 0$ a $D_f$ eleme, és a négyzetgyök definíciója szerint $x^2 = y$. Így $R_f = \intco{0}{\infty}$.</p>
+  <p><strong>Az inverz.</strong> Egy $y \ge 0$ számhoz $f^{-1}$ azt az egyetlen $x \ge 0$ számot rendeli, amelynek négyzete $y$. A négyzetgyök definíciója szerint ez éppen $\sqrt{y}$.</p>
+</div>
+<p>Ellenőrizzük a két „visszacsinálási” azonosságot is. Ha $x \ge 0$, akkor $f^{-1}\bigl(f(x)\bigr) = \sqrt{x^2} = |x| = x$. Ha $y \ge 0$, akkor $f\bigl(f^{-1}(y)\bigr) = \bigl(\sqrt{y}\bigr)^2 = y$. Az előző példából tudjuk, hogy negatív $x$-re $\sqrt{x^2} = |x| \ne x$. Ezért kellett leszűkíteni az értelmezési tartományt.</p>
+<p>Másik szűkítést is választhattunk volna. A $\intoc{-\infty}{0}$ intervallumon az $x^2$ szigorúan csökkenő, értékkészlete itt is $\intco{0}{\infty}$, és az $y \ge 0$ számhoz az egyetlen $x \le 0$ szám, amelynek négyzete $y$, a $-\sqrt{y}$. Ezen a szűkítésen tehát az inverz $x \mapsto -\sqrt{x}$.</p>
+
+<h3>Az inverz képletének meghatározása</h3>
+<div class="box method" data-title="az inverz képlete">
+  <ol>
+    <li><strong>Injektivitás és értékkészlet.</strong> Igazold, hogy $f$ injektív (például szigorúan monoton), és határozd meg $R_f$-et.</li>
+    <li><strong>Az $y = f(x)$ egyenlet megoldása $x$-re.</strong> Ha minden $y \in R_f$ esetén pontosan egy $x \in D_f$ megoldás van, ez a számolás egyszerre igazolja az 1. lépést is. A megoldás: $x = f^{-1}(y)$.</li>
+    <li><strong>Betűcsere.</strong> Szokás szerint a változót $x$-szel jelöljük, ezért az eredményben $y$ helyére $x$-et írunk.</li>
+    <li><strong>Értelmezési tartomány.</strong> $D_{f^{-1}} = R_f$. Ezt <em>mindig</em> add meg, mert a kapott képlet gyakran bővebb halmazon is értelmes!</li>
+    <li><strong>Ellenőrzés.</strong> Számold ki $f\bigl(f^{-1}(x)\bigr)$-et vagy $f^{-1}\bigl(f(x)\bigr)$-et.</li>
+  </ol>
+</div>
+
+<div class="box example" data-title="a lineáris függvény inverze">
+  <p><strong>Feladat.</strong> Határozd meg az $f(x) = 3x - 6$ függvény inverzét! Általánosan: mikor invertálható az $f(x) = mx + b$ lineáris függvény, és mi az inverze?</p>
+  <p><strong>Megoldás.</strong> Oldjuk meg az $y = 3x - 6$ egyenletet $x$-re: $3x = y + 6$, tehát $x = \frac{y}{3} + 2$. Ez minden valós $y$-ra pontosan egy $x$-et ad, tehát $f$ injektív, $R_f = \R$, és
+  $$f^{-1}(x) = \frac{x}{3} + 2, \qquad D_{f^{-1}} = \R.$$
+  <em>Ellenőrzés:</em> $f\bigl(f^{-1}(x)\bigr) = 3\left(\frac{x}{3} + 2\right) - 6 = x$. ✓</p>
+  <p><strong>Általánosan.</strong> Ha $m \ne 0$, akkor $y = mx + b \iff x = \frac{y - b}{m}$, így
+  $$f^{-1}(x) = \frac{x - b}{m} = \frac{1}{m}\,x - \frac{b}{m}.$$
+  Az inverz is lineáris, meredeksége $\frac1m$. Ha $m = 0$, akkor $f$ konstans, és nem injektív (például $f(0) = f(1)$), így nincs inverze.</p>
+  <p><strong>Alkalmazás.</strong> A Celsius-fokban mért $c$ hőmérséklet Fahrenheit-fokban $F(c) = 1{,}8c + 32$. Az inverz, $F^{-1}(t) = \frac{t - 32}{1{,}8}$, a Fahrenheit-fokot váltja vissza Celsiusra: például $F^{-1}(212) = \frac{180}{1{,}8} = 100$.</p>
+</div>
+
+<div class="box example" data-title="$f(x) = \sqrt{x - 2} + 1$ inverze">
+  <p><strong>Feladat.</strong> Határozd meg az $f(x) = \sqrt{x - 2} + 1$ függvény inverzét!</p>
+  <p><strong>Megoldás.</strong> $D_f = \intco{2}{\infty}$. A függvény az $\sqrt{x}$ eltoltja, ezért szigorúan monoton növő, és mivel $\sqrt{x - 2}$ minden nemnegatív értéket felvesz, $R_f = \intco{1}{\infty}$.</p>
+  <p>Legyen $y \in R_f$, azaz $y \ge 1$. Ekkor
+  $$y = \sqrt{x - 2} + 1 \iff y - 1 = \sqrt{x - 2}.$$
+  Mivel $y - 1 \ge 0$, a négyzetgyök definíciója szerint ez azzal egyenértékű, hogy $x - 2 = (y - 1)^2$, vagyis $x = (y - 1)^2 + 2$. (Ez az $x$ automatikusan legalább $2$, tehát $D_f$-beli.) Betűcserével:
+  $$f^{-1}(x) = (x - 1)^2 + 2, \qquad D_{f^{-1}} = \intco{1}{\infty}.$$</p>
+  <p><strong>Mire figyeljünk?</strong> Az $(x - 1)^2 + 2$ képlet minden valós számra értelmes, de az inverz <em>csak</em> az $\intco{1}{\infty}$ intervallumon értelmezett. Az $\R$-en értelmezett $x \mapsto (x - 1)^2 + 2$ függvény nem is injektív (a $0$ és a $2$ helyen is $3$ az értéke). Ha elhagyjuk az értelmezési tartományt, a válasz hibás.</p>
+</div>
+
+<h2>Az inverz függvény grafikonja</h2>
+<p>A definíció szerint $f^{-1}(b) = a \iff f(a) = b$. Ezt a grafikonok nyelvén is megfogalmazhatjuk.</p>
+
+<div class="box thm" data-title="pontpárok a két grafikonon">
+  <p>Ha $f$ injektív, akkor bármely $a, b$ valós számra az $(a;\,b)$ pont pontosan akkor van az $f$ grafikonján, ha a $(b;\,a)$ pont az $f^{-1}$ grafikonján van.</p>
+</div>
+<div class="box proof">
+  <p>$(a;\,b)$ pontosan akkor van az $f$ grafikonján, ha $a \in D_f$ és $f(a) = b$. A definíció szerint ez azzal egyenértékű, hogy $b \in R_f = D_{f^{-1}}$ és $f^{-1}(b) = a$, azaz a $(b;\,a)$ pont az $f^{-1}$ grafikonján van.</p>
+</div>
+
+<p>Az $(a;\,b) \mapsto (b;\,a)$ koordinátacsere geometriailag egy tengelyes tükrözés.</p>
+
+<div class="box lemma" data-title="tükrözés az $y = x$ egyenesre">
+  <p>Az $(a;\,b)$ pont tükörképe az $y = x$ egyenesre a $(b;\,a)$ pont.</p>
+</div>
+
+<figure class="svg small">
+  <svg viewBox="0 0 280 270" role="img" aria-label="A P(a; b) és a Q(b; a) pont, valamint az (a; a) és a (b; b) pont egy négyzet négy csúcsa. A négyzet egyik átlója a PQ szakasz, a másik az y = x egyenesen fekszik.">
+    <line x1="20" y1="240" x2="266" y2="240" stroke="var(--fg-muted)" stroke-width="1.5"/>
+    <polygon points="272,240 263,236 263,244" fill="var(--fg-muted)"/>
+    <line x1="40" y1="260" x2="40" y2="14" stroke="var(--fg-muted)" stroke-width="1.5"/>
+    <polygon points="40,8 36,17 44,17" fill="var(--fg-muted)"/>
+    <polygon points="80,80 80,200 200,200 200,80" fill="var(--def-soft)" stroke="var(--def)" stroke-width="2"/>
+    <line x1="20" y1="260" x2="262" y2="18" stroke="var(--fg-muted)" stroke-width="2" stroke-dasharray="8 5"/>
+    <line x1="80" y1="80" x2="200" y2="200" stroke="var(--red)" stroke-width="2.5" stroke-dasharray="6 4"/>
+    <circle cx="80" cy="80" r="5" fill="var(--blue)"/>
+    <circle cx="200" cy="200" r="5" fill="var(--red)"/>
+    <circle cx="80" cy="200" r="3.5" fill="currentColor"/>
+    <circle cx="200" cy="80" r="3.5" fill="currentColor"/>
+    <circle cx="140" cy="140" r="3" fill="currentColor"/>
+    <g font-size="15" fill="currentColor">
+      <text x="80" y="68" text-anchor="middle" fill="var(--blue)"><tspan font-style="italic">P</tspan>(<tspan font-style="italic">a</tspan>; <tspan font-style="italic">b</tspan>)</text>
+      <text x="200" y="224" text-anchor="middle" fill="var(--red)"><tspan font-style="italic">Q</tspan>(<tspan font-style="italic">b</tspan>; <tspan font-style="italic">a</tspan>)</text>
+      <text x="88" y="219">(<tspan font-style="italic">a</tspan>; <tspan font-style="italic">a</tspan>)</text>
+      <text x="210" y="96">(<tspan font-style="italic">b</tspan>; <tspan font-style="italic">b</tspan>)</text>
+      <text x="150" y="74" text-anchor="middle" fill="var(--fg-muted)">|<tspan font-style="italic">b</tspan> − <tspan font-style="italic">a</tspan>|</text>
+      <text x="236" y="32" text-anchor="end" fill="var(--fg-muted)"><tspan font-style="italic">y</tspan> = <tspan font-style="italic">x</tspan></text>
+      <text x="262" y="258" font-style="italic" fill="var(--fg-muted)">x</text>
+      <text x="48" y="20" font-style="italic" fill="var(--fg-muted)">y</text>
+    </g>
+  </svg>
+  <figcaption>A négyzet egyik átlója $PQ$, a másik az $y = x$ egyenesen van. A négyzet szimmetrikus az átlóegyenesére, ezért ez a tükrözés $P$-t $Q$-ba viszi.</figcaption>
+</figure>
+
+<div class="box proof">
+  <p>Ha $a = b$, akkor a pont az $y = x$ egyenesen van, és a tükrözés helyben hagyja; ekkor $(b;\,a) = (a;\,b)$. Legyen most $a \ne b$, és legyen $P(a;\,b)$, $Q(b;\,a)$, $A(a;\,a)$, $B(b;\,b)$. Az $A$ és a $B$ pont az $y = x$ egyenesen van.</p>
+  <ul>
+    <li>$P$ és $A$ első koordinátája egyenlő, tehát a $PA$ szakasz függőleges, hossza $|b - a|$.</li>
+    <li>$A$ és $Q$ második koordinátája egyenlő, tehát az $AQ$ szakasz vízszintes, hossza $|b - a|$.</li>
+    <li>Ugyanígy $QB$ függőleges és $BP$ vízszintes szakasz, mindkettő $|b - a|$ hosszú.</li>
+  </ul>
+  <p>A $PAQB$ négyszögnek tehát minden oldala $|b - a|$, és minden szöge derékszög (függőleges és vízszintes szakaszok találkoznak): ez egy négyzet. A négyzet tengelyesen szimmetrikus mindkét átlójának egyenesére, és az $AB$ átló egyenesére való tükrözés a másik átló két végpontját, $P$-t és $Q$-t egymásba viszi. Az $AB$ átló egyenese éppen az $y = x$ egyenes, tehát $P$ tükörképe $Q$.</p>
+</div>
+
+<div class="box cor" data-title="az inverz grafikonja">
+  <p>Az $f^{-1}$ grafikonja az $f$ grafikonjának tükörképe az $y = x$ egyenesre.</p>
+</div>
+<p>Ez a két előző állításból azonnal következik: a tükrözés az $f$ grafikonjának minden $(a;\,b)$ pontját a $(b;\,a)$ pontba viszi, és ezek a pontok együtt pontosan az $f^{-1}$ grafikonját adják. A grafikonon a vízszintes egyenesek a függőlegesekbe mennek át. Ezért az, hogy $f$-et minden vízszintes egyenes legfeljebb egyszer metszi (injektivitás), a tükörképen éppen azt jelenti, hogy $f^{-1}$-et minden függőleges egyenes legfeljebb egyszer metszi: vagyis hogy $f^{-1}$ valóban függvény.</p>
+
+<figure class="geo" data-bbox="-5.5,7.5,7.5,-5.5" data-axis="true" data-hint="Válassz függvényt a gombokkal, és húzd a kék P pontot a kék grafikonon!">
+  <script type="text/geo">
+    const fx = {fixed: true, highlight: false};
+    const opts = [
+      {btn: '2x − 3', f: (x) => 2 * x - 3, g: (x) => (x + 3) / 2, fr: [[-5.5, 7.5]], gr: [[-5.5, 7.5]], gl: [-1, 4.8], start: 0.5,
+        fname: '<i>f</i>(<i>x</i>) = 2<i>x</i> − 3', gname: '<i>f</i><sup>−1</sup>(<i>x</i>) = (<i>x</i> + 3)/2', asym: []},
+      {btn: 'x², x ≥ 0', f: (x) => x * x, g: (x) => Math.sqrt(x), fr: [[0, 2.8]], gr: [[0, 7.5]], gl: [0, 2.7], start: 2,
+        fname: '<i>f</i>(<i>x</i>) = <i>x</i>², <i>x</i> ≥ 0', gname: '<i>f</i><sup>−1</sup>(<i>x</i>) = √<i>x</i>', asym: []},
+      {btn: '(2x + 1)/(x − 1)', f: (x) => (2 * x + 1) / (x - 1), g: (x) => (x + 1) / (x - 2), fr: [[-5.5, 0.995], [1.005, 7.5]], gr: [[-5.5, 1.995], [2.005, 7.5]], gl: [1.6, 7.3], start: 1.75,
+        fname: '<i>f</i>(<i>x</i>) = (2<i>x</i> + 1)/(<i>x</i> − 1)', gname: '<i>f</i><sup>−1</sup>(<i>x</i>) = (<i>x</i> + 1)/(<i>x</i> − 2)', asym: [['v', 1, 'f'], ['h', 2, 'f'], ['v', 2, 'g'], ['h', 1, 'g']]},
+    ];
+    let sel = 0;
+    const clip = (h) => (x) => { const y = h(x); return (y < -6 || y > 8) ? NaN : y; };
+    b.create('line', [[0, 0], [1, 1]], {...fx, strokeColor: C.gray, dash: 2, strokeWidth: 1.5});
+    b.create('text', [6.0, 7.1, 'y = x'], {...fx, fontSize: 14, strokeColor: C.muted});
+    const gliders = [];
+    opts.forEach((o, k) => {
+      const vis = () => sel === k;
+      for (const a of o.asym) {
+        const c = a[2] === 'f' ? C.blue : C.red;
+        const p = a[0] === 'v' ? [[a[1], 0], [a[1], 1]] : [[0, a[1]], [1, a[1]]];
+        b.create('line', p, {...fx, strokeColor: c, strokeWidth: 1.2, dash: 3, strokeOpacity: 0.6, visible: vis});
+      }
+      for (const r of o.fr) b.create('functiongraph', [clip(o.f), r[0], r[1]], {...fx, strokeColor: C.blue, strokeWidth: 3, visible: vis});
+      for (const r of o.gr) b.create('functiongraph', [clip(o.g), r[0], r[1]], {...fx, strokeColor: C.red, strokeWidth: 3, visible: vis});
+      const track = b.create('functiongraph', [o.f, o.gl[0], o.gl[1]], {visible: false, fixed: true});
+      gliders.push(b.create('glider', [o.start, o.f(o.start), track], {name: '', withLabel: false, size: 5, visible: vis}));
+    });
+    const P = () => gliders[sel];
+    const Q = b.create('point', [() => P().Y(), () => P().X()], {...fx, name: '', withLabel: false, size: 4, strokeColor: C.red, fillColor: C.red});
+    // a feliratok a PP' szakasz meghosszabbításán, az y = x egyenestől távolodva ülnek
+    const away = () => (P().Y() >= P().X() ? [-1, 1] : [1, -1]);
+    const lab = {...fx, fontSize: 16, anchorX: 'middle', anchorY: 'middle', cssStyle: 'font-style:italic'};
+    b.create('text', [() => P().X() + 0.5 * away()[0], () => P().Y() + 0.5 * away()[1], 'P'], {...lab, strokeColor: C.blue});
+    b.create('text', [() => Q.X() - 0.5 * away()[0], () => Q.Y() - 0.5 * away()[1], "P'"], {...lab, strokeColor: C.red});
+    b.create('segment', [[() => P().X(), () => P().Y()], Q], {...fx, strokeColor: C.muted, strokeWidth: 1.6, dash: 2});
+    b.create('point', [() => (P().X() + P().Y()) / 2, () => (P().X() + P().Y()) / 2], {...fx, name: '', size: 2, strokeColor: C.fg, fillColor: C.fg});
+    const fig = b.containerObj.closest('figure');
+    let panel = fig.querySelector('.fv-panel');
+    if (!panel) { panel = document.createElement('div'); panel.className = 'fv-panel'; (fig.querySelector('.geo-hint') || b.containerObj).after(panel); }
+    panel.style.cssText = 'margin:.5rem auto .2rem;max-width:32rem;text-align:left;line-height:1.55;font-variant-numeric:tabular-nums;';
+    panel.innerHTML = '';
+    const bar = document.createElement('div');
+    bar.style.cssText = 'display:flex;flex-wrap:wrap;gap:.4rem;margin-bottom:.4rem;';
+    const info = document.createElement('div');
+    info.setAttribute('aria-live', 'polite');
+    panel.append(bar, info);
+    const buttons = opts.map((o, k) => {
+      const e = document.createElement('button');
+      e.type = 'button'; e.className = 'btn'; e.textContent = o.btn;
+      e.addEventListener('click', () => { sel = k; b.update(); render(); });
+      bar.append(e);
+      return e;
+    });
+    const fmt = (t) => { const r = Math.round(t * 100) / 100; return (r === 0 ? 0 : r).toFixed(2).replace('.', ',').replace('-', '−'); };
+    const col = (c, s) => '<span style="color:' + c + '">' + s + '</span>';
+    const render = () => {
+      buttons.forEach((e, k) => { e.style.opacity = k === sel ? '1' : '0.5'; });
+      const o = opts[sel], a = P().X(), y = P().Y();
+      let s = '<div>' + col(C.blue, o.fname) + ' &nbsp;·&nbsp; ' + col(C.red, o.gname) + '</div>';
+      s += '<div>' + col(C.blue, '<i>P</i>(' + fmt(a) + '; ' + fmt(y) + ')') + ' az <i>f</i> grafikonján: <i>f</i>(' + fmt(a) + ') = ' + fmt(y) + '</div>';
+      s += '<div>' + col(C.red, "<i>P'</i>(" + fmt(y) + '; ' + fmt(a) + ')') + ' az <i>f</i><sup>−1</sup> grafikonján: <i>f</i><sup>−1</sup>(' + fmt(y) + ') = ' + fmt(o.g(y)) + '</div>';
+      if (o.asym.length) s += '<div>Az aszimptoták is helyet cserélnek: ' + col(C.blue, '<i>x</i> = 1, <i>y</i> = 2') + ' → ' + col(C.red, '<i>x</i> = 2, <i>y</i> = 1') + '.</div>';
+      info.innerHTML = s;
+    };
+    render();
+    b.on('update', render);
+  </script>
+  <figcaption>Kék: az $f$ grafikonja, piros: az $f^{-1}$ grafikonja, szürke szaggatott: az $y = x$ egyenes. A $P$ pont tükörképe $P'$. A $PP'$ szakasz merőleges az $y = x$ egyenesre, felezőpontja az egyenesen van, és $P'$ mindig az inverz grafikonján marad.</figcaption>
+</figure>
+
+<div class="box note" data-title="közös pontok">
+  <p>Ha $f(a) = a$, akkor $(a;\,a)$ az $f$ grafikonján van, és tükörképe önmaga, tehát az $f^{-1}$ grafikonján is rajta van. Az $f$ grafikonjának az $y = x$ egyenesre eső pontjai tehát mindig közös pontjai a két grafikonnak. Fordítva viszont ez általában nem igaz: a két grafikonnak az $y = x$ egyenesen kívül is lehet közös pontja. Például az $f(x) = -x$ és az $f(x) = \frac1x$ függvény önmaga inverze, így grafikonja minden pontjában „metszi” az inverzéét. Mindkét példa csökkenő függvény. <strong>Szigorúan növő</strong> $f$ esetén viszont $f(a) = f^{-1}(a)$ csak úgy lehet, ha $f(a) = a$, tehát a két grafikon közös pontjai mind az $y = x$ egyenesen vannak. Ezt az egyik feladatban bebizonyítod.</p>
+</div>
+
+<h2>Az inverz és a kompozíció</h2>
+<p>A bevezetőben a visszafelé számolásnál a lépéseket fordított sorrendben csináltuk vissza. Ez általános szabály: aki előbb zoknit, aztán cipőt húz, este előbb a cipőt veszi le, és csak utána a zoknit.</p>
+
+<div class="box thm" data-title="az összetett függvény inverze">
+  <p>Ha $f$ és $g$ injektív, akkor $f \circ g$ is injektív, és
+  $$(f \circ g)^{-1} = g^{-1} \circ f^{-1}.$$</p>
+</div>
+<div class="box proof">
+  <p>Legyen $h = f \circ g$.</p>
+  <p><strong>Injektivitás.</strong> Ha $h(x_1) = h(x_2)$, azaz $f\bigl(g(x_1)\bigr) = f\bigl(g(x_2)\bigr)$, akkor $f$ injektivitása miatt $g(x_1) = g(x_2)$, és $g$ injektivitása miatt $x_1 = x_2$.</p>
+  <p><strong>Az értékek.</strong> Legyen $y \in R_h$, és $x = h^{-1}(y)$, azaz $x \in D_h$ és $f\bigl(g(x)\bigr) = y$. Mivel $g(x) \in D_f$ és $f\bigl(g(x)\bigr) = y$, az inverz definíciója szerint $f^{-1}(y) = g(x)$. Ez $R_g$-beli szám, és $g^{-1}\bigl(g(x)\bigr) = x$. Tehát
+  $$\bigl(g^{-1} \circ f^{-1}\bigr)(y) = g^{-1}\bigl(g(x)\bigr) = x = h^{-1}(y).$$</p>
+  <p><strong>Az értelmezési tartományok.</strong> Az előbb láttuk, hogy minden $y \in R_h$ benne van $D_{g^{-1} \circ f^{-1}}$-ben. Fordítva: ha $y \in R_f$ és $f^{-1}(y) \in R_g$, akkor $f^{-1}(y) = g(x)$ egy $x \in D_g$ számra. Itt $g(x) = f^{-1}(y) \in D_f$, tehát $x \in D_h$, és $h(x) = f\bigl(f^{-1}(y)\bigr) = y$. Így $y \in R_h$. A két függvény értelmezési tartománya tehát ugyanaz, és ezen az értékeik is egyenlők.</p>
+</div>
+
+<div class="box example" data-title="inverz felbontással">
+  <p><strong>Feladat.</strong> Határozd meg a $h(x) = \sqrt{2x - 4}$ függvény inverzét kétféleképpen!</p>
+  <p><strong>1. megoldás (a tétellel).</strong> $h = f \circ g$, ahol $g(x) = 2x - 4$ és $f(x) = \sqrt{x}$ ($x \ge 0$). Mindkettő szigorúan növő, tehát injektív. A lineáris függvény inverze $g^{-1}(x) = \frac{x + 4}{2}$, a négyzetgyökfüggvényé $f^{-1}(x) = x^2$ az $\intco{0}{\infty}$ intervallumon. A tétel szerint
+  $$h^{-1}(x) = g^{-1}\bigl(f^{-1}(x)\bigr) = \frac{x^2 + 4}{2}, \qquad x \ge 0.$$</p>
+  <p><strong>2. megoldás (közvetlenül).</strong> $D_h = \intco{2}{\infty}$, $R_h = \intco{0}{\infty}$. Ha $y \ge 0$, akkor
+  $$\begin{aligned} y = \sqrt{2x - 4} &\iff y^2 = 2x - 4\\ &\iff x = \frac{y^2 + 4}{2}, \end{aligned}$$
+  és ez a szám legalább $2$. Ugyanazt kaptuk: $h^{-1}(x) = \frac{x^2 + 4}{2}$, $D_{h^{-1}} = \intco{0}{\infty}$.</p>
+  <p><strong>A bevezető példa.</strong> Az ár $(u \circ k)(p) = 0{,}8p - 1000$, ezért az inverz $k^{-1} \circ u^{-1}$: előbb $u^{-1}(t) = t + 1000$, aztán $k^{-1}(t) = \frac{t}{0{,}8}$. Ez éppen az, amit „józan ésszel” csináltunk.</p>
+</div>
+
+<h2>A lineáris törtfüggvény inverze</h2>
+<p>A lineáris törtfüggvényről tudjuk, hogy (ha nem konstans) grafikonja egy hiperbola, amelynek egy függőleges és egy vízszintes aszimptotája van. Most bebizonyítjuk, hogy mindig invertálható, és az inverze is lineáris törtfüggvény.</p>
+
+<div class="box thm" data-title="a lineáris törtfüggvény inverze">
+  <p>Legyen $f(x) = \dfrac{ax + b}{cx + d}$, ahol $c \ne 0$ és $ad - bc \ne 0$. Ekkor $f$ injektív, $R_f = \R \setminus \left\{\frac ac\right\}$, és
+  $$f^{-1}(x) = \frac{-dx + b}{cx - a}, \qquad D_{f^{-1}} = \R \setminus \left\{\frac ac\right\}.$$</p>
+</div>
+<div class="box proof">
+  <p>Legyen $y$ tetszőleges valós szám, és keressük az $f(x) = y$ egyenlet megoldásait a $D_f = \R \setminus \left\{-\frac dc\right\}$ halmazon. Ott $cx + d \ne 0$, ezért a nevezővel szorozva ekvivalens átalakításokat végzünk:
+  $$\begin{aligned} \frac{ax + b}{cx + d} = y &\iff ax + b = cxy + dy\\ &\iff (cy - a)\,x = b - dy. \end{aligned}$$</p>
+  <p><strong>Ha $y = \frac ac$</strong>, akkor a bal oldal $0$, a jobb oldal pedig $b - \frac{ad}{c} = \frac{bc - ad}{c} \ne 0$. Nincs megoldás, tehát $\frac ac \notin R_f$.</p>
+  <p><strong>Ha $y \ne \frac ac$</strong>, akkor $cy - a \ne 0$, és az egyetlen lehetséges megoldás $x = \dfrac{b - dy}{cy - a}$. Meg kell még néznünk, hogy ez nem a kizárt $-\frac dc$ hely. Ha az volna, akkor $c\,(b - dy) = -d\,(cy - a)$, azaz $bc - cdy = -cdy + ad$, vagyis $bc = ad$, ami ellentmond a feltételnek.</p>
+  <p>Tehát minden $y \ne \frac ac$ esetén pontosan egy megoldás van, $y = \frac ac$ esetén egy sincs. Ebből következik, hogy $f$ injektív, $R_f = \R \setminus \left\{\frac ac\right\}$, és $f^{-1}(y) = \dfrac{b - dy}{cy - a}$. Betűcserével ez a tétel állítása.</p>
+</div>
+
+<div class="box note" data-title="az aszimptoták helyet cserélnek">
+  <p>Az $f$ aszimptotái az $x = -\frac dc$ és az $y = \frac ac$ egyenes, az $f^{-1}$ aszimptotái a tétel képletéből leolvasva az $x = \frac ac$ és az $y = -\frac dc$ egyenes. Ez összhangban van azzal, hogy a két grafikon egymás tükörképe az $y = x$ egyenesre: a tükrözés a függőleges egyenest vízszintessé teszi, és fordítva. A $c = 0$ esetben a függvény lineáris (ezt már láttuk), az $ad = bc$ esetben pedig konstans egy lyukkal, és nem injektív.</p>
+</div>
+
+<div class="box example" data-title="$f(x) = \dfrac{2x + 1}{x - 1}$ inverze">
+  <p><strong>Feladat.</strong> Határozd meg az $f(x) = \dfrac{2x + 1}{x - 1}$ függvény inverzét és annak értelmezési tartományát!</p>
+  <p><strong>Megoldás képlet nélkül.</strong> A képletet nem kell megjegyezni, mert az egyenlet megoldása gyors. Legyen $x \ne 1$:
+  $$\begin{aligned} y = \frac{2x + 1}{x - 1} &\iff xy - y = 2x + 1\\ &\iff x\,(y - 2) = y + 1. \end{aligned}$$
+  Ha $y = 2$, a bal oldal $0$, a jobb $3$: nincs megoldás. Ha $y \ne 2$, akkor $x = \frac{y + 1}{y - 2}$ (ez nem lehet $1$, mert akkor $y + 1 = y - 2$ volna). Így
+  $$f^{-1}(x) = \frac{x + 1}{x - 2}, \qquad D_{f^{-1}} = R_f = \R \setminus \{2\}.$$</p>
+  <p><strong>Ellenőrzés a tétellel:</strong> $a = 2$, $b = 1$, $c = 1$, $d = -1$, így $\frac{-dx + b}{cx - a} = \frac{x + 1}{x - 2}$. ✓ Az $f$ aszimptotái $x = 1$ és $y = 2$, az $f^{-1}$-éi $x = 2$ és $y = 1$: ezt az interaktív ábra harmadik gombjával meg is nézheted.</p>
+</div>
+
+<div class="box cor" data-title="mikor önmaga inverze?">
+  <p>Az előző tétel feltételei mellett $f^{-1} = f$ pontosan akkor teljesül, ha $a = -d$.</p>
+</div>
+<div class="box proof">
+  <p>Ha $a = -d$, akkor $f^{-1}(x) = \frac{-dx + b}{cx - a} = \frac{ax + b}{cx + d} = f(x)$, és a két értelmezési tartomány is egyezik: $\R \setminus \left\{\frac ac\right\} = \R \setminus \left\{-\frac dc\right\}$. Fordítva: ha $f^{-1} = f$, akkor az értelmezési tartományuk is egyenlő, tehát a kizárt helyek egyenlők: $\frac ac = -\frac dc$, azaz $a = -d$.</p>
+</div>
+<p>Például az $f(x) = \frac{x + 1}{x - 1}$ függvényre $a = 1 = -d$, tehát önmaga inverze: $f\bigl(f(x)\bigr) = x$ minden $x \ne 1$ helyen. A grafikonja szimmetrikus az $y = x$ egyenesre.</p>
+
+<h2>Első függvényegyenletek</h2>
+<p>A <strong>függvényegyenletben</strong> az ismeretlen nem egy szám, hanem egy függvény. Az egyenlet egy összefüggés a függvény különböző helyeken felvett értékei között, és ennek egy adott halmaz <em>minden</em> elemére teljesülnie kell. A legegyszerűbb módszer a <strong>helyettesítés</strong>: az $x$ helyére ügyesen választott kifejezést írunk, így újabb egyenleteket kapunk ugyanazokra az ismeretlen függvényértékekre.</p>
+
+<div class="box method" data-title="helyettesítés függvényegyenletben">
+  <ol>
+    <li>Keress olyan helyettesítést, amely után ugyanazok az ismeretlen értékek (például $f(x)$ és $f(1 - x)$) szerepelnek, mint az eredeti egyenletben.</li>
+    <li>Az így kapott egyenletekben ezeket az értékeket ismeretlen számoknak tekintve küszöböld ki a fölöslegeseket, és fejezd ki $f(x)$-et. Két egyenlet és két ismeretlen érték esetén az egyik egyenletből kifejezzük az egyik ismeretlen értéket, és beírjuk a másik egyenletbe: így egyismeretlenes elsőfokú egyenletet kapunk.</li>
+    <li><strong>Ellenőrizz!</strong> A számolás csak azt mutatja meg, hogy <em>ha</em> van megoldás, akkor csak ez lehet. Azt, hogy valóban megoldás, behelyettesítéssel kell igazolni.</li>
+  </ol>
+</div>
+
+<div class="box example" data-title="belső függvény „levétele”: $f(2x + 1) = 4x + 5$">
+  <p><strong>Feladat.</strong> Melyik az a valós függvény, amelyre minden valós $x$-re $f(2x + 1) = 4x + 5$?</p>
+  <p><strong>Megoldás.</strong> A bal oldal egy kompozíció: $f \circ g$, ahol $g(x) = 2x + 1$. Vezessük be a $t = 2x + 1$ új változót. Mivel $g$ bijekció $\R$-ről $\R$-re, $t$ minden valós értéket felvesz, ha $x$ befutja $\R$-et, és $x = g^{-1}(t) = \frac{t - 1}{2}$. Ezt beírva:
+  $$f(t) = 4\cdot\frac{t - 1}{2} + 5 = 2t + 3.$$
+  Tehát az egyetlen lehetséges megoldás $f(x) = 2x + 3$. <em>Ellenőrzés:</em> $f(2x + 1) = 2(2x + 1) + 3 = 4x + 5$. ✓</p>
+  <p><strong>Mire figyeljünk?</strong> A módszer lényege, hogy a belső függvényt az inverzével „levesszük”. Ha a belső függvény nem veszi fel az összes valós értéket, akkor az egyenlet csak részben határozza meg $f$-et. Például $f(x^2) = x^4 + 1$-ből csak az következik, hogy $f(t) = t^2 + 1$ minden $t \ge 0$ esetén. A negatív helyeken $f$ bármi lehet.</p>
+</div>
+
+<div class="box example" data-title="$f(x) + 2f(1 - x) = x$">
+  <p><strong>Feladat.</strong> Határozd meg az összes olyan $f\colon \R \to \R$ függvényt, amelyre minden valós $x$-re
+  $$f(x) + 2f(1 - x) = x.$$</p>
+  <p><strong>Ötlet.</strong> Az $x \mapsto 1 - x$ függvény önmaga inverze: $1 - (1 - x) = x$. Ha tehát $x$ helyére $1 - x$-et írunk, a két ismeretlen érték, $f(x)$ és $f(1 - x)$, csak helyet cserél, új ismeretlen nem jelenik meg.</p>
+  <p><strong>Megoldás.</strong> Legyen $f$ megoldás, és rögzítsünk egy tetszőleges valós $x$-et. Az egyenlet az $x$ helyen és az $1 - x$ helyen is teljesül:
+  $$\begin{aligned} f(x) + 2f(1 - x) &= x, &\quad (1)\\ f(1 - x) + 2f(x) &= 1 - x. &\quad (2) \end{aligned}$$
+  Ez két egyenlet két ismeretlen számra, $A = f(x)$-re és $B = f(1 - x)$-re. Az (1)-ből $B = \frac{x - A}{2}$. Ezt a (2)-be írva:
+  $$\begin{aligned} &\frac{x - A}{2} + 2A = 1 - x\\ \iff\ &x - A + 4A = 2 - 2x\\ \iff\ &3A = 2 - 3x. \end{aligned}$$
+  Tehát $f(x) = A = \frac23 - x$. Ez minden $x$-re így van, tehát ha van megoldás, az csak az $f(x) = \frac23 - x$ függvény lehet.</p>
+  <p><strong>Ellenőrzés.</strong> $f(x) + 2f(1 - x) = \left(\frac23 - x\right) + 2\left(\frac23 - 1 + x\right) = \frac23 - x - \frac23 + 2x = x$. ✓ Tehát az egyetlen megoldás $f(x) = \frac23 - x$.</p>
+</div>
+
+<div class="box example" data-title="$f(2x) = 2f(x)$: amit az egyenlet meghatároz, és amit nem">
+  <p><strong>Feladat.</strong> Az $f\colon \R \to \R$ függvényre minden valós $x$-re $f(2x) = 2f(x)$, és $f(1) = 3$. Mennyi $f(0)$, $f(8)$ és $f\left(\frac14\right)$? Meghatározza-e ez az egyenlet $f$-et?</p>
+  <p><strong>Megoldás.</strong> Az $x = 0$ helyettesítéssel $f(0) = 2f(0)$, tehát $f(0) = 0$. Az $x = 1$, $x = 2$, $x = 4$ helyettesítéssel egymás után
+  $$\begin{gathered} f(2) = 2f(1) = 6, \quad f(4) = 2f(2) = 12,\\ f(8) = 2f(4) = 24. \end{gathered}$$
+  Visszafelé: az $x = \frac12$ helyettesítés $f(1) = 2f\left(\frac12\right)$-et adja, így $f\left(\frac12\right) = \frac32$, és ugyanígy $f\left(\frac14\right) = \frac12 f\left(\frac12\right) = \frac34$.</p>
+  <p><strong>Nem határozza meg.</strong> Az $f(x) = 3x$ függvény nyilván megoldás. De például az a függvény is, amely $x \ge 0$ esetén $3x$, $x \lt 0$ esetén $-5x$. Ha $x \ge 0$, akkor $2x \ge 0$ is, és $f(2x) = 6x = 2f(x)$. Ha $x \lt 0$, akkor $2x \lt 0$, és $f(2x) = -10x = 2f(x)$. Mindkét függvényre $f(1) = 3$, de $f(-1)$ értéke különböző ($-3$, illetve $5$).</p>
+  <p><strong>Tanulság.</strong> A helyettesítés olyan értékeket kapcsol össze, amelyek a helyettesítésekkel egymásból elérhetők (itt $1$, $2$, $4$, $\frac12$, …). A $-1$-et ezekből nem érjük el, ezért ott az egyenlet és az $f(1) = 3$ feltétel semmit sem mond. Egy függvényegyenletnek tehát lehet sok megoldása is. Ilyenkor a feladat további feltételt ad, vagy csak bizonyos értékekre kérdez rá.</p>
+</div>
+
+<h2>Gyakori hibák</h2>
+<div class="box warn" data-title="rossz sorrend">
+  <p>$(f \circ g)(x) = f\bigl(g(x)\bigr)$: <strong>előbb $g$</strong>! Ha $f(x) = x^2$ és $g(x) = x + 3$, akkor $(f \circ g)(x) = (x + 3)^2$, nem $x^2 + 3$.</p>
+</div>
+<div class="box warn" data-title="az értelmezési tartomány elfelejtése">
+  <p>A kompozíció értelmezési tartományát az egyszerűsítés <em>előtt</em> kell meghatározni: $\bigl(\sqrt{x}\bigr)^2 = x$ csak $x \ge 0$ esetén. Az inverz értelmezési tartománya $R_f$, nem pedig az, ahol az inverz képlete értelmes: az $f(x) = \sqrt{x - 2} + 1$ inverze $(x - 1)^2 + 2$, de csak az $x \ge 1$ helyeken.</p>
+</div>
+<div class="box warn" data-title="inverz nem injektív függvényhez">
+  <p>Az $x^2$ az $\R$-en nem invertálható; a $\sqrt{x}$ csak a $\intco{0}{\infty}$-re szűkített négyzetfüggvény inverze. Ha egy nem injektív függvénynél gépiesen „kifejezzük $x$-et”, általában $\pm$ jel vagy két eset jelenik meg. Ez éppen azt jelzi, hogy egy $y$-hoz több $x$ tartozik.</p>
+</div>
+<div class="box warn" data-title="$f^{-1}$ mint reciprok">
+  <p>$f^{-1}(x) \ne \frac{1}{f(x)}$. A $-1$ az inverzet jelöli, nem hatványkitevő.</p>
+</div>
+<div class="box warn" data-title="ellenőrzés nélküli függvényegyenlet">
+  <p>A helyettesítésekből levezetett képlet csak <em>szükséges</em> feltétel. A behelyettesítéses ellenőrzés a megoldás része. Enélkül csak annyit bizonyítottunk, hogy „más nem lehet”, azt nem, hogy „ez jó”.</p>
+</div>
+
+<details class="more"><summary>Kitekintés: önmaguk inverzei</summary>
+  <p>Azokat a függvényeket, amelyekre $f \circ f = \mathrm{id}_{D_f}$, <strong>involúcióknak</strong> nevezzük: kétszer alkalmazva visszakapjuk a kiinduló számot. Ilyen az $x \mapsto -x$, az $x \mapsto 1 - x$, az $x \mapsto \frac1x$ és minden olyan lineáris törtfüggvény, amelyre $a = -d$. Ezek grafikonja szimmetrikus az $y = x$ egyenesre. A függvényegyenleteknél éppen ezért hasznosak: ha az egyenletben $f(x)$ és $f\bigl(\varphi(x)\bigr)$ szerepel egy $\varphi$ involúcióval, akkor az $x \mapsto \varphi(x)$ helyettesítés két egyenletet ad ugyanarra a két ismeretlenre.</p>
+  <p>Van olyan függvény is, amelyet <em>háromszor</em> kell alkalmazni, hogy visszakapjuk $x$-et. Az egyik feladatban látni fogod, hogy az $f(x) = \frac{1}{1 - x}$ ilyen. Ilyenkor az $x$ helyére $f(x)$-et, illetve $f\bigl(f(x)\bigr)$-et írva három egyenletet kapunk három ismeretlenre. Ezzel a gondolattal a versenyfeladatok függvényegyenleteinél még találkozunk.</p>
+</details>
+
+<div class="box history">
+  <p>Az $f(x)$ jelölést Leonhard Euler tette általánossá a 18. században. Az inverzre utaló $-1$ felső index a 19. század elején terjedt el, John Herschel angol csillagász és matematikus írásai nyomán. Herschel maga is figyelmeztetett arra, hogy a jelölést nem szabad a reciprokkal összetéveszteni.</p>
+</div>
+
+<h2>Feladatok</h2>
+
+<div class="exercise" data-difficulty="1">
+  <p>Legyen $f(x) = 2x - 1$ és $g(x) = x^2 + 1$. Számítsd ki az $(f \circ g)(2)$ és a $(g \circ f)(2)$ értéket, és add meg mindkét összetett függvény képletét!</p>
+  <div class="check" data-answer="9" data-label="$(f \circ g)(2) =$"></div>
+  <div class="check" data-answer="10" data-label="$(g \circ f)(2) =$"></div>
+  <details class="solution">
+    <p>$(f \circ g)(2) = f\bigl(g(2)\bigr) = f(5) = 9$, és $(g \circ f)(2) = g\bigl(f(2)\bigr) = g(3) = 10$.</p>
+    <p>Általában $(f \circ g)(x) = 2(x^2 + 1) - 1 = 2x^2 + 1$ és $(g \circ f)(x) = (2x - 1)^2 + 1 = 4x^2 - 4x + 2$. Mindkettő $\R$-en értelmezett. (Ellenőrzés: $2\cdot 4 + 1 = 9$ és $16 - 8 + 2 = 10$.)</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="1">
+  <p>Határozd meg az $f(x) = 5 - 2x$ függvény inverzét, és számítsd ki $f^{-1}(11)$ értékét!</p>
+  <div class="check" data-answer="-3" data-label="$f^{-1}(11) =$"></div>
+  <details class="solution">
+    <p>$y = 5 - 2x \iff 2x = 5 - y \iff x = \frac{5 - y}{2}$, és ez minden valós $y$-ra pontosan egy $x$-et ad. Tehát $f^{-1}(x) = \frac{5 - x}{2}$, $D_{f^{-1}} = \R$. Ebből $f^{-1}(11) = \frac{5 - 11}{2} = -3$.</p>
+    <p><em>Ellenőrzés:</em> $f(-3) = 5 + 6 = 11$. ✓ Érdekesség: itt $f$ szigorúan <em>csökkenő</em>, és az inverze is az, ahogy a tétel mondja.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="1">
+  <p>Melyik függvény invertálható a teljes $\R$ halmazon? (Több helyes válasz is lehet.)</p>
+  <ul class="mc">
+    <li data-correct>$f(x) = 7 - 3x$</li>
+    <li>$f(x) = |x - 1|$</li>
+    <li data-correct>$f(x) = x^3$</li>
+    <li>$f(x) = \dfrac{1}{x^2 + 1}$</li>
+    <li>$f(x) = x^2 + 2x$</li>
+  </ul>
+  <details class="solution">
+    <p>Egy $\R$-en értelmezett függvény pontosan akkor invertálható, ha injektív.</p>
+    <ul>
+      <li>$7 - 3x$: lineáris, nem nulla meredekséggel, tehát szigorúan monoton (csökkenő). Invertálható: $f^{-1}(x) = \frac{7 - x}{3}$.</li>
+      <li>$|x - 1|$: $f(0) = f(2) = 1$, nem injektív.</li>
+      <li>$x^3$: a páratlan kitevőjű gyök definíciója szerint minden valós $y$-hoz pontosan egy olyan valós $x$ van, amelyre $x^3 = y$, nevezetesen $\sqrt[3]{y}$. Tehát injektív, és $f^{-1}(x) = \sqrt[3]{x}$.</li>
+      <li>$\frac{1}{x^2 + 1}$: páros függvény, így $f(-1) = f(1)$, nem injektív.</li>
+      <li>$x^2 + 2x$: $f(0) = 0 = f(-2)$, nem injektív.</li>
+    </ul>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="1">
+  <p>Az $f\colon \R \to \R$ szigorúan monoton növő függvény grafikonja átmegy az $A(2;\,5)$ és a $B(-1;\,0)$ ponton.</p>
+  <ol type="a">
+    <li>Mely két pont van biztosan az $f^{-1}$ grafikonján? Mennyi $f^{-1}(5)$ és $f^{-1}(0)$?</li>
+    <li>Hol metszi az $f^{-1}$ grafikonja az $y$-tengelyt?</li>
+    <li>Mit mondhatunk arról, hol metszi az $f^{-1}$ grafikonja az $x$-tengelyt?</li>
+  </ol>
+  <div class="check" data-answer="2" data-label="$f^{-1}(5) =$"></div>
+  <div class="check" data-answer="-1" data-label="$f^{-1}(0) =$"></div>
+  <details class="hint"><p>Az $(a;\,b)$ pont pontosan akkor van az $f$ grafikonján, ha a $(b;\,a)$ pont az $f^{-1}$ grafikonján van.</p></details>
+  <details class="solution">
+    <p><strong>a)</strong> A koordinátákat felcserélve az $A'(5;\,2)$ és a $B'(0;\,-1)$ pont van az $f^{-1}$ grafikonján, vagyis $f^{-1}(5) = 2$ és $f^{-1}(0) = -1$. (A definícióval: $f(2) = 5$, ezért $f^{-1}(5) = 2$; $f(-1) = 0$, ezért $f^{-1}(0) = -1$.)</p>
+    <p><strong>b)</strong> Az $y$-tengely pontjainak első koordinátája $0$. A $B'(0;\,-1)$ pont az $f^{-1}$ grafikonján van, és mivel $f^{-1}$ függvény, a $0$ helyen csak egy értéke van. Tehát az $f^{-1}$ grafikonja a $(0;\,-1)$ pontban metszi az $y$-tengelyt. (Ez az $f$ grafikonjának az $x$-tengellyel vett $B(-1;\,0)$ metszéspontjából jön.)</p>
+    <p><strong>c)</strong> Az $f^{-1}$ grafikonjának $(t;\,0)$ alakú pontjai az $f$ grafikonjának $(0;\,t)$ alakú pontjaiból jönnek, vagyis az $f$ grafikonja és az $y$-tengely metszéspontjából. Ez a $(0;\,f(0))$ pont, tehát az $f^{-1}$ grafikonja egyetlen pontban, az $\bigl(f(0);\,0\bigr)$ pontban metszi az $x$-tengelyt. Az $f(0)$ értékét nem ismerjük, de a monotonitásból $-1 \lt 0 \lt 2$ miatt $f(-1) \lt f(0) \lt f(2)$, azaz $0 \lt f(0) \lt 5$. A metszéspont tehát az $x$-tengelyen a $0$ és az $5$ között van.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Legyen $f(x) = \sqrt{x}$ és $g(x) = \dfrac{x + 2}{x - 3}$. Mi az $f \circ g$ függvény értelmezési tartománya?</p>
+  <ul class="mc">
+    <li>$\R \setminus \{3\}$</li>
+    <li>$\intco{-2}{\infty} \setminus \{3\}$</li>
+    <li data-correct>$\intoc{-\infty}{-2} \;\cup\; \intoo{3}{\infty}$</li>
+    <li>$\intco{-2}{3}$</li>
+  </ul>
+  <details class="solution">
+    <p>Feltételek: $x \in D_g$, azaz $x \ne 3$, és $g(x) \in D_f$, azaz $\frac{x + 2}{x - 3} \ge 0$. Egy tört akkor nemnegatív, ha a számlálója $0$ (és a nevező nem $0$), vagy ha a számláló és a nevező azonos előjelű.</p>
+    <ul>
+      <li>$x + 2 = 0$: $x = -2$, ekkor a tört $0$. Jó.</li>
+      <li>Mindkettő pozitív: $x \gt -2$ és $x \gt 3$, azaz $x \gt 3$.</li>
+      <li>Mindkettő negatív: $x \lt -2$ és $x \lt 3$, azaz $x \lt -2$.</li>
+    </ul>
+    <p>Összesen $D_{f \circ g} = \intoc{-\infty}{-2} \;\cup\; \intoo{3}{\infty}$. A második válasz azért rossz, mert ott csak a számláló nemnegativitását követelték meg ($x + 2 \ge 0$), a nevező előjelét figyelmen kívül hagyva: például $x = 0$-ra $g(0) = -\frac23 \lt 0$. A negyedik pedig éppen az a halmaz, ahol a tört negatív, a $-2$-vel együtt.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Legyen $f(x) = 2x + a$ és $g(x) = 3x - 1$. Melyik $a$ valós számra lesz $f \circ g = g \circ f$?</p>
+  <div class="check" data-answer="-1/2" data-label="$a =$"></div>
+  <details class="solution">
+    <p>$(f \circ g)(x) = 2(3x - 1) + a = 6x - 2 + a$ és $(g \circ f)(x) = 3(2x + a) - 1 = 6x + 3a - 1$. A két függvény (mindkettő $\R$-en értelmezett) pontosan akkor egyenlő, ha minden $x$-re egyenlők az értékeik. Az $x$-es tagok megegyeznek, tehát ez azzal egyenértékű, hogy $-2 + a = 3a - 1$, azaz $a = -\frac12$.</p>
+    <p><em>Ellenőrzés:</em> ekkor mindkét kompozíció $6x - \frac52$. ✓</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Határozd meg az $f(x) = \dfrac{3x - 2}{x + 1}$ függvény inverzét és annak értelmezési tartományát! Mennyi $f^{-1}(4)$?</p>
+  <div class="check" data-answer="-6" data-label="$f^{-1}(4) =$"></div>
+  <details class="solution">
+    <p>$x \ne -1$ esetén
+    $$\begin{aligned} y = \frac{3x - 2}{x + 1} &\iff xy + y = 3x - 2\\ &\iff x\,(y - 3) = -y - 2. \end{aligned}$$
+    Ha $y = 3$: $0 = -5$, nincs megoldás. Ha $y \ne 3$: $x = \frac{-y - 2}{y - 3} = \frac{y + 2}{3 - y}$. Ez nem lehet $-1$, mert $y + 2 = -(3 - y)$ esetén $2 = -3$ adódna. Tehát $f$ injektív, $R_f = \R \setminus \{3\}$, és
+    $$f^{-1}(x) = \frac{x + 2}{3 - x}, \qquad D_{f^{-1}} = \R \setminus \{3\}.$$
+    (A tétellel: $a = 3$, $b = -2$, $c = 1$, $d = 1$, és $ad - bc = 5 \ne 0$; $\frac{-dx + b}{cx - a} = \frac{-x - 2}{x - 3}$, ugyanez.)</p>
+    <p>$f^{-1}(4) = \frac{6}{-1} = -6$. <em>Ellenőrzés:</em> $f(-6) = \frac{-20}{-5} = 4$. ✓</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Az $f(x) = (x - 1)^2 + 3$ függvényt először az $\intco{1}{\infty}$, aztán az $\intoc{-\infty}{1}$ intervallumra szűkítjük. Add meg mindkét szűkítés inverzét, és számítsd ki az inverzek értékét a $7$ helyen!</p>
+  <div class="check" data-answer="3" data-label="$\intco{1}{\infty}$-en: $f^{-1}(7) =$"></div>
+  <div class="check" data-answer="-1" data-label="$\intoc{-\infty}{1}$-en: $f^{-1}(7) =$"></div>
+  <details class="solution">
+    <p><strong>Az $\intco{1}{\infty}$ intervallumon</strong> $f$ az $x^2$ függvény $\intco{0}{\infty}$-re szűkítésének eltoltja ($1$-gyel jobbra, $3$-mal fel), tehát szigorúan növő, és $R_f = \intco{3}{\infty}$. Legyen $y \ge 3$. Ekkor
+    $$y = (x - 1)^2 + 3 \iff (x - 1)^2 = y - 3.$$
+    Mivel $x - 1 \ge 0$, a négyzetgyök definíciója szerint $x - 1 = \sqrt{y - 3}$. Tehát $f^{-1}(x) = 1 + \sqrt{x - 3}$, $D_{f^{-1}} = \intco{3}{\infty}$, és $f^{-1}(7) = 1 + 2 = 3$.</p>
+    <p><strong>Az $\intoc{-\infty}{1}$ intervallumon</strong> $x - 1 \le 0$, ezért $(x - 1)^2 = y - 3$-ból $x - 1 = -\sqrt{y - 3}$ következik (az $x - 1$ ellentettje nemnegatív, és a négyzete $y - 3$). Így $f^{-1}(x) = 1 - \sqrt{x - 3}$, $D_{f^{-1}} = \intco{3}{\infty}$, és $f^{-1}(7) = 1 - 2 = -1$.</p>
+    <p><em>Ellenőrzés:</em> $f(3) = 4 + 3 = 7$ és $f(-1) = 4 + 3 = 7$. ✓ A két eredmény a „vízszintes egyenes próbáját” mutatja: az $y = 7$ egyenes a teljes parabolát két pontban metszi.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Legyen $f(x) = 2x + 3$. Határozd meg azt a $g$ és azt a $h$ lineáris függvényt, amelyre minden valós $x$-re
+  $$\begin{aligned} (f \circ g)(x) &= 6x - 1,\\ (h \circ f)(x) &= 4x + 7. \end{aligned}$$</p>
+  <div class="check" data-answer="1" data-label="$g(1) =$"></div>
+  <div class="check" data-answer="3" data-label="$h(1) =$"></div>
+  <details class="solution">
+    <p><strong>A $g$:</strong> $f\bigl(g(x)\bigr) = 2g(x) + 3 = 6x - 1$, tehát $g(x) = 3x - 2$. (Másképp: $g = f^{-1} \circ (f \circ g)$, és $f^{-1}(x) = \frac{x - 3}{2}$, így $g(x) = \frac{6x - 1 - 3}{2} = 3x - 2$.)</p>
+    <p><strong>A $h$:</strong> itt a belső függvény az $f$, ezt kell „levenni”. Legyen $t = 2x + 3$, azaz $x = \frac{t - 3}{2}$; ahogy $x$ befutja $\R$-et, úgy $t$ is. Ekkor
+    $$h(t) = 4\cdot\frac{t - 3}{2} + 7 = 2t + 1.$$
+    Tehát $h(x) = 2x + 1$. <em>Ellenőrzés:</em> $f\bigl(g(x)\bigr) = 2(3x - 2) + 3 = 6x - 1$ ✓ és $h\bigl(f(x)\bigr) = 2(2x + 3) + 1 = 4x + 7$ ✓.</p>
+    <p>Így $g(1) = 1$ és $h(1) = 3$. Figyeld meg: a külső függvényt balról, a belsőt jobbról kellett „levenni” az $f^{-1}$-gyel.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Az $f\colon \R \to \R$ függvényre minden valós $x$-re $f(3x - 2) = 6x + 1$. Határozd meg $f$-et, és számítsd ki $f(10)$ értékét!</p>
+  <div class="check" data-answer="25" data-label="$f(10) =$"></div>
+  <details class="solution">
+    <p>Legyen $t = 3x - 2$. Az $x \mapsto 3x - 2$ bijekció $\R$-ről $\R$-re, inverze $x = \frac{t + 2}{3}$. Ezért minden valós $t$-re
+    $$f(t) = 6\cdot\frac{t + 2}{3} + 1 = 2t + 5.$$
+    <em>Ellenőrzés:</em> $f(3x - 2) = 2(3x - 2) + 5 = 6x + 1$. ✓ Tehát $f(x) = 2x + 5$, és $f(10) = 25$.</p>
+    <p>(Gyors út a konkrét értékhez: $3x - 2 = 10$, ha $x = 4$, és ekkor $6\cdot 4 + 1 = 25$.)</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="szöveges">
+  <p>Egy taxi viteldíja $s$ km-es útra $d(s) = 700 + 400s$ forint ($s \ge 0$). Az utas a viteldíj mellé $10\%$ borravalót ad, így a $v$ forintos viteldíjnál összesen $b(v) = 1{,}1v$ forintot fizet. Írd fel a $b \circ d$ függvényt, és add meg az inverzét! Hány km-t utazott az, aki összesen $5170$ Ft-ot fizetett?</p>
+  <div class="check" data-answer="10" data-unit="km"></div>
+  <details class="solution">
+    <p><strong>A kompozíció.</strong> Előbb a $d$ hat (a kilométerből viteldíj lesz), aztán a $b$ (a viteldíjból a fizetett összeg):
+    $$\begin{aligned} (b \circ d)(s) &= 1{,}1\,(700 + 400s)\\ &= 770 + 440s, \qquad s \ge 0. \end{aligned}$$
+    Ez szigorúan növő lineáris függvény, értékkészlete $\intco{770}{\infty}$ (a legkisebb érték az $s = 0$ helyen $770$).</p>
+    <p><strong>Az inverz a tétellel.</strong> $(b \circ d)^{-1} = d^{-1} \circ b^{-1}$: előbb a borravalót „vesszük le”, aztán a viteldíjból számolunk vissza kilométert. Itt $b^{-1}(t) = \frac{t}{1{,}1}$ és $d^{-1}(u) = \frac{u - 700}{400}$, tehát
+    $$\begin{aligned} (b \circ d)^{-1}(t) &= \frac{\frac{t}{1{,}1} - 700}{400}\\ &= \frac{t - 770}{440}, \qquad t \ge 770. \end{aligned}$$
+    (Közvetlenül is: $t = 770 + 440s \iff s = \frac{t - 770}{440}$.)</p>
+    <p><strong>A kérdés.</strong> $(b \circ d)^{-1}(5170) = \frac{4400}{440} = 10$. Lépésenként: $b^{-1}(5170) = 4700$ Ft volt a viteldíj, és $d^{-1}(4700) = \frac{4000}{400} = 10$. Az utas $10$&nbsp;km-t utazott. <em>Ellenőrzés:</em> $d(10) = 4700$, $b(4700) = 5170$. ✓</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Határozd meg azt az $f\colon \R \setminus \{0\} \to \R$ függvényt, amelyre minden $x \ne 0$ esetén
+  $$2f(x) + f\left(\frac1x\right) = 3x.$$
+  Mennyi $f(2)$?</p>
+  <div class="check" data-answer="7/2" data-label="$f(2) =$"></div>
+  <details class="hint"><p>Az $x \mapsto \frac1x$ önmaga inverze. Írd $x$ helyére $\frac1x$-et!</p></details>
+  <details class="solution">
+    <p>Legyen $f$ megoldás és $x \ne 0$. Az eredeti egyenlet, és az $x \mapsto \frac1x$ helyettesítéssel kapott egyenlet:
+    $$\begin{aligned} 2f(x) + f\left(\tfrac1x\right) &= 3x, &\quad (1)\\ 2f\left(\tfrac1x\right) + f(x) &= \tfrac3x. &\quad (2) \end{aligned}$$
+    Az (1)-ből $f\left(\frac1x\right) = 3x - 2f(x)$. Ezt (2)-be írva $6x - 4f(x) + f(x) = \frac3x$, azaz $3f(x) = 6x - \frac3x$, vagyis
+    $$f(x) = 2x - \frac1x.$$
+    <em>Ellenőrzés:</em> $2\left(2x - \frac1x\right) + \left(\frac2x - x\right) = 4x - \frac2x + \frac2x - x = 3x$. ✓</p>
+    <p>Így $f(2) = 4 - \frac12 = \frac72$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="bizonyítás">
+  <p>Legyen $f\colon \R \to \R$ szigorúan monoton csökkenő függvény. Bizonyítsd be, hogy $f \circ f$ szigorúan monoton növő! Mit mondhatunk két szigorúan növő, illetve egy növő és egy csökkenő függvény kompozíciójáról?</p>
+  <details class="solution">
+    <p>Legyen $x_1 \lt x_2$. Mivel $f$ szigorúan csökkenő, $f(x_1) \gt f(x_2)$. Erre a két számra ismét alkalmazva a csökkenést (most a nagyobbik az $f(x_1)$): $f\bigl(f(x_1)\bigr) \lt f\bigl(f(x_2)\bigr)$. Tehát $x_1 \lt x_2 \Rightarrow (f \circ f)(x_1) \lt (f \circ f)(x_2)$, vagyis $f \circ f$ szigorúan növő.</p>
+    <p>Ugyanígy látható: két szigorúan növő függvény kompozíciója szigorúan növő (a reláció kétszer megmarad), egy növő és egy csökkenő függvényé (bármilyen sorrendben) szigorúan csökkenő (a reláció egyszer fordul meg). Ez olyan, mint az előjelszabály: két „fordítás” kioltja egymást. (Az állítások ott érvényesek, ahol a kompozíció értelmezett, és a belső függvény értékei a külső függvény monotonitási halmazába esnek.)</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="bizonyítás">
+  <p>Legyen $f\colon \intco{0}{\infty} \to \R$, $f(x) = x^2 - 2$.</p>
+  <ol type="a">
+    <li>Határozd meg $f^{-1}$-et és annak értelmezési tartományát!</li>
+    <li>Bizonyítsd be, hogy ha egy $g$ függvény szigorúan monoton növő, és valamely $a$ helyen $g(a) = g^{-1}(a)$, akkor $g(a) = a$!</li>
+    <li>Határozd meg az $f$ és az $f^{-1}$ grafikonjának összes közös pontját!</li>
+  </ol>
+  <div class="check" data-type="set" data-answer="2" data-label="A közös pontok első koordinátái:"></div>
+  <details class="hint"><p>A b) részben legyen $b = g(a) = g^{-1}(a)$. Ekkor $g(a) = b$ és $g(b) = a$. Mi történik, ha $b \gt a$, illetve ha $b \lt a$?</p></details>
+  <details class="solution">
+    <p><strong>a)</strong> Az $\intco{0}{\infty}$-re szűkített $x^2$ szigorúan növő, és értékkészlete $\intco{0}{\infty}$; ennek $2$-vel lefelé tolt változata az $f$. Tehát $f$ szigorúan növő, $R_f = \intco{-2}{\infty}$. Ha $y \ge -2$, akkor
+    $$y = x^2 - 2 \iff x^2 = y + 2,$$
+    és mivel $x \ge 0$, ez a négyzetgyök definíciója szerint azt jelenti, hogy $x = \sqrt{y + 2}$. Betűcserével
+    $$f^{-1}(x) = \sqrt{x + 2}, \qquad D_{f^{-1}} = \intco{-2}{\infty}.$$</p>
+    <p><strong>b)</strong> Legyen $b = g(a) = g^{-1}(a)$. Az inverz definíciója szerint $g^{-1}(a) = b$ azt jelenti, hogy $g(b) = a$. Tehát $g(a) = b$ és $g(b) = a$. Indirekt tegyük fel, hogy $b \ne a$.</p>
+    <ul>
+      <li>Ha $b \gt a$, akkor a növekedés miatt $g(b) \gt g(a)$, azaz $a \gt b$. Ellentmondás.</li>
+      <li>Ha $b \lt a$, akkor $g(b) \lt g(a)$, azaz $a \lt b$. Ez is ellentmondás.</li>
+    </ul>
+    <p>Tehát $b = a$, vagyis $g(a) = a$. (Csökkenő függvényre ez nem igaz: a $g(x) = -x$ függvény önmaga inverze, így például $g(2) = g^{-1}(2) = -2$, pedig $-2 \ne 2$.)</p>
+    <p><strong>c)</strong> A $(p;\,q)$ pont pontosan akkor közös pont, ha $q = f(p)$ és $q = f^{-1}(p)$. Ekkor $f(p) = f^{-1}(p)$, és a b) rész szerint $f(p) = p$. Fordítva, ha $f(p) = p$, akkor a $(p;\,p)$ pont az $f$ grafikonján van, és tükörképe önmaga, tehát az $f^{-1}$ grafikonján is. Elég tehát megoldani az $x^2 - 2 = x$ egyenletet az $x \ge 0$ feltétel mellett. Csoportosítással
+    $$\begin{aligned} x^2 - x - 2 &= x^2 - 2x + x - 2\\ &= x(x - 2) + (x - 2)\\ &= (x - 2)(x + 1), \end{aligned}$$
+    és egy szorzat pontosan akkor $0$, ha valamelyik tényezője $0$: $x = 2$ vagy $x = -1$. Az $x = -1$ nincs $D_f$-ben. Tehát az egyetlen közös pont a $(2;\,2)$. <em>Ellenőrzés:</em> $f(2) = 4 - 2 = 2$ és $f^{-1}(2) = \sqrt4 = 2$. ✓</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="3">
+  <p>Legyen $f(x) = \dfrac{1}{1 - x}$. Határozd meg az $f \circ f$ és az $f \circ f \circ f$ függvényt az értelmezési tartományukkal együtt, és ennek segítségével add meg $f^{-1}$-et is! Mennyi $f\bigl(f(3)\bigr)$?</p>
+  <div class="check" data-answer="2/3" data-label="$f(f(3)) =$"></div>
+  <details class="solution">
+    <p>$D_f = \R \setminus \{1\}$.</p>
+    <p><strong>$f \circ f$:</strong> kell, hogy $x \ne 1$ és $f(x) \ne 1$. Az $\frac{1}{1 - x} = 1$ egyenlet azt jelenti, hogy $1 - x = 1$, azaz $x = 0$. Tehát $D_{f \circ f} = \R \setminus \{0;\,1\}$, és itt
+    $$\begin{aligned} f\bigl(f(x)\bigr) &= \frac{1}{1 - \frac{1}{1 - x}} = \frac{1}{\frac{(1 - x) - 1}{1 - x}}\\ &= \frac{1 - x}{-x} = \frac{x - 1}{x}. \end{aligned}$$</p>
+    <p><strong>$f \circ f \circ f$:</strong> kell még, hogy $\frac{x - 1}{x} \ne 1$. Ez mindig teljesül, mert $x - 1 = x$ lehetetlen. Így $D_{f \circ f \circ f} = \R \setminus \{0;\,1\}$, és
+    $$f\left(\frac{x - 1}{x}\right) = \frac{1}{1 - \frac{x - 1}{x}} = \frac{1}{\frac{1}{x}} = x.$$</p>
+    <p><strong>Az inverz.</strong> Az $f$ injektív, hiszen ha $f(x_1) = f(x_2)$, akkor a két tört reciprokát véve $1 - x_1 = 1 - x_2$, azaz $x_1 = x_2$. Értékkészlete $R_f = \R \setminus \{0\}$: a $0$ nem tört értéke (a számláló $1$), és minden $y \ne 0$ felvett érték, mert $f\left(1 - \frac1y\right) = y$.</p>
+    <p>Legyen $y \in R_f$, $y = f(x)$ (ahol $x \ne 1$). Ha $x \ne 0$ (azaz $y \ne f(0) = 1$), akkor $x \in D_{f \circ f \circ f}$, így
+    $$\begin{aligned} (f \circ f)(y) &= (f \circ f)\bigl(f(x)\bigr)\\ &= (f \circ f \circ f)(x) = x, \end{aligned}$$
+    vagyis $f^{-1}(y) = x = (f \circ f)(y) = \frac{y - 1}{y}$. Az $y = 1$ értéket $f$ csak az $x = 0$ helyen veszi fel, így $f^{-1}(1) = 0$, és ezt a $\frac{y - 1}{y}$ képlet is megadja. Betűcserével
+    $$f^{-1}(x) = \frac{x - 1}{x}, \qquad D_{f^{-1}} = \R \setminus \{0\}.$$</p>
+    <p><em>Ellenőrzés a tétellel:</em> $f(x) = \frac{0\cdot x + 1}{-x + 1}$, tehát $a = 0$, $b = 1$, $c = -1$, $d = 1$, és $ad - bc = 1 \ne 0$. A tétel szerint $\frac{-dx + b}{cx - a} = \frac{-x + 1}{-x} = \frac{x - 1}{x}$. ✓</p>
+    <p>Az inverz képlete tehát ugyanaz, mint az $f \circ f$ képlete: $f \circ f$ „visszacsinálja” az $f$ hatását. A két függvény csak az értelmezési tartományban különbözik: $f \circ f$ az $1$ helyen nincs értelmezve (mert $1 \notin D_f$), az $f^{-1}$ igen: $f^{-1}(1) = 0$, hiszen $f(0) = 1$.</p>
+    <p>$f\bigl(f(3)\bigr) = \frac{3 - 1}{3} = \frac23$. (Lépésenként: $f(3) = -\frac12$, $f\left(-\frac12\right) = \frac{1}{3/2} = \frac23$.)</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="3">
+  <p>Melyik $a$ valós számra lesz az $f(x) = \dfrac{ax + 2}{x - 3}$ függvény önmaga inverze?</p>
+  <div class="check" data-answer="3" data-label="$a =$"></div>
+  <details class="solution">
+    <p>Először kell, hogy $f$ invertálható legyen: $ad - bc = a\cdot(-3) - 2\cdot 1 = -3a - 2 \ne 0$, azaz $a \ne -\frac23$. (Ha $a = -\frac23$, akkor $f$ konstans $-\frac23$ a $3$ kivételével, és nem injektív.)</p>
+    <p>Ha $f^{-1} = f$, akkor az értelmezési tartományuk egyenlő. $D_f = \R \setminus \{3\}$, $D_{f^{-1}} = R_f = \R \setminus \{a\}$ (a vízszintes aszimptota $y = \frac a1$). Tehát $a = 3$ szükséges. Ez elég is: $a = 3 = -d$, így a következmény szerint $f^{-1} = f$.</p>
+    <p><em>Ellenőrzés közvetlenül:</em> $a = 3$ esetén $x \ne 3$-ra
+    $$\begin{aligned} f\bigl(f(x)\bigr) &= \frac{3\cdot\frac{3x + 2}{x - 3} + 2}{\frac{3x + 2}{x - 3} - 3}\\ &= \frac{9x + 6 + 2x - 6}{3x + 2 - 3x + 9} = \frac{11x}{11} = x. \end{aligned}$$</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="bizonyítás">
+  <p>Bizonyítsd be, hogy ha az $f \circ g$ függvény injektív, akkor $g$ is injektív (a $D_{f \circ g}$ halmazon)! Mutass példát arra, hogy $f \circ g$ injektív, de $f$ nem az!</p>
+  <details class="solution">
+    <p><strong>Bizonyítás.</strong> Legyen $x_1, x_2 \in D_{f \circ g}$ és $g(x_1) = g(x_2)$. Mindkét oldalra $f$-et alkalmazva (ez értelmes, mert $g(x_1) \in D_f$) $f\bigl(g(x_1)\bigr) = f\bigl(g(x_2)\bigr)$, azaz $(f \circ g)(x_1) = (f \circ g)(x_2)$. Az $f \circ g$ injektív, ezért $x_1 = x_2$. Tehát $g$ injektív. (Kontrapozícióval: ha $g$ két különböző helyen ugyanazt adná, akkor $f \circ g$ is.)</p>
+    <p><strong>Példa.</strong> $g(x) = \sqrt{x}$ és $f(x) = x^2$ (az $\R$-en). Ekkor $(f \circ g)(x) = x$ az $\intco{0}{\infty}$ intervallumon, ami injektív. Az $f$ viszont nem injektív: $f(-1) = f(1)$. Az ok: $f$-nek csak a $g$ értékkészletén, a $\intco{0}{\infty}$ halmazon kell „jól viselkednie”, és ott injektív is.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="3">
+  <p>Az $f\colon \R \to \R$ függvényre minden valós $x$-re $f(2x) = 2f(x)$, és $f(3) = 5$.</p>
+  <ol type="a">
+    <li>Mennyi $f(24)$ és $f\left(\frac34\right)$?</li>
+    <li>Adj meg két különböző ilyen függvényt!</li>
+  </ol>
+  <div class="check" data-answer="40" data-label="$f(24) =$"></div>
+  <div class="check" data-answer="5/4" data-label="$f\left(\frac34\right) =$"></div>
+  <details class="solution">
+    <p><strong>a)</strong> Az $x = 3$, $6$, $12$ helyettesítéssel $f(6) = 10$, $f(12) = 20$, $f(24) = 40$. Az $x = \frac32$ helyettesítés: $f(3) = 2f\left(\frac32\right)$, tehát $f\left(\frac32\right) = \frac52$. Az $x = \frac34$ helyettesítés: $f\left(\frac32\right) = 2f\left(\frac34\right)$, tehát $f\left(\frac34\right) = \frac54$.</p>
+    <p><strong>b)</strong> Az $f(x) = \frac53 x$ megoldás: $f(2x) = \frac{10}{3}x = 2f(x)$ és $f(3) = 5$. Egy másik: legyen $f(x) = \frac53 x$, ha $x \ge 0$, és $f(x) = x$, ha $x \lt 0$. Ha $x \ge 0$, akkor $2x \ge 0$, így $f(2x) = \frac{10}{3}x = 2f(x)$. Ha $x \lt 0$, akkor $2x \lt 0$, így $f(2x) = 2x = 2f(x)$. Az $f(3) = 5$ teljesül, de $f(-3) = -3 \ne -5$, tehát ez valóban egy másik függvény. A pozitív és a negatív számok a $2$-vel szorzással nem érik el egymást, ezért a két félegyenesen egymástól függetlenül választhattunk.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="3">
+  <p>Bizonyítsd be, hogy az $f(x) = \dfrac{x}{1 + |x|}$ függvény injektív, és értékkészlete a $\intoo{-1}{1}$ intervallum! Határozd meg az inverzét, és számítsd ki $f^{-1}\left(-\frac12\right)$ értékét!</p>
+  <div class="check" data-answer="-1" data-label="$f^{-1}\left(-\frac12\right) =$"></div>
+  <details class="hint"><p>Válaszd szét az $x \ge 0$ és az $x \lt 0$ esetet! Milyen előjelű $f(x)$ az egyes esetekben?</p></details>
+  <details class="solution">
+    <p><strong>Előjel és korlát.</strong> A nevező pozitív, ezért $f(x)$ előjele ugyanaz, mint $x$-é: $x \ge 0 \Rightarrow f(x) \ge 0$, és $x \lt 0 \Rightarrow f(x) \lt 0$. Továbbá $|f(x)| = \frac{|x|}{1 + |x|} \lt 1$, mert a számláló kisebb a pozitív nevezőnél. Tehát $R_f \subseteq \intoo{-1}{1}$.</p>
+    <p><strong>Az $f(x) = y$ egyenlet, $y \in \intoo{-1}{1}$.</strong> Az előjel miatt egy $y \ge 0$ értéket csak $x \ge 0$ helyen, egy $y \lt 0$ értéket csak $x \lt 0$ helyen vehet fel a függvény.</p>
+    <ul>
+      <li>Ha $0 \le y \lt 1$: $x \ge 0$ mellett $y = \frac{x}{1 + x} \iff y + xy = x \iff x\,(1 - y) = y \iff x = \frac{y}{1 - y}$, és ez valóban $\ge 0$.</li>
+      <li>Ha $-1 \lt y \lt 0$: $x \lt 0$ mellett $y = \frac{x}{1 - x} \iff y - xy = x \iff x\,(1 + y) = y \iff x = \frac{y}{1 + y}$, és ez valóban $\lt 0$.</li>
+    </ul>
+    <p>Minden $y \in \intoo{-1}{1}$ értékhez tehát pontosan egy $x$ tartozik. Így $f$ injektív, $R_f = \intoo{-1}{1}$, és a két esetet egy képletbe foglalva ($1 - y = 1 - |y|$, ha $y \ge 0$, és $1 + y = 1 - |y|$, ha $y \lt 0$):
+    $$f^{-1}(x) = \frac{x}{1 - |x|}, \qquad D_{f^{-1}} = \intoo{-1}{1}.$$</p>
+    <p>$f^{-1}\left(-\frac12\right) = \frac{-1/2}{1/2} = -1$. <em>Ellenőrzés:</em> $f(-1) = \frac{-1}{2}$. ✓ Érdekes, hogy ez a függvény az egész számegyenest kölcsönösen egyértelműen „összenyomja” a $\intoo{-1}{1}$ intervallumba.</p>
+  </details>
+</div>
+
+<div class="box summary">
+  <ul>
+    <li><strong>Kompozíció:</strong> $(f \circ g)(x) = f\bigl(g(x)\bigr)$, előbb a belső ($g$), aztán a külső ($f$) függvény hat. $D_{f \circ g} = \{x \in D_g \mid g(x) \in D_f\}$; az értelmezési tartományt az egyszerűsítés előtt határozd meg.</li>
+    <li>A kompozíció általában <strong>nem felcserélhető</strong> ($f \circ g \ne g \circ f$), de <strong>asszociatív</strong>.</li>
+    <li><strong>Inverz:</strong> injektív $f$ esetén $f^{-1}(y) = x \iff f(x) = y$; $D_{f^{-1}} = R_f$, $R_{f^{-1}} = D_f$; $f^{-1}\bigl(f(x)\bigr) = x$ és $f\bigl(f^{-1}(y)\bigr) = y$.</li>
+    <li>$f$ pontosan akkor invertálható, ha <strong>injektív</strong> (a $D_f \to R_f$ hozzárendelés bijekció). A szigorú monotonitás elégséges, és az inverz ugyanolyan irányban monoton.</li>
+    <li>Az $x^2$ a $\intco{0}{\infty}$-en invertálható, inverze $\sqrt{x}$; a $\intoc{-\infty}{0}$-n az inverz $-\sqrt{x}$.</li>
+    <li><strong>Grafikon:</strong> $(a;\,b) \mapsto (b;\,a)$, azaz tükrözés az $y = x$ egyenesre.</li>
+    <li><strong>Képlet:</strong> oldd meg $y = f(x)$-et $x$-re, cserélj betűt, és add meg $D_{f^{-1}} = R_f$-et. Lineáris törtfüggvénynél $f^{-1}(x) = \frac{-dx + b}{cx - a}$; önmaga inverze, ha $a = -d$.</li>
+    <li>$(f \circ g)^{-1} = g^{-1} \circ f^{-1}$: a lépéseket fordított sorrendben kell visszacsinálni.</li>
+    <li><strong>Függvényegyenlet:</strong> helyettesítéssel (például $x \mapsto 1 - x$, $x \mapsto \frac1x$, vagy a belső függvény inverzével) újabb egyenleteket kapunk ugyanazokra a függvényértékekre; az egyikből kifejezett értéket a másikba írva egyismeretlenes egyenletet kapunk. A kapott függvényt mindig ellenőrizni kell, és a megoldás nem mindig egyértelmű.</li>
+  </ul>
+</div>
+
+</main>
+</body>
+</html>

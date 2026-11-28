@@ -1,0 +1,803 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Euler-vonal és Hamilton-kör</title>
+<link rel="stylesheet" href="../../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../vendor/jsxgraph/jsxgraph.css">
+<link rel="stylesheet" href="../../assets/css/main.css">
+<script defer src="../../vendor/katex/katex.min.js"></script>
+<script defer src="../../vendor/katex/contrib/auto-render.min.js"></script>
+<script defer src="../../vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../../curriculum/curriculum.js"></script>
+<script defer src="../../assets/js/app.js"></script>
+</head>
+<body data-lesson="5-kombinatorika-02">
+<main class="lesson">
+
+<h1>Euler-vonal és Hamilton-kör</h1>
+<p class="lead">Mikor rajzolható meg egy gráf egyetlen vonallal úgy, hogy minden élén pontosan egyszer haladjunk át? Erre a kérdésre Euler tétele teljes választ ad: elég a fokszámokat megnézni. Ebben a leckében a tételt be is bizonyítjuk, majd a kérdés „testvérével”, a Hamilton-kör problémájával foglalkozunk (minden <em>csúcson</em> pontosan egyszer áthaladni), amelyre meglepő módon nem ismerünk egyszerű feltételt.</p>
+
+<h2>Miért érdekes?</h2>
+<p>A XVIII. századi Königsberg városát (ma Kalinyingrád) a Pregel folyó négy részre osztotta: az északi és a déli partra, a Kneiphof-szigetre és a két folyóág közötti keleti földnyelvre. A részeket hét híd kötötte össze. A városlakók sokat töprengtek azon, hogy lehet-e olyan sétát tenni, amely <strong>mind a hét hídon pontosan egyszer</strong> halad át.</p>
+
+<figure class="svg">
+  <svg viewBox="0 0 540 250" role="img" aria-label="Bal oldalt Königsberg vázlatos térképe: a folyó, a sziget, a keleti földnyelv és a hét híd. Jobb oldalt a megfelelő gráf négy csúccsal és hét éllel.">
+    <path d="M10,75 H300 V165 H10 Z M42,120 a58,20 0 1,0 116,0 a58,20 0 1,0 -116,0 Z M195,120 L300,92 L300,148 Z" fill="var(--blue)" fill-opacity="0.22" fill-rule="evenodd"/>
+    <g stroke="var(--blue)" stroke-width="1.5" fill="none">
+      <line x1="10" y1="75" x2="300" y2="75"/><line x1="10" y1="165" x2="300" y2="165"/>
+      <ellipse cx="100" cy="120" rx="58" ry="20"/>
+      <polyline points="300,92 195,120 300,148"/>
+    </g>
+    <g stroke="var(--brown)" stroke-width="7" stroke-linecap="butt">
+      <line x1="75" y1="72" x2="75" y2="104"/><line x1="125" y1="72" x2="125" y2="104"/>
+      <line x1="75" y1="136" x2="75" y2="168"/><line x1="125" y1="136" x2="125" y2="168"/>
+      <line x1="154" y1="120" x2="199" y2="120"/>
+      <line x1="255" y1="72" x2="255" y2="106"/><line x1="255" y1="134" x2="255" y2="168"/>
+    </g>
+    <g font-size="18" fill="currentColor" font-style="italic" text-anchor="middle">
+      <text x="185" y="50">A</text><text x="185" y="203">B</text><text x="100" y="126">C</text><text x="272" y="126">D</text>
+    </g>
+    <text x="195" y="92" font-size="12" fill="var(--blue)" text-anchor="middle">Pregel</text>
+    <g stroke="currentColor" stroke-width="2.2" fill="none">
+      <path d="M430,40 Q408,100 350,125"/><path d="M430,40 Q372,65 350,125"/>
+      <path d="M430,210 Q408,150 350,125"/><path d="M430,210 Q372,185 350,125"/>
+      <line x1="350" y1="125" x2="510" y2="125"/><line x1="430" y1="40" x2="510" y2="125"/><line x1="430" y1="210" x2="510" y2="125"/>
+    </g>
+    <g fill="currentColor"><circle cx="430" cy="40" r="6"/><circle cx="430" cy="210" r="6"/><circle cx="350" cy="125" r="6"/><circle cx="510" cy="125" r="6"/></g>
+    <g font-size="18" fill="currentColor" font-style="italic" text-anchor="middle">
+      <text x="430" y="26">A</text><text x="430" y="236">B</text><text x="334" y="131">C</text><text x="527" y="131">D</text>
+    </g>
+  </svg>
+  <figcaption>Königsberg hét hídja (vázlat) és a gráfja. A városrészek a csúcsok, a hidak az élek. A fokszámok: $d(A) = 3$, $d(B) = 3$, $d(C) = 5$, $d(D) = 3$.</figcaption>
+</figure>
+
+<p>Leonhard Euler 1736-ban észrevette, hogy a kérdésben a hidak hossza, a házak elhelyezkedése, sőt a városrészek alakja sem számít: csak az, hogy <strong>melyik híd melyik két városrészt köti össze</strong>. Ez a gondolat a gráfelmélet kezdete. Hasonló kérdések ma is előkerülnek:</p>
+<ul>
+  <li><strong>Utcaseprés.</strong> Egy seprőgépnek a kerület minden utcáján végig kell mennie, majd vissza kell térnie a telepre. Megoldható-e, hogy egyetlen utcán se menjen kétszer? Ha nem, mekkora a legrövidebb útvonal?</li>
+  <li><strong>Körutazás.</strong> Egy turista öt várost szeretne meglátogatni, mindegyiket egyszer, és a végén hazaérni. Melyik sorrendben utazzon, hogy a legkevesebbet kelljen mennie?</li>
+</ul>
+<p>Az első kérdésben az <em>éleket</em> kell egyszer bejárni, a másodikban a <em>csúcsokat</em>. A két feladat nagyon hasonlónak tűnik, a matematikai helyzetük mégis egészen más. Az elsőre egy szép tétel teljes választ ad, a másodikra máig nem ismerünk egyszerű választ.</p>
+
+<h2>Multigráfok és vonalak</h2>
+<p>Königsberg gráfjában az $A$ és a $C$ csúcs között két él fut, mert két híd is összeköti őket. A korábbi leckékben ezt nem engedtük meg, ezért kissé bővítjük a gráf fogalmát.</p>
+
+<div class="box def" data-title="multigráf">
+  <p>A <strong>multigráf</strong> olyan gráf, amelyben két csúcs között <em>több</em> él is futhat. Ezeket <strong>párhuzamos éleknek</strong> nevezzük. Hurokél, azaz egy csúcsból önmagába visszatérő él, továbbra sem lehet. Egy csúcs <strong>fokszáma</strong>, $d(v)$, a rá illeszkedő élek száma, a párhuzamos éleket külön-külön számolva.</p>
+</div>
+
+<p>A kézfogás-lemma (a fokszámok összege az élek számának kétszerese) multigráfban is igaz, mert minden él (a párhuzamosak is) pontosan két csúcs fokszámához ad $1$-et. Ezért a páratlan fokú csúcsok száma multigráfban is páros. Multigráfban a séta leírásakor a csúcsok mellett az éleket is meg kell adni ($v_0, e_1, v_1, e_2, \ldots, e_k, v_k$, ahol $e_i$ a $v_{i-1}$ és $v_i$ csúcsot összekötő él), mert két csúcs között több él is lehet. Az összefüggőség és a „sétából út” lemma változatlanul érvényes. Ebben a leckében a <em>gráf</em> szó, ha mást nem mondunk, multigráfot is jelenthet. A Hamilton-köröknél viszont a párhuzamos éleknek nincs szerepe, ott egyszerű gráfokról lesz szó.</p>
+
+<div class="box def" data-title="vonal">
+  <p>A <strong>vonal</strong> olyan séta, amelyben minden él legfeljebb egyszer szerepel. (Csúcs ismétlődhet!) A vonal <strong>zárt</strong>, ha a kezdőpontja és a végpontja azonos, egyébként <strong>nyílt</strong>.</p>
+</div>
+
+<div class="box def" data-title="Euler-vonal">
+  <p>Egy gráf <strong>Euler-vonala</strong> olyan vonal, amely a gráf <em>minden</em> élét tartalmazza, vagyis minden élen pontosan egyszer halad át. Ha ez a vonal zárt, <strong>zárt Euler-vonalnak</strong>, ha nyílt, <strong>nyílt Euler-vonalnak</strong> nevezzük.</p>
+</div>
+
+<p>A „megrajzolható egy vonallal” kifejezés tehát pontosan azt jelenti, hogy a gráfnak van (zárt vagy nyílt) Euler-vonala. A königsbergi kérdés: van-e a fenti gráfnak Euler-vonala?</p>
+
+<div class="box note">
+  <p><strong>Út, kör, vonal.</strong> Az útban a csúcsok sem ismétlődhetnek, a vonalban csak az élek nem. Minden út vonal, de nem minden vonal út: az $A, C, B, D, C, A$ séta (amely $A$ és $C$ között a két különböző hídon halad) egy zárt vonal, és a $C$ csúcson kétszer halad át. Egy zárt vonalat bármelyik csúcsától kezdve újra felírhatunk. Ha $v_0, e_1, v_1, \ldots, e_k, v_k = v_0$ zárt vonal, és $z = v_i$, akkor $v_i, e_{i+1}, \ldots, e_k, v_0, e_1, \ldots, e_i, v_i$ ugyanezeket az éleket járja be, és $z$-ben kezdődik és végződik. Ezt a „körbeforgatást” a bizonyításban fel fogjuk használni.</p>
+</div>
+
+<h2>Königsberg hét hídja</h2>
+<p>Euler érvelésének lényege egyetlen megfigyelés: ha egy vonal áthalad egy csúcson, akkor egy élen megérkezik, és egy <em>másik</em> élen távozik. Az áthaladások tehát párosával használják el a csúcs éleit. Mondjuk ki ezt pontosan!</p>
+
+<div class="box lemma" data-title="be–ki lemma">
+  <p>Legyen $L$ egy vonal, és egy $v$ csúcsra jelölje $\ell(v)$ az $L$ azon éleinek számát, amelyeknek $v$ a végpontja.</p>
+  <ul>
+    <li>Ha $L$ zárt, akkor $\ell(v)$ minden csúcsra páros.</li>
+    <li>Ha $L$ nyílt, $u$-ban kezdődik és $w$-ben végződik ($u \ne w$), akkor $\ell(u)$ és $\ell(w)$ páratlan, minden más csúcsra $\ell(v)$ páros.</li>
+  </ul>
+</div>
+<div class="box proof">
+  <p>Legyen $L$: $v_0, e_1, v_1, e_2, \ldots, e_k, v_k$. Az $e_j$ él végpontjai $v_{j-1}$ és $v_j$; ez két különböző csúcs, mert hurokél nincs. Ezért a $v$-re illeszkedő $L$-éleket úgy is megszámolhatjuk, hogy végigmegyünk a sorozat azon helyein, ahol $v$ áll, és mindegyik helyen megnézzük, hány él csatlakozik oda. Ha $v_i = v$, akkor</p>
+  <ul>
+    <li>$0 \lt i \lt k$ esetén két él csatlakozik $v$-hez: $e_i$ (érkezés) és $e_{i+1}$ (távozás);</li>
+    <li>$i = 0$ esetén csak $e_1$, $i = k$ esetén csak $e_k$.</li>
+  </ul>
+  <p>Mivel $L$-ben minden él különböző, és egy él két végpontja különböző csúcs, a $v$-re illeszkedő $L$-élek mindegyikét pontosan egyszer számoljuk. Így $\ell(v)$ a $v$ belső előfordulásainál kettesével, a kezdő- és a végpontnál egyesével gyűlik. Ha $L$ zárt, akkor $v_0 = v_k$, és a két „egyes” ugyanahhoz a csúcshoz kerül, tehát minden $\ell(v)$ páros. Ha $L$ nyílt, akkor a két „egyes” két különböző csúcshoz, $u = v_0$-hoz és $w = v_k$-hoz kerül, ezért éppen ezek páratlanok.</p>
+</div>
+
+<p>Egy Euler-vonal minden élt tartalmaz, ezért rá $\ell(v) = d(v)$ minden csúcsra. A lemmából azonnal kapjuk:</p>
+<div class="box cor" data-title="a fokszámok mint akadály">
+  <p>Ha egy gráfnak van zárt Euler-vonala, akkor minden csúcsa páros fokú. Ha nyílt Euler-vonala van, akkor pontosan két páratlan fokú csúcsa van, és a vonal az egyikben kezdődik, a másikban végződik. Ha tehát egy gráfnak kettőnél több páratlan fokú csúcsa van, akkor nincs Euler-vonala.</p>
+</div>
+
+<div class="box example" data-title="Königsberg">
+  <p>A königsbergi gráf fokszámai $3, 3, 5, 3$: mind a <strong>négy</strong> csúcs páratlan fokú. Ezért nincs Euler-vonala, vagyis a hét hídon nem lehet úgy végigsétálni, hogy mindegyiken pontosan egyszer menjünk át. Ez akkor is így van, ha nem kell visszaérnünk a kiindulópontba.</p>
+  <p>Mi történne egy nyolcadik híddal? Ha a sziget ($C$) és a keleti földnyelv ($D$) közé még egy hidat építenénk, a fokszámok $3, 3, 6, 4$ lennének. Ekkor csak két páratlan fokú csúcs maradna ($A$ és $B$), és látni fogjuk, hogy így már létezik séta, amely az északi parton kezdődik, és a déli parton ér véget (vagy fordítva).</p>
+</div>
+
+<p>Eddig csak azt láttuk be, hogy a páratlan fokú csúcsok <em>akadályt</em> jelentenek. A tétel igazi tartalma a megfordítás: ha nincs ilyen akadály, és a gráf egy darabból áll, akkor az Euler-vonal <strong>mindig</strong> létezik.</p>
+
+<h2>Euler tétele</h2>
+<div class="box thm" data-title="Euler-féle gráftétel">
+  <p>Legyen $G$ olyan (multi)gráf, amelynek nincs nulladfokú csúcsa. $G$-nek akkor és csak akkor van zárt Euler-vonala, ha $G$ összefüggő, és minden csúcsának foka páros.</p>
+</div>
+
+<p>A nulladfokú (más néven izolált) csúcsokat azért zárjuk ki, mert ezeken nem fut él, így a rajzolás szempontjából érdektelenek, az összefüggőséget viszont elrontanák. Ha egy gráfnak vannak ilyen csúcsai, egyszerűen elhagyjuk őket, és a többire alkalmazzuk a tételt.</p>
+
+<div class="box proof">
+  <p><strong>Szükségesség.</strong> Tegyük fel, hogy $G$-nek van egy $L$ zárt Euler-vonala. A páros fokszámok a be–ki lemmából következnek, hiszen $\ell(v) = d(v)$. Az összefüggőséghez legyen $x$ és $y$ a $G$ két csúcsa. Mindkettőre illeszkedik él, mert nincs nulladfokú csúcs, és ezek az élek $L$-ben vannak, tehát $x$ és $y$ is előfordul $L$-ben. Az $L$ sorozatnak az $x$ egyik előfordulásától az $y$ egyik előfordulásáig tartó (vagy ha $y$ van előbb, a fordított irányban felírt) darabja $x$-ből $y$-ba vezető séta. A „sétából út” lemma szerint ekkor $x$ és $y$ között út is vezet. Tehát $G$ összefüggő.</p>
+  <p><strong>Elégségesség.</strong> Tegyük fel, hogy $G$ összefüggő, és minden foka páros. $G$-nek van éle, és egy vonal legfeljebb annyi élből állhat, ahány éle $G$-nek van. Ezért a $G$-beli vonalak között van <strong>leghosszabb</strong>, azaz a legtöbb élt tartalmazó. Legyen $L$ egy ilyen, $u$-ban kezdődjön és $w$-ben végződjön. Két lépésben megmutatjuk, hogy $L$ zárt Euler-vonal.</p>
+  <p><em>1. lépés: $L$ zárt.</em> Indirekt: tegyük fel, hogy $u \ne w$. A be–ki lemma szerint $\ell(w)$ páratlan, $d(w)$ viszont páros, így $\ell(w) \lt d(w)$. Van tehát egy $w$-re illeszkedő $f$ él, amely nincs $L$-ben. Ha $L$-et $f$-fel folytatjuk, olyan vonalat kapunk, amely egy éllel hosszabb, mint $L$. Ez ellentmond annak, hogy $L$ leghosszabb. Tehát $u = w$, vagyis $L$ zárt.</p>
+  <p><em>2. lépés: $L$ minden élt tartalmaz.</em> Indirekt: tegyük fel, hogy az $xy$ él nincs $L$-ben. Először keresünk egy olyan, $L$-en kívüli élt, amelynek egyik végpontja $L$-en van. Ha $x$ az $L$-en van, ilyen maga az $xy$. Ha nincs, akkor vegyünk egy $x$-ből $u$-ba vezető $x = w_0, w_1, \ldots, w_m = u$ utat (ilyen van, mert $G$ összefüggő), és legyen $j$ a legkisebb olyan index, amelyre $w_j$ az $L$-en van ($j \ge 1$, mert $w_0 = x$ nincs $L$-en). A $w_{j-1}w_j$ él nincs $L$-ben, hiszen $L$ éleinek mindkét végpontja $L$-en van, $w_{j-1}$ pedig nincs rajta.</p>
+  <p>Van tehát egy $L$-en kívüli $f = zt$ él, amelyre $z$ az $L$ egyik csúcsa. Forgassuk körbe a zárt $L$ vonalat úgy, hogy $z$-ben kezdődjön és végződjön, majd folytassuk az $f$ éllel $t$-be. Az eredmény vonal, mert $f$ nem volt $L$-ben, és egy éllel hosszabb $L$-nél. Ez ismét ellentmondás. Tehát $L$ a $G$ minden élét tartalmazza, azaz zárt Euler-vonal.</p>
+</div>
+
+<figure class="svg">
+  <svg viewBox="0 0 540 210" role="img" aria-label="Két részábra. Bal: egy nyílt vonal, amely a w csúcsban ér véget; w-nél három vonalél és egy szaggatott, be nem járt él van. Jobb: egy zárt vonal (ötszög) és egy z csúcsából kiinduló, a vonalon kívüli él.">
+    <text x="12" y="24" font-size="15" fill="var(--fg-muted)">(1)</text>
+    <g stroke="var(--blue)" stroke-width="3" fill="none" stroke-linecap="round">
+      <polyline points="30,175 85,115 165,95 220,155 135,180 165,95"/>
+    </g>
+    <line x1="165" y1="95" x2="235" y2="40" stroke="var(--orange)" stroke-width="3" stroke-dasharray="7 5"/>
+    <g fill="currentColor"><circle cx="30" cy="175" r="5"/><circle cx="85" cy="115" r="5"/><circle cx="165" cy="95" r="6"/><circle cx="220" cy="155" r="5"/><circle cx="135" cy="180" r="5"/><circle cx="235" cy="40" r="5"/></g>
+    <g font-size="17" fill="currentColor" font-style="italic">
+      <text x="14" y="196">u</text><text x="146" y="86">w</text><text x="244" y="44">t</text>
+    </g>
+    <text x="212" y="80" font-size="16" fill="var(--orange)" font-style="italic">f</text>
+    <text x="44" y="207" font-size="19" fill="var(--fg-muted)">ℓ(w) = 3, d(w) páros</text>
+    <text x="292" y="24" font-size="15" fill="var(--fg-muted)">(2)</text>
+    <polygon points="390,45 455,92 430,168 350,168 325,92" fill="var(--blue)" fill-opacity="0.08" stroke="var(--blue)" stroke-width="3"/>
+    <line x1="455" y1="92" x2="525" y2="55" stroke="var(--orange)" stroke-width="3" stroke-dasharray="7 5"/>
+    <g fill="currentColor"><circle cx="390" cy="45" r="5"/><circle cx="455" cy="92" r="6"/><circle cx="430" cy="168" r="5"/><circle cx="350" cy="168" r="5"/><circle cx="325" cy="92" r="5"/><circle cx="525" cy="55" r="5"/></g>
+    <g font-size="17" fill="currentColor" font-style="italic">
+      <text x="452" y="116">z</text><text x="518" y="44">t</text>
+    </g>
+    <text x="482" y="62" font-size="16" fill="var(--orange)" font-style="italic">f</text>
+    <text x="390" y="116" font-size="17" fill="var(--blue)" font-style="italic" text-anchor="middle">L</text>
+    <text x="320" y="205" font-size="19" fill="var(--fg-muted)">z-ből: L, majd f</text>
+  </svg>
+  <figcaption>A bizonyítás két lépése. (1) Ha a leghosszabb $L$ vonal nem zárt, a végpontjánál „felesleges” él marad, amellyel folytatható. (2) Ha zárt, de egy él kimaradt, akkor van egy $L$-hez csatlakozó kimaradt $f$ él. $L$-et $z$-ből körbejárva, majd $f$-en továbbmenve hosszabb vonalat kapunk.</figcaption>
+</figure>
+
+<div class="box note">
+  <p><strong>Miért a leghosszabb vonal?</strong> Ez a szélsőséges elem módszere: a sok lehetséges vonal közül azt vizsgáljuk, amelyik valamilyen szempontból a „legjobb”, és megmutatjuk, hogy ha nem volna Euler-vonal, akkor még jobbat is találnánk. Ugyanezzel az ötlettel láttuk be korábban, hogy minden fának van levele (egy leghosszabb út végpontja). A bizonyítás itt csak a létezést mutatja meg, az Euler-vonalat nem építi fel. Hogy hogyan lehet ténylegesen meg is találni, azt alább látjuk.</p>
+</div>
+
+<h2>Nyílt Euler-vonal</h2>
+<div class="box thm" data-title="nyílt Euler-vonal">
+  <p>Legyen $G$ nulladfokú csúcs nélküli (multi)gráf. $G$-nek akkor és csak akkor van nyílt Euler-vonala, ha $G$ összefüggő, és pontosan két páratlan fokú csúcsa van. Ekkor minden nyílt Euler-vonal az egyik páratlan fokú csúcsban kezdődik, és a másikban végződik.</p>
+</div>
+<div class="box proof">
+  <p><strong>Szükségesség.</strong> Az összefüggőség ugyanúgy következik, mint a zárt esetben. A be–ki lemma szerint a nyílt Euler-vonal $u$ kezdőpontja és $w$ végpontja páratlan fokú, minden más csúcs páros fokú. Ebből a kezdő- és a végpontra vonatkozó állítás is adódik.</p>
+  <p><strong>Elégségesség.</strong> Legyen a két páratlan fokú csúcs $u$ és $w$. Vegyünk fel egy új $s$ csúcsot, és kössük össze $u$-val és $w$-vel is. Az így kapott $G^*$ gráfban $u$ és $w$ foka eggyel nőtt, tehát páros lett, $s$ foka $2$, a többi fokszám nem változott. $G^*$ összefüggő, és nincs nulladfokú csúcsa, így Euler tétele szerint van zárt Euler-vonala. Forgassuk körbe úgy, hogy $s$-ben kezdődjön. Mivel $s$-nek csak két éle van, ez a vonal $s, u, \ldots, w, s$ vagy $s, w, \ldots, u, s$ alakú. Hagyjuk el az elejéről és a végéről $s$-et a két élével együtt. Ami marad, az a $G$ minden élét pontosan egyszer bejáró, $u$ és $w$ között haladó vonal, vagyis nyílt Euler-vonal.</p>
+</div>
+
+<p>Az új csúcs ötlete tovább is vihető. Ha $2k$ páratlan fokú csúcs van, akkor egy új csúcsot mindegyikkel összekötünk, és a kapott zárt Euler-vonalat ennél az új csúcsnál „feldaraboljuk”.</p>
+
+<div class="box cor" data-title="hány vonal kell?">
+  <p>Ha egy összefüggő (multi)gráfnak $2k \ge 2$ páratlan fokú csúcsa van, akkor az élei $k$ darab vonalra bonthatók (minden él pontosan egy vonalban szerepel), és ennél kevesebb vonal nem elég. A $k$ vonal végpontjai éppen a $2k$ páratlan fokú csúcs, mindegyik egyszer.</p>
+</div>
+<div class="box proof">
+  <p><strong>Kevesebb nem elég.</strong> Tegyük fel, hogy az élek $m$ vonalra bonthatók. Egy $v$ csúcs foka a vonalak $\ell(v)$ értékeinek összege. Ha $d(v)$ páratlan, akkor valamelyik vonalra $\ell(v)$ páratlan, és a be–ki lemma szerint ekkor $v$ ennek a nyílt vonalnak a kezdő- vagy végpontja. Mind a $2k$ páratlan fokú csúcs tehát valamelyik vonal végpontja, az $m$ vonalnak pedig legfeljebb $2m$ végpontja van. Így $2k \le 2m$, azaz $m \ge k$.</p>
+  <p><strong>$k$ vonal elég.</strong> Vegyünk fel egy új $s$ csúcsot, és kössük össze mind a $2k$ páratlan fokú csúccsal. Ekkor minden fok páros ($s$ foka $2k$), a gráf összefüggő, tehát van zárt Euler-vonala. Ez $s$-en $k$-szor halad át. Ha $s$ előfordulásainál szétvágjuk, és az $s$-hez csatlakozó éleket elhagyjuk, $k$ darab $G$-beli vonalat kapunk, amelyek együtt minden $G$-beli élt pontosan egyszer tartalmaznak. Minden darab $s$ két különböző szomszédja között halad (két különböző élen hagyjuk el $s$-et és érkezünk vissza, és $s$ minden szomszédjához csak egy él vezet), így a végpontjai páratlan fokú csúcsok, és mindegyik páratlan fokú csúcs pontosan egy darabnak végpontja.</p>
+</div>
+
+<div class="box method" data-title="egy vonallal? – döntés a fokszámokból">
+  <p>Hagyjuk el a nulladfokú csúcsokat, és ellenőrizzük, hogy a gráf összefüggő-e. Ha nem, akkor egy vonal biztosan nem elég (a különböző komponensek éleit nem kötheti össze vonal). Ha összefüggő, számoljuk meg a páratlan fokú csúcsokat:</p>
+  <table class="compact">
+    <thead><tr><th>páratlan fokú csúcsok</th><th>mi igaz?</th></tr></thead>
+    <tbody>
+      <tr><td>$0$</td><td>van zárt Euler-vonal, bármelyik csúcsból indulhatunk</td></tr>
+      <tr><td>$2$</td><td>van nyílt Euler-vonal, de csak a két páratlan fokú csúcs egyikéből indulhatunk</td></tr>
+      <tr><td>$2k \ge 4$</td><td>nincs Euler-vonal; pontosan $k$ vonal kell (a ceruzát ${(k-1)}$-szer kell felemelni)</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<h2>Hogyan találjunk Euler-vonalat?</h2>
+<p>A bizonyítás második lépése egy eljárást is sugall: ha egy zárt vonalból kimaradtak élek, egy közös csúcsnál „befűzhetünk” még egy zárt vonalat.</p>
+
+<div class="box method" data-title="összefűzéses eljárás">
+  <ol>
+    <li>Induljunk el egy tetszőleges csúcsból, és haladjunk mindig egy még be nem járt élen, amíg el nem akadunk. Ha minden fok páros, csak a kiindulási csúcsban akadhatunk el: bármely más csúcsba a be–ki lemma szerint páratlan sok bejárt él vezet, ezért onnan még vezet szabad él. Így egy zárt vonalat kapunk.</li>
+    <li>Ha maradt be nem járt él, keressünk az eddigi vonalon egy olyan csúcsot, amelyből még indul be nem járt él (összefüggő gráfban ilyen van, lásd a bizonyítást). Innen indulva járjunk be ugyanígy egy új zárt vonalat a szabad éleken. A maradék gráfban is minden fok páros, mert egy zárt vonal minden csúcs fokát páros számmal csökkenti.</li>
+    <li>Fűzzük be az új vonalat a régibe ennél a közös csúcsnál, és folytassuk, amíg el nem fogynak az élek.</li>
+  </ol>
+</div>
+
+<div class="box example" data-title="az oktaéder gráfja">
+  <p>Az oktaéder gráfját (az élvázát: csúcsait és éleit) síkba rajzolva egy külső $ABC$ és egy belső $DEF$ háromszöget kapunk. A belső csúcsok közül $D$ az $A$-val, $E$ a $B$-vel, $F$ a $C$-vel szemben van, és minden csúcs a vele szemközti kivételével mind a négy másikkal össze van kötve (lásd az alábbi interaktív ábra „Oktaéder” gráfját). A $12$ él: $AB,\allowbreak\ BC,\allowbreak\ CA,\allowbreak\ DE,\allowbreak\ EF,\allowbreak\ FD,\allowbreak\ AE,\allowbreak\ AF,\allowbreak\ BD,\allowbreak\ BF,\allowbreak\ CD,\allowbreak\ CE$. Minden csúcs negyedfokú, a gráf összefüggő, tehát van zárt Euler-vonal. Keressünk egyet!</p>
+  <p><strong>1. kör.</strong> $A$-ból indulva: $A, B, C, A$. Itt még nem akadtunk el, mert $A$-nak maradt két szabad éle: tovább $E, F, A$. Most már $A$ minden éle elfogyott. Az első zárt vonal: $A, B, C, A, E, F, A$ ($6$ él).</p>
+  <p><strong>2. kör.</strong> Szabadon maradt: $BD, BF, CD, CE, DE, DF$. A vonal $B$ csúcsából még indul szabad él. Innen: $B, D, C, E, D, F, B$. Ez éppen a maradék $6$ él.</p>
+  <p><strong>Összefűzés.</strong> Az első vonalban $B$-hez érve beiktatjuk a második kört:
+  $$\begin{gathered} A,\ \underline{B,\ D,\ C,\ E,\ D,\ F,\ B},\ C, \\ A,\ E,\ F,\ A. \end{gathered}$$
+  Ez $12$ élből áll, és mindegyik él pontosan egyszer szerepel benne: zárt Euler-vonal. ✓</p>
+</div>
+
+<div class="box warn">
+  <p><strong>Vigyázat a „vakon” haladással!</strong> Ha két páratlan fokú csúcs van, és rossz helyről indulunk, akkor biztosan elakadunk. De jó kezdőpontból indulva is elakadhatunk, ha meggondolatlanul választunk élt. Például ha egy olyan élen megyünk át, amelynek elhagyásával a még be nem járt élek két részre szakadnak, az egyik részbe már nem tudunk visszajutni. Ezért kell a fenti összefűzés vagy legalább némi előrelátás. Jól bevált szabály, hogy ilyen „hídon” csak akkor menjünk át, ha nincs más választásunk.</p>
+</div>
+
+<p>Próbáld ki! Az ábrán kattints egy csúcsra (ott kezdesz), majd mindig egy szomszédos csúcsra, amelyhez még be nem járt él vezet. Königsbergben hiába próbálkozol, a „$+1$ híd” változatban viszont csak a megfelelő csúcsból indulva sikerülhet.</p>
+
+<figure class="geo" data-bbox="-4.4,4.9,4.4,-4.7" data-hint="Kattints egy csúcsra a kezdéshez, aztán mindig egy szomszédos csúcsra. Felül választhatsz gráfot.">
+  <script type="text/geo">
+    const W = b.canvasWidth, narrow = W < 480, fs = narrow ? 12 : 15;
+    const T = {fixed: true, highlight: false};
+    const xmin = -4.4, xmax = 4.4, u = 8.8 / W;
+    const r3 = 3.1, r1 = 1.15, cy = 0.15;
+    const pt = (r, deg) => [r * Math.cos(deg * Math.PI / 180), cy + r * Math.sin(deg * Math.PI / 180)];
+    const KV = [[0, 2.55], [0, -2.45], [-2.8, 0.05], [2.8, 0.05]];
+    const KE = [[0, 2, 0.5], [0, 2, -0.5], [1, 2, -0.5], [1, 2, 0.5], [2, 3, 0], [0, 3, 0], [1, 3, 0]];
+    const shapes = [
+      {label: 'Königsberg', N: 'ABCD', V: KV, E: KE},
+      {label: '+1 híd', N: 'ABCD', V: KV, E: [...KE.slice(0, 4), [2, 3, 0.45], [2, 3, -0.45], [0, 3, 0], [1, 3, 0]]},
+      {label: 'Oktaéder', N: 'ABCDEF', V: [pt(r3, 90), pt(r3, 210), pt(r3, 330), pt(r1, 270), pt(r1, 30), pt(r1, 150)],
+       E: [[0, 1], [1, 2], [2, 0], [3, 4], [4, 5], [5, 3], [0, 4], [0, 5], [1, 3], [1, 5], [2, 3], [2, 4]]},
+      {label: 'Utcák', N: 'PQRSTU', V: [[-3, 1.9], [0, 1.9], [3, 1.9], [-3, -1.8], [0, -1.8], [3, -1.8]],
+       E: [[0, 1], [1, 2], [3, 4], [4, 5], [0, 3], [1, 4], [2, 5]]},
+    ];
+    let sh = shapes[0], used = [], dir = [], order = [], cur = -1, first = -1, showDeg = false, msg = '';
+    let objs = [];
+    const deg = (i) => sh.E.filter(([p, q]) => p === i || q === i).length;
+    const free = (i) => sh.E.some(([p, q], k) => !used[k] && (p === i || q === i));
+    const bz = (s, k, t) => {
+      const [p, q] = s.E[k], bend = s.E[k][2] || 0, A = s.V[p], B = s.V[q];
+      const dx = B[0] - A[0], dy = B[1] - A[1], L = Math.hypot(dx, dy), nx = -dy / L, ny = dx / L;
+      const M = [(A[0] + B[0]) / 2 + 2 * bend * nx, (A[1] + B[1]) / 2 + 2 * bend * ny];
+      const w0 = (1 - t) * (1 - t), w1 = 2 * t * (1 - t), w2 = t * t;
+      return [w0 * A[0] + w1 * M[0] + w2 * B[0], w0 * A[1] + w1 * M[1] + w2 * B[1], nx, ny];
+    };
+    const paint = () => {
+      sh._seg.forEach((sg, k) => sg.setAttribute({strokeColor: used[k] ? C.blue : C.gray, strokeWidth: used[k] ? 4.5 : 2.5, dash: used[k] ? 0 : 2}));
+      sh._pt.forEach((p, i) => p.setAttribute({fillColor: i === cur ? C.orange : C.fg, strokeColor: i === cur ? C.orange : C.fg, size: i === cur ? (narrow ? 8 : 10) : (narrow ? 5 : 7)}));
+      b.update();
+    };
+    const click = (i) => {
+      if (order.length === sh.E.length) return;
+      if (cur === -1) { cur = first = i; msg = 'Haladj: kattints egy szomszédra!'; paint(); return; }
+      const k = sh.E.findIndex(([p, q], k2) => !used[k2] && ((p === cur && q === i) || (q === cur && p === i)));
+      if (k < 0) { msg = 'Oda nem vezet szabad él.'; b.update(); return; }
+      used[k] = true; dir[k] = cur; order.push(k); cur = i;
+      if (order.length === sh.E.length) msg = cur === first ? 'Kész! Zárt Euler-vonal.' : 'Kész! Nyílt Euler-vonal.';
+      else if (!free(cur)) msg = 'Elakadtál. Kezdd újra!';
+      else msg = 'Haladj: kattints egy szomszédra!';
+      paint();
+    };
+    const build = (s) => {
+      for (const o of objs.slice().reverse()) b.removeObject(o);
+      objs = []; sh = s; used = s.E.map(() => false); dir = s.E.map(() => -1); order = []; cur = first = -1;
+      msg = 'Kattints egy csúcsra: ott kezdesz.';
+      sh._seg = s.E.map((e, k) => b.create('curve', [(t) => bz(s, k, t)[0], (t) => bz(s, k, t)[1], 0, 1], {...T, strokeColor: C.gray, strokeWidth: 2.5, dash: 2}));
+      sh._pt = s.V.map((v) => b.create('point', v, {...T, name: '', size: narrow ? 5 : 7, showInfobox: false, fillColor: C.fg, strokeColor: C.fg}));
+      objs.push(...sh._seg, ...sh._pt);
+      s.E.forEach(([p, q], k) => {
+        const sg = (s.E[k][2] || 0) < 0 ? -1 : 1;
+        const pos = (c) => { const P = bz(s, k, dir[k] === q ? 0.64 : 0.36); return P[c] + sg * P[c + 2] * 0.3; };
+        objs.push(b.create('text', [() => pos(0), () => pos(1), () => (used[k] ? String(order.indexOf(k) + 1) : '')],
+          {...T, anchorX: 'middle', anchorY: 'middle', fontSize: fs, strokeColor: C.blue, cssStyle: 'font-weight:700;pointer-events:none'}));
+      });
+      const cx = s.V.reduce((a, v) => a + v[0], 0) / s.V.length, cyy = s.V.reduce((a, v) => a + v[1], 0) / s.V.length;
+      s.V.forEach((v, i) => {
+        let lx = v[0] - cx, ly = v[1] - cyy, l = Math.hypot(lx, ly);
+        if (l < 0.01) { lx = 0.7; ly = 0.7; l = 1; }
+        const ux = lx / l, uy = ly / l, side = ux > 0.3 ? 'left' : (ux < -0.3 ? 'right' : 'middle');
+        objs.push(b.create('text', [v[0] + ux * 0.36, v[1] + uy * 0.42, () => s.N[i] + (showDeg ? ' (' + deg(i) + ')' : '')],
+          {...T, anchorX: side, anchorY: 'middle', fontSize: fs + 1, cssStyle: 'font-style:italic;pointer-events:none',
+           strokeColor: () => (showDeg && deg(i) % 2 ? C.red : C.fg)}));
+      });
+      sh._pt.forEach((p, i) => p.on('down', () => click(i)));
+      paint();
+    };
+    let x = xmin + 0.12, y = 4.5;
+    const mk = (label, fn, row0) => {
+      const e = b.create('button', [x, y, label, fn], {fixed: true, fontSize: fs, anchorY: 'middle'});
+      e.rendNodeButton.className = 'btn';
+      let w = (e.rendNodeButton.offsetWidth || label.length * 9 + 26) * u;
+      if (x + w > xmax - 0.05 && x > xmin + 0.2) { x = xmin + 0.12; y -= 0.62; e.setPosition(JXG.COORDS_BY_USER, [x, y]); }
+      x += w + 8 * u;
+      return e;
+    };
+    shapes.forEach((s) => mk(s.label, () => build(s)));
+    x = xmin + 0.12; y = -3.3;
+    mk('Újra', () => build(sh));
+    mk('Fokszámok', () => { showDeg = !showDeg; b.update(); });
+    b.create('text', [xmin + 0.15, -3.95, () => msg], {...T, anchorY: 'middle', fontSize: fs + 1,
+      strokeColor: () => (order.length === sh.E.length ? C.green : msg.startsWith('Elakadtál') || msg.startsWith('Oda') ? C.red : C.fg)});
+    b.create('text', [xmin + 0.15, -4.45, () => 'Bejárt élek: ' + order.length + ' / ' + sh.E.length +
+      (order.length === sh.E.length ? '  (' + sh.N[first] + ' → ' + sh.N[cur] + ')' : '')], {...T, anchorY: 'middle', fontSize: fs + 1, strokeColor: C.muted});
+    build(shapes[0]);
+  </script>
+  <figcaption>Euler-vonal keresése. A bejárt élek kékek, és megkapják a sorszámukat; a narancssárga pont az aktuális csúcs. A „Fokszámok” gomb kiírja a fokszámokat (a páratlanokat pirossal). A „$+1$ híd” gráfban a $C$ és $D$ között egy nyolcadik híd is van.</figcaption>
+</figure>
+
+<h2>Kidolgozott példák</h2>
+
+<div class="box example" data-title="melyik teljes gráf rajzolható meg egy vonallal?">
+  <p><strong>Feladat.</strong> Melyik $n \ge 2$ esetén van a $K_n$ teljes gráfnak zárt, illetve nyílt Euler-vonala?</p>
+  <p><strong>Megoldás.</strong> $K_n$ összefüggő, és minden csúcsának foka $n-1$. Zárt Euler-vonal tehát pontosan akkor van, ha $n-1$ páros, azaz $n$ páratlan. Ha $n$ páros, akkor mind az $n$ csúcs páratlan fokú. Nyílt Euler-vonalhoz pontosan két páratlan fokú csúcs kellene, vagyis $n = 2$: a $K_2$ egyetlen él, amely valóban nyílt Euler-vonal. Például a $K_4$-nek ($4$ páratlan fokú csúcs) egyik fajta Euler-vonala sincs, a $K_6$-ot pedig ($6$ páratlan fokú csúcs) legalább $3$ vonallal lehet megrajzolni.</p>
+  <p><strong>Mire figyeljünk?</strong> A „minden fok páros” és a „pontosan két páratlan” feltétel mellett az összefüggőséget is ellenőrizni kell. Itt ez nyilvánvaló, de két különálló háromszög esetén minden fok páros, mégsem rajzolható meg az ábra egy vonallal.</p>
+</div>
+
+<div class="box example" data-title="utcaseprés két páratlan fokú csúccsal">
+  <p><strong>Feladat.</strong> Az ábrán egy városrész utcahálózata látható, az utcák hossza száz méterben van megadva. A seprőgép a $P$ csomópontnál álló telepről indul, minden utcát legalább egyszer végig kell söpörnie, és vissza kell térnie. Legalább mekkora utat tesz meg?</p>
+  <figure class="svg small">
+    <svg viewBox="0 0 420 215" role="img" aria-label="Utcahálózat: felső sor P, Q, R, alsó sor S, T, U. Utcák: PQ 4, QR 3, ST 4, TU 3, PS 6, QT 9, RU 2. Q és T páratlan fokú. Narancssárga szaggatott vonal jelöli a kétszer bejárt Q–R–U–T szakaszt.">
+      <g stroke="currentColor" stroke-width="2.5">
+        <line x1="40" y1="40" x2="380" y2="40"/><line x1="40" y1="170" x2="380" y2="170"/>
+        <line x1="40" y1="40" x2="40" y2="170"/><line x1="210" y1="40" x2="210" y2="170"/><line x1="380" y1="40" x2="380" y2="170"/>
+      </g>
+      <polyline points="215,50 370,50 370,160 215,160" fill="none" stroke="var(--orange)" stroke-width="3" stroke-dasharray="8 5"/>
+      <g fill="currentColor"><circle cx="40" cy="40" r="6"/><circle cx="380" cy="40" r="6"/><circle cx="40" cy="170" r="6"/><circle cx="380" cy="170" r="6"/></g>
+      <g fill="var(--red)"><circle cx="210" cy="40" r="7"/><circle cx="210" cy="170" r="7"/></g>
+      <g font-size="17" font-style="italic" fill="currentColor">
+        <text x="22" y="30">P</text><text x="204" y="26">Q</text><text x="388" y="30">R</text>
+        <text x="20" y="194">S</text><text x="204" y="200">T</text><text x="388" y="194">U</text>
+      </g>
+      <g font-size="15" fill="var(--fg-muted)" text-anchor="middle">
+        <text x="125" y="32">4</text><text x="295" y="32">3</text><text x="125" y="190">4</text><text x="295" y="190">3</text>
+        <text x="28" y="110">6</text><text x="198" y="110">9</text><text x="395" y="110">2</text>
+      </g>
+    </svg>
+    <figcaption>A piros csúcsok páratlan fokúak. Narancssárga szaggatott vonal: a kétszer bejárt szakasz.</figcaption>
+  </figure>
+  <p><strong>Megoldás.</strong> Az utcák összhossza $4 + 3 + 4 + 3 + 6 + 9 + 2 = 31$. A páratlan fokú csúcsok $Q$ és $T$ (harmadfokúak), így nincs zárt Euler-vonal: valamelyik utcán kétszer is végig kell menni.</p>
+  <p><em>Becslés.</em> Rajzoljuk be a gráfba minden utca mellé annyi párhuzamos élt, ahányszor a gép azon az utcán végigmegy. A gép útja ebben a multigráfban zárt Euler-vonal, tehát minden fokszáma páros. A „többlet” élek (az ismételt bejárások) $H$ gráfjában ezért $Q$ és $T$ foka páratlan, a többi csúcsé páros. $H$-nak a $Q$-t tartalmazó komponensében is páros sok páratlan fokú csúcs van, így $T$ is ebben a komponensben van. $H$ tehát tartalmaz $Q$–$T$ utat, és az ismételt bejárások összhossza legalább akkora, mint a legrövidebb $Q$–$T$ útvonal.</p>
+  <p>A $Q$–$T$ útvonalak: közvetlenül $9$; $Q, R, U, T$: $3 + 2 + 3 = 8$; $Q, P, S, T$: $4 + 6 + 4 = 14$. A legrövidebb tehát $8$ (és nem a közvetlen utca!).</p>
+  <p><em>Konstrukció.</em> Járjuk be kétszer a $QR$, $RU$, $UT$ utcát. Így minden fok páros lesz ($P$: $2$, $Q$: $4$, $R$: $4$, $S$: $2$, $T$: $4$, $U$: $4$), a multigráf összefüggő, tehát van zárt Euler-vonala, például
+  $$\begin{gathered} P, Q, R, U, T, U, \\ R, Q, T, S, P. \end{gathered}$$
+  Ellenőrizzük: a $10$ bejárt utca $PQ$, $QR$, $RU$, $UT$, $TU$, $UR$, $RQ$, $QT$, $TS$, $SP$, vagyis minden utca szerepel, és csak $QR$, $RU$, $UT$ kétszer. A hossz $4 + 3 + 2 + 3 + 3 + 2 + 3 + 9 + 4 + 6 = 39$.</p>
+  <p><strong>Válasz:</strong> a legrövidebb útvonal $31 + 8 = 39$ (azaz $3{,}9$&nbsp;km).</p>
+</div>
+
+<div class="box method" data-title="az utcaseprő-feladat általában">
+  <p>Ha egy összefüggő, élhosszakkal ellátott gráfban minden élt legalább egyszer bejáró, legrövidebb zárt sétát keresünk:</p>
+  <ul>
+    <li>Ha minden fok páros, akkor a válasz az élek összhossza (zárt Euler-vonal).</li>
+    <li>Ha két páratlan fokú csúcs van, $u$ és $w$, akkor a válasz az összhossz és a legrövidebb $u$–$w$ útvonal hosszának összege.</li>
+    <li>Ha $2k$ páratlan fokú csúcs van, akkor párokba kell állítani őket, és minden párt a legrövidebb útvonalon kell összekötni. A párosítást úgy kell megválasztani, hogy ezeknek az útvonalaknak az összhossza a lehető legkisebb legyen. Indoklás: a többlet élek $H$ gráfjában pontosan az eredeti gráf páratlan fokú csúcsai páratlan fokúak. $H$ minden komponense az előző következmény szerint felbontható olyan vonalakra, amelyek ezeket a csúcsokat párosával kötik össze. Ezek a vonalak legalább akkora hosszúak, mint a megfelelő legrövidebb útvonalak.</li>
+  </ul>
+  <p>Ha nem kell visszaérni a kiindulópontba, akkor két páratlan fokú csúcs maradhat (a séta két vége), ezért eggyel kevesebb párt kell összekötni.</p>
+</div>
+
+<h2>Hamilton-út és Hamilton-kör</h2>
+<p>Most a csúcsokat akarjuk bejárni, mindegyiket pontosan egyszer. Ebben a részben egyszerű gráfokról beszélünk (párhuzamos élek itt úgysem segítenének).</p>
+
+<div class="box def" data-title="Hamilton-út, Hamilton-kör">
+  <p>Egy gráf <strong>Hamilton-útja</strong> olyan út, amely a gráf <em>minden</em> csúcsát tartalmazza. Egy legalább $3$ csúcsú gráf <strong>Hamilton-köre</strong> olyan kör, amely a gráf minden csúcsát tartalmazza.</p>
+</div>
+
+<p>Egy $n$ csúcsú gráfban a Hamilton-út $n$ csúcsból és $n-1$ élből, a Hamilton-kör $n$ csúcsból és $n$ élből áll. Ha egy gráfnak van Hamilton-köre, akkor Hamilton-útja is van: a kör egy élét elhagyva Hamilton-utat kapunk. A gráf többi élén viszont egyiknek sem kell áthaladnia.</p>
+
+<div class="box example" data-title="néhány gráf">
+  <ul>
+    <li>A $K_n$ teljes gráfban ($n \ge 3$) a csúcsok bármilyen sorrendje Hamilton-kört ad, hiszen bármely két csúcs szomszédos.</li>
+    <li>A kocka élvázának (a csúcsai és élei alkotta gráfnak), röviden a kocka gráfjának van Hamilton-köre. Ha az alsó lap csúcsai $A, B, C, D$, a felsőé (ebben a sorrendben fölöttük) $E, F, G, H$, akkor ilyen például $A, B, C, D, H, G, F, E$ (és vissza $A$-ba).</li>
+    <li>A dodekaéder gráfjának ($20$ csúcs, $30$ él) van Hamilton-köre. Ezt keresteti Hamilton ikozaéder-játéka, lásd az ábrát!</li>
+    <li>A <strong>Petersen-gráfnak</strong> ($10$ csúcs, minden fok $3$) nincs Hamilton-köre, de Hamilton-útja van. Ezt itt nem bizonyítjuk; az ábrán kipróbálhatod, hogy a kör nem jön össze.</li>
+  </ul>
+</div>
+
+<figure class="geo" data-bbox="-4.6,5.5,4.6,-5.6" data-hint="Kattints egy csúcsra, majd mindig egy még nem látogatott szomszédjára. Ha minden csúcsot bejártál, a kezdőcsúcsra kattintva zárod a kört.">
+  <script type="text/geo">
+    const W = b.canvasWidth, narrow = W < 480, fs = narrow ? 12 : 15;
+    const T = {fixed: true, highlight: false};
+    const xmin = -4.6, xmax = 4.6, u = 9.2 / W;
+    const ring = (r, n, off, cy = -0.1) => [...Array(n)].map((_, i) => [r * Math.cos(Math.PI / 2 + off + 2 * Math.PI * i / n), cy + r * Math.sin(Math.PI / 2 + off + 2 * Math.PI * i / n)]);
+    const dodeca = (() => {
+      const V = [...ring(3.6, 5, 0), ...ring(2.35, 10, 0), ...ring(1.2, 5, Math.PI / 5)], E = [];
+      for (let i = 0; i < 5; i++) {
+        E.push([i, (i + 1) % 5], [i, 5 + 2 * i], [6 + 2 * i, 15 + i], [15 + i, 15 + (i + 1) % 5]);
+      }
+      for (let j = 0; j < 10; j++) E.push([5 + j, 5 + (j + 1) % 10]);
+      return {label: 'Dodekaéder', V, E};
+    })();
+    const petersen = (() => {
+      const V = [...ring(3.5, 5, 0), ...ring(1.7, 5, 0)], E = [];
+      for (let i = 0; i < 5; i++) E.push([i, (i + 1) % 5], [i, 5 + i], [5 + i, 5 + (i + 2) % 5]);
+      return {label: 'Petersen', V, E};
+    })();
+    const grid = (() => {
+      const V = [], E = [];
+      for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) V.push([-2.5 + 2.5 * c, 2.4 - 2.5 * r]);
+      for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) {
+        if (c < 2) E.push([3 * r + c, 3 * r + c + 1]);
+        if (r < 2) E.push([3 * r + c, 3 * r + c + 3]);
+      }
+      return {label: 'Rács', V, E};
+    })();
+    const cube = (() => {
+      const o = 2.9, i = 1.25, c = -0.1;
+      const V = [[-o, c + o], [o, c + o], [o, c - o], [-o, c - o], [-i, c + i], [i, c + i], [i, c - i], [-i, c - i]], E = [];
+      for (let k = 0; k < 4; k++) E.push([k, (k + 1) % 4], [4 + k, 4 + (k + 1) % 4], [k, 4 + k]);
+      return {label: 'Kocka', V, E};
+    })();
+    const shapes = [dodeca, petersen, grid, cube];
+    let sh = shapes[0], path = [], closed = false, msg = '', objs = [], adj = new Set();
+    const key = (p, q) => (p < q ? p + ',' + q : q + ',' + p);
+    const isAdj = (p, q) => adj.has(key(p, q));
+    const onPath = (p, q) => {
+      for (let t = 0; t + 1 < path.length; t++) if (key(path[t], path[t + 1]) === key(p, q)) return true;
+      return closed && key(path[0], path[path.length - 1]) === key(p, q);
+    };
+    const n = () => sh.V.length;
+    const setMsg = () => {
+      if (!path.length) { msg = 'Kattints egy csúcsra: ott kezdesz.'; return; }
+      if (closed) { msg = 'Hamilton-kör! Minden csúcs pontosan egyszer.'; return; }
+      const cur = path[path.length - 1];
+      if (path.length === n()) {
+        msg = isAdj(cur, path[0]) ? 'Hamilton-út kész. Kattints a kezdőcsúcsra!' : 'Hamilton-út, de nem zárható körré.';
+        return;
+      }
+      const any = sh.V.some((_, j) => !path.includes(j) && isAdj(cur, j));
+      msg = any ? 'Folytasd egy még nem látogatott szomszéddal!' : 'Elakadtál. Lépj vissza!';
+    };
+    const paint = () => {
+      sh._seg.forEach((sg) => {
+        const on = onPath(sg._p, sg._q);
+        sg.setAttribute({strokeColor: on ? C.blue : C.gray, strokeWidth: on ? 4.5 : 2, dash: on ? 0 : 2});
+      });
+      const cur = path.length ? path[path.length - 1] : -1;
+      sh._pt.forEach((p, i) => {
+        const vis = path.includes(i);
+        p.setAttribute({fillColor: i === cur && !closed ? C.orange : vis ? C.blue : C.fg,
+          strokeColor: i === path[0] ? C.green : (i === cur && !closed ? C.orange : vis ? C.blue : C.fg),
+          strokeWidth: i === path[0] ? 4 : 1, size: i === cur && !closed ? (narrow ? 7 : 9) : (narrow ? 5 : 6)});
+      });
+      setMsg(); b.update();
+    };
+    const click = (i) => {
+      if (closed) return;
+      if (!path.length) { path.push(i); paint(); return; }
+      const cur = path[path.length - 1];
+      if (i === path[0] && path.length === n() && isAdj(cur, i)) { closed = true; paint(); return; }
+      if (path.includes(i)) { if (i !== cur) { msg = 'Itt már jártál.'; b.update(); } return; }
+      if (!isAdj(cur, i)) { msg = 'Ez nem szomszédja az aktuális csúcsnak.'; b.update(); return; }
+      path.push(i); paint();
+    };
+    const build = (s) => {
+      for (const o of objs.slice().reverse()) b.removeObject(o);
+      objs = []; sh = s; path = []; closed = false;
+      adj = new Set(s.E.map(([p, q]) => key(p, q)));
+      sh._pt = s.V.map((v) => b.create('point', v, {...T, name: '', size: narrow ? 5 : 6, showInfobox: false, fillColor: C.fg, strokeColor: C.fg}));
+      sh._seg = s.E.map(([p, q]) => { const g = b.create('segment', [sh._pt[p], sh._pt[q]], {...T, strokeColor: C.gray, strokeWidth: 2, dash: 2}); g._p = p; g._q = q; return g; });
+      objs.push(...sh._pt, ...sh._seg);
+      sh._pt.forEach((p, i) => p.on('down', () => click(i)));
+      paint();
+    };
+    let x = xmin + 0.12, y = 5.05;
+    const mk = (label, fn) => {
+      const e = b.create('button', [x, y, label, fn], {fixed: true, fontSize: fs, anchorY: 'middle'});
+      e.rendNodeButton.className = 'btn';
+      const w = (e.rendNodeButton.offsetWidth || label.length * 9 + 26) * u;
+      if (x + w > xmax - 0.05 && x > xmin + 0.2) { x = xmin + 0.12; y -= 0.62; e.setPosition(JXG.COORDS_BY_USER, [x, y]); }
+      x += w + 8 * u;
+      return e;
+    };
+    shapes.forEach((s) => mk(s.label, () => build(s)));
+    x = xmin + 0.12; y = -4.05;
+    mk('Újra', () => build(sh));
+    mk('Vissza', () => { if (closed) closed = false; else path.pop(); paint(); });
+    b.create('text', [xmin + 0.15, -4.75, () => msg], {...T, anchorY: 'middle', fontSize: fs + 1,
+      strokeColor: () => (closed ? C.green : msg.startsWith('Elakadtál') || msg.startsWith('Ez nem') || msg.startsWith('Itt') || msg.includes('nem zárható') ? C.red : C.fg)});
+    b.create('text', [xmin + 0.15, -5.25, () => 'Bejárt csúcsok: ' + path.length + ' / ' + sh.V.length], {...T, anchorY: 'middle', fontSize: fs + 1, strokeColor: C.muted});
+    build(shapes[0]);
+  </script>
+  <figcaption>Hamilton-kör keresése. A zöld keretes pont a kezdőcsúcs, a narancssárga az aktuális. A dodekaéderen és a kockán sikerülhet, a Petersen-gráfon és a $3 \times 3$-as rácson nem – a rácsnál a következő szakasz megmutatja, miért nem.</figcaption>
+</figure>
+
+<div class="box history">
+  <p>William Rowan Hamilton ír matematikus 1857-ben kitalált egy fejtörőt, amely 1859-ben „ikozaéder-játék” néven került forgalomba: a dodekaéder $20$ csúcsa egy-egy világváros volt, és olyan körutazást kellett találni az éleken, amely minden városon pontosan egyszer halad át. A játék nem lett sikeres, a probléma viszont Hamilton nevét viseli. (Hasonló kérdéseket Thomas Kirkman már korábban is vizsgált.)</p>
+</div>
+
+<p>Az Euler-vonal és a Hamilton-kör két különböző dolog: egyikből sem következik a másik.</p>
+<figure class="svg small">
+  <svg viewBox="0 0 460 185" role="img" aria-label="Bal: két háromszög egy közös csúccsal (csokornyakkendő). Jobb: K4 teljes gráf egy háromszöggel és a közepén egy csúccsal.">
+    <g stroke="currentColor" stroke-width="2.5" fill="none">
+      <polygon points="105,85 30,30 30,140"/><polygon points="105,85 180,30 180,140"/>
+      <polygon points="350,20 275,145 425,145"/>
+      <line x1="350" y1="100" x2="350" y2="20"/><line x1="350" y1="100" x2="275" y2="145"/><line x1="350" y1="100" x2="425" y2="145"/>
+    </g>
+    <g fill="currentColor">
+      <circle cx="105" cy="85" r="6"/><circle cx="30" cy="30" r="5"/><circle cx="30" cy="140" r="5"/><circle cx="180" cy="30" r="5"/><circle cx="180" cy="140" r="5"/>
+      <circle cx="350" cy="20" r="5"/><circle cx="275" cy="145" r="5"/><circle cx="425" cy="145" r="5"/><circle cx="350" cy="100" r="5"/>
+    </g>
+    <g font-size="18" fill="var(--fg-muted)" text-anchor="middle">
+      <text x="105" y="175">(a)</text>
+      <text x="350" y="175">(b)</text>
+    </g>
+  </svg>
+  <figcaption>(a) Két háromszög közös csúccsal: minden fok páros, van zárt Euler-vonal, de Hamilton-kör nincs (a közös csúcson kétszer kellene áthaladni). (b) A $K_4$: Hamilton-köre van, de mind a négy csúcsa harmadfokú, így Euler-vonala nincs.</figcaption>
+</figure>
+
+<h2>Hamilton-kör: nincs egyszerű feltétel</h2>
+<p>Az Euler-vonalnál a fokszámok paritása mindent eldöntött: néhány perc alatt bármilyen nagy gráfról megmondható, hogy megrajzolható-e egy vonallal. Hamilton-körre <strong>nem ismerünk ilyen egyszerű, egyszerre szükséges és elégséges feltételt</strong>. Vannak szükséges feltételek (ezek sokszor gyorsan megmutatják, hogy <em>nincs</em> Hamilton-kör), és vannak elégséges feltételek (ezek garantálják, hogy <em>van</em>), de a kettő között nagy a rés. A „rés” gráfjainál marad a próbálgatás, vagy egy ügyes, az adott gráfra szabott érvelés.</p>
+
+<div class="box thm" data-title="szükséges feltétel: csúcsok elhagyása">
+  <p>Ha a $G$ gráfnak van Hamilton-köre, és $S$ a $G$ csúcsainak egy $k \ge 1$ elemű halmaza, akkor a $G$-ből az $S$ csúcsait (és a rájuk illeszkedő éleket) elhagyva kapott gráfnak legfeljebb $k$ komponense van.</p>
+</div>
+<div class="box proof">
+  <p>Legyen $C$ egy Hamilton-kör. Ha $C$-ből elhagyjuk az $S$ csúcsait, a kör legfeljebb $k$ „ívre” esik szét. A kör mentén haladva ugyanis minden ív egy elhagyott csúcs után kezdődik, így legfeljebb annyi ív van, ahány elhagyott csúcs. Minden ív egy út, amely csupa megmaradt csúcson halad, ezért egy íven lévő csúcsok a maradék gráf ugyanazon komponensébe tartoznak. A kör minden csúcsot tartalmaz, így minden megmaradt csúcs valamelyik íven van. A komponensek száma tehát legfeljebb az ívek száma, azaz legfeljebb $k$.</p>
+</div>
+<p>Speciálisan: ha egyetlen csúcs elhagyásával a gráf szétesik, akkor nincs Hamilton-kör. A csokornyakkendő esetében a közös csúcs ilyen. Egy másik példa: ha $X$ és $Y$ is össze van kötve $P$-vel, $Q$-val és $R$-rel, és más él nincs, akkor $X$-et és $Y$-t elhagyva $3 \gt 2$ komponens marad, tehát nincs Hamilton-kör.</p>
+
+<div class="box thm" data-title="szükséges feltétel: két szín">
+  <p>Tegyük fel, hogy a $G$ gráf csúcsai kiszínezhetők pirosra és kékre úgy, hogy minden él egy piros és egy kék csúcsot köt össze. Ha $G$-nek van Hamilton-köre, akkor ugyanannyi piros csúcs van, mint kék. Ha Hamilton-útja van, akkor a piros és a kék csúcsok száma legfeljebb $1$-gyel tér el.</p>
+</div>
+<div class="box proof">
+  <p>A Hamilton-kör (vagy -út) mentén haladva minden lépés más színű csúcsba visz, tehát a színek váltakoznak. Egy körön ez csak akkor lehetséges, ha a kör hossza páros, és a csúcsok fele piros, fele kék. Egy úton a színek felváltva követik egymást, ezért a két szín darabszáma legfeljebb $1$-gyel tér el.</p>
+</div>
+
+<div class="box example" data-title="a 3 × 3-as rács">
+  <p>Színezzük a $3 \times 3$-as rács csúcsait sakktáblaszerűen: a négy sarok és a középső csúcs legyen piros, a négy oldalközépi kék. Minden rácsél egy piros és egy kék csúcsot köt össze. $5 \ne 4$, ezért <strong>nincs Hamilton-kör</strong>. Hamilton-út viszont van, például „kígyózva” soronként. A két szín darabszáma $1$-gyel tér el, ezért egy ilyen út a többségi (piros) színnel kezdődik és végződik.</p>
+</div>
+
+<div class="box note">
+  <p>A Petersen-gráf mindkét szükséges feltételt teljesíti: csúcsokat elhagyva nem esik szét „túl sok” darabra, és két színnel nem is színezhető a fenti módon (van benne ötszög, amelyen a színek nem váltakozhatnak). Hamilton-köre mégsincs. A szükséges feltételek tehát nem elégségesek.</p>
+</div>
+
+<details class="more"><summary>Kitekintés: miért „nehéz” a Hamilton-kör?</summary>
+  <p>Egy $n$ csúcsú gráfban a lehetséges Hamilton-körök száma legfeljebb annyi, ahányféleképpen $n$ csúcs körbe ültethető, ha a két körüljárási irányt nem különböztetjük meg: $(n-1)!/2$. Ezeket mind kipróbálni már $n = 30$ esetén is reménytelen, hiszen $29!/2 \approx 4{,}4 \cdot 10^{30}$. Vannak ugyan a kipróbálásnál sokkal gyorsabb módszerek, de mindegyik lépésszáma még mindig exponenciálisan nő a csúcsok számával. Senki sem ismer olyan eljárást, amely tetszőleges gráfról eldönti, hogy van-e Hamilton-köre, és amelynek lépésszáma a csúcsszám valamely rögzített hatványával korlátozható (azaz „polinomiális”). Sőt, a matematikusok többsége szerint ilyen nincs is. Ez a híres „P = NP?” kérdéssel függ össze, amelynek megoldására egymillió dolláros díjat tűztek ki. Az Euler-vonal kérdése ezzel szemben a fokszámok megszámolásával és az összefüggőség ellenőrzésével gyorsan eldönthető.</p>
+</details>
+
+<h2>Dirac tétele</h2>
+<p>Az elégséges feltételek közül a legismertebb azt mondja ki, hogy ha minden csúcsnak „sok” szomszédja van, akkor biztosan van Hamilton-kör.</p>
+
+<div class="box thm" data-title="Dirac-tétel">
+  <p>Ha egy $n \ge 3$ csúcsú egyszerű gráfban minden csúcs foka legalább $\dfrac n2$, akkor a gráfnak van Hamilton-köre.</p>
+</div>
+
+<p>A tételt Gabriel Andrew Dirac bizonyította 1952-ben. A bizonyítás túlmegy az érettségi anyagán, de az érdeklődők az alábbi kitekintésben megtalálják. Előbb nézzük meg, mit mond és mit nem mond a tétel:</p>
+<ul>
+  <li><strong>Elégséges, de nem szükséges.</strong> Az $n$ csúcsú kör maga is Hamilton-kör, pedig minden foka csak $2$, ami $n \gt 4$ esetén kisebb $\frac n2$-nél. Ha a feltétel nem teljesül, a tétel semmit sem állít.</li>
+  <li><strong>Az $\frac n2$ nem csökkenthető.</strong> Két $K_{m+1}$ teljes gráf egy közös csúccsal egy $n = 2m + 1$ csúcsú gráf, amelyben minden fok legalább $m = \frac{n-1}2$. A közös csúcs elhagyásával két komponens marad, tehát nincs Hamilton-kör. Már a „majdnem” teljesülő feltétel sem elég.</li>
+  <li><strong>Mindig ellenőrizd az $n \ge 3$ feltételt!</strong> $n = 2$ esetén a $K_2$-ben minden fok $1 = \frac22$, de kör két csúcson nincs.</li>
+</ul>
+
+<div class="box example" data-title="két csapat">
+  <p><strong>Feladat.</strong> Egy versenyen $5$ fiú és $5$ lány vesz részt, és minden fiú ismer minden lányt (fiúk egymás közt, lányok egymás közt nem ismerik egymást). Leültethetők-e egy kerek asztal köré úgy, hogy mindenki két ismerőse között üljön? És ha $5$ fiú és $6$ lány van?</p>
+  <p><strong>Megoldás.</strong> A $10$ csúcsú ismeretségi gráfban minden fok $5 = \frac{10}2$, ezért Dirac tétele szerint van Hamilton-kör, tehát a leültetés lehetséges. (Itt konstrukció is könnyen adható: fiú és lány felváltva.) $5$ fiú és $6$ lány esetén színezzük a fiúkat pirosra, a lányokat kékre: minden él piros és kék csúcsot köt össze, de $5 \ne 6$, így nincs Hamilton-kör, a leültetés lehetetlen. Itt a lányok foka $5$, ami kisebb $\frac{11}2$-nél, tehát Dirac tétele nem is alkalmazható.</p>
+</div>
+
+<div class="box example" data-title="Dirac-tétel és Euler-tétel együtt">
+  <p><strong>Feladat.</strong> Egy $8$ csúcsú egyszerű gráfban minden csúcs foka $5$. Van-e Hamilton-köre? Van-e zárt Euler-vonala?</p>
+  <p><strong>Megoldás.</strong> $5 \ge \frac82 = 4$, tehát Dirac tétele szerint van Hamilton-kör. Zárt Euler-vonal viszont nincs, mert a fokok páratlanok. (Nyílt Euler-vonal sincs, hiszen $8$ páratlan fokú csúcs van; a gráf éleit $4$ vonallal lehet megrajzolni.) Ilyen gráf létezik is: osszuk a $8$ csúcsot két négyes csoportra, kössünk össze minden csúcsot a másik csoport mind a $4$ tagjával, és mindegyik csoportot osszuk két párra, a párok tagjait is összekötve. Így minden fok $4 + 1 = 5$.</p>
+</div>
+
+<details class="more"><summary>Kitekintés: a Dirac-tétel bizonyítása</summary>
+  <p>Legyen $G$ egy $n \ge 3$ csúcsú egyszerű gráf, amelyben minden fok legalább $\frac n2$.</p>
+  <p><strong>1. $G$ összefüggő.</strong> Ha $u$ és $v$ nem szomszédos, akkor a szomszédaik a többi $n-2$ csúcs közül kerülnek ki. Mindkettőnek legalább $\frac n2$ szomszédja van, és $\frac n2 + \frac n2 = n \gt n - 2$, ezért a skatulya-elv szerint van közös szomszédjuk. Bármely két csúcs között vezet tehát út.</p>
+  <p><strong>2. Egy leghosszabb út.</strong> Legyen $P$: $v_1, v_2, \ldots, v_k$ egy leghosszabb út $G$-ben. A $v_1$ minden szomszédja $P$-n van, különben $P$ meghosszabbítható volna. Ugyanez igaz $v_k$-ra is. Mivel $v_1$-nek legalább $\frac n2 \gt 1$, azaz legalább $2$ szomszédja van, $k \ge 3$.</p>
+  <p><strong>3. Kör ugyanezeken a csúcsokon.</strong> Ha $v_1$ és $v_k$ szomszédos, akkor $v_1, \ldots, v_k$ kör. Ha nem, tekintsük az</p>
+  <ul>
+    <li>$S = \{\, i : 1 \le i \le k-1 \text{ és } v_1 v_{i+1} \text{ él} \,\}$,</li>
+    <li>$T = \{\, i : 1 \le i \le k-1 \text{ és } v_i v_k \text{ él} \,\}$</li>
+  </ul>
+  <p>halmazt. $\abs{S} = d(v_1) \ge \frac n2$ és $\abs{T} = d(v_k) \ge \frac n2$, mindkettő az $\{1, \ldots, k-1\}$ részhalmaza, és $\frac n2 + \frac n2 = n \gt k - 1$. Ezért van közös $i$ elemük. Ekkor
+  $$\begin{gathered} v_1,\ v_{i+1},\ v_{i+2},\ \ldots,\ v_k, \\ v_i,\ v_{i-1},\ \ldots,\ v_2 \end{gathered}$$
+  kör: $v_1 v_{i+1}$ és $v_k v_i$ él, a többi lépés $P$ mentén halad, és minden csúcs egyszer szerepel.</p>
+  <p><strong>4. Ez a kör Hamilton-kör.</strong> Indirekt: ha $k \lt n$, akkor van a körön kívüli csúcs. Mivel $G$ összefüggő, van olyan $x$ körön kívüli csúcs, amely szomszédos a kör valamelyik $v_j$ csúcsával. Ekkor $x$-ből $v_j$-be lépve, majd a kört $v_j$-től körbejárva (az utolsó, $v_j$-be visszavezető élt elhagyva) egy $k+1$ csúcsú utat kapunk. Ez ellentmond annak, hogy $P$ leghosszabb. Tehát $k = n$, és a kör minden csúcsot tartalmaz.</p>
+  <p>Hasonló gondolatmenettel bizonyítható Ore tétele is: ha bármely két <em>nem szomszédos</em> csúcs fokszámának összege legalább $n$, akkor van Hamilton-kör.</p>
+</details>
+
+<h2>Gyakorlat: körutazás</h2>
+<p>A gyakorlatban a Hamilton-kör kérdése gyakran súlyozott formában jelenik meg: a városok között ismert a távolság, és a <strong>legrövidebb</strong> körutazást keressük, amely minden várost pontosan egyszer érint. Ez az <em>utazóügynök-probléma</em>. Kis esetben a lehetőségeket rendszeresen végignézhetjük.</p>
+
+<div class="box example" data-title="öt város">
+  <p><strong>Feladat.</strong> Egy turista az $A$ városból indul, meg akarja látogatni a $B$, $C$, $D$, $E$ várost, és vissza akar térni $A$-ba. A városok közötti közvetlen utak hosszát (km-ben) a táblázat mutatja. Melyik a legrövidebb körutazás?</p>
+  <table class="compact">
+    <thead><tr><th></th><th>$A$</th><th>$B$</th><th>$C$</th><th>$D$</th><th>$E$</th></tr></thead>
+    <tbody>
+      <tr><th>$A$</th><td>–</td><td>$12$</td><td>$10$</td><td>$19$</td><td>$8$</td></tr>
+      <tr><th>$B$</th><td>$12$</td><td>–</td><td>$3$</td><td>$7$</td><td>$2$</td></tr>
+      <tr><th>$C$</th><td>$10$</td><td>$3$</td><td>–</td><td>$6$</td><td>$20$</td></tr>
+      <tr><th>$D$</th><td>$19$</td><td>$7$</td><td>$6$</td><td>–</td><td>$4$</td></tr>
+      <tr><th>$E$</th><td>$8$</td><td>$2$</td><td>$20$</td><td>$4$</td><td>–</td></tr>
+    </tbody>
+  </table>
+  <p><strong>Hány lehetőség van?</strong> A körutazás $A$-ból indul, a többi négy város sorrendje $4! = 24$-féle lehet. Egy körutazás és a fordítottja ugyanolyan hosszú (ugyanazokon az utakon halad), ezért $24 : 2 = 12$ lényegesen különböző kör van.</p>
+  <p><strong>Egy csábító, de rossz ötlet: mindig a legközelebbi városba.</strong> $A \to E$ ($8$), $E \to B$ ($2$), $B \to C$ ($3$), $C \to D$ ($6$), végül $D \to A$ ($19$): összesen $38$ km. Az utolsó lépésnél „bosszulja meg magát” a mohóság.</p>
+  <p><strong>Az összes kör.</strong> A $12$ kör hossza (mindegyiknél csak az egyik irányt írjuk fel):</p>
+  <table class="compact">
+    <thead><tr><th>kör</th><th>hossz</th><th>kör</th><th>hossz</th></tr></thead>
+    <tbody>
+      <tr><td>$ACBDEA$</td><td>$\mathbf{32}$</td><td>$ACBEDA$</td><td>$38$</td></tr>
+      <tr><td>$ABCDEA$</td><td>$33$</td><td>$ADCBEA$</td><td>$38$</td></tr>
+      <tr><td>$ACDBEA$</td><td>$33$</td><td>$ABDCEA$</td><td>$53$</td></tr>
+      <tr><td>$ABEDCA$</td><td>$34$</td><td>$ABDECA$</td><td>$53$</td></tr>
+      <tr><td>$ADBCEA$</td><td>$57$</td><td>$ABCEDA$</td><td>$58$</td></tr>
+      <tr><td>$ACEBDA$</td><td>$58$</td><td>$ABECDA$</td><td>$59$</td></tr>
+    </tbody>
+  </table>
+  <p><strong>Válasz:</strong> a legrövidebb körutazás $A \to C \to B \to D \to E \to A$, hossza $10 + 3 + 7 + 4 + 8 = 32$ km (vagy ugyanez fordított irányban).</p>
+  <p><strong>Tanulság.</strong> Nagy esetszámnál a teljes végignézés kivitelezhetetlen ($20$ városnál már $19!/2 \approx 6 \cdot 10^{16}$ kör van), a mohó módszer pedig rossz eredményt adhat. A gyakorlatban ügyes közelítő eljárásokat használnak.</p>
+</div>
+
+<h2>Gyakori hibák</h2>
+<div class="box warn">
+  <ul>
+    <li><strong>Euler és Hamilton összekeverése.</strong> Az Euler-vonal minden <em>élen</em>, a Hamilton-kör minden <em>csúcson</em> halad át pontosan egyszer. Az egyikből nem következik a másik (csokornyakkendő, $K_4$).</li>
+    <li><strong>Az összefüggőség elfelejtése.</strong> „Minden fok páros, tehát van zárt Euler-vonal” – csak ha a gráf (a nulladfokú csúcsokat leszámítva) összefüggő!</li>
+    <li><strong>Rossz kezdőpont.</strong> Két páratlan fokú csúcs esetén az Euler-vonal csak az egyikükből indulhat. Ha páros fokúból indulsz, biztosan elakadsz – ez nem bizonyítja, hogy nincs Euler-vonal.</li>
+    <li><strong>Az elakadás nem bizonyíték.</strong> Ha próbálgatás közben elakadsz, abból sem az Euler-vonal, sem a Hamilton-kör hiánya nem következik. A lehetetlenséget fokszámmal, színezéssel vagy csúcselhagyással kell bizonyítani.</li>
+    <li><strong>A Dirac-tétel megfordítása.</strong> A tétel elégséges feltétel. Ha egy gráfban van $\frac n2$-nél kisebb fokú csúcs, attól még lehet Hamilton-köre (pl. az $n$ csúcsú kör).</li>
+    <li><strong>Utcaseprés: a közvetlen utca ismétlése.</strong> A két páratlan fokú csúcs közötti <em>legrövidebb útvonalat</em> kell másodszor bejárni, ami nem feltétlenül a közöttük futó utca.</li>
+  </ul>
+</div>
+
+<h2>Feladatok</h2>
+
+<div class="exercise" data-difficulty="1">
+  <p>Melyik gráfnak van zárt Euler-vonala? (Több helyes válasz is lehet.)</p>
+  <ul class="mc">
+    <li>$K_4$</li>
+    <li data-correct>$K_5$</li>
+    <li>a kocka gráfja ($8$ csúcs, $12$ él)</li>
+    <li data-correct>az oktaéder gráfja ($6$ csúcs, $12$ él)</li>
+    <li>Königsberg gráfja</li>
+  </ul>
+  <details class="solution"><p>Mindegyik gráf összefüggő, így a fokszámok döntenek. $K_4$: minden fok $3$, nincs. $K_5$: minden fok $4$, <strong>van</strong>. A kocka: minden fok $3$, nincs. Az oktaéder: minden fok $4$, <strong>van</strong> (fent meg is találtuk). Königsberg: négy páratlan fokú csúcs, nincs.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="1">
+  <p>Egy összefüggő gráf csúcsainak fokszámai: $1, 2, 3, 3, 4, 5, 6$. Van-e Euler-vonala? Legalább hány vonallal rajzolható meg?</p>
+  <div class="check" data-answer="2" data-unit="vonal"></div>
+  <details class="solution"><p>A páratlan fokú csúcsok fokai $1, 3, 3, 5$: négy páratlan fokú csúcs van, ezért nincs Euler-vonal (sem zárt, sem nyílt). A következmény szerint $2k = 4$ páratlan fokú csúcs esetén $k = 2$ vonal elég, és ennél kevesebb nem. A válasz: $2$ vonal. (Ilyen gráf létezik is: a hatodfokú csúcs mindenkivel szomszédos, az ötödfokú mindenkivel az elsőfokú kivételével, végül a negyedfokú csúcsot összekötjük a két harmadfokúval.)</p></details>
+</div>
+
+<div class="exercise" data-difficulty="1" data-tag="szöveges">
+  <p>Königsbergben legalább hány új hidat kellene építeni ahhoz, hogy legyen olyan séta, amely minden hídon pontosan egyszer halad át, és a kiindulópontba tér vissza? (Egy híd két különböző városrészt köt össze.) Hány új híd kell, ha nem kell visszatérni?</p>
+  <div class="check" data-answer="2" data-label="visszatéréssel:" data-unit="híd"></div>
+  <details class="hint"><p>Egy új híd két városrész fokszámának paritását változtatja meg.</p></details>
+  <details class="solution"><p>Most mind a négy városrész páratlan fokú. Egy új híd pontosan két csúcs fokát növeli $1$-gyel, így legfeljebb két páratlan fokú csúcsot tesz párossá. Zárt sétához mind a négyet párossá kell tenni, ehhez legalább $2$ híd kell. Kettő elég is: például egy $A$–$D$ és egy $B$–$C$ híddal a fokok $4, 4, 6, 4$ lesznek, a gráf összefüggő, tehát Euler tétele szerint van zárt Euler-vonal. Ha nem kell visszatérni, két páratlan fokú csúcs maradhat, így $1$ új híd elég (és kell is, mert most négy páratlan van): például egy $A$–$D$ híddal $B$ és $C$ marad páratlan, és a séta $B$-ből $C$-be (vagy fordítva) vezet.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="1">
+  <p>Egy $3 \times 3$-as négyzetrács (azaz $4 \times 4 = 16$ rácspont és a köztük futó $24$ egységszakasz) vonalait szeretnénk megrajzolni úgy, hogy egyetlen szakaszt se húzzunk meg kétszer. Legalább hány vonal kell ehhez?</p>
+  <div class="check" data-answer="4" data-unit="vonal"></div>
+  <details class="solution"><p>A gráf csúcsai a rácspontok. A $4$ sarok foka $2$, a $4$ belső ponté $4$, az oldalakon lévő többi $8$ pont foka $3$. Tehát $8 = 2 \cdot 4$ páratlan fokú csúcs van, és a gráf összefüggő. A következmény szerint pontosan $4$ vonal kell (a ceruzát háromszor kell felemelni).</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="szöveges">
+  <p>A dominókészlet minden kövén két szám áll $0$-tól $6$-ig, és minden számpár (a duplák is, pl. $3$–$3$) pontosan egyszer szerepel. Így $28$ kő van.</p>
+  <p>a) Kirakható-e mind a $28$ kő egyetlen zárt láncba úgy, hogy az érintkező mezőkön azonos szám álljon?</p>
+  <p>b) Egy nagyobb készletben a számok $0$-tól $7$-ig mennek ($36$ kő). Legalább hány láncba rakható ki ez a készlet?</p>
+  <div class="check" data-answer="4" data-label="b)" data-unit="lánc"></div>
+  <details class="hint"><p>A számok legyenek a csúcsok, a nem dupla kövek az élek. Melyik gráfot kapjuk?</p></details>
+  <details class="solution">
+    <p>A $0, 1, \ldots, 6$ számok legyenek a csúcsok, és minden nem dupla kő legyen él a két száma között. Így éppen a $K_7$ teljes gráfot kapjuk ($21$ él). A láncban egymás után következő nem dupla kövek egy vonalat alkotnak. Egy dupla követ (pl. $3$–$3$) a lánc bármely olyan pontjára beilleszthetünk, ahol két $3$-as érintkezik, vagy a lánc végére, ha az $3$-as.</p>
+    <p>a) $K_7$ összefüggő, és minden foka $6$, tehát van zárt Euler-vonala. Ebből zárt lánc lesz, amelyben minden szám előfordul, így mind a $7$ dupla beilleszthető. <strong>Igen, kirakható.</strong></p>
+    <p>b) Most a gráf $K_8$, minden fok $7$, tehát $8$ páratlan fokú csúcs van. Ha a készlet $m$ láncba rakható, akkor a láncok nem dupla kövei legfeljebb $m$ vonalra bontják $K_8$ éleit (egy csak duplából álló lánc ehhez nem ad vonalat). A következmény szerint ehhez legalább $4$ vonal kell, tehát $m \ge 4$. Másrészt $K_8$ élei $4$ vonalra bonthatók, és a $8$ duplát beilleszthetjük ezekbe (minden szám végpontja vagy belső pontja valamelyik vonalnak). <strong>Legalább $4$ lánc kell, és $4$ elég.</strong></p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="szöveges">
+  <p>Egy hangya egy $1$&nbsp;dm élű drótkocka élein mászik, és minden élen legalább egyszer végig akar menni. Legalább mekkora utat tesz meg, ha nem kell visszatérnie a kiindulópontba? És ha vissza kell térnie?</p>
+  <div class="check" data-answer="15" data-label="visszatérés nélkül:" data-unit="dm"></div>
+  <details class="hint"><p>Rajzold meg minden élt annyiszor, ahányszor a hangya bejárja! Hány páratlan fokú csúcs maradhat?</p></details>
+  <details class="solution">
+    <p>Rajzoljuk meg a kocka minden élét annyi párhuzamos példányban, ahányszor a hangya bejárja. A hangya útja ebben a multigráfban Euler-vonal. A kocka mind a $8$ csúcsa harmadfokú. Minden ismételt bejárás (többlet él) két csúcs fokának paritását változtatja meg.</p>
+    <p><strong>Visszatérés nélkül:</strong> nyílt vagy zárt Euler-vonal kell, tehát legfeljebb $2$ páratlan fokú csúcs maradhat. A $8$ páratlan fokú csúcs közül legalább $6$-ot párossá kell tenni, ehhez legalább $3$ többlet él kell. Az út legalább $12 + 3 = 15$&nbsp;dm. Ez el is érhető: legyen az alsó lap $ABCD$, a felső (fölöttük) $EFGH$, és ismételjük meg az $AE$, $BF$, $CG$ élt. Ekkor csak $D$ és $H$ marad páratlan fokú, a multigráf összefüggő, tehát van $D$-ből $H$-ba vezető nyílt Euler-vonal.</p>
+    <p><strong>Visszatéréssel:</strong> mind a $8$ csúcsot párossá kell tenni, ehhez legalább $4$ többlet él kell. Az $AE$, $BF$, $CG$, $DH$ ismétlése elég, így az út legalább $12 + 4 = 16$&nbsp;dm, és ennyi elég is.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="szöveges">
+  <p>Az ábrán látható utcahálózat minden utcáját (a hosszak száz méterben) végig kell söpörni úgy, hogy a seprőgép az $A$ csomópontból indul, és oda is tér vissza. Legalább mekkora utat tesz meg (száz méterben)?</p>
+  <figure class="svg small">
+    <svg viewBox="0 0 420 215" role="img" aria-label="Utcahálózat: felső sor A, B, C, alsó sor D, E, F. Utcák: AB 3, BC 4, DE 3, EF 4, AD 2, BE 2, CF 2, valamint két átló: AE 4 és CE 6.">
+      <g stroke="currentColor" stroke-width="2.5">
+        <line x1="40" y1="40" x2="380" y2="40"/><line x1="40" y1="170" x2="380" y2="170"/>
+        <line x1="40" y1="40" x2="40" y2="170"/><line x1="210" y1="40" x2="210" y2="170"/><line x1="380" y1="40" x2="380" y2="170"/>
+        <line x1="40" y1="40" x2="210" y2="170"/><line x1="380" y1="40" x2="210" y2="170"/>
+      </g>
+      <g fill="currentColor"><circle cx="40" cy="40" r="6"/><circle cx="210" cy="40" r="6"/><circle cx="380" cy="40" r="6"/><circle cx="40" cy="170" r="6"/><circle cx="210" cy="170" r="6"/><circle cx="380" cy="170" r="6"/></g>
+      <g font-size="17" font-style="italic" fill="currentColor">
+        <text x="20" y="30">A</text><text x="204" y="26">B</text><text x="388" y="30">C</text>
+        <text x="20" y="194">D</text><text x="204" y="200">E</text><text x="388" y="194">F</text>
+      </g>
+      <g font-size="15" fill="var(--fg-muted)" text-anchor="middle">
+        <text x="125" y="32">3</text><text x="295" y="32">4</text><text x="125" y="190">3</text><text x="295" y="190">4</text>
+        <text x="28" y="110">2</text><text x="220" y="80">2</text><text x="395" y="110">2</text>
+        <text x="136" y="94">4</text><text x="284" y="94">6</text>
+      </g>
+    </svg>
+    <figcaption>Utcahálózat két átlós utcával.</figcaption>
+  </figure>
+  <div class="check" data-answer="38"></div>
+  <details class="hint"><p>Keresd meg a páratlan fokú csúcsokat, és vizsgáld meg mindhárom lehetséges párosításukat!</p></details>
+  <details class="solution">
+    <p>Az utcák összhossza $3 + 4 + 3 + 4 + 2 + 2 + 2 + 4 + 6 = 30$. A fokszámok: $d(A) = 3$, $d(B) = 3$, $d(C) = 3$, $d(D) = 2$, $d(E) = 5$, $d(F) = 2$. A páratlan fokú csúcsok tehát $A, B, C, E$. A módszer szerint ezeket párokba kell állítani, és a párok közötti legrövidebb útvonalakat kell másodszor bejárni. A legrövidebb távolságok: $AB = 3$, $CE = 6$ (közvetlenül, vagy $C, F, E$, vagy $C, B, E$ – mind $6$), $AC = 7$ ($A, B, C$), $BE = 2$, $AE = 4$, $BC = 4$. A három párosítás:</p>
+    <ul>
+      <li>$\{A, B\}, \{C, E\}$: $3 + 6 = 9$;</li>
+      <li>$\{A, C\}, \{B, E\}$: $7 + 2 = 9$;</li>
+      <li>$\{A, E\}, \{B, C\}$: $4 + 4 = 8$.</li>
+    </ul>
+    <p>A legkisebb többlet $8$, tehát az útvonal legalább $30 + 8 = 38$. Ez meg is valósítható: az $AE$ és a $BC$ utcát kétszer bejárva minden fok páros lesz ($A$: $4$, $B$: $4$, $C$: $4$, $E$: $6$), és egy zárt Euler-vonal például
+    $$\begin{gathered} A, B, C, B, E, A, \\ E, C, F, E, D, A, \end{gathered}$$
+    amelynek hossza $3 + 4 + 4 + 2 + 4 + 4 + 6 + 2 + 4 + 3 + 2 = 38$. <strong>Válasz:</strong> $38$ (azaz $3{,}8$&nbsp;km).</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Legalább hány élt kell elhagyni a $K_8$ teljes gráfból ahhoz, hogy a maradék gráfnak legyen zárt Euler-vonala?</p>
+  <div class="check" data-answer="4" data-unit="él"></div>
+  <details class="solution"><p>$K_8$-ban minden fok $7$. Zárt Euler-vonalhoz minden fok páros kell, tehát minden csúcsból <em>páratlan</em> sok, így legalább $1$ élt kell elhagyni. Az elhagyott élek végpontjait összeszámolva legalább $8$-at kapunk, és minden elhagyott él két végpontot ad, így legalább $4$ élt kell elhagyni. $4$ elég is: hagyjuk el az $12$, $34$, $56$, $78$ élt (a csúcsokat $1$-től $8$-ig számozva). Ekkor minden fok $6$. A gráf összefüggő, mert bármely két csúcs vagy szomszédos, vagy (ha éppen elhagyott élt alkottak, pl. $1$ és $2$) mindkettő szomszédos például a $3$-mal. Euler tétele szerint van zárt Euler-vonal.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Melyik állítás igaz? (Több helyes válasz is lehet.)</p>
+  <ul class="mc">
+    <li>Ha egy gráfnak van zárt Euler-vonala, akkor Hamilton-köre is van.</li>
+    <li data-correct>Ha egy legalább $3$ csúcsú gráfnak van Hamilton-köre, akkor összefüggő, és minden csúcsának foka legalább $2$.</li>
+    <li data-correct>Ha egy legalább $2$ csúcsú összefüggő gráf minden csúcsának foka páros, akkor van zárt Euler-vonala.</li>
+    <li>Ha egy gráfnak van Hamilton-köre, akkor zárt Euler-vonala is van.</li>
+    <li data-correct>Ha egy $10$ csúcsú egyszerű gráfban minden csúcs foka legalább $5$, akkor van Hamilton-köre.</li>
+    <li>Ha egy $10$ csúcsú egyszerű gráfnak van Hamilton-köre, akkor minden csúcsának foka legalább $5$.</li>
+  </ul>
+  <details class="solution"><p>1. Hamis: a csokornyakkendő ellenpélda. 2. Igaz: a Hamilton-kör minden csúcsot összeköt, és minden csúcsnak két köréle van. 3. Igaz: összefüggő, legalább $2$ csúcsú gráfnak nincs nulladfokú csúcsa, így Euler tétele alkalmazható. 4. Hamis: a $K_4$ ellenpélda. 5. Igaz: Dirac tétele ($5 \ge \frac{10}2$). 6. Hamis: a $10$ csúcsú kör ellenpélda (minden fok $2$).</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Hány különböző Hamilton-köre van a $K_6$ teljes gráfnak? (Két Hamilton-kör akkor különböző, ha az élhalmazuk különböző.)</p>
+  <div class="check" data-answer="60"></div>
+  <details class="solution"><p>Egy Hamilton-kör a $6$ csúcs egy körbe ültetése, hiszen $K_6$-ban bármely két csúcs szomszédos. A körbe ültetések száma (az elforgatásokat azonosnak tekintve) $(6-1)! = 120$. Egy körbe ültetés és a tükörképe (a fordított körüljárás) ugyanazokat a szomszédságokat, tehát ugyanazt az élhalmazt adja, és $n \ge 3$ esetén ez két különböző ültetés. Így a Hamilton-körök száma $120 : 2 = 60$. Általában $K_n$-nek $(n-1)!/2$ Hamilton-köre van ($n \ge 3$).</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>A $3 \times 3$-as rács gráfjának ($9$ csúcs, a vízszintesen és függőlegesen szomszédos pontok vannak összekötve) nincs Hamilton-köre (lásd fent). Hány olyan csúcsa van, amelyből Hamilton-út indulhat?</p>
+  <div class="check" data-answer="5" data-unit="csúcs"></div>
+  <details class="solution"><p>Színezzük a csúcsokat sakktáblaszerűen: a $4$ sarok és a közép piros ($5$ csúcs), a $4$ oldalközép kék. Egy Hamilton-úton a színek váltakoznak. A $9$ csúcsú út $1., 3., 5., 7., 9.$ csúcsa egyszínű, a $2., 4., 6., 8.$ csúcsa a másik színű. Mivel $5$ piros és $4$ kék csúcs van, a páratlan sorszámú helyeken a pirosak állnak, tehát az út piros csúcsból indul. Kék csúcsból tehát nem indulhat Hamilton-út.</p>
+  <p>Mind az $5$ piros csúcsból indul is: egy sarokból „kígyózva” (pl. a felső sor balról jobbra, a középső jobbról balra, az alsó balról jobbra), a többi sarokból ugyanígy, szimmetria miatt. A középső csúcsból pedig: közép, felső közép, bal felső, bal közép, bal alsó, alsó közép, jobb alsó, jobb közép, jobb felső. Ez valóban Hamilton-út, minden lépés szomszédos pontok között halad. <strong>Válasz:</strong> $5$ csúcs.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="bizonyítás">
+  <p>Bizonyítsd be, hogy egy $5 \times 5$-ös sakktáblán a huszár nem tud úgy végigmenni, hogy minden mezőre pontosan egyszer lépjen, és az utolsó lépéssel visszaérjen a kiindulási mezőre!</p>
+  <details class="hint"><p>Milyen színű mezőre lép a huszár egy fehér mezőről?</p></details>
+  <details class="solution"><p>Legyenek a mezők a gráf csúcsai, és két mező legyen szomszédos, ha a huszár egy lépéssel átjuthat egyikről a másikra. A kérdéses körséta ennek a gráfnak egy Hamilton-köre volna. A huszár egy lépésben az egyik irányban $1$-et, a másikban $2$-t lép, így a sor- és oszlopszám összege páratlan számmal változik: mindig ellenkező színű mezőre lép. A szokásos sakktábla-színezés tehát minden élen különböző színű végpontokat ad. A szín-tétel szerint egy Hamilton-körben ugyanannyi fehér, mint fekete mező kellene, de az $5 \times 5$-ös táblán $13$ az egyik és $12$ a másik színű mező. Ellentmondás, tehát ilyen körséta nincs. (Megjegyzés: nyílt huszárút, amely nem tér vissza, az $5 \times 5$-ös táblán létezik.)</p></details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="bizonyítás">
+  <p>Egy $2n$ fős társaságban ($n \ge 2$) mindenki legalább $n$ másikat ismer (az ismeretség kölcsönös). Bizonyítsd be, hogy a társaság $n$ párba osztható úgy, hogy minden pár két tagja ismerje egymást!</p>
+  <details class="hint"><p>Előbb ültesd le őket egy kerek asztal köré!</p></details>
+  <details class="solution"><p>Az ismeretségi gráfnak $2n \ge 4 \ge 3$ csúcsa van, és minden fok legalább $n = \frac{2n}2$. Dirac tétele szerint van Hamilton-köre: $v_1, v_2, \ldots, v_{2n}$ (és $v_{2n}$ szomszédos $v_1$-gyel). Ekkor a $\{v_1, v_2\}$, $\{v_3, v_4\}$, …, $\{v_{2n-1}, v_{2n}\}$ párok mind ismerősök (a kör szomszédos csúcsai), és mindenki pontosan egy párba kerül.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="bizonyítás">
+  <p>Mutasd meg, hogy a Dirac-tételben a feltétel nem gyengíthető így: „minden fok legalább $\frac{n-1}{2}$”! Adj meg minden $n = 2m + 1 \ge 3$ páratlan számhoz egy olyan $n$ csúcsú egyszerű gráfot, amelyben minden fok legalább $m$, de nincs Hamilton-kör. Adj kétféle konstrukciót, és mindkettőnél bizonyítsd, hogy nincs Hamilton-kör!</p>
+  <details class="solution">
+    <p><strong>1. konstrukció.</strong> Vegyünk $m$ piros és $m+1$ kék csúcsot, és kössünk össze minden piros csúcsot minden kék csúccsal (más él nincs). A piros csúcsok foka $m+1$, a kékeké $m$, tehát minden fok legalább $m$. Minden él piros és kék csúcsot köt össze, de a piros és kék csúcsok száma különböző, így a szín-tétel szerint nincs Hamilton-kör.</p>
+    <p><strong>2. konstrukció.</strong> Vegyünk két $K_{m+1}$ teljes gráfot, amelyeknek pontosan egy közös csúcsuk van. A csúcsok száma $2(m+1) - 1 = 2m + 1$. A közös csúcs foka $2m$, a többié $m$. A közös csúcsot elhagyva a gráf két komponensre esik ($2 \gt 1$), így a csúcselhagyásos tétel szerint nincs Hamilton-kör. (Ha $m = 1$, ez a $3$ csúcsú út, amelyben valóban nincs kör.)</p>
+    <p>Megjegyzés: páros $n = 2m$ esetén két különálló $K_m$ mutatja, hogy a „minden fok legalább $\frac n2 - 1$” feltétel sem elég (ekkor a gráf nem is összefüggő).</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="bizonyítás">
+  <p>Bizonyítsd be, hogy ha egy összefüggő gráf minden csúcsának foka páros, akkor bármelyik élét elhagyva a gráf összefüggő marad!</p>
+  <details class="hint"><p>Használd a zárt Euler-vonalat!</p></details>
+  <details class="solution"><p>Ha a gráfnak egy csúcsa van, nincs éle, és nincs mit bizonyítani. Egyébként az összefüggőség miatt nincs nulladfokú csúcs, így Euler tétele szerint van egy $L$ zárt Euler-vonal. Legyen $e = xy$ az elhagyott él. Forgassuk körbe $L$-et úgy, hogy $x$-ben kezdődjön, és első éle $e$ legyen (ha szükséges, az ellenkező irányban felírva): $L$: $x, e, y, \ldots, x$. Hagyjuk el az elejéről az $e$ élt. A maradék egy $y$-ból $x$-be vezető séta, amely $e$ kivételével minden élt tartalmaz, így minden csúcson áthalad (minden csúcsra illeszkedik egy $e$-től különböző él, mert a foka páros és pozitív, tehát legalább $2$). Ebben a sétában bármely két csúcs között vezet séta, tehát út is, és ez az út nem használja $e$-t. A gráf $e$ elhagyása után is összefüggő.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="bizonyítás">
+  <p>Bizonyítsd be, hogy ha egy egyszerű gráf minden csúcsának foka páros, akkor az élei felbonthatók körökre, azaz felsorolható néhány kör úgy, hogy a gráf minden éle pontosan egy körben szerepeljen!</p>
+  <details class="hint"><p>Teljes indukció az élek száma szerint. Egy leghosszabb út végpontjának minden szomszédja az úton van.</p></details>
+  <details class="solution">
+    <p>Teljes indukciót alkalmazunk az élek $e$ száma szerint. Ha $e = 0$, nincs mit felbontani (nulla kör).</p>
+    <p><strong>Segédállítás:</strong> ha egy egyszerű gráfnak van éle, és minden foka páros, akkor van benne kör. Hagyjuk el a nulladfokú csúcsokat: ekkor minden fok legalább $2$. Legyen $v_1, \ldots, v_k$ egy leghosszabb út. A $v_1$ minden szomszédja az úton van (különben az út meghosszabbítható volna), és $v_1$-nek $v_2$-n kívül van még legalább egy szomszédja, mondjuk $v_j$, ahol $j \ge 3$. Ekkor $v_1, v_2, \ldots, v_j$ kör.</p>
+    <p><strong>Indukciós lépés:</strong> legyen $e \ge 1$, és tegyük fel, hogy az állítás minden kevesebb élű gráfra igaz. A segédállítás szerint van egy $C$ kör. Hagyjuk el $C$ éleit. Minden csúcs foka $0$-val vagy $2$-vel csökken (a kör minden csúcsára két köréle illeszkedik), így a maradék gráfban is minden fok páros, és kevesebb éle van. Az indukciós feltevés szerint a maradék élei körökre bonthatók. Ezekhez a körökhöz $C$-t hozzávéve az eredeti gráf éleinek felbontását kapjuk.</p>
+  </details>
+</div>
+
+<div class="box summary">
+  <ul>
+    <li><strong>Vonal:</strong> olyan séta, amelyben nincs ismétlődő él. <strong>Euler-vonal:</strong> minden élt pontosan egyszer tartalmazó (zárt vagy nyílt) vonal; „egy vonallal megrajzolható”.</li>
+    <li><strong>Be–ki lemma:</strong> egy vonal minden belső áthaladása két élt használ el a csúcsnál, ezért a vonal élei csak a nyílt vonal két végpontjában adnak páratlan számot.</li>
+    <li><strong>Euler tétele:</strong> nulladfokú csúcs nélküli gráfnak pontosan akkor van zárt Euler-vonala, ha összefüggő, és minden foka páros. A bizonyítás kulcsa a <em>leghosszabb vonal</em>.</li>
+    <li><strong>Nyílt Euler-vonal:</strong> pontosan akkor van, ha a gráf összefüggő, és pontosan két páratlan fokú csúcsa van; a vonal ezek között halad. $2k$ páratlan fokú csúcsnál pontosan $k$ vonal kell.</li>
+    <li><strong>Königsberg:</strong> négy páratlan fokú városrész, ezért a hét híd nem járható be.</li>
+    <li><strong>Hamilton-út, Hamilton-kör:</strong> minden csúcsot pontosan egyszer érintő út, illetve kör. Nincs ismert egyszerű feltétel. Szükséges feltételek: $k$ csúcs elhagyása után legfeljebb $k$ komponens; két színnel színezhető gráfban a két szín egyforma gyakorisága.</li>
+    <li><strong>Dirac-tétel:</strong> ha $n \ge 3$, és minden fok legalább $\frac n2$, akkor van Hamilton-kör. A feltétel elégséges, de nem szükséges, és a korlát nem javítható.</li>
+    <li><strong>Gyakorlat:</strong> utcaseprés – a páratlan fokú csúcsokat legrövidebb útvonalakkal párosítjuk; körutazás – kis esetben az $(n-1)!/2$ kör végignézése, a mohó választás félrevezethet.</li>
+  </ul>
+</div>
+
+</main>
+</body>
+</html>

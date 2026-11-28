@@ -1,0 +1,909 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Függvényvizsgálat differenciálszámítással</title>
+<link rel="stylesheet" href="../../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../vendor/jsxgraph/jsxgraph.css">
+<link rel="stylesheet" href="../../assets/css/main.css">
+<script defer src="../../vendor/katex/katex.min.js"></script>
+<script defer src="../../vendor/katex/contrib/auto-render.min.js"></script>
+<script defer src="../../vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../../curriculum/curriculum.js"></script>
+<script defer src="../../assets/js/app.js"></script>
+</head>
+<body data-lesson="5-fuggveny-15">
+<main class="lesson">
+
+<h1>Függvényvizsgálat differenciálszámítással</h1>
+<p class="lead">A derivált egyetlen pontban méri, milyen gyorsan változik a függvény. Ebben a leckében megmutatjuk, hogyan lehet ebből a helyi információból <em>egész intervallumokra</em> érvényes következtetést levonni: a derivált előjeléből a monotonitásra, zérushelyeiből a szélsőértékekre, a második deriváltból a görbületre. Ezekkel az eszközökkel teljes függvényvizsgálatot végzünk, és egyenlőtlenségeket bizonyítunk.</p>
+
+<h2>Miért érdekes?</h2>
+<p>Ábrázoljuk az $f(x)=x^3-3x$ függvényt „pontonként”! Kiszámoljuk az értékét a $-2$, $0$ és $2$ helyen: $f(-2)=-2$, $f(0)=0$, $f(2)=2$. Ha csak ezt a három pontot kötnénk össze, az $y=x$ egyenest kapnánk – pedig $f(1)=-2$ és $f(-1)=2$, vagyis a grafikon közben fel-le hullámzik. Akárhány pontban számolunk is, két mérési pont között mindig „elbújhat” egy kanyar.</p>
+<p>A derivált erre ad biztos választ. Az $f'(x)$ az érintő meredeksége: ha pozitív, a grafikon ott emelkedik, ha negatív, süllyed. Kérdés azonban, hogy ez a szemléletes kép <em>bizonyítható</em>-e: ha egy intervallum minden pontjában $f'(x) \gt 0$, akkor tényleg nő-e a függvény az egész intervallumon? A derivált ugyanis pontonként, határértékkel van értelmezve, a monotonitás pedig két tetszőleges, akár messzi pontot hasonlít össze. A kettőt egy tétel köti össze: a <strong>középértéktétel</strong>.</p>
+<p>Az emelt szintű érettségin gyakori feladat: „Végezze el az $f$ függvény teljes vizsgálatát!” vagy „Hány megoldása van az egyenletnek a paraméter értékétől függően?”. A lecke végére mindkettőhöz meglesz az eszköztárunk.</p>
+
+<h2>A Lagrange-féle középértéktétel</h2>
+<p>Egy autó $2$ óra alatt $160$ km-t tesz meg, átlagsebessége tehát $80$ km/h. Biztosak lehetünk benne, hogy volt olyan pillanat, amikor a sebességmérő <em>pontosan</em> $80$ km/h-t mutatott: ha végig lassabban ment volna, kevesebb utat tesz meg, ha végig gyorsabban, többet. Az átlagos változási sebességet tehát valahol pillanatnyi sebességként is felveszi a mozgás.</p>
+<p>Ugyanez geometriailag: a grafikon két pontját összekötő húr meredeksége a differenciahányados. Ha a húrt önmagával párhuzamosan eltoljuk, a görbe „legtávolabbi” pontjában érintővé válik – ott az érintő meredeksége egyenlő a húr meredekségével.</p>
+
+<div class="box thm" data-title="Lagrange-féle középértéktétel">
+  <p>Ha az $f$ függvény folytonos az $\intcc{a}{b}$ zárt intervallumon, és differenciálható az $\intoo{a}{b}$ nyílt intervallumon, akkor van olyan $\xi\in\intoo{a}{b}$ hely, amelyre
+  $$f'(\xi)=\frac{f(b)-f(a)}{b-a}.$$</p>
+  <p>Szavakban: a grafikonnak van olyan belső pontja, ahol az érintő párhuzamos az $\big(a;\,f(a)\big)$ és $\big(b;\,f(b)\big)$ pontot összekötő húrral.</p>
+</div>
+
+<figure class="geo" data-bbox="-3.4,3.7,3.4,-1.6" data-keepaspect="false" data-ratio="1.3" data-axis="true">
+  <script type="text/geo">
+    const f = (x) => 0.2 * x ** 3 - 1.2 * x + 1, df = (x) => 0.6 * x * x - 1.2;
+    const fmt = (v) => (Math.abs(v) < 5e-3 ? 0 : v).toFixed(2).replace('.', ',').replace('-', '−');
+    const G = b.create('functiongraph', [f, -3.6, 3.6], {strokeColor: C.fg, strokeWidth: 2.5, highlight: false});
+    const A = b.create('glider', [-2.6, f(-2.6), G], {name: 'A', size: 4, label: {offset: [-6, 14]}});
+    const B = b.create('glider', [2.5, f(2.5), G], {name: 'B', size: 4, label: {offset: [10, -6]}});
+    const m = () => (B.Y() - A.Y()) / (B.X() - A.X());
+    b.create('segment', [A, B], {strokeColor: C.orange, strokeWidth: 2.5, highlight: false});
+    const xi = (k) => () => {
+      const lo = Math.min(A.X(), B.X()), hi = Math.max(A.X(), B.X());
+      if (hi - lo < 1e-3) return NaN;
+      const s = Math.sqrt(Math.max(0, (m() + 1.2) / 0.6));
+      const x = k ? s : -s;
+      return (x > lo && x < hi) ? x : NaN;
+    };
+    for (const k of [0, 1]) {
+      const X = xi(k);
+      b.create('functiongraph', [(x) => { const x0 = X(); return isNaN(x0) ? NaN : m() * (x - x0) + f(x0); }, -3.6, 3.6],
+        {strokeColor: C.red, strokeWidth: 2, dash: 3, highlight: false});
+      b.create('point', [X, () => f(X())], {name: k ? 'ξ₂' : 'ξ₁', fixed: true, size: 3, strokeColor: C.red, fillColor: C.red, highlight: false,
+        label: {offset: k ? [4, -16] : [-8, 16], strokeColor: C.red}});
+    }
+    b.create('text', [-3.3, 3.55, () => {
+      const lo = Math.min(A.X(), B.X()), hi = Math.max(A.X(), B.X());
+      const s = Math.sqrt(Math.max(0, (m() + 1.2) / 0.6));
+      const ins = [-s, s].filter((x) => x > lo && x < hi).map(fmt);
+      return '<span style="color:' + C.orange + '">a húr meredeksége: ' + (hi - lo < 1e-3 ? '—' : fmt(m())) + '</span><br>' +
+        '<span style="color:' + C.red + '">párhuzamos érintő: ξ = ' + (ins.length ? ins.join('; ') : '—') + '</span>';
+    }], {fontSize: 13, anchorY: 'top', cssStyle: 'white-space:nowrap;background:' + C.bg + ';padding:2px 5px;border-radius:4px'});
+  </script>
+  <figcaption>Az $f(x)=0{,}2x^3-1{,}2x+1$ grafikonja, az $AB$ húr (narancs) és a vele párhuzamos érintők (piros, szaggatott) a $\xi$ helyeken. Mozgasd az $A$ és $B$ pontot! Akárhogy választod őket, az $\intoo{a}{b}$ intervallumban mindig van legalább egy $\xi$ – néha kettő is.</figcaption>
+</figure>
+
+<p>A tételt ebben a leckében <strong>bizonyítás nélkül elfogadjuk</strong> (a bizonyítás vázlatát a helyi szélsőértékekről szóló rész után, egy kitekintésben megmutatjuk). A feltételek nem díszítő elemek:</p>
+<ul>
+  <li>Ha $f$ valahol nem differenciálható, a tétel elromolhat: $f(x)=\abs{x}$ a $\intcc{-1}{2}$ intervallumon. A húr meredeksége $\frac{2-1}{3}=\frac13$, de $f'(x)$ csak $-1$ vagy $1$ lehet.</li>
+  <li>A tétel csak a $\xi$ <em>létezését</em> állítja, a helyét nem adja meg. Erősségét éppen az adja, hogy nem kell tudnunk, hol van $\xi$ – elég, ha az előjelét ismerjük $f'(\xi)$-nek.</li>
+</ul>
+
+<h2>A derivált előjele és a monotonitás</h2>
+<p>A középértéktétel legfontosabb következménye az, amit a bevezetőben kérdeztünk. Emlékeztetőül: $f$ <strong>szigorúan monoton nő</strong> az $I$ intervallumon, ha bármely $x_1 \lt x_2$ esetén ($x_1, x_2\in I$) $f(x_1) \lt f(x_2)$; <strong>monoton nő</strong>, ha ilyenkor $f(x_1)\le f(x_2)$. A csökkenés hasonlóan.</p>
+
+<div class="box thm" data-title="a monotonitás elégséges feltétele">
+  <p>Legyen $I$ intervallum, $f$ folytonos $I$-n és differenciálható $I$ belső pontjaiban.</p>
+  <ul>
+    <li>Ha $I$ minden belső pontjában $f'(x) \gt 0$, akkor $f$ szigorúan monoton nő $I$-n.</li>
+    <li>Ha $I$ minden belső pontjában $f'(x) \lt 0$, akkor $f$ szigorúan monoton csökken $I$-n.</li>
+    <li>Ha $f'(x) \ge 0$ (illetve $\le 0$), akkor $f$ monoton nő (illetve csökken) $I$-n.</li>
+    <li>Ha $f'(x)=0$ minden belső pontban, akkor $f$ állandó $I$-n.</li>
+  </ul>
+</div>
+<div class="box proof">
+  <p>Legyen $x_1 \lt x_2$ az $I$ két tetszőleges pontja. Mivel $I$ intervallum, $\intcc{x_1}{x_2}\subseteq I$; ezen $f$ folytonos, és az $\intoo{x_1}{x_2}$ minden pontja $I$ belső pontja, így ott $f$ differenciálható. A középértéktétel szerint van olyan $\xi\in\intoo{x_1}{x_2}$, hogy
+  $$f(x_2)-f(x_1)=f'(\xi)\,(x_2-x_1).$$
+  Itt $x_2-x_1 \gt 0$. Ha $f'(\xi) \gt 0$, a jobb oldal pozitív, tehát $f(x_1) \lt f(x_2)$. Ha $f'(\xi) \lt 0$, akkor $f(x_1) \gt f(x_2)$; ha $f'(\xi)\ge 0$, akkor $f(x_1)\le f(x_2)$; ha $f'(\xi)=0$, akkor $f(x_1)=f(x_2)$. Mivel $x_1$ és $x_2$ tetszőleges volt, az állítások igazak.</p>
+</div>
+
+<p>Vegyük észre, hogy a tétel az intervallum <em>végpontjaira</em> is érvényes, ha $f$ ott folytonos. Például $f(x)=x^2$ esetén $f'(x)=2x \gt 0$ a $\intoo{0}{\infty}$-en, és $f$ folytonos a $0$-ban, ezért $f$ szigorúan nő a $\intco{0}{\infty}$ intervallumon. A monotonitási intervallumokat ezért nyíltnak és zártnak is írhatjuk – ha a végpontban a függvény folytonos, mindkettő helyes.</p>
+
+<div class="box warn" data-title="csak intervallumon!">
+  <p>Az $f(x)=\frac1x$ függvényre $f'(x)=-\frac{1}{x^2} \lt 0$ az értelmezési tartomány minden pontjában, mégsem igaz, hogy $f$ „csökken az értelmezési tartományán”: $f(-1)=-1 \lt 1=f(1)$. A tétel a $\intoo{-\infty}{0}$ és a $\intoo{0}{\infty}$ intervallumra <em>külön-külön</em> alkalmazható, a kettő uniójára nem – az unió nem intervallum, és a bizonyításban az $\intcc{x_1}{x_2}\subseteq I$ lépés éppen ezen múlik. Helyes válasz: „$f$ szigorúan csökken a $\intoo{-\infty}{0}$-n és a $\intoo{0}{\infty}$-n”.</p>
+</div>
+
+<p>Mi a helyzet a megfordítással? Ha $f$ szigorúan nő, következik-e, hogy $f' \gt 0$? Nem: az $f(x)=x^3$ szigorúan nő $\R$-en, de $f'(0)=3\cdot0^2=0$. A megfordításból csak a gyenge egyenlőtlenség marad meg. Ennek bizonyításához egy egyszerű segédtétel kell.</p>
+
+<div class="box lemma" data-title="a határérték előjeltartása">
+  <p>Legyen $\lim\limits_{h\to 0} q(h)=L$.</p>
+  <ul>
+    <li>(a) Ha $q(h)\ge 0$ minden elég kicsi pozitív $h$-ra (vagy minden elég kicsi abszolút értékű negatív $h$-ra), akkor $L\ge 0$.</li>
+    <li>(b) Ha $L \gt 0$, akkor van olyan $\delta \gt 0$, hogy $q(h) \gt 0$ minden $0 \lt \abs{h} \lt \delta$ esetén.</li>
+  </ul>
+</div>
+<div class="box proof">
+  <p>(a) Az átviteli elv szerint bármely $h_n\to 0$, $h_n\ne0$ sorozatra $q(h_n)\to L$. Válasszunk pozitív, $0$-hoz tartó sorozatot, pl. $h_n=\frac1n$-et (a véges sok túl nagy tagot elhagyva). Ha $L \lt 0$ volna, akkor a határérték definíciója szerint egy küszöbindextől kezdve $\abs{q(h_n)-L} \lt \frac{\abs L}{2}$, azaz $q(h_n) \lt \frac{L}{2} \lt 0$ lenne – ellentmondás. Negatív $h$-kra ugyanígy, $h_n=-\frac1n$-nel.</p>
+  <p>(b) Indirekt: ha nincs ilyen $\delta$, akkor minden $n$-hez van olyan $h_n$, hogy $0 \lt \abs{h_n} \lt \frac1n$ és $q(h_n)\le 0$. Ekkor $h_n\to 0$, így $q(h_n)\to L$, és az (a) részben látott okoskodással $L\le 0$ – ellentmondás.</p>
+</div>
+
+<div class="box thm" data-title="a monotonitás szükséges feltétele">
+  <p>Ha $f$ differenciálható az $I$ nyílt intervallumon, és monoton nő rajta, akkor $f'(x)\ge 0$ minden $x\in I$-re. (Monoton csökkenő $f$-re $f'(x)\le 0$.)</p>
+</div>
+<div class="box proof">
+  <p>Legyen $x\in I$. Ha $h \gt 0$ (és $x+h\in I$), akkor $f(x+h)\ge f(x)$, így a differenciahányados $\frac{f(x+h)-f(x)}{h}\ge 0$. Ha $h \lt 0$, akkor $f(x+h)\le f(x)$, és a negatív nevező miatt a hányados ismét $\ge 0$. A határérték az előjeltartás miatt $f'(x)\ge 0$.</p>
+</div>
+
+<p>Az $x^3$ példája azt mutatja, hogy $f'$ elszigetelt pontokban $0$ lehet anélkül, hogy a szigorú monotonitás elromlana. Ezt pontosan is kimondhatjuk:</p>
+
+<div class="box cor" data-title="elszigetelt zérushelyek">
+  <p>Legyen $f$ folytonos az $I$ intervallumon, és differenciálható a belsejében. Ha ott $f'(x)\ge 0$, és $f'$-nek $I$ bármely korlátos részintervallumában csak véges sok zérushelye van, akkor $f$ <em>szigorúan</em> monoton nő $I$-n.</p>
+</div>
+<div class="box proof">
+  <p>A tétel szerint $f$ monoton nő. Tegyük fel indirekt, hogy van $x_1 \lt x_2$, amelyre $f(x_1)=f(x_2)$. Ekkor minden $x\in\intcc{x_1}{x_2}$-re $f(x_1)\le f(x)\le f(x_2)=f(x_1)$, vagyis $f$ állandó az $\intcc{x_1}{x_2}$-n. Az állandó függvény deriváltja $0$, így $f'(x)=0$ az $\intoo{x_1}{x_2}$ <em>minden</em> pontjában – ez végtelen sok zérushely egy korlátos intervallumban. Ellentmondás.</p>
+</div>
+
+<h2>Helyi szélsőérték</h2>
+<p>A szélsőértéket (a legnagyobb és legkisebb értéket) már ismerjük. Most egy gyengébb, „helyi” változatra van szükségünk: a hegycsúcs nem feltétlenül a legmagasabb pont az egész vidéken, csak a környékén.</p>
+
+<div class="box def" data-title="helyi (lokális) szélsőérték">
+  <p>Legyen $f$ értelmezve az $x_0$ egy környezetében. Az $f$-nek $x_0$-ban <strong>helyi maximuma</strong> van, ha van olyan $\delta \gt 0$, hogy
+  $$f(x)\le f(x_0)$$
+  minden $x\in\intoo{x_0-\delta}{x_0+\delta}$ esetén.
+  <strong>Helyi minimum</strong>: $f(x)\ge f(x_0)$. Ha $x\ne x_0$ esetén az egyenlőtlenség szigorú, <strong>szigorú</strong> helyi szélsőértékről beszélünk. Az $x_0$ a szélsőérték <em>helye</em>, $f(x_0)$ az <em>értéke</em>.</p>
+  <p>Az eddig ismert szélsőértéket – az értelmezési tartomány egészén vett legnagyobb, illetve legkisebb értéket – mostantól megkülönböztetésül <strong>abszolút</strong> (globális) szélsőértéknek is nevezzük.</p>
+</div>
+
+<p>Ha egy abszolút szélsőérték helye az értelmezési tartomány belső pontja, akkor ott helyi szélsőérték is van. Fordítva nem igaz: egy helyi maximum értéke akár kisebb is lehet, mint egy helyi minimumé (lásd a feladatokat).</p>
+
+<div class="box thm" data-title="a helyi szélsőérték szükséges feltétele">
+  <p>Ha $f$-nek $x_0$-ban helyi szélsőértéke van, és $f$ differenciálható $x_0$-ban, akkor
+  $$f'(x_0)=0.$$</p>
+</div>
+<div class="box proof">
+  <p>Legyen $x_0$-ban helyi maximum (minimumra ugyanígy, fordított egyenlőtlenségekkel). Ekkor $0 \lt \abs{h} \lt \delta$ esetén $f(x_0+h)-f(x_0)\le 0$.</p>
+  <ul>
+    <li>Ha $h \gt 0$: $\frac{f(x_0+h)-f(x_0)}{h}\le 0$, így az előjeltartás miatt $f'(x_0)\le 0$.</li>
+    <li>Ha $h \lt 0$: a negatív nevező miatt $\frac{f(x_0+h)-f(x_0)}{h}\ge 0$, így $f'(x_0)\ge 0$.</li>
+  </ul>
+  <p>A két egyenlőtlenségből $f'(x_0)=0$. (Itt fontos, hogy a derivált kétoldali határérték: jobbról és balról is ugyanaz az $f'(x_0)$ szám.)</p>
+</div>
+
+<p>Geometriailag: helyi szélsőérték helyén a (létező) érintő vízszintes. A tétel azonban csak <em>szükséges</em> feltételt ad:</p>
+<ul>
+  <li><strong>Nem elégséges:</strong> $f(x)=x^3$ esetén $f'(0)=0$, de $0$-ban nincs szélsőérték, hiszen $f$ szigorúan nő $\R$-en: $f(x) \lt 0$ ha $x \lt 0$, és $f(x) \gt 0$ ha $x \gt 0$.</li>
+  <li><strong>Csak differenciálható pontban mond valamit:</strong> az $\abs{x}$ függvénynek $0$-ban minimuma van, de ott nem is differenciálható.</li>
+</ul>
+<p>Egy belső pontbeli helyi szélsőérték helye tehát csak kétféle pont lehet: ahol $f'(x)=0$ (a derivált zérushelye, más néven <strong>stacionárius pont</strong>), vagy ahol $f$ nem differenciálható. Hogy ezek közül melyik valódi szélsőérték, azt a következő tétel dönti el.</p>
+
+<div class="box thm" data-title="a helyi szélsőérték elégséges feltétele (előjelváltás)">
+  <p>Legyen $f$ folytonos $x_0$-ban, és differenciálható az $\intoo{x_0-\delta}{x_0}$ és $\intoo{x_0}{x_0+\delta}$ intervallumon.</p>
+  <ul>
+    <li>Ha $f'$ az $x_0$-tól balra pozitív, jobbra negatív (<em>pozitívból negatívba vált</em>), akkor $f$-nek $x_0$-ban szigorú helyi maximuma van.</li>
+    <li>Ha $f'$ negatívból pozitívba vált, akkor szigorú helyi minimuma van.</li>
+    <li>Ha $f'$ az $x_0$ két oldalán azonos előjelű, akkor $x_0$-ban nincs szélsőérték.</li>
+  </ul>
+</div>
+<div class="box proof">
+  <p>Az első esetben $f$ folytonos a $\intoc{x_0-\delta}{x_0}$ intervallumon (a belső pontokban azért, mert differenciálható, $x_0$-ban feltevés szerint), és a belsejében $f' \gt 0$, így a monotonitási tétel szerint itt szigorúan nő: $x \lt x_0$ esetén $f(x) \lt f(x_0)$. Ugyanígy a $\intco{x_0}{x_0+\delta}$-n szigorúan csökken: $x \gt x_0$ esetén $f(x) \lt f(x_0)$. Tehát $x_0$ szigorú helyi maximumhely. A második eset ugyanígy megy. A harmadikban, ha pl. mindkét oldalon $f' \gt 0$, akkor $f$ mindkét félintervallumon szigorúan nő, tehát az egész $\intoo{x_0-\delta}{x_0+\delta}$-n is: $x \lt x_0 \lt x'$ esetén $f(x) \lt f(x_0) \lt f(x')$, így nincs szélsőérték.</p>
+</div>
+
+<p>Figyeljük meg, hogy a tétel $x_0$-ban nem követel differenciálhatóságot – az $\abs{x}$ minimumát is felismeri: $f'(x)=-1$, ha $x \lt 0$, és $f'(x)=1$, ha $x \gt 0$.</p>
+
+<div class="box example" data-title="mikor van szélsőértéke $x^3+ax$-nek?">
+  <p>Legyen $f(x)=x^3+ax$, ahol $a$ valós paraméter. Ekkor $f'(x)=3x^2+a$.</p>
+  <p><strong>Ha $a \lt 0$:</strong> $f'(x)=0 \iff x^2=-\frac a3 \iff x=\pm s$, ahol $s=\sqrt{-\frac a3}$. Az $f'$ felfelé nyíló parabola, így a gyökein kívül pozitív, a kettő között negatív. A $-s$ helyen $f'$ pozitívból negatívba vált: helyi maximum; az $s$ helyen negatívból pozitívba: helyi minimum.</p>
+  <p><strong>Ha $a \gt 0$:</strong> $f'(x)\ge a \gt 0$ mindenütt, $f$ szigorúan nő, nincs szélsőérték.</p>
+  <p><strong>Ha $a=0$:</strong> $f(x)=x^3$, $f'(x)=3x^2\ge0$, és csak a $0$-ban $0$ – az elszigetelt zérushelyekről szóló következmény szerint $f$ szigorúan nő. A $0$ stacionárius pont, de nem szélsőértékhely.</p>
+  <p><strong>Válasz:</strong> $f$-nek pontosan akkor van helyi szélsőértéke, ha $a \lt 0$.</p>
+</div>
+
+<figure class="geo" data-bbox="-3,5.8,3,-6.2" data-keepaspect="false" data-ratio="0.9" data-axis="true">
+  <script type="text/geo">
+    const s = b.create('slider', [[-2.75, 5.1], [-1.25, 5.1], [-4, -3, 3]], {name: 'a', snapWidth: 0.5});
+    const a = () => s.Value();
+    const f = (x) => x * x * x + a() * x, df = (x) => 3 * x * x + a(), d2f = (x) => 6 * x;
+    const fmt = (v) => (Math.abs(v) < 5e-3 ? 0 : v).toFixed(2).replace('.', ',').replace('-', '−');
+    const cb = b.create('checkbox', [-2.85, 4.2, ' f′ grafikonja'], {fixed: true, checked: false, fontSize: 13});
+    b.create('functiongraph', [(x) => (cb.Value() ? df(x) : NaN), -3.2, 3.2], {strokeColor: C.orange, strokeWidth: 2, dash: 2, highlight: false});
+    b.create('functiongraph', [f, -3.2, 0], {strokeColor: C.purple, strokeWidth: 3, highlight: false});
+    b.create('functiongraph', [f, 0, 3.2], {strokeColor: C.teal, strokeWidth: 3, highlight: false});
+    const G = b.create('functiongraph', [f, -3.2, 3.2], {visible: false});
+    const P = b.create('glider', [1.6, f(1.6), G], {name: 'P', size: 4, label: {offset: [10, -10]}});
+    const tcol = () => { const d = df(P.X()); return Math.abs(d) < 5e-3 ? C.orange : (d > 0 ? C.green : C.red); };
+    b.create('functiongraph', [(x) => df(P.X()) * (x - P.X()) + f(P.X()), -3.2, 3.2], {strokeColor: tcol, strokeWidth: 2, dash: 3, highlight: false});
+    const sx = (sg) => () => (a() < 0 ? sg * Math.sqrt(-a() / 3) : NaN);
+    const opt = (name, off) => ({name, fixed: true, size: 3, strokeColor: C.fg, fillColor: C.fg, highlight: false, label: {offset: off, fontSize: 13}});
+    const X1 = sx(-1), X2 = sx(1);
+    b.create('point', [X1, () => f(X1())], opt('max', [-16, 14]));
+    b.create('point', [X2, () => f(X2())], opt('min', [-12, -16]));
+    b.create('point', [0, 0], opt('inflexió', [8, 12]));
+    b.create('text', [0.2, -3.6, () => {
+      const x0 = P.X(), d = df(x0), d2 = d2f(x0);
+      const mono = Math.abs(d) < 5e-3 ? 'vízszintes érintő' : (d > 0 ? 'nő' : 'csökken');
+      const conv = Math.abs(d2) < 5e-3 ? 'inflexió' : (d2 > 0 ? 'konvex' : 'konkáv');
+      return 'x₀ = ' + fmt(x0) + '<br><span style="color:' + tcol() + '">f′(x₀) = ' + fmt(d) + ': ' + mono + '</span>' +
+        '<br><span style="color:' + (d2 >= 0 ? C.teal : C.purple) + '">f″(x₀) = ' + fmt(d2) + ': ' + conv + '</span>';
+    }], {fontSize: 13, anchorY: 'top', cssStyle: 'white-space:nowrap;background:' + C.bg + ';padding:2px 5px;border-radius:4px'});
+  </script>
+  <figcaption>Az $f(x)=x^3+ax$ grafikonja. Állítsd az $a$ csúszkát! Negatív $a$-ra van helyi maximum és minimum, $a=0$-nál a kettő a $0$-ban „összeolvad” és eltűnik. A $P$ pontbeli érintő zöld, ahol $f$ nő, piros, ahol csökken. A grafikon színe a görbületet mutatja (lila: konkáv, türkiz: konvex – lásd később). Kapcsold be $f'$ grafikonját is, és figyeld meg, hol vált előjelet!</figcaption>
+</figure>
+
+<details class="more"><summary>Kitekintés: miért igaz a középértéktétel?</summary>
+  <p>A bizonyítás vázlata a most tanultakból már összerakható. Legyen $m=\frac{f(b)-f(a)}{b-a}$ a húr meredeksége, és vonjuk ki $f$-ből a húr egyenesét:
+  $$g(x)=f(x)-\big(f(a)+m(x-a)\big).$$
+  Ekkor $g(a)=g(b)=0$, $g$ folytonos $\intcc{a}{b}$-n és differenciálható $\intoo{a}{b}$-n, $g'(x)=f'(x)-m$. A Weierstrass-tétel szerint $g$ felveszi a legnagyobb és a legkisebb értékét $\intcc{a}{b}$-n. Ha mindkettőt a végpontokban veszi fel, akkor $g$ legnagyobb és legkisebb értéke is $0$, vagyis $g$ állandó, és bármely $\xi$ jó. Különben valamelyik szélsőérték egy $\xi\in\intoo{a}{b}$ belső pontban van; ez helyi szélsőérték is, így a szükséges feltétel miatt $g'(\xi)=0$, azaz $f'(\xi)=m$. (A $g(a)=g(b)$ speciális esetet <em>Rolle-tételnek</em> nevezik; a 6. szinten részletesen foglalkozunk vele.)</p>
+</details>
+
+<h2>Az előjeltáblázat</h2>
+<p>A monotonitás és a szélsőértékek vizsgálatát egy táblázatban szokás összefoglalni. Ez ugyanaz az előjeltáblázat, amelyet a másodfokú és tört alakú egyenlőtlenségeknél használtunk – csak most $f'$ előjelét vizsgáljuk, és a végén a függvény viselkedését olvassuk le.</p>
+
+<div class="box method" data-title="monotonitás és szélsőérték előjeltáblázattal">
+  <ol>
+    <li>Határozd meg $f$ értelmezési tartományát, és számold ki $f'(x)$-et.</li>
+    <li>Keresd meg $f'$ zérushelyeit és azokat a pontokat, ahol $f$ nem differenciálható. Ezek (és az értelmezési tartomány „lyukai”) intervallumokra bontják a tartományt.</li>
+    <li>Lehetőleg alakítsd $f'(x)$-et <strong>szorzattá</strong> (vagy hányadossá), és tényezőnként állapítsd meg az előjelét az egyes intervallumokon.</li>
+    <li>Ahol $f' \gt 0$, ott $f$ szigorúan nő ($\nearrow$), ahol $f' \lt 0$, ott szigorúan csökken ($\searrow$).</li>
+    <li>Ahol $f'$ előjelet vált, ott helyi szélsőérték van; számold ki az értékét is.</li>
+  </ol>
+</div>
+
+<div class="box example" data-title="$f(x)=x^4-4x^3$">
+  <p>$f$ értelmezve van $\R$-en, és $f'(x)=4x^3-12x^2=4x^2(x-3)$. Zérushelyek: $x=0$ (kétszeres) és $x=3$. A $4x^2$ tényező a $0$ kivételével pozitív, ezért $f'$ előjele az $x-3$ előjelével egyezik meg, a $0$-ban pedig $f'(0)=0$:</p>
+  <table class="compact">
+    <thead><tr><th>$x$</th><th>$\intoo{-\infty}{0}$</th><th>$0$</th><th>$\intoo{0}{3}$</th><th>$3$</th><th>$\intoo{3}{\infty}$</th></tr></thead>
+    <tbody>
+      <tr><th>$4x^2$</th><td>$+$</td><td>$0$</td><td>$+$</td><td>$+$</td><td>$+$</td></tr>
+      <tr><th>$x-3$</th><td>$-$</td><td>$-$</td><td>$-$</td><td>$0$</td><td>$+$</td></tr>
+      <tr><th>$f'(x)$</th><td>$-$</td><td>$0$</td><td>$-$</td><td>$0$</td><td>$+$</td></tr>
+      <tr><th>$f(x)$</th><td>$\searrow$</td><td>$0$</td><td>$\searrow$</td><td>$-27$<br>min.</td><td>$\nearrow$</td></tr>
+    </tbody>
+  </table>
+  <p>Az $x=0$ helyen az érintő vízszintes, de $f'$ nem vált előjelet: <em>nincs</em> szélsőérték. Az elszigetelt zérushelyekről szóló következmény szerint $f$ a $\intoc{-\infty}{3}$ egész intervallumon szigorúan csökken, a $\intco{3}{\infty}$-en szigorúan nő. Az $x=3$-ban szigorú helyi minimum van, értéke $f(3)=81-108=-27$; mivel $f$ előtte végig csökken, utána végig nő, ez egyben az abszolút minimum is.</p>
+  <p><strong>Mire figyeljünk?</strong> A páros multiplicitású tényező ($x^2$) nem okoz előjelváltást. Ezt szorzat alakból azonnal látjuk – ezért éri meg $f'$-t szorzattá alakítani.</p>
+</div>
+
+<h2>A második derivált: konvexitás és konkávitás</h2>
+<p>Az első derivált előjele azt mondja meg, merre halad a grafikon. A második kérdés: <em>hogyan</em> kanyarodik? Az $x^2$ és a $\sqrt x$ is nő a $\intoo{0}{\infty}$-en, de az egyik egyre meredekebben, a másik egyre laposabban. A különbség az érintő meredekségének változásában van – azaz $f'$ monotonitásában.</p>
+
+<div class="box def" data-title="második derivált">
+  <p>Ha az $f'$ deriváltfüggvény is differenciálható egy pontban, akkor a deriváltját az $f$ <strong>második deriváltjának</strong> nevezzük: $f''(x)=\big(f'(x)\big)'$. Ha ez az $I$ intervallum minden pontjában létezik, azt mondjuk, $f$ kétszer differenciálható $I$-n.</p>
+  <p>Például $f(x)=x^3-3x$ esetén $f'(x)=3x^2-3$ és $f''(x)=6x$; $g(x)=x\,e^x$ esetén $g'(x)=e^x+x\,e^x=(x+1)\,e^x$, $g''(x)=e^x+(x+1)\,e^x=(x+2)\,e^x$.</p>
+</div>
+
+<div class="box def" data-title="konvex és konkáv függvény">
+  <p>Legyen $f$ differenciálható az $I$ intervallumon. Az $f$ <strong>konvex</strong> $I$-n, ha $f'$ szigorúan monoton nő $I$-n, és <strong>konkáv</strong> $I$-n, ha $f'$ szigorúan monoton csökken $I$-n.</p>
+  <p>Szemléletesen: konvex függvény grafikonján balról jobbra haladva az érintő meredeksége nő, a görbe „balra kanyarodik”, mint egy felfelé nyitott tál ($\cup$). Konkáv függvénynél jobbra kanyarodik ($\cap$).</p>
+</div>
+
+<figure class="svg">
+  <svg viewBox="0 0 520 250" role="img" aria-label="Bal oldalon konvex, jobb oldalon konkáv görbe három-három érintővel; konvexnél az érintők a görbe alatt vannak, konkávnál fölötte">
+    <polyline points="30,75 35.3,86.2 40.5,96.9 45.8,106.9 51,116.4 56.3,125.3 61.5,133.7 66.8,141.4 72,148.6 77.3,155.2 82.5,161.3 87.8,166.7 93,171.6 98.3,175.9 103.5,179.7 108.8,182.8 114,185.4 119.3,187.4 124.5,188.9 129.8,189.7 135,190 140.3,189.7 145.5,188.9 150.8,187.4 156,185.4 161.3,182.8 166.5,179.7 171.8,175.9 177,171.6 182.3,166.7 187.5,161.3 192.8,155.2 198,148.6 203.3,141.4 208.5,133.7 213.8,125.3 219,116.4 224.3,106.9 229.5,96.9 234.8,86.2 240,75" fill="none" stroke="currentColor" stroke-width="2.6"/>
+    <line x1="35.3" y1="98.7" x2="104.6" y2="192.9" stroke="var(--red)" stroke-width="2"/>
+    <circle cx="69.9" cy="145.8" r="3.5" fill="var(--red)"/>
+    <line x1="100.4" y1="190" x2="169.7" y2="190" stroke="var(--red)" stroke-width="2"/>
+    <circle cx="135" cy="190" r="3.5" fill="var(--red)"/>
+    <line x1="165.5" y1="192.9" x2="234.8" y2="98.7" stroke="var(--red)" stroke-width="2"/>
+    <circle cx="200.1" cy="145.8" r="3.5" fill="var(--red)"/>
+    <g font-size="15" fill="var(--red)" font-style="italic">
+      <text x="20" y="128">m₁</text><text x="128" y="210">m₂</text><text x="232" y="128">m₃</text>
+    </g>
+    <text x="135" y="26" font-size="17" fill="currentColor" text-anchor="middle" font-weight="bold">konvex</text>
+    <text x="135" y="48" font-size="15" fill="var(--fg-muted)" text-anchor="middle">m₁ &lt; m₂ &lt; m₃: <tspan font-style="italic">f</tspan>′ nő</text>
+    <text x="135" y="238" font-size="15" fill="var(--fg-muted)" text-anchor="middle">az érintők a görbe alatt</text>
+    <line x1="265" y1="12" x2="265" y2="240" stroke="var(--fg-faint)" stroke-width="1" stroke-dasharray="4 4"/>
+    <polyline points="290,177 295.3,165.8 300.5,155.2 305.8,145.1 311,135.6 316.3,126.7 321.5,118.4 326.8,110.6 332,103.4 337.3,96.8 342.5,90.8 347.8,85.3 353,80.4 358.3,76.1 363.5,72.4 368.8,69.2 374,66.6 379.3,64.6 384.5,63.2 389.8,62.3 395,62 400.3,62.3 405.5,63.2 410.8,64.6 416,66.6 421.3,69.2 426.5,72.4 431.8,76.1 437,80.4 442.3,85.3 447.5,90.8 452.8,96.8 458,103.4 463.3,110.6 468.5,118.4 473.8,126.7 479,135.6 484.3,145.1 489.5,155.1 494.8,165.8 500,177" fill="none" stroke="currentColor" stroke-width="2.6"/>
+    <line x1="295.3" y1="153.3" x2="364.6" y2="59.1" stroke="var(--red)" stroke-width="2"/>
+    <circle cx="329.9" cy="106.2" r="3.5" fill="var(--red)"/>
+    <line x1="360.4" y1="62" x2="429.7" y2="62" stroke="var(--red)" stroke-width="2"/>
+    <circle cx="395" cy="62" r="3.5" fill="var(--red)"/>
+    <line x1="425.5" y1="59.1" x2="494.8" y2="153.3" stroke="var(--red)" stroke-width="2"/>
+    <circle cx="460.1" cy="106.2" r="3.5" fill="var(--red)"/>
+    <g font-size="15" fill="var(--red)" font-style="italic">
+      <text x="282" y="124">m₁</text><text x="388" y="50">m₂</text><text x="492" y="124">m₃</text>
+    </g>
+    <text x="395" y="26" font-size="17" fill="currentColor" text-anchor="middle" font-weight="bold">konkáv</text>
+    <text x="395" y="210" font-size="15" fill="var(--fg-muted)" text-anchor="middle">m₁ &gt; m₂ &gt; m₃: <tspan font-style="italic">f</tspan>′ csökken</text>
+    <text x="395" y="238" font-size="15" fill="var(--fg-muted)" text-anchor="middle">az érintők a görbe fölött</text>
+  </svg>
+  <figcaption>Konvex és konkáv grafikon három-három érintővel. Konvex függvénynél az érintők meredeksége balról jobbra nő, és minden érintő a grafikon alatt halad; konkávnál fordítva.</figcaption>
+</figure>
+
+<div class="box note" data-title="elnevezések">
+  <p>Régebbi magyar tankönyvekben a konvexet <em>alulról konvexnek</em>, a konkávot <em>alulról konkávnak</em> vagy <em>felülről konvexnek</em> is nevezik. A fenti definíció differenciálható függvényekre szól, és pontosabban <em>szigorú</em> konvexitást ír le. A 6. szinten megismerünk egy általánosabb, deriváltat nem igénylő definíciót is (a húrral): a konvex függvény grafikonja bármely két pontja között a húr alatt halad.</p>
+</div>
+
+<p>A definícióból a monotonitási tétel – $f'$-re alkalmazva – azonnal adja a gyakorlatban használt feltételt.</p>
+
+<div class="box thm" data-title="konvexitás a második deriválttal">
+  <p>Legyen $f$ kétszer differenciálható az $I$ intervallumon. Ha $I$ belső pontjaiban $f''(x) \gt 0$, akkor $f$ konvex $I$-n; ha $f''(x) \lt 0$, akkor konkáv $I$-n.</p>
+</div>
+<div class="box proof">
+  <p>Az $f'$ függvény differenciálható $I$-n (deriváltja $f''$), tehát folytonos is. Ha $I$ belsejében $(f')'=f'' \gt 0$, a monotonitási tétel szerint $f'$ szigorúan nő $I$-n – ez a konvexitás definíciója. A konkáv eset ugyanígy.</p>
+</div>
+<p>Az elszigetelt zérushelyekről szóló következmény is átvihető: ha $f''\ge 0$, és $f''$ csak elszigetelt pontokban $0$, akkor $f$ még konvex. Például $f(x)=x^4$ esetén $f''(x)=12x^2$, ami csak a $0$-ban nulla, és $f'(x)=4x^3$ valóban szigorúan nő – az $x^4$ konvex $\R$-en.</p>
+
+<p>A konvexitás legfontosabb geometriai következménye az ábrán is látszik: a grafikon az érintői fölött van. Ezt egyenlőtlenségek bizonyításánál fogjuk kihasználni.</p>
+
+<div class="box thm" data-title="a konvex függvény az érintői fölött van">
+  <p>Ha $f$ konvex az $I$ intervallumon és $x_0\in I$, akkor minden $x\in I$, $x\ne x_0$ esetén
+  $$f(x) \gt f(x_0)+f'(x_0)\,(x-x_0).$$
+  Konkáv $f$-re fordított az egyenlőtlenség: a grafikon az érintői alatt van.</p>
+</div>
+<div class="box proof">
+  <p>Legyen $g(x)=f(x)-f(x_0)-f'(x_0)(x-x_0)$, a grafikon és az érintő „függőleges távolsága”. Ekkor $g(x_0)=0$ és $g'(x)=f'(x)-f'(x_0)$. Mivel $f'$ szigorúan nő, $x \lt x_0$ esetén $g'(x) \lt 0$, $x \gt x_0$ esetén $g'(x) \gt 0$. Így $g$ az $x_0$-ig szigorúan csökken, onnan szigorúan nő ($g$ differenciálható, tehát folytonos), vagyis $x\ne x_0$ esetén $g(x) \gt g(x_0)=0$.</p>
+</div>
+
+<p>A második derivált a szélsőértékek eldöntésében is segíthet, ha az előjeltáblázat elkészítése nehézkes.</p>
+
+<div class="box thm" data-title="a helyi szélsőérték második deriváltas feltétele">
+  <p>Legyen $f$ differenciálható az $x_0$ egy környezetében, $f'(x_0)=0$, és létezzen $f''(x_0)$.</p>
+  <ul>
+    <li>Ha $f''(x_0) \gt 0$, akkor $x_0$-ban szigorú helyi minimum van.</li>
+    <li>Ha $f''(x_0) \lt 0$, akkor szigorú helyi maximum van.</li>
+    <li>Ha $f''(x_0)=0$, a tétel nem dönt.</li>
+  </ul>
+</div>
+<div class="box proof">
+  <p>Legyen $f''(x_0) \gt 0$. A definíció és $f'(x_0)=0$ miatt
+  $$\begin{aligned}f''(x_0)&=\lim_{h\to0}\frac{f'(x_0+h)-f'(x_0)}{h}\\&=\lim_{h\to0}\frac{f'(x_0+h)}{h} \gt 0.\end{aligned}$$
+  Az előjeltartás szerint van olyan $\delta \gt 0$, hogy $0 \lt \abs h \lt \delta$ esetén $\frac{f'(x_0+h)}{h} \gt 0$, azaz $f'(x_0+h)$ ugyanolyan előjelű, mint $h$: az $x_0$-tól balra negatív, jobbra pozitív. Az előjelváltásos feltétel szerint $x_0$-ban szigorú helyi minimum van. Az $f''(x_0) \lt 0$ eset ugyanígy megy.</p>
+  <p>Az $f''(x_0)=0$ esetre a $0$-ban: $x^4$-nek minimuma, $-x^4$-nek maximuma van, $x^3$-nek egyik sincs – mindháromnál $f'(0)=f''(0)=0$.</p>
+</div>
+
+<h2>Inflexiós pont</h2>
+<p>Az $x^3-3x$ grafikonja a $0$-tól balra konkáv, jobbra konvex: a $0$-ban a görbe „irányt vált”, mint az S betű közepe.</p>
+
+<div class="box def" data-title="inflexiós pont">
+  <p>Legyen $f$ differenciálható az $x_0$ egy környezetében. Az $x_0$ az $f$ <strong>inflexiós helye</strong> (a grafikon $\big(x_0;\,f(x_0)\big)$ pontja <strong>inflexiós pont</strong>), ha van olyan $\delta \gt 0$, hogy $f$ az $\intoc{x_0-\delta}{x_0}$-n konvex és az $\intco{x_0}{x_0+\delta}$-n konkáv, vagy fordítva.</p>
+</div>
+
+<div class="box thm" data-title="az inflexió szükséges és elégséges feltétele">
+  <ul>
+    <li><strong>Szükséges:</strong> ha $x_0$ inflexiós hely, és $f''(x_0)$ létezik, akkor $f''(x_0)=0$.</li>
+    <li><strong>Elégséges:</strong> ha $f$ kétszer differenciálható az $x_0$ egy környezetében, és $f''$ az $x_0$-ban előjelet vált, akkor $x_0$ inflexiós hely.</li>
+  </ul>
+</div>
+<div class="box proof">
+  <p><em>Szükségesség.</em> Ha pl. $f$ balra konvex, jobbra konkáv, akkor $f'$ a $\intoc{x_0-\delta}{x_0}$-n szigorúan nő, a $\intco{x_0}{x_0+\delta}$-n szigorúan csökken, tehát $f'$-nek $x_0$-ban helyi maximuma van. A helyi szélsőérték szükséges feltételét $f'$-re alkalmazva $(f')'(x_0)=f''(x_0)=0$.</p>
+  <p><em>Elégségesség.</em> Ha pl. $f''$ balra pozitív, jobbra negatív, akkor a konvexitás második deriváltas feltétele szerint ($f'' \gt 0 \Rightarrow$ konvex, $f'' \lt 0 \Rightarrow$ konkáv) $f$ a $\intoc{x_0-\delta}{x_0}$-n konvex, a $\intco{x_0}{x_0+\delta}$-n konkáv (az intervallumok belsejében $f''$ előjele számít).</p>
+</div>
+
+<p>A szükséges feltétel itt sem elégséges: $f(x)=x^4$ esetén $f''(0)=0$, de az $x^4$ mindenütt konvex, nincs inflexiója. Az inflexiós pontban az érintő <strong>átmetszi</strong> a grafikont: a konvex oldalon a grafikon az érintő fölött, a konkáv oldalon alatta halad. Ha ráadásul $f'(x_0)=0$ is teljesül, vízszintes érintőjű inflexiós pontot kapunk (ilyen az $x^3$ a $0$-ban, vagy a fenti $x^4-4x^3$ a $0$-ban: $f''(x)=12x(x-2)$ ott előjelet vált).</p>
+
+<h2>A teljes függvényvizsgálat</h2>
+<p>Most már minden eszközünk megvan ahhoz, hogy egy függvényt képlete alapján „megismerjünk”, és megbízható grafikont rajzoljunk róla.</p>
+
+<div class="box method" data-title="a teljes függvényvizsgálat lépései">
+  <ol>
+    <li><strong>Értelmezési tartomány</strong> (és ha van, szakadási helyek).</li>
+    <li><strong>Zérushelyek, előjel</strong>, az $y$-tengellyel vett metszéspont.</li>
+    <li><strong>Paritás</strong> (páros, páratlan), periodicitás – ha van, elég a tartomány felét vizsgálni.</li>
+    <li><strong>Határértékek</strong> az értelmezési tartomány „szélein” ($\pm\infty$-ben, a szakadási helyeknél): <strong>aszimptoták</strong>.</li>
+    <li><strong>$f'$ előjele</strong>: monotonitás, helyi szélsőértékek (előjeltáblázat).</li>
+    <li><strong>$f''$ előjele</strong>: konvexitás, inflexiós pontok.</li>
+    <li><strong>Grafikon</strong> vázlata a fentiek alapján.</li>
+    <li><strong>Értékkészlet</strong>, abszolút szélsőértékek – a monotonitásból és a határértékekből, a folytonosság (Bolzano-tétel) felhasználásával.</li>
+  </ol>
+</div>
+
+<p>A 8. lépéshez: a Bolzano-tételből következik, hogy egy intervallumon folytonos függvény két felvett értéke között minden értéket felvesz. (Ha $f(u) \lt c \lt f(v)$, akkor az $f-c$ folytonos függvény $u$-ban negatív, $v$-ben pozitív, tehát a kettő között van zérushelye.) Ha pedig $f$ szigorúan monoton egy intervallumon, minden értéket legfeljebb egyszer vesz fel rajta.</p>
+
+<p>A 4. lépésben exponenciális kifejezéseknél gyakran kell a következő tény, amelyet egyelőre szemléletesen indokolunk és elfogadunk (bizonyítását a lecke egy későbbi kitekintésében megmutatjuk).</p>
+
+<div class="box thm" data-title="$e^x$ gyorsabban nő bármely polinomnál">
+  <p>Minden pozitív egész $n$-re
+  $$\lim_{x\to+\infty}\frac{x^n}{e^x}=0.$$
+  Következésképpen bármely $p$ polinomra $\lim\limits_{x\to+\infty}\frac{p(x)}{e^x}=0$, és $\lim\limits_{x\to-\infty}x^n e^x=0$.</p>
+</div>
+<p><strong>Szemléletesen:</strong> ha $x$ eggyel nő, akkor $e^x$ mindig $e\approx2{,}718$-szorosára nő, az $x^n$ viszont csak $\left(\frac{x+1}{x}\right)^n=\left(1+\frac1x\right)^n$-szeresére, ami nagy $x$-re már alig nagyobb $1$-nél. Előbb-utóbb az exponenciális mindig „lehagyja” a hatványt, akármilyen nagy is $n$. Az $n=10$ esetben (nagyjából $x=1{,}12$-től) sokáig a hatvány vezet:</p>
+<table class="compact">
+  <thead><tr><th>$x$</th><th>$x^{10}$</th><th>$e^x$</th><th>$x^{10}/e^x$</th></tr></thead>
+  <tbody>
+    <tr><td>$10$</td><td>$10^{10}$</td><td>$\approx 2{,}2\cdot10^{4}$</td><td>$\approx 4{,}5\cdot10^{5}$</td></tr>
+    <tr><td>$20$</td><td>$\approx 1{,}0\cdot10^{13}$</td><td>$\approx 4{,}9\cdot10^{8}$</td><td>$\approx 2{,}1\cdot10^{4}$</td></tr>
+    <tr><td>$30$</td><td>$\approx 5{,}9\cdot10^{14}$</td><td>$\approx 1{,}1\cdot10^{13}$</td><td>$\approx 55$</td></tr>
+    <tr><td>$40$</td><td>$\approx 1{,}0\cdot10^{16}$</td><td>$\approx 2{,}4\cdot10^{17}$</td><td>$\approx 0{,}045$</td></tr>
+    <tr><td>$50$</td><td>$\approx 9{,}8\cdot10^{16}$</td><td>$\approx 5{,}2\cdot10^{21}$</td><td>$\approx 1{,}9\cdot10^{-5}$</td></tr>
+  </tbody>
+</table>
+<p>(A végleges fordulat $x\approx 35{,}8$ körül következik be; ettől kezdve $e^x$ mindig nagyobb $x^{10}$-nél. A $0$ közelében egyébként szintén az $e^x$ a nagyobb, hiszen $e^0=1 \gt 0$.) A második állítás az elsőből jön: $x=-t$ helyettesítéssel $x^n e^x=(-t)^n e^{-t}=\pm\frac{t^n}{e^t}$, és $x\to-\infty$ esetén $t\to+\infty$.</p>
+
+<div class="box example" data-title="teljes vizsgálat: $f(x)=x^3-3x$">
+  <p><strong>1–3.</strong> $D_f=\R$. Zérushelyek: $x(x^2-3)=0$, tehát $x=0$ és $x=\pm\sqrt3\approx\pm1{,}73$. Az $y$-tengelyt az origóban metszi. $f(-x)=-x^3+3x=-f(x)$: <strong>páratlan</strong>, grafikonja az origóra szimmetrikus.</p>
+  <p><strong>4.</strong> $f(x)=x^3\left(1-\frac{3}{x^2}\right)$, ezért $\lim\limits_{x\to+\infty}f(x)=+\infty$ és $\lim\limits_{x\to-\infty}f(x)=-\infty$. Aszimptota nincs.</p>
+  <p><strong>5.</strong> $f'(x)=3x^2-3=3(x+1)(x-1)$.</p>
+  <table class="compact">
+    <thead><tr><th>$x$</th><th>$\intoo{-\infty}{-1}$</th><th>$-1$</th><th>$\intoo{-1}{1}$</th><th>$1$</th><th>$\intoo{1}{\infty}$</th></tr></thead>
+    <tbody>
+      <tr><th>$f'(x)$</th><td>$+$</td><td>$0$</td><td>$-$</td><td>$0$</td><td>$+$</td></tr>
+      <tr><th>$f(x)$</th><td>$\nearrow$</td><td>$2$<br>max.</td><td>$\searrow$</td><td>$-2$<br>min.</td><td>$\nearrow$</td></tr>
+    </tbody>
+  </table>
+  <p>Helyi maximum: $f(-1)=-1+3=2$; helyi minimum: $f(1)=1-3=-2$.</p>
+  <p><strong>6.</strong> $f''(x)=6x$: negatív, ha $x \lt 0$, pozitív, ha $x \gt 0$.</p>
+  <table class="compact">
+    <thead><tr><th>$x$</th><th>$\intoo{-\infty}{0}$</th><th>$0$</th><th>$\intoo{0}{\infty}$</th></tr></thead>
+    <tbody>
+      <tr><th>$f''(x)$</th><td>$-$</td><td>$0$</td><td>$+$</td></tr>
+      <tr><th>$f(x)$</th><td>konkáv</td><td>inflexió</td><td>konvex</td></tr>
+    </tbody>
+  </table>
+  <p>Az inflexiós pont az origó; az ottani érintő az $y=-3x$ egyenes ($f'(0)=-3$), amely átmetszi a grafikont.</p>
+  <p><strong>7.</strong> A grafikon vázlata: lásd az alábbi ábrát (a nevezetes pontokat berajzolva).</p>
+  <p><strong>8.</strong> A függvény folytonos, alulról és felülről sem korlátos, így minden valós értéket felvesz: $R_f=\R$. Abszolút szélsőértéke nincs – a $2$ és a $-2$ csak <em>helyi</em> szélsőérték.</p>
+</div>
+
+<figure class="geo" data-bbox="-2.6,4.9,2.6,-3.5" data-keepaspect="false" data-ratio="1.15" data-axis="true">
+  <script type="text/geo">
+    const f = (x) => x ** 3 - 3 * x, df = (x) => 3 * x * x - 3, d2f = (x) => 6 * x;
+    const fmt = (v) => (Math.abs(v) < 5e-3 ? 0 : v).toFixed(2).replace('.', ',').replace('-', '−');
+    b.create('functiongraph', [f, -3, 0], {strokeColor: C.purple, strokeWidth: 3, highlight: false});
+    b.create('functiongraph', [f, 0, 3], {strokeColor: C.teal, strokeWidth: 3, highlight: false});
+    const G = b.create('functiongraph', [f, -3, 3], {visible: false});
+    const P = b.create('glider', [1.6, f(1.6), G], {name: 'P', size: 4, label: {offset: [10, -10]}});
+    const tcol = () => { const d = df(P.X()); return Math.abs(d) < 5e-3 ? C.orange : (d > 0 ? C.green : C.red); };
+    b.create('functiongraph', [(x) => df(P.X()) * (x - P.X()) + f(P.X()), -3, 3], {strokeColor: tcol, strokeWidth: 2, dash: 3, highlight: false});
+    const opt = (name, off) => ({name, fixed: true, size: 3, strokeColor: C.fg, fillColor: C.fg, highlight: false, label: {offset: off, fontSize: 13}});
+    b.create('point', [-1, 2], opt('max', [-14, 14]));
+    b.create('point', [1, -2], opt('min', [-12, -16]));
+    b.create('point', [0, 0], opt('inflexió', [8, 12]));
+    b.create('text', [-2.5, 4.8, () => {
+      const x0 = P.X(), d = df(x0), d2 = d2f(x0);
+      const mono = Math.abs(d) < 5e-3 ? 'vízszintes érintő' : (d > 0 ? 'nő' : 'csökken');
+      const conv = Math.abs(d2) < 5e-3 ? 'inflexió' : (d2 > 0 ? 'konvex' : 'konkáv');
+      return 'x₀ = ' + fmt(x0) + '<br><span style="color:' + tcol() + '">f′(x₀) = ' + fmt(d) + ': ' + mono + '</span>' +
+        '<br><span style="color:' + (d2 >= 0 ? C.teal : C.purple) + '">f″(x₀) = ' + fmt(d2) + ': ' + conv + '</span>';
+    }], {fontSize: 13, anchorY: 'top', cssStyle: 'white-space:nowrap;background:' + C.bg + ';padding:2px 5px;border-radius:4px'});
+  </script>
+  <figcaption>Az $f(x)=x^3-3x$ grafikonja (lila: konkáv, türkiz: konvex rész). Mozgasd a $P$ pontot! Az érintő zöld, ahol $f$ nő, piros, ahol csökken; a szélsőértékhelyeken vízszintes. Figyeld meg, hogy az inflexiós pontban az érintő átmetszi a görbét.</figcaption>
+</figure>
+
+<div class="box example" data-title="teljes vizsgálat: $f(x)=x\,e^x$">
+  <p><strong>1–3.</strong> $D_f=\R$. Mivel $e^x \gt 0$, az $f(x)$ előjele az $x$ előjele: egyetlen zérushely az $x=0$, $f(x) \lt 0$ ha $x \lt 0$, és $f(x) \gt 0$ ha $x \gt 0$. Nem páros, nem páratlan (pl. $f(1)=e$, $f(-1)=-\frac1e$).</p>
+  <p><strong>4.</strong> $\lim\limits_{x\to+\infty}x\,e^x=+\infty$ (két, $+\infty$-be tartó tényező szorzata). A $-\infty$-ben „$-\infty\cdot0$” típusú a kifejezés, ezt a fenti tétel dönti el: $\lim\limits_{x\to-\infty}x\,e^x=0$. Az $y=0$ egyenes (az $x$-tengely) <strong>vízszintes aszimptota</strong> a $-\infty$-ben; a grafikon alulról közelíti, hiszen ott $f(x) \lt 0$.</p>
+  <p><strong>5.</strong> A szorzatszabállyal $f'(x)=e^x+x\,e^x=(x+1)\,e^x$. Az $e^x \gt 0$ tényező miatt $f'$ előjele az $x+1$ előjele.</p>
+  <table class="compact">
+    <thead><tr><th>$x$</th><th>$\intoo{-\infty}{-1}$</th><th>$-1$</th><th>$\intoo{-1}{\infty}$</th></tr></thead>
+    <tbody>
+      <tr><th>$f'(x)$</th><td>$-$</td><td>$0$</td><td>$+$</td></tr>
+      <tr><th>$f(x)$</th><td>$\searrow$</td><td>$-\frac1e$<br>min.</td><td>$\nearrow$</td></tr>
+    </tbody>
+  </table>
+  <p>Helyi (és egyben abszolút) minimum: $f(-1)=-\frac1e\approx-0{,}368$.</p>
+  <p><strong>6.</strong> $f''(x)=e^x+(x+1)\,e^x=(x+2)\,e^x$, előjele az $x+2$ előjele: $f$ konkáv a $\intoc{-\infty}{-2}$-n, konvex a $\intco{-2}{\infty}$-en. Inflexiós pont: $\left(-2;\,-\frac{2}{e^2}\right)\approx(-2;\,-0{,}271)$.</p>
+  <p><strong>7.</strong> A grafikon vázlata: lásd az alábbi ábrát (a nevezetes pontokat és az aszimptotát berajzolva).</p>
+  <p><strong>8.</strong> A $\intoc{-\infty}{-1}$-en $f$ szigorúan csökken, értékei $0$-nál kisebbek és legalább $-\frac1e$; a $\intco{-1}{\infty}$-en szigorúan nő $-\frac1e$-től $+\infty$-ig, és folytonos, így minden $-\frac1e$-nél nem kisebb értéket felvesz. Tehát $R_f=\intco{-\frac1e}{\infty}$.</p>
+  <p><strong>Mire figyeljünk?</strong> A két „nevezetes pont” ($x=-2$ és $x=-1$) a grafikonon alig látszik – a vizsgálat nélkül könnyű lenne a minimumot rossz helyre rajzolni, vagy az inflexiót észre sem venni.</p>
+</div>
+
+<figure class="geo" data-bbox="-5.6,1.2,1.2,-0.7" data-keepaspect="false" data-ratio="1.3" data-axis="true">
+  <script type="text/geo">
+    const f = (x) => x * Math.exp(x), df = (x) => (x + 1) * Math.exp(x), d2f = (x) => (x + 2) * Math.exp(x);
+    const fmt = (v) => (Math.abs(v) < 5e-3 ? 0 : v).toFixed(2).replace('.', ',').replace('-', '−');
+    b.create('functiongraph', [f, -6, -2], {strokeColor: C.purple, strokeWidth: 3, highlight: false});
+    b.create('functiongraph', [f, -2, 1.5], {strokeColor: C.teal, strokeWidth: 3, highlight: false});
+    const G = b.create('functiongraph', [f, -6, 1.5], {visible: false});
+    const P = b.create('glider', [0.4, f(0.4), G], {name: 'P', size: 4, label: {offset: [-20, 8]}});
+    const tcol = () => { const d = df(P.X()); return Math.abs(d) < 5e-3 ? C.orange : (d > 0 ? C.green : C.red); };
+    b.create('functiongraph', [(x) => df(P.X()) * (x - P.X()) + f(P.X()), -6, 1.5], {strokeColor: tcol, strokeWidth: 2, dash: 3, highlight: false});
+    const opt = (name, off) => ({name, fixed: true, size: 3, strokeColor: C.fg, fillColor: C.fg, highlight: false, label: {offset: off, fontSize: 13}});
+    b.create('point', [-1, -1 / Math.E], opt('min', [-6, -16]));
+    b.create('point', [-2, -2 / Math.E ** 2], opt('inflexió', [-56, -16]));
+    b.create('text', [-5.5, 1.15, () => {
+      const x0 = P.X(), d = df(x0), d2 = d2f(x0);
+      const mono = Math.abs(d) < 5e-3 ? 'vízszintes érintő' : (d > 0 ? 'nő' : 'csökken');
+      const conv = Math.abs(d2) < 5e-3 ? 'inflexió' : (d2 > 0 ? 'konvex' : 'konkáv');
+      return 'x₀ = ' + fmt(x0) + '<br><span style="color:' + tcol() + '">f′(x₀) = ' + fmt(d) + ': ' + mono + '</span>' +
+        '<br><span style="color:' + (d2 >= 0 ? C.teal : C.purple) + '">f″(x₀) = ' + fmt(d2) + ': ' + conv + '</span>';
+    }], {fontSize: 13, anchorY: 'top', cssStyle: 'white-space:nowrap;background:' + C.bg + ';padding:2px 5px;border-radius:4px'});
+  </script>
+  <figcaption>Az $f(x)=x\,e^x$ grafikonja (a tengelyek különböző léptékűek). Balra a grafikon alulról simul az $x$-tengelyhez (vízszintes aszimptota). Mozgasd a $P$ pontot a minimum és az inflexiós pont környékén!</figcaption>
+</figure>
+
+<div class="box example" data-title="teljes vizsgálat: $f(x)=\dfrac{x^2-1}{x^2+1}$">
+  <p><strong>1–3.</strong> A nevező mindig pozitív, így $D_f=\R$. Zérushelyek: $x^2-1=0$, azaz $x=\pm1$; $f(x) \lt 0$, ha $\abs x \lt 1$, és $f(x) \gt 0$, ha $\abs x \gt 1$. Az $y$-tengelyt a $(0;\,-1)$ pontban metszi. $f(-x)=f(x)$: <strong>páros</strong>, grafikonja az $y$-tengelyre szimmetrikus.</p>
+  <p>Hasznos átalakítás:
+  $$f(x)=\frac{(x^2+1)-2}{x^2+1}=1-\frac{2}{x^2+1}.$$</p>
+  <p><strong>4.</strong> $x\to\pm\infty$ esetén $\frac{2}{x^2+1}\to0$, így $\lim\limits_{x\to\pm\infty}f(x)=1$: az $y=1$ egyenes vízszintes aszimptota mindkét irányban. Mivel $\frac{2}{x^2+1} \gt 0$, mindig $f(x) \lt 1$: a grafikon alulról közelít.</p>
+  <p><strong>5.</strong> A hányadosszabállyal
+  $$\begin{aligned}f'(x)&=\frac{2x\,(x^2+1)-(x^2-1)\cdot 2x}{(x^2+1)^2}\\&=\frac{4x}{(x^2+1)^2}.\end{aligned}$$
+  A nevező pozitív, tehát $f'$ előjele az $x$ előjele: $f$ szigorúan csökken a $\intoc{-\infty}{0}$-n, szigorúan nő a $\intco{0}{\infty}$-en, és $x=0$-ban minimuma van: $f(0)=-1$.</p>
+  <p><strong>6.</strong> $f'(x)=4x\,(x^2+1)^{-2}$ deriváltja a szorzat- és a láncszabállyal:
+  $$\begin{aligned}f''(x)&=4\,(x^2+1)^{-2}\\&\quad+4x\cdot(-2)(x^2+1)^{-3}\cdot 2x\\&=\frac{4\,(x^2+1)-16x^2}{(x^2+1)^3}\\&=\frac{4\,(1-3x^2)}{(x^2+1)^3}.\end{aligned}$$
+  $f''(x)=0\iff x^2=\frac13\iff x=\pm q$, ahol $q=\frac{1}{\sqrt3}=\frac{\sqrt3}{3}\approx0{,}577$. A számláló $4(1-3x^2)$ előjele: pozitív, ha $\abs x \lt q$, negatív, ha $\abs x \gt q$.</p>
+  <table class="compact">
+    <thead><tr><th>$x$</th><th>$\intoo{-\infty}{-q}$</th><th>$-q$</th><th>$\intoo{-q}{q}$</th><th>$q$</th><th>$\intoo{q}{\infty}$</th></tr></thead>
+    <tbody>
+      <tr><th>$f''(x)$</th><td>$-$</td><td>$0$</td><td>$+$</td><td>$0$</td><td>$-$</td></tr>
+      <tr><th>$f(x)$</th><td>konkáv</td><td>infl.</td><td>konvex</td><td>infl.</td><td>konkáv</td></tr>
+    </tbody>
+  </table>
+  <p>Az inflexiós pontokban $x^2=\frac13$, így
+  $$f\Big({\pm}\tfrac{\sqrt3}{3}\Big)=\frac{\frac13-1}{\frac13+1}=-\frac12,$$
+  az inflexiós pontok tehát $\left(\pm\frac{\sqrt3}{3};\,-\frac12\right)$.</p>
+  <p><strong>7.</strong> A grafikon vázlata: lásd az alábbi ábrát (a nevezetes pontokat és az aszimptotát berajzolva).</p>
+  <p><strong>8.</strong> $-1=f(0)\le f(x) \lt 1$ minden $x$-re, és a $\intco{0}{\infty}$-en a folytonos $f$ a $-1$-től indulva tetszőlegesen megközelíti az $1$-et, így közben minden ilyen értéket felvesz: $R_f=\intco{-1}{1}$. Abszolút minimum $-1$, maximum nincs (az $1$-et nem veszi fel).</p>
+</div>
+
+<figure class="geo" data-bbox="-4.6,2.5,4.6,-1.7" data-keepaspect="false" data-ratio="1.3" data-axis="true">
+  <script type="text/geo">
+    const f = (x) => (x * x - 1) / (x * x + 1), df = (x) => 4 * x / (x * x + 1) ** 2, d2f = (x) => 4 * (1 - 3 * x * x) / (x * x + 1) ** 3;
+    const fmt = (v) => (Math.abs(v) < 5e-3 ? 0 : v).toFixed(2).replace('.', ',').replace('-', '−');
+    const q = 1 / Math.sqrt(3);
+    b.create('line', [[0, 1], [1, 1]], {strokeColor: C.muted, strokeWidth: 1.5, dash: 2, fixed: true, highlight: false});
+    b.create('text', [-4.4, 1.15, 'y = 1'], {fontSize: 13, strokeColor: C.muted, anchorY: 'bottom'});
+    // a −0,5 és −1 tengelyfeliratot a nevezetes pontok takarnák: ezeket elhagyjuk (a pontok értékét a felirat mutatja)
+    const yt = b.defaultAxes && b.defaultAxes.y && b.defaultAxes.y.defaultTicks;
+    if (yt) {
+      const orig = yt.generateLabelText.bind(yt);
+      yt.generateLabelText = function (t, e, i) {
+        const v = (i !== undefined && i !== null) ? i : this.getDistanceFromZero(e, t) / this.evalVisProp('scale');
+        return (Math.abs(v + 0.5) < 1e-6 || Math.abs(v + 1) < 1e-6) ? '' : orig(t, e, i);
+      };
+      yt.fullUpdate();
+    }
+    b.create('functiongraph', [f, -5, -q], {strokeColor: C.purple, strokeWidth: 3, highlight: false});
+    b.create('functiongraph', [f, -q, q], {strokeColor: C.teal, strokeWidth: 3, highlight: false});
+    b.create('functiongraph', [f, q, 5], {strokeColor: C.purple, strokeWidth: 3, highlight: false});
+    const G = b.create('functiongraph', [f, -5, 5], {visible: false});
+    const P = b.create('glider', [1.5, f(1.5), G], {name: 'P', size: 4, label: {offset: [8, -14]}});
+    const tcol = () => { const d = df(P.X()); return Math.abs(d) < 5e-3 ? C.orange : (d > 0 ? C.green : C.red); };
+    b.create('functiongraph', [(x) => df(P.X()) * (x - P.X()) + f(P.X()), -5, 5], {strokeColor: tcol, strokeWidth: 2, dash: 3, highlight: false});
+    const opt = (name, off) => ({name, fixed: true, size: 3, strokeColor: C.fg, fillColor: C.fg, highlight: false, label: {offset: off, fontSize: 13}});
+    b.create('point', [0, -1], opt('min (0; −1)', [8, -14]));
+    b.create('point', [-q, -0.5], opt('inflexió', [-60, -14]));
+    b.create('point', [q, -0.5], opt('inflexió', [8, -14]));    b.create('text', [-4.5, 2.45, () => {
+      const x0 = P.X(), d = df(x0), d2 = d2f(x0);
+      const mono = Math.abs(d) < 5e-3 ? 'vízszintes érintő' : (d > 0 ? 'nő' : 'csökken');
+      const conv = Math.abs(d2) < 5e-3 ? 'inflexió' : (d2 > 0 ? 'konvex' : 'konkáv');
+      return 'x₀ = ' + fmt(x0) + ',  <span style="color:' + tcol() + '">f′(x₀) = ' + fmt(d) + ': ' + mono + '</span>' +
+        '<br><span style="color:' + (d2 >= 0 ? C.teal : C.purple) + '">f″(x₀) = ' + fmt(d2) + ': ' + conv + '</span>';
+    }], {fontSize: 13, anchorY: 'top', cssStyle: 'white-space:nowrap;background:' + C.bg + ';padding:2px 5px;border-radius:4px'});
+  </script>
+  <figcaption>Az $f(x)=\frac{x^2-1}{x^2+1}$ grafikonja és az $y=1$ aszimptota (a tengelyek különböző léptékűek). A minimumpont $(0;\,-1)$, az inflexiós pontok $\left(\pm\frac{\sqrt3}{3};\,-\frac12\right)$. A grafikon középen konvex, két szélén konkáv. Húzd a $P$ pontot messzire: az érintő egyre laposabb, a görbe az aszimptotához simul.</figcaption>
+</figure>
+
+<div class="box example" data-title="egyenlet megoldásainak száma: $x^3-3x=c$">
+  <p><strong>Feladat.</strong> A $c$ valós paraméter értékétől függően hány valós megoldása van az $x^3-3x=c$ egyenletnek?</p>
+  <p><strong>Ötlet.</strong> A megoldások száma az $y=x^3-3x$ grafikon és a vízszintes $y=c$ egyenes közös pontjainak száma. A függvényvizsgálatból tudjuk: $f$ szigorúan nő a $\intoc{-\infty}{-1}$-en ($-\infty$-ből $2$-ig), szigorúan csökken a $\intcc{-1}{1}$-en ($2$-ből $-2$-ig), szigorúan nő a $\intco{1}{\infty}$-en ($-2$-ből $+\infty$-ig). Mindhárom szakaszon folytonos és szigorúan monoton, ezért egy szakaszon minden értéket, amely a szakasz „értéktartományába” esik, pontosan egyszer vesz fel.</p>
+  <ul>
+    <li>$c \gt 2$: csak a harmadik szakaszon van megoldás (az első kettőn $f\le 2$): <strong>$1$ megoldás</strong>. Hasonlóan $c \lt -2$: <strong>$1$ megoldás</strong> (az első szakaszon).</li>
+    <li>$c=2$: $x=-1$ (az első két szakasz közös pontja) és egy $x \gt 1$ megoldás: <strong>$2$ megoldás</strong>. (Valóban: $x^3-3x-2=(x+1)^2(x-2)$, a megoldások $-1$ és $2$.) Hasonlóan $c=-2$: $2$ megoldás ($1$ és $-2$).</li>
+    <li>$-2 \lt c \lt 2$: mindhárom szakaszon pontosan egy megoldás: <strong>$3$ megoldás</strong>.</li>
+  </ul>
+  <p><strong>Miért jó ez a módszer?</strong> A harmadfokú egyenletet nem kell megoldanunk – a megoldások számát a helyi szélsőértékek ($2$ és $-2$) döntik el. Ez a „grafikonos paraméterdiszkusszió” az emelt érettségi egyik kedvelt feladattípusa.</p>
+</div>
+
+<h2>Egyenlőtlenség bizonyítása függvényvizsgálattal</h2>
+<p>Ha azt kell belátnunk, hogy $f(x)\ge g(x)$ egy $I$ intervallum minden pontjában, vizsgáljuk a $h=f-g$ különbségfüggvényt! Elég megmutatni, hogy $h$ legkisebb értéke $I$-n nemnegatív. Ehhez a derivált előjeléből megállapítjuk $h$ monotonitását.</p>
+
+<div class="box method" data-title="egyenlőtlenség függvényvizsgálattal">
+  <ol>
+    <li>Rendezz mindent egy oldalra: $h(x)=f(x)-g(x)$; a cél $h(x)\ge0$.</li>
+    <li>Keress egy „kényelmes” pontot, ahol $h(x_0)=0$ (gyakran ez az egyenlőség esete).</li>
+    <li>A $h'$ előjeléből mutasd meg, hogy $h$ az $x_0$-ig csökken, onnan nő (vagy: $x_0$-tól jobbra nő, ha csak $x\ge x_0$-ra kell).</li>
+    <li>Ha $h'$ előjele nem látszik, vizsgáld $h''$-t: abból $h'$ monotonitása, és így $h'$ előjele is kiderülhet.</li>
+  </ol>
+</div>
+
+<div class="box thm" data-title="$e^x\ge 1+x$">
+  <p>Minden valós $x$-re $e^x\ge 1+x$, és egyenlőség csak $x=0$ esetén áll fenn.</p>
+</div>
+<div class="box proof">
+  <p>Legyen $h(x)=e^x-1-x$. Ekkor $h(0)=0$ és $h'(x)=e^x-1$. Mivel $e^x$ szigorúan nő és $e^0=1$, ezért $h'(x) \lt 0$, ha $x \lt 0$, és $h'(x) \gt 0$, ha $x \gt 0$. Tehát $h$ szigorúan csökken a $\intoc{-\infty}{0}$-n és szigorúan nő a $\intco{0}{\infty}$-en, így $x\ne0$ esetén $h(x) \gt h(0)=0$.</p>
+  <p><em>Másik bizonyítás:</em> $(e^x)''=e^x \gt 0$, tehát $e^x$ konvex, így a grafikonja az érintői fölött van. A $0$-beli érintő: $y=e^0+e^0(x-0)=1+x$.</p>
+</div>
+
+<figure class="svg small">
+  <svg viewBox="0 0 360 280" role="img" aria-label="Az y = e^x görbe és az y = 1 + x egyenes; az egyenes a (0;1) pontban érinti a görbét, és mindenütt alatta halad">
+    <g stroke="var(--fg-muted)" stroke-width="1.2" fill="none">
+      <line x1="12" y1="199.6" x2="348" y2="199.6"/><line x1="209.6" y1="272" x2="209.6" y2="6"/>
+      <polyline points="342,195 349,199.6 342,204.2"/><polyline points="205,13 209.6,6 214.2,13"/>
+    </g>
+    <g stroke="var(--fg-muted)" stroke-width="1">
+      <line x1="31.9" y1="195.6" x2="31.9" y2="203.6"/><line x1="91.1" y1="195.6" x2="91.1" y2="203.6"/><line x1="150.4" y1="195.6" x2="150.4" y2="203.6"/><line x1="268.9" y1="195.6" x2="268.9" y2="203.6"/><line x1="328.2" y1="195.6" x2="328.2" y2="203.6"/>
+      <line x1="205.6" y1="258.9" x2="213.6" y2="258.9"/><line x1="205.6" y1="140.4" x2="213.6" y2="140.4"/><line x1="205.6" y1="81.1" x2="213.6" y2="81.1"/><line x1="205.6" y1="21.9" x2="213.6" y2="21.9"/>
+    </g>
+    <g font-size="14" fill="var(--fg-muted)" text-anchor="middle">
+      <text x="31.9" y="218">−3</text><text x="91.1" y="218">−2</text><text x="150.4" y="218">−1</text><text x="268.9" y="218">1</text><text x="328.2" y="218">2</text>
+      <text x="198" y="263" text-anchor="end">−1</text><text x="198" y="145" text-anchor="end">1</text><text x="198" y="86" text-anchor="end">2</text><text x="198" y="27" text-anchor="end">3</text>
+    </g>
+    <text x="340" y="190" font-size="16" fill="currentColor" font-style="italic" text-anchor="end">x</text>
+    <text x="218" y="16" font-size="16" fill="currentColor" font-style="italic">y</text>
+    <line x1="79.3" y1="270.7" x2="340" y2="10" stroke="var(--red)" stroke-width="2.2"/>
+    <polyline points="20,197.2 23,197.1 25.9,197 28.9,196.8 31.9,196.7 34.8,196.5 37.8,196.4 40.7,196.2 43.7,196 46.7,195.8 49.6,195.6 52.6,195.4 55.6,195.2 58.5,195 61.5,194.8 64.4,194.5 67.4,194.3 70.4,194 73.3,193.7 76.3,193.4 79.3,193.1 82.2,192.7 85.2,192.4 88.1,192 91.1,191.6 94.1,191.2 97,190.8 100,190.3 103,189.8 105.9,189.3 108.9,188.8 111.9,188.3 114.8,187.7 117.8,187.1 120.7,186.4 123.7,185.7 126.7,185 129.6,184.3 132.6,183.5 135.6,182.7 138.5,181.8 141.5,180.9 144.4,179.9 147.4,178.9 150.4,177.8 153.3,176.7 156.3,175.5 159.3,174.3 162.2,173 165.2,171.6 168.1,170.2 171.1,168.7 174.1,167.1 177,165.4 180,163.7 183,161.8 185.9,159.9 188.9,157.9 191.9,155.7 194.8,153.5 197.8,151.1 200.7,148.6 203.7,146 206.7,143.3 209.6,140.4 212.6,137.3 215.6,134.1 218.5,130.8 221.5,127.3 224.4,123.5 227.4,119.6 230.4,115.5 233.3,111.2 236.3,106.7 239.3,101.9 242.2,96.9 245.2,91.7 248.2,86.1 251.1,80.3 254.1,74.2 257,67.7 260,61 263,53.9 265.9,46.4 268.9,38.5 271.9,30.3 274.8,21.6 277.8,12.5" fill="none" stroke="var(--blue)" stroke-width="2.6"/>
+    <circle cx="209.6" cy="140.4" r="4.5" fill="currentColor"/>
+    <text x="222" y="152" font-size="15" fill="currentColor">(0; 1)</text>
+    <text x="198" y="58" font-size="17" fill="var(--blue)" font-style="italic" text-anchor="end">y = e<tspan font-size="12" dy="-7">x</tspan></text>
+    <text x="262" y="178" font-size="17" fill="var(--red)" font-style="italic">y = 1 + x</text>
+  </svg>
+  <figcaption>Az $e^x$ konvex, ezért a grafikonja a $(0;\,1)$-beli érintője, az $y=1+x$ egyenes fölött halad.</figcaption>
+</figure>
+
+<p>Ebből az egyetlen egyenlőtlenségből sok más is következik.</p>
+<div class="box cor" data-title="következmények">
+  <ul>
+    <li><strong>$\ln x\le x-1$</strong> minden $x \gt 0$-ra (egyenlőség csak $x=1$-nél). Írjunk a tételbe $x$ helyére $\ln x$-et: $x=e^{\ln x}\ge 1+\ln x$.</li>
+    <li><strong>Becslés $e$-re:</strong> az $x=\frac1n$ helyettesítéssel $e^{1/n} \gt 1+\frac1n$, és $n$-edik hatványra emelve (mindkét oldal pozitív) $e \gt \left(1+\frac1n\right)^n$. Az $x=-\frac{1}{n+1}$ helyettesítéssel $e^{-\frac{1}{n+1}} \gt \frac{n}{n+1}$, a reciprokokra $e^{\frac{1}{n+1}} \lt 1+\frac1n$, és $(n+1)$-edik hatványra emelve $e \lt \left(1+\frac1n\right)^{n+1}$. Tehát minden pozitív egész $n$-re
+    $$\left(1+\tfrac1n\right)^n \lt e \lt \left(1+\tfrac1n\right)^{n+1}.$$
+    Például $n=10$-re $2{,}5937 \lt e \lt 2{,}8531$.</li>
+  </ul>
+</div>
+
+<div class="box example" data-title="$\sin x \lt x$, ha $x \gt 0$">
+  <p>Legyen $h(x)=x-\sin x$. Ekkor $h(0)=0$ és $h'(x)=1-\cos x\ge0$, egyenlőség csak az $x=2k\pi$ ($k\in\Z$) helyeken – ezek közül bármely korlátos intervallumba csak véges sok esik. Az elszigetelt zérushelyekről szóló következmény szerint $h$ szigorúan nő $\R$-en, így $x \gt 0$ esetén $h(x) \gt h(0)=0$, azaz $\sin x \lt x$.</p>
+  <p><strong>Mire figyeljünk?</strong> Itt a $h'\ge0$ önmagában csak $h(x)\ge0$-t adná. A <em>szigorú</em> egyenlőtlenséghez kellett, hogy $h'$ csak elszigetelt pontokban nulla. Az egyenlőtlenség a $\frac{\sin x}{x}\to1$ határérték mellett is jó tudni: a $0$ közelében $\sin x$ „majdnem $x$”, de mindig kisebb nála.</p>
+</div>
+
+<details class="more"><summary>Kitekintés: az $e^x$ gyorsabb növekedésének bizonyítása</summary>
+  <p>Az $e^x\ge1+x$ egyenlőtlenségből a fent elfogadott tétel is bebizonyítható. Legyen $n$ pozitív egész és $x \gt 0$. Az $\frac{x}{n+1}$ helyen:
+  $$e^{\frac{x}{n+1}}\ge 1+\frac{x}{n+1} \gt \frac{x}{n+1}.$$
+  Mindkét oldal pozitív, $(n+1)$-edik hatványra emelve $e^x \gt \frac{x^{n+1}}{(n+1)^{n+1}}$, ebből
+  $$0 \lt \frac{x^n}{e^x} \lt \frac{(n+1)^{n+1}}{x}.$$
+  A jobb oldal $x\to+\infty$ esetén $0$-hoz tart (a számláló rögzített szám), így a rendőr-elv szerint (az átviteli elvvel sorozatokra visszavezetve) $\frac{x^n}{e^x}\to0$.</p>
+  <p>Hasonló helyettesítéssel ($x=e^t$) az is kiderül, hogy a logaritmus minden hatványnál lassabban nő: $\lim\limits_{x\to+\infty}\frac{\ln x}{x}=0$.</p>
+</details>
+
+<h2>Gyakori hibák</h2>
+<div class="box warn" data-title="„$f'(x_0)=0$, tehát ott szélsőérték van”">
+  <p>Az $f'(x_0)=0$ csak <em>szükséges</em> feltétel. Az $x^3$ és az $x^4-4x^3$ a $0$-ban stacionárius, mégsem szélsőértékhely. Mindig ellenőrizd az előjelváltást (vagy $f''(x_0)$ előjelét)!</p>
+</div>
+<div class="box warn" data-title="„$f''(x_0)=0$, tehát ott inflexió van”">
+  <p>Ez is csak szükséges feltétel: $x^4$-re $f''(0)=0$, de az $x^4$ konvex. Az inflexióhoz $f''$ előjelváltása kell.</p>
+</div>
+<div class="box warn" data-title="monotonitás nem intervallumon">
+  <p>Ha $f$ a $\intoo{-\infty}{0}$-n és a $\intoo{0}{\infty}$-en is csökken, abból nem következik, hogy a kettő unióján csökken (lásd $\frac1x$). Írd: „csökken a $\intoo{-\infty}{0}$-n és a $\intoo{0}{\infty}$-en”, és ne az uniójukon.</p>
+</div>
+<div class="box warn" data-title="helyi és abszolút szélsőérték összekeverése">
+  <p>A helyi maximum nem feltétlenül a legnagyobb érték: az $x^3-3x$ helyi maximuma $2$, de a függvény felülről nem korlátos. Abszolút szélsőértékhez a határértékeket (és a tartomány végpontjait) is meg kell nézni.</p>
+</div>
+<div class="box warn" data-title="elfelejtett pontok">
+  <p>A szélsőérték-gyanús helyek közé azok a pontok is tartoznak, ahol $f$ nem differenciálható (pl. $\abs{x}$ a $0$-ban). Az előjeltáblázatba az értelmezési tartomány „lyukait” is be kell írni – ott nincs függvényérték, de $f'$ előjele megváltozhat.</p>
+</div>
+
+<div class="box history">
+  <p>A szélsőértékhelyen vízszintes érintő gondolatát Pierre de Fermat használta az 1630-as években, még a derivált fogalmának megszületése előtt. A középértéktételt Joseph-Louis Lagrange mondta ki 1797-ben, a függvénytanról írt könyvében. A „teljes függvényvizsgálat” mai, lépésről lépésre haladó formája a 19. századi analízistankönyvekben alakult ki, amikor Cauchy és követői a határérték fogalmára építve pontossá tették a differenciálszámítást.</p>
+</div>
+
+<h2>Feladatok</h2>
+
+<div class="exercise" data-difficulty="1">
+  <p>Egy $\R$-en differenciálható $f$ függvény deriváltja $f'(x)=(x-2)^2(x+1)$. Melyik állítás igaz? (Több helyes válasz is lehet.)</p>
+  <ul class="mc">
+    <li data-correct>$f$-nek az $x=-1$ helyen helyi minimuma van.</li>
+    <li>$f$-nek az $x=2$ helyen helyi maximuma van.</li>
+    <li data-correct>$f$ szigorúan monoton nő a $\intco{-1}{\infty}$ intervallumon.</li>
+    <li>$f$-nek két helyi szélsőértékhelye van.</li>
+  </ul>
+  <details class="solution"><p>A $(x-2)^2$ tényező a $2$ kivételével pozitív, így $f'$ előjele az $x+1$ előjelével egyezik meg (a $2$-ben $f'(2)=0$). Az $x=-1$-nél $f'$ negatívból pozitívba vált: helyi minimum. Az $x=2$-nél nincs előjelváltás ($f'$ mindkét oldalon pozitív), tehát ott nincs szélsőérték – csak egy szélsőértékhely van. A $\intco{-1}{\infty}$-en $f'\ge0$, és csak a $-1$-ben és a $2$-ben nulla, így az elszigetelt zérushelyekről szóló következmény szerint $f$ itt szigorúan nő.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="1">
+  <p>Határozd meg az $f(x)=x^3-6x^2+9x+1$ függvény helyi szélsőértékeinek helyét és értékét!</p>
+  <div class="check" data-answer="1" data-label="helyi max. helye: $x=$"></div>
+  <div class="check" data-answer="5" data-label="helyi max. értéke:"></div>
+  <div class="check" data-answer="3" data-label="helyi min. helye: $x=$"></div>
+  <div class="check" data-answer="1" data-label="helyi min. értéke:"></div>
+  <details class="solution"><p>$f'(x)=3x^2-12x+9=3(x^2-4x+3)=3(x-1)(x-3)$. Ez felfelé nyíló parabola: az $x \lt 1$ és $x \gt 3$ helyeken pozitív, az $\intoo{1}{3}$-on negatív.</p>
+  <table class="compact">
+    <thead><tr><th>$x$</th><th>$\intoo{-\infty}{1}$</th><th>$1$</th><th>$\intoo{1}{3}$</th><th>$3$</th><th>$\intoo{3}{\infty}$</th></tr></thead>
+    <tbody>
+      <tr><th>$f'(x)$</th><td>$+$</td><td>$0$</td><td>$-$</td><td>$0$</td><td>$+$</td></tr>
+      <tr><th>$f(x)$</th><td>$\nearrow$</td><td>$5$<br>max.</td><td>$\searrow$</td><td>$1$<br>min.</td><td>$\nearrow$</td></tr>
+    </tbody>
+  </table>
+  <p>$f(1)=1-6+9+1=5$ (helyi maximum), $f(3)=27-54+27+1=1$ (helyi minimum).</p></details>
+</div>
+
+<div class="exercise" data-difficulty="1">
+  <p>Hol vannak az $f(x)=x^4-6x^2$ függvény inflexiós helyei, és mennyi ott a függvényérték? Melyik intervallumon konkáv a függvény?</p>
+  <div class="check" data-type="set" data-answer="-1;1" data-label="inflexiós helyek:"></div>
+  <div class="check" data-answer="-5" data-label="függvényérték:"></div>
+  <ul class="mc">
+    <li>$\intoo{-\infty}{-1}$ és $\intoo{1}{\infty}$</li>
+    <li data-correct>$\intoo{-1}{1}$</li>
+    <li>$\intoo{0}{\infty}$</li>
+  </ul>
+  <details class="solution"><p>$f'(x)=4x^3-12x$, $f''(x)=12x^2-12=12(x-1)(x+1)$. Ez negatív, ha $-1 \lt x \lt 1$, és pozitív, ha $\abs x \gt 1$. Tehát $f$ konkáv a $\intcc{-1}{1}$-en, konvex a $\intoc{-\infty}{-1}$-en és a $\intco{1}{\infty}$-en. $f''$ a $\pm1$-ben előjelet vált, így ezek inflexiós helyek; $f(\pm1)=1-6=-5$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="teljes vizsgálat">
+  <p>Végezd el az $f(x)=x+\frac4x$ ($x\ne0$) függvény teljes vizsgálatát a módszer 1–8. lépése szerint! Számítsd ki a határértékeket a $0$-ban jobbról és balról, valamint a $\pm\infty$-ben; határozd meg a konvexitási intervallumokat és az értékkészletet is. Add meg a helyi maximum és a helyi minimum értékét és az inflexiós pontok számát! Mi a meglepő az eredményben?</p>
+  <div class="check" data-answer="-4" data-label="helyi max. értéke:"></div>
+  <div class="check" data-answer="4" data-label="helyi min. értéke:"></div>
+  <div class="check" data-answer="0" data-label="inflexiós pontok száma:"></div>
+  <details class="hint"><p>A $0$-ban $f$ nincs értelmezve: a két ágat (a $\intoo{-\infty}{0}$-t és a $\intoo{0}{\infty}$-t) külön előjeltáblázatban vizsgáld! A második derivált: $f''(x)=\frac{8}{x^3}$.</p></details>
+  <details class="solution"><p><strong>1–3.</strong> $D_f=\R\setminus\{0\}$; a $0$-ban $f$ nincs értelmezve, ez két intervallumra bontja a tartományt. Közös nevezőre hozva
+  $$f(x)=\frac{x^2+4}{x}.$$
+  A számláló mindig pozitív, ezért zérushely nincs, és $f(x)$ előjele az $x$ előjele: $f(x) \lt 0$, ha $x \lt 0$, és $f(x) \gt 0$, ha $x \gt 0$. Az $y$-tengelyt nem metszi ($0\notin D_f$). $f(-x)=-x-\frac4x=-f(x)$: <strong>páratlan</strong>, a grafikon az origóra szimmetrikus.</p>
+  <p><strong>4.</strong> A $0$-ban: $x\to0^{+}$ esetén $\frac4x\to+\infty$ (és $x\to0$), így $\lim\limits_{x\to0^{+}}f(x)=+\infty$; hasonlóan $\lim\limits_{x\to0^{-}}f(x)=-\infty$. Az $x=0$ egyenes (az $y$-tengely) tehát <strong>függőleges aszimptota</strong>. A végtelenben $\frac4x\to0$, ezért $\lim\limits_{x\to+\infty}f(x)=+\infty$ és $\lim\limits_{x\to-\infty}f(x)=-\infty$; vízszintes aszimptota nincs. (Mivel $f(x)-x=\frac4x\to0$, a grafikon a $\pm\infty$-ben az $y=x$ egyeneshez simul – ez egy <em>ferde</em> aszimptota, lásd <a href="5-fuggveny-10.html">a határértékről szóló lecke</a> kitekintését.)</p>
+  <p><strong>5.</strong>
+  $$f'(x)=1-\frac{4}{x^2}=\frac{(x-2)(x+2)}{x^2}.$$
+  A nevező pozitív, a számláló pozitív, ha $\abs x \gt 2$, és negatív, ha $\abs x \lt 2$. A két ágat külön táblázatban vizsgáljuk:</p>
+  <table class="compact">
+    <thead><tr><th>$x$</th><th>$\intoo{-\infty}{-2}$</th><th>$-2$</th><th>$\intoo{-2}{0}$</th></tr></thead>
+    <tbody>
+      <tr><th>$f'(x)$</th><td>$+$</td><td>$0$</td><td>$-$</td></tr>
+      <tr><th>$f(x)$</th><td>$\nearrow$</td><td>$-4$<br>max.</td><td>$\searrow$</td></tr>
+    </tbody>
+  </table>
+  <table class="compact">
+    <thead><tr><th>$x$</th><th>$\intoo{0}{2}$</th><th>$2$</th><th>$\intoo{2}{\infty}$</th></tr></thead>
+    <tbody>
+      <tr><th>$f'(x)$</th><td>$-$</td><td>$0$</td><td>$+$</td></tr>
+      <tr><th>$f(x)$</th><td>$\searrow$</td><td>$4$<br>min.</td><td>$\nearrow$</td></tr>
+    </tbody>
+  </table>
+  <p>Helyi maximum: $f(-2)=-2-2=-4$, helyi minimum: $f(2)=2+2=4$. Figyelem: $f$ a $\intco{-2}{0}$-n és a $\intoc{0}{2}$-n külön-külön csökken, de az uniójukon nem: $f(-1)=-5 \lt 5=f(1)$.</p>
+  <p><strong>6.</strong> $f'(x)=1-4x^{-2}$, így $f''(x)=8x^{-3}=\frac{8}{x^3}$. Ennek előjele az $x$ előjele:</p>
+  <table class="compact">
+    <thead><tr><th>$x$</th><th>$\intoo{-\infty}{0}$</th><th>$0$</th><th>$\intoo{0}{\infty}$</th></tr></thead>
+    <tbody>
+      <tr><th>$f''(x)$</th><td>$-$</td><td>nincs ért.</td><td>$+$</td></tr>
+      <tr><th>$f(x)$</th><td>konkáv</td><td>nincs ért.</td><td>konvex</td></tr>
+    </tbody>
+  </table>
+  <p>Az $f''$ előjele ugyan különbözik a $0$ két oldalán, de a $0$ nem tartozik az értelmezési tartományhoz, így ott nincs grafikonpont, tehát inflexiós pont sincs: az inflexiós pontok száma $0$.</p>
+  <p><strong>7.</strong> A grafikon vázlata: két ág; a bal oldali konkáv ág csúcsa a $(-2;\,-4)$, a jobb oldali konvex ág mélypontja a $(2;\,4)$ pont. Mindkét ág a $0$ felé haladva az $y$-tengelyhez, a végtelenben az $y=x$ egyeneshez simul.</p>
+  <figure class="svg small">
+    <svg viewBox="0 0 340 300" role="img" aria-label="Az x plusz 4 per x függvény két ága: bal oldalon konkáv ág a (−2; −4) maximummal, jobb oldalon konvex ág a (2; 4) minimummal; az y tengely és az y = x egyenes aszimptoták">
+      <g stroke="var(--fg-muted)" stroke-width="1.2" fill="none">
+        <line x1="4" y1="150" x2="334" y2="150"/><line x1="170" y1="296" x2="170" y2="6"/>
+        <polyline points="327,145.4 334,150 327,154.6"/><polyline points="165.4,13 170,6 174.6,13"/>
+      </g>
+      <g stroke="var(--fg-muted)" stroke-width="1">
+        <line x1="120" y1="146" x2="120" y2="154"/><line x1="220" y1="146" x2="220" y2="154"/>
+        <line x1="166" y1="198" x2="174" y2="198"/><line x1="166" y1="102" x2="174" y2="102"/>
+      </g>
+      <line x1="10" y1="226.8" x2="330" y2="73.2" stroke="var(--fg-muted)" stroke-width="1.4" stroke-dasharray="6 5"/>
+      <g font-size="14" fill="var(--fg-muted)" text-anchor="middle">
+        <text x="120" y="139">−2</text><text x="220" y="168">2</text>
+        <text x="182" y="203" text-anchor="start">−4</text><text x="160" y="107" text-anchor="end">4</text>
+      </g>
+      <text x="328" y="140" font-size="16" fill="currentColor" font-style="italic" text-anchor="end">x</text>
+      <text x="160" y="18" font-size="16" fill="currentColor" font-style="italic" text-anchor="end">y</text>
+      <text x="306" y="116" font-size="15" fill="var(--fg-muted)" font-style="italic" text-anchor="middle">y = x</text>
+      <polyline points="10.0,234.3 12.5,233.2 15.0,232.1 17.5,231.0 20.1,230.0 22.6,228.9 25.1,227.8 27.6,226.8 30.1,225.7 32.6,224.7 35.2,223.6 37.7,222.6 40.2,221.5 42.7,220.5 45.2,219.5 47.7,218.5 50.3,217.5 52.8,216.5 55.3,215.5 57.8,214.5 60.3,213.6 62.8,212.6 65.4,211.7 67.9,210.8 70.4,209.9 72.9,209.0 75.4,208.1 78.0,207.2 80.5,206.4 83.0,205.6 85.5,204.8 88.0,204.0 90.5,203.2 93.0,202.5 95.6,201.8 98.1,201.2 100.6,200.6 103.1,200.0 105.6,199.5 108.1,199.1 110.7,198.7 113.2,198.4 115.7,198.2 118.2,198.0 120.7,198.0 123.3,198.1 125.8,198.4 128.3,198.8 130.8,199.4 133.3,200.3 135.8,201.5 138.3,203.1 140.9,205.2 143.4,207.9 145.9,211.4 148.4,216.0 150.9,222.1 153.4,230.5 156.0,242.2 158.5,259.7 161.0,287.7" fill="none" stroke="var(--purple)" stroke-width="2.6"/>
+      <polyline points="179.0,12.3 181.5,40.3 184.0,57.8 186.6,69.5 189.1,77.9 191.6,84.0 194.1,88.6 196.6,92.1 199.1,94.8 201.7,96.9 204.2,98.5 206.7,99.7 209.2,100.6 211.7,101.2 214.2,101.6 216.8,101.9 219.3,102.0 221.8,102.0 224.3,101.8 226.8,101.6 229.3,101.3 231.8,100.9 234.4,100.5 236.9,100.0 239.4,99.4 241.9,98.8 244.4,98.2 246.9,97.5 249.5,96.8 252.0,96.0 254.5,95.2 257.0,94.4 259.5,93.6 262.1,92.8 264.6,91.9 267.1,91.0 269.6,90.1 272.1,89.2 274.6,88.3 277.1,87.4 279.7,86.4 282.2,85.5 284.7,84.5 287.2,83.5 289.7,82.5 292.3,81.5 294.8,80.5 297.3,79.5 299.8,78.5 302.3,77.4 304.8,76.4 307.4,75.3 309.9,74.3 312.4,73.2 314.9,72.2 317.4,71.1 319.9,70.0 322.5,69.0 325.0,67.9 327.5,66.8 330.0,65.7" fill="none" stroke="var(--blue)" stroke-width="2.6"/>
+      <circle cx="120" cy="198" r="4.5" fill="currentColor"/><circle cx="220" cy="102" r="4.5" fill="currentColor"/>
+      <text x="120" y="225" font-size="14" fill="currentColor" text-anchor="middle">max.</text>
+      <text x="220" y="88" font-size="14" fill="currentColor" text-anchor="middle">min.</text>
+    </svg>
+    <figcaption>Az $f(x)=x+\frac4x$ grafikonja (lila: konkáv, kék: konvex ág). Aszimptoták: az $x=0$ egyenes (az $y$-tengely) és az $y=x$ egyenes (szaggatott).</figcaption>
+  </figure>
+  <p><strong>8.</strong> A $\intoo{0}{\infty}$-en $f$ folytonos; a $\intoc{0}{2}$-n szigorúan csökken $+\infty$-ből $4$-ig, a $\intco{2}{\infty}$-en szigorúan nő $4$-től $+\infty$-ig, így itt pontosan a $4$-nél nem kisebb értékeket veszi fel: ezek halmaza $\intco{4}{\infty}$. A páratlanság miatt a $\intoo{-\infty}{0}$-n felvett értékek halmaza $\intoc{-\infty}{-4}$. Tehát
+  $$R_f=\intoc{-\infty}{-4}\;\cup\;\intco{4}{\infty}.$$
+  Abszolút szélsőérték nincs (a függvény alulról és felülről sem korlátos), és a $\intoo{-4}{4}$ intervallum értékeit $f$ egyáltalán nem veszi fel.</p>
+  <p><strong>A meglepő:</strong> a helyi maximum értéke ($-4$) <em>kisebb</em>, mint a helyi minimumé ($4$). Ez nem ellentmondás: a „helyi” jelző csak a hely kis környezetére vonatkozik, a két ág között pedig a $0$-ban „rés” van – ott a függvény nincs értelmezve.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Hol van az $f(x)=x\ln x$ ($x \gt 0$) függvény minimuma, és mennyi az értéke? (Az $e$ számot <code>e</code>-vel írhatod, pl. <code>1/e</code>.) Konvex vagy konkáv a függvény?</p>
+  <div class="check" data-answer="1/e" data-tol="1e-3" data-label="hely: $x=$"></div>
+  <div class="check" data-answer="-1/e" data-tol="1e-3" data-label="érték:"></div>
+  <details class="solution"><p>A szorzatszabállyal $f'(x)=\ln x+x\cdot\frac1x=\ln x+1$. $f'(x)=0\iff\ln x=-1\iff x=e^{-1}=\frac1e$. Mivel $\ln$ szigorúan nő, $x \lt \frac1e$ esetén $f'(x) \lt 0$, $x \gt \frac1e$ esetén $f'(x) \gt 0$: az $\frac1e$-ben (abszolút) minimum van, értéke $f\!\left(\frac1e\right)=\frac1e\cdot(-1)=-\frac1e\approx-0{,}368$.</p>
+  <p>$f''(x)=\frac1x \gt 0$ a teljes értelmezési tartományon (ami intervallum), tehát $f$ konvex.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Egy $\R$-en értelmezett $f$ függvényről tudjuk, hogy $f'(x)=(x-1)(x-3)\,e^x$. Hol vannak $f$ inflexiós helyei? (Pl. <code>1-sqrt(2); 1+sqrt(2)</code> alakban írhatod.)</p>
+  <div class="check" data-type="set" data-answer="1-sqrt(2);1+sqrt(2)" data-tol="1e-3"></div>
+  <details class="hint"><p>Az $f''=(f')'$ kiszámításához szorozd össze az első két tényezőt, és használd a szorzatszabályt!</p></details>
+  <details class="solution"><p>$f'(x)=(x^2-4x+3)\,e^x$, így a szorzatszabállyal
+  $$\begin{aligned}f''(x)&=(2x-4)\,e^x+(x^2-4x+3)\,e^x\\&=(x^2-2x-1)\,e^x.\end{aligned}$$
+  Mivel $e^x \gt 0$, $f''$ előjele az $x^2-2x-1$ előjele. Ennek gyökei $x=\frac{2\pm\sqrt{8}}{2}=1\pm\sqrt2$, mindkettő egyszeres, ezért $f''$ mindkettőben előjelet vált (kívül pozitív, közöttük negatív). Inflexiós helyek: $1-\sqrt2\approx-0{,}414$ és $1+\sqrt2\approx2{,}414$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="paraméteres">
+  <p>Az $a$ valós paraméter mely értékeire szigorúan monoton növő $\R$-en az $f(x)=x^3+ax^2+3x$ függvény? Add meg a megfelelő $a$ értékek közül a legkisebbet és a legnagyobbat!</p>
+  <div class="check" data-answer="-3" data-label="legkisebb $a=$"></div>
+  <div class="check" data-answer="3" data-label="legnagyobb $a=$"></div>
+  <details class="solution"><p>$f'(x)=3x^2+2ax+3$, egy felfelé nyíló parabola, diszkriminánsa $D=4a^2-36$.</p>
+  <ul>
+    <li>Ha $D \lt 0$, azaz $\abs a \lt 3$: $f'(x) \gt 0$ mindenütt, $f$ szigorúan nő.</li>
+    <li>Ha $D=0$, azaz $a=\pm3$: $f'(x)=3(x\pm1)^2\ge0$, egyetlen zérushellyel; az elszigetelt zérushelyekről szóló következmény szerint $f$ még mindig szigorúan nő.</li>
+    <li>Ha $D \gt 0$: $f'$ a két gyöke között negatív, ott $f$ csökken – nem jó.</li>
+  </ul>
+  <p>A feltétel tehát $a\in\intcc{-3}{3}$; a legkisebb érték $-3$, a legnagyobb $3$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="érettségi-típus">
+  <p>Hány valós megoldása van az $x^2e^{-x}=\dfrac12$ egyenletnek?</p>
+  <div class="check" data-answer="3"></div>
+  <details class="hint"><p>Vizsgáld a $g(x)=x^2e^{-x}$ függvényt: monotonitás, szélsőértékek, határértékek $\pm\infty$-ben! Hasznos tudni, hogy $e^2\approx7{,}39$.</p></details>
+  <details class="solution"><p>$g'(x)=2x\,e^{-x}+x^2\cdot(-e^{-x})=x(2-x)\,e^{-x}$. Előjele: $x \lt 0$-ra negatív, $0 \lt x \lt 2$-re pozitív, $x \gt 2$-re negatív. Tehát $g$ csökken a $\intoc{-\infty}{0}$-n, nő a $\intcc{0}{2}$-n, csökken a $\intco{2}{\infty}$-en. Helyi minimum $g(0)=0$, helyi maximum $g(2)=\frac{4}{e^2}\approx0{,}541$.</p>
+  <p>Határértékek: $x\to-\infty$ esetén $x^2\to\infty$ és $e^{-x}\to\infty$, így $g\to+\infty$; $x\to+\infty$ esetén $g(x)=\frac{x^2}{e^x}\to0$ (az $e^x$ gyorsabban nő), és $g(x) \gt 0$.</p>
+  <ul>
+    <li>A $\intoc{-\infty}{0}$-n $g$ folytonos, szigorúan csökken $+\infty$-ből $0$-ig: a $\frac12$-et pontosan egyszer veszi fel.</li>
+    <li>A $\intcc{0}{2}$-n szigorúan nő $0$-tól $0{,}541$-ig, és $0 \lt \frac12 \lt \frac{4}{e^2}$ (mert $e^2 \lt 8$): pontosan egy megoldás.</li>
+    <li>A $\intco{2}{\infty}$-en szigorúan csökken $0{,}541$-től, és tetszőlegesen közel kerül a $0$-hoz: pontosan egy megoldás.</li>
+  </ul>
+  <p>Összesen $3$ megoldás (közelítőleg $-0{,}54$, $1{,}49$ és $2{,}62$).</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="bizonyítás">
+  <p>Bizonyítsd be, hogy</p>
+  <p>a) $\ln(1+x)\le x$ minden $x \gt -1$ esetén, és egyenlőség csak $x=0$-ra áll fenn;</p>
+  <p>b) $\ln(1+x) \gt x-\dfrac{x^2}{2}$ minden $x \gt 0$ esetén!</p>
+  <p>Ezek alapján milyen két szám közé esik $\ln 1{,}1$?</p>
+  <details class="solution"><p>a) Legyen $h(x)=x-\ln(1+x)$, $x \gt -1$. A láncszabállyal $h'(x)=1-\frac{1}{1+x}=\frac{x}{1+x}$. A nevező pozitív, így $h'(x) \lt 0$ a $\intoo{-1}{0}$-n és $h'(x) \gt 0$ a $\intoo{0}{\infty}$-en. Ezért $h$ szigorúan csökken a $\intoc{-1}{0}$-n, szigorúan nő a $\intco{0}{\infty}$-en, és $x\ne0$ esetén $h(x) \gt h(0)=0$. (Ez egyébként az $\ln y\le y-1$ egyenlőtlenség $y=1+x$ helyettesítéssel.)</p>
+  <p>b) Legyen $k(x)=\ln(1+x)-x+\frac{x^2}{2}$, $x\ge0$. Ekkor $k(0)=0$ és
+  $$\begin{aligned}k'(x)&=\frac{1}{1+x}-1+x\\&=\frac{1-(1+x)+x(1+x)}{1+x}\\&=\frac{x^2}{1+x}.\end{aligned}$$
+  Ez $x \gt 0$-ra pozitív, és $k$ folytonos a $0$-ban, így $k$ szigorúan nő a $\intco{0}{\infty}$-en: $x \gt 0$ esetén $k(x) \gt k(0)=0$.</p>
+  <p>$x=0{,}1$-re: $0{,}1-0{,}005 \lt \ln1{,}1 \lt 0{,}1$, azaz $0{,}095 \lt \ln 1{,}1 \lt 0{,}1$. (Valójában $\ln1{,}1\approx0{,}0953$.)</p></details>
+</div>
+
+<div class="exercise" data-difficulty="3">
+  <p>Végezd el az $f(x)=e^{-x^2/2}$ függvény teljes vizsgálatát! Add meg a maximum értékét, az inflexiós helyeket és az inflexiós pontokban a függvényértéket!</p>
+  <div class="check" data-answer="1" data-label="maximum:"></div>
+  <div class="check" data-type="set" data-answer="-1;1" data-label="inflexiós helyek:"></div>
+  <div class="check" data-answer="1/sqrt(e)|e^(-1/2)" data-tol="1e-3" data-label="érték az inflexiós pontokban:"></div>
+  <details class="solution"><p><strong>Alaptulajdonságok.</strong> $D_f=\R$, $f(x) \gt 0$ mindenütt (nincs zérushely), $f(0)=1$. $f(-x)=f(x)$: páros.</p>
+  <p><strong>Határérték.</strong> $x\to\pm\infty$ esetén $\frac{x^2}{2}\to+\infty$, így $f(x)=\frac{1}{e^{x^2/2}}\to0$: az $x$-tengely vízszintes aszimptota mindkét irányban.</p>
+  <p><strong>Monotonitás.</strong> A láncszabállyal $f'(x)=e^{-x^2/2}\cdot(-x)=-x\,e^{-x^2/2}$. Előjele a $-x$ előjele: $f$ szigorúan nő a $\intoc{-\infty}{0}$-n, szigorúan csökken a $\intco{0}{\infty}$-en; maximum $f(0)=1$ (abszolút maximum is).</p>
+  <p><strong>Konvexitás.</strong> A szorzatszabállyal
+  $$\begin{aligned}f''(x)&=-e^{-x^2/2}+(-x)\cdot(-x)\,e^{-x^2/2}\\&=(x^2-1)\,e^{-x^2/2}.\end{aligned}$$
+  Előjele az $x^2-1$ előjele: $f$ konvex a $\intoc{-\infty}{-1}$-en és a $\intco{1}{\infty}$-en, konkáv a $\intcc{-1}{1}$-en. Inflexiós helyek: $\pm1$, a függvényérték ott $e^{-1/2}=\frac{1}{\sqrt e}\approx0{,}607$.</p>
+  <p><strong>Értékkészlet.</strong> A $\intco{0}{\infty}$-en $f$ folytonos, szigorúan csökken $1$-ről, és tetszőlegesen megközelíti a $0$-t, de nem éri el: $R_f=\intoc{0}{1}$.</p>
+  <p>(Ez a „haranggörbe”; később a valószínűségszámításban a normális eloszlásnál találkozhatsz vele.)</p></details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="paraméteres">
+  <p>Legyen $a \gt 0$ valós paraméter. Az $a$ mely értékére van az $e^x=ax$ egyenletnek pontosan egy valós megoldása? És hány megoldása van $a=3$ esetén?</p>
+  <div class="check" data-answer="e" data-tol="1e-3" data-label="$a=$"></div>
+  <div class="check" data-answer="2" data-label="megoldások száma $a=3$-ra:"></div>
+  <details class="hint"><p>Az $x=0$ nem megoldás, így oszthatsz $x$-szel. Vizsgáld a $g(x)=\dfrac{e^x}{x}$ függvényt!</p></details>
+  <details class="solution"><p>Az $x=0$ nem megoldás ($e^0=1\ne0$). $x\ne0$ esetén az egyenlet $\frac{e^x}{x}=a$ alakú. Ha $x \lt 0$, akkor $\frac{e^x}{x} \lt 0 \lt a$, ott nincs megoldás. Vizsgáljuk a $g(x)=\frac{e^x}{x}$ függvényt az $\intoo{0}{\infty}$-en!</p>
+  <p>A hányadosszabállyal
+  $$g'(x)=\frac{e^x\,x-e^x}{x^2}=\frac{(x-1)\,e^x}{x^2},$$
+  előjele az $x-1$ előjele. Így $g$ szigorúan csökken a $\intoc{0}{1}$-en, szigorúan nő a $\intco{1}{\infty}$-en, minimuma $g(1)=e$. Határértékek: $x\to0^+$ esetén $e^x\to1$ és $\frac1x\to+\infty$, így $g\to+\infty$; $x\to+\infty$ esetén $\frac{e^x}{x}\to+\infty$ (mert $\frac{x}{e^x}\to0$ és pozitív).</p>
+  <ul>
+    <li>$0 \lt a \lt e$: nincs megoldás ($g\ge e$);</li>
+    <li>$a=e$: pontosan egy megoldás, $x=1$;</li>
+    <li>$a \gt e$: mindkét monoton szakaszon pontosan egy, összesen két megoldás.</li>
+  </ul>
+  <p>Tehát pontosan egy megoldás $a=e$-re van. $a=3 \gt e$ esetén $2$ megoldás van (közelítőleg $0{,}62$ és $1{,}51$). Geometriailag: $a=e$ esetén az $y=ex$ egyenes az $e^x$ grafikonjának $(1;\,e)$-beli érintője.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="klasszikus">
+  <p>Melyik a nagyobb: $e^\pi$ vagy $\pi^e$? Döntsd el számológép nélkül, függvényvizsgálattal!</p>
+  <ul class="mc">
+    <li data-correct>$e^\pi \gt \pi^e$</li>
+    <li>$e^\pi=\pi^e$</li>
+    <li>$e^\pi \lt \pi^e$</li>
+  </ul>
+  <details class="hint"><p>Vedd mindkettő természetes logaritmusát, és oszd el a kapott egyenlőtlenséget $e\pi$-vel. Vizsgáld az $f(x)=\dfrac{\ln x}{x}$ függvényt!</p></details>
+  <details class="solution"><p>Mivel $\ln$ szigorúan nő,
+  $$\begin{aligned}e^\pi \gt \pi^e &\iff \pi \gt e\ln\pi\\ &\iff \frac{\ln e}{e} \gt \frac{\ln\pi}{\pi}\end{aligned}$$
+  (osztottunk a pozitív $e\pi$-vel, és $\ln e=1$).</p>
+  <p>Legyen $f(x)=\frac{\ln x}{x}$, $x \gt 0$. A hányadosszabállyal
+  $$f'(x)=\frac{\frac1x\cdot x-\ln x}{x^2}=\frac{1-\ln x}{x^2}.$$
+  Ez pozitív, ha $x \lt e$, negatív, ha $x \gt e$, tehát $f$-nek az $e$-ben szigorú (abszolút) maximuma van: $x\ne e$ esetén $f(x) \lt f(e)=\frac1e$. Speciálisan $\pi\ne e$ miatt $\frac{\ln\pi}{\pi} \lt \frac1e$, így $e^\pi \gt \pi^e$. (Számszerűen $e^\pi\approx23{,}14$, $\pi^e\approx22{,}46$.)</p></details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="bizonyítás">
+  <p>Bizonyítsd be, hogy minden $x \gt 0$ esetén
+  $$x-\frac{x^3}{6} \lt \sin x \lt x.$$</p>
+  <details class="hint"><p>A jobb oldali egyenlőtlenség a leckében szerepelt. A bal oldalihoz legyen $h(x)=\sin x-x+\frac{x^3}{6}$, és vizsgáld $h''$ előjelét!</p></details>
+  <details class="solution"><p>A $\sin x \lt x$ ($x \gt 0$) egyenlőtlenséget a kidolgozott példában bebizonyítottuk.</p>
+  <p>Legyen $h(x)=\sin x-x+\frac{x^3}{6}$. Ekkor
+  $$\begin{gathered}h'(x)=\cos x-1+\frac{x^2}{2},\\ h''(x)=x-\sin x.\end{gathered}$$
+  Az előző rész szerint $x \gt 0$ esetén $h''(x) \gt 0$, ezért $h'$ szigorúan nő a $\intco{0}{\infty}$-en, és $h'(0)=1-1+0=0$. Így $x \gt 0$ esetén $h'(x) \gt 0$. Emiatt $h$ is szigorúan nő a $\intco{0}{\infty}$-en, és $h(0)=0$, vagyis $x \gt 0$ esetén $h(x) \gt 0$, ami éppen $\sin x \gt x-\frac{x^3}{6}$.</p>
+  <p><strong>A módszer:</strong> ha $h'$ előjele nem látszik, „lépcsőzetesen” haladunk: $h''$ előjeléből $h'$ monotonitása, abból (a $h'(0)=0$ kezdőértékkel) $h'$ előjele, abból $h$ monotonitása következik. Példa: $x=0{,}5$-re $0{,}47917 \lt \sin0{,}5\approx0{,}47943 \lt 0{,}5$ – a becslés meglepően pontos.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="bizonyítás">
+  <p>Legyen $f(x)=ax^3+bx^2+cx+d$, ahol $a\ne0$. Bizonyítsd be, hogy</p>
+  <p>a) $f$-nek pontosan egy inflexiós helye van, az $x_0=-\dfrac{b}{3a}$;</p>
+  <p>b) a grafikon szimmetrikus az inflexiós pontra, azaz minden $t$ valós számra $f(x_0+t)+f(x_0-t)=2f(x_0)$.</p>
+  <details class="solution"><p>a) $f'(x)=3ax^2+2bx+c$, $f''(x)=6ax+2b$. Ez elsőfokú függvény ($a\ne0$), egyetlen zérushelye $x_0=-\frac{b}{3a}$, és ott előjelet vált. Az elégséges feltétel szerint $x_0$ inflexiós hely; más inflexiós hely nincs, mert a szükséges feltétel szerint ott $f''$-nek $0$-nak kellene lennie.</p>
+  <p>b) Bontsuk ki $f(x_0+t)$-t $t$ hatványai szerint:
+  $$\begin{aligned}&f(x_0+t)\\&\ =a(x_0+t)^3+b(x_0+t)^2\\&\qquad+c(x_0+t)+d\\&\ =f(x_0)+(3ax_0^2+2bx_0+c)\,t\\&\qquad+(3ax_0+b)\,t^2+a\,t^3.\end{aligned}$$
+  Itt $3ax_0+b=0$ az $x_0$ választása miatt, így $f(x_0+t)=f(x_0)+f'(x_0)\,t+a\,t^3$. A $t\mapsto f'(x_0)\,t+a\,t^3$ függvény páratlan, ezért $t$ helyére $-t$-t írva
+  $$f(x_0-t)=f(x_0)-f'(x_0)\,t-a\,t^3.$$
+  A kettőt összeadva $f(x_0+t)+f(x_0-t)=2f(x_0)$: az $\big(x_0+t;\,f(x_0+t)\big)$ és $\big(x_0-t;\,f(x_0-t)\big)$ pontok felezőpontja az inflexiós pont. Tehát minden harmadfokú függvény grafikonja középpontosan szimmetrikus az inflexiós pontjára (az $x^3-3x$-nél ez az origó).</p></details>
+</div>
+
+<div class="box summary">
+  <ul>
+    <li><strong>Lagrange-féle középértéktétel:</strong> ha $f$ folytonos $\intcc{a}{b}$-n és differenciálható $\intoo{a}{b}$-n, akkor van $\xi\in\intoo{a}{b}$, amelyre $f'(\xi)=\frac{f(b)-f(a)}{b-a}$ (van a húrral párhuzamos érintő).</li>
+    <li><strong>Monotonitás:</strong> intervallumon $f' \gt 0\Rightarrow f$ szigorúan nő, $f' \lt 0\Rightarrow$ szigorúan csökken, $f'=0\Rightarrow$ állandó. Ha $f'\ge0$ és csak elszigetelt pontokban $0$, $f$ még szigorúan nő ($x^3$). Csak <em>intervallumon</em> érvényes ($\frac1x$)!</li>
+    <li><strong>Helyi szélsőérték:</strong> differenciálható pontban szükséges, hogy $f'(x_0)=0$, de nem elégséges ($x^3$). Elégséges: $f'$ előjelváltása ($+\to-$: maximum, $-\to+$: minimum), vagy $f'(x_0)=0$ és $f''(x_0)\ne0$.</li>
+    <li><strong>Előjeltáblázat:</strong> $f'$-t szorzattá alakítjuk, a zérushelyek és a tartomány „lyukai” intervallumokra bontanak, tényezőnként vizsgáljuk az előjelet.</li>
+    <li><strong>Konvexitás:</strong> $f$ konvex, ha $f'$ szigorúan nő ($f'' \gt 0$ elég), konkáv, ha $f'$ szigorúan csökken ($f'' \lt 0$ elég). Konvex függvény grafikonja az érintői fölött van.</li>
+    <li><strong>Inflexiós pont:</strong> ahol a konvexitás konkávitásba vált vagy fordítva; szükséges, hogy $f''(x_0)=0$, elégséges, hogy $f''$ előjelet váltson ($x^4$-nek nincs inflexiója).</li>
+    <li><strong>Teljes vizsgálat:</strong> értelmezési tartomány, zérushelyek, paritás, határértékek és aszimptoták, $f'$ (monotonitás, szélsőérték), $f''$ (konvexitás, inflexió), grafikon, értékkészlet.</li>
+    <li><strong>Egyenlőtlenségek:</strong> $f\ge g$ helyett a $h=f-g$ minimumát vizsgáljuk; például $e^x\ge1+x$, ebből $\ln x\le x-1$ és $\left(1+\frac1n\right)^n \lt e \lt \left(1+\frac1n\right)^{n+1}$.</li>
+    <li><strong>$e^x$ minden polinomnál gyorsabban nő:</strong> $\frac{x^n}{e^x}\to0$, ha $x\to+\infty$; így $x^ne^x\to0$, ha $x\to-\infty$.</li>
+  </ul>
+</div>
+
+</main>
+</body>
+</html>

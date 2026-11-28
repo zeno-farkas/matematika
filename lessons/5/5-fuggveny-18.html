@@ -1,0 +1,725 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A határozott integrál</title>
+<link rel="stylesheet" href="../../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../vendor/jsxgraph/jsxgraph.css">
+<link rel="stylesheet" href="../../assets/css/main.css">
+<script defer src="../../vendor/katex/katex.min.js"></script>
+<script defer src="../../vendor/katex/contrib/auto-render.min.js"></script>
+<script defer src="../../vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../../curriculum/curriculum.js"></script>
+<script defer src="../../assets/js/app.js"></script>
+</head>
+<body data-lesson="5-fuggveny-18">
+<main class="lesson">
+
+<h1>A határozott integrál</h1>
+<p class="lead">Mekkora a terület egy görbe vonal alatt? Ebben a leckében a tartományt egyre keskenyebb téglalapokkal közelítjük alulról és felülről, és a közelítések közös határértékeként megkapjuk a <strong>határozott integrált</strong>. Megismerjük az előjeles terület fogalmát és az integrál tulajdonságait, végül bebizonyítjuk az analízis egyik legszebb tételét, a <strong>Newton–Leibniz-tételt</strong>: a területszámítás visszavezethető a primitív függvény keresésére.</p>
+
+<h2>Miért érdekes?</h2>
+<p>A sokszögek területét darabolással ki tudjuk számolni, a körét pedig a kerület és az átmérő arányával. De mekkora az a tartomány, amelyet az $y = x^2$ parabola, az $x$-tengely és az $x = 1$ egyenes zár közre? Ezt a tartományt nem lehet véges sok háromszögre vagy téglalapra darabolni – az egyik határa görbe.</p>
+<p>A fizikában ugyanez a kérdés más ruhában jelenik meg. Ha egy autó egyenletes $v$ sebességgel megy $t$ ideig, a megtett út $v\cdot t$: a sebesség–idő grafikonon ez egy téglalap területe. Ha viszont a sebesség folyamatosan változik, a grafikon görbe, és a megtett út a görbe alatti „terület” lesz. Mindkét esetben ugyanaz az ötlet segít: a görbe alatti tartományt <em>téglalapokkal közelítjük</em>, a téglalapokat egyre keskenyebbre vesszük, és határértéket képzünk.</p>
+<p>A meglepetés a lecke végén jön: ezt a hosszadalmas határérték-számolást egyetlen sorra rövidíti a deriválás megfordítása, a primitív függvény. Két, egymástól látszólag távoli kérdés – a <em>meredekség</em> (érintő) és a <em>terület</em> – egymás megfordítottjának bizonyul.</p>
+
+<h2>Az $x^2$ alatti terület téglalapokkal</h2>
+<p>Jelölje $T$ az $y = x^2$ grafikonja alatti tartomány területét a $\intcc{0}{1}$ intervallum fölött. Egyelőre csak annyit tételezünk fel a területről, amennyit a szemléletünk diktál: ha egy alakzat tartalmaz egy másikat, akkor a területe nem kisebb, és az egymásba nem nyúló téglalapok területe összeadódik.</p>
+<p>Osszuk fel a $\intcc{0}{1}$ intervallumot $n$ egyenlő részre, a $\frac{k}{n}$ ($k = 0, 1, \ldots, n$) pontokkal. Minden részintervallum hossza $\frac1n$. Mivel $x^2$ a $\intcc{0}{1}$-en szigorúan nő, a $k$-adik részintervallumon, $\left[\frac{k-1}{n};\,\frac kn\right]$-en</p>
+<ul>
+  <li>a legkisebb függvényérték a bal végpontban van: $\left(\frac{k-1}{n}\right)^2$;</li>
+  <li>a legnagyobb a jobb végpontban: $\left(\frac{k}{n}\right)^2$.</li>
+</ul>
+<p>Ha minden részintervallum fölé a legkisebb értékkel mint magassággal téglalapot állítunk, a téglalapok a tartományon <em>belül</em> maradnak; ha a legnagyobb értékkel, akkor együtt <em>lefedik</em> a tartományt. A beírt téglalapok területének összege az <strong>alsó összeg</strong> ($s_n$), a körülírtaké a <strong>felső összeg</strong> ($S_n$), és a terület a kettő közé esik: $s_n \le T \le S_n$.</p>
+
+<figure class="geo" data-bbox="-0.2,1.62,1.3,-0.42" data-keepaspect="false" data-ratio="1.05" data-axis="true" data-hint="Húzd a csúszkát: n a részintervallumok száma.">
+  <script type="text/geo">
+    const f = (x) => x * x;
+    const fmt = (v) => v.toFixed(4).replace('.', ',');
+    const n = b.create('slider', [[0.05, -0.3], [0.8, -0.3], [1, 6, 50]], {name: 'n', snapWidth: 1, precision: 0});
+    b.create('riemannsum', [f, () => Math.round(n.Value()), 'right', 0, 1], {fillColor: C.orange, fillOpacity: 0.22, strokeColor: C.orange, strokeWidth: 1.2, highlight: false});
+    b.create('riemannsum', [f, () => Math.round(n.Value()), 'left', 0, 1], {fillColor: C.green, fillOpacity: 0.38, strokeColor: C.green, strokeWidth: 1.2, highlight: false});
+    b.create('functiongraph', [f, 0, 1.12], {strokeColor: C.fg, strokeWidth: 2.5, highlight: false});
+    b.create('text', [1.04, 0.78, 'y = x²'], {fontSize: 15, anchorX: 'left', strokeColor: C.fg});
+    b.create('text', [0.03, 1.55, () => {
+      const k = Math.round(n.Value());
+      const s = (k - 1) * (2 * k - 1) / (6 * k * k), S = (k + 1) * (2 * k + 1) / (6 * k * k);
+      return '<span style="color:' + C.green + '">alsó összeg: s<sub>' + k + '</sub> = ' + fmt(s) + '</span>' +
+        '<br><span style="color:' + C.orange + '">felső összeg: S<sub>' + k + '</sub> = ' + fmt(S) + '</span>' +
+        '<br>S<sub>' + k + '</sub> − s<sub>' + k + '</sub> = 1/' + k + ' = ' + fmt(1 / k) +
+        '<br>a pontos érték: 1/3 ≈ 0,3333';
+    }], {fontSize: 14, anchorY: 'top', cssStyle: 'white-space:nowrap;text-align:left'});
+  </script>
+  <figcaption>Zöld: a beírt téglalapok (alsó összeg), narancs: a körülírt téglalapok (felső összeg). Növeld $n$-et! A két összeg különbsége, a narancs „lépcsőfokok” összterülete, pontosan $\frac1n$ – ennyi a jobb szélső, $\frac1n$ széles és $1$ magas oszlop területe, ha a lépcsőfokokat balról jobbra odatoljuk.</figcaption>
+</figure>
+
+<p>Számoljuk ki a két összeget! Felhasználjuk a teljes indukciónál bizonyított összegképletet:
+$$1^2 + 2^2 + \ldots + m^2 = \frac{m(m+1)(2m+1)}{6}.$$
+Az alsó összegben a $k$-adik téglalap területe $\frac1n\cdot\left(\frac{k-1}{n}\right)^2 = \frac{(k-1)^2}{n^3}$, így
+$$\begin{aligned}s_n &= \frac{0^2 + 1^2 + \ldots + (n-1)^2}{n^3}\\ &= \frac{(n-1)\,n\,(2n-1)}{6n^3}\\ &= \frac{1}{6}\left(1-\frac1n\right)\left(2-\frac1n\right).\end{aligned}$$
+A felső összegben a $k$-adik téglalap területe $\frac{k^2}{n^3}$, tehát
+$$\begin{aligned}S_n &= \frac{1^2 + 2^2 + \ldots + n^2}{n^3}\\ &= \frac{n\,(n+1)(2n+1)}{6n^3}\\ &= \frac{1}{6}\left(1+\frac1n\right)\left(2+\frac1n\right).\end{aligned}$$</p>
+
+<table class="compact">
+  <thead><tr><th>$n$</th><th>$4$</th><th>$10$</th><th>$100$</th><th>$1000$</th></tr></thead>
+  <tbody>
+    <tr><td>$s_n$</td><td>$0{,}21875$</td><td>$0{,}285$</td><td>$0{,}32835$</td><td>$0{,}3328335$</td></tr>
+    <tr><td>$S_n$</td><td>$0{,}46875$</td><td>$0{,}385$</td><td>$0{,}33835$</td><td>$0{,}3338335$</td></tr>
+  </tbody>
+</table>
+
+<p>A határérték-számítás műveleti szabályai szerint $\frac1n \to 0$ miatt
+$$\lim_{n\to\infty} s_n = \frac{1}{6}\cdot 1\cdot 2 = \frac13 \quad\text{és}\quad \lim_{n\to\infty} S_n = \frac13.$$
+Mivel $s_n \le T \le S_n$ minden $n$-re, a rendőr-elv (vagy egyszerűen a határértékek közötti egyenlőtlenség) szerint $T = \frac13$. A parabola alatti tartomány tehát pontosan harmadrésze az egységnégyzetnek – ezt már Arkhimédész is tudta.</p>
+
+<div class="box note" data-title="mi volt a gondolatmenet lényege?">
+  <p>(1) A tartományt alulról és felülről is téglalapok uniójával közelítettük. (2) A két közelítés különbsége, $S_n - s_n = \frac1n$, a $0$-hoz tart. (3) Így egyetlen szám marad, amely minden alsó és minden felső összeg közé esik – ez a terület. A következő szakaszban ezt a három lépést tetszőleges függvényre megfogalmazzuk.</p>
+</div>
+
+<h2>Alsó és felső közelítő összegek</h2>
+<p>A lecke további részében – ha mást nem mondunk – $f$ egy $\intcc{a}{b}$ zárt intervallumon ($a \lt b$) értelmezett <strong>folytonos</strong> függvény. Ennek az a jelentősége, hogy a Weierstrass-tétel szerint $f$ minden zárt részintervallumon felveszi a legkisebb és a legnagyobb értékét.</p>
+
+<div class="box def" data-title="felosztás, finomítás">
+  <p>Az $\intcc{a}{b}$ intervallum egy <strong>felosztása</strong> véges sok pont:
+  $$a = x_0 \lt x_1 \lt x_2 \lt \ldots \lt x_n = b.$$
+  Az osztópontok $n$ darab <em>részintervallumot</em> határoznak meg: $\intcc{x_{k-1}}{x_k}$, ennek hossza $\Delta x_k = x_k - x_{k-1}$ ($k = 1, \ldots, n$). Ha egy $P^*$ felosztás a $P$ felosztás minden osztópontját tartalmazza (és esetleg még továbbiakat is), akkor $P^*$ a $P$ <strong>finomítása</strong>.</p>
+</div>
+
+<div class="box def" data-title="alsó és felső közelítő összeg">
+  <p>Legyen $P$ az $\intcc{a}{b}$ egy felosztása, és legyen a $k$-adik részintervallumon
+  $$m_k = \min_{\intcc{x_{k-1}}{x_k}} f, \qquad M_k = \max_{\intcc{x_{k-1}}{x_k}} f.$$
+  Az $f$ függvény $P$-hez tartozó <strong>alsó közelítő összege</strong>, illetve <strong>felső közelítő összege</strong>
+  $$\begin{aligned}s(P) &= \sum_{k=1}^{n} m_k\,\Delta x_k,\\ S(P) &= \sum_{k=1}^{n} M_k\,\Delta x_k.\end{aligned}$$</p>
+</div>
+
+<p>Mivel $m_k \le M_k$, minden felosztásra $s(P) \le S(P)$. Ha $f \ge 0$, akkor $s(P)$ a beírt, $S(P)$ a körülírt téglalapok területének összege. Az előző szakaszban az egyenlő részekre osztást használtuk, de a felosztás tetszőleges lehet: az ábrán az osztópontokat te választhatod meg.</p>
+
+<figure class="geo" data-bbox="-0.35,4.05,4.35,-0.62" data-keepaspect="false" data-ratio="1.2" data-hint="Húzd a kék osztópontokat az x-tengelyen!">
+  <script type="text/geo">
+    const f = (x) => 2 + 0.9 * Math.sin(1.7 * x) + 0.1 * x;
+    const A = 0, B = 4, exact = 8 + 0.9 * (1 - Math.cos(6.8)) / 1.7 + 0.8;
+    const fmt = (v) => v.toFixed(3).replace('.', ',');
+    const fx = {fixed: true, highlight: false};
+    b.create('arrow', [[-0.25, 0], [4.3, 0]], {strokeColor: C.muted, strokeWidth: 1.5, ...fx});
+    b.create('arrow', [[0, -0.15], [0, 3.35]], {strokeColor: C.muted, strokeWidth: 1.5, ...fx});
+    const seg = b.create('segment', [[A, 0], [B, 0]], {visible: false});
+    const G = [0.6, 1.5, 2.3, 3.2].map((x) => b.create('glider', [x, 0, seg], {name: '', size: 5}));
+    const parts = () => [A, ...G.map((g) => g.X()).sort((u, v) => u - v), B];
+    const ext = (u, v) => {
+      let m = Infinity, M = -Infinity;
+      for (let i = 0; i <= 200; i++) { const y = f(u + (v - u) * i / 200); if (y < m) m = y; if (y > M) M = y; }
+      return [m, M];
+    };
+    const sums = () => {
+      const p = parts(); let s = 0, S = 0;
+      for (let k = 1; k < p.length; k++) { const [m, M] = ext(p[k - 1], p[k]); s += m * (p[k] - p[k - 1]); S += M * (p[k] - p[k - 1]); }
+      return [s, S];
+    };
+    const steps = (which, col, op) => {
+      const c = b.create('curve', [[0], [0]], {strokeColor: col, strokeWidth: 1.3, fillColor: col, fillOpacity: op, highlight: false});
+      c.updateDataArray = function () {
+        const p = parts(), X = [], Y = [];
+        for (let k = 1; k < p.length; k++) {
+          const h = ext(p[k - 1], p[k])[which];
+          X.push(p[k - 1], p[k - 1], p[k], p[k]); Y.push(0, h, h, 0);
+        }
+        this.dataX = X; this.dataY = Y;
+      };
+      return c;
+    };
+    steps(1, C.orange, 0.22);
+    steps(0, C.green, 0.38);
+    b.create('functiongraph', [f, 0, 4], {strokeColor: C.fg, strokeWidth: 2.5, highlight: false});
+    for (let k = 0; k <= 5; k++)
+      b.create('text', [() => parts()[k], -0.08, 'x<sub>' + k + '</sub>'], {anchorX: 'middle', anchorY: 'top', fontSize: 14, ...fx});
+    b.create('text', [0.12, 3.98, () => {
+      const [s, S] = sums();
+      return '<span style="color:' + C.green + '">s = ' + fmt(s) + '</span> &nbsp;≤&nbsp; integrál ≈ ' + fmt(exact) +
+        ' &nbsp;≤&nbsp; <span style="color:' + C.orange + '">S = ' + fmt(S) + '</span><br>S − s = ' + fmt(S - s);
+    }], {fontSize: 14, anchorY: 'top', cssStyle: 'white-space:nowrap', ...fx});
+  </script>
+  <figcaption>Egy nem monoton függvény alsó (zöld) és felső (narancs) közelítő összege egy öt részből álló felosztáshoz. Az osztópontok mozgathatók. Próbáld ki: ha egy osztópontot egy olyan helyről, ahol a függvény alig változik, egy széles, „hullámos” részintervallum belsejébe húzol, az $S - s$ különbség jellemzően csökken. (Egy osztópont áthúzása nem finomítás, hiszen a régi helyén két részintervallum összeolvad; új osztópont hozzávételekor viszont $s$ biztosan nem csökken, $S$ nem nő – ezt mondja ki a következő segédtétel.) Ahol a függvény meredek, ott kell sűrűbben osztani.</figcaption>
+</figure>
+
+<p>Két egyszerű, de alapvető észrevétel következik. Az első azt mondja ki, hogy a finomítás javítja a közelítést.</p>
+
+<div class="box lemma" data-title="finomítás">
+  <p>Ha $P^*$ a $P$ finomítása, akkor
+  $$s(P) \le s(P^*) \le S(P^*) \le S(P).$$</p>
+</div>
+<div class="box proof">
+  <p>Elég egyetlen új osztópont hozzávételét vizsgálni; több pontot egyenként adunk hozzá, és az egyenlőtlenségek láncolódnak. Legyen az új pont $c$, és $x_{k-1} \lt c \lt x_k$. A többi részintervallum nem változik, csak $\intcc{x_{k-1}}{x_k}$ esik szét két részre. Jelölje $m'$ és $m''$ a függvény minimumát $\intcc{x_{k-1}}{c}$-n, illetve $\intcc{c}{x_k}$-n. Egy kisebb halmazon a minimum nem lehet kisebb, mint a nagyobb halmazon, ezért $m' \ge m_k$ és $m'' \ge m_k$. Így
+  $$\begin{aligned}&m'(c - x_{k-1}) + m''(x_k - c)\\ &\quad\ge m_k(c - x_{k-1}) + m_k(x_k - c)\\ &\quad= m_k\,\Delta x_k,\end{aligned}$$
+  vagyis az alsó összeg nem csökkent. A felső összegre ugyanígy: a két részen a maximum legfeljebb $M_k$, ezért a felső összeg nem nőtt. A középső egyenlőtlenség $m_k \le M_k$ miatt igaz.</p>
+</div>
+
+<div class="box lemma" data-title="alsó összeg ≤ felső összeg">
+  <p>Bármely két $P_1$, $P_2$ felosztásra $s(P_1) \le S(P_2)$. Vagyis <em>minden</em> alsó összeg legfeljebb akkora, mint <em>bármelyik</em> felső összeg.</p>
+</div>
+<div class="box proof">
+  <p>Legyen $P$ az a felosztás, amelynek osztópontjai $P_1$ és $P_2$ osztópontjai együtt. Ez mindkettő finomítása, így az előző segédtétel szerint
+  $$s(P_1) \le s(P) \le S(P) \le S(P_2).$$</p>
+</div>
+
+<p>Az alsó összegek tehát mind a felső összegektől balra helyezkednek el a számegyenesen. Ha a terület létezik, akkor minden alsó és minden felső összeg közé kell esnie. Ez indokolja a definíciót.</p>
+
+<div class="box def" data-title="határozott integrál">
+  <p>Az $\intcc{a}{b}$-n folytonos $f$ függvény <strong>integrálható</strong> $\intcc{a}{b}$-n, ha <em>pontosan egy</em> olyan $I$ valós szám van, amelyre
+  $$s(P) \le I \le S(P)$$
+  az $\intcc{a}{b}$ minden $P$ felosztására. Ezt a számot az $f$ függvény $\intcc{a}{b}$-n vett <strong>határozott integráljának</strong> nevezzük, és így jelöljük:
+  $$I = \int_a^b f(x)\dd x.$$</p>
+  <p>Olvasd: „integrál $a$-tól $b$-ig $f(x)\dd x$”. Az $a$ az <strong>alsó</strong>, a $b$ a <strong>felső határ</strong>, $f$ az <strong>integrandus</strong>, $x$ az <strong>integrációs változó</strong>.</p>
+</div>
+
+<p>A jelölés a közelítő összeget idézi: a $\int$ jel egy megnyújtott S betű (<em>summa</em>), az $f(x)\dd x$ pedig a „$f(x)$ magasságú, $\dd x$ szélességű, nagyon keskeny téglalap” emléke. Az integrációs változó neve közömbös:
+$$\int_a^b f(x)\dd x = \int_a^b f(t)\dd t = \int_a^b f(u)\dd u,$$
+hiszen a közelítő összegekben a változó neve sehol sem szerepel. A határozott integrál egy <em>szám</em> – nem függvény, és nincs benne „$+\,C$”.</p>
+
+<p>A definíció a „pontosan egy” kikötés miatt nehezen ellenőrizhető közvetlenül. A gyakorlatban a következő tételt használjuk, amely a határozott integrált a közelítő összegek határértékeként állítja elő.</p>
+
+<div class="box thm" data-title="integrál a közelítő összegek határértékeként">
+  <p>Legyen $(P_n)$ az $\intcc{a}{b}$ felosztásainak egy sorozata, és legyen $s_n = s(P_n)$, $S_n = S(P_n)$. Ha
+  $$\lim_{n\to\infty}\,(S_n - s_n) = 0,$$
+  akkor $f$ integrálható $\intcc{a}{b}$-n, és
+  $$\lim_{n\to\infty} s_n = \lim_{n\to\infty} S_n = \int_a^b f(x)\dd x.$$</p>
+</div>
+<div class="box proof">
+  <p><strong>Egyértelműség.</strong> Ha $I$ és $J$ is minden alsó és felső összeg közé esik, akkor $s_n \le I, J \le S_n$ miatt $\abs{I - J} \le S_n - s_n$ minden $n$-re. A jobb oldal $0$-hoz tart, a bal oldal állandó, tehát $\abs{I-J} = 0$, vagyis $I = J$.</p>
+  <p><strong>Létezés.</strong> Legyen $G_n$ az a felosztás, amelynek osztópontjai $P_1, P_2, \ldots, P_n$ osztópontjai együtt. Ekkor $G_{n+1}$ a $G_n$ finomítása, és $G_n$ a $P_n$ finomítása. A finomítási segédtétel szerint
+  $$\begin{gathered}s_n \le s(G_n) \le s(G_{n+1})\\ \le S(G_{n+1}) \le S(G_n) \le S_n.\end{gathered}$$
+  Így az $\big(s(G_n)\big)$ sorozat monoton nő és felülről korlátos (például $S(G_1)$ korlátja), az $\big(S(G_n)\big)$ sorozat monoton csökken és alulról korlátos. A monoton korlátos sorozatok tétele szerint mindkettő konvergens; legyen a határértékük $L$ és $L'$. Mivel $0 \le S(G_n) - s(G_n) \le S_n - s_n \to 0$, a különbség határértéke $0$, tehát $L = L'$.</p>
+  <p>Megmutatjuk, hogy $L$ minden alsó és felső összeg közé esik. Legyen $P$ tetszőleges felosztás. Az előző segédtétel szerint $s(P) \le S(G_n)$ minden $n$-re, és $S(G_n) \to L$, ezért $s(P) \le L$. Ugyanígy $S(P) \ge s(G_n) \to L$ miatt $S(P) \ge L$. Tehát $f$ integrálható, és az integrál $L$.</p>
+  <p><strong>A határérték.</strong> Végül $s_n \le L \le S_n$ miatt $0 \le L - s_n \le S_n - s_n \to 0$, így $s_n \to L$; ugyanígy $S_n \to L$.</p>
+</div>
+
+<p>Ezzel a parabola alatti terület kiszámítása szabatossá vált: az egyenlő részekre osztásnál $S_n - s_n = \frac1n \to 0$, tehát
+$$\int_0^1 x^2\dd x = \lim_{n\to\infty} s_n = \frac13.$$</p>
+
+<div class="box thm" data-title="monoton függvények integrálhatósága">
+  <p>Ha $f$ folytonos és monoton az $\intcc{a}{b}$-n, akkor integrálható, és az $n$ egyenlő részre osztás alsó és felső összege is az integrálhoz tart.</p>
+</div>
+<div class="box proof">
+  <p>Legyen $f$ monoton növő (csökkenőre ugyanígy). Az $n$ egyenlő részre osztásnál minden részintervallum hossza $\frac{b-a}{n}$, a minimum a bal, a maximum a jobb végpontban van: $m_k = f(x_{k-1})$, $M_k = f(x_k)$. Ezért
+  $$\begin{aligned}S_n - s_n &= \frac{b-a}{n}\sum_{k=1}^{n}\big(f(x_k) - f(x_{k-1})\big)\\ &= \frac{b-a}{n}\,\big(f(b) - f(a)\big),\end{aligned}$$
+  mert az összeg „teleszkopikus”: a közbülső tagok kiesnek. Ez $n\to\infty$ esetén $0$-hoz tart, és az előző tétel adja az állítást.</p>
+</div>
+
+<div class="box thm" data-title="folytonos függvények integrálhatósága">
+  <p>Ha $f$ folytonos az $\intcc{a}{b}$-n, akkor integrálható, és az $n$ egyenlő részre osztás alsó és felső összegére $S_n - s_n \to 0$.</p>
+</div>
+<p>Ezt a tételt bizonyítás nélkül elfogadjuk. (A bizonyításhoz azt kell felhasználni, hogy zárt intervallumon folytonos függvény ún. <em>egyenletesen folytonos</em> is – ez a Heine-tétel, az egyetemi analízis anyaga.) Az érettségin előforduló függvények többsége egyébként <em>szakaszonként monoton</em>; ezek integrálhatósága a fenti tételből és a hamarosan bizonyított additivitásból már következik.</p>
+
+<div class="box def" data-title="terület a görbe alatt">
+  <p>Ha $f$ folytonos és nemnegatív az $\intcc{a}{b}$-n, akkor a grafikonja, az $x$-tengely, valamint az $x = a$ és az $x = b$ egyenes által közrezárt tartomány <strong>területén</strong> a
+  $$T = \int_a^b f(x)\dd x$$
+  számot értjük.</p>
+</div>
+<p>Ez a definíció összhangban van a szemléletünkkel: a beírt téglalapok a tartomány belsejében vannak, a körülírtak lefedik, tehát a terület – bárhogyan is értjük – minden alsó és felső összeg közé esik, és ilyen szám csak egy van. A régi képleteket is visszaadja. Az állandó $c \gt 0$ függvény minden közelítő összege $c\,(b-a)$, ez a téglalap területe. Az $f(x) = x$ függvényre a $\intcc{0}{b}$ $n$ egyenlő részre osztásánál
+$$\begin{aligned}s_n &= \frac bn\cdot\frac bn\,\big(0 + 1 + \ldots + (n-1)\big)\\ &= \frac{b^2}{n^2}\cdot\frac{(n-1)n}{2} \to \frac{b^2}{2},\end{aligned}$$
+ami a $b$ befogójú egyenlő szárú derékszögű háromszög területe.</p>
+
+<div class="box note" data-title="integrálközelítő összeg">
+  <p>A téglalapok magasságának nem kell feltétlenül a minimumnak vagy a maximumnak lennie. Válasszunk minden részintervallumban egy tetszőleges $\xi_k \in \intcc{x_{k-1}}{x_k}$ pontot! A
+  $$\sigma(P) = \sum_{k=1}^{n} f(\xi_k)\,\Delta x_k$$
+  összeget <strong>integrálközelítő összegnek</strong> nevezzük. Mivel $m_k \le f(\xi_k) \le M_k$, ezért $s(P) \le \sigma(P) \le S(P)$. Ha tehát $S_n - s_n \to 0$, akkor a rendőr-elv szerint bármilyen választás mellett $\sigma(P_n) \to \int_a^b f(x)\dd x$. Számítógépes közelítésnél gyakran a részintervallumok felezőpontját választják.</p>
+</div>
+
+<details class="more"><summary>Kitekintés: nem folytonos függvények integrálja</summary>
+  <p>Ha $f$ csak korlátos, akkor egy részintervallumon nem feltétlenül van legkisebb és legnagyobb értéke. Ekkor $m_k$ helyett a függvényértékek <em>legnagyobb alsó korlátját</em>, $M_k$ helyett a <em>legkisebb felső korlátját</em> használjuk, és a definíció szó szerint ugyanaz marad. Így például a szakaszonként folytonos, véges sok ugrással rendelkező függvények is integrálhatók.</p>
+  <p>Vannak azonban nem integrálható korlátos függvények is. A <em>Dirichlet-függvény</em> racionális helyeken $1$, irracionális helyeken $0$. Mivel bármely intervallumban van racionális és irracionális szám is, minden részintervallumon a legnagyobb alsó korlát $0$, a legkisebb felső korlát $1$. Így $\intcc{0}{1}$-en minden alsó összeg $0$, minden felső összeg $1$, és a $\intcc{0}{1}$ minden pontja közéjük esik – nincs <em>egyetlen</em> ilyen szám.</p>
+</details>
+
+<h2>Előjeles terület</h2>
+<p>A definíció nem követeli meg, hogy $f$ nemnegatív legyen. Ha $f \le 0$ az $\intcc{a}{b}$-n, akkor minden $m_k$ és $M_k$ nempozitív, így a közelítő összegek, és velük az integrál is, nempozitívak. A $-f$ függvény grafikonja az $f$-é az $x$-tengelyre tükrözve; ennek alsó összegei éppen az $f$ felső összegeinek ellentettjei (és fordítva). Ebből következik, hogy
+$$\int_a^b f(x)\dd x = -T,$$
+ahol $T$ az $x$-tengely és a grafikon közötti tartomány területe. Az integrál tehát <strong>előjeles területet</strong> mér: az $x$-tengely fölötti részek pozitív, az alatta lévők negatív előjellel számítanak.</p>
+
+<figure class="svg">
+  <svg viewBox="0 0 520 205" role="img" aria-label="Az y = sin x grafikonja 0 és 5π/2 között; a tengely fölötti két tartomány pozitív (+2 és +1), az alatta lévő negatív (−2) előjellel számít">
+    <path d="M40,110 L40,110 44.5,104.5 49,99 53.5,93.7 58,88.4 62.5,83.2 67,78.2 71.5,73.4 76,68.9 80.5,64.5 85,60.5 89.5,56.8 94,53.4 98.5,50.3 103,47.6 107.5,45.3 112,43.4 116.5,41.9 121,40.9 125.5,40.2 130,40 134.5,40.2 139,40.9 143.5,41.9 148,43.4 152.5,45.3 157,47.6 161.5,50.3 166,53.4 170.5,56.8 175,60.5 179.5,64.5 184,68.9 188.5,73.4 193,78.2 197.5,83.2 202,88.4 206.5,93.7 211,99 215.5,104.5 220,110 Z" fill="var(--blue)" fill-opacity="0.22"/>
+    <path d="M220,110 L224.5,115.5 229,121 233.5,126.3 238,131.6 242.5,136.8 247,141.8 251.5,146.6 256,151.1 260.5,155.5 265,159.5 269.5,163.2 274,166.6 278.5,169.7 283,172.4 287.5,174.7 292,176.6 296.5,178.1 301,179.1 305.5,179.8 310,180 314.5,179.8 319,179.1 323.5,178.1 328,176.6 332.5,174.7 337,172.4 341.5,169.7 346,166.6 350.5,163.2 355,159.5 359.5,155.5 364,151.1 368.5,146.6 373,141.8 377.5,136.8 382,131.6 386.5,126.3 391,121 395.5,115.5 400,110 Z" fill="var(--red)" fill-opacity="0.22"/>
+    <path d="M400,110 L402.3,107.3 404.5,104.5 406.8,101.8 409,99 411.3,96.3 413.5,93.7 415.8,91 418,88.4 420.3,85.8 422.5,83.2 424.7,80.7 427,78.2 429.3,75.8 431.5,73.4 433.8,71.1 436,68.9 438.3,66.7 440.5,64.5 442.8,62.5 445,60.5 447.3,58.6 449.5,56.8 451.7,55 454,53.4 456.3,51.8 458.5,50.3 460.8,48.9 463,47.6 465.3,46.4 467.5,45.3 469.8,44.3 472,43.4 474.3,42.6 476.5,41.9 478.7,41.3 481,40.9 483.3,40.5 485.5,40.2 487.8,40.1 490,40 L490,110 Z" fill="var(--blue)" fill-opacity="0.22"/>
+    <g stroke="currentColor" stroke-width="1.5" fill="none">
+      <line x1="28" y1="110" x2="508" y2="110"/>
+      <polyline points="501,105 509,110 501,115"/>
+      <line x1="40" y1="196" x2="40" y2="20"/>
+      <polyline points="35,27 40,19 45,27"/>
+    </g>
+    <line x1="490" y1="40" x2="490" y2="110" stroke="var(--fg-muted)" stroke-width="1" stroke-dasharray="4 3"/>
+    <polyline fill="none" stroke="currentColor" stroke-width="2.4" points="40,110 43,106.3 46,102.7 49,99 52,95.4 55,91.9 58,88.4 61,84.9 64,81.5 67,78.2 70,75 73,71.9 76,68.9 79,65.9 82,63.2 85,60.5 88,58 91,55.6 94,53.4 97,51.3 100,49.4 103,47.6 106,46.1 109,44.6 112,43.4 115,42.4 118,41.5 121,40.9 124,40.4 127,40.1 130,40 133,40.1 136,40.4 139,40.9 142,41.5 145,42.4 148,43.4 151,44.6 154,46.1 157,47.6 160,49.4 163,51.3 166,53.4 169,55.6 172,58 175,60.5 178,63.2 181,65.9 184,68.9 187,71.9 190,75 193,78.2 196,81.5 199,84.9 202,88.4 205,91.9 208,95.4 211,99 214,102.7 217,106.3 220,110 223,113.7 226,117.3 229,121 232,124.6 235,128.1 238,131.6 241,135.1 244,138.5 247,141.8 250,145 253,148.1 256,151.1 259,154.1 262,156.8 265,159.5 268,162 271,164.4 274,166.6 277,168.7 280,170.6 283,172.4 286,173.9 289,175.4 292,176.6 295,177.6 298,178.5 301,179.1 304,179.6 307,179.9 310,180 313,179.9 316,179.6 319,179.1 322,178.5 325,177.6 328,176.6 331,175.4 334,173.9 337,172.4 340,170.6 343,168.7 346,166.6 349,164.4 352,162 355,159.5 358,156.8 361,154.1 364,151.1 367,148.1 370,145 373,141.8 376,138.5 379,135.1 382,131.6 385,128.1 388,124.6 391,121 394,117.3 397,113.7 400,110 403,106.3 406,102.7 409,99 412,95.4 415,91.9 418,88.4 421,84.9 424,81.5 427,78.2 430,75 433,71.9 436,68.9 439,65.9 442,63.2 445,60.5 448,58 451,55.6 454,53.4 457,51.3 460,49.4 463,47.6 466,46.1 469,44.6 472,43.4 475,42.4 478,41.5 481,40.9 484,40.4 487,40.1 490,40"/>
+    <g font-size="20" font-weight="bold" text-anchor="middle">
+      <text x="130" y="88" fill="var(--blue)">+2</text>
+      <text x="310" y="152" fill="var(--red)">−2</text>
+      <text x="462" y="96" fill="var(--blue)">+1</text>
+    </g>
+    <g font-size="15" fill="var(--fg-muted)">
+      <text x="34" y="128" text-anchor="end">0</text>
+      <text x="216" y="128" text-anchor="end">π</text>
+      <text x="404" y="128">2π</text>
+      <text x="490" y="128" text-anchor="middle">5π/2</text>
+      <text x="34" y="45" text-anchor="end">1</text>
+      <text x="34" y="185" text-anchor="end">−1</text>
+    </g>
+    <line x1="36" y1="40" x2="44" y2="40" stroke="var(--fg-muted)" stroke-width="1"/>
+    <line x1="36" y1="180" x2="44" y2="180" stroke="var(--fg-muted)" stroke-width="1"/>
+    <text x="300" y="52" font-size="17" fill="currentColor" text-anchor="middle"><tspan font-style="italic">y</tspan> = sin <tspan font-style="italic">x</tspan></text>
+    <text x="505" y="100" font-size="16" fill="currentColor" font-style="italic" text-anchor="end">x</text>
+  </svg>
+  <figcaption>Az $y = \sin x$ grafikonja a $\intcc{0}{\frac{5\pi}{2}}$ intervallumon. A tengely fölötti részek pozitív, az alatta lévő negatív előjellel számít: $\int_0^{5\pi/2}\sin x\dd x = 2 - 2 + 1 = 1$, a színezett tartományok területe viszont együtt $2 + 2 + 1 = 5$.</figcaption>
+</figure>
+
+<p>Ha $f$ előjelet vált, az integrált az additivitás (lásd a következő szakaszt) segítségével olyan intervallumokra bontjuk, ahol $f$ előjele állandó. Az ábra számértékeit hamarosan a Newton–Leibniz-tétellel ki is számoljuk.</p>
+
+<div class="box warn" data-title="integrál $\ne$ terület">
+  <p>Ha a kérdés a <em>terület</em>, és a függvény az intervallumon előjelet vált, akkor nem elég egyetlen integrált kiszámolni. Meg kell keresni a zérushelyeket, részintervallumokra bontani, és a negatív részek integráljának az <em>abszolút értékét</em> venni. Az $\int_0^{2\pi}\sin x\dd x = 0$ nem azt jelenti, hogy a görbe és a tengely között nincs terület – a terület itt $4$.</p>
+</div>
+
+<p>Végül két megállapodás, amely a képleteket egyszerűbbé teszi. Ha a két határ egyenlő, vagy „fordított sorrendben” vannak, a következőket értjük:
+$$\begin{gathered}\int_a^a f(x)\dd x = 0,\\ \int_b^a f(x)\dd x = -\int_a^b f(x)\dd x.\end{gathered}$$
+Az első azt fejezi ki, hogy egy szakasz fölötti „tartomány” területe $0$. A második olyan, mintha az intervallumot jobbról balra járnánk be: a $\Delta x_k$ hosszak negatívvá válnak.</p>
+
+<h2>Az integrál tulajdonságai</h2>
+<p>Az alábbi tételekben $f$ és $g$ folytonos függvények, és felhasználjuk, hogy folytonos függvényre az $n$ egyenlő részre osztás közelítő összegei az integrálhoz tartanak.</p>
+
+<div class="box thm" data-title="additivitás">
+  <p>Ha $a \lt c \lt b$, és $f$ folytonos az $\intcc{a}{b}$-n, akkor
+  $$\int_a^b f(x)\dd x = \int_a^c f(x)\dd x + \int_c^b f(x)\dd x.$$</p>
+</div>
+<div class="box proof">
+  <p>Osszuk fel az $\intcc{a}{c}$-t és a $\intcc{c}{b}$-t is $n$ egyenlő részre, és legyenek a közelítő összegek $s'_n, S'_n$, illetve $s''_n, S''_n$. A két felosztás osztópontjai együtt az $\intcc{a}{b}$ egy $P_n$ felosztását adják (a $c$ is osztópont). A $P_n$ részintervallumai éppen a két felosztás részintervallumai, ezért
+  $$s(P_n) = s'_n + s''_n, \qquad S(P_n) = S'_n + S''_n.$$
+  Így
+  $$\begin{aligned}&S(P_n) - s(P_n)\\ &\quad= (S'_n - s'_n) + (S''_n - s''_n) \to 0,\end{aligned}$$
+  és az integrál a közelítő összegek határértékeként:
+  $$\begin{aligned}\int_a^b f(x)\dd x &= \lim_{n\to\infty}\,(s'_n + s''_n)\\ &= \int_a^c f(x)\dd x + \int_c^b f(x)\dd x.\end{aligned}$$</p>
+</div>
+<p>A fenti megállapodásokkal az additivitás az $a, b, c$ pontok <em>bármilyen</em> sorrendjére igaz (ha $f$ a három pont által meghatározott legbővebb intervallumon folytonos). Például ha $a \lt b \lt c$, akkor az előző tétel szerint $\int_a^c = \int_a^b + \int_b^c$, és átrendezve $\int_a^b = \int_a^c - \int_b^c = \int_a^c + \int_c^b$.</p>
+
+<div class="box thm" data-title="monotonitás">
+  <p>Ha $f(x) \le g(x)$ minden $x \in \intcc{a}{b}$ esetén, akkor
+  $$\int_a^b f(x)\dd x \le \int_a^b g(x)\dd x.$$
+  Speciálisan: ha $f \ge 0$ az $\intcc{a}{b}$-n, akkor $\int_a^b f(x)\dd x \ge 0$.</p>
+</div>
+<div class="box proof">
+  <p>Vegyük az $n$ egyenlő részre osztást. Egy részintervallumon legyen $g$ minimumhelye $v$. Ekkor $f$ minimuma legfeljebb $f(v)$, és $f(v) \le g(v)$, tehát $f$ minimuma legfeljebb $g$ minimuma. Így minden téglalapra, és az összegükre is $s_n(f) \le s_n(g)$. A határértékek közötti egyenlőtlenség megmarad: $\lim s_n(f) \le \lim s_n(g)$, ami éppen az állítás. A speciális eset $g$ helyett $f$-fel és $f$ helyett az azonosan $0$ függvénnyel adódik, hiszen $\int_a^b 0\dd x = 0$.</p>
+</div>
+
+<div class="box cor" data-title="becslés minimummal és maximummal">
+  <p>Ha $m$ és $M$ az $f$ legkisebb és legnagyobb értéke az $\intcc{a}{b}$-n, akkor
+  $$m\,(b - a) \le \int_a^b f(x)\dd x \le M\,(b - a).$$</p>
+</div>
+<div class="box proof">
+  <p>Az állandó $c$ függvény minden közelítő összege $c\,(b-a)$, így $\int_a^b c\dd x = c\,(b-a)$. Az $m \le f(x) \le M$ egyenlőtlenségekre alkalmazzuk a monotonitást.</p>
+</div>
+
+<div class="box thm" data-title="linearitás">
+  <p>Bármely $c$ valós számra
+  $$\begin{aligned}&\int_a^b \big(f(x) + g(x)\big)\dd x\\ &\qquad= \int_a^b f(x)\dd x + \int_a^b g(x)\dd x,\\ &\int_a^b c\,f(x)\dd x = c\int_a^b f(x)\dd x.\end{aligned}$$</p>
+</div>
+<div class="box proof">
+  <p>Egy részintervallumon $f(x) + g(x) \ge m_k(f) + m_k(g)$ minden pontban, tehát $f+g$ minimuma is legalább ennyi; hasonlóan a maximuma legfeljebb $M_k(f) + M_k(g)$. Ezért az $n$ egyenlő részre osztásnál
+  $$\begin{gathered}s_n(f) + s_n(g) \le s_n(f+g)\\ \le S_n(f+g) \le S_n(f) + S_n(g).\end{gathered}$$
+  A két szélső kifejezés határértéke $\int_a^b f + \int_a^b g$, a rendőr-elv adja az első állítást. A második: ha $c \ge 0$, akkor $cf$ minimuma $c\,m_k$, így $s_n(cf) = c\,s_n(f)$; ha $c \lt 0$, akkor a minimum és a maximum szerepet cserél, $s_n(cf) = c\,S_n(f)$. Mindkét esetben a határérték $c\int_a^b f$.</p>
+</div>
+
+<h2>Az integrálfüggvény</h2>
+<p>Eddig az integrált rögzített határok mellett vizsgáltuk. Most a felső határt változtatjuk: ha az $\intcc{a}{x}$ intervallum jobb végét toljuk, a görbe alatti előjeles terület $x$ függvényeként változik.</p>
+
+<div class="box def" data-title="integrálfüggvény">
+  <p>Legyen $f$ folytonos az $\intcc{a}{b}$-n. Az
+  $$I(x) = \int_a^x f(t)\dd t \qquad \big(x \in \intcc{a}{b}\big)$$
+  függvényt az $f$ <strong>integrálfüggvényének</strong> nevezzük (az $a$ kezdőponttal). Az integrációs változót azért jelöljük $t$-vel, mert az $x$ betű most a felső határ.</p>
+</div>
+<p>$I(a) = 0$, és $I(x)$ az $\intcc{a}{x}$ fölötti előjeles terület. Ha $f$ pozitív, $I$ nő (egyre több területet „gyűjtünk”); ahol $f$ negatív, $I$ csökken. Ebből már sejthető, hogy $I$ növekedési üteme éppen $f$ – és ez a lecke kulcstétele.</p>
+
+<figure class="geo" data-bbox="-0.78,5.45,4.95,-1.55" data-keepaspect="false" data-ratio="1.05" data-axis="true" data-hint="Húzd az x pontot az x-tengelyen!">
+  <script type="text/geo">
+    const f = (t) => t * t - 4 * t + 3, I = (x) => x * x * x / 3 - 2 * x * x + 3 * x;
+    const fmt = (v) => (Math.abs(v) < 5e-3 ? 0 : v).toFixed(2).replace('.', ',').replace('-', '−');
+    const seg = b.create('segment', [[0, 0], [4.5, 0]], {visible: false});
+    const X = b.create('glider', [1.6, 0, seg], {name: 'x', size: 5, label: {offset: [7, 13], cssStyle: 'font-style:italic'}});
+    const region = (pos) => {
+      const c = b.create('curve', [[0], [0]], {strokeWidth: 0, fillColor: pos ? C.blue : C.red, fillOpacity: 0.3, highlight: false});
+      c.updateDataArray = function () {
+        const x = X.X(), N = 120, dx = [0], dy = [0];
+        for (let i = 0; i <= N; i++) { const t = x * i / N, y = f(t); dx.push(t); dy.push(pos ? Math.max(y, 0) : Math.min(y, 0)); }
+        dx.push(x, 0); dy.push(0, 0);
+        this.dataX = dx; this.dataY = dy;
+      };
+    };
+    region(true); region(false);
+    b.create('functiongraph', [f, -0.25, 4.5], {strokeColor: C.fg, strokeWidth: 2.5, highlight: false});
+    b.create('functiongraph', [I, -0.25, 4.5], {strokeColor: C.green, strokeWidth: 2.5, highlight: false});
+    b.create('segment', [[() => X.X(), 0], [() => X.X(), () => f(X.X())]], {strokeColor: C.muted, dash: 2, strokeWidth: 1.5, highlight: false});
+    b.create('segment', [[() => X.X(), 0], [() => X.X(), () => I(X.X())]], {strokeColor: C.green, dash: 2, strokeWidth: 1.5, highlight: false});
+    const d = () => 0.75 / Math.sqrt(1 + f(X.X()) ** 2);
+    b.create('segment', [[() => X.X() - d(), () => I(X.X()) - d() * f(X.X())], [() => X.X() + d(), () => I(X.X()) + d() * f(X.X())]],
+      {strokeColor: C.red, strokeWidth: 2, dash: 3, highlight: false});
+    b.create('point', [() => X.X(), () => I(X.X())], {name: '', fixed: true, size: 4, color: C.green, highlight: false});
+    b.create('point', [() => X.X(), () => f(X.X())], {name: '', fixed: true, size: 3, color: C.fg, highlight: false});
+    b.create('text', [4.62, 4.75, 'f'], {fontSize: 17, cssStyle: 'font-style:italic', strokeColor: C.fg, anchorX: 'middle'});
+    b.create('text', [4.62, 3.05, 'I'], {fontSize: 17, cssStyle: 'font-style:italic', strokeColor: C.green, anchorX: 'middle'});
+    b.create('text', [0.25, 5.3, () => {
+      const x = X.X();
+      return 'x = ' + fmt(x) +
+        '<br><span style="color:' + C.green + '">I(x) = ' + fmt(I(x)) + '</span> (előjeles terület)' +
+        '<br><span style="color:' + C.red + '">érintő meredeksége: I′(x) = ' + fmt(f(x)) + '</span>' +
+        '<br>f(x) = ' + fmt(f(x));
+    }], {fontSize: 13, anchorY: 'top', cssStyle: 'white-space:nowrap;text-align:left'});
+  </script>
+  <figcaption>Az $f(t) = t^2 - 4t + 3$ grafikonja (szövegszínű vonal) és zölddel az integrálfüggvénye, $I(x) = \int_0^x f(t)\dd t$. A kék rész pozitív, a piros negatív előjellel számít. Húzd az $x$ pontot! Az $I$ grafikonjához húzott érintő (piros, szaggatott) meredeksége mindig $f(x)$. Ahol $f$ előjelet vált ($x = 1$ és $x = 3$), ott $I$-nek szélsőértéke van; $I(3) = 0$, mert ott a kék és a piros terület kiegyenlíti egymást.</figcaption>
+</figure>
+
+<div class="box thm" data-title="az integrálfüggvény deriváltja">
+  <p>Ha $f$ folytonos az $\intcc{a}{b}$-n, akkor az $I(x) = \int_a^x f(t)\dd t$ integrálfüggvény differenciálható (a végpontokban egyoldalúan), és
+  $$I'(x) = f(x) \qquad \text{minden } x \in \intcc{a}{b} \text{ esetén.}$$
+  Más szóval: <strong>az integrálfüggvény az $f$ egy primitív függvénye.</strong></p>
+</div>
+
+<figure class="svg">
+  <svg viewBox="0 0 470 235" role="img" aria-label="Az I(x) terület a-tól x-ig, és a keskeny sáv x és x+h között, amelynek területe az m és M magasságú téglalapok területe közé esik">
+    <path d="M68.8,200 L68.8,154.1 72.2,153.6 75.5,153 78.9,152.4 82.2,151.7 85.6,150.9 89,150.1 92.3,149.2 95.7,148.3 99,147.3 102.4,146.3 105.8,145.2 109.1,144.1 112.5,142.9 115.8,141.7 119.2,140.4 122.6,139.1 125.9,137.7 129.3,136.3 132.6,134.8 136,133.4 139.4,131.8 142.7,130.3 146.1,128.7 149.4,127.1 152.8,125.4 156.2,123.8 159.5,122.1 162.9,120.4 166.2,118.6 169.6,116.9 173,115.1 176.3,113.3 179.7,111.5 183,109.7 186.4,107.9 189.8,106.1 193.1,104.3 196.5,102.4 199.8,100.6 203.2,98.8 L203.2,200 Z" fill="var(--def-soft)"/>
+    <path d="M203.2,200 L203.2,98.8 206.6,97 209.9,95.2 213.3,93.4 216.6,91.6 220,89.9 223.4,88.1 226.7,86.4 230.1,84.7 233.4,83 236.8,81.4 240.2,79.8 243.5,78.2 246.9,76.6 250.2,75.1 253.6,73.6 257,72.1 260.3,70.7 263.7,69.3 267,68 270.4,66.7 L270.4,200 Z" fill="var(--thm-soft)" stroke="var(--thm)" stroke-width="1.2"/>
+    <rect x="203.2" y="66.7" width="67.2" height="133.3" fill="none" stroke="var(--orange)" stroke-width="1.8" stroke-dasharray="6 4"/>
+    <rect x="203.2" y="98.8" width="67.2" height="101.2" fill="none" stroke="var(--green)" stroke-width="1.8" stroke-dasharray="6 4"/>
+    <g stroke="currentColor" stroke-width="1.5" fill="none">
+      <line x1="30" y1="200" x2="458" y2="200"/>
+      <polyline points="451,195 459,200 451,205"/>
+    </g>
+    <polyline fill="none" stroke="currentColor" stroke-width="2.4" points="40,156 44.8,156 49.6,155.9 54.4,155.6 59.2,155.2 64,154.7 68.8,154.1 73.6,153.3 78.4,152.5 83.2,151.5 88,150.3 92.8,149.1 97.6,147.8 102.4,146.3 107.2,144.7 112,143.1 116.8,141.3 121.6,139.4 126.4,137.5 131.2,135.5 136,133.4 140.8,131.2 145.6,128.9 150.4,126.6 155.2,124.2 160,121.8 164.8,119.4 169.6,116.9 174.4,114.3 179.2,111.8 184,109.2 188.8,106.6 193.6,104 198.4,101.4 203.2,98.8 208,96.2 212.8,93.7 217.6,91.1 222.4,88.6 227.2,86.2 232,83.8 236.8,81.4 241.6,79.1 246.4,76.8 251.2,74.6 256,72.5 260.8,70.5 265.6,68.6 270.4,66.7 275.2,64.9 280,63.3 284.8,61.7 289.6,60.2 294.4,58.9 299.2,57.7 304,56.5 308.8,55.5 313.6,54.7 318.4,53.9 323.2,53.3 328,52.8 332.8,52.4 337.6,52.1 342.4,52 347.2,52 352,52.2 356.8,52.4 361.6,52.8 366.4,53.4 371.2,54 376,54.8 380.8,55.7 385.6,56.7 390.4,57.9 395.2,59.1 400,60.5 404.8,62 409.6,63.5 414.4,65.2 419.2,67 424,68.9 428.8,70.8 433.6,72.9 438.4,75 443.2,77.2"/>
+    <line x1="68.8" y1="154" x2="68.8" y2="200" stroke="currentColor" stroke-width="1.2"/>
+    <g font-size="16" fill="currentColor" text-anchor="middle" font-style="italic">
+      <text x="68.8" y="220">a</text>
+      <text x="203.2" y="220">x</text>
+      <text x="275" y="220"><tspan>x</tspan><tspan font-style="normal"> + </tspan><tspan>h</tspan></text>
+      <text x="440" y="98">f</text>
+    </g>
+    <text x="136" y="178" font-size="17" fill="var(--def)" text-anchor="middle" font-style="italic">I<tspan font-style="normal">(</tspan>x<tspan font-style="normal">)</tspan></text>
+    <text x="196" y="72" font-size="16" fill="var(--orange)" text-anchor="end" font-style="italic">M</text>
+    <text x="278" y="112" font-size="16" fill="var(--green)" font-style="italic">m</text>
+  </svg>
+  <figcaption>A sáv területe $I(x+h) - I(x)$. Ez a $h$ széles, $m$ magas (zöld) és a $h$ széles, $M$ magas (narancs) téglalap területe közé esik, ahol $m$ és $M$ a függvény legkisebb és legnagyobb értéke az $\intcc{x}{x+h}$-n.</figcaption>
+</figure>
+
+<div class="box proof">
+  <p>Legyen $x \in \intcc{a}{b}$ rögzített, és $h \ne 0$ olyan, hogy $x + h$ is az intervallumban van. Először legyen $h \gt 0$. Az additivitás szerint
+  $$I(x+h) - I(x) = \int_x^{x+h} f(t)\dd t.$$
+  A Weierstrass-tétel szerint $f$ az $\intcc{x}{x+h}$-n felveszi a minimumát egy $u_h$ és a maximumát egy $v_h$ helyen. A becslés szerint
+  $$f(u_h)\cdot h \le I(x+h) - I(x) \le f(v_h)\cdot h,$$
+  és $h \gt 0$-val osztva
+  $$f(u_h) \le \frac{I(x+h) - I(x)}{h} \le f(v_h).$$
+  Ha $h \lt 0$, akkor $I(x+h) - I(x) = -\int_{x+h}^{x} f(t)\dd t$, és az $\intcc{x+h}{x}$ intervallum hossza $\abs h = -h$. Ugyanígy kapjuk, hogy a differenciahányados a függvény ezen az intervallumon felvett minimuma, $f(u_h)$ és maximuma, $f(v_h)$ közé esik.</p>
+  <p>Mindkét esetben $\abs{u_h - x} \le \abs h$ és $\abs{v_h - x} \le \abs h$, tehát $h \to 0$ esetén $u_h \to x$ és $v_h \to x$. Az $f$ folytonossága miatt (az átviteli elv szerint) $f(u_h) \to f(x)$ és $f(v_h) \to f(x)$. A rendőr-elv szerint a differenciahányados határértéke is $f(x)$:
+  $$I'(x) = \lim_{h\to 0}\frac{I(x+h) - I(x)}{h} = f(x).$$</p>
+</div>
+
+<div class="box note" data-title="más kezdőpont, tetszőleges intervallum">
+  <p>A tétel akkor is igaz, ha a kezdőpont nem az intervallum bal végpontja. Legyen $f$ folytonos egy (akár nyílt vagy nem korlátos) intervallumon, $a$ ennek tetszőleges pontja, és $I(x) = \int_a^x f(t)\dd t$; ez a megállapodásunk szerint $x \lt a$ esetén is értelmes: $\int_a^x f(t)\dd t = -\int_x^a f(t)\dd t$. Ekkor $I'(x) = f(x)$ az intervallum minden pontjában.</p>
+  <p>Valóban: egy rögzített $x$-hez válasszunk az intervallumban olyan $c \lt d$ pontokat, hogy $a$ és $x$ is a $\intcc{c}{d}$-be essen (ha $x$ belső pontja az intervallumnak, akkor a $\intcc{c}{d}$ belsejébe). Az additivitás – tetszőleges sorrendű határokkal – szerint a $\intcc{c}{d}$ minden $u$ pontjában
+  $$I(u) = \int_c^u f(t)\dd t - \int_c^a f(t)\dd t.$$
+  Az első tag a $c$ kezdőpontú integrálfüggvény a $\intcc{c}{d}$-n, ennek deriváltja a tétel szerint $f(u)$; a második tag állandó. Így $I'(x) = f(x)$.</p>
+</div>
+
+<p>Szemléletesen: ha a felső határt egy pici $h$-val toljuk, a terület egy keskeny, közel $f(x)$ magas sávval nő, tehát $I(x+h) - I(x) \approx f(x)\cdot h$. A tétel két fontos következménye:</p>
+<ul>
+  <li><strong>Minden intervallumon folytonos függvénynek van primitív függvénye</strong>: az előző megjegyzés szerint bármely kezdőpontú integrálfüggvénye ilyen – akkor is, ha az nem írható fel az ismert függvényekkel (például $\sqrt{1+x^4}$ vagy $e^{-x^2}$ esetén). Az előző leckében a primitív függvényt mindig „kitaláltuk”; most tudjuk, hogy folytonos függvényre mindig létezik.</li>
+  <li>Az integrálfüggvény folytonos, hiszen differenciálható.</li>
+</ul>
+
+<h2>A Newton–Leibniz-tétel</h2>
+<p>Az integrálfüggvény primitív függvény, a primitív függvények pedig csak egy állandóban különböznek. Ebből egy csapásra adódik, hogyan számolható ki a határozott integrál közelítő összegek nélkül.</p>
+
+<div class="box thm" data-title="Newton–Leibniz-tétel">
+  <p>Ha $f$ folytonos az $\intcc{a}{b}$-n, és $F$ az $f$ egy primitív függvénye (azaz $F' = f$ az $\intcc{a}{b}$-n), akkor
+  $$\int_a^b f(x)\dd x = F(b) - F(a).$$</p>
+</div>
+<div class="box proof">
+  <p>Az előző tétel szerint $I(x) = \int_a^x f(t)\dd t$ is primitív függvénye $f$-nek. Két primitív függvény különbségének deriváltja $0$, ezért a különbségük állandó: van olyan $C$, hogy $I(x) = F(x) + C$ minden $x \in \intcc{a}{b}$-re. Az $x = a$ helyen $0 = I(a) = F(a) + C$, tehát $C = -F(a)$. Így $I(x) = F(x) - F(a)$, és az $x = b$ helyettesítéssel
+  $$\int_a^b f(x)\dd x = I(b) = F(b) - F(a).$$</p>
+</div>
+
+<p>A különbségre rövid jelölést használunk:
+$$\Big[F(x)\Big]_a^b = F(b) - F(a).$$
+Az első példánk most egyetlen sor: $x^2$ egy primitív függvénye $\frac{x^3}{3}$, így
+$$\int_0^1 x^2\dd x = \left[\frac{x^3}{3}\right]_0^1 = \frac13 - 0 = \frac13.$$
+Ugyanígy az előjeles területről szóló ábra értékei: $\sin x$ egy primitív függvénye $-\cos x$, ezért
+$$\begin{aligned}\int_0^{\pi}\sin x\dd x &= \big[-\cos x\big]_0^{\pi} = 1 - (-1) = 2,\\ \int_{\pi}^{2\pi}\sin x\dd x &= \big[-\cos x\big]_{\pi}^{2\pi} = -1 - 1 = -2,\\ \int_{2\pi}^{5\pi/2}\sin x\dd x &= \big[-\cos x\big]_{2\pi}^{5\pi/2} = 0 - (-1) = 1.\end{aligned}$$</p>
+
+<div class="box note" data-title="melyik primitív függvényt válasszuk?">
+  <p>Bármelyiket: ha $F$ helyett $F + C$-t veszünk, a különbségben a $C$ kiesik: $\big(F(b) + C\big) - \big(F(a) + C\big) = F(b) - F(a)$. Ezért a határozott integrál számolásánál nem írunk „$+\,C$”-t, és a legegyszerűbb primitív függvényt választjuk.</p>
+</div>
+
+<details class="more"><summary>Másik bizonyítás: közvetlenül a definícióból</summary>
+  <p>A tétel a Lagrange-középértéktétel segítségével az integrálfüggvény nélkül is belátható. Legyen $F$ az $\intcc{a}{b}$-n differenciálható, $F' = f$, és legyen $P$: $a = x_0 \lt x_1 \lt \ldots \lt x_n = b$ az $\intcc{a}{b}$ tetszőleges felosztása. A különbség „teleszkopikus” összegként írható:
+  $$F(b) - F(a) = \sum_{k=1}^{n}\big(F(x_k) - F(x_{k-1})\big).$$
+  A középértéktétel szerint minden részintervallumon van olyan $\xi_k \in \intoo{x_{k-1}}{x_k}$, hogy $F(x_k) - F(x_{k-1}) = F'(\xi_k)\,\Delta x_k = f(\xi_k)\,\Delta x_k$. Így
+  $$F(b) - F(a) = \sum_{k=1}^{n} f(\xi_k)\,\Delta x_k,$$
+  ami egy integrálközelítő összeg, tehát $s(P) \le F(b) - F(a) \le S(P)$. Ez <em>minden</em> felosztásra igaz, és az integrál az egyetlen ilyen szám – vagyis $F(b) - F(a) = \int_a^b f(x)\dd x$.</p>
+</details>
+
+<div class="box warn" data-title="csak folytonos függvényre!">
+  <p>A tétel feltétele, hogy $f$ az egész $\intcc{a}{b}$-n folytonos legyen (és ott legyen primitív függvénye). Nézzük a következő „számolást”:
+  $$\int_{-1}^{1}\frac{1}{x^2}\dd x \overset{?}{=} \left[-\frac1x\right]_{-1}^{1} = -1 - 1 = -2.$$
+  Ez nyilvánvalóan képtelenség: egy pozitív függvény integrálja nem lehet negatív. A hiba: $\frac{1}{x^2}$ a $0$-ban nincs értelmezve, a $0$ környezetében nem is korlátos, így a $\intcc{-1}{1}$-en nem folytonos – a tétel nem alkalmazható. A Newton–Leibniz-tétel előtt mindig ellenőrizd, hogy az integrandus az egész intervallumon folytonos-e!</p>
+</div>
+
+<div class="box history">
+  <p>A görbe vonalú alakzatok területét már az ókorban is a „kimerítés módszerével” számolták: Arkhimédész (Kr. e. 3. század) beírt és körülírt sokszögekkel bizonyította, hogy a parabolaszelet területe a beírt háromszög területének $\frac43$-a. A 17. század második felében Isaac Newton és Gottfried Wilhelm Leibniz egymástól függetlenül ismerte fel, hogy a területszámítás a deriválás megfordítása. A $\int$ jelet és a $\mathrm{d}x$ jelölést Leibniz vezette be. A közelítő összegekre épülő szabatos definíciót Bernhard Riemann (1854), az alsó és felső összegekkel dolgozó változatot Gaston Darboux (1875) adta meg.</p>
+</div>
+
+<h2>Kidolgozott példák</h2>
+
+<div class="box example" data-title="integrálás a linearitással">
+  <p>Számítsuk ki: $\displaystyle\int_1^4 \left(3\sqrt{x} + \frac{2}{x^2}\right)\dd x$.</p>
+  <p><strong>Megoldás.</strong> Az integrandus az $\intcc{1}{4}$-en folytonos. Hatványalakban $3x^{1/2} + 2x^{-2}$, ennek egy primitív függvénye
+  $$F(x) = 3\cdot\frac{x^{3/2}}{3/2} + 2\cdot\frac{x^{-1}}{-1} = 2x\sqrt{x} - \frac{2}{x}.$$
+  (Ellenőrzés deriválással: $F'(x) = 3\sqrt x + \frac{2}{x^2}$.) A Newton–Leibniz-tétel szerint
+  $$\begin{aligned}&\int_1^4 \left(3\sqrt{x} + \frac{2}{x^2}\right)\dd x = F(4) - F(1)\\ &\quad= \left(2\cdot 4\cdot 2 - \frac24\right) - \left(2 - 2\right)\\ &\quad= 16 - \frac12 = \frac{31}{2}.\end{aligned}$$</p>
+  <p><strong>Mire figyeljünk?</strong> A behelyettesítést mindig zárójelezve írjuk: $F(4) - F(1)$, és csak utána vonjunk össze. A negatív tagok előjelei itt könnyen elcsúsznak.</p>
+</div>
+
+<div class="box example" data-title="integrál és terület: egy előjelet váltó függvény">
+  <p>Legyen $f(x) = x^2 - 4x + 3$. Számítsuk ki <strong>a)</strong> az $\int_0^3 f(x)\dd x$ integrált, <strong>b)</strong> az $f$ grafikonja és az $x$-tengely közötti tartomány területét a $\intcc{0}{3}$ fölött!</p>
+  <p><strong>a)</strong> Egy primitív függvény $F(x) = \frac{x^3}{3} - 2x^2 + 3x$, és
+  $$\begin{aligned}\int_0^3 f(x)\dd x &= F(3) - F(0)\\ &= (9 - 18 + 9) - 0 = 0.\end{aligned}$$</p>
+  <p><strong>b)</strong> Az eredmény $0$ – de a terület nyilván nem az! A zérushelyek: $x^2 - 4x + 3 = (x-1)(x-3) = 0$, tehát $x = 1$ és $x = 3$. A $\intcc{0}{1}$-en $f \ge 0$, az $\intcc{1}{3}$-on $f \le 0$ (a parabola felfelé nyílik, a gyökök között negatív). Bontsuk fel az integrált:
+  $$\begin{aligned}\int_0^1 f(x)\dd x &= F(1) - F(0)\\ &= \frac13 - 2 + 3 = \frac43,\\ \int_1^3 f(x)\dd x &= F(3) - F(1)\\ &= 0 - \frac43 = -\frac43.\end{aligned}$$
+  A terület a két rész területének összege:
+  $$T = \frac43 + \abs{-\frac43} = \frac83.$$</p>
+  <p><strong>Mire figyeljünk?</strong> Az integrál azért lett $0$, mert a tengely fölötti és alatti rész területe egyenlő – ezt az integrálfüggvényes ábrán is láthatod: $I(3) = 0$. Területnél <em>mindig</em> előjelvizsgálattal kezdünk.</p>
+</div>
+
+<div class="box example" data-title="összetett függvények integrálása">
+  <p>Számítsuk ki a következő integrálokat:
+  $$\text{a)}\ \int_0^1 \frac{\dd x}{2x+1},\qquad \text{b)}\ \int_0^1 x\,e^{x^2}\dd x,$$
+  $$\text{c)}\ \int_0^{\pi/2} \sin x\cos x\dd x.$$</p>
+  <p><strong>a)</strong> Az $f(ax+b)$ alakú függvények integrálási szabálya szerint $\int\frac{1}{2x+1}\dd x = \frac12\ln\abs{2x+1} + C$. A $\intcc{0}{1}$-en $2x + 1 \gt 0$, a függvény folytonos, így
+  $$\begin{aligned}\int_0^1 \frac{\dd x}{2x+1} &= \left[\tfrac12\ln(2x+1)\right]_0^1\\ &= \frac12\ln 3 - \frac12\ln 1 = \frac{\ln 3}{2}.\end{aligned}$$</p>
+  <p><strong>b)</strong> Az integrandus $\frac12\cdot e^{x^2}\cdot 2x$ alakú, ahol $2x$ a belső függvénynek, $x^2$-nek a deriváltja. Tehát $\frac12 e^{x^2}$ egy primitív függvény (ellenőrizd láncszabállyal!), és
+  $$\int_0^1 x\,e^{x^2}\dd x = \left[\tfrac12 e^{x^2}\right]_0^1 = \frac{e - 1}{2}.$$</p>
+  <p><strong>c)</strong> A $\sin x\cos x = \frac12\sin 2x$ azonossággal $\int\sin x\cos x\dd x = -\frac14\cos 2x + C$, így
+  $$\begin{aligned}\int_0^{\pi/2}\sin x\cos x\dd x &= \left[-\tfrac14\cos 2x\right]_0^{\pi/2}\\ &= \frac14 + \frac14 = \frac12.\end{aligned}$$
+  (Más úton: $\sin x\cos x = \sin x\cdot(\sin x)'$, így $\frac12\sin^2 x$ is primitív függvény, és $\frac12 - 0 = \frac12$ – ugyanaz, ahogy várható.)</p>
+</div>
+
+<div class="box example" data-title="integrálfüggvény képlet nélkül">
+  <p>Legyen $H(x) = \displaystyle\int_0^x \sqrt{1 + t^4}\dd t$ ($x \in \R$). Vizsgáljuk meg $H$ monotonitását és konvexitását, írjuk fel a grafikonjának érintőjét a $0$-ban, és becsüljük meg $H(1)$ értékét!</p>
+  <p><strong>Megoldás.</strong> A $\sqrt{1+t^4}$ primitív függvénye nem írható fel az ismert elemi függvényekkel, de ez nem baj: az integrandus mindenütt folytonos, ezért a tétel és az utána következő megjegyzés szerint (a $0$ kezdőponttal, az egész számegyenesen)
+  $$H'(x) = \sqrt{1 + x^4} \ge 1 \gt 0.$$
+  Tehát $H$ szigorúan monoton nő az egész számegyenesen. Mivel $H(0) = 0$ és $H'(0) = 1$, a $0$-beli érintő: $y = x$. A második derivált a láncszabállyal
+  $$H''(x) = \frac{4x^3}{2\sqrt{1+x^4}} = \frac{2x^3}{\sqrt{1+x^4}},$$
+  amelynek előjele $x$ előjelével egyezik: $H$ a $\intoc{-\infty}{0}$-n konkáv, a $\intco{0}{\infty}$-n konvex, és a $0$ inflexiós pont.</p>
+  <p>Becslés: a $\intcc{0}{1}$-en $1 \le \sqrt{1+t^4} \le \sqrt2$, ezért a becslési tétel szerint
+  $$1 \le H(1) \le \sqrt2 \approx 1{,}414.$$</p>
+  <p><strong>Miért jó ez?</strong> Az integrálfüggvény tulajdonságai közvetlenül az integrandusból leolvashatók: $I' = f$, $I'' = f'$. Az emelt szintű feladatokban gyakori, hogy egy integrállal megadott függvényt kell „vizsgálni” – ilyenkor nem kell kiszámolni az integrált.</p>
+</div>
+
+<div class="box example" data-title="határérték integrállal">
+  <p>Határozzuk meg: $\displaystyle\lim_{n\to\infty}\left(\frac{1}{n+1} + \frac{1}{n+2} + \ldots + \frac{1}{2n}\right)$.</p>
+  <p><strong>Ötlet.</strong> Emeljünk ki $\frac1n$-et: a $k$-adik tag
+  $$\frac{1}{n+k} = \frac1n\cdot\frac{1}{1 + \frac kn}.$$
+  Ez egy $\frac1n$ széles téglalap területe, amelynek magassága az $f(x) = \frac{1}{1+x}$ függvény értéke a $\frac kn$ pontban. Az összeg tehát az $f$ egy közelítő összege a $\intcc{0}{1}$ egyenlő részekre osztásánál.</p>
+  <p><strong>Megoldás.</strong> Az $f$ a $\intcc{0}{1}$-en folytonos és szigorúan csökken, így a $\left[\frac{k-1}{n};\,\frac kn\right]$ részintervallumon a minimuma a jobb végpontban, $\frac kn$-ben van. Az összeg tehát éppen az $s_n$ alsó összeg:
+  $$\sum_{k=1}^{n}\frac{1}{n+k} = \sum_{k=1}^{n}\frac1n\cdot f\!\left(\frac kn\right) = s_n.$$
+  Monoton függvényre $s_n$ az integrálhoz tart, ezért
+  $$\begin{aligned}\lim_{n\to\infty}\sum_{k=1}^{n}\frac{1}{n+k} &= \int_0^1\frac{\dd x}{1+x}\\ &= \Big[\ln(1+x)\Big]_0^1 = \ln 2.\end{aligned}$$
+  (Numerikusan: $n = 100\,000$ esetén az összeg $\approx 0{,}693\,145$, míg $\ln 2 \approx 0{,}693\,147$.)</p>
+</div>
+
+<h2>Gyakori hibák</h2>
+<div class="box warn" data-title="a sorrend">
+  <p>$\int_a^b f(x)\dd x = F(b) - F(a)$: a <em>felső</em> határnál vett értékből vonjuk ki az alsónál vettet. A fordított sorrend az integrál ellentettjét adja.</p>
+</div>
+<div class="box warn" data-title="a negatív határ behelyettesítése">
+  <p>Az $F(x) = \frac{x^3}{3} - x$ függvénybe $x = -2$-t helyettesítve
+  $$F(-2) = \frac{(-2)^3}{3} - (-2) = -\frac83 + 2 = -\frac23.$$
+  Ha a zárójeleket elhagyjuk, könnyű elrontani az előjeleket.</p>
+</div>
+<div class="box warn" data-title="a változó kettős szerepe">
+  <p>Integrálfüggvénynél ne írjunk $\int_a^x f(x)\dd x$-et: ugyanaz a betű nem lehet egyszerre a felső határ és az integrációs változó. Helyesen: $\int_a^x f(t)\dd t$.</p>
+</div>
+<div class="box warn" data-title="terület és integrál összekeverése">
+  <p>Az integrál előjeles terület. Területkérdésnél előbb meg kell keresni a zérushelyeket és meg kell állapítani az előjelet (lásd a második kidolgozott példát). A Newton–Leibniz-tétel előtt pedig ellenőrizni kell, hogy az integrandus az egész intervallumon folytonos-e.</p>
+</div>
+
+<h2>Feladatok</h2>
+
+<div class="exercise" data-difficulty="1">
+  <p>Számítsd ki: $\displaystyle\int_1^3 \left(3x^2 - 2x + 1\right)\dd x$.</p>
+  <div class="check" data-answer="20"></div>
+  <details class="solution"><p>Egy primitív függvény $F(x) = x^3 - x^2 + x$. Így
+  $$\begin{aligned}&\int_1^3 \left(3x^2 - 2x + 1\right)\dd x = F(3) - F(1)\\ &\quad= (27 - 9 + 3) - (1 - 1 + 1) = 20.\end{aligned}$$</p></details>
+</div>
+
+<div class="exercise" data-difficulty="1">
+  <p>Számítsd ki: $\displaystyle\int_0^{\pi/3} \cos x\dd x$. (Gyökös alakban is beírhatod, pl. <code>sqrt(2)/3</code>.)</p>
+  <div class="check" data-answer="sqrt(3)/2" data-tol="1e-4"></div>
+  <details class="solution"><p>$\cos x$ egy primitív függvénye $\sin x$, tehát
+  $$\begin{aligned}\int_0^{\pi/3}\cos x\dd x &= \sin\frac{\pi}{3} - \sin 0\\ &= \frac{\sqrt3}{2} \approx 0{,}866.\end{aligned}$$</p></details>
+</div>
+
+<div class="exercise" data-difficulty="1">
+  <p>Számítsd ki: $\displaystyle\int_1^{e^2} \frac{1}{x}\dd x$.</p>
+  <div class="check" data-answer="2"></div>
+  <details class="solution"><p>Az $\frac1x$ az $\intcc{1}{e^2}$-en folytonos, és itt $x \gt 0$, így egy primitív függvénye $\ln x$:
+  $$\int_1^{e^2}\frac{\dd x}{x} = \ln e^2 - \ln 1 = 2 - 0 = 2.$$</p></details>
+</div>
+
+<div class="exercise" data-difficulty="1">
+  <p>Az $f(x) = x^2$ függvényre és a $\intcc{0}{2}$ intervallum $4$ egyenlő részre osztására számítsd ki az alsó összeget ($s$) és a felső összeget ($S$)! Ellenőrizd, hogy az integrál a kettő közé esik!</p>
+  <div class="check" data-answer="1.75|7/4" data-label="$s=$"></div>
+  <div class="check" data-answer="3.75|15/4" data-label="$S=$"></div>
+  <details class="solution"><p>Az osztópontok $0;\ 0{,}5;\ 1;\ 1{,}5;\ 2$, minden részintervallum hossza $0{,}5$. Mivel $x^2$ a $\intcc{0}{2}$-n nő, a minimum a bal, a maximum a jobb végpontban van:
+  $$\begin{aligned}s &= 0{,}5\cdot(0 + 0{,}25 + 1 + 2{,}25) = 1{,}75,\\ S &= 0{,}5\cdot(0{,}25 + 1 + 2{,}25 + 4) = 3{,}75.\end{aligned}$$
+  Az integrál $\int_0^2 x^2\dd x = \left[\frac{x^3}{3}\right]_0^2 = \frac83 \approx 2{,}667$, ez valóban $1{,}75$ és $3{,}75$ közé esik. A különbség $S - s = 0{,}5\cdot(4 - 0) = 2$, összhangban a monoton függvényekre kapott $\frac{b-a}{n}\big(f(b)-f(a)\big)$ képlettel.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Legyen $f$ az $\intcc{a}{b}$-n ($a \lt b$) folytonos függvény. Melyik állítás igaz <em>minden</em> ilyen $f$-re? (Több helyes is lehet.)</p>
+  <ul class="mc">
+    <li data-correct>Ha $f(x) \gt 0$ minden $x \in \intcc{a}{b}$ esetén, akkor $\int_a^b f(x)\dd x \gt 0$.</li>
+    <li>Ha $\int_a^b f(x)\dd x = 0$, akkor $f(x) = 0$ minden $x \in \intcc{a}{b}$ esetén.</li>
+    <li data-correct>$\int_a^b f(x)\dd x = \int_a^b f(t)\dd t$.</li>
+    <li data-correct>$\int_{-1}^{1} x^3\dd x = 0$.</li>
+    <li>$\int_a^b f(x)\dd x$ mindig egyenlő a grafikon és az $x$-tengely közötti tartomány területével.</li>
+  </ul>
+  <details class="solution">
+    <p><strong>1. igaz.</strong> A Weierstrass-tétel szerint $f$ felveszi a minimumát, $m = f(x_0) \gt 0$. A becslési tétel szerint $\int_a^b f \ge m(b - a) \gt 0$.</p>
+    <p><strong>2. hamis.</strong> Ellenpélda: $\int_0^{2\pi}\sin x\dd x = 0$, pedig $\sin x$ nem azonosan $0$.</p>
+    <p><strong>3. igaz.</strong> Az integrációs változó neve közömbös.</p>
+    <p><strong>4. igaz.</strong> $\left[\frac{x^4}{4}\right]_{-1}^{1} = \frac14 - \frac14 = 0$. (Páratlan függvény szimmetrikus intervallumon: a pozitív és a negatív rész kiegyenlíti egymást.)</p>
+    <p><strong>5. hamis.</strong> Csak akkor, ha $f \ge 0$; negatív szakaszok esetén az integrál előjeles terület. Például $\int_0^1 (-1)\dd x = -1$, a terület $1$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Mekkora a területe annak a tartománynak, amelyet az $f(x) = -x^2 + 2x + 3$ függvény grafikonja és az $x$-tengely zár közre?</p>
+  <div class="check" data-answer="32/3" data-tol="1e-4"></div>
+  <details class="hint"><p>Először keresd meg a zérushelyeket – ezek lesznek az integrációs határok.</p></details>
+  <details class="solution"><p>$-x^2 + 2x + 3 = -(x + 1)(x - 3)$, a zérushelyek $-1$ és $3$. A parabola lefelé nyílik, így a két zérushely között $f \ge 0$, a tartomány a $\intcc{-1}{3}$ fölött van. Egy primitív függvény $F(x) = -\frac{x^3}{3} + x^2 + 3x$, és
+  $$\begin{aligned}T &= F(3) - F(-1)\\ &= (-9 + 9 + 9) - \left(\frac13 + 1 - 3\right)\\ &= 9 + \frac53 = \frac{32}{3}.\end{aligned}$$</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Legyen $f(x) = x^3 - x$. Számítsd ki az $\int_{-1}^{2} f(x)\dd x$ integrált, majd az $f$ grafikonja és az $x$-tengely közötti tartomány területét a $\intcc{-1}{2}$ fölött! Válaszként a <em>területet</em> add meg.</p>
+  <div class="check" data-answer="11/4" data-tol="1e-4"></div>
+  <details class="solution"><p>Egy primitív függvény $F(x) = \frac{x^4}{4} - \frac{x^2}{2}$; ennek értékei: $F(-1) = F(1) = -\frac14$, $F(0) = 0$, $F(2) = 4 - 2 = 2$. Az integrál:
+  $$\begin{aligned}\int_{-1}^{2} f(x)\dd x &= F(2) - F(-1)\\ &= 2 + \frac14 = \frac94.\end{aligned}$$
+  A területhez előjelvizsgálat kell: $x^3 - x = x(x-1)(x+1)$, zérushelyei $-1$, $0$, $1$. A $\intcc{-1}{0}$-n $f \ge 0$, a $\intcc{0}{1}$-en $f \le 0$, az $\intcc{1}{2}$-n $f \ge 0$. A részintegrálok:
+  $$\begin{aligned}\int_{-1}^{0} f &= 0 - \left(-\tfrac14\right) = \tfrac14,\\ \int_{0}^{1} f &= -\tfrac14 - 0 = -\tfrac14,\\ \int_{1}^{2} f &= 2 - \left(-\tfrac14\right) = \tfrac94.\end{aligned}$$
+  A terület: $T = \frac14 + \frac14 + \frac94 = \frac{11}{4}$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Számítsd ki: $\displaystyle\int_{-1}^{3} \abs{x - 1}\dd x$.</p>
+  <div class="check" data-answer="4"></div>
+  <details class="hint"><p>Bontsd az intervallumot ott, ahol az abszolút érték belseje előjelet vált, és használd az additivitást!</p></details>
+  <details class="solution"><p>$x - 1 \le 0$, ha $x \le 1$, és $x - 1 \ge 0$, ha $x \ge 1$. Ezért $\abs{x-1} = 1 - x$ a $\intcc{-1}{1}$-en és $\abs{x-1} = x - 1$ az $\intcc{1}{3}$-on. Az integrandus folytonos, így az additivitás szerint
+  $$\begin{aligned}&\int_{-1}^{3}\abs{x-1}\dd x\\ &\quad= \int_{-1}^{1}(1 - x)\dd x + \int_{1}^{3}(x - 1)\dd x.\end{aligned}$$
+  A két rész:
+  $$\begin{aligned}\int_{-1}^{1}(1 - x)\dd x &= \left[x - \frac{x^2}{2}\right]_{-1}^{1}\\ &= \frac12 - \left(-1 - \frac12\right) = 2,\\ \int_{1}^{3}(x - 1)\dd x &= \left[\frac{x^2}{2} - x\right]_{1}^{3}\\ &= \frac32 - \left(-\frac12\right) = 2.\end{aligned}$$
+  Az integrál tehát $2 + 2 = 4$.</p>
+  <p><em>Ellenőrzés:</em> a grafikon egy „V” alakú törött vonal, a tartomány két egyenlő szárú derékszögű háromszögből áll, mindkettő befogója $2$, területük $\frac{2\cdot 2}{2} = 2$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Mely pozitív $a$ számra teljesül, hogy $\displaystyle\int_0^a (2x - 3)\dd x = 4$?</p>
+  <div class="check" data-answer="4" data-label="$a=$"></div>
+  <details class="solution"><p>$\int_0^a (2x - 3)\dd x = \big[x^2 - 3x\big]_0^a = a^2 - 3a$. Az $a^2 - 3a = 4$, azaz $a^2 - 3a - 4 = (a - 4)(a + 1) = 0$ egyenlet gyökei $4$ és $-1$; a pozitív megoldás $a = 4$.</p>
+  <p><em>Megjegyzés:</em> $a = 3$ esetén az integrál $0$: a $\intcc{0}{1{,}5}$-en negatív, az $\intcc{1{,}5}{3}$-on pozitív a függvény, a két háromszög területe egyenlő.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Legyen $F(x) = \displaystyle\int_0^x \left(t^2 - 4t + 3\right)\dd t$. Hol van $F$-nek helyi maximuma, és mekkora ott az értéke? (Az integrálfüggvényes ábrán ellenőrizheted.) Válaszként a helyi maximum <em>értékét</em> add meg.</p>
+  <div class="check" data-answer="4/3" data-tol="1e-4"></div>
+  <details class="solution"><p>Az integrandus mindenütt folytonos, ezért az integrálfüggvény deriváltjáról szóló tétel (és az utána következő megjegyzés, amely az $x \lt 0$ esetet is lefedi) szerint $F'(x) = x^2 - 4x + 3 = (x - 1)(x - 3)$. Ez $x \lt 1$ esetén pozitív, $1 \lt x \lt 3$ esetén negatív, $x \gt 3$ esetén pozitív. Tehát $F$ az $1$-ben helyi maximumot, a $3$-ban helyi minimumot vesz fel (a derivált előjelet vált). A Newton–Leibniz-tétellel $F(x) = \frac{x^3}{3} - 2x^2 + 3x$, így a helyi maximum értéke
+  $$F(1) = \frac13 - 2 + 3 = \frac43,$$
+  a helyi minimum értéke $F(3) = 9 - 18 + 9 = 0$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Számítsd ki: $\displaystyle\int_0^{\pi} \sin^2 x\dd x$.</p>
+  <div class="check" data-answer="pi/2" data-tol="1e-4"></div>
+  <details class="hint"><p>Használd a $\cos 2x = 1 - 2\sin^2 x$ azonosságot!</p></details>
+  <details class="solution"><p>A kétszeres szög koszinuszából $\sin^2 x = \frac{1 - \cos 2x}{2}$. Ennek egy primitív függvénye $\frac x2 - \frac{\sin 2x}{4}$, így
+  $$\int_0^{\pi}\sin^2 x\dd x = \left(\frac{\pi}{2} - \frac{\sin 2\pi}{4}\right) - 0 = \frac{\pi}{2}.$$
+  <em>Ellenőrzés:</em> ugyanígy $\cos^2 x = \frac{1 + \cos 2x}{2}$, így
+  $$\int_0^{\pi}\cos^2 x\dd x = \left[\frac x2 + \frac{\sin 2x}{4}\right]_0^{\pi} = \frac{\pi}{2}.$$
+  A két integrál összege a linearitás szerint valóban $\int_0^{\pi}\left(\sin^2 x + \cos^2 x\right)\dd x = \int_0^{\pi}1\dd x = \pi$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="paraméter">
+  <p>Mely $p \gt 0$ esetén lesz az $y = p - x^2$ parabola és az $x$-tengely által közrezárt tartomány területe $36$?</p>
+  <div class="check" data-answer="9" data-label="$p=$"></div>
+  <details class="solution"><p>A zérushelyek $\pm\sqrt p$, közöttük a függvény nemnegatív. Legyen $r = \sqrt p$, ekkor $p = r^2$, és
+  $$\begin{aligned}T &= \int_{-r}^{r}\left(r^2 - x^2\right)\dd x = \left[r^2x - \frac{x^3}{3}\right]_{-r}^{r}\\ &= \left(r^3 - \frac{r^3}{3}\right) - \left(-r^3 + \frac{r^3}{3}\right) = \frac43 r^3.\end{aligned}$$
+  A $\frac43 r^3 = 36$ feltételből $r^3 = 27$, $r = 3$, tehát $p = 9$.</p>
+  <p><em>Megjegyzés:</em> a parabolaszeletet közrefogó téglalap területe $2r\cdot r^2 = 2r^3$, a szelet ennek $\frac23$-a; a beírt háromszög területe $r^3$, a szelet ennek $\frac43$-a – éppen Arkhimédész eredménye.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="3">
+  <p>Legyen $G(x) = \displaystyle\int_0^{x^2} \sqrt{t^2 + 9}\dd t$. Számítsd ki $G'(2)$ értékét!</p>
+  <div class="check" data-answer="20"></div>
+  <details class="hint"><p>$G$ két függvény kompozíciója: $G(x) = I(x^2)$, ahol $I(u) = \int_0^u \sqrt{t^2+9}\dd t$.</p></details>
+  <details class="solution"><p>Az integrandus mindenütt folytonos, így az $I(u) = \int_0^u \sqrt{t^2 + 9}\dd t$ integrálfüggvény differenciálható, és $I'(u) = \sqrt{u^2 + 9}$. Mivel $G(x) = I(x^2)$, a láncszabály szerint
+  $$G'(x) = I'(x^2)\cdot 2x = 2x\sqrt{x^4 + 9}.$$
+  Ebből $G'(2) = 4\cdot\sqrt{16 + 9} = 4\cdot 5 = 20$. (Az integrált ki sem kellett számolni.)</p></details>
+</div>
+
+<div class="exercise" data-difficulty="3">
+  <p>Határozd meg a határértéket: $\displaystyle\lim_{n\to\infty}\frac{\sqrt1 + \sqrt2 + \ldots + \sqrt n}{n\sqrt n}$.</p>
+  <div class="check" data-answer="2/3" data-tol="1e-4"></div>
+  <details class="hint"><p>Írd a törtet $\frac1n\sum_{k=1}^{n}\sqrt{\frac kn}$ alakba!</p></details>
+  <details class="solution"><p>$\frac{\sqrt k}{n\sqrt n} = \frac1n\cdot\sqrt{\frac kn}$, ezért a tört
+  $$\frac1n\sum_{k=1}^{n}\sqrt{\frac kn}.$$
+  Ez az $f(x) = \sqrt x$ függvény felső összege a $\intcc{0}{1}$ $n$ egyenlő részre osztásánál: $\sqrt x$ nő, így a $\left[\frac{k-1}{n};\,\frac kn\right]$-en a maximuma $\sqrt{\frac kn}$. A függvény folytonos és monoton, ezért a felső összegek az integrálhoz tartanak:
+  $$\lim_{n\to\infty} S_n = \int_0^1\sqrt x\dd x = \left[\frac23 x^{3/2}\right]_0^1 = \frac23.$$</p></details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="bizonyítás">
+  <p>Legyen $b \gt 0$. Közelítő összegekkel (a Newton–Leibniz-tétel használata nélkül) bizonyítsd be, hogy
+  $$\int_0^b x^3\dd x = \frac{b^4}{4}.$$
+  Felhasználhatod a teljes indukcióval igazolható $1^3 + 2^3 + \ldots + m^3 = \left(\frac{m(m+1)}{2}\right)^2$ összefüggést.</p>
+  <details class="hint"><p>Oszd fel a $\intcc{0}{b}$-t $n$ egyenlő részre; $x^3$ itt növő, így $M_k = \left(\frac{kb}{n}\right)^3$.</p></details>
+  <details class="solution"><p>Az osztópontok $x_k = \frac{kb}{n}$, minden rész hossza $\frac bn$. Az $x^3$ a $\intcc{0}{b}$-n szigorúan nő, így $m_k = x_{k-1}^3$ és $M_k = x_k^3$. A felső összeg
+  $$\begin{aligned}S_n &= \sum_{k=1}^{n}\frac bn\cdot\frac{k^3b^3}{n^3} = \frac{b^4}{n^4}\left(\frac{n(n+1)}{2}\right)^2\\ &= \frac{b^4}{4}\left(1 + \frac1n\right)^2,\end{aligned}$$
+  az alsó összeg pedig ugyanígy, $m = n-1$-gyel:
+  $$\begin{aligned}s_n &= \frac{b^4}{n^4}\left(\frac{(n-1)n}{2}\right)^2 = \frac{b^4}{4}\left(1 - \frac1n\right)^2.\end{aligned}$$
+  Így $S_n - s_n = \frac{b^4}{4}\cdot\frac{4}{n} = \frac{b^4}{n} \to 0$, tehát az integrál-tétel szerint az integrál a közös határérték:
+  $$\int_0^b x^3\dd x = \lim_{n\to\infty}\frac{b^4}{4}\left(1 + \frac1n\right)^2 = \frac{b^4}{4}.$$
+  (A Newton–Leibniz-tétel természetesen ugyanezt adja: $\left[\frac{x^4}{4}\right]_0^b = \frac{b^4}{4}$.)</p></details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="bizonyítás">
+  <p>Bizonyítsd be, hogy
+  $$\frac23 \le \int_0^1 \frac{1}{1 + x^2}\dd x \le \frac56.$$</p>
+  <details class="hint"><p>Mutasd meg, hogy a $\intcc{0}{1}$-en $1 - x^2 \le \frac{1}{1+x^2} \le 1 - \frac{x^2}{2}$, és használd az integrál monotonitását!</p></details>
+  <details class="solution"><p>Mivel $1 + x^2 \gt 0$, az egyenlőtlenségeket szorozhatjuk vele.</p>
+  <p><em>Alsó becslés:</em>
+  $$\begin{aligned}&1 - x^2 \le \frac{1}{1+x^2}\\ \iff\ &(1 - x^2)(1 + x^2) \le 1\\ \iff\ &1 - x^4 \le 1,\end{aligned}$$
+  ami igaz.</p>
+  <p><em>Felső becslés:</em>
+  $$\begin{aligned}&\frac{1}{1+x^2} \le 1 - \frac{x^2}{2}\\ \iff\ &1 \le \left(1 - \frac{x^2}{2}\right)(1 + x^2)\\ \iff\ &1 \le 1 + \frac{x^2}{2} - \frac{x^4}{2}\\ \iff\ &0 \le \frac{x^2(1 - x^2)}{2},\end{aligned}$$
+  és ez $0 \le x \le 1$ esetén igaz.</p>
+  <p>Az integrál monotonitása szerint
+  $$\begin{gathered}\int_0^1 (1 - x^2)\dd x \le \int_0^1\frac{\dd x}{1+x^2}\\ \le \int_0^1\left(1 - \frac{x^2}{2}\right)\dd x,\end{gathered}$$
+  ahol a bal oldal $1 - \frac13 = \frac23$, a jobb oldal $1 - \frac16 = \frac56$. Ezzel az állítást beláttuk.</p>
+  <p><em>Érdekesség:</em> az integrál pontos értéke $\frac{\pi}{4} \approx 0{,}785$ – ezt a tangensfüggvény inverzével lehet megmutatni –, ami valóban $0{,}667$ és $0{,}833$ közé esik.</p></details>
+</div>
+
+<h2>Összefoglalás</h2>
+<div class="box summary">
+  <ul>
+    <li>Az $\intcc{a}{b}$ egy felosztásához tartozó <strong>alsó közelítő összeg</strong> $s = \sum m_k\Delta x_k$, a <strong>felső</strong> $S = \sum M_k\Delta x_k$ ($m_k$, $M_k$ a részintervallumon vett minimum és maximum). Finomításkor $s$ nem csökken, $S$ nem nő, és minden alsó összeg legfeljebb akkora, mint bármelyik felső összeg.</li>
+    <li>A <strong>határozott integrál</strong> az az egyetlen szám, amely minden alsó és minden felső összeg közé esik. Ha egy felosztássorozatra $S_n - s_n \to 0$, akkor az integrál $\lim s_n = \lim S_n$. Folytonos függvény integrálható. Például $\int_0^1 x^2\dd x = \frac13$.</li>
+    <li>Az integrál <strong>előjeles terület</strong>: az $x$-tengely alatti részek negatívan számítanak. Területnél előjelvizsgálat kell. Megállapodás: $\int_a^a f = 0$, $\int_b^a f = -\int_a^b f$.</li>
+    <li>Tulajdonságok: <strong>additivitás</strong> ($\int_a^c f + \int_c^b f = \int_a^b f$), <strong>monotonitás</strong> ($f \le g \Rightarrow \int f \le \int g$), becslés: $m(b-a) \le \int_a^b f \le M(b-a)$, linearitás.</li>
+    <li>Az <strong>integrálfüggvény</strong>, $I(x) = \int_a^x f(t)\dd t$, folytonos $f$ esetén differenciálható, és $I' = f$. Így minden folytonos függvénynek van primitív függvénye.</li>
+    <li><strong>Newton–Leibniz-tétel:</strong> ha $f$ folytonos az $\intcc{a}{b}$-n és $F' = f$, akkor $\int_a^b f(x)\dd x = \big[F(x)\big]_a^b = F(b) - F(a)$.</li>
+  </ul>
+</div>
+
+</main>
+</body>
+</html>

@@ -1,0 +1,748 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mértani sorozat és pénzügyi számítások</title>
+<link rel="stylesheet" href="../../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../vendor/jsxgraph/jsxgraph.css">
+<link rel="stylesheet" href="../../assets/css/main.css">
+<script defer src="../../vendor/katex/katex.min.js"></script>
+<script defer src="../../vendor/katex/contrib/auto-render.min.js"></script>
+<script defer src="../../vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../../curriculum/curriculum.js"></script>
+<script defer src="../../assets/js/app.js"></script>
+</head>
+<body data-lesson="5-fuggveny-07">
+<main class="lesson">
+
+<h1>Mértani sorozat és pénzügyi számítások</h1>
+<p class="lead">A mértani sorozatban minden tag az előzőnek ugyanannyiszorosa. Ebben a leckében képletet adunk az $n$-edik tagra és az első $n$ tag összegére, megvizsgáljuk, hogyan függ a sorozat viselkedése a hányadostól, majd mindezt a pénzügyekben alkalmazzuk: kamatos kamat, duplázódási idő, rendszeres megtakarítás és a hitel havi törlesztőrészlete.</p>
+
+<h2>Miért érdekes?</h2>
+<p>Két ajánlat közül választhatsz. <strong>A)</strong> Most rögtön kapsz $10$ millió forintot. <strong>B)</strong> Egy $30$ napos hónap minden napján kapsz pénzt: az első napon $1$ forintot, és ezután minden nap kétszer annyit, mint előző nap. A B) ajánlat első napjai nevetségesek ($1$, $2$, $4$, $8$ Ft…), az első héten összesen $127$ forint jön össze. Mégis: a $30$. napon egymagában $2^{29} = 536\,870\,912$ forintot kapnál, az egész hónapban pedig
+$$1 + 2 + 4 + \ldots + 2^{29} = 2^{30} - 1 = 1\,073\,741\,823$$
+forintot – több mint százszor annyit, mint az A) ajánlatban. Honnan tudjuk ilyen gyorsan ezt az összeget, és miért éppen $2^{30} - 1$? Ebben a leckében erre is kapunk választ.</p>
+<p>Ugyanez a „mindig ugyanannyiszoros” növekedés működik egy bankbetétben (minden évben $1{,}05$-szörösére nő), egy autó értékében (minden évben $0{,}85$-szörösére csökken), és ez határozza meg azt is, mennyi a havi részlet, ha valaki $36$ hónapra hitelt vesz fel. Mindhárom kérdés mögött ugyanaz a matematikai szerkezet áll: a <strong>mértani sorozat</strong>.</p>
+
+<div class="box history" data-title="a sakktábla legendája">
+  <p>Egy régi indiai legenda szerint a sakkjáték feltalálója azt kérte jutalmul a királytól, hogy a sakktábla első mezőjére tegyenek $1$ búzaszemet, a másodikra $2$-t, a harmadikra $4$-et, és így tovább, minden mezőre kétszer annyit, mint az előzőre. A király kinevette a szerény kérést – amíg ki nem számolták, hogy a $64$ mezőre összesen $2^{64} - 1 = 18\,446\,744\,073\,709\,551\,615$ szem kellene. Ez nagyjából ezerszerese annak a búzának, amelyet ma az egész világon egy év alatt megtermelnek.</p>
+</div>
+
+<h2>A mértani sorozat</h2>
+
+<div class="box def" data-title="mértani sorozat, hányados">
+  <p>Az $(a_n)$ sorozatot <strong>mértani sorozatnak</strong> nevezzük, ha egyik tagja sem $0$, és van olyan $q$ szám, hogy minden pozitív egész $n$-re
+  $$a_{n+1} = a_n \cdot q.$$
+  A $q$ számot a sorozat <strong>hányadosának</strong> (más néven <strong>kvóciensének</strong>) nevezzük.</p>
+</div>
+
+<p>Mivel a tagok nem nullák, a definíció így is mondható: <em>bármely tag és az előtte álló tag hányadosa ugyanaz a szám</em>,
+$$\frac{a_2}{a_1} = \frac{a_3}{a_2} = \frac{a_4}{a_3} = \ldots = q.$$
+Ebből az is látszik, hogy $q \ne 0$ (különben $a_2 = 0$ lenne). A mértani sorozatot tehát az első tagja és a hányadosa egyértelműen meghatározza: ez egy rekurzív megadás, $a_1$ kezdőtaggal és az $a_{n+1} = a_n q$ szabállyal.</p>
+
+<div class="box example" data-title="mértani sorozatok és ellenpéldák">
+  <ol>
+    <li>$3,\ 6,\ 12,\ 24,\ \ldots$ – mértani sorozat, $a_1 = 3$, $q = 2$.</li>
+    <li>$64,\ 32,\ 16,\ 8,\ \ldots$ – mértani sorozat, $q = \frac12$: a tagok csökkennek.</li>
+    <li>$2,\ -6,\ 18,\ -54,\ \ldots$ – mértani sorozat, $q = -3$: az előjel tagról tagra váltakozik.</li>
+    <li>$5,\ 5,\ 5,\ \ldots$ – mértani sorozat, $q = 1$ (és egyben állandó sorozat).</li>
+    <li>$1,\ 2,\ 4,\ 7,\ \ldots$ (az eltérések $1, 2, 3, \ldots$) – <em>nem</em> mértani: $\frac21 = 2$, de $\frac74 \ne 2$.</li>
+    <li>$0,\ 0,\ 0,\ \ldots$ – a definíció szerint <em>nem</em> mértani sorozat, mert a tagjai nullák (a hányadosuk értelmetlen).</li>
+  </ol>
+</div>
+
+<h3>Az $n$-edik tag képlete</h3>
+<p>A definíció szerint $a_2 = a_1 q$, $a_3 = a_2 q = a_1 q^2$, $a_4 = a_1 q^3$. Úgy tűnik, az $n$-edik tagig $(n-1)$-szer szorzunk $q$-val. Ezt teljes indukcióval igazoljuk.</p>
+
+<div class="box thm" data-title="a mértani sorozat $n$-edik tagja">
+  <p>Ha $(a_n)$ mértani sorozat, első tagja $a_1$, hányadosa $q$, akkor minden pozitív egész $n$-re
+  $$a_n = a_1 \cdot q^{\,n-1}.$$</p>
+</div>
+<div class="box proof">
+  <p><em>Kezdőlépés:</em> $n = 1$ esetén $a_1 q^0 = a_1$, tehát az állítás igaz.</p>
+  <p><em>Indukciós lépés:</em> tegyük fel, hogy valamely $n$-re $a_n = a_1 q^{n-1}$. Ekkor a definíció és a hatványozás azonossága szerint
+  $$a_{n+1} = a_n \cdot q = a_1 q^{n-1} \cdot q = a_1 q^{n},$$
+  ami éppen az állítás $n+1$-re. A teljes indukció elve szerint az állítás minden pozitív egész $n$-re igaz.</p>
+</div>
+
+<p>Ugyanezzel a gondolattal bármely két tag között is lépkedhetünk: a $k$-adik tagtól az $n$-edikig $(n-k)$-szor szorzunk $q$-val, tehát
+$$a_n = a_k \cdot q^{\,n-k}.$$
+(Ez $a_n = a_1 q^{n-1}$ és $a_k = a_1 q^{k-1}$ hányadosából is azonnal adódik.) Ez az alak akkor hasznos, ha nem az első tag ismert.</p>
+
+<div class="box example" data-title="két tagból a sorozat">
+  <p>Egy mértani sorozat harmadik tagja $12$, hatodik tagja $-96$. Határozzuk meg az első tagot, a hányadost és az első nyolc tag összegét (ez utóbbit a következő szakasz képletével)!</p>
+  <p><em>Megoldás.</em> Az $a_6 = a_3 \cdot q^3$ összefüggésből $q^3 = \frac{-96}{12} = -8$. Páratlan kitevőjű gyökvonás egyértelmű, így $q = \sqrt[3]{-8} = -2$. Ezután $a_3 = a_1 q^2$-ből $a_1 = \frac{12}{4} = 3$. A sorozat: $3,\ -6,\ 12,\ -24,\ 48,\ -96,\ \ldots$ – a megadott tagok valóban egyeznek a feltételekkel.</p>
+  <p><em>Mire figyeljünk?</em> Ha a két ismert tag sorszámának különbsége páros volna (például $a_2$ és $a_6$, ekkor $q^4$ adott), akkor $q$-ra <em>két</em> megoldás is lehetne ($\pm$), és mindkettőt meg kell vizsgálni.</p>
+</div>
+
+<div class="box example" data-title="hányadik tag?">
+  <p>A $3,\ -6,\ 12,\ \ldots$ sorozatnak hányadik tagja a $768$?</p>
+  <p><em>Megoldás.</em> $a_n = 3\cdot(-2)^{n-1} = 768$, azaz $(-2)^{n-1} = 256 = 2^8$. Pozitív érték csak páros kitevőnél jöhet ki, és $(-2)^8 = 256$, tehát $n - 1 = 8$, $n = 9$. (A $-768$ viszont nem tagja a sorozatnak: $(-2)^{n-1} = -256$-ból abszolút értéket véve $2^{n-1} = 256$, azaz $n - 1 = 8$, de $(-2)^8 = +256 \ne -256$.)</p>
+</div>
+
+<h3>A hányados előjele és a sorozat viselkedése</h3>
+<p>A $q$ értékétől függően a mértani sorozat nagyon különbözően viselkedhet. Próbáld ki az ábrán, majd utána bebizonyítjuk, amit látsz!</p>
+
+<figure class="geo" data-bbox="-1.3,6.3,11.2,-8.8" data-keepaspect="false" data-ratio="1.2" data-hint="Állítsd a két csúszkát: a felső az első tag, az alsó a hányados.">
+  <script type="text/geo">
+    const fx = {fixed: true, highlight: false};
+    const Y = 5.5;
+    const ln = {...fx, strokeColor: C.gray, strokeOpacity: 0.25, strokeWidth: 1};
+    const lb = {...fx, fontSize: 11, anchorY: 'middle', strokeColor: C.muted};
+    for (let i = 1; i <= 10; i++) {
+      b.create('segment', [[i, -Y], [i, Y]], ln);
+      b.create('text', [i, -Y - 0.5, String(i)], {...lb, anchorX: 'middle'});
+    }
+    for (let j = -5; j <= 5; j++) {
+      if (!j) continue;
+      b.create('segment', [[0, j], [10.6, j]], ln);
+      b.create('text', [-0.2, j, String(j).replace('-', '−')], {...lb, anchorX: 'right'});
+    }
+    b.create('arrow', [[0, 0], [11, 0]], {...fx, strokeColor: C.muted, strokeWidth: 1.5});
+    b.create('arrow', [[0, -Y], [0, Y + 0.7]], {...fx, strokeColor: C.muted, strokeWidth: 1.5});
+    b.create('text', [10.4, -Y - 0.5, 'n'], {...lb, anchorX: 'left', fontSize: 13, cssStyle: 'font-style:italic'});
+    const sa = b.create('slider', [[2.4, -7.2], [10.5, -7.2], [-3, 1, 3]], {name: '', snapWidth: 0.5, withTicks: false, withLabel: false});
+    const sq = b.create('slider', [[2.4, -8.3], [10.5, -8.3], [-2, 1.2, 2]], {name: '', snapWidth: 0.1, withTicks: false, withLabel: false});
+    const A1 = () => Math.round(sa.Value() * 2) / 2;
+    const Q = () => Math.round(sq.Value() * 10) / 10;
+    const num = (v) => { const r = Math.round(v * 1000) / 1000; return (Math.abs(r - v) > 1e-9 ? '≈ ' : '') + (Math.abs(r) < 1e-12 ? '0' : String(r)).replace('.', ',').replace('-', '−'); };
+    b.create('text', [-1.1, -7.2, () => 'a₁ = ' + num(A1())], {...fx, fontSize: 14, anchorY: 'middle', strokeColor: C.fg});
+    b.create('text', [-1.1, -8.3, () => 'q = ' + num(Q())], {...fx, fontSize: 14, anchorY: 'middle', strokeColor: C.fg});
+    const term = (n) => A1() * Math.pow(Q(), n - 1);
+    for (let n = 1; n <= 10; n++) {
+      const yc = () => Math.max(-Y, Math.min(Y, term(n)));
+      b.create('segment', [[n, 0], [n, yc]], {...fx, strokeColor: C.blue, strokeWidth: 1.2, dash: 2});
+      b.create('point', [n, () => (Math.abs(term(n)) <= Y ? term(n) : NaN)], {...fx, name: '', size: 4, strokeColor: C.blue, fillColor: C.blue});
+      b.create('point', [n, () => (term(n) > Y ? Y : NaN)], {...fx, name: '', face: '^', size: 6, strokeColor: C.orange, fillColor: C.orange});
+      b.create('point', [n, () => (term(n) < -Y ? -Y : NaN)], {...fx, name: '', face: 'v', size: 6, strokeColor: C.orange, fillColor: C.orange});
+    }
+    const fig = b.containerObj.closest('figure');
+    let panel = fig.querySelector('.fv-panel');
+    if (!panel) { panel = document.createElement('div'); panel.className = 'fv-panel'; panel.setAttribute('aria-live', 'polite'); b.containerObj.after(panel); }
+    panel.style.cssText = 'margin:.5rem auto .2rem;max-width:34rem;text-align:left;line-height:1.55;font-variant-numeric:tabular-nums;';
+    const render = () => {
+      const a = A1(), q = Q();
+      let kind;
+      if (a === 0) kind = 'a₁ = 0: ez nem mértani sorozat (a tagok nem lehetnek nullák).';
+      else if (q === 0) kind = 'q = 0: ez nem mértani sorozat (a második tagtól minden tag 0 volna).';
+      else if (q === 1) kind = 'q = 1: <strong>állandó</strong> sorozat.';
+      else if (q > 1) kind = 'q &gt; 1: ' + (a > 0 ? 'szigorúan <strong>növő</strong>, felülről nem korlátos.' : 'szigorúan <strong>csökkenő</strong>, alulról nem korlátos.');
+      else if (q > 0) kind = '0 &lt; q &lt; 1: ' + (a > 0 ? 'szigorúan <strong>csökkenő</strong>, korlátos, minden tag pozitív.' : 'szigorúan <strong>növő</strong>, korlátos, minden tag negatív.');
+      else if (q === -1) kind = 'q = −1: a tagok felváltva ' + num(a) + ' és ' + num(-a) + '; <strong>nem monoton</strong>, korlátos.';
+      else if (q > -1) kind = '−1 &lt; q &lt; 0: váltakozó előjelű, <strong>nem monoton</strong>, korlátos; az abszolút értékek csökkennek.';
+      else kind = 'q &lt; −1: váltakozó előjelű, <strong>nem monoton</strong>, sem alulról, sem felülről nem korlátos.';
+      const ts = [];
+      for (let n = 1; n <= 6; n++) ts.push(num(term(n)));
+      panel.innerHTML = '<div>' + kind + '</div><div style="color:' + C.muted + '">Az első hat tag: ' + ts.join('; ') + '; … (a narancs háromszög az ábrán kívül eső tagot jelzi)</div>';
+    };
+    render();
+    b.on('update', render);
+  </script>
+  <figcaption>Az $a_n = a_1 q^{n-1}$ sorozat első tíz tagja pontokként (az $n$-edik tag az $n$ fölött). Állítsd be például $q = 1{,}2$, $q = 0{,}7$, $q = -0{,}7$, $q = -1$ és $q = -1{,}3$ értékeket, majd próbáld ki ugyanezeket negatív első taggal is!</figcaption>
+</figure>
+
+<p>A monotonitáshoz két szomszédos tag különbségét vizsgáljuk:
+$$a_{n+1} - a_n = a_1 q^{n} - a_1 q^{n-1} = a_1 q^{n-1}(q - 1).$$</p>
+
+<div class="box thm" data-title="a mértani sorozat monotonitása és korlátossága">
+  <p>Legyen $(a_n)$ mértani sorozat, $a_1$ első taggal és $q$ hányadossal.</p>
+  <ol>
+    <li>Ha $q = 1$, a sorozat állandó.</li>
+    <li>Ha $q \gt 1$: $a_1 \gt 0$ esetén szigorúan növő és felülről nem korlátos; $a_1 \lt 0$ esetén szigorúan csökkenő és alulról nem korlátos.</li>
+    <li>Ha $0 \lt q \lt 1$: $a_1 \gt 0$ esetén szigorúan csökkenő, $a_1 \lt 0$ esetén szigorúan növő; mindkét esetben korlátos.</li>
+    <li>Ha $q \lt 0$: a tagok előjele váltakozik, így a sorozat nem monoton. Ha $-1 \le q \lt 0$, a sorozat korlátos; ha $q \lt -1$, se alulról, se felülről nem korlátos.</li>
+  </ol>
+</div>
+<div class="box proof">
+  <p><strong>Monotonitás, $q \gt 0$.</strong> Ekkor $q^{n-1} \gt 0$, így az $a_{n+1} - a_n = a_1 q^{n-1}(q-1)$ különbség előjele minden $n$-re ugyanaz: $a_1$ és $q - 1$ előjelének szorzata. Ha $a_1 \gt 0$ és $q \gt 1$, a különbség pozitív (szigorúan nő); ha $a_1 \gt 0$ és $q \lt 1$, negatív (szigorúan csökken); $a_1 \lt 0$ esetén mindkettő megfordul.</p>
+  <p><strong>Monotonitás, $q \lt 0$.</strong> Ekkor $a_{n+1} = a_n q$ és $a_n$ ellentétes előjelű. Az $a_1, a_2, a_3$ tagok előjele például $+, -, +$ (vagy $-, +, -$): az első lépésben a sorozat csökken, a másodikban nő (vagy fordítva), tehát nem monoton.</p>
+  <p><strong>Korlátosság.</strong> Mivel $|a_n| = |a_1| \cdot |q|^{n-1}$: ha $|q| \le 1$, akkor $|q|^{n-1} \le 1$, így $|a_n| \le |a_1|$, vagyis $-|a_1| \le a_n \le |a_1|$, a sorozat korlátos. Ha $|q| \gt 1$, írjuk $|q|$-t $1 + h$ alakba, ahol $h \gt 0$. A Bernoulli-egyenlőtlenség szerint
+  $$|a_n| = |a_1|(1+h)^{n-1} \ge |a_1|\big(1 + (n-1)h\big),$$
+  és a jobb oldal bármely $K$ számnál nagyobb lesz, ha $n$ elég nagy. Ha $q \gt 1$, a tagok előjele állandó ($a_1$ előjele), így $a_1 \gt 0$ esetén felülről, $a_1 \lt 0$ esetén alulról nem korlátos a sorozat. Ha $q \lt -1$, a tagok felváltva pozitívak és negatívak: az $a_{2m+1} = a_1q^{2m}$ tagok $a_1$-gyel azonos, az $a_{2m} = a_1q^{2m-1}$ tagok ellentétes előjelűek, és a Bernoulli-egyenlőtlenség szerint $|a_{2m+1}| \ge |a_1|(1 + 2mh)$, illetve $|a_{2m}| \ge |a_1|\big(1 + (2m-1)h\big)$. Így mindkét fajtából bármely $K$-nál nagyobb abszolút értékű tag akad, tehát a sorozat egyik irányban sem korlátos.</p>
+</div>
+
+<div class="box note">
+  <p>Ha $0 \lt |q| \lt 1$, a tagok abszolút értéke egyre kisebb, és a $0$-hoz „tapad” – de sosem lesz $0$. Hogy ez pontosan mit jelent, azt a <a href="5-fuggveny-08.html">Sorozatok határértéke</a> leckében fogalmazzuk meg; a <a href="5-fuggveny-09.html">Végtelen mértani sor</a> című lecke pedig erre építve végtelen sok tagot ad össze.</p>
+</div>
+
+<h3>A mértani közép tulajdonság</h3>
+<div class="box def" data-title="mértani közép">
+  <p>Két pozitív szám, $a$ és $b$ <strong>mértani közepe</strong> a $\sqrt{ab}$ szám.</p>
+</div>
+<p>Például $4$ és $9$ mértani közepe $\sqrt{36} = 6$; és valóban, a $4,\ 6,\ 9$ számok egy $q = \frac32$ hányadosú mértani sorozat egymást követő tagjai. Ez nem véletlen – innen kapta a nevét a mértani sorozat.</p>
+
+<div class="box thm" data-title="mértani közép tulajdonság">
+  <p>Ha $(a_n)$ mértani sorozat, akkor minden $n \ge 2$ esetén
+  $$a_n^2 = a_{n-1} \cdot a_{n+1}.$$
+  Ha a sorozat tagjai pozitívak, akkor ez azt jelenti, hogy $a_n = \sqrt{a_{n-1}a_{n+1}}$: <em>a második tagtól kezdve bármely tag a két szomszédjának mértani közepe.</em></p>
+  <p><strong>Megfordítva:</strong> ha egy nem nulla tagokból álló sorozatra minden $n \ge 2$ esetén $a_n^2 = a_{n-1}a_{n+1}$, akkor a sorozat mértani.</p>
+</div>
+<div class="box proof">
+  <p>Ha a sorozat mértani, akkor $a_{n-1} = a_n / q$ és $a_{n+1} = a_n q$, így $a_{n-1}a_{n+1} = \frac{a_n}{q}\cdot a_n q = a_n^2$. Pozitív tagok esetén $a_n = \sqrt{a_n^2} = \sqrt{a_{n-1}a_{n+1}}$.</p>
+  <p>A megfordításhoz osszuk el az $a_n^2 = a_{n-1}a_{n+1}$ egyenlőséget a nem nulla $a_{n-1}a_n$ szorzattal:
+  $$\frac{a_n}{a_{n-1}} = \frac{a_{n+1}}{a_n} \qquad (n \ge 2).$$
+  Tehát $\frac{a_2}{a_1} = \frac{a_3}{a_2} = \frac{a_4}{a_3} = \ldots$: a szomszédos tagok hányadosa állandó, azaz – $q = \frac{a_2}{a_1}$ jelöléssel – $a_{n+1} = a_n q$ minden $n$-re. A sorozat tehát mértani.</p>
+</div>
+
+<p>Általánosabban, ugyanígy (az $a_{n-k} = a_n q^{-k}$, $a_{n+k} = a_n q^{k}$ alakból) $a_n^2 = a_{n-k}\,a_{n+k}$ minden $1 \le k \lt n$ esetén: egy tag négyzete a tőle egyenlő távolságra lévő két tag szorzata. A gyakorlatban a tulajdonság legtöbbször így jelenik meg: <em>három nem nulla szám, $x$, $y$, $z$ ebben a sorrendben pontosan akkor egymást követő tagjai egy mértani sorozatnak, ha $y^2 = xz$.</em></p>
+
+<div class="box warn">
+  <p>Negatív tagoknál a középső tag nem feltétlenül a szomszédok mértani közepe: az $1,\ -2,\ 4$ mértani sorozat ($q = -2$), és $(-2)^2 = 1 \cdot 4$, de $1$ és $4$ mértani közepe $2$, nem $-2$. Ezért feladatokban mindig az $y^2 = xz$ alakot használd, ne az $y = \sqrt{xz}$ alakot – különben elveszíthetsz megoldásokat.</p>
+</div>
+
+<div class="box example" data-title="ismeretlen a sorozatban">
+  <p>Milyen $x$ esetén lesz a $2$, $x$, $x + 12$ számhármas (ebben a sorrendben) egy mértani sorozat három egymást követő tagja?</p>
+  <p><em>Megoldás.</em> A feltétel: $x \ne 0$, $x + 12 \ne 0$ és $x^2 = 2(x + 12)$, azaz $x^2 - 2x - 24 = 0$. A bal oldalt teljes négyzetté kiegészítve és a két négyzet különbségének azonosságát használva szorzattá alakítjuk:
+  $$\begin{aligned} x^2 - 2x - 24 &= (x-1)^2 - 25 \\ &= (x - 1 - 5)(x - 1 + 5) \\ &= (x-6)(x+4). \end{aligned}$$
+  A szorzat pontosan akkor $0$, ha valamelyik tényezője $0$: $x = 6$ vagy $x = -4$. Mindkettő megfelel: $x = 6$ esetén a $2,\ 6,\ 18$ sorozatot kapjuk ($q = 3$), $x = -4$ esetén a $2,\ -4,\ 8$ sorozatot ($q = -2$).</p>
+  <p><em>Mire figyeljünk?</em> Ha az $x = \sqrt{2(x+12)}$ alakból indultunk volna, a negatív megoldás elveszett volna.</p>
+</div>
+
+<h2>Az első $n$ tag összege</h2>
+<p>Térjünk vissza a bevezető kérdéshez: mennyi $1 + 2 + 4 + \ldots + 2^{29}$? Kisebb esetekben könnyű észrevenni a szabályt: $1 + 2 = 3$, $1 + 2 + 4 = 7$, $1 + 2 + 4 + 8 = 15$ – mindig eggyel kevesebb a következő kettőhatványnál. Az ábra meg is mutatja, miért.</p>
+
+<figure class="svg">
+  <svg viewBox="0 0 520 132" role="img" aria-label="Egy 32 egység hosszú szakasz felosztása 1, 2, 4, 8 és 16 egység hosszú darabokra; a végén 1 egység üresen marad">
+    <g stroke="currentColor" stroke-width="1.5">
+      <rect x="20" y="40" width="15" height="34" fill="var(--blue)" fill-opacity="0.35"/>
+      <rect x="35" y="40" width="30" height="34" fill="var(--green)" fill-opacity="0.35"/>
+      <rect x="65" y="40" width="60" height="34" fill="var(--orange)" fill-opacity="0.35"/>
+      <rect x="125" y="40" width="120" height="34" fill="var(--purple)" fill-opacity="0.35"/>
+      <rect x="245" y="40" width="240" height="34" fill="var(--red)" fill-opacity="0.3"/>
+      <rect x="485" y="40" width="15" height="34" fill="none" stroke-dasharray="4 3"/>
+    </g>
+    <g font-size="18" text-anchor="middle" fill="currentColor">
+      <text x="27.5" y="32">1</text><text x="50" y="32">2</text><text x="95" y="32">4</text><text x="185" y="32">8</text><text x="365" y="32">16</text>
+      <text x="492.5" y="32" fill="var(--fg-muted)">1</text>
+    </g>
+    <path d="M20,84 v8 h480 v-8" fill="none" stroke="var(--fg-muted)" stroke-width="1.2"/>
+    <text x="260" y="120" text-anchor="middle" font-size="20" fill="currentColor">1 + 2 + 4 + 8 + 16 = 32 − 1</text>
+  </svg>
+  <figcaption>Az $1$, $2$, $4$, $8$, $16$ hosszú darabok egymás után egy $32$ hosszú szakaszt töltenek ki – egyetlen egység híján. Minden darab akkora, mint az összes előtte lévő együtt, plusz $1$.</figcaption>
+</figure>
+
+<p>Általános mértani sorozatnál egy algebrai ötlet működik: írjuk fel az $S_n = a_1 + a_2 + \ldots + a_n$ összeget, és mellé a $q$-szorosát! A $q$-val szorzás minden tagot „eggyel jobbra tol”:
+$$\begin{aligned} S_n &= a_1 + a_1q + \ldots + a_1q^{n-1}, \\ qS_n &= \phantom{a_1 + {}} a_1q + \ldots + a_1q^{n-1} + a_1q^{n}. \end{aligned}$$
+A két sorban a középső tagok közösek, így a különbségben csak a két szélső tag marad meg.</p>
+
+<div class="box thm" data-title="a mértani sorozat első $n$ tagjának összege">
+  <p>Legyen $(a_n)$ mértani sorozat $a_1$ első taggal és $q$ hányadossal, és $S_n = a_1 + a_2 + \ldots + a_n$. Ekkor
+  $$S_n = a_1 \cdot \frac{q^n - 1}{q - 1}, \quad \text{ha } q \ne 1,$$
+  és $S_n = n \cdot a_1$, ha $q = 1$.</p>
+</div>
+<div class="box proof">
+  <p>Ha $q = 1$, minden tag $a_1$, így az összeg $n a_1$. Legyen $q \ne 1$. Az előbbi két sor különbsége:
+  $$\begin{gathered} qS_n - S_n = a_1 q^n - a_1, \\ \text{azaz}\quad S_n(q - 1) = a_1(q^n - 1). \end{gathered}$$
+  Mivel $q - 1 \ne 0$, oszthatunk vele, és ezzel megkaptuk az állítást.</p>
+  <p><em>Második bizonyítás.</em> Az ismert szorzattá alakítás szerint $q^n - 1 = (q - 1)(q^{n-1} + q^{n-2} + \ldots + q + 1)$. Ezért $q \ne 1$ esetén
+  $$S_n = a_1\big(1 + q + \ldots + q^{n-1}\big) = a_1 \cdot \frac{q^n - 1}{q - 1}.$$</p>
+</div>
+
+<p>Ha $q \lt 1$, kényelmesebb a számlálót és a nevezőt is $(-1)$-gyel szorozni: $S_n = a_1\cdot\frac{1 - q^n}{1 - q}$ – ez ugyanaz a képlet. A bevezető példában $a_1 = 1$, $q = 2$, $n = 30$, így $S_{30} = \frac{2^{30} - 1}{2 - 1} = 2^{30} - 1$, ahogy állítottuk.</p>
+
+<div class="box example" data-title="az előző példa folytatása">
+  <p>A $3,\ -6,\ 12,\ \ldots$ sorozat ($a_1 = 3$, $q = -2$) első nyolc tagjának összege
+  $$S_8 = 3 \cdot \frac{(-2)^8 - 1}{-2 - 1} = 3 \cdot \frac{255}{-3} = -255.$$
+  Ellenőrzés párosítással: $(3 - 6) + (12 - 24) + (48 - 96) + (192 - 384) = -3 - 12 - 48 - 192 = -255$.</p>
+</div>
+
+<div class="box example" data-title="két részösszegből a sorozat">
+  <p>Egy mértani sorozat első három tagjának összege $7$, a negyedik, ötödik és hatodik tagé együtt $56$. Mennyi az első tíz tag összege?</p>
+  <p><em>Megoldás.</em> Az első három tag összege $a_1(1 + q + q^2) = 7$. A következő három tag mindegyike $q^3$-szorosa a nála hárommal korábbinak, így
+  $$\begin{gathered} a_4 + a_5 + a_6 = q^3(a_1 + a_2 + a_3), \\ \text{azaz}\quad 56 = 7q^3. \end{gathered}$$
+  Ebből $q^3 = 8$, $q = 2$, és $a_1 \cdot 7 = 7$ miatt $a_1 = 1$. Tehát $S_{10} = \frac{2^{10} - 1}{2 - 1} = 1023$.</p>
+  <p><em>Miért jó ez az ötlet?</em> Ha a második feltételt tagonként írnánk fel ($a_1q^3 + a_1q^4 + a_1q^5 = 56$), és az első egyenletből kifejezett $a_1$-et ebbe helyettesítenénk, egy bonyolult törtes egyenletet kellene megoldanunk. A két összeg hányadosa viszont azonnal $q^3$-at adja, mert a „csúsztatás” minden tagot ugyanannyiszorosára változtat.</p>
+</div>
+
+<div class="box history" data-title="a Rhind-papirusz">
+  <p>Az egyiptomi Rhind-papirusz (kb. Kr. e. 1650) 79. feladata csupán egy táblázat: házak $7$, macskák $49$, egerek $343$, kalászok $2401$, gabona (mérő) $16\,807$, összesen $19\,607$. A szokásos értelmezés szerint: hét ház van, mindegyikben hét macska, minden macska hét egeret fog, minden egér hét kalászt evett volna meg, és minden kalászból hét mérő gabona lett volna. A felsorolt mennyiségek összege $7 + 49 + 343 + 2401 + 16\,807 = 19\,607$ – egy $a_1 = 7$, $q = 7$ mértani sorozat első öt tagjának összege: $7\cdot\frac{7^5 - 1}{6} = 19\,607$.</p>
+</div>
+
+<h2>Kamatos kamat</h2>
+<p>Ha egy bankbetét évi $p\%$-os kamatot hoz, és az év végén a kamatot hozzáírják a betéthez (<strong>tőkésítik</strong>), akkor a következő évben már a kamattal megnövelt összeg kamatozik. Egy év alatt a betét $p\%$-kal nő, vagyis megszorzódik a
+$$q = 1 + \frac{p}{100}$$
+számmal. (Ezt a szorzót a százalékszámításból ismerjük: $5\%$-os növelés $1{,}05$-tel való szorzás.)</p>
+
+<div class="box def" data-title="kamatos kamat">
+  <p>Kamatos kamatozásról beszélünk, ha a kamatot minden időszak végén hozzáadják a tőkéhez, és a következő időszakban a megnövelt összeg után jár kamat. Az időszakonkénti $p\%$ a <strong>kamatláb</strong>, $q = 1 + \frac{p}{100}$ a <strong>kamattényező</strong>.</p>
+</div>
+
+<div class="box thm" data-title="a kamatos kamat képlete">
+  <p>Ha $t$ forintot évi $p\%$-os kamatos kamatra helyezünk el (évenkénti tőkésítéssel), akkor $n$ év múlva a betét értéke
+  $$t_n = t\cdot\left(1 + \frac{p}{100}\right)^{n}.$$</p>
+</div>
+<div class="box proof">
+  <p>Jelölje $t_k$ a betét értékét $k$ év múlva, $t_0 = t$. Minden évben $t_{k+1} = t_k \cdot q$ a $q = 1 + \frac{p}{100}$ kamattényezővel. A $t_0,\ t_1,\ t_2,\ \ldots$ sorozat tehát mértani sorozat $t$ kezdőtaggal és $q$ hányadossal. Mivel a sorozat itt a $0$ indexszel kezdődik, a $t_n$ a sorozat $(n+1)$-edik tagja, így az $n$-edik tag képlete szerint $t_n = t \cdot q^{(n+1)-1} = t q^n$.</p>
+</div>
+
+<div class="box example" data-title="betét öt évre">
+  <p>$500\,000$ Ft-ot helyezünk el $5$ évre, évi $6\%$-os kamatos kamatra. Mennyi lesz a betét értéke?</p>
+  <p><em>Megoldás.</em> $t_5 = 500\,000 \cdot 1{,}06^5 \approx 669\,112{,}79$ Ft. A kamat összesen kb. $169\,113$ Ft.</p>
+  <p>Egyszerű kamattal (amikor minden évben csak az eredeti $500\,000$ Ft után jár $6\%$, azaz $30\,000$ Ft) $5$ év alatt csak $150\,000$ Ft kamat jönne össze. A különbség a „kamat kamata”: a korábbi évek kamatai maguk is kamatoznak.</p>
+</div>
+
+<p>Az egyszerű kamatnál $n$ év után a tőke $\left(1 + n\cdot\frac{p}{100}\right)$-szorosát kapjuk. A kamatos kamat soha nem rosszabb ennél – ez éppen a Bernoulli-egyenlőtlenség:</p>
+<div class="box thm" data-title="kamatos és egyszerű kamat összehasonlítása">
+  <p>Ha $h = \frac{p}{100} \gt 0$, akkor minden $n \ge 2$ egészre $(1 + h)^n \gt 1 + nh$ (és $n = 1$-re egyenlőség áll fenn).</p>
+</div>
+<div class="box proof">
+  <p>A Bernoulli-egyenlőtlenség szerint $(1+h)^{n-1} \ge 1 + (n-1)h$. Mindkét oldalt a pozitív $1 + h$ számmal szorozva:
+  $$\begin{aligned} (1+h)^n &\ge \big(1 + (n-1)h\big)(1+h) \\ &= 1 + nh + (n-1)h^2. \end{aligned}$$
+  Ha $n \ge 2$, akkor $(n-1)h^2 \gt 0$, így $(1+h)^n \gt 1 + nh$.</p>
+</div>
+
+<h3>Gyakoribb tőkésítés</h3>
+<p>Sok bank évi kamatlábat hirdet, de havonta tőkésít: ekkor havonta az éves kamatláb tizenkettedét írják jóvá. Évi $6\%$ esetén ez havi $0{,}5\%$, és $5$ év $= 60$ hónap alatt
+$$500\,000 \cdot 1{,}005^{60} \approx 674\,425{,}08 \text{ Ft}$$
+lesz a betétből – több, mint évenkénti tőkésítéssel. Egy év alatt ugyanis a havi tőkésítés $1{,}005^{12} \approx 1{,}0617$-szeres növekedést ad, vagyis a <strong>tényleges (effektív) éves kamatláb</strong> – az a kamatláb, amely évenkénti tőkésítéssel ugyanekkora növekedést adna – kb. $6{,}17\%$, nem $6\%$. Minél sűrűbben tőkésítenek, annál többet ér ugyanaz a hirdetett kamatláb – de nem korlátlanul: évi $12\%$ esetén évenkénti tőkésítéssel $1{,}12$-szeres, havonta $1{,}1268$-szoros, naponta (havi helyett napi $\frac{12}{365}\%$-kal) is csak kb. $1{,}1275$-szörös az éves növekedés.</p>
+
+<h3>Visszafelé: jelenérték és értékcsökkenés</h3>
+<p>A $t_n = t q^n$ képletből bármelyik mennyiség kifejezhető. Ha tudjuk, mennyi pénzre lesz szükségünk $n$ év múlva ($T$), akkor azt, hogy most mennyit kell betennünk, osztással kapjuk: $t = \frac{T}{q^n}$. Ezt a $T$ összeg <strong>jelenértékének</strong> nevezzük. Például ha $4$ év múlva $1\,000\,000$ Ft kell, és a betét évi $5\%$-ot kamatozik, akkor most $\frac{1\,000\,000}{1{,}05^4} \approx 822\,702$ Ft-ot kell elhelyeznünk.</p>
+<p>Ha valami évente $p\%$-kal <em>csökken</em> (egy autó értéke, egy radioaktív anyag mennyisége), akkor a szorzó $q = 1 - \frac{p}{100}$, amely $0$ és $1$ közé esik: a sorozat szigorúan csökkenő mértani sorozat. Egy $15\%$-kal évente csökkenő értékű autó $n$ év múlva az eredeti ár $0{,}85^n$-szeresét éri.</p>
+
+<div class="box example" data-title="a kamatláb visszakeresése">
+  <p>Mekkora évi kamatláb mellett duplázódik meg egy betét pontosan $10$ év alatt (évenkénti tőkésítéssel)?</p>
+  <p><em>Megoldás.</em> $t\cdot q^{10} = 2t$, azaz $q^{10} = 2$, és mivel $q \gt 0$: $q = \sqrt[10]{2} = 2^{1/10} \approx 1{,}07177$. Tehát $p \approx 7{,}18\%$.</p>
+</div>
+
+<h2>Hány év alatt duplázódik? – logaritmussal</h2>
+<p>Most a kitevő az ismeretlen: évi $5\%$ mellett hány év alatt lesz egy betét legalább kétszeres? A $t \cdot 1{,}05^n \ge 2t$ feltétel $t$-vel osztva
+$$1{,}05^n \ge 2.$$
+Figyeljük meg: <em>a duplázódási idő nem függ a betett összegtől.</em> Az egyenlőtlenséget az exponenciális függvény monotonitásával oldjuk meg.</p>
+
+<div class="box lemma" data-title="exponenciális egyenlőtlenség">
+  <p>Legyen $q \gt 0$, $q \ne 1$, $b \gt 0$ és $x$ valós szám.</p>
+  <ul>
+    <li>Ha $q \gt 1$, akkor $q^x \ge b \iff x \ge \log_q b$.</li>
+    <li>Ha $0 \lt q \lt 1$, akkor $q^x \ge b \iff x \le \log_q b$.</li>
+  </ul>
+  <p>A $\log_q b$ értékét tízes alapú logaritmussal számolhatjuk: $\log_q b = \frac{\lg b}{\lg q}$.</p>
+</div>
+<div class="box proof">
+  <p>A logaritmus definíciója szerint $b = q^{\log_q b}$, így az egyenlőtlenség $q^x \ge q^{\log_q b}$ alakú. Ha $q \gt 1$, az $x \mapsto q^x$ függvény szigorúan növő, ezért a nagyobb függvényérték a nagyobb helyhez tartozik: $q^x \ge q^c \iff x \ge c$. Ha $0 \lt q \lt 1$, a függvény szigorúan csökkenő, ezért az irány megfordul. Az utolsó állítás az áttérés más alapra azonossága.</p>
+</div>
+
+<div class="box note">
+  <p><strong>„Vegyük mindkét oldal logaritmusát!”</strong> Az érettségi megoldásokban gyakran így szerepel ugyanez a lépés. Ez azért helyes, mert pozitív $u$, $v$ esetén $u \le v \iff \lg u \le \lg v$: ha $\lg u \gt \lg v$ volna, akkor a szigorúan növő $x \mapsto 10^x$ függvény miatt $u = 10^{\lg u} \gt 10^{\lg v} = v$ lenne; megfordítva, ha $\lg u \le \lg v$, akkor ugyanezen monotonitás miatt $u = 10^{\lg u} \le 10^{\lg v} = v$. Így $1{,}05^n \ge 2 \iff n \cdot \lg 1{,}05 \ge \lg 2$. Ezután <strong>arra kell figyelni, hogy $\lg q$ előjele milyen</strong>: ha $q \lt 1$, akkor $\lg q \lt 0$, és a vele való osztás megfordítja a relációt.</p>
+</div>
+
+<div class="box example" data-title="duplázódás évi $5\%$-kal">
+  <p>$$1{,}05^n \ge 2 \iff n \ge \frac{\lg 2}{\lg 1{,}05} \approx 14{,}21.$$ Mivel a kamatot évente írják jóvá, $n$ egész szám, így a legkisebb jó érték $n = 15$: a betét a $15$. év végére duplázódik meg először ($1{,}05^{14} \approx 1{,}980$, $1{,}05^{15} \approx 2{,}079$). Egyszerű kamattal ehhez $20$ év kellene ($1 + n \cdot 0{,}05 \ge 2 \iff n \ge 20$).</p>
+</div>
+
+<div class="box example" data-title="mikor ér az autó kevesebbet a felénél?">
+  <p>Egy autó értéke évente $15\%$-kal csökken. Hány év múlva ér először kevesebbet, mint az eredeti ár fele?</p>
+  <p><em>Megoldás.</em> $0{,}85^n \lt 0{,}5 \iff n\cdot\lg 0{,}85 \lt \lg 0{,}5$. Most $\lg 0{,}85 \lt 0$, ezért az osztásnál a reláció megfordul:
+  $$n \gt \frac{\lg 0{,}5}{\lg 0{,}85} \approx 4{,}27.$$
+  Tehát az $5$. év végén ér először az ár felénél kevesebbet. (Ellenőrzés: $0{,}85^4 \approx 0{,}522$, $0{,}85^5 \approx 0{,}444$.)</p>
+</div>
+
+<figure class="geo" data-bbox="-3.9,4.7,26.6,-2.3" data-keepaspect="false" data-ratio="1.45" data-hint="Húzd a csúszkát: ez az évi kamatláb.">
+  <script type="text/geo">
+    const fx = {fixed: true, highlight: false};
+    const YM = 4.3;
+    const ln = {...fx, strokeColor: C.gray, strokeOpacity: 0.25, strokeWidth: 1};
+    const lb = {...fx, fontSize: 11, anchorY: 'middle', strokeColor: C.muted};
+    for (let i = 5; i <= 25; i += 5) {
+      b.create('segment', [[i, 0], [i, YM]], ln);
+      b.create('text', [i, -0.3, String(i)], {...lb, anchorX: 'middle'});
+    }
+    for (let j = 1; j <= 4; j++) {
+      b.create('segment', [[0, j], [25.5, j]], ln);
+      b.create('text', [-0.8, j, j + '<i>t</i>'], {...lb, anchorX: 'right'});
+    }
+    b.create('text', [-0.8, 0, '0'], {...lb, anchorX: 'right'});
+    b.create('arrow', [[0, 0], [26.3, 0]], {...fx, strokeColor: C.muted, strokeWidth: 1.5});
+    b.create('arrow', [[0, 0], [0, YM + 0.3]], {...fx, strokeColor: C.muted, strokeWidth: 1.5});
+    b.create('text', [25.8, -0.65, 'év'], {...lb, anchorX: 'right'});
+    const sp = b.create('slider', [[7, -1.55], [25, -1.55], [1, 5, 12]], {name: '', snapWidth: 0.5, withTicks: false, withLabel: false});
+    const P = () => Math.round(sp.Value() * 2) / 2;
+    const Qf = () => 1 + P() / 100;
+    const num = (v, d) => v.toFixed(d).replace('.', ',');
+    b.create('text', [-3.7, -1.55, () => 'p = ' + String(P()).replace('.', ',') + '%'], {...fx, fontSize: 14, anchorY: 'middle', strokeColor: C.fg});
+    b.create('segment', [[0, 2], [25.5, 2]], {...fx, strokeColor: C.red, strokeWidth: 1.5, dash: 2});
+    b.create('functiongraph', [(x) => 1 + x * P() / 100, 0, 25], {...fx, strokeColor: C.gray, strokeWidth: 2, dash: 3});
+    const N = () => Math.ceil(Math.log(2) / Math.log(Qf()) - 1e-12);
+    for (let n = 0; n <= 25; n++) {
+      b.create('point', [n, () => { const v = Math.pow(Qf(), n); return v <= YM ? v : NaN; }], {...fx, name: '', size: 3, strokeColor: C.blue, fillColor: C.blue});
+    }
+    b.create('segment', [[() => N(), 0], [() => N(), () => Math.pow(Qf(), N())]], {...fx, strokeColor: C.red, strokeWidth: 1.5, dash: 1});
+    b.create('point', [() => N(), () => Math.pow(Qf(), N())], {...fx, name: '', size: 5, strokeColor: C.red, fillColor: C.red});
+    const fig = b.containerObj.closest('figure');
+    let panel = fig.querySelector('.fv-panel');
+    if (!panel) { panel = document.createElement('div'); panel.className = 'fv-panel'; panel.setAttribute('aria-live', 'polite'); b.containerObj.after(panel); }
+    panel.style.cssText = 'margin:.5rem auto .2rem;max-width:34rem;text-align:left;line-height:1.55;font-variant-numeric:tabular-nums;';
+    const render = () => {
+      const q = Qf(), n = N(), ex = Math.log(2) / Math.log(q);
+      panel.innerHTML = '<div>q = ' + num(q, 3) + ';&nbsp; lg 2 / lg q ≈ ' + num(ex, 2) + ', tehát a betét a <strong style="color:' + C.red + '">' + n + '. év</strong> végén duplázódik meg először (q<sup>' + n + '</sup> ≈ ' + num(Math.pow(q, n), 3) + ')' + (n > 25 ? '. (Ez az év már kívül esik az ábrán.)' : '.') + '</div>' +
+        '<div style="color:' + C.muted + '">Egyszerű kamattal: ' + num(100 / P(), 1) + ' év kellene; a „72-es szabály” becslése: 72 / p ≈ ' + num(72 / P(), 1) + ' év.</div>';
+    };
+    render();
+    b.on('update', render);
+  </script>
+  <figcaption>Kék pontok: a betét értéke évente, a kezdőtőke ($t$) többszöröseként; szürke szaggatott: ugyanez egyszerű kamattal; piros vonal: a kétszeres érték. A piros pont az első év, amikor a betét elérte a kétszeres értéket ($3\%$ alatti kamatlábnál ez az év már az ábrán kívül esik – ilyenkor az ábra alatti szöveg adja meg). Figyeld meg, hogy a kék pontok egyre gyorsabban emelkednek, és egyre jobban elhúznak a szürke egyenestől.</figcaption>
+</figure>
+
+<details class="more"><summary>Kitekintés: a „72-es szabály”</summary>
+  <p>A pénzügyekben elterjedt ökölszabály: évi $p\%$-os kamatnál a duplázódási idő nagyjából $\frac{72}{p}$ év. Hasonlítsuk össze a pontos értékkel!</p>
+  <table class="compact">
+    <tr><th>$p$</th><th>$2$</th><th>$3$</th><th>$4$</th><th>$5$</th><th>$6$</th><th>$8$</th><th>$10$</th><th>$12$</th></tr>
+    <tr><td>$\frac{\lg 2}{\lg q}$</td><td>$35{,}0$</td><td>$23{,}4$</td><td>$17{,}7$</td><td>$14{,}2$</td><td>$11{,}9$</td><td>$9{,}0$</td><td>$7{,}3$</td><td>$6{,}1$</td></tr>
+    <tr><td>$\frac{72}{p}$</td><td>$36$</td><td>$24$</td><td>$18$</td><td>$14{,}4$</td><td>$12$</td><td>$9$</td><td>$7{,}2$</td><td>$6$</td></tr>
+  </table>
+  <p>Miért működik? Számológéppel ellenőrizhető, hogy a $\frac{\lg(1 + p/100)}{p}$ hányados kis $p$-re alig változik: $p = 1$-nél kb. $0{,}00432$, $p = 8$-nál kb. $0{,}00418$. Így $\frac{\lg 2}{\lg q} \approx \frac{0{,}301}{0{,}0042\,p} \approx \frac{72}{p}$. A $72$-t azért kedvelik, mert sok szám osztója ($2, 3, 4, 6, 8, 9, 12$).</p>
+</details>
+
+<h2>Rendszeres befizetés: gyűjtőjáradék</h2>
+<p>Egy szülő gyermeke születésétől kezdve minden év elején $100\,000$ Ft-ot fizet be egy számlára, amely évi $4\%$-os kamatos kamatot hoz. Mennyi pénz lesz a számlán a $18$. év végén? Itt már nem egyetlen összeg kamatozik: minden befizetés külön-külön, más-más ideig.</p>
+
+<div class="box def" data-title="gyűjtőjáradék">
+  <p>Ha egy kamatos kamatozású számlára egyenlő időközönként ugyanakkora összeget fizetünk be, akkor a befizetések kamatokkal növelt együttes értékét a futamidő végén <strong>gyűjtőjáradéknak</strong> nevezzük.</p>
+</div>
+
+<figure class="svg">
+  <svg viewBox="0 0 430 222" role="img" aria-label="Időtengely: az 1., 2., 3., …, n-edik év elején r befizetés; az n-edik év végén ezek értéke r·qⁿ, r·qⁿ⁻¹, r·qⁿ⁻², …, r·q">
+    <line x1="14" y1="160" x2="346" y2="160" stroke="currentColor" stroke-width="1.8"/>
+    <g stroke="currentColor" stroke-width="1.5">
+      <line x1="30" y1="154" x2="30" y2="166"/><line x1="95" y1="154" x2="95" y2="166"/><line x1="160" y1="154" x2="160" y2="166"/><line x1="275" y1="154" x2="275" y2="166"/><line x1="340" y1="150" x2="340" y2="170"/>
+    </g>
+    <g font-size="18" text-anchor="middle" fill="currentColor">
+      <text x="30" y="188">0</text><text x="95" y="188">1</text><text x="160" y="188">2</text><text x="218" y="188">…</text><text x="275" y="188" font-style="italic">n − 1</text><text x="340" y="188" font-style="italic">n</text>
+    </g>
+    <text x="185" y="216" text-anchor="middle" font-size="16" fill="var(--fg-muted)">eltelt évek</text>
+    <g fill="none" stroke-width="1.8">
+      <path d="M30,152 Q185,-30 337,150" stroke="var(--blue)"/>
+      <path d="M95,152 Q215,30 337,150" stroke="var(--green)"/>
+      <path d="M160,152 Q250,80 337,150" stroke="var(--orange)"/>
+      <path d="M275,152 Q305,115 337,150" stroke="var(--purple)"/>
+    </g>
+    <g font-size="19" font-weight="bold" text-anchor="middle" font-style="italic">
+      <text x="30" y="146" fill="var(--blue)">r</text><text x="95" y="146" fill="var(--green)">r</text><text x="160" y="146" fill="var(--orange)">r</text><text x="275" y="146" fill="var(--purple)">r</text>
+    </g>
+    <g font-size="19" text-anchor="start" font-style="italic">
+      <text x="364" y="38" fill="var(--blue)">r·qⁿ</text>
+      <text x="364" y="68" fill="var(--green)">r·qⁿ⁻¹</text>
+      <text x="364" y="98" fill="var(--orange)">r·qⁿ⁻²</text>
+      <text x="374" y="122" fill="var(--fg-muted)" font-style="normal">⋮</text>
+      <text x="364" y="152" fill="var(--purple)">r·q</text>
+    </g>
+    <path d="M358,20 h-6 v136 h6" fill="none" stroke="var(--fg-muted)" stroke-width="1.2"/>
+  </svg>
+  <figcaption>Az első befizetés $n$ évig, a második $n-1$ évig, …, az utolsó $1$ évig kamatozik. A futamidő végén ezek értéke egy mértani sorozat tagjai.</figcaption>
+</figure>
+
+<div class="box thm" data-title="a gyűjtőjáradék értéke">
+  <p>Ha $n$ éven át minden év <strong>elején</strong> $r$ forintot fizetünk be, és a számla évi $p\%$-os kamatos kamatot hoz ($q = 1 + \frac{p}{100}$), akkor az $n$-edik év végén a számlán
+  $$S = r q\cdot\frac{q^n - 1}{q - 1}$$
+  forint van. Ha a befizetések minden év <strong>végén</strong> történnek, akkor $S = r\cdot\dfrac{q^n - 1}{q - 1}$.</p>
+</div>
+<div class="box proof">
+  <p>A $k$-adik év elején befizetett $r$ forint a $k$-adik, $(k+1)$-edik, …, $n$-edik évben kamatozik, összesen $n - k + 1$ évig, így a kamatos kamat képlete szerint az $n$-edik év végére $r q^{n-k+1}$ lesz belőle. A befizetések értékét összeadva (az utolsótól az elsőig haladva):
+  $$S = rq + rq^2 + \ldots + rq^n.$$
+  Ez egy $rq$ első tagú, $q$ hányadosú mértani sorozat első $n$ tagjának összege, tehát $S = rq\cdot\frac{q^n - 1}{q - 1}$. Év végi befizetésnél minden összeg egy évvel kevesebbet kamatozik, így $S = r + rq + \ldots + rq^{n-1} = r\cdot\frac{q^n - 1}{q - 1}$.</p>
+</div>
+
+<div class="box example" data-title="megtakarítás $18$ évig">
+  <p>A bevezető példában $r = 100\,000$, $q = 1{,}04$, $n = 18$:
+  $$\begin{aligned} S &= 100\,000 \cdot 1{,}04 \cdot \frac{1{,}04^{18} - 1}{0{,}04} \\ &\approx 2\,667\,123 \text{ Ft}. \end{aligned}$$
+  A befizetett összeg $1\,800\,000$ Ft, a kamatok tehát kb. $867\,123$ Ft-ot tesznek ki. Ha a szülő az év <em>végén</em> fizetne, kb. $2\,564\,541$ Ft lenne a végösszeg – ha minden befizetés egy évvel később érkezik, az összesen kb. $102\,582$ Ft-ba (több mint $100\,000$ Ft-ba) kerül.</p>
+</div>
+
+<div class="box example" data-title="mekkora legyen a befizetés?">
+  <p>Mekkora összeget kell $10$ éven át minden év elején befizetni évi $5\%$-os kamat mellett, hogy a $10$. év végén $5\,000\,000$ Ft legyen a számlán?</p>
+  <p><em>Megoldás.</em> A képletből $r$-t fejezzük ki:
+  $$\begin{aligned} r &= \frac{S\,(q - 1)}{q\,(q^n - 1)} = \frac{5\,000\,000 \cdot 0{,}05}{1{,}05\cdot(1{,}05^{10} - 1)} \\ &\approx 378\,593 \text{ Ft}. \end{aligned}$$
+  <em>Mire figyeljünk?</em> Részeredményeket ne kerekítsünk durván! Ha $1{,}05^{10} \approx 1{,}63$-mal számolnánk ($1{,}6289$ helyett), az eredmény kb. $378\,000$ Ft lenne – pénzügyi számításban az ilyen eltérés már számít.</p>
+</div>
+
+<h2>Hiteltörlesztés: a törlesztőrészlet</h2>
+<p>Valaki $H$ forint hitelt vesz fel, amelyre a bank havi $i$ kamatot számol (például havi $1\%$ esetén $i = 0{,}01$; legyen $q = 1 + i$). A hitelt $n$ hónap alatt, minden hónap végén ugyanakkora $x$ összeggel, a <strong>törlesztőrészlettel</strong> kell visszafizetni. Mekkora legyen $x$?</p>
+<p>Kövessük a tartozást! Jelölje $H_k$ a tartozást a $k$-adik részlet befizetése után, $H_0 = H$. Minden hónapban először a kamatot írják hozzá a tartozáshoz, majd levonják a befizetett részletet:
+$$H_{k+1} = H_k \cdot q - x.$$</p>
+
+<div class="box thm" data-title="a tartozás alakulása">
+  <p>Minden $k \ge 0$ egészre
+  $$H_k = H q^k - x\cdot\frac{q^k - 1}{q - 1}.$$</p>
+</div>
+<div class="box proof">
+  <p>Teljes indukcióval. $k = 0$ esetén a jobb oldal $H - x \cdot 0 = H$. Ha az állítás $k$-ra igaz, akkor
+  $$\begin{aligned} H_{k+1} &= \left(Hq^k - x\cdot\frac{q^k - 1}{q - 1}\right)q - x \\ &= Hq^{k+1} - x\cdot\frac{q^{k+1} - q + (q - 1)}{q - 1} \\ &= Hq^{k+1} - x\cdot\frac{q^{k+1} - 1}{q - 1}, \end{aligned}$$
+  ami az állítás $k+1$-re.</p>
+</div>
+
+<p>A képlet jól értelmezhető: ha nem fizetnénk semmit, a tartozás $Hq^k$ lenne; ebből levonódik a befizetett részletek kamatokkal növelt értéke, ami – mint a gyűjtőjáradéknál – $x(1 + q + \ldots + q^{k-1})$. A hitel akkor fut ki pontosan az $n$-edik hónapban, ha $H_n = 0$:</p>
+
+<div class="box thm" data-title="a törlesztőrészlet">
+  <p>Egy $H$ összegű, havi $i$ kamatozású ($q = 1 + i$) hitel $n$ egyenlő havi részletben, minden hónap végén történő visszafizetésekor a törlesztőrészlet
+  $$x = \frac{H q^n (q - 1)}{q^n - 1}.$$</p>
+</div>
+<div class="box proof">
+  <p>A $H_n = 0$ feltétel a tartozás képlete szerint $Hq^n = x\cdot\frac{q^n - 1}{q - 1}$. Ebből $x$-et kifejezve kapjuk az állítást (a $q^n - 1$ nem $0$, mert $q \gt 1$).</p>
+</div>
+
+<div class="box note">
+  <p>A $Hq^n = x(1 + q + \ldots + q^{n-1})$ egyenlőséget úgy is olvashatjuk: <em>a hitel összege a futamidő végére kamatozva ugyanannyit ér, mint a befizetett részletek a futamidő végére kamatozva</em>. A bank szempontjából mindegy, hogy a $H$ forintot $n$ hónapra lekötötte volna, vagy a részleteket kapja meg és azokat kamatoztatja.</p>
+</div>
+
+<div class="box example" data-title="autóhitel $36$ hónapra">
+  <p>$2\,000\,000$ Ft hitelt veszünk fel havi $1\%$-os kamatra, $36$ hónapra. Mennyi a havi részlet, és mennyit fizetünk vissza összesen?</p>
+  <p><em>Megoldás.</em> $q = 1{,}01$, $n = 36$:
+  $$x = \frac{2\,000\,000 \cdot 1{,}01^{36}\cdot 0{,}01}{1{,}01^{36} - 1} \approx 66\,429 \text{ Ft}.$$
+  Összesen $36 \cdot 66\,428{,}62 \approx 2\,391\,430$ Ft-ot fizetünk vissza, vagyis a hitel kamata kb. $391\,430$ Ft.</p>
+</div>
+
+<div class="box example" data-title="hány hónap alatt fut ki?">
+  <p>$1\,000\,000$ Ft hitelt havi $1\%$-os kamattal havi $30\,000$ Ft-os részletekben törlesztünk. Hány hónapig kell fizetni?</p>
+  <p><em>Megoldás.</em> Azt a legkisebb $k$-t keressük, amelyre $H_k \le 0$:
+  $$1\,000\,000 \cdot 1{,}01^k - 30\,000\cdot\frac{1{,}01^k - 1}{0{,}01} \le 0.$$
+  Mivel $\frac{30\,000}{0{,}01} = 3\,000\,000$, a zárójelet felbontva és rendezve: $3\,000\,000 \le (3\,000\,000 - 1\,000\,000)\cdot 1{,}01^k$, azaz $1{,}01^k \ge 1{,}5$. Ebből
+  $$k \ge \frac{\lg 1{,}5}{\lg 1{,}01} \approx 40{,}75.$$
+  Tehát $40$ teljes részletet fizetünk, és a $41$. hónapban egy kisebb záró részlettel (kb. $22\,495$ Ft-tal) fut ki a hitel.</p>
+  <p><em>Mire figyeljünk?</em> A rendezésnél kihasználtuk, hogy $30\,000 \gt 1\,000\,000 \cdot 0{,}01 = 10\,000$, vagyis a részlet nagyobb az első havi kamatnál. Ha $x \le Hi$ volna, a tartozás sosem csökkenne – ezt mutatja a következő ábra is.</p>
+</div>
+
+<figure class="geo" data-bbox="-14,1800,64,-470" data-keepaspect="false" data-ratio="1.45" data-hint="Húzd a csúszkát: ez a havi törlesztőrészlet.">
+  <script type="text/geo">
+    const fx = {fixed: true, highlight: false};
+    const YM = 1700, H0 = 1000, I = 0.01;
+    const ln = {...fx, strokeColor: C.gray, strokeOpacity: 0.25, strokeWidth: 1};
+    const lb = {...fx, fontSize: 11, anchorY: 'middle', strokeColor: C.muted};
+    for (let i = 12; i <= 60; i += 12) {
+      b.create('segment', [[i, 0], [i, YM]], ln);
+      if (i < 60) b.create('text', [i, -70, String(i)], {...lb, anchorX: 'middle'});
+    }
+    for (let j = 500; j <= 1500; j += 500) {
+      b.create('segment', [[0, j], [61, j]], ln);
+      b.create('text', [-1, j, String(j).replace('1000', '1 000').replace('1500', '1 500')], {...lb, anchorX: 'right'});
+    }
+    b.create('text', [-1, 0, '0'], {...lb, anchorX: 'right'});
+    b.create('text', [1.2, 1745, 'tartozás (ezer Ft)'], {...lb, anchorX: 'left'});
+    b.create('text', [63, -150, 'hónap'], {...lb, anchorX: 'right'});
+    b.create('arrow', [[0, 0], [63, 0]], {...fx, strokeColor: C.muted, strokeWidth: 1.5});
+    b.create('arrow', [[0, 0], [0, YM + 60]], {...fx, strokeColor: C.muted, strokeWidth: 1.5});
+    b.create('segment', [[0, H0], [61, H0]], {...fx, strokeColor: C.gray, strokeWidth: 1.2, dash: 2});
+    const sx = b.create('slider', [[22, -320], [61, -320], [5, 30, 60]], {name: '', snapWidth: 1, withTicks: false, withLabel: false});
+    const X = () => Math.round(sx.Value());
+    const bal = (k) => { const q = 1 + I; return H0 * Math.pow(q, k) - X() * (Math.pow(q, k) - 1) / I; };
+    const ft = (v) => Math.round(v).toLocaleString('hu-HU');
+    b.create('text', [-13.5, -320, () => 'x = ' + ft(X() * 1000) + ' Ft'], {...fx, fontSize: 14, anchorY: 'middle', strokeColor: C.fg});
+    for (let k = 0; k <= 60; k++) {
+      b.create('point', [k, () => { const v = bal(k); if (v > YM) return NaN; if (v > 0) return v; return (k > 0 && bal(k - 1) > 0) ? 0 : NaN; }], {...fx, name: '', size: 2.5, strokeColor: C.blue, fillColor: C.blue});
+    }
+    const fig = b.containerObj.closest('figure');
+    let panel = fig.querySelector('.fv-panel');
+    if (!panel) { panel = document.createElement('div'); panel.className = 'fv-panel'; panel.setAttribute('aria-live', 'polite'); b.containerObj.after(panel); }
+    panel.style.cssText = 'margin:.5rem auto .2rem;max-width:34rem;text-align:left;line-height:1.55;font-variant-numeric:tabular-nums;';
+    const render = () => {
+      const x = X() * 1000, H = 1000000;
+      if (x <= H * I) {
+        panel.innerHTML = '<div>Az első havi kamat ' + ft(H * I) + ' Ft. A ' + ft(x) + ' Ft-os részlet ' + (x < H * I ? '<strong>kisebb ennél</strong>: a tartozás minden hónapban <strong>nő</strong>, a hitel sosem fut ki.' : 'éppen a kamatot fedezi: a tartozás <strong>sosem csökken</strong>.') + '</div>';
+        return;
+      }
+      let h = H, k = 0, last = 0;
+      while (h > 1e-6 && k < 1000) { const due = h * (1 + I); if (due <= x) { last = due; h = 0; } else { h = due - x; } k++; }
+      const total = (k - 1) * x + last;
+      panel.innerHTML = '<div>A hitel <strong>' + k + ' hónap</strong> alatt fut ki; ' + (Math.abs(last - x) < 0.5 ? 'az utolsó részlet is teljes.' : 'az utolsó részlet ≈ ' + ft(last) + ' Ft.') + '</div>' +
+        '<div style="color:' + C.muted + '">Összesen ≈ ' + ft(total) + ' Ft-ot fizetünk vissza, ebből a kamat ≈ ' + ft(total - H) + ' Ft.' + (k > 60 ? ' (Az ábra csak az első 60 hónapot mutatja.)' : '') + '</div>';
+    };
+    render();
+    b.on('update', render);
+  </script>
+  <figcaption>Egy $1\,000\,000$ Ft-os, havi $1\%$-os kamatozású hitel tartozása hónapról hónapra (ezer forintban), a havi részlet függvényében. A szaggatott vonal a felvett összeg. Ha a részlet $10\,000$ Ft vagy kevesebb, a tartozás nem csökken; nagyobb részletnél egyre gyorsabban fogy, mert a csökkenő tartozás után egyre kevesebb a kamat. ($36$ hónapos futamidőhöz a képlet szerint kb. $33\,214$ Ft-os részlet kell.)</figcaption>
+</figure>
+
+<h2>Vegyes kidolgozott példa</h2>
+<div class="box example" data-title="melyik ajánlat jobb?">
+  <p>Egy betétre $10$ évre két bank tesz ajánlatot. <strong>A)</strong> évi $5\%$, évenkénti tőkésítéssel; <strong>B)</strong> évi $4{,}9\%$, de havonta tőkésítve (havonta $\frac{4{,}9}{12}\%$). Melyik a jobb?</p>
+  <p><em>Megoldás.</em> A két kamattényező $10$ évre:
+  $$\begin{aligned} \text{A)}&\quad 1{,}05^{10} \approx 1{,}6289, \\ \text{B)}&\quad \left(1 + \tfrac{0{,}049}{12}\right)^{120} \approx 1{,}6307. \end{aligned}$$
+  A B) ajánlat egy hajszállal jobb. Ennek oka a tényleges éves kamatláb: $\left(1 + \frac{0{,}049}{12}\right)^{12} \approx 1{,}0501$, vagyis a B) ajánlat valójában évi kb. $5{,}01\%$-ot fizet.</p>
+  <p><em>Miért jó ez a módszer?</em> Két kamatozási módot mindig úgy hasonlítunk össze, hogy <em>ugyanarra az időszakra</em> (itt: egy évre vagy tíz évre) számoljuk ki a teljes szorzót – a hirdetett kamatlábak közvetlenül nem hasonlíthatók össze.</p>
+</div>
+
+<h2>Gyakori hibák</h2>
+<div class="box warn">
+  <ul>
+    <li><strong>Eggyel elcsúszott kitevő.</strong> Az $n$-edik tag $a_1 q^{n-1}$, nem $a_1 q^n$. A kamatos kamatnál viszont $t_n = tq^n$, mert ott a sorozat a $t_0 = t$ taggal indul. Mindig gondold végig: hány szorzás történt?</li>
+    <li><strong>Az összegképlet $q = 1$ esetén nem alkalmazható</strong> (a nevező $0$); ekkor $S_n = na_1$.</li>
+    <li><strong>$1{,}05^n \ne 1 + 0{,}05n$.</strong> A kamatos kamat nem „$n$-szer $5\%$”: $10$ év alatt nem $50\%$-kal, hanem kb. $62{,}9\%$-kal nő a betét.</li>
+    <li><strong>Osztás negatív logaritmussal.</strong> $0 \lt q \lt 1$ esetén $\lg q \lt 0$, ezért $n \lg q \lt \lg b$-ből $n \gt \frac{\lg b}{\lg q}$ lesz – a reláció megfordul.</li>
+    <li><strong>A kerekítés iránya.</strong> Ha $n \ge 14{,}21$ és $n$ egész, akkor $n = 15$, nem $14$: a „legalább kétszeres” feltétel a $14$. év végén még nem teljesül.</li>
+    <li><strong>Év eleji vagy év végi befizetés?</strong> A gyűjtőjáradéknál ez egy $q$-szoros különbséget jelent. Olvasd el figyelmesen a szöveget, és ha kell, rajzolj időtengelyt!</li>
+    <li><strong>Mértani közép negatív tagokkal.</strong> Az $y = \sqrt{xz}$ alak csak pozitív tagokra igaz; általában $y^2 = xz$.</li>
+    <li><strong>Durva kerekítés közben.</strong> Pénzügyi számításban a $q^n$ értéket ne kerekítsd két tizedesjegyre – a hiba nagy összegeknél ezres nagyságrendű lehet.</li>
+  </ul>
+</div>
+
+<h2>Feladatok</h2>
+
+<div class="exercise" data-difficulty="1">
+  <p>Egy mértani sorozat első tagja $5$, hányadosa $3$. Mennyi a hatodik tagja?</p>
+  <div class="check" data-answer="1215" data-label="$a_6=$"></div>
+  <details class="solution"><p>$a_6 = a_1 q^5 = 5 \cdot 3^5 = 5 \cdot 243 = 1215$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="1">
+  <p>Melyik sorozat mértani sorozat (az első négy tag alapján, a szabályt folytatva)? Több helyes válasz is lehet.</p>
+  <ul class="mc">
+    <li data-correct>$3,\ 6,\ 12,\ 24,\ \ldots$</li>
+    <li>$1,\ 4,\ 9,\ 16,\ \ldots$</li>
+    <li data-correct>$5,\ -5,\ 5,\ -5,\ \ldots$</li>
+    <li>$0,\ 0,\ 0,\ 0,\ \ldots$</li>
+    <li data-correct>$\frac12,\ \frac14,\ \frac18,\ \frac1{16},\ \ldots$</li>
+    <li>$2,\ 4,\ 8,\ 14,\ \ldots$</li>
+  </ul>
+  <details class="solution"><p>Az első sorozat hányadosa $2$, a harmadiké $-1$, az ötödiké $\frac12$. A négyzetszámoknál $\frac41 \ne \frac94$; a csupa $0$ sorozat a definíció szerint nem mértani (a tagok nem lehetnek nullák); az utolsónál $\frac42 = \frac84 = 2$, de $\frac{14}{8} \ne 2$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="1">
+  <p>Melyik állítás igaz az $a_n = -3\cdot\left(\frac12\right)^{n-1}$ sorozatra? Több helyes válasz is lehet.</p>
+  <ul class="mc">
+    <li data-correct>A sorozat szigorúan monoton növő.</li>
+    <li>A sorozat szigorúan monoton csökkenő.</li>
+    <li data-correct>A sorozat korlátos.</li>
+    <li data-correct>A sorozat minden tagja negatív.</li>
+  </ul>
+  <details class="solution"><p>$a_1 = -3 \lt 0$ és $0 \lt q = \frac12 \lt 1$, így a tétel szerint a sorozat szigorúan növő: $a_{n+1} - a_n = a_1q^{n-1}(q-1) = -3\cdot\left(\frac12\right)^{n-1}\cdot\left(-\frac12\right) \gt 0$. A tagok: $-3,\ -1{,}5,\ -0{,}75,\ \ldots$; mindegyik negatív, és $-3 \le a_n \lt 0$, tehát a sorozat korlátos.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="1">
+  <p>Egy mértani sorozat második tagja $6$, ötödik tagja $162$. Mennyi az első hat tag összege?</p>
+  <div class="check" data-answer="728" data-label="$S_6=$"></div>
+  <details class="solution"><p>$a_5 = a_2 q^3$, így $q^3 = \frac{162}{6} = 27$, $q = 3$, és $a_1 = \frac{a_2}{q} = 2$. Ezért $S_6 = 2\cdot\frac{3^6 - 1}{3 - 1} = 729 - 1 = 728$. (A sorozat: $2,\ 6,\ 18,\ 54,\ 162,\ 486$.)</p></details>
+</div>
+
+<div class="exercise" data-difficulty="1" data-tag="szöveges">
+  <p>$500\,000$ Ft-ot helyezünk el $8$ évre évi $3\%$-os kamatos kamatra, évenkénti tőkésítéssel. Mennyi lesz a betét értéke (forintra kerekítve)?</p>
+  <div class="check" data-answer="633385" data-tol="1e-5" data-unit="Ft"></div>
+  <details class="solution"><p>$t_8 = 500\,000 \cdot 1{,}03^8 \approx 500\,000 \cdot 1{,}26677 \approx 633\,385$ Ft. (Egyszerű kamattal $500\,000 \cdot 1{,}24 = 620\,000$ Ft lenne.)</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Határozd meg $x$ értékét úgy, hogy az $x$, $x + 2$, $x + 5$ számok ebben a sorrendben egy mértani sorozat egymást követő tagjai legyenek! Mennyi ekkor a hányados?</p>
+  <div class="check" data-answer="4" data-label="$x=$"></div>
+  <details class="hint"><p>Használd a mértani közép tulajdonságot négyzetes alakban!</p></details>
+  <details class="solution"><p>A feltétel: $(x + 2)^2 = x(x + 5)$, azaz $x^2 + 4x + 4 = x^2 + 5x$, amiből $x = 4$. A számok $4,\ 6,\ 9$ – egyik sem $0$ –, a hányados $q = \frac64 = \frac32$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Egy sorozat első $n$ tagjának összege minden pozitív egész $n$-re $S_n = 5\cdot(3^n - 1)$. Bizonyítsd be, hogy a sorozat mértani, és add meg a negyedik tagját!</p>
+  <div class="check" data-answer="270" data-label="$a_4=$"></div>
+  <details class="hint"><p>$a_n = S_n - S_{n-1}$, ha $n \ge 2$.</p></details>
+  <details class="solution"><p>$a_1 = S_1 = 5 \cdot 2 = 10$. Ha $n \ge 2$, akkor
+  $$\begin{aligned} a_n &= S_n - S_{n-1} = 5\cdot(3^n - 3^{n-1}) \\ &= 5 \cdot 3^{n-1}\cdot 2 = 10\cdot 3^{n-1}, \end{aligned}$$
+  és ez a képlet $n = 1$-re is $10$-et ad. Tehát $a_n = 10\cdot 3^{n-1}$ minden $n$-re: mértani sorozat, $a_1 = 10$, $q = 3$. A negyedik tag $a_4 = 10 \cdot 27 = 270$. (Ellenőrzés: $S_4 = 5 \cdot 80 = 400 = 10 + 30 + 90 + 270$.)</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="szöveges">
+  <p>Hány teljes év alatt lesz egy évi $4{,}5\%$-os kamatos kamatra elhelyezett betét értéke először legalább háromszorosa az eredetinek?</p>
+  <div class="check" data-answer="25" data-unit="év"></div>
+  <details class="solution"><p>Mivel $1{,}045 \gt 1$, a reláció nem fordul meg:
+  $$1{,}045^n \ge 3 \iff n \ge \frac{\lg 3}{\lg 1{,}045} \approx 24{,}96.$$ A legkisebb egész megoldás $n = 25$. Ellenőrzés: $1{,}045^{24} \approx 2{,}876$, $1{,}045^{25} \approx 3{,}005$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="szöveges">
+  <p>Egy most $6\,000\,000$ Ft értékű autó értéke évente $12\%$-kal csökken. Mennyit ér $5$ év múlva? Hány év múlva ér először $2\,000\,000$ Ft-nál kevesebbet?</p>
+  <div class="check" data-answer="9" data-unit="év" data-label="a második kérdésre:"></div>
+  <details class="solution"><p>$5$ év múlva: $6\,000\,000 \cdot 0{,}88^5 \approx 3\,166\,392$ Ft.</p>
+  <p>A feltétel: $6\,000\,000 \cdot 0{,}88^n \lt 2\,000\,000$, azaz $0{,}88^n \lt \frac13$. Mindkét oldal tízes alapú logaritmusát véve: $n \lg 0{,}88 \lt \lg\frac13$. Mivel $\lg 0{,}88 \lt 0$, az osztásnál a reláció megfordul:
+  $$n \gt \frac{\lg (1/3)}{\lg 0{,}88} \approx 8{,}59.$$
+  Tehát a $9$. év végén ér először $2$ millió forintnál kevesebbet ($0{,}88^9 \approx 0{,}316 \lt \frac13$, de $0{,}88^8 \approx 0{,}360$).</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Egy bank havi $1\%$-os kamatot számol, havi tőkésítéssel. Hány százalék a tényleges éves kamatláb (két tizedesjegyre)?</p>
+  <div class="check" data-answer="12.68" data-tol="2e-3" data-unit="%"></div>
+  <details class="solution"><p>Egy év alatt a tőke $1{,}01^{12} \approx 1{,}126825$-szörösére nő, tehát a tényleges éves kamatláb kb. $12{,}68\%$ – több, mint a „havi $1\%$ $\cdot\, 12$” alapján várható $12\%$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Legalább hány tagját kell összeadni a $3 + 6 + 12 + 24 + \ldots$ sorozatnak, hogy az összeg meghaladja az egymilliót?</p>
+  <div class="check" data-answer="19" data-label="$n=$"></div>
+  <details class="solution"><p>$S_n = 3\cdot\frac{2^n - 1}{2 - 1} = 3(2^n - 1)$. A feltétel: $3(2^n - 1) \gt 10^6$, azaz $2^n \gt \frac{10^6}{3} + 1 \approx 333\,334{,}3$. Mivel $2^{18} = 262\,144$ és $2^{19} = 524\,288$, a legkisebb jó érték $n = 19$. (Logaritmussal: $n \gt \frac{\lg 333\,334{,}3}{\lg 2} \approx 18{,}35$.)</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="szöveges">
+  <p>Valaki $10$ éven át minden év elején $200\,000$ Ft-ot fizet be egy évi $5\%$-os kamatos kamatot adó számlára. Mennyi pénz lesz a számlán a $10$. év végén (forintra kerekítve)?</p>
+  <div class="check" data-answer="2641357" data-tol="1e-5" data-unit="Ft"></div>
+  <details class="solution"><p>Gyűjtőjáradék, év eleji befizetéssel: $r = 200\,000$, $q = 1{,}05$, $n = 10$:
+  $$\begin{aligned} S &= 200\,000\cdot 1{,}05\cdot\frac{1{,}05^{10} - 1}{0{,}05} \\ &\approx 2\,641\,357 \text{ Ft}. \end{aligned}$$
+  A befizetések összege $2\,000\,000$ Ft, a kamat tehát kb. $641\,357$ Ft.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="szöveges">
+  <p>$3\,000\,000$ Ft hitelt havi $0{,}8\%$-os kamatra, $48$ hónapra veszünk fel, egyenlő havi részletekkel (minden hónap végén). Mennyi a havi törlesztőrészlet (forintra kerekítve), és mennyit fizetünk vissza összesen?</p>
+  <div class="check" data-answer="75513" data-tol="1e-5" data-unit="Ft" data-label="havi részlet:"></div>
+  <details class="solution"><p>$q = 1{,}008$, $n = 48$:
+  $$\begin{aligned} x &= \frac{3\,000\,000 \cdot 1{,}008^{48}\cdot 0{,}008}{1{,}008^{48} - 1} \\ &\approx 75\,513 \text{ Ft}. \end{aligned}$$
+  Összesen $48 \cdot 75\,512{,}75 \approx 3\,624\,612$ Ft-ot fizetünk vissza, ebből a kamat kb. $624\,612$ Ft.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="bizonyítás">
+  <p>Legyen $(a_n)$ mértani sorozat $a_1$ első taggal és $q$ hányadossal, és $P_n = a_1 \cdot a_2 \cdot \ldots \cdot a_n$ az első $n$ tag szorzata. Bizonyítsd be, hogy
+  $$P_n = a_1^n\, q^{\frac{n(n-1)}{2}}, \qquad\text{és}\qquad P_n^2 = (a_1 a_n)^n.$$
+  Ellenőrizd a második összefüggést a $2,\ 6,\ 18,\ 54$ sorozaton!</p>
+  <details class="hint"><p>A szorzatban a $q$ kitevői: $0 + 1 + 2 + \ldots + (n-1)$. Ezt Gauss ötletével összegezheted.</p></details>
+  <details class="solution"><p>Az $n$-edik tag képlete szerint
+  $$\begin{aligned} P_n &= a_1 \cdot a_1q \cdot a_1q^2 \cdots a_1q^{n-1} \\ &= a_1^n\, q^{0 + 1 + \ldots + (n-1)}. \end{aligned}$$
+  A kitevőben $0 + 1 + \ldots + (n-1) = \frac{(n-1)n}{2}$ (Gauss összegzési ötlete: az összeget visszafelé is felírva és a két sort összeadva $n$ darab $(n-1)$-et kapunk, ami az összeg kétszerese). Ezzel az első állítás kész.</p>
+  <p>A második: $P_n^2 = a_1^{2n} q^{n(n-1)} = \big(a_1 \cdot a_1 q^{n-1}\big)^n = (a_1 a_n)^n$.</p>
+  <p>Ellenőrzés: $P_4 = 2 \cdot 6 \cdot 18 \cdot 54 = 11\,664$, és $(a_1a_4)^4 = 108^4$; ennek négyzetgyöke $108^2 = 11\,664$. ✓ (Pozitív tagok esetén tehát $P_n = \sqrt{(a_1a_n)^n}$: a szorzat az első és utolsó tag szorzatából kiszámolható – a mértani közép tulajdonság „szorzatos” változata.)</p></details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="bizonyítás">
+  <p>Legyen $(a_n)$ mértani sorozat $q$ hányadossal, és jelölje $S_k$ az első $k$ tag összegét. Bizonyítsd be, hogy
+  $$\begin{aligned} S_{2n} - S_n &= q^n \cdot S_n, \\ S_{3n} - S_{2n} &= q^n\,(S_{2n} - S_n), \end{aligned}$$
+  tehát ha $S_n \ne 0$, akkor $S_n$, $S_{2n} - S_n$, $S_{3n} - S_{2n}$ egy $q^n$ hányadosú mértani sorozat egymást követő tagjai. Alkalmazás: ha egy mértani sorozatra $S_n = 10$ és $S_{2n} = 30$, mennyi $S_{3n}$?</p>
+  <div class="check" data-answer="70" data-label="$S_{3n}=$"></div>
+  <details class="solution"><p>$S_{2n} - S_n = a_{n+1} + a_{n+2} + \ldots + a_{2n}$. Mivel $a_{n+j} = a_j q^n$ (a $j$-edik tagtól $n$ lépés a $(n+j)$-edikig), ez az összeg
+  $$q^n(a_1 + a_2 + \ldots + a_n) = q^n S_n.$$
+  Ugyanígy $S_{3n} - S_{2n} = a_{2n+1} + \ldots + a_{3n} = q^n(a_{n+1} + \ldots + a_{2n}) = q^n(S_{2n} - S_n)$. Ha $S_n \ne 0$, akkor (mivel $q^n \ne 0$) a három szám egyike sem $0$, és mindegyik az előző $q^n$-szerese, tehát mértani sorozatot alkotnak.</p>
+  <p>Alkalmazás: $S_{2n} - S_n = 20$, így $q^n = \frac{20}{10} = 2$, és $S_{3n} - S_{2n} = 2 \cdot 20 = 40$. Tehát $S_{3n} = 30 + 40 = 70$. (Érdemes észrevenni: sem $a_1$-et, sem $q$-t, sem $n$-et nem kellett meghatározni.)</p></details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="érettségi-típus">
+  <p>Mekkora összeget kell ma egyszerre befizetni egy évi $4\%$-os kamatos kamatot adó számlára ahhoz, hogy ezután $20$ éven át minden év végén $1\,000\,000$ Ft-ot vehessünk fel, és a $20$. felvétel után a számla éppen kiürüljön? (Forintra kerekítve.)</p>
+  <div class="check" data-answer="13590326" data-tol="1e-5" data-unit="Ft"></div>
+  <details class="hint"><p>A bank szempontjából ez egy hitel: a befizetett összeget „törleszti” évi $1\,000\,000$ Ft-os részletekben.</p></details>
+  <details class="solution"><p>Jelölje $A$ a befizetett összeget, $A_k$ a számla egyenlegét a $k$-adik felvétel után. Ekkor $A_{k+1} = A_k \cdot 1{,}04 - 1\,000\,000$, pontosan úgy, mint a hiteltartozásnál. A tartozás képlete szerint
+  $$A_{20} = A\cdot 1{,}04^{20} - 10^6\cdot\frac{1{,}04^{20} - 1}{0{,}04} = 0,$$
+  amiből
+  $$\begin{aligned} A &= \frac{10^6\cdot(1{,}04^{20} - 1)}{0{,}04 \cdot 1{,}04^{20}} \\ &\approx 13\,590\,326 \text{ Ft}. \end{aligned}$$
+  Tehát kb. $13{,}6$ millió forint befizetésével $20$ millió forintot vehetünk fel – a különbséget a még bent lévő pénz kamatai fedezik.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="bizonyítás">
+  <p>Egy $H$ összegű, havi $i$ kamatozású ($q = 1 + i$) hitelt $n$ hónap alatt egyenlő, $x$ összegű részletekben fizetünk vissza. Minden részlet két részből áll: az előző havi tartozás kamatából ($i H_{k-1}$) és a <em>tőketörlesztésből</em>, $T_k = x - iH_{k-1}$, ami a tartozást ténylegesen csökkenti.</p>
+  <ol>
+    <li>Bizonyítsd be, hogy a $T_1, T_2, \ldots, T_n$ tőketörlesztések egy $q$ hányadosú mértani sorozatot alkotnak!</li>
+    <li>Ebből a $T_1 + T_2 + \ldots + T_n = H$ összefüggés felhasználásával vezesd le újra a törlesztőrészlet képletét!</li>
+    <li>A $2\,000\,000$ Ft-os, havi $1\%$-os, $36$ hónapos hitelnél (havi részlet $\approx 66\,428{,}62$ Ft) mekkora a $13.$ részlet tőketörlesztő része (forintra kerekítve)?</li>
+  </ol>
+  <div class="check" data-answer="52317" data-tol="1e-5" data-unit="Ft" data-label="$T_{13}\approx$"></div>
+  <details class="hint"><p>Írd fel $T_{k+1}$-et a $H_k = H_{k-1}q - x$ összefüggés segítségével!</p></details>
+  <details class="solution"><p><strong>1.</strong> $H_k = H_{k-1}q - x$ miatt
+  $$\begin{aligned} T_{k+1} &= x - iH_k = x - i(H_{k-1}q - x) \\ &= x(1 + i) - iqH_{k-1} \\ &= q\,(x - iH_{k-1}) = q\,T_k. \end{aligned}$$
+  Tehát minden tőketörlesztés az előző $q$-szorosa ($T_1 = x - iH \gt 0$, különben a hitel nem fogyna), azaz $T_k = T_1 q^{k-1}$: a tőkerész hónapról hónapra nő, a kamatrész csökken.</p>
+  <p><strong>2.</strong> A tőketörlesztések együtt éppen a felvett összeget fizetik vissza: $T_1 + \ldots + T_n = H$. Az összegképlettel
+  $$(x - iH)\cdot\frac{q^n - 1}{q - 1} = H.$$
+  Mivel $q - 1 = i$: $x - iH = \frac{iH}{q^n - 1}$, így $x = iH\left(1 + \frac{1}{q^n - 1}\right) = \frac{iHq^n}{q^n - 1}$ – ez megegyezik a korábban kapott $x = \frac{Hq^n(q-1)}{q^n - 1}$ képlettel.</p>
+  <p><strong>3.</strong> $T_1 = 66\,428{,}62 - 0{,}01\cdot 2\,000\,000 = 46\,428{,}62$ Ft, így $T_{13} = T_1 \cdot 1{,}01^{12} \approx 52\,317$ Ft. (A $13.$ részletben tehát csak kb. $14\,112$ Ft a kamat.)</p></details>
+</div>
+
+<div class="box summary">
+  <ul>
+    <li><strong>Mértani sorozat:</strong> nem nulla tagok, $a_{n+1} = a_n q$; a $q$ hányados (kvóciens). Az $n$-edik tag: $a_n = a_1q^{n-1}$, illetve $a_n = a_kq^{n-k}$.</li>
+    <li><strong>Viselkedés:</strong> $q \gt 1$ esetén szigorúan monoton és nem korlátos, $0 \lt q \lt 1$ esetén szigorúan monoton és korlátos (az irány $a_1$ előjelétől függ), $q = 1$ esetén állandó, $q \lt 0$ esetén váltakozó előjelű.</li>
+    <li><strong>Mértani közép tulajdonság:</strong> $a_n^2 = a_{n-1}a_{n+1}$; pozitív tagoknál $a_n = \sqrt{a_{n-1}a_{n+1}}$. Megfordítva, ez a feltétel jellemzi a mértani sorozatot.</li>
+    <li><strong>Összegképlet</strong> ($qS_n - S_n$ ötlettel): $S_n = a_1\frac{q^n - 1}{q - 1}$, ha $q \ne 1$; $S_n = na_1$, ha $q = 1$.</li>
+    <li><strong>Kamatos kamat:</strong> $t_n = t\left(1 + \frac{p}{100}\right)^n$; mindig legalább annyi, mint az egyszerű kamat (Bernoulli). Duplázódás: $n \ge \frac{\lg 2}{\lg q}$ – a legkisebb ilyen egész.</li>
+    <li><strong>Gyűjtőjáradék</strong> (év eleji befizetés): $S = rq\frac{q^n - 1}{q - 1}$; év végi befizetésnél $S = r\frac{q^n - 1}{q - 1}$.</li>
+    <li><strong>Törlesztőrészlet:</strong> $x = \frac{Hq^n(q-1)}{q^n - 1}$; a tartozás $H_k = Hq^k - x\frac{q^k - 1}{q - 1}$. A részletnek nagyobbnak kell lennie az első havi kamatnál.</li>
+  </ul>
+</div>
+
+</main>
+</body>
+</html>

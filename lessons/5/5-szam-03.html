@@ -1,0 +1,765 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Komplex számok trigonometrikus alakja</title>
+<link rel="stylesheet" href="../../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../vendor/jsxgraph/jsxgraph.css">
+<link rel="stylesheet" href="../../assets/css/main.css">
+<script defer src="../../vendor/katex/katex.min.js"></script>
+<script defer src="../../vendor/katex/contrib/auto-render.min.js"></script>
+<script defer src="../../vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../../curriculum/curriculum.js"></script>
+<script defer src="../../assets/js/app.js"></script>
+</head>
+<body data-lesson="5-szam-03">
+<main class="lesson">
+
+<h1>Komplex számok trigonometrikus alakja</h1>
+<p class="lead">Egy komplex számot nemcsak a valós és a képzetes részével adhatunk meg, hanem a hosszával és az irányszögével is. Ebben az alakban a szorzás meglepően egyszerű: a hosszak összeszorzódnak, a szögek összeadódnak – a szorzás tehát forgatás és nyújtás. Ebből kapjuk a Moivre-képletet a hatványozásra és egy teljes leírást arról, hogyan lehet egy komplex számból $n$-edik gyököt vonni.</p>
+
+<h2>Miért érdekes?</h2>
+<p>Számoljuk ki $1+i$ néhány hatványát algebrai alakban:
+$$\begin{aligned}
+(1+i)^2 &= 1 + 2i + i^2 = 2i,\\
+(1+i)^3 &= 2i\,(1+i) = -2 + 2i,\\
+(1+i)^4 &= (2i)^2 = -4.
+\end{aligned}$$
+Ha ezeket a pontokat a Gauss-számsíkon ábrázoljuk, szabályosság látszik: az $1+i$, a $2i$, a $-2+2i$ és a $-4$ az origó körül egyre távolabb van, és mindegyik pont $45^\circ$-kal „továbbfordult” az előzőhöz képest. Vajon mennyi $(1+i)^{20}$? Algebrai alakban hosszadalmas volna kiszámolni – de ha megértjük, hogy a szorzás mit csinál a <em>szögekkel</em> és a <em>hosszakkal</em>, akkor néhány sorban megkapjuk.</p>
+<p>A másik kérdés a gyökvonás. A $z^2 = -1$ egyenletnek két megoldása van, $i$ és $-i$. Hány megoldása van a $z^3 = 8i$ vagy a $z^5 = 1$ egyenletnek, és hogyan találjuk meg őket? Ebben a leckében kiderül, hogy a válasz mindig ugyanaz a szép geometriai alakzat: egy origó középpontú <em>szabályos sokszög</em> csúcsai.</p>
+
+<figure class="svg small">
+  <svg viewBox="0 0 260 250" role="img" aria-label="A z, iz, −z, −iz pontok egy origó középpontú négyzet csúcsai">
+    <line x1="20" y1="130" x2="245" y2="130" stroke="var(--fg-muted)" stroke-width="1.3"/>
+    <line x1="130" y1="240" x2="130" y2="15" stroke="var(--fg-muted)" stroke-width="1.3"/>
+    <polygon points="245,130 237,126 237,134" fill="var(--fg-muted)"/>
+    <polygon points="130,15 126,23 134,23" fill="var(--fg-muted)"/>
+    <text x="232" y="148" font-size="13" fill="var(--fg-muted)">Re</text>
+    <text x="137" y="25" font-size="13" fill="var(--fg-muted)">Im</text>
+    <polygon points="210,90 90,50 50,170 170,210" fill="var(--def-soft)" stroke="var(--fg-muted)" stroke-width="1" stroke-dasharray="4 3"/>
+    <line x1="130" y1="130" x2="210" y2="90" stroke="var(--blue)" stroke-width="2.5"/>
+    <line x1="130" y1="130" x2="90" y2="50" stroke="var(--red)" stroke-width="2.5"/>
+    <line x1="130" y1="130" x2="50" y2="170" stroke="var(--green)" stroke-width="2.5"/>
+    <line x1="130" y1="130" x2="170" y2="210" stroke="var(--purple)" stroke-width="2.5"/>
+    <circle cx="210" cy="90" r="4" fill="var(--blue)"/>
+    <circle cx="90" cy="50" r="4" fill="var(--red)"/>
+    <circle cx="50" cy="170" r="4" fill="var(--green)"/>
+    <circle cx="170" cy="210" r="4" fill="var(--purple)"/>
+    <path d="M 155.4 117.3 A 28 28 0 0 0 117.5 105" fill="none" stroke="currentColor" stroke-width="1.3"/>
+    <text x="134" y="94" font-size="13" fill="currentColor">90°</text>
+    <text x="216" y="86" font-size="16" fill="var(--blue)" font-style="italic">z</text>
+    <text x="70" y="44" font-size="16" fill="var(--red)" font-style="italic">iz</text>
+    <text x="22" y="182" font-size="16" fill="var(--green)" font-style="italic">−z</text>
+    <text x="176" y="228" font-size="16" fill="var(--purple)" font-style="italic">−iz</text>
+  </svg>
+  <figcaption>Ha $z = a + bi$, akkor $iz = -b + ai$: az $(a;\,b)$ pontból a $(-b;\,a)$ pont lesz, ami éppen az origó körüli $+90^\circ$-os elforgatottja. Az $i$-vel való szorzás tehát negyedfordulat.</figcaption>
+</figure>
+
+<h2>Amire építünk</h2>
+<p>A <a href="5-szam-02.html">komplex számokról szóló leckéből</a> tudjuk, hogy a $z = a + bi$ komplex számot ($a, b \in \R$) a Gauss-számsík $(a;\,b)$ pontjával, illetve az origóból ebbe a pontba mutató vektorral ábrázoljuk. Ennek a vektornak a hossza a szám <strong>abszolút értéke</strong>:
+$$|z| = \sqrt{a^2 + b^2},$$
+a $z$ <strong>konjugáltja</strong> $\bar z = a - bi$ (a valós tengelyre vett tükörkép), és $z\cdot\bar z = |z|^2$. Két komplex szám összeadása a vektorok összeadása, vagyis a $w \mapsto w + c$ hozzárendelés a sík $c$ vektorral való eltolása.</p>
+<p>A trigonometriából pedig ezt használjuk: ha az origóból induló, $r$ hosszú vektor a valós tengely pozitív felével $\varphi$ forgásszöget zár be, akkor a végpontjának koordinátái
+$$(r\cos\varphi;\ r\sin\varphi).$$
+Ez minden forgásszögre igaz, tompa, negatív és $360^\circ$-nál nagyobb szögre is. Szükségünk lesz még a <a href="5-algebra-04.html">trigonometrikus azonosságok</a> közül az addíciós tételekre, és a bizonyításokban a <a href="../4/4-logika-04.html">teljes indukcióra</a>. A szögeket általában fokban adjuk meg, de minden képlet ugyanígy érvényes ívmértékben is ($360^\circ = 2\pi$).</p>
+
+<h2>A trigonometrikus alak</h2>
+
+<h3>Hossz és szög</h3>
+<p>Egy nem nulla komplex számot a síkon két adat egyértelműen meghatároz: mennyire van messze az origótól, és milyen irányban. A távolság az abszolút érték, az irány pedig egy szög.</p>
+
+<div class="box def" data-title="argumentum">
+  <p>Legyen $z \ne 0$ komplex szám. A $z$ <strong>argumentuma</strong> az a $\varphi$ forgásszög, amellyel a valós tengely pozitív felét az origó körül elforgatva a $z$-be mutató vektor irányába jutunk. Jele: $\arg z$.</p>
+  <p>Ez a szög csak a teljes fordulatok erejéig egyértelmű: ha $\varphi$ jó, akkor $\varphi + k\cdot 360^\circ$ ($k\in\Z$) is az. Megállapodás szerint (ha mást nem mondunk) azt az értéket adjuk meg, amelyre $0^\circ \le \varphi \lt 360^\circ$ (ívmértékben $0 \le \varphi \lt 2\pi$).</p>
+  <p>A $0$-nak nincs argumentuma: a nullvektornak nincs iránya.</p>
+</div>
+
+<p>Néhány argumentum ránézésre is látszik: $\arg 5 = 0^\circ$, $\arg i = 90^\circ$, $\arg(-2) = 180^\circ$, $\arg(-3i) = 270^\circ$, és $\arg(1+i) = 45^\circ$, mert az $(1;\,1)$ pont az első síknegyed szögfelezőjén van.</p>
+
+<figure class="svg">
+  <svg viewBox="0 0 340 232" role="img" aria-label="A z = a + bi pont, az r hosszú vektor, a phi szög, valamint a = r cos phi és b = r sin phi">
+    <line x1="25" y1="190" x2="325" y2="190" stroke="var(--fg-muted)" stroke-width="1.3"/>
+    <line x1="60" y1="222" x2="60" y2="12" stroke="var(--fg-muted)" stroke-width="1.3"/>
+    <polygon points="325,190 317,186 317,194" fill="var(--fg-muted)"/>
+    <polygon points="60,12 56,20 64,20" fill="var(--fg-muted)"/>
+    <text x="304" y="210" font-size="14" fill="var(--fg-muted)">Re</text>
+    <text x="68" y="22" font-size="14" fill="var(--fg-muted)">Im</text>
+    <text x="44" y="207" font-size="14" fill="var(--fg-muted)" font-style="italic">O</text>
+    <line x1="60" y1="190" x2="230" y2="190" stroke="var(--orange)" stroke-width="4"/>
+    <line x1="230" y1="190" x2="230" y2="70" stroke="var(--green)" stroke-width="3" stroke-dasharray="6 4"/>
+    <line x1="60" y1="70" x2="230" y2="70" stroke="var(--fg-muted)" stroke-width="1" stroke-dasharray="3 4"/>
+    <line x1="60" y1="190" x2="230" y2="70" stroke="var(--red)" stroke-width="2.6"/>
+    <path d="M 100 190 A 40 40 0 0 0 92.7 166.9" fill="none" stroke="var(--blue)" stroke-width="2"/>
+    <circle cx="230" cy="70" r="4.5" fill="var(--red)"/>
+    <text x="108" y="182" font-size="16" fill="var(--blue)" font-style="italic">φ</text>
+    <text x="132" y="124" font-size="16" fill="var(--red)" font-style="italic">r</text>
+    <text x="145" y="210" font-size="14" fill="var(--orange)" text-anchor="middle"><tspan font-style="italic">a</tspan> = <tspan font-style="italic">r</tspan> cos <tspan font-style="italic">φ</tspan></text>
+    <text x="238" y="135" font-size="14" fill="var(--green)"><tspan font-style="italic">b</tspan> = <tspan font-style="italic">r</tspan> sin <tspan font-style="italic">φ</tspan></text>
+    <text x="238" y="62" font-size="15" fill="currentColor"><tspan font-style="italic">z</tspan> = <tspan font-style="italic">a</tspan> + <tspan font-style="italic">bi</tspan></text>
+    <text x="40" y="75" font-size="14" fill="var(--fg-muted)" font-style="italic">b</text>
+  </svg>
+  <figcaption>A $z = a + bi$ számot meghatározza az $r = |z|$ hossz és a $\varphi = \arg z$ szög. A vetületek: $a = r\cos\varphi$, $b = r\sin\varphi$.</figcaption>
+</figure>
+
+<p>Az ábra azonnal megmutatja a kapcsolatot a két leírás között. Ha $r = |z|$ és $\varphi = \arg z$, akkor a $z$-be mutató vektor koordinátái $(r\cos\varphi;\ r\sin\varphi)$, tehát $a = r\cos\varphi$ és $b = r\sin\varphi$, vagyis
+$$\begin{aligned}z = a + bi &= r\cos\varphi + i\,r\sin\varphi\\ &= r(\cos\varphi + i\sin\varphi).\end{aligned}$$</p>
+
+<div class="box def" data-title="trigonometrikus alak">
+  <p>A $z \ne 0$ komplex szám <strong>trigonometrikus alakja</strong>
+  $$z = r(\cos\varphi + i\sin\varphi),$$
+  ahol $r = |z| \gt 0$ a szám abszolút értéke, $\varphi$ pedig az argumentuma. A megszokott $z = a + bi$ felírást ezzel szemben <strong>algebrai alaknak</strong> nevezzük.</p>
+</div>
+
+<p>Fontos, hogy a definícióban minden részlet számít: a zárójel előtt <em>pozitív</em> szám áll, a zárójelben előbb a <em>koszinusz</em>, utána $i$-szer a <em>szinusz</em>, a kettő között <em>összeadás</em>, és a két szögfüggvényben <em>ugyanaz</em> a szög szerepel. Az $r(\cos\varphi - i\sin\varphi)$ vagy a $-2(\cos 30^\circ + i\sin 30^\circ)$ nem trigonometrikus alak (bár átírható azzá, lásd lent).</p>
+
+<div class="box thm" data-title="a trigonometrikus alak egyértelműsége">
+  <p>Legyen $r_1, r_2 \gt 0$. Akkor
+  $$r_1(\cos\varphi_1 + i\sin\varphi_1) = r_2(\cos\varphi_2 + i\sin\varphi_2)$$
+  pontosan akkor teljesül, ha $r_1 = r_2$, és $\varphi_1 - \varphi_2 = k\cdot 360^\circ$ valamilyen $k$ egészre.</p>
+</div>
+<div class="box proof">
+  <p>Először nézzük meg, mennyi az $r(\cos\varphi + i\sin\varphi)$ szám abszolút értéke ($r \gt 0$):
+  $$\sqrt{r^2\cos^2\varphi + r^2\sin^2\varphi} = \sqrt{r^2} = r,$$
+  mert $\sin^2\varphi + \cos^2\varphi = 1$.</p>
+  <p>Ha a két szám egyenlő, akkor az abszolút értékük is: $r_1 = r_2 = r$. Az $r$-rel osztva $\cos\varphi_1 + i\sin\varphi_1 = \cos\varphi_2 + i\sin\varphi_2$, és két komplex szám pontosan akkor egyenlő, ha a valós és a képzetes részük is egyenlő: $\cos\varphi_1 = \cos\varphi_2$ és $\sin\varphi_1 = \sin\varphi_2$. Ez azt jelenti, hogy a $\varphi_1$ és a $\varphi_2$ szöggel elforgatott egységvektor ugyanaz; két forgatás pedig pontosan akkor viszi ugyanoda az egységvektort, ha egész számú teljes fordulatban különböznek: $\varphi_1 - \varphi_2 = k\cdot 360^\circ$.</p>
+  <p>Megfordítva, ha $r_1 = r_2$ és a két szög egész számú teljes fordulatban különbözik, akkor a koszinuszuk és a szinuszuk is egyenlő, így a két szám is.</p>
+</div>
+
+<p>A tétel ad értelmet a definíciónak: a trigonometrikus alak (a szög teljes fordulatoktól eltekintve) egyértelmű. Ezt a gyökvonásnál döntő módon fogjuk használni.</p>
+
+<h3>Átírás egyik alakból a másikba</h3>
+
+<div class="box method" data-title="algebrai alakból trigonometrikusba">
+  <ol>
+    <li>Számold ki az abszolút értéket: $r = \sqrt{a^2 + b^2}$.</li>
+    <li>Állapítsd meg, melyik síknegyedben (vagy melyik tengelyen) van a $z$ – ezt az $a$ és a $b$ előjele mutatja. <strong>Érdemes lerajzolni!</strong></li>
+    <li>Keresd meg azt a $\varphi$ szöget, amelyre $\cos\varphi = \frac ar$ és $\sin\varphi = \frac br$. Ehhez elég az egyiket kiszámolni, és a másik előjelével (a síknegyeddel) dönteni. Segíthet a $\tg\varphi = \frac ba$ is ($a \ne 0$ esetén), de <em>egyedül</em> az nem elég, mert két ellentétes irányban is ugyanannyi.</li>
+    <li>Írd fel: $z = r(\cos\varphi + i\sin\varphi)$.</li>
+  </ol>
+</div>
+
+<figure class="geo" data-bbox="-4.6,6.5,4.6,-4.6" data-hint="Húzd a z pontot! (A félegységes rácspontokra ugrik.)">
+  <script type="text/geo">
+    const fx = {fixed: true, highlight: false};
+    const narrow = b.canvasWidth < 420, fs = narrow ? 13 : 16, ts = narrow ? 11 : 13;
+    for (let x = -4; x <= 4; x++) b.create('segment', [[x, -4.3], [x, 4.3]], {...fx, strokeColor: C.grid, strokeWidth: 1});
+    for (let y = -4; y <= 4; y++) b.create('segment', [[-4.3, y], [4.3, y]], {...fx, strokeColor: C.grid, strokeWidth: 1});
+    b.create('arrow', [[-4.4, 0], [4.5, 0]], {...fx, strokeColor: C.muted, strokeWidth: 1.3});
+    b.create('arrow', [[0, -4.4], [0, 4.55]], {...fx, strokeColor: C.muted, strokeWidth: 1.3});
+    b.create('text', [4.1, 0.3, 'Re'], {...fx, fontSize: ts, strokeColor: C.muted});
+    b.create('text', [0.12, 4.4, 'Im'], {...fx, fontSize: ts, strokeColor: C.muted});
+    for (const t of [-4, -2, 2, 4]) {
+      b.create('text', [t, -0.32, String(t).replace('-', '−')], {...fx, fontSize: ts, strokeColor: C.muted, anchorX: 'middle'});
+      b.create('text', [-0.15, t, (String(t) + 'i').replace('-', '−')], {...fx, fontSize: ts, strokeColor: C.muted, anchorX: 'right', anchorY: 'middle'});
+    }
+    const O = b.create('point', [0, 0], {...fx, name: '', size: 2, color: C.gray});
+    const E1 = b.create('point', [1, 0], {visible: false, fixed: true});
+    const Z = b.create('point', [-2.5, 1.5], {name: 'z', size: 5, snapToGrid: true, snapSizeX: 0.5, snapSizeY: 0.5, label: {offset: [8, 10], fontSize: fs}});
+    Z.on('drag', () => {
+      let x = Math.max(-4, Math.min(4, Math.round(2 * Z.X()) / 2)), y = Math.max(-4, Math.min(4, Math.round(2 * Z.Y()) / 2));
+      if (x === 0 && y === 0) x = 0.5;
+      if (x !== Z.X() || y !== Z.Y()) Z.moveTo([x, y]);
+    });
+    const F = b.create('point', [() => Z.X(), 0], {visible: false});
+    b.create('segment', [O, F], {...fx, strokeColor: C.orange, strokeWidth: 4});
+    b.create('segment', [F, Z], {...fx, strokeColor: C.green, strokeWidth: 3, dash: 2});
+    b.create('angle', [E1, O, Z], {...fx, radius: 0.7, name: '', fillColor: C.blue, strokeColor: C.blue, fillOpacity: 0.18});
+    b.create('segment', [O, Z], {...fx, strokeColor: C.red, strokeWidth: 3});
+    const ang = () => { let d = Math.atan2(Z.Y(), Z.X()) * 180 / Math.PI; if (d < 0) d += 360; return d; };
+    b.create('text', [() => 1.05 * Math.cos((ang() / 2) * Math.PI / 180), () => 1.05 * Math.sin((ang() / 2) * Math.PI / 180), 'φ'],
+      {...fx, fontSize: fs, strokeColor: C.blue, anchorX: 'middle', anchorY: 'middle', cssStyle: 'font-style:italic'});
+    const d = (x, k) => (Math.abs(x) < 5e-9 ? 0 : x).toFixed(k).replace('.', '{,}');
+    const num = (x) => (Number.isInteger(x) ? String(x) : d(x, 1));
+    const alg = () => {
+      const a = Z.X(), bb = Z.Y();
+      const im = bb === 0 ? '' : (bb > 0 ? (a === 0 ? '' : '+') : '-') + (Math.abs(bb) === 1 ? '' : num(Math.abs(bb))) + 'i';
+      return (a === 0 && bb !== 0 ? '' : num(a)) + im;
+    };
+    const r = () => Math.hypot(Z.X(), Z.Y());
+    const rs = () => { const q = Z.X() ** 2 + Z.Y() ** 2, s = Math.sqrt(q); const t = Math.round(s * 100) / 100; return Math.abs(s - t) < 1e-9 ? String(t).replace('.', '{,}') : '\\approx ' + d(s, 2); };
+    const as = () => { const a = ang(); return Math.abs(a - Math.round(a)) < 1e-9 ? String(Math.round(a)) : '\\approx ' + d(a, 1); };
+    b.create('text', [-4.5, 6.0, () => 'z = ' + alg() + ',\\quad r = |z| ' + (rs().startsWith('\\') ? '' : '= ') + rs()],
+      {...fx, useKatex: true, fontSize: fs, anchorY: 'middle', strokeColor: C.red});
+    b.create('text', [-4.5, 5.25, () => '\\varphi = \\arg z ' + (as().startsWith('\\') ? '' : '= ') + as() + '^\\circ'],
+      {...fx, useKatex: true, fontSize: fs, anchorY: 'middle', strokeColor: C.blue});
+    b.create('text', [1.2, 5.25, () => '\\cos\\varphi = ' + d(Z.X() / r(), 3) + ',\\ \\sin\\varphi = ' + d(Z.Y() / r(), 3)],
+      {...fx, useKatex: true, fontSize: narrow ? 11 : 14, anchorY: 'middle', strokeColor: C.muted, visible: !narrow});
+  </script>
+  <figcaption>A $z$ hossza (piros) és argumentuma (kék szög). A narancs szakasz előjeles hossza $a = r\cos\varphi$, a zöldé $b = r\sin\varphi$. Vidd át a $z$-t a többi síknegyedbe, és figyeld, hogyan nő a szög $0^\circ$-tól $360^\circ$-ig!</figcaption>
+</figure>
+
+<div class="box example" data-title="nevezetes szögekkel">
+  <p>Írjuk fel trigonometrikus alakban a $z_1 = 1 + i$, $z_2 = -\sqrt3 + i$, $z_3 = -2 - 2i$, $z_4 = 3i$, $z_5 = -5$ számot!</p>
+  <p><strong>$z_1 = 1+i$:</strong> $r = \sqrt{1+1} = \sqrt2$. Az első síknegyedben van, $\cos\varphi = \frac{1}{\sqrt2} = \frac{\sqrt2}{2}$, így $\varphi = 45^\circ$:
+  $$1 + i = \sqrt2\,(\cos 45^\circ + i\sin 45^\circ).$$</p>
+  <p><strong>$z_2 = -\sqrt3 + i$:</strong> $r = \sqrt{3+1} = 2$. A második síknegyedben van ($a \lt 0$, $b \gt 0$), és $\sin\varphi = \frac12$. A második negyedbe eső ilyen szög $180^\circ - 30^\circ = 150^\circ$ (ellenőrzés: $\cos150^\circ = -\frac{\sqrt3}{2} = \frac{a}{r}$). Tehát
+  $$-\sqrt3 + i = 2(\cos 150^\circ + i\sin 150^\circ).$$</p>
+  <p><strong>$z_3 = -2-2i$:</strong> $r = \sqrt{8} = 2\sqrt2$, a harmadik síknegyedben van, a harmadik negyed szögfelezőjén: $\varphi = 180^\circ + 45^\circ = 225^\circ$:
+  $$-2 - 2i = 2\sqrt2\,(\cos 225^\circ + i\sin 225^\circ).$$</p>
+  <p><strong>$z_4 = 3i$ és $z_5 = -5$:</strong> ezek tengelyen vannak, ott a szög leolvasható:
+  $$\begin{aligned}3i &= 3(\cos 90^\circ + i\sin 90^\circ),\\ -5 &= 5(\cos 180^\circ + i\sin 180^\circ).\end{aligned}$$
+  Figyeld meg: a $-5$ abszolút értéke $5$, a negatív előjel a $180^\circ$-os szögben „rejtőzik”.</p>
+</div>
+
+<div class="box example" data-title="nem nevezetes szöggel">
+  <p>Írjuk fel trigonometrikus alakban a $z = 3 - 4i$ számot!</p>
+  <p>$r = \sqrt{9 + 16} = 5$. A szám a negyedik síknegyedben van ($a \gt 0$, $b \lt 0$), és
+  $$\cos\varphi = \frac35 = 0{,}6,\qquad \sin\varphi = -\frac45 = -0{,}8.$$
+  Számológéppel: az a hegyesszög, amelynek koszinusza $0{,}6$, kb. $53{,}13^\circ$. A negyedik negyedben a koszinusz ugyanannyi, ha a szöget a valós tengelyre tükrözzük, ezért $\varphi = 360^\circ - 53{,}13^\circ = 306{,}87^\circ$:
+  $$3 - 4i \approx 5(\cos 306{,}87^\circ + i\sin 306{,}87^\circ).$$</p>
+  <p><strong>Mire figyeljünk?</strong> Ha csak a $\tg\varphi = -\frac43$ egyenletből indulnánk ki, a számológép $-53{,}13^\circ$-ot adna, ami ugyanaz az irány (ez is jó argumentum, csak nem a $[0^\circ;\,360^\circ[$ intervallumból). De a $\tg\varphi = -\frac43$ egyenletnek a $126{,}87^\circ$ is megoldása – az a $-3 + 4i$ iránya, egy egészen másik számé. A síknegyedet tehát mindig külön ellenőrizni kell.</p>
+</div>
+
+<p>A visszaírás trigonometrikus alakból algebraiba egyszerűbb: csak ki kell számolni a koszinuszt és a szinuszt, és beszorozni $r$-rel.</p>
+
+<div class="box example" data-title="visszaírás és „ál-trigonometrikus” alakok">
+  <p><strong>a)</strong> $4(\cos 150^\circ + i\sin 150^\circ) = 4\left(-\frac{\sqrt3}{2} + \frac12 i\right) = -2\sqrt3 + 2i.$</p>
+  <p><strong>b)</strong> A $w = 3(\cos 20^\circ - i\sin 20^\circ)$ nem trigonometrikus alak a mínuszjel miatt. De $\cos 20^\circ = \cos(-20^\circ)$ és $-\sin20^\circ = \sin(-20^\circ)$, ezért
+  $$\begin{aligned}w &= 3\bigl(\cos(-20^\circ) + i\sin(-20^\circ)\bigr)\\ &= 3(\cos 340^\circ + i\sin 340^\circ).\end{aligned}$$
+  Általában is: $\bar z = r(\cos\varphi - i\sin\varphi) = r\bigl(\cos(-\varphi) + i\sin(-\varphi)\bigr)$, vagyis <strong>a konjugált argumentuma $-\varphi$</strong> – ahogy a valós tengelyre való tükrözéstől várjuk.</p>
+  <p><strong>c)</strong> A $u = -2(\cos 40^\circ + i\sin 40^\circ)$ sem trigonometrikus alak, mert $-2 \lt 0$. A $-1$-szeres a középpontos tükrözés az origóra, ez a szöget $180^\circ$-kal növeli: $-\cos40^\circ = \cos220^\circ$ és $-\sin 40^\circ = \sin 220^\circ$, tehát
+  $$u = 2(\cos 220^\circ + i\sin 220^\circ).$$</p>
+</div>
+
+<h2>Szorzás és osztás trigonometrikus alakban</h2>
+
+<p>Szorozzunk össze két trigonometrikus alakban megadott számot, és nézzük, mi történik! Itt jönnek be az addíciós tételek.</p>
+
+<div class="box thm" data-title="szorzás trigonometrikus alakban">
+  <p>Ha $z_1 = r_1(\cos\varphi_1 + i\sin\varphi_1)$ és $z_2 = r_2(\cos\varphi_2 + i\sin\varphi_2)$, akkor
+  $$\begin{aligned}z_1 z_2 = r_1 r_2\bigl(&\cos(\varphi_1 + \varphi_2)\\ &+ i\sin(\varphi_1 + \varphi_2)\bigr).\end{aligned}$$
+  Szorzáskor tehát <strong>az abszolút értékek összeszorzódnak, az argumentumok összeadódnak</strong>.</p>
+</div>
+<div class="box proof">
+  <p>Bontsuk fel a zárójeleket, és használjuk, hogy $i^2 = -1$:
+  $$\begin{aligned}
+  \frac{z_1z_2}{r_1r_2} &= (\cos\varphi_1 + i\sin\varphi_1)\\ &\phantom{=}\;\cdot(\cos\varphi_2 + i\sin\varphi_2)\\
+  &= (\cos\varphi_1\cos\varphi_2 - \sin\varphi_1\sin\varphi_2)\\
+  &\phantom{=}\; + i\,(\sin\varphi_1\cos\varphi_2\\ &\phantom{=+ i\,(}\; + \cos\varphi_1\sin\varphi_2).
+  \end{aligned}$$
+  Az addíciós tételek szerint az első zárójel $\cos(\varphi_1 + \varphi_2)$, a második $\sin(\varphi_1+\varphi_2)$. Ezzel az állítást beláttuk. Mivel $r_1r_2 \gt 0$, a kapott alak valóban trigonometrikus alak.</p>
+</div>
+
+<p>Érdemes megállni egy pillanatra. A két addíciós tétel „véletlenül” pontosan a komplex szorzás valós és képzetes részét adja. Fordítva is gondolhatunk erre: <em>az addíciós tételek a komplex szorzás következményei</em> – aki elfelejti őket, a $(\cos\alpha + i\sin\alpha)(\cos\beta + i\sin\beta)$ szorzatból vissza tudja nyerni.</p>
+
+<div class="box thm" data-title="osztás trigonometrikus alakban">
+  <p>Ha $z_1 = r_1(\cos\varphi_1 + i\sin\varphi_1)$ és $z_2 = r_2(\cos\varphi_2 + i\sin\varphi_2) \ne 0$, akkor
+  $$\begin{aligned}\frac{z_1}{z_2} = \frac{r_1}{r_2}\bigl(&\cos(\varphi_1 - \varphi_2)\\ &+ i\sin(\varphi_1 - \varphi_2)\bigr).\end{aligned}$$
+  Osztáskor tehát az abszolút értékek elosztódnak, az argumentumok kivonódnak. Speciálisan
+  $$\frac{1}{z_2} = \frac{1}{r_2}\bigl(\cos(-\varphi_2) + i\sin(-\varphi_2)\bigr).$$</p>
+</div>
+<div class="box proof">
+  <p>Jelölje $q$ a jobb oldalon álló számot. A szorzási tétel szerint
+  $$\begin{aligned}q\cdot z_2 &= \frac{r_1}{r_2}\cdot r_2\bigl(\cos(\varphi_1 - \varphi_2 + \varphi_2)\\ &\phantom{= \frac{r_1}{r_2}\cdot r_2\bigl(}+ i\sin(\varphi_1 - \varphi_2 + \varphi_2)\bigr) = z_1.\end{aligned}$$
+  Az osztás a szorzás megfordítása: a $\frac{z_1}{z_2}$ az egyetlen olyan szám, amelyet $z_2$-vel szorozva $z_1$-et kapunk (ha $qz_2 = z_1$, akkor $\frac{1}{z_2}$-vel szorozva $q = \frac{z_1}{z_2}$). Így $q = \frac{z_1}{z_2}$. A második képlet az $r_1 = 1$, $\varphi_1 = 0^\circ$ eset.</p>
+</div>
+
+<div class="box example" data-title="$\cos 75^\circ$ a komplex szorzásból">
+  <p>Számoljuk ki a $(1+i)(\sqrt3 + i)$ szorzatot kétféleképpen!</p>
+  <p><strong>Algebrai alakban:</strong>
+  $$\begin{aligned}(1+i)(\sqrt3+i) &= \sqrt3 + i + \sqrt3\,i + i^2\\ &= (\sqrt3 - 1) + (\sqrt3 + 1)\,i.\end{aligned}$$</p>
+  <p><strong>Trigonometrikus alakban:</strong> $1 + i = \sqrt2(\cos45^\circ + i\sin45^\circ)$, $\sqrt3 + i = 2(\cos 30^\circ + i\sin30^\circ)$, így
+  $$(1+i)(\sqrt3+i) = 2\sqrt2\,(\cos 75^\circ + i\sin 75^\circ).$$</p>
+  <p>A két eredmény ugyanaz a szám, ezért a valós és a képzetes részük is egyenlő:
+  $$\begin{aligned}
+  \cos 75^\circ &= \frac{\sqrt3 - 1}{2\sqrt2} = \frac{\sqrt6 - \sqrt2}{4} \approx 0{,}2588,\\
+  \sin 75^\circ &= \frac{\sqrt3 + 1}{2\sqrt2} = \frac{\sqrt6 + \sqrt2}{4} \approx 0{,}9659.
+  \end{aligned}$$
+  Ugyanezt kapnánk az addíciós tételből – ami nem meglepő, hiszen a szorzási tétel bizonyítása éppen azon alapult.</p>
+</div>
+
+<h3>A szorzás mint forgatva nyújtás</h3>
+
+<p>Rögzítsünk egy $w = s(\cos\alpha + i\sin\alpha)$ számot, és nézzük meg, mit csinál a $z \mapsto zw$ hozzárendelés a sík pontjaival! Ha $z = r(\cos\varphi + i\sin\varphi)$, akkor
+$$zw = rs\bigl(\cos(\varphi + \alpha) + i\sin(\varphi + \alpha)\bigr).$$
+A $z$ pont tehát egyrészt $\alpha$ szöggel elfordul az origó körül (az iránya $\varphi$-ről $\varphi + \alpha$-ra változik), másrészt az origótól mért távolsága $s$-szeresére nő.</p>
+
+<div class="box def" data-title="forgatva nyújtás">
+  <p>Az origó körüli $\alpha$ szögű forgatás és az origó középpontú, $s \gt 0$ arányú középpontos hasonlóság egymás utáni elvégzését <strong>forgatva nyújtásnak</strong> nevezzük (középpontja az origó, szöge $\alpha$, aránya $s$). A két lépés sorrendje mindegy: mindkét sorrendben az $r$ távolságú, $\varphi$ irányú pontból az $rs$ távolságú, $\varphi + \alpha$ irányú pont lesz.</p>
+</div>
+
+<div class="box thm" data-title="a szorzás geometriai jelentése">
+  <p>A $w = s(\cos\alpha + i\sin\alpha)$ számmal való szorzás a Gauss-számsíkon az origó középpontú, $\alpha$ szögű, $s$ arányú forgatva nyújtás.</p>
+  <p>Speciális esetek: $i$-vel szorozni $90^\circ$-os forgatás; $-1$-gyel szorozni $180^\circ$-os forgatás (középpontos tükrözés az origóra); pozitív valós $s$-sel szorozni $s$ arányú középpontos hasonlóság; $\cos\alpha + i\sin\alpha$-val (egy $1$ abszolút értékű számmal) szorozni tiszta forgatás.</p>
+</div>
+
+<p>Mivel a forgatás és a középpontos hasonlóság szöget tart, és minden szakaszt ugyanannyiszorosára változtat, a forgatva nyújtás hasonlósági transzformáció. A $z$-vel való szorzás (ez is forgatva nyújtás) az origó, az $1$ és a $w$ alkotta háromszöget az origó, a $z$ és a $zw$ alkotta háromszögbe viszi – a két háromszög tehát hasonló. (Ugyanígy a $w$-vel való szorzás az $O,\,1,\,z$ háromszöget az $O,\,w,\,zw$ háromszögbe viszi.) Ezt mutatja a következő ábra.</p>
+
+<figure class="geo" data-bbox="-4.6,6.3,4.6,-4.6" data-hint="Húzd a z (kék) és a w (narancs) pontot! A két háromszög mindig hasonló.">
+  <script type="text/geo">
+    const fx = {fixed: true, highlight: false};
+    const narrow = b.canvasWidth < 420, fs = narrow ? 13 : 16, ts = narrow ? 11 : 13;
+    for (let x = -4; x <= 4; x++) b.create('segment', [[x, -4.3], [x, 4.3]], {...fx, strokeColor: C.grid, strokeWidth: 1});
+    for (let y = -4; y <= 4; y++) b.create('segment', [[-4.3, y], [4.3, y]], {...fx, strokeColor: C.grid, strokeWidth: 1});
+    b.create('arrow', [[-4.4, 0], [4.5, 0]], {...fx, strokeColor: C.muted, strokeWidth: 1.3});
+    b.create('arrow', [[0, -4.4], [0, 4.55]], {...fx, strokeColor: C.muted, strokeWidth: 1.3});
+    b.create('text', [4.1, 0.3, 'Re'], {...fx, fontSize: ts, strokeColor: C.muted});
+    b.create('text', [0.12, 4.4, 'Im'], {...fx, fontSize: ts, strokeColor: C.muted});
+    const O = b.create('point', [0, 0], {...fx, name: '', size: 2, color: C.gray});
+    const One = b.create('point', [1, 0], {...fx, name: '1', size: 3, color: C.gray, label: {offset: [2, -14], strokeColor: C.muted, fontSize: fs}});
+    const Z = b.create('point', [2, 0.6], {name: 'z', size: 5, color: C.blue, label: {offset: [8, -10], fontSize: fs, strokeColor: C.blue}});
+    const W = b.create('point', [1, 1.2], {name: 'w', size: 5, color: C.orange, label: {offset: [-6, 14], fontSize: fs, strokeColor: C.orange}});
+    const clamp = (P) => P.on('drag', () => {
+      const r = Math.hypot(P.X(), P.Y());
+      if (r > 2.05) P.moveTo([P.X() * 2.05 / r, P.Y() * 2.05 / r]);
+      else if (r < 0.15) P.moveTo([0.15, 0]);
+    });
+    clamp(Z); clamp(W);
+    const ZW = b.create('point', [() => Z.X() * W.X() - Z.Y() * W.Y(), () => Z.X() * W.Y() + Z.Y() * W.X()],
+      {name: 'zw', size: 5, color: C.purple, fixed: true, label: {offset: [8, 10], fontSize: fs, strokeColor: C.purple}});
+    b.create('polygon', [O, One, W], {...fx, fillColor: C.orange, fillOpacity: 0.18, borders: {strokeColor: C.orange, strokeWidth: 1.6}, vertices: {visible: false}});
+    b.create('polygon', [O, Z, ZW], {...fx, fillColor: C.purple, fillOpacity: 0.18, borders: {strokeColor: C.purple, strokeWidth: 1.6}, vertices: {visible: false}});
+    b.create('angle', [One, O, W], {...fx, radius: 0.45, name: '', fillColor: C.orange, strokeColor: C.orange, fillOpacity: 0.35});
+    b.create('angle', [Z, O, ZW], {...fx, radius: 0.75, name: '', fillColor: C.purple, strokeColor: C.purple, fillOpacity: 0.25});
+    const d = (x, k) => x.toFixed(k).replace('.', '{,}');
+    const deg = (P) => { let a = Math.atan2(P.Y(), P.X()) * 180 / Math.PI; if (a < 0) a += 360; return a; };
+    const ab = (P) => Math.hypot(P.X(), P.Y());
+    b.create('text', [-4.5, 5.85, () => '|z| \\approx ' + d(ab(Z), 2) + ',\\ |w| \\approx ' + d(ab(W), 2) + ',\\ |zw| \\approx ' + d(ab(ZW), 2)],
+      {...fx, useKatex: true, fontSize: fs, anchorY: 'middle'});
+    b.create('text', [-4.5, 5.1, () => {
+      const s = deg(Z) + deg(W);
+      return '\\arg z \\approx ' + d(deg(Z), 1) + '^\\circ,\\ \\arg w \\approx ' + d(deg(W), 1) + '^\\circ' +
+        (narrow ? '' : ',\\ \\arg z + \\arg w \\approx ' + d(s, 1) + '^\\circ');
+    }], {...fx, useKatex: true, fontSize: fs, anchorY: 'middle'});
+    b.create('text', [-4.5, 4.4, () => '\\arg (zw) \\approx ' + d(deg(ZW), 1) + '^\\circ'],
+      {...fx, useKatex: true, fontSize: fs, anchorY: 'middle', strokeColor: C.purple});
+  </script>
+  <figcaption>A $w$-vel való szorzás a $z$-t a $w$ szögével (narancs ív) elforgatja, és a távolságát $|w|$-szeresére nyújtja (lila ív: ugyanakkora szög). Az $O,\,1,\,w$ és az $O,\,z,\,zw$ háromszög hasonló. Ha $\arg z + \arg w \ge 360^\circ$, az $\arg(zw)$ ennél $360^\circ$-kal kisebb.</figcaption>
+</figure>
+
+<p>Ez a nézőpont rengeteg geometriai feladatot leegyszerűsít. Ha egy $B$ pontot egy $A$ pont körül kell $\alpha$ szöggel elforgatni, akkor eltoljuk az $A$-t az origóba (kivonunk $A$-t), elforgatjuk (szorzunk $\cos\alpha + i\sin\alpha$-val), és visszatoljuk (hozzáadunk $A$-t):
+$$B' = A + (B - A)(\cos\alpha + i\sin\alpha).$$
+(Itt a pontokat és a nekik megfelelő komplex számokat ugyanazzal a betűvel jelöljük.)</p>
+
+<div class="box example" data-title="négyzet csúcsai">
+  <p>Az $ABCD$ négyzet csúcsai pozitív (az óramutató járásával ellentétes) körüljárás szerint követik egymást, $A = 1 + 2i$, $B = 4 + 3i$. Határozzuk meg a $C$ és a $D$ csúcsot!</p>
+  <p>Pozitív körüljárásnál az $\vek{AD}$ vektor az $\vek{AB}$ vektor $+90^\circ$-os elforgatottja, és $\vek{BC} = \vek{AD}$. Az $\vek{AB}$-nek megfelelő szám $B - A = 3 + i$, ennek $90^\circ$-os elforgatottja
+  $$i(3 + i) = 3i + i^2 = -1 + 3i.$$
+  Így
+  $$\begin{aligned}D &= A + (-1 + 3i) = 5i,\\ C &= B + (-1+3i) = 3 + 6i.\end{aligned}$$
+  <strong>Ellenőrzés:</strong> $C - D = 3 + i = B - A$, tehát $ABCD$ paralelogramma, és mivel $\vek{AD}$ az $\vek{AB}$ elforgatottja, a szomszédos oldalak egyenlők és merőlegesek. ✓</p>
+</div>
+
+<div class="box example" data-title="szabályos háromszög harmadik csúcsa">
+  <p>Egy szabályos háromszög két csúcsa $A = 0$ és $B = 4 + 2i$. Hol lehet a harmadik csúcs?</p>
+  <p>A harmadik csúcsot úgy kapjuk, hogy a $B$-t az $A$ körül $+60^\circ$-kal vagy $-60^\circ$-kal elforgatjuk. Mivel $\cos 60^\circ \pm i\sin60^\circ = \frac12 \pm \frac{\sqrt3}{2}i$:
+  $$\begin{aligned}
+  C_1 &= (4 + 2i)\left(\tfrac12 + \tfrac{\sqrt3}{2}i\right)\\ &= (2 - \sqrt3) + (1 + 2\sqrt3)\,i,\\
+  C_2 &= (4 + 2i)\left(\tfrac12 - \tfrac{\sqrt3}{2}i\right)\\ &= (2 + \sqrt3) + (1 - 2\sqrt3)\,i.
+  \end{aligned}$$
+  Mindkét pont megfelel; a két háromszög egymás tükörképe az $AB$ egyenesre.</p>
+</div>
+
+<h2>A Moivre-képlet</h2>
+
+<p>Ha egy számot önmagával szorzunk, az abszolút értéke négyzetre emelődik, az argumentuma megkétszereződik. Ismételt szorzással ez minden pozitív egész kitevőre igaz.</p>
+
+<div class="box thm" data-title="Moivre-képlet">
+  <p>Ha $z = r(\cos\varphi + i\sin\varphi)$ és $n$ pozitív egész, akkor
+  $$z^n = r^n(\cos n\varphi + i\sin n\varphi).$$</p>
+</div>
+<div class="box proof">
+  <p>Teljes indukcióval bizonyítunk $n$ szerint.</p>
+  <p><strong>Kezdőlépés ($n = 1$):</strong> $z^1 = r^1(\cos 1\cdot\varphi + i\sin 1\cdot\varphi)$ nyilvánvalóan igaz.</p>
+  <p><strong>Indukciós lépés:</strong> tegyük fel, hogy valamely $n \ge 1$ esetén $z^n = r^n(\cos n\varphi + i\sin n\varphi)$. Ekkor $z^{n+1} = z^n\cdot z$, és a szorzási tétel szerint (az abszolút értékek szorzódnak, a szögek összeadódnak)
+  $$\begin{aligned}z^{n+1} &= r^n\cdot r\bigl(\cos(n\varphi + \varphi) + i\sin(n\varphi + \varphi)\bigr)\\ &= r^{n+1}\bigl(\cos(n+1)\varphi + i\sin(n+1)\varphi\bigr),\end{aligned}$$
+  ami éppen az állítás $n+1$-re. A teljes indukció elve szerint a képlet minden pozitív egész $n$-re igaz.</p>
+</div>
+
+<p>A képlet a $0$ és a negatív egész kitevőkre is kiterjed, ha – a valós számoknál megszokott módon – $z \ne 0$ esetén $z^0 = 1$ és $z^{-n} = \frac{1}{z^n}$. Ugyanis $z^0 = 1 = r^0(\cos 0 + i\sin 0)$, a negatív kitevőre pedig az osztási tétel reciprokképlete szerint
+$$\begin{aligned}z^{-n} &= \frac{1}{z^n} = \frac{1}{r^n}\bigl(\cos(-n\varphi) + i\sin(-n\varphi)\bigr)\\ &= r^{-n}\bigl(\cos(-n)\varphi + i\sin(-n)\varphi\bigr).\end{aligned}$$
+A Moivre-képlet tehát minden egész kitevőre érvényes.</p>
+
+<div class="box example" data-title="$(1+i)^{20}$">
+  <p>Mivel $1 + i = \sqrt2(\cos 45^\circ + i\sin45^\circ)$,
+  $$(1+i)^{20} = (\sqrt2)^{20}(\cos 900^\circ + i\sin 900^\circ).$$
+  Itt $(\sqrt2)^{20} = 2^{10} = 1024$, és $900^\circ = 2\cdot 360^\circ + 180^\circ$, így $\cos900^\circ = -1$, $\sin900^\circ = 0$:
+  $$(1+i)^{20} = -1024.$$
+  <strong>Ellenőrzés más úton:</strong> $(1+i)^2 = 2i$, ezért $(1+i)^{20} = (2i)^{10} = 2^{10}\cdot i^{10} = 1024\cdot(-1)$. ✓</p>
+</div>
+
+<div class="box example" data-title="hányados hatványa">
+  <p>Számítsuk ki a $\left(\frac{\sqrt3 + i}{1 - i}\right)^{12}$ értékét!</p>
+  <p>A számláló $\sqrt3 + i = 2(\cos30^\circ + i\sin30^\circ)$, a nevező $1 - i = \sqrt2(\cos315^\circ + i\sin315^\circ)$ (negyedik síknegyed, szögfelező). A hányados:
+  $$\frac{\sqrt3+i}{1-i} = \sqrt2\bigl(\cos(-285^\circ) + i\sin(-285^\circ)\bigr).$$
+  A $-285^\circ$ helyett írhatunk $-285^\circ + 360^\circ = 75^\circ$-ot. A Moivre-képlettel:
+  $$\begin{aligned}&\left(\frac{\sqrt3+i}{1-i}\right)^{12}\\ &= (\sqrt2)^{12}(\cos 900^\circ + i\sin900^\circ)\\ &= 64\cdot(-1) = -64.\end{aligned}$$</p>
+  <p><strong>Miért jó ez az ötlet?</strong> Algebrai alakban először a törtet kellene gyöktelenítéshez hasonlóan a nevező konjugáltjával bővíteni, majd egy csúnya számot a $12.$ hatványra emelni. Trigonometrikus alakban az egész három sor.</p>
+</div>
+
+<div class="box example" data-title="negatív kitevő">
+  <p>$1 - \sqrt3\,i = 2\bigl(\cos(-60^\circ) + i\sin(-60^\circ)\bigr)$, ezért
+  $$\begin{aligned}(1 - \sqrt3\,i)^{-6} &= 2^{-6}(\cos 360^\circ + i\sin 360^\circ)\\ &= \frac{1}{64}.\end{aligned}$$</p>
+</div>
+
+<h3>Többszörös szögek szögfüggvényei</h3>
+
+<p>A Moivre-képletnek van egy váratlan „mellékterméke”: trigonometrikus azonosságok gyárthatók vele. Írjuk fel $(\cos\varphi + i\sin\varphi)^3$-t kétféleképpen! Egyrészt a Moivre-képlet szerint $\cos3\varphi + i\sin3\varphi$. Másrészt az $(a+b)^3 = a^3 + 3a^2b + 3ab^2 + b^3$ azonossággal, $c = \cos\varphi$, $s = \sin\varphi$ rövidítéssel és $i^2 = -1$, $i^3 = -i$ felhasználásával:
+$$\begin{aligned}
+(c + is)^3 &= c^3 + 3c^2(is) + 3c(is)^2 + (is)^3\\
+&= c^3 + 3c^2s\,i - 3cs^2 - s^3 i\\
+&= (c^3 - 3cs^2) + (3c^2s - s^3)\,i.
+\end{aligned}$$
+A két alak valós, illetve képzetes részét összevetve, majd $s^2 = 1 - c^2$ és $c^2 = 1 - s^2$ helyettesítéssel:</p>
+
+<div class="box thm" data-title="háromszoros szögek">
+  <p>Minden $\varphi$ szögre
+  $$\begin{aligned}
+  \cos 3\varphi &= 4\cos^3\varphi - 3\cos\varphi,\\
+  \sin 3\varphi &= 3\sin\varphi - 4\sin^3\varphi.
+  \end{aligned}$$</p>
+</div>
+<div class="box proof">
+  <p>A fenti számolás szerint $\cos3\varphi = c^3 - 3cs^2 = c^3 - 3c(1 - c^2) = 4c^3 - 3c$, és $\sin3\varphi = 3c^2s - s^3 = 3(1 - s^2)s - s^3 = 3s - 4s^3$.</p>
+</div>
+
+<p>Ugyanígy kapható $\cos 4\varphi$, $\cos 5\varphi$, … képlete is, csak magasabb hatványt kell kifejteni. Az addíciós tételek ismételt alkalmazásával ezek is kijönnének, de sokkal hosszabban.</p>
+
+<div class="box example" data-title="egy harmadfokú egyenlet gyöke">
+  <p>Mutassuk meg, hogy a $\cos 20^\circ$ gyöke a $8x^3 - 6x - 1 = 0$ egyenletnek!</p>
+  <p>Legyen $x = \cos 20^\circ$. A háromszoros szög képlete szerint
+  $$4x^3 - 3x = \cos 60^\circ = \frac12,$$
+  ezt $2$-vel szorozva és rendezve $8x^3 - 6x - 1 = 0$.</p>
+  <p>Ez a példa mutatja meg a kulcsot ahhoz, miért nem szerkeszthető meg körzővel és vonalzóval a $60^\circ$ harmada, a $20^\circ$: igazolható (bár ez már messze túlmutat a leckén), hogy ennek a harmadfokú egyenletnek a gyökei nem kaphatók meg a racionális számokból a négy alapművelettel és négyzetgyökvonással.</p>
+</div>
+
+<h2>Gyökvonás komplex számból</h2>
+
+<p>A valós számok között az $x^3 = 8$ egyenletnek egyetlen megoldása van, a $2$; az $x^2 = 4$-nek kettő, a $2$ és a $-2$; az $x^2 = -4$-nek egy sem. A komplex számok között a kép sokkal egységesebb.</p>
+
+<div class="box def" data-title="komplex szám $n$-edik gyöke">
+  <p>Legyen $w$ komplex szám és $n \ge 2$ egész. A $w$ egy <strong>$n$-edik gyöke</strong> minden olyan $z$ komplex szám, amelyre $z^n = w$.</p>
+</div>
+
+<div class="box thm" data-title="az $n$-edik gyökök">
+  <p>Legyen $w = R(\cos\alpha + i\sin\alpha) \ne 0$ és $n \ge 2$ egész. A $z^n = w$ egyenletnek pontosan $n$ különböző megoldása van:
+  $$\begin{aligned}z_k = \sqrt[n]{R}\,\Bigl(&\cos\frac{\alpha + k\cdot 360^\circ}{n}\\ &+ i\sin\frac{\alpha + k\cdot 360^\circ}{n}\Bigr),\end{aligned}$$
+  ahol $k = 0,\allowbreak\ 1,\allowbreak\ 2,\allowbreak\ \dots,\allowbreak\ n-1$. (Itt $\sqrt[n]{R}$ a pozitív valós $R$ szokásos, pozitív $n$-edik gyöke.) Ívmértékben a szög $\frac{\alpha + 2k\pi}{n}$.</p>
+</div>
+<div class="box proof">
+  <p>Mivel $w \ne 0$, a megoldás sem lehet $0$, így felírható $z = r(\cos\varphi + i\sin\varphi)$ alakban, ahol $r \gt 0$. A Moivre-képlet szerint
+  $$z^n = r^n(\cos n\varphi + i\sin n\varphi).$$
+  A $z^n = w$ egyenlőség tehát két trigonometrikus alak egyenlősége, és ezek az egyértelműségi tétel szerint pontosan akkor egyenlők, ha
+  $$\begin{gathered}r^n = R\quad\text{és}\\ n\varphi = \alpha + k\cdot 360^\circ\ \text{valamely}\ k\in\Z\text{-re}.\end{gathered}$$
+  Az első feltételből (mivel $r$ pozitív valós szám) $r = \sqrt[n]{R}$, a másodikból $\varphi = \frac{\alpha + k\cdot 360^\circ}{n}$. Tehát a megoldások pontosan a $z_k$ számok, ahol $k$ <em>tetszőleges</em> egész.</p>
+  <p>Hátravan, hány <em>különböző</em> szám van köztük. A $z_k$ szöge $\frac{\alpha}{n} + k\cdot\frac{360^\circ}{n}$, vagyis $k$ eggyel való növelése $\frac{360^\circ}{n}$-nel forgatja tovább a pontot.</p>
+  <ul>
+    <li>Ha $0 \le m \lt k \le n-1$, akkor $z_k$ és $z_m$ szögének különbsége $(k - m)\cdot\frac{360^\circ}{n}$, ami $0^\circ$ és $360^\circ$ között van (mindkettőt kizárva), tehát nem egész számú teljes fordulat. Így $z_k \ne z_m$: a $z_0, \dots, z_{n-1}$ számok különbözők.</li>
+    <li>Ha $k$ tetszőleges egész, osszuk el maradékosan $n$-nel: $k = qn + m$, ahol $0 \le m \le n-1$. Ekkor $z_k$ szöge $z_m$ szögénél $qn\cdot\frac{360^\circ}{n} = q\cdot 360^\circ$-kal nagyobb, tehát $z_k = z_m$. Más megoldás tehát nincs.</li>
+  </ul>
+</div>
+
+<div class="box cor" data-title="a gyökök elhelyezkedése">
+  <p>A $w \ne 0$ szám $n$-edik gyökei mind az origó középpontú, $\sqrt[n]{|w|}$ sugarú körön vannak, és a szomszédosak közötti szög $\frac{360^\circ}{n}$. Így $n \ge 3$ esetén a gyökök egy <strong>origó középpontú szabályos $n$-szög csúcsai</strong>; $n = 2$ esetén a két négyzetgyök egymás ellentettje ($z_1 = -z_0$), egy origón átmenő átmérő két végpontja.</p>
+</div>
+
+<figure class="geo" data-bbox="-3.4,4.7,3.4,-3.4" data-hint="Állítsd a csúszkán n értékét, és húzd a piros w pontot!">
+  <script type="text/geo">
+    const fx = {fixed: true, highlight: false};
+    const narrow = b.canvasWidth < 420, fs = narrow ? 13 : 16, ts = narrow ? 11 : 13;
+    for (let x = -3; x <= 3; x++) b.create('segment', [[x, -3.2], [x, 3.2]], {...fx, strokeColor: C.grid, strokeWidth: 1});
+    for (let y = -3; y <= 3; y++) b.create('segment', [[-3.2, y], [3.2, y]], {...fx, strokeColor: C.grid, strokeWidth: 1});
+    b.create('arrow', [[-3.3, 0], [3.35, 0]], {...fx, strokeColor: C.muted, strokeWidth: 1.3});
+    b.create('arrow', [[0, -3.3], [0, 3.35]], {...fx, strokeColor: C.muted, strokeWidth: 1.3});
+    b.create('text', [2.95, -0.3, 'Re'], {...fx, fontSize: ts, strokeColor: C.muted});
+    b.create('text', [0.1, 3.2, 'Im'], {...fx, fontSize: ts, strokeColor: C.muted});
+    const n = b.create('slider', [[-3.1, 4.25], [-0.6, 4.25], [2, 3, 9]], {name: 'n', snapWidth: 1, withTicks: false, label: {fontSize: fs}});
+    const O = b.create('point', [0, 0], {...fx, name: '', size: 2, color: C.gray});
+    const E1 = b.create('point', [1, 0], {visible: false, fixed: true});
+    const W = b.create('point', [2, 2], {name: 'w', size: 5, color: C.red, label: {offset: [8, 8], fontSize: fs, strokeColor: C.red}});
+    W.on('drag', () => {
+      const r = Math.hypot(W.X(), W.Y());
+      if (r > 3) W.moveTo([W.X() * 3 / r, W.Y() * 3 / r]); else if (r < 0.2) W.moveTo([0.2, 0]);
+    });
+    const N = () => Math.round(n.Value());
+    const R = () => Math.hypot(W.X(), W.Y());
+    const al = () => { let a = Math.atan2(W.Y(), W.X()); if (a < 0) a += 2 * Math.PI; return a; };
+    const rho = () => Math.pow(R(), 1 / N());
+    const zx = (k) => rho() * Math.cos((al() + 2 * k * Math.PI) / N());
+    const zy = (k) => rho() * Math.sin((al() + 2 * k * Math.PI) / N());
+    b.create('circle', [O, () => rho()], {...fx, strokeColor: C.purple, strokeWidth: 1.2, dash: 2});
+    b.create('angle', [E1, O, W], {...fx, radius: 0.5, name: '', fillColor: C.red, strokeColor: C.red, fillOpacity: 0.15});
+    const poly = b.create('curve', [[0], [0]], {...fx, strokeColor: C.purple, strokeWidth: 2, fillColor: C.purple, fillOpacity: 0.12});
+    poly.updateDataArray = function () {
+      this.dataX = []; this.dataY = [];
+      for (let k = 0; k <= N(); k++) { this.dataX.push(zx(k % N())); this.dataY.push(zy(k % N())); }
+    };
+    const Z0 = b.create('point', [() => zx(0), () => zy(0)], {visible: false});
+    b.create('angle', [E1, O, Z0], {...fx, radius: 0.85, name: '', fillColor: C.purple, strokeColor: C.purple, fillOpacity: 0.2});
+    for (let k = 0; k < 9; k++) {
+      b.create('point', [() => zx(k % N()), () => zy(k % N())], {...fx, size: k === 0 ? 5 : 4, color: C.purple,
+        name: k === 0 ? 'z₀' : '', label: {offset: [6, 10], fontSize: fs, strokeColor: C.purple}});
+    }
+    b.create('segment', [O, W], {...fx, strokeColor: C.red, strokeWidth: 1.5, dash: 1});
+    const d = (x, k) => x.toFixed(k).replace('.', '{,}');
+    b.create('text', [-3.3, 3.62, () => '|w| \\approx ' + d(R(), 2) + ',\\ \\arg w \\approx ' + d(al() * 180 / Math.PI, 1) + '^\\circ,\\ \\sqrt[' + N() + ']{|w|} \\approx ' + d(rho(), 2)],
+      {...fx, useKatex: true, fontSize: narrow ? 12 : 15, anchorY: 'middle'});
+  </script>
+  <figcaption>A $z^n = w$ egyenlet $n$ megoldása (lila pontok) egy $\sqrt[n]{|w|}$ sugarú kör mentén szabályos $n$-szöget alkot. A $z_0$ argumentuma (lila ív) a $w$ argumentumának (piros ív) $n$-ed része; a többi gyök ebből $\frac{360^\circ}{n}$-es lépésekkel adódik. Figyeld meg: ha a $w$-t egyszer körbeviszed az origó körül, a gyökök csak egy „lépésnyit” fordulnak.</figcaption>
+</figure>
+
+<div class="box example" data-title="$z^3 = 8i$">
+  <p>$8i = 8(\cos90^\circ + i\sin90^\circ)$, tehát $R = 8$, $\sqrt[3]{8} = 2$, és a szögek $\frac{90^\circ + k\cdot360^\circ}{3} = 30^\circ + k\cdot 120^\circ$:
+  $$\begin{aligned}
+  z_0 &= 2(\cos30^\circ + i\sin30^\circ) = \sqrt3 + i,\\
+  z_1 &= 2(\cos150^\circ + i\sin150^\circ) = -\sqrt3 + i,\\
+  z_2 &= 2(\cos270^\circ + i\sin270^\circ) = -2i.
+  \end{aligned}$$
+  A három pont egy origó középpontú, $2$ sugarú körbe írt szabályos háromszög csúcsai. Ellenőrzés a legegyszerűbbel: $(-2i)^3 = -8i^3 = -8\cdot(-i) = 8i$. ✓</p>
+</div>
+
+<div class="box example" data-title="$z^4 = -16$">
+  <p>$-16 = 16(\cos180^\circ + i\sin180^\circ)$, $\sqrt[4]{16} = 2$, a szögek $45^\circ + k\cdot 90^\circ$ ($k = 0, 1, 2, 3$):
+  $$z = 2(\cos45^\circ + i\sin45^\circ) = \sqrt2 + \sqrt2\,i,$$
+  és a többi három ennek $90^\circ$-os elforgatottjai: $-\sqrt2 + \sqrt2\,i$, $-\sqrt2 - \sqrt2\,i$, $\sqrt2 - \sqrt2\,i$. Ezek egy négyzet csúcsai. (A valós számok között a $z^4 = -16$ egyenletnek nincs megoldása.)</p>
+</div>
+
+<div class="box method" data-title="négyzetgyök algebrai úton">
+  <p>Ha az argumentum nem nevezetes szög, a négyzetgyököket gyakran egyszerűbb a <a href="5-szam-02.html">komplex számokról szóló leckében</a> megismert algebrai módszerrel keresni. Például a $z^2 = -5 + 12i$ egyenlethez ($-5 + 12i$ argumentuma kb. $112{,}6^\circ$, a fele nem nevezetes szög) keressük a megoldást $z = x + yi$ alakban ($x, y \in \R$):
+  $$(x+yi)^2 = (x^2 - y^2) + 2xy\,i = -5 + 12i.$$
+  A valós és a képzetes részek egyenlőségéből $x^2 - y^2 = -5$ és $2xy = 12$. Az abszolút értékek egyenlőségéből még egy, kényelmes egyenlet adódik: $|z|^2 = |z^2|$, azaz $x^2 + y^2 = \sqrt{25 + 144} = 13$. Az első és a harmadik egyenletből $x^2 = 4$ és $y^2 = 9$, a $2xy = 12 \gt 0$ miatt $x$ és $y$ azonos előjelű:
+  $$z = 2 + 3i\quad\text{vagy}\quad z = -2 - 3i.$$
+  A két megoldás – ahogy a tétel szerint várjuk – egymás ellentettje.</p>
+</div>
+
+<h2>Egységgyökök</h2>
+
+<p>A legfontosabb speciális eset a $w = 1$. Mivel $1 = 1\cdot(\cos 0^\circ + i\sin0^\circ)$, a gyökvonás tétele azonnal megadja a $z^n = 1$ egyenlet összes megoldását.</p>
+
+<div class="box def" data-title="egységgyök">
+  <p>A $z^n = 1$ egyenlet megoldásait <strong>$n$-edik egységgyököknek</strong> nevezzük. Ezek
+  $$\varepsilon_k = \cos\frac{k\cdot 360^\circ}{n} + i\sin\frac{k\cdot 360^\circ}{n},$$
+  ahol $k = 0,\allowbreak\ 1,\allowbreak\ \dots,\allowbreak\ n-1$. Ívmértékben: $\varepsilon_k = \cos\frac{2k\pi}{n} + i\sin\frac{2k\pi}{n}$.</p>
+</div>
+
+<p>Az $n$-edik egységgyökök az egységkörbe írt, $1$ csúcsú szabályos $n$-szög csúcsai. A Moivre-képletből néhány tulajdonságuk azonnal leolvasható:</p>
+<ul>
+  <li>$\varepsilon_k = \varepsilon_1^{\,k}$: minden $n$-edik egységgyök az $\varepsilon_1$ hatványa. (A $k$-szoros szög $k$-adik hatványt jelent.)</li>
+  <li>Két $n$-edik egységgyök szorzata és hányadosa is $n$-edik egységgyök: $(\varepsilon\eta)^n = \varepsilon^n\eta^n = 1\cdot 1 = 1$, és $\left(\frac{\varepsilon}{\eta}\right)^n = \frac{\varepsilon^n}{\eta^n} = \frac11 = 1$. Geometriailag: a sokszög egy csúcsával szorozni a sokszöget önmagába forgatja.</li>
+  <li>$|\varepsilon_k| = 1$, ezért $\varepsilon_k\cdot\bar\varepsilon_k = 1$, vagyis az egységgyök konjugáltja egyben a reciproka is.</li>
+  <li>Ha $z_0$ a $w$ egy $n$-edik gyöke, akkor a $w$ összes $n$-edik gyöke $z_0\varepsilon_0,\allowbreak\ z_0\varepsilon_1,\allowbreak\ \dots,\allowbreak\ z_0\varepsilon_{n-1}$ (ezt az utolsó feladatban bizonyítjuk). A $w$ gyökeinek sokszöge tehát az egységgyökök sokszögének forgatva nyújtott képe.</li>
+</ul>
+
+<div class="box example" data-title="harmadik egységgyökök kétféleképpen">
+  <p><strong>Trigonometrikus úton:</strong> $\varepsilon_k = \cos(k\cdot 120^\circ) + i\sin(k\cdot 120^\circ)$, így
+  $$\varepsilon_0 = 1,\qquad \varepsilon_{1,2} = -\frac12 \pm \frac{\sqrt3}{2}\,i.$$</p>
+  <p><strong>Algebrai úton:</strong> $z^3 - 1 = (z - 1)(z^2 + z + 1) = 0$. Az első tényezőből $z = 1$, a másodikból a megoldóképlettel ($D = 1 - 4 = -3 \lt 0$)
+  $$z = \frac{-1 \pm \sqrt3\,i}{2}.$$
+  A két út ugyanazt adja. A harmadik egységgyökök egy szabályos háromszöget alkotnak az egységkörben, amelynek egyik csúcsa az $1$.</p>
+</div>
+
+<div class="box example" data-title="hatodik egységgyökök">
+  <p>A szögek $k\cdot 60^\circ$ ($k = 0, \dots, 5$):
+  $$\pm 1,\qquad \pm\frac12 \pm \frac{\sqrt3}{2}\,i$$
+  (az utóbbinál mind a négy előjelpár).
+  Ezek egy szabályos hatszög csúcsai. Köztük vannak a harmadik egységgyökök (minden második csúcs, $k = 0, 2, 4$) és a második egységgyökök ($\pm1$): ha $z^2 = 1$ vagy $z^3 = 1$, akkor $z^6 = 1$ is.</p>
+</div>
+
+<details class="more"><summary>Kitekintés: az exponenciális alak</summary>
+  <p>A szorzási szabály – „a szögek összeadódnak, amikor a számokat szorozzuk” – ugyanúgy viselkedik, mint a hatványozás azonossága: $a^x\cdot a^y = a^{x+y}$. Leonhard Euler ezt komolyan vette, és bevezette a
+  $$\cos\varphi + i\sin\varphi = e^{i\varphi}$$
+  jelölést (ívmértékben mért $\varphi$-vel, ahol $e \approx 2{,}718$ egy nevezetes valós szám, amellyel az analízisben találkozunk). Ezzel a trigonometrikus alak $z = re^{i\varphi}$, a szorzási tétel $e^{i\alpha}e^{i\beta} = e^{i(\alpha+\beta)}$, a Moivre-képlet pedig $(e^{i\varphi})^n = e^{in\varphi}$ alakot ölt. A $\varphi = \pi$ helyettesítés adja a híres $e^{i\pi} + 1 = 0$ összefüggést. Hogy ez miért több puszta jelölésnél, az a felsőbb matematikában derül ki.</p>
+</details>
+
+<div class="box history">
+  <p>Abraham de Moivre (1667–1754) francia születésű, Angliában élt matematikus a képletét a $\cos n\varphi$ és a $\cos\varphi$ kapcsolatának vizsgálata közben fedezte fel, a 18. század elején. A komplex számok síkbeli ábrázolását a norvég–dán Caspar Wessel (1799) és a svájci Jean-Robert Argand (1806) írta le először; széles körben Carl Friedrich Gauss munkái nyomán terjedt el, ezért beszélünk Gauss-számsíkról.</p>
+</div>
+
+<h2>Gyakori hibák</h2>
+
+<div class="box warn" data-title="a tangens egyedül nem elég">
+  <p>Az $1 - i$ és a $-1 + i$ esetén is $\tg\varphi = -1$, de az argumentumuk $315^\circ$, illetve $135^\circ$. Az argumentumot mindig a síknegyeddel együtt kell meghatározni.</p>
+</div>
+
+<div class="box warn" data-title="ami csak hasonlít a trigonometrikus alakra">
+  <p>A $2(\cos 30^\circ - i\sin30^\circ)$, a $-2(\cos30^\circ + i\sin30^\circ)$, a $2(\sin30^\circ + i\cos30^\circ)$ és a $2(\cos30^\circ + i\sin60^\circ)$ egyike sem trigonometrikus alak, így rájuk a szorzási tétel és a Moivre-képlet <em>nem</em> alkalmazható közvetlenül. Például $(\sin0^\circ + i\cos0^\circ)^2 = i^2 = -1$, a „képlet” viszont $\sin0^\circ + i\cos0^\circ = i$-t adna. Előbb mindig alakítsd át szabályos trigonometrikus alakra!</p>
+</div>
+
+<div class="box warn" data-title="a gyökök elvesztése">
+  <p>A $z^3 = 8i$ egyenletnek <em>három</em> megoldása van. Gyakori hiba csak a $\frac{90^\circ}{3} = 30^\circ$ szögű gyököt megadni, és megfeledkezni a $\frac{k\cdot 360^\circ}{n}$ tagról. Ugyanígy hiba a $k = n$ vagy annál nagyobb értékekkel „új” gyököket keresni: azok a korábbiak ismétlődései.</p>
+</div>
+
+<div class="box warn" data-title="a gyökjel a komplex számoknál">
+  <p>A valós számoknál a $\sqrt{a}$ <em>az egyik</em>, a nemnegatív négyzetgyököt jelenti. Egy komplex számnak viszont $n$ darab, egyenrangú $n$-edik gyöke van, közülük nincs „természetes” kiválasztott. Ezért a gyökjelet továbbra is csak nemnegatív valós szám alatt használjuk ($\sqrt[n]{R}$ a trigonometrikus alakban is ilyen), és nem írunk $\sqrt[3]{8i}$-t. A $\sqrt{-1}\cdot\sqrt{-1} = \sqrt{(-1)(-1)} = 1$ típusú „levezetéseket” ez a szabály zárja ki.</p>
+</div>
+
+<div class="box warn" data-title="az argumentumok összege">
+  <p>Szorzáskor az argumentumok összege $360^\circ$-nál nagyobb is lehet, hatványozáskor gyakran sokkal nagyobb. Ilyenkor a végeredménynél (vagy az algebrai alakra való visszaíráskor) vonjuk le a teljes fordulatokat: $\cos900^\circ = \cos180^\circ$. Ez nem hiba, de ha a feladat $[0^\circ;\,360^\circ[$-beli argumentumot kér, a redukciót el kell végezni.</p>
+</div>
+
+<h2>Feladatok</h2>
+
+<div class="exercise" data-difficulty="1">
+  <p>Írd fel trigonometrikus alakban a $z = -3 + 3\sqrt3\,i$ számot! Mennyi az argumentuma fokban ($0^\circ \le \varphi \lt 360^\circ$)?</p>
+  <div class="check" data-answer="120" data-label="$\arg z =$" data-unit="°"></div>
+  <details class="hint"><p>Számold ki $|z|$-t, és nézd meg, melyik síknegyedben van a szám!</p></details>
+  <details class="solution"><p>$r = \sqrt{9 + 27} = \sqrt{36} = 6$. A szám a második síknegyedben van, $\cos\varphi = -\frac36 = -\frac12$, $\sin\varphi = \frac{3\sqrt3}{6} = \frac{\sqrt3}{2}$, így $\varphi = 120^\circ$:
+  $$-3 + 3\sqrt3\,i = 6(\cos120^\circ + i\sin120^\circ).$$</p></details>
+</div>
+
+<div class="exercise" data-difficulty="1">
+  <p>Az alábbiak közül melyik trigonometrikus alakja egy komplex számnak?</p>
+  <ul class="mc">
+    <li>$2(\cos 30^\circ - i\sin 30^\circ)$</li>
+    <li>$-2(\cos 210^\circ + i\sin 210^\circ)$</li>
+    <li>$2(\sin 30^\circ + i\cos 30^\circ)$</li>
+    <li data-correct>$2(\cos 330^\circ + i\sin 330^\circ)$</li>
+    <li>$2(\cos 60^\circ + i\sin 30^\circ)$</li>
+  </ul>
+  <details class="solution"><p>A trigonometrikus alakban a zárójel előtt pozitív szám áll, bent $\cos\varphi + i\sin\varphi$ ugyanazzal a szöggel. Csak a negyedik ilyen. (Az első a mínuszjel, a második a negatív szorzó, a harmadik a felcserélt szögfüggvények, az ötödik a két különböző szög miatt nem az. Megjegyzés: az első és a negyedik ugyanazt a számot jelöli, $\sqrt3 - i$-t; a második éppen $\sqrt3 + i$, a harmadik pedig $1 + \sqrt3\,i = 2(\cos60^\circ + i\sin60^\circ)$.)</p></details>
+</div>
+
+<div class="exercise" data-difficulty="1">
+  <p>Legyen $z_1 = 4(\cos75^\circ + i\sin75^\circ)$ és $z_2 = 2(\cos15^\circ + i\sin15^\circ)$. Melyik a $\frac{z_1}{z_2}$ hányados algebrai alakja? (Számold ki a $z_1z_2$ szorzatot is!)</p>
+  <ul class="mc">
+    <li>$\sqrt3 + i$</li>
+    <li data-correct>$1 + \sqrt3\,i$</li>
+    <li>$2 + 2\sqrt3\,i$</li>
+    <li>$8i$</li>
+  </ul>
+  <details class="solution"><p>Osztáskor az abszolút értékeket osztjuk, a szögeket kivonjuk:
+  $$\begin{aligned}\frac{z_1}{z_2} &= 2(\cos 60^\circ + i\sin60^\circ)\\ &= 2\left(\frac12 + \frac{\sqrt3}{2}i\right) = 1 + \sqrt3\,i.\end{aligned}$$
+  Szorzáskor: $z_1z_2 = 8(\cos90^\circ + i\sin90^\circ) = 8i$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="1">
+  <p>Számítsd ki $(1 - i)^{10}$ értékét a Moivre-képlettel! Add meg az eredmény képzetes részét!</p>
+  <div class="check" data-answer="-32" data-label="képzetes rész:"></div>
+  <details class="solution"><p>$1 - i = \sqrt2\left(\cos\frac{7\pi}{4} + i\sin\frac{7\pi}{4}\right)$ (ívmértékben; $315^\circ = \frac{7\pi}{4}$). Így
+  $$\begin{aligned}(1-i)^{10} = (\sqrt2)^{10}\Bigl(&\cos\frac{70\pi}{4}\\ &+ i\sin\frac{70\pi}{4}\Bigr).\end{aligned}$$
+  Itt $(\sqrt2)^{10} = 32$, és $\frac{70\pi}{4} = \frac{35\pi}{2} = 8\cdot 2\pi + \frac{3\pi}{2}$, ezért $\cos = 0$, $\sin = -1$: $(1-i)^{10} = -32i$. Ellenőrzés: $(1-i)^2 = -2i$, és $(-2i)^5 = -32\,i^5 = -32i$. ✓ A képzetes rész $-32$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Számítsd ki: $\left(\frac{1 + \sqrt3\,i}{1 - i}\right)^{8}$! Add meg a valós részét!</p>
+  <div class="check" data-answer="-8" data-label="valós rész:"></div>
+  <details class="solution"><p>$1 + \sqrt3\,i = 2(\cos60^\circ + i\sin60^\circ)$ és $1 - i = \sqrt2\bigl(\cos(-45^\circ) + i\sin(-45^\circ)\bigr)$. A hányados
+  $$\frac{1 + \sqrt3\,i}{1 - i} = \sqrt2(\cos 105^\circ + i\sin105^\circ),$$
+  a $8.$ hatványa pedig
+  $$\begin{aligned}&(\sqrt2)^{8}(\cos 840^\circ + i\sin840^\circ)\\ &= 16(\cos120^\circ + i\sin120^\circ)\\ &= -8 + 8\sqrt3\,i,\end{aligned}$$
+  mert $840^\circ = 2\cdot360^\circ + 120^\circ$. A valós rész $-8$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Oldd meg a komplex számok halmazán a $z^2 = 3 - 4i$ egyenletet! Add meg a pozitív valós részű megoldás képzetes részét!</p>
+  <div class="check" data-answer="-1" data-label="képzetes rész:"></div>
+  <details class="hint"><p>Keresd a megoldást $z = x + yi$ alakban, és használd az abszolút értékre adódó egyenletet is!</p></details>
+  <details class="solution"><p>$z = x + yi$ ($x, y\in\R$) esetén $z^2 = (x^2 - y^2) + 2xy\,i$, így $x^2 - y^2 = 3$ és $2xy = -4$. Az abszolút értékekből: $x^2 + y^2 = |z|^2 = |3 - 4i| = 5$. Innen $x^2 = 4$, $y^2 = 1$, és mivel $xy = -2 \lt 0$, $x$ és $y$ ellentétes előjelű:
+  $$z = 2 - i\quad\text{vagy}\quad z = -2 + i.$$
+  Ellenőrzés: $(2 - i)^2 = 4 - 4i + i^2 = 3 - 4i$. ✓ A pozitív valós részű megoldás $2 - i$, képzetes része $-1$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Oldd meg a $z^3 = -27$ egyenletet a komplex számok halmazán, és ábrázold a megoldásokat! Mekkora a megoldások által meghatározott háromszög területe?</p>
+  <div class="check" data-answer="27*sqrt(3)/4" data-tol="1e-4" data-label="$T =$"></div>
+  <details class="solution"><p>$-27 = 27(\cos180^\circ + i\sin180^\circ)$, $\sqrt[3]{27} = 3$, a szögek $60^\circ + k\cdot 120^\circ$:
+  $$\begin{aligned}
+  z_0 &= 3(\cos60^\circ + i\sin60^\circ) = \tfrac32 + \tfrac{3\sqrt3}{2}i,\\
+  z_1 &= 3(\cos180^\circ + i\sin180^\circ) = -3,\\
+  z_2 &= 3(\cos300^\circ + i\sin300^\circ) = \tfrac32 - \tfrac{3\sqrt3}{2}i.
+  \end{aligned}$$
+  A három pont egy $3$ sugarú körbe írt szabályos háromszög csúcsa. Az oldala $|z_0 - z_2| = 3\sqrt3$, így a területe
+  $$T = \frac{\sqrt3}{4}\,(3\sqrt3)^2 = \frac{27\sqrt3}{4} \approx 11{,}69.$$</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Egy négyzet két szemközti csúcsa $A = 1 + 2i$ és $C = 5 + 4i$. Határozd meg a másik két csúcsot!</p>
+  <details class="hint"><p>A négyzet középpontja az $AC$ átló felezőpontja, és a középpontból a csúcsokba mutató vektorok egymás $90^\circ$-os elforgatottjai.</p></details>
+  <details class="solution"><p>A középpont $M = \frac{A + C}{2} = 3 + 3i$. Az $\vek{MA}$-nak megfelelő szám $A - M = -2 - i$. A másik két csúcsot ennek $\pm 90^\circ$-os elforgatásával kapjuk, vagyis $\pm i$-vel szorozva:
+  $$\begin{aligned}
+  i(-2 - i) &= 1 - 2i,\\ B &= M + (1 - 2i) = 4 + i,\\
+  -i(-2 - i) &= -1 + 2i,\\ D &= M + (-1 + 2i) = 2 + 5i.
+  \end{aligned}$$
+  Ellenőrzés: $B - A = 3 - i$ és $C - B = 1 + 3i = i(3 - i)$, tehát a szomszédos oldalak egyenlő hosszúak és merőlegesek. ✓</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Egy szabályos háromszög két csúcsa $A = 2 - i$ és $B = 4 + 3i$. Add meg a harmadik csúcs mindkét lehetséges helyzetét algebrai alakban!</p>
+  <details class="solution"><p>A $B$-t az $A$ körül $\pm60^\circ$-kal forgatjuk: $C = A + (B - A)\left(\frac12 \pm \frac{\sqrt3}{2}i\right)$, ahol $B - A = 2 + 4i$.
+  $$\begin{aligned}
+  &(2 + 4i)\left(\tfrac12 + \tfrac{\sqrt3}{2}i\right)\\ &\quad= (1 - 2\sqrt3) + (2 + \sqrt3)\,i,\\
+  &(2 + 4i)\left(\tfrac12 - \tfrac{\sqrt3}{2}i\right)\\ &\quad= (1 + 2\sqrt3) + (2 - \sqrt3)\,i.
+  \end{aligned}$$
+  Ehhez $A$-t hozzáadva:
+  $$\begin{aligned}C_1 &= (3 - 2\sqrt3) + (1 + \sqrt3)\,i,\\ C_2 &= (3 + 2\sqrt3) + (1 - \sqrt3)\,i.\end{aligned}$$
+  (Ellenőrzésként: $|C_1 - A| = |B - A| = \sqrt{20}$, mert a forgatás hossztartó.)</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Mely pozitív egész $n$-ekre lesz $(\sqrt3 + i)^n$ valós szám? Mi az a legkisebb pozitív egész $n$, amelyre $(\sqrt3 + i)^n$ negatív valós szám?</p>
+  <div class="check" data-answer="6" data-label="$n =$"></div>
+  <details class="solution"><p>$\sqrt3 + i = 2(\cos30^\circ + i\sin30^\circ)$, így $(\sqrt3+i)^n = 2^n\bigl(\cos(n\cdot30^\circ) + i\sin(n\cdot 30^\circ)\bigr)$. Ez pontosan akkor valós, ha $\sin(n\cdot 30^\circ) = 0$, azaz $n\cdot 30^\circ$ a $180^\circ$ egész többszöröse, vagyis $6 \mid n$.</p>
+  <p>Negatív valós akkor, ha ezen felül $\cos(n\cdot 30^\circ) = -1$, azaz $n\cdot 30^\circ = 180^\circ + k\cdot 360^\circ$, vagyis $n = 6 + 12k$. A legkisebb ilyen pozitív $n$ a $6$: $(\sqrt3+i)^6 = 64(\cos180^\circ + i\sin180^\circ) = -64$. (A $6$ többszörösei közül a páratlanszorosok adnak negatív, a párosszorosok pozitív számot.)</p></details>
+</div>
+
+<div class="exercise" data-difficulty="3">
+  <p>Oldd meg a komplex számok halmazán a $z^6 + 7z^3 - 8 = 0$ egyenletet! Mennyi a megoldások abszolút értékeinek összege?</p>
+  <div class="check" data-answer="9"></div>
+  <details class="hint"><p>Vezess be új ismeretlent: $u = z^3$.</p></details>
+  <details class="solution"><p>Az $u = z^3$ helyettesítéssel $u^2 + 7u - 8 = 0$, azaz $(u - 1)(u + 8) = 0$, tehát $z^3 = 1$ vagy $z^3 = -8$.</p>
+  <ul>
+    <li>$z^3 = 1$: a harmadik egységgyökök, $1$ és $-\frac12 \pm \frac{\sqrt3}{2}i$; mindhárom abszolút értéke $1$.</li>
+    <li>$z^3 = -8 = 8(\cos180^\circ + i\sin180^\circ)$: a gyökök $2(\cos(60^\circ + k\cdot 120^\circ) + i\sin(60^\circ + k\cdot120^\circ))$, azaz $1 + \sqrt3\,i$, $-2$, $1 - \sqrt3\,i$; mindhárom abszolút értéke $2$.</li>
+  </ul>
+  <p>Az egyenletnek tehát hat különböző megoldása van, az abszolút értékek összege $3\cdot 1 + 3\cdot 2 = 9$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="3">
+  <p><strong>a)</strong> Bizonyítsd be, hogy ha $-180^\circ \lt \varphi \lt 180^\circ$, akkor
+  $$\begin{aligned}1 + \cos\varphi + i\sin\varphi = 2\cos\frac\varphi2\Bigl(&\cos\frac\varphi2\\ &+ i\sin\frac\varphi2\Bigr),\end{aligned}$$
+  és ez trigonometrikus alak! <strong>b)</strong> Számítsd ki ennek segítségével: $(1 + \cos60^\circ + i\sin60^\circ)^6$.</p>
+  <div class="check" data-answer="-27" data-label="b)"></div>
+  <details class="hint"><p>Használd a félszögek képleteit: $1 + \cos\varphi = 2\cos^2\frac\varphi2$ és $\sin\varphi = 2\sin\frac\varphi2\cos\frac\varphi2$.</p></details>
+  <details class="solution"><p><strong>a)</strong> A kétszeres szögek képleteiből (a $\frac\varphi2$ szögre alkalmazva) $1 + \cos\varphi = 2\cos^2\frac\varphi2$ és $\sin\varphi = 2\sin\frac\varphi2\cos\frac\varphi2$, ezért
+  $$\begin{aligned}&1 + \cos\varphi + i\sin\varphi\\ &= 2\cos\tfrac\varphi2\cos\tfrac\varphi2 + i\cdot 2\cos\tfrac\varphi2\sin\tfrac\varphi2,\end{aligned}$$
+  amiből $2\cos\frac\varphi2$ kiemelhető. Ez akkor trigonometrikus alak, ha a kiemelt tényező pozitív: $-90^\circ \lt \frac\varphi2 \lt 90^\circ$ miatt valóban $\cos\frac\varphi2 \gt 0$. (A szám abszolút értéke tehát $2\cos\frac\varphi2$, argumentuma $\frac\varphi2$. Szemléletesen: az $1$ és a $\cos\varphi + i\sin\varphi$ egységvektor összege egy rombusz átlója, amely felezi a két vektor szögét.)</p>
+  <p><strong>b)</strong> $\varphi = 60^\circ$ esetén $1 + \cos60^\circ + i\sin60^\circ = 2\cos30^\circ(\cos30^\circ + i\sin30^\circ) = \sqrt3(\cos30^\circ + i\sin30^\circ)$, és a Moivre-képlettel
+  $$\begin{aligned}&\bigl(\sqrt3\bigr)^6(\cos180^\circ + i\sin180^\circ)\\ &= 27\cdot(-1) = -27.\end{aligned}$$
+  Ellenőrzés: a szám algebrai alakja $\frac32 + \frac{\sqrt3}{2}i$, abszolút értéke $\sqrt{\frac94 + \frac34} = \sqrt3$. ✓</p></details>
+</div>
+
+<div class="exercise" data-difficulty="3">
+  <p>A háromszoros szögek képletének és a kétszeres szög szinuszának segítségével határozd meg $\sin 18^\circ$ pontos értékét!</p>
+  <div class="check" data-answer="(sqrt(5)-1)/4" data-tol="1e-6" data-label="$\sin 18^\circ =$"></div>
+  <details class="hint"><p>Ha $\varphi = 18^\circ$, akkor $2\varphi + 3\varphi = 90^\circ$, tehát $\sin 2\varphi = \cos 3\varphi$.</p></details>
+  <details class="solution"><p>Legyen $\varphi = 18^\circ$. Mivel $2\varphi = 90^\circ - 3\varphi$, a pótszögek összefüggése szerint $\sin2\varphi = \cos3\varphi$, azaz
+  $$2\sin\varphi\cos\varphi = 4\cos^3\varphi - 3\cos\varphi.$$
+  Osszunk $\cos\varphi \ne 0$-val: $2\sin\varphi = 4\cos^2\varphi - 3 = 4(1 - \sin^2\varphi) - 3 = 1 - 4\sin^2\varphi$. Így $s = \sin18^\circ$-ra
+  $$\begin{gathered}4s^2 + 2s - 1 = 0,\\ s = \frac{-2 \pm \sqrt{4 + 16}}{8} = \frac{-1 \pm \sqrt5}{4}.\end{gathered}$$
+  Mivel $\sin18^\circ \gt 0$, csak a pozitív gyök jöhet szóba: $\sin18^\circ = \frac{\sqrt5 - 1}{4} \approx 0{,}309$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="bizonyítás">
+  <p>Bizonyítsd be, hogy a $\cos20^\circ$, a $\cos100^\circ$ és a $\cos140^\circ$ három különböző szám, és mindhárom gyöke a $8x^3 - 6x - 1 = 0$ egyenletnek!</p>
+  <details class="hint"><p>Helyettesíts $x = \cos t$-t, és alakítsd az egyenlet bal oldalát $\cos 3t$ segítségével!</p></details>
+  <details class="solution"><p>Ha $x = \cos t$, akkor a háromszoros szög képlete szerint
+  $$\begin{aligned}8x^3 - 6x - 1 &= 2(4\cos^3t - 3\cos t) - 1\\ &= 2\cos3t - 1.\end{aligned}$$
+  Ez pontosan akkor $0$, ha $\cos3t = \frac12$. A három szögre $3t = 60^\circ$, $300^\circ$, $420^\circ$, és $\cos60^\circ = \cos300^\circ = \cos420^\circ = \frac12$, tehát mindhárom szám gyök.</p>
+  <p>Különbözők: a $20^\circ$, $100^\circ$, $140^\circ$ szöghöz tartozó egységvektorok végpontjai az egységkör felső félkörén vannak, és ott különböző pontoknak különböző az első koordinátája (a félkör minden függőleges egyenest legfeljebb egy pontban metsz). Így $\cos20^\circ$, $\cos100^\circ$, $\cos140^\circ$ páronként különbözők.</p>
+  <p><em>Megjegyzés:</em> a módszer a komplex gyökvonással rokon: a $\cos 3t = \frac12$ egyenlet három „különböző” megoldásának forrása ugyanaz, mint a $z^3 = \cos60^\circ + i\sin60^\circ$ egyenlet három gyökéé – a $z_k$ gyökök valós részei éppen $\cos20^\circ$, $\cos140^\circ$, $\cos260^\circ = \cos100^\circ$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="bizonyítás">
+  <p>Legyen $w \ne 0$, $n \ge 2$ egész, és legyen $z_0$ a $w$ egy $n$-edik gyöke. Bizonyítsd be, hogy a $z^n = w$ egyenlet megoldásai pontosan a $z_0\varepsilon$ alakú számok, ahol $\varepsilon$ befutja az $n$-edik egységgyököket! Mit jelent ez geometriailag?</p>
+  <details class="solution"><p><strong>Minden $z_0\varepsilon$ megoldás:</strong> a szorzás felcserélhetősége és csoportosíthatósága miatt $(z_0\varepsilon)^n = z_0^n\varepsilon^n = w\cdot 1 = w$.</p>
+  <p><strong>Minden megoldás ilyen alakú:</strong> ha $z^n = w$, akkor legyen $\varepsilon = \frac{z}{z_0}$ ($z_0 \ne 0$, mert $w \ne 0$). Ekkor $\varepsilon^n = \frac{z^n}{z_0^n} = \frac ww = 1$, tehát $\varepsilon$ egységgyök, és $z = z_0\varepsilon$.</p>
+  <p><strong>Különbözőség:</strong> ha $z_0\varepsilon = z_0\eta$, akkor $z_0 \ne 0$-val osztva $\varepsilon = \eta$; az $n$ különböző egységgyök tehát $n$ különböző megoldást ad – összhangban a gyökvonás tételével.</p>
+  <p><strong>Geometriailag:</strong> a $z_0$-lal való szorzás forgatva nyújtás ($\arg z_0$ szöggel, $|z_0|$ aránnyal), így a $w$ gyökeinek szabályos $n$-szöge az egységgyökök szabályos $n$-szögének forgatva nyújtott képe.</p></details>
+</div>
+
+<div class="box summary">
+  <ul>
+    <li>A $z \ne 0$ szám <strong>trigonometrikus alakja</strong> $z = r(\cos\varphi + i\sin\varphi)$, ahol $r = |z| \gt 0$ és $\varphi = \arg z$ (az <strong>argumentum</strong>, a teljes fordulatok erejéig egyértelmű).</li>
+    <li>Átírás: $r = \sqrt{a^2 + b^2}$, $\cos\varphi = \frac ar$, $\sin\varphi = \frac br$ – a síknegyedet mindig ellenőrizd. Visszafelé: $a = r\cos\varphi$, $b = r\sin\varphi$.</li>
+    <li><strong>Szorzás:</strong> az abszolút értékek szorzódnak, az argumentumok összeadódnak (az addíciós tételekből). <strong>Osztás:</strong> az abszolút értékek osztódnak, az argumentumok kivonódnak.</li>
+    <li>A $w = s(\cos\alpha + i\sin\alpha)$-val való szorzás az origó körüli $\alpha$ szögű, $s$ arányú <strong>forgatva nyújtás</strong>; $i$-vel szorozni $90^\circ$-os forgatás. Pont forgatása $A$ körül: $B' = A + (B - A)(\cos\alpha + i\sin\alpha)$.</li>
+    <li><strong>Moivre-képlet</strong> (indukcióval): $\bigl(r(\cos\varphi + i\sin\varphi)\bigr)^n = r^n(\cos n\varphi + i\sin n\varphi)$, minden egész $n$-re. Ebből: $\cos3\varphi = 4\cos^3\varphi - 3\cos\varphi$, $\sin3\varphi = 3\sin\varphi - 4\sin^3\varphi$.</li>
+    <li>A $z^n = R(\cos\alpha + i\sin\alpha)$ egyenletnek pontosan $n$ megoldása van: $\sqrt[n]{R}\left(\cos\frac{\alpha + k\cdot360^\circ}{n} + i\sin\frac{\alpha + k\cdot360^\circ}{n}\right)$, $k = 0, \dots, n-1$ – egy origó középpontú szabályos $n$-szög csúcsai.</li>
+    <li>Az <strong>$n$-edik egységgyökök</strong> $\varepsilon_k = \cos\frac{k\cdot360^\circ}{n} + i\sin\frac{k\cdot360^\circ}{n}$: az egységkörbe írt, $1$ csúcsú szabályos $n$-szög csúcsai, és $\varepsilon_k = \varepsilon_1^{\,k}$.</li>
+  </ul>
+</div>
+
+</main>
+</body>
+</html>

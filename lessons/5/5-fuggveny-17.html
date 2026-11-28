@@ -1,0 +1,651 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Primitív függvény</title>
+<link rel="stylesheet" href="../../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../vendor/jsxgraph/jsxgraph.css">
+<link rel="stylesheet" href="../../assets/css/main.css">
+<script defer src="../../vendor/katex/katex.min.js"></script>
+<script defer src="../../vendor/katex/contrib/auto-render.min.js"></script>
+<script defer src="../../vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../../curriculum/curriculum.js"></script>
+<script defer src="../../assets/js/app.js"></script>
+</head>
+<body data-lesson="5-fuggveny-17">
+<main class="lesson">
+
+<h1>Primitív függvény</h1>
+<p class="lead">Eddig adott függvénynek kerestük a deriváltját. Most megfordítjuk a kérdést: melyik függvénynek ez a deriváltja? Megismerjük a <strong>primitív függvény</strong> és a <strong>határozatlan integrál</strong> fogalmát, bebizonyítjuk, hogy egy intervallumon két primitív függvény csak konstansban különbözhet, és felépítjük az integrálás első eszköztárát: az alapintegrálokat, a linearitást, a lineáris belső függvény szabályát és a láncszabály megfordítását.</p>
+
+<h2>Miért érdekes?</h2>
+<p>Ha ismerjük egy test helyzetét az idő függvényében, deriválással megkapjuk a pillanatnyi sebességét. A gyakorlatban sokszor fordított a helyzet: a sebességmérő folyamatosan mutatja a sebességet, és ebből szeretnénk megtudni, hol van a test. Ha például egy kocsi sebessége a $t$-edik másodpercben $v(t) = 2t$ m/s, akkor olyan $s(t)$ útfüggvényt keresünk, amelyre $s'(t) = 2t$. Ilyen az $s(t) = t^2$ – de ugyanilyen jó az $s(t) = t^2 + 5$ is: a sebességből nem derül ki, honnan indult a kocsi.</p>
+<p>A deriválás megfordítása két kérdést vet fel, és ezekre a lecke válaszol. Hogyan találunk meg egy ilyen függvényt? És ha egyet már találtunk, akkor <em>mindet</em> megtaláltuk-e – vagyis igaz-e, hogy a lehetséges függvények csak egy hozzáadott konstansban térnek el? A következő leckében kiderül, hogy ugyanez a fordított művelet adja meg a görbe alatti területet is – ezért az integrálszámítás egyik alapköve.</p>
+
+<h2>A primitív függvény fogalma</h2>
+<div class="box def" data-title="primitív függvény">
+  <p>Legyen $I$ nyílt intervallum (lehet nem korlátos is, pl. $\R$ vagy $\intoo{0}{\infty}$), és $f$ egy $I$-n értelmezett függvény. Az $I$-n értelmezett $F$ függvény az $f$ <strong>primitív függvénye</strong> az $I$ intervallumon, ha $F$ differenciálható $I$ minden pontjában, és
+  $$F'(x) = f(x)\quad\text{minden } x \in I \text{ esetén.}$$</p>
+</div>
+<p>Azért kötjük ki, hogy $I$ nyílt intervallum legyen, mert így $I$ minden pontjában a szokásos (kétoldali) deriváltról beszélhetünk. Néhány példa – mindegyiket egy deriválással ellenőrizhetjük:</p>
+<ul>
+  <li>$F(x) = x^3$ az $f(x) = 3x^2$ primitív függvénye $\R$-en, mert $(x^3)' = 3x^2$. Ugyanígy $x^3 + 7$ és $x^3 - \sqrt2$ is az.</li>
+  <li>$\sin x$ a $\cos x$ primitív függvénye $\R$-en; a $\sin x$-nek pedig $-\cos x$ primitív függvénye, mert $(-\cos x)' = \sin x$.</li>
+  <li>Az $e^x$ önmagának primitív függvénye $\R$-en.</li>
+  <li>$\ln x$ az $\dfrac1x$ primitív függvénye az $\intoo{0}{\infty}$ intervallumon.</li>
+  <li>$\tg x$ az $\dfrac{1}{\cos^2 x}$ primitív függvénye a $\intoo{-\frac{\pi}{2}}{\frac{\pi}{2}}$ intervallumon (és minden olyan intervallumon, ahol $\cos x \ne 0$).</li>
+</ul>
+<p>Hogyan <em>találunk</em> primitív függvényt? Egyelőre úgy, hogy a deriválási táblázatot visszafelé olvassuk, és szükség esetén egy konstans szorzóval igazítunk. Keressük például $x^4$ egy primitív függvényét! Mivel deriválásnál a kitevő eggyel csökken, egy ötödfokú tagra gyanakszunk: $(x^5)' = 5x^4$. Ez ötször akkora, mint kellene, ezért osszunk $5$-tel: $\left(\dfrac{x^5}{5}\right)' = x^4$. Megvan.</p>
+
+<p>Mit jelent a primitív függvény a grafikonon? Az $F'(x) = f(x)$ egyenlőség azt mondja, hogy az $F$ grafikonjának $x$ abszcisszájú pontjában húzott érintő meredeksége éppen $f(x)$. Az $f$ tehát az $F$ „meredekségfüggvénye”.</p>
+
+<figure class="geo" data-bbox="-3,4.6,3,-4.4" data-keepaspect="false" data-ratio="1.1" data-axis="true">
+  <script type="text/geo">
+    const f = (x) => x * x - 1, F = (x) => x * x * x / 3 - x;
+    const fmt = (v) => (Math.abs(v) < 5e-3 ? 0 : v).toFixed(2).replace('.', ',').replace('-', '−');
+    b.create('functiongraph', [f, -2.4, 2.4], {strokeColor: C.green, strokeWidth: 2.5, highlight: false});
+    const GF = b.create('functiongraph', [F, -2.4, 2.4], {strokeColor: C.fg, strokeWidth: 2.5, highlight: false});
+    const P = b.create('glider', [-0.5, F(-0.5), GF], {name: 'P', size: 4, label: {offset: [-6, 16]}});
+    const Q = b.create('point', [() => P.X(), () => f(P.X())], {name: 'Q', fixed: true, size: 3, color: C.green, label: {strokeColor: C.green, offset: [-18, -10]}});
+    b.create('segment', [[() => P.X(), 0], Q], {strokeColor: C.green, dash: 2, strokeWidth: 2, highlight: false});
+    b.create('functiongraph', [(x) => f(P.X()) * (x - P.X()) + F(P.X()), () => P.X() - 1.1, () => P.X() + 1.1], {strokeColor: C.red, strokeWidth: 2.5, dash: 3, highlight: false});
+    b.create('text', [0.15, 4.0, 'f(x) = x² − 1'], {fontSize: 14, strokeColor: C.green, anchorY: 'middle', cssStyle: 'white-space:nowrap', fixed: true, highlight: false});
+    b.create('text', [0.75, -1.45, 'F(x) = x³/3 − x'], {fontSize: 14, strokeColor: C.fg, anchorY: 'middle', cssStyle: 'white-space:nowrap', fixed: true, highlight: false});
+    b.create('text', [0.15, -2.3, () =>
+      'x₀ = ' + fmt(P.X()) +
+      '<br><span style="color:' + C.red + '">érintő meredeksége: ' + fmt(f(P.X())) + '</span>' +
+      '<br><span style="color:' + C.green + '">f(x₀) = ' + fmt(f(P.X())) + '</span>'],
+      {fontSize: 13, anchorY: 'top', cssStyle: 'white-space:nowrap', fixed: true, highlight: false});
+  </script>
+  <figcaption>Az $f(x) = x^2 - 1$ (zöld) és egy primitív függvénye, $F(x) = \frac{x^3}{3} - x$. Mozgasd a $P$ pontot az $F$ grafikonján! A piros érintő meredeksége mindig a $Q$ pont második koordinátájával, $f(x_0)$-lal egyenlő. Ahol $f$ negatív ($-1 \lt x \lt 1$), ott $F$ csökken; ahol $f$ pozitív, ott $F$ nő; ahol $f$ előjelet vált, ott $F$-nek helyi szélsőértéke van.</figcaption>
+</figure>
+
+<div class="box note" data-title="van-e mindig primitív függvény?">
+  <p>Nem minden függvénynek van primitív függvénye. Az előjelfüggvénynek ($\operatorname{sgn} x$) például nincs $\R$-en – ezt a 17. feladatban bizonyítjuk be. A következő leckében viszont látni fogjuk, hogy <em>minden folytonos</em> függvénynek van primitív függvénye bármely intervallumon. A lecke példáiban szereplő függvények mind folytonosak.</p>
+</div>
+
+<h2>Hány primitív függvénye van egy függvénynek?</h2>
+<p>Ha $F$ primitív függvénye $f$-nek, akkor bármely $c$ konstanssal $F + c$ is az, hiszen a konstans deriváltja $0$. Egy primitív függvényből tehát rögtön végtelen sokat kapunk. A fordított irány a mélyebb: <em>csak</em> ezek vannak – feltéve, hogy egy intervallumon dolgozunk. A bizonyításhoz a Lagrange-féle középértéktételt használjuk.</p>
+
+<div class="box note" data-title="emlékeztető: Lagrange-féle középértéktétel">
+  <p>Ha $h$ folytonos az $\intcc{a}{b}$ zárt intervallumon és differenciálható az $\intoo{a}{b}$ nyílt intervallumon, akkor van olyan $\xi \in \intoo{a}{b}$, amelyre
+  $$h'(\xi) = \frac{h(b) - h(a)}{b - a}.$$
+  Szemléletesen: a grafikon két végpontját összekötő húrral párhuzamos érintő is van valahol a kettő között.</p>
+</div>
+
+<div class="box lemma" data-title="a nulla deriváltú függvény">
+  <p>Ha a $H$ függvény differenciálható az $I$ intervallumon, és $H'(x) = 0$ minden $x \in I$ esetén, akkor $H$ konstans $I$-n.</p>
+</div>
+<div class="box proof">
+  <p>Legyen $a \lt b$ az $I$ két tetszőleges pontja. Mivel $I$ intervallum, az $\intcc{a}{b}$ szakasz teljes egészében $I$-ben van, így $H$ ott differenciálható, tehát folytonos is. Alkalmazhatjuk a középértéktételt: van olyan $\xi \in \intoo{a}{b}$, hogy
+  $$\begin{aligned}H(b) - H(a) &= H'(\xi)\,(b - a)\\ &= 0 \cdot (b - a) = 0.\end{aligned}$$
+  Vagyis $H(a) = H(b)$ bármely két $a, b \in I$ esetén: $H$ minden pontban ugyanazt az értéket veszi fel.</p>
+</div>
+
+<div class="box thm" data-title="a primitív függvények csak konstansban különböznek">
+  <p>Legyen $F$ az $f$ egy primitív függvénye az $I$ intervallumon. Egy $I$-n értelmezett $G$ függvény pontosan akkor primitív függvénye $f$-nek $I$-n, ha van olyan $c \in \R$ konstans, hogy
+  $$G(x) = F(x) + c\quad\text{minden } x \in I \text{ esetén.}$$</p>
+</div>
+<div class="box proof">
+  <p><em>Elégséges.</em> Ha $G = F + c$, akkor $G$ differenciálható $I$-n, és $G'(x) = F'(x) + 0 = f(x)$.</p>
+  <p><em>Szükséges.</em> Ha $G$ is primitív függvény, akkor a $H = G - F$ különbség differenciálható $I$-n, és
+  minden $x \in I$ esetén
+  $$\begin{aligned}H'(x) &= G'(x) - F'(x)\\ &= f(x) - f(x) = 0.\end{aligned}$$
+  A segédtétel szerint $H$ konstans: $H(x) = c$, azaz $G(x) = F(x) + c$.</p>
+</div>
+
+<p>Geometriailag: egy függvény primitív függvényeinek grafikonjai egymás <em>függőleges eltoltjai</em>. Ugyanannál az $x$-nél mindegyik érintőjének meredeksége $f(x)$, tehát ezek az érintők párhuzamosak. A görbesereg közül egy pont kijelöl egyet:</p>
+
+<figure class="geo" data-bbox="-3,7,3,-5" data-keepaspect="false" data-ratio="1.0" data-axis="true">
+  <script type="text/geo">
+    const F0 = (x) => x * x * x / 3 - x;
+    const fmt = (v) => (Math.abs(v) < 5e-3 ? 0 : v).toFixed(2).replace('.', ',').replace('-', '−');
+    for (let c = -4; c <= 4; c++) b.create('functiongraph', [(x) => F0(x) + c, -3, 3], {strokeColor: C.muted, strokeWidth: 1.2, highlight: false});
+    const P = b.create('point', [1.5, 1], {name: 'P', size: 4, label: {offset: [10, -12]}});
+    const cP = () => P.Y() - F0(P.X());
+    b.create('functiongraph', [(x) => F0(x) + cP(), -3, 3], {strokeColor: C.red, strokeWidth: 3, highlight: false});
+    const xl = b.create('line', [[0, 0], [1, 0]], {visible: false});
+    const X0 = b.create('glider', [-1.7, 0, xl], {name: 'x₀', size: 4, label: {offset: [-4, 16]}});
+    const m = () => X0.X() * X0.X() - 1;
+    const d = () => 0.32 / Math.sqrt(1 + 0.3 * m() * m());
+    const cs = [-4, -3, -2, -1, 0, 1, 2, 3, 4];
+    for (const c of cs) {
+      b.create('segment', [[() => X0.X() - d(), () => F0(X0.X()) + c - m() * d()], [() => X0.X() + d(), () => F0(X0.X()) + c + m() * d()]],
+        {strokeColor: C.orange, strokeWidth: 3, highlight: false});
+    }
+    b.create('segment', [[() => X0.X() - d(), () => F0(X0.X()) + cP() - m() * d()], [() => X0.X() + d(), () => F0(X0.X()) + cP() + m() * d()]],
+      {strokeColor: C.orange, strokeWidth: 3, highlight: false});
+    b.create('text', [-2.9, 6.8, () => 'F(x) = x³/3 − x + C<br><span style="color:' + C.red + '">a P-n átmenő: C = ' + fmt(cP()) + '</span>' +
+      '<br><span style="color:' + C.orange + '">érintők meredeksége x₀-nál: ' + fmt(m()) + '</span>'],
+      {fontSize: 13, anchorY: 'top', fixed: true, highlight: false, cssStyle: 'white-space:nowrap;background:var(--bg-elev);padding:2px 5px;border-radius:5px;opacity:0.92'});
+  </script>
+  <figcaption>Az $f(x) = x^2 - 1$ néhány primitív függvénye ($C = -4, -3, \dots, 4$, szürke). Húzd a $P$ pontot: a piros görbe az egyetlen primitív függvény, amelynek grafikonja átmegy $P$-n. Az $x_0$ pontot a tengelyen mozgatva a narancssárga érintődarabok mind párhuzamosak – meredekségük $f(x_0)$.</figcaption>
+</figure>
+
+<div class="box cor" data-title="kezdeti feltétel">
+  <p>Ha $f$-nek van primitív függvénye az $I$ intervallumon, akkor bármely $x_0 \in I$ és $y_0 \in \R$ esetén <em>pontosan egy</em> olyan $F$ primitív függvénye van, amelyre $F(x_0) = y_0$.</p>
+</div>
+<div class="box proof">
+  <p>Legyen $F_0$ egy primitív függvény. A tétel szerint az összes primitív függvény $F_0 + c$ alakú, és az $F_0(x_0) + c = y_0$ feltételt egyetlen $c$ teljesíti: $c = y_0 - F_0(x_0)$.</p>
+</div>
+
+<div class="box warn" data-title="az intervallum feltétel nem hagyható el">
+  <p>Az $f(x) = \dfrac1x$ értelmezési tartománya $\R \setminus \{0\}$, ami <em>nem</em> intervallum, hanem két intervallum uniója. Legyen
+  $$F(x) = \ln\abs{x}\quad\text{és}$$
+  $$G(x) = \begin{cases} \ln\abs{x} + 1, & \text{ha } x \gt 0,\\ \ln\abs{x} - 1, & \text{ha } x \lt 0.\end{cases}$$
+  Tudjuk, hogy $F'(x) = \frac1x$ minden $x \ne 0$ esetén (lásd az <a href="5-fuggveny-14.html">Elemi függvények deriváltja</a> leckét); $G$ ugyanígy viselkedik, hiszen mindkét félen csak egy konstansban tér el $F$-től. Mégis $G - F$ nem konstans: a pozitív félen $1$, a negatív félen $-1$. A segédtétel bizonyításában az kellett, hogy $a$ és $b$ között ne legyen „lyuk” – itt a $0$ éppen ilyen lyuk.</p>
+</div>
+
+<figure class="svg">
+  <svg viewBox="0 0 360 220" role="img" aria-label="Az ln|x| függvény két ága, valamint egy olyan függvény, amelynek jobb ága eggyel feljebb, bal ága eggyel lejjebb van tolva">
+    <line x1="14" y1="96" x2="350" y2="96" stroke="var(--fg-muted)" stroke-width="1.2"/>
+    <polygon points="350,96 342,92 342,100" fill="var(--fg-muted)"/>
+    <line x1="180" y1="214" x2="180" y2="8" stroke="var(--fg-muted)" stroke-width="1.2"/>
+    <polygon points="180,6 176,14 184,14" fill="var(--fg-muted)"/>
+    <g stroke="var(--fg-muted)" stroke-width="1.2">
+      <line x1="30" y1="92" x2="30" y2="100"/><line x1="80" y1="92" x2="80" y2="100"/><line x1="130" y1="92" x2="130" y2="100"/>
+      <line x1="230" y1="92" x2="230" y2="100"/><line x1="280" y1="92" x2="280" y2="100"/><line x1="330" y1="92" x2="330" y2="100"/>
+      <line x1="176" y1="61" x2="184" y2="61"/>
+    </g>
+    <g font-size="12" fill="var(--fg-muted)" text-anchor="middle">
+      <text x="80" y="88">−2</text><text x="130" y="88">−1</text>
+      <text x="230" y="112">1</text><text x="280" y="112">2</text><text x="330" y="112">3</text>
+      <text x="192" y="65" text-anchor="start">1</text>
+    </g>
+    <text x="344" y="114" font-size="14" font-style="italic" fill="var(--fg-muted)">x</text>
+    <text x="188" y="18" font-size="14" font-style="italic" fill="var(--fg-muted)">y</text>
+    <path d="M182.0,208.0 L182.3,203.8 L182.6,199.5 L182.9,195.3 L183.3,191.0 L183.7,186.8 L184.2,182.5 L184.8,178.3 L185.4,174.1 L186.1,169.8 L186.8,165.6 L187.7,161.3 L188.7,157.1 L189.9,152.9 L191.1,148.6 L192.6,144.4 L194.2,140.1 L196.0,135.9 L198.1,131.6 L200.4,127.4 L203.0,123.2 L206.0,118.9 L209.3,114.7 L213.1,110.4 L217.4,106.2 L222.2,102.0 L227.6,97.7 L233.8,93.5 L240.7,89.2 L248.5,85.0 L257.3,80.7 L267.3,76.5 L278.5,72.3 L291.2,68.0 L305.6,63.8 L321.7,59.5 L340.0,55.3" fill="none" stroke="currentColor" stroke-width="2.2"/>
+    <path d="M178.0,208.0 L177.7,203.8 L177.4,199.5 L177.1,195.3 L176.7,191.0 L176.3,186.8 L175.8,182.5 L175.2,178.3 L174.6,174.1 L173.9,169.8 L173.2,165.6 L172.3,161.3 L171.3,157.1 L170.1,152.9 L168.9,148.6 L167.4,144.4 L165.8,140.1 L164.0,135.9 L161.9,131.6 L159.6,127.4 L157.0,123.2 L154.0,118.9 L150.7,114.7 L146.9,110.4 L142.6,106.2 L137.8,102.0 L132.4,97.7 L126.2,93.5 L119.3,89.2 L111.5,85.0 L102.7,80.7 L92.7,76.5 L81.5,72.3 L68.8,68.0 L54.4,63.8 L38.3,59.5 L20.0,55.3" fill="none" stroke="currentColor" stroke-width="2.2"/>
+    <path d="M180.7,208.0 L180.9,202.8 L181.0,197.6 L181.2,192.4 L181.4,187.1 L181.6,181.9 L181.8,176.7 L182.1,171.5 L182.5,166.3 L182.9,161.1 L183.3,155.9 L183.9,150.6 L184.5,145.4 L185.2,140.2 L186.0,135.0 L187.0,129.8 L188.1,124.6 L189.4,119.4 L191.0,114.1 L192.7,108.9 L194.8,103.7 L197.1,98.5 L199.9,93.3 L203.1,88.1 L206.8,82.9 L211.1,77.6 L216.1,72.4 L221.9,67.2 L228.6,62.0 L236.4,56.8 L245.5,51.6 L256.0,46.4 L268.2,41.1 L282.3,35.9 L298.8,30.7 L317.9,25.5 L340.0,20.3" fill="none" stroke="var(--red)" stroke-width="2.2" stroke-dasharray="7 4"/>
+    <path d="M174.5,208.0 L173.9,204.7 L173.3,201.5 L172.7,198.2 L171.9,194.9 L171.2,191.7 L170.3,188.4 L169.3,185.1 L168.3,181.8 L167.2,178.6 L165.9,175.3 L164.5,172.0 L163.0,168.8 L161.3,165.5 L159.5,162.2 L157.5,159.0 L155.3,155.7 L152.9,152.4 L150.2,149.1 L147.3,145.9 L144.1,142.6 L140.6,139.3 L136.7,136.1 L132.5,132.8 L127.9,129.5 L122.7,126.3 L117.1,123.0 L111.0,119.7 L104.2,116.4 L96.8,113.2 L88.7,109.9 L79.7,106.6 L69.9,103.4 L59.1,100.1 L47.3,96.8 L34.3,93.6 L20.0,90.3" fill="none" stroke="var(--red)" stroke-width="2.2" stroke-dasharray="7 4"/>
+    <line x1="305" y1="62" x2="305" y2="32" stroke="var(--blue)" stroke-width="2"/>
+    <polygon points="305,30 301,38 309,38" fill="var(--blue)"/>
+    <text x="311" y="52" font-size="14" fill="var(--blue)">+1</text>
+    <line x1="55" y1="66" x2="55" y2="95" stroke="var(--blue)" stroke-width="2"/>
+    <polygon points="55,97 51,89 59,89" fill="var(--blue)"/>
+    <text x="34" y="86" font-size="14" fill="var(--blue)" text-anchor="middle">−1</text>
+    <text x="318" y="78" font-size="15" font-style="italic" fill="currentColor">F</text>
+    <text x="258" y="30" font-size="15" font-style="italic" fill="var(--red)">G</text>
+    <text x="34" y="50" font-size="15" font-style="italic" fill="currentColor">F</text>
+    <text x="30" y="118" font-size="15" font-style="italic" fill="var(--red)">G</text>
+  </svg>
+  <figcaption>$F(x) = \ln\abs{x}$ (folytonos vonal) és $G$ (piros, szaggatott): a deriváltjuk minden $x \ne 0$ helyen ugyanaz, $\frac1x$, a különbségük mégsem állandó – a jobb ágon $+1$, a bal ágon $-1$.</figcaption>
+</figure>
+
+<h2>A határozatlan integrál</h2>
+<div class="box def" data-title="határozatlan integrál">
+  <p>Az $f$ függvény $I$ intervallumon vett primitív függvényeinek halmazát az $f$ <strong>határozatlan integráljának</strong> nevezzük, és így jelöljük:
+  $$\int f(x)\dd x.$$
+  Ha $F$ egy primitív függvény, akkor az előző tétel szerint
+  $$\int f(x)\dd x = F(x) + C,\qquad C \in \R.$$</p>
+</div>
+<p>Elnevezések: a $\int$ az <strong>integráljel</strong>, $f(x)$ az <strong>integrandus</strong> (az integrálandó függvény), a $C$ az <strong>integrációs konstans</strong>. A $\dd x$ azt jelzi, hogy melyik betű a változó:
+$$\begin{gathered}\int t^2\dd t = \frac{t^3}{3} + C,\\ \int a x \dd x = \frac{a x^2}{2} + C,\end{gathered}$$
+ahol a másodikban $a$ állandó. Az „$= F(x) + C$” egyenlőséget úgy értjük, hogy a primitív függvények halmaza éppen az $F + c$ alakú függvényekből áll.</p>
+<p>Ha az integrandus értelmezési tartománya több intervallumból áll (például $\frac1x$ esetén), a képletet mindegyik intervallumon <em>külön</em> értjük, és a $C$ konstans intervallumonként más lehet – ahogy az előbbi ábra mutatta.</p>
+<p>A definícióból azonnal adódik a két művelet kapcsolata:
+$$\begin{gathered}\left(\int f(x)\dd x\right)' = f(x),\\ \int F'(x)\dd x = F(x) + C.\end{gathered}$$
+A deriválás és az integrálás tehát – a konstanstól eltekintve – egymás fordítottjai.</p>
+
+<div class="box history">
+  <p>A $\int$ jelet <strong>Gottfried Wilhelm Leibniz</strong> vezette be 1675-ben: a megnyújtott S betű a latin <em>summa</em> (összeg) szóra utal, mert Leibniz az integrált végtelen sok, végtelenül kicsiny „$f(x)\dd x$” tag összegének gondolta. Hogy miért összeg, az a következő leckében, a területszámításnál derül ki. Newton ugyanezt a problémát a „fluensek” (változó mennyiségek) és „fluxiók” (változási sebességek) nyelvén tárgyalta.</p>
+</div>
+
+<h2>Alapintegrálok</h2>
+<p>Az alapintegrálok a deriválási táblázat megfordításából jönnek. Emlékeztetőül három derivált az előző leckékből (<a href="5-fuggveny-14.html">Elemi függvények deriváltja</a>), amelyekre most különösen szükség lesz.</p>
+
+<div class="box note" data-title="emlékeztető: három derivált">
+  <ul>
+    <li>Ha $\alpha \in \R$, akkor $x \gt 0$ esetén $(x^\alpha)' = \alpha x^{\alpha - 1}$. (Egész $\alpha$-ra a képlet $x \lt 0$-ra is érvényes, ahol $x^\alpha$ értelmezett.)</li>
+    <li>Minden $x \ne 0$ esetén $\bigl(\ln\abs{x}\bigr)' = \dfrac1x$.</li>
+    <li>Ha $\sin x \ne 0$, akkor $(\ctg x)' = -\dfrac{1}{\sin^2 x}$.</li>
+  </ul>
+  <details class="more"><summary>Az indoklások röviden</summary>
+    <p>$x \gt 0$ esetén $x^\alpha = e^{\alpha \ln x}$, és a láncszabállyal
+    $$(x^\alpha)' = e^{\alpha\ln x}\cdot \frac{\alpha}{x} = x^\alpha \cdot \alpha x^{-1} = \alpha x^{\alpha - 1}.$$
+    Ha $x \gt 0$, akkor $\ln\abs{x} = \ln x$, ennek deriváltja $\frac1x$; ha $x \lt 0$, akkor $\ln\abs{x} = \ln(-x)$, és a láncszabállyal
+    $$\bigl(\ln(-x)\bigr)' = \frac{1}{-x}\cdot(-1) = \frac1x.$$
+    A kotangensre a hányadosszabállyal és a $\sin^2 x + \cos^2 x = 1$ azonossággal:
+    $$\begin{aligned}\left(\frac{\cos x}{\sin x}\right)' &= \frac{-\sin^2 x - \cos^2 x}{\sin^2 x}\\ &= -\frac{1}{\sin^2 x}.\end{aligned}$$</p>
+  </details>
+</div>
+
+<p>Most már felírhatjuk a táblázatot. Minden sor helyességét az bizonyítja, hogy a jobb oldali függvény deriváltja a bal oldali – ezt érdemes egyszer magadnak is végigellenőrizni.</p>
+
+<table class="compact">
+  <tr><th>$f(x)$</th><th>$\displaystyle\int f(x)\dd x$</th><th>hol érvényes?</th></tr>
+  <tr><td>$k$ (állandó)</td><td>$kx + C$</td><td>$\R$</td></tr>
+  <tr><td>$x^n$ ($n \in \N$)</td><td>$\dfrac{x^{n+1}}{n+1} + C$</td><td>$\R$</td></tr>
+  <tr><td>$x^n$ ($n \in \Z$, $n \le -2$)</td><td>$\dfrac{x^{n+1}}{n+1} + C$</td><td>$x \gt 0$; $x \lt 0$</td></tr>
+  <tr><td>$x^\alpha$ ($\alpha \in \R$, $\alpha \ne -1$)</td><td>$\dfrac{x^{\alpha+1}}{\alpha+1} + C$</td><td>$x \gt 0$</td></tr>
+  <tr><td>$\dfrac1x$</td><td>$\ln\abs{x} + C$</td><td>$x \gt 0$; $x \lt 0$</td></tr>
+  <tr><td>$e^x$</td><td>$e^x + C$</td><td>$\R$</td></tr>
+  <tr><td>$a^x$ ($a \gt 0$, $a \ne 1$)</td><td>$\dfrac{a^x}{\ln a} + C$</td><td>$\R$</td></tr>
+  <tr><td>$\sin x$</td><td>$-\cos x + C$</td><td>$\R$</td></tr>
+  <tr><td>$\cos x$</td><td>$\sin x + C$</td><td>$\R$</td></tr>
+  <tr><td>$\dfrac{1}{\cos^2 x}$</td><td>$\tg x + C$</td><td>ahol $\cos x \ne 0$</td></tr>
+  <tr><td>$\dfrac{1}{\sin^2 x}$</td><td>$-\ctg x + C$</td><td>ahol $\sin x \ne 0$</td></tr>
+</table>
+
+<p>Gyakran használt különleges esetek ($\alpha = \frac12$, $\alpha = -\frac12$, $n = -2$):
+$$\begin{gathered}\int \sqrt{x}\dd x = \frac{2}{3}x\sqrt{x} + C,\\ \int \frac{1}{\sqrt{x}}\dd x = 2\sqrt{x} + C,\\ \int \frac{1}{x^2}\dd x = -\frac1x + C.\end{gathered}$$
+Az első például így jön: $\sqrt x = x^{1/2}$, és $\dfrac{x^{3/2}}{3/2} = \dfrac23 x^{3/2} = \dfrac23 x\sqrt x$.</p>
+
+<div class="box warn" data-title="miért kivétel az $\alpha = -1$?">
+  <p>A hatványszabály $\alpha = -1$-re az $\frac{x^0}{0}$ értelmetlen kifejezést adná: nincs olyan hatványfüggvény, amelynek $x^{-1}$ a deriváltja (hiszen $(x^\beta)' = \beta x^{\beta-1}$, és $\beta - 1 = -1$ csak $\beta = 0$-ra teljesül, akkor viszont a derivált $0$). Ezt a „rést” a természetes logaritmus tölti be: $\int \frac1x\dd x = \ln\abs{x} + C$.</p>
+</div>
+
+<h2>Linearitás</h2>
+<div class="box thm" data-title="az integrálás linearitása">
+  <p>Ha az $I$ intervallumon $F$ az $f$-nek, $G$ a $g$-nek primitív függvénye, és $\alpha, \beta \in \R$, akkor $\alpha F + \beta G$ az $\alpha f + \beta g$ primitív függvénye $I$-n. Röviden:
+  $$\begin{aligned}&\int \big(\alpha f(x) + \beta g(x)\big)\dd x\\ &\quad= \alpha\int f(x)\dd x + \beta\int g(x)\dd x\end{aligned}$$
+  (ha $\alpha$ és $\beta$ nem egyszerre $0$).</p>
+</div>
+<div class="box proof">
+  <p>A deriválás linearitása miatt $(\alpha F + \beta G)' = \alpha F' + \beta G' = \alpha f + \beta g$. (A képletben a két oldal egyaránt „egy primitív függvény $+\,C$” alakú halmaz; az $\alpha C_1 + \beta C_2$ konstansokat egyetlen $C$-be vonjuk össze – ehhez kell, hogy $\alpha$ és $\beta$ közül legalább az egyik ne legyen $0$, különben a jobb oldalon csak a $0$ függvény állna.)</p>
+</div>
+
+<p>Tagonként integrálhatunk tehát, és a konstans szorzót kiemelhetjük. Az alapintegrálokkal együtt ez már minden polinomra és sok más összegre elég.</p>
+
+<div class="box example" data-title="$\int\left(3x^2 - \frac{2}{x}\right)\dd x$">
+  <p><strong>Megoldás.</strong> Tagonként, a konstansokat kiemelve:
+  $$\begin{aligned}\int\left(3x^2 - \frac2x\right)\dd x &= 3\cdot\frac{x^3}{3} - 2\ln\abs{x} + C\\ &= x^3 - 2\ln\abs{x} + C.\end{aligned}$$
+  <em>Ellenőrzés:</em> $\left(x^3 - 2\ln\abs{x}\right)' = 3x^2 - \frac{2}{x}$. ✓ Az integrandus $x = 0$-ban nem értelmezett, ezért az eredmény az $\intoo{0}{\infty}$ és a $\intoo{-\infty}{0}$ intervallumon külön-külön érvényes.</p>
+</div>
+
+<div class="box example" data-title="előbb átalakítunk">
+  <p><strong>Feladat.</strong> Számítsuk ki:
+  $$\begin{aligned}&\text{(a)}\ \ \int \frac{(x+1)^2}{x}\dd x;\\[4pt] &\text{(b)}\ \ \int \left(2\sqrt{x} - \frac{3}{x^2} + 4e^x\right)\dd x;\\[4pt] &\text{(c)}\ \ \int \tg^2 x\dd x.\end{aligned}$$</p>
+  <p><strong>Megoldás.</strong> (a) Hányadosra nincs integrálási szabály, ezért először tagokra bontjuk: $\frac{(x+1)^2}{x} = \frac{x^2 + 2x + 1}{x} = x + 2 + \frac1x$. Így
+  $$\int \frac{(x+1)^2}{x}\dd x = \frac{x^2}{2} + 2x + \ln\abs{x} + C$$
+  (az $x \gt 0$ és az $x \lt 0$ intervallumon külön-külön).
+  (b) $\sqrt x = x^{1/2}$ és $\frac{3}{x^2} = 3x^{-2}$, tehát ($x \gt 0$ esetén)
+  $$\begin{aligned}&\int \left(2x^{1/2} - 3x^{-2} + 4e^x\right)\dd x\\ &\quad= \frac43 x\sqrt x + \frac3x + 4e^x + C.\end{aligned}$$
+  (c) Itt egy trigonometrikus azonosság segít: $\tg^2 x = \frac{\sin^2 x}{\cos^2 x} = \frac{1 - \cos^2 x}{\cos^2 x} = \frac{1}{\cos^2 x} - 1$. Így
+  $$\int \tg^2 x\dd x = \tg x - x + C$$
+  minden olyan intervallumon, ahol $\cos x \ne 0$.</p>
+  <p><em>Mire figyeljünk?</em> Integrálás előtt mindig érdemes az integrandust <em>összeggé</em> alakítani – a linearitás csak összegekre és konstansszorosokra vonatkozik.</p>
+</div>
+
+<div class="box warn" data-title="nincs szorzatszabály">
+  <p>Szorzatot <em>nem</em> integrálhatunk tényezőnként: $\int f(x) g(x)\dd x \ne \int f(x)\dd x\cdot\int g(x)\dd x$. Például $\int x\cdot x\dd x = \frac{x^3}{3} + C$, míg $\frac{x^2}{2}\cdot\frac{x^2}{2} = \frac{x^4}{4}$, ennek deriváltja $x^3 \ne x^2$. Ugyanez igaz a hányadosra is.</p>
+</div>
+
+<h2>Lineáris belső függvény: $f(ax + b)$</h2>
+<p>Mi a $\sin(2x+1)$ primitív függvénye? Először a $-\cos(2x+1)$-re gondolnánk, de a láncszabály szerint ennek deriváltja $\sin(2x+1)\cdot 2$ – kétszer annyi, mint kellene. Osszunk $2$-vel! Ez az ötlet általánosan is működik.</p>
+
+<div class="box thm" data-title="$f(ax+b)$ integrálása">
+  <p>Ha $F$ az $f$ primitív függvénye, $a \ne 0$ és $b$ valós számok, akkor
+  $$\int f(ax + b)\dd x = \frac{F(ax + b)}{a} + C$$
+  minden olyan intervallumon, amelyen $ax + b$ az $F$ értelmezési intervallumába esik.</p>
+</div>
+<div class="box proof">
+  <p>A láncszabállyal, mert $(ax + b)' = a$:
+  $$\begin{aligned}\left(\frac{F(ax+b)}{a}\right)' &= \frac{F'(ax + b)\cdot a}{a}\\ &= f(ax + b).\end{aligned}$$</p>
+</div>
+
+<div class="box example" data-title="$\int \sin(2x+1)\dd x$ és társai">
+  <p><strong>Megoldás.</strong> A $\sin$ primitív függvénye $-\cos$, és $a = 2$:
+  $$\int \sin(2x + 1)\dd x = -\frac{\cos(2x + 1)}{2} + C.$$
+  Ugyanígy:
+  $$\begin{aligned}
+  \int (3x - 5)^7\dd x &= \frac{(3x - 5)^8}{8\cdot 3} + C\\ &= \frac{(3x - 5)^8}{24} + C,\\[6pt]
+  \int e^{-x/2}\dd x &= \frac{e^{-x/2}}{-1/2} + C\\ &= -2e^{-x/2} + C,\\[6pt]
+  \int \frac{\dd x}{2x + 3} &= \frac{\ln\abs{2x + 3}}{2} + C,\\[6pt]
+  \int \sqrt{4x + 1}\dd x &= \frac{1}{4}\cdot\frac{(4x + 1)^{3/2}}{3/2} + C\\ &= \frac{(4x+1)\sqrt{4x+1}}{6} + C.
+  \end{aligned}$$
+  (A harmadik az $x \lt -\frac32$ és az $x \gt -\frac32$ intervallumon külön-külön, a negyedik az $x \gt -\frac14$ intervallumon érvényes.)
+  <em>Ellenőrzés</em> (az elsőre): $\left(\frac{(3x-5)^8}{24}\right)' = \frac{8(3x-5)^7\cdot 3}{24} = (3x - 5)^7$. ✓</p>
+</div>
+
+<div class="box example" data-title="$\int \cos^2 x\dd x$ – azonossággal">
+  <p><strong>Megoldás.</strong> A $\cos^2 x$-re nincs alapintegrál, de a félszögek képlete összeggé alakítja: $\cos^2 x = \frac{1 + \cos 2x}{2}$. Így
+  $$\begin{aligned}\int \cos^2 x\dd x &= \int\left(\frac12 + \frac12\cos 2x\right)\dd x\\ &= \frac{x}{2} + \frac{\sin 2x}{4} + C.\end{aligned}$$
+  <em>Ellenőrzés:</em> $\left(\frac x2 + \frac{\sin 2x}{4}\right)' = \frac12 + \frac{2\cos 2x}{4} = \frac{1 + \cos 2x}{2} = \cos^2 x$. ✓</p>
+</div>
+
+<div class="box warn" data-title="csak lineáris belső függvénnyel!">
+  <p>A szabály csak akkor érvényes, ha a belső függvény $ax + b$ alakú, vagyis a deriváltja <em>állandó</em>. Gyakori hiba: „$\int \sin(x^2)\dd x = -\frac{\cos(x^2)}{2x} + C$”. Deriválással azonnal kiderül, hogy rossz: a hányadosszabály szerint $\left(-\frac{\cos(x^2)}{2x}\right)' = \frac{4x^2\sin(x^2) + 2\cos(x^2)}{4x^2}$, ami nem $\sin(x^2)$. (A $\sin(x^2)$ primitív függvénye létezik, de nem írható fel az általunk ismert függvényekkel.)</p>
+</div>
+
+<h2>A láncszabály megfordítása</h2>
+<p>A láncszabály szerint $\big(g(f(x))\big)' = g'(f(x))\cdot f'(x)$. Ha egy integrandus ilyen alakú – egy „külső” függvény deriváltja a belső függvénynél, megszorozva a belső függvény deriváltjával –, akkor a primitív függvényt azonnal le tudjuk olvasni.</p>
+
+<div class="box thm" data-title="$\int g'(f(x))\cdot f'(x)\dd x$">
+  <p>Ha $f$ differenciálható az $I$ intervallumon, $g$ differenciálható egy olyan $J$ intervallumon, amely tartalmazza $f$ összes $I$-beli értékét, akkor $I$-n
+  $$\int g'\big(f(x)\big)\cdot f'(x)\dd x = g\big(f(x)\big) + C.$$</p>
+</div>
+<div class="box proof">
+  <p>A láncszabály szerint $\big(g(f(x))\big)' = g'(f(x))\cdot f'(x)$, tehát $g \circ f$ primitív függvénye az integrandusnak.</p>
+</div>
+
+<p>A tétel legfontosabb esetei, ha a $g$ helyére egy-egy alapfüggvényt írunk:</p>
+<table class="compact">
+  <tr><th>integrandus</th><th>határozatlan integrál</th></tr>
+  <tr><td>$f^{\alpha}(x)\cdot f'(x)$, $\ \alpha \ne -1$</td><td>$\dfrac{f^{\alpha+1}(x)}{\alpha+1} + C$</td></tr>
+  <tr><td>$\dfrac{f'(x)}{f(x)}$</td><td>$\ln\abs{f(x)} + C$</td></tr>
+  <tr><td>$e^{f(x)}\cdot f'(x)$</td><td>$e^{f(x)} + C$</td></tr>
+  <tr><td>$\cos f(x)\cdot f'(x)$</td><td>$\sin f(x) + C$</td></tr>
+  <tr><td>$\sin f(x)\cdot f'(x)$</td><td>$-\cos f(x) + C$</td></tr>
+</table>
+<p>(Az első sorban, ha $\alpha$ nem egész, $f(x) \gt 0$ kell; ha $\alpha$ negatív egész, $f(x) \ne 0$ kell az egész intervallumon; a $\ln$-es sorban szintén $f(x) \ne 0$.) Az $f(ax + b)$-re vonatkozó tétel ennek különleges esete: ott a belső függvény $ax + b$, ennek deriváltja az $a$ állandó, ezért lehetett egyszerűen osztani vele.</p>
+
+<div class="box thm" data-title="logaritmikus integrál">
+  <p>Ha $f$ differenciálható az $I$ intervallumon, és $f(x) \ne 0$ minden $x \in I$ esetén, akkor
+  $$\int \frac{f'(x)}{f(x)}\dd x = \ln\abs{f(x)} + C.$$</p>
+</div>
+<div class="box proof">
+  <p>Az $f$ differenciálható, tehát folytonos, és $I$-n sehol sem $0$. A Bolzano-tétel szerint ekkor $I$-n nem vált előjelet: vagy mindenütt pozitív, vagy mindenütt negatív. Ha $f \gt 0$, akkor $\big(\ln f(x)\big)' = \frac{f'(x)}{f(x)}$. Ha $f \lt 0$, akkor $\ln\abs{f(x)} = \ln\bigl(-f(x)\bigr)$, és
+  $$\Bigl(\ln\bigl(-f(x)\bigr)\Bigr)' = \frac{-f'(x)}{-f(x)} = \frac{f'(x)}{f(x)}.$$
+  (Rövidebben: a $\ln\abs{x}$ deriváltjára vonatkozó képlet és a láncszabály.)</p>
+</div>
+
+<div class="box method" data-title="hogyan ismerjük fel?">
+  <ol>
+    <li>Keress az integrandusban egy <strong>belső függvényt</strong> $f(x)$ – egy zárójeles kifejezést, egy kitevőt, egy nevezőt, egy szögfüggvény argumentumát.</li>
+    <li>Nézd meg, hogy a <strong>deriváltja szorzóként</strong> ott van-e (a nevezőnél: a számlálóban). Egy konstans szorzó hiányozhat vagy fölösleges lehet – azt kiegyenlíthetjük: $\int x e^{x^2}\dd x = \frac12\int 2x e^{x^2}\dd x$.</li>
+    <li>Csak <em>konstans</em> szorzót szabad így ki- és bevinni! Ha $x$-től függő tényező hiányzik, a módszer ebben a formában nem alkalmazható.</li>
+    <li>Az eredményt <strong>deriválással ellenőrizd</strong>.</li>
+  </ol>
+</div>
+
+<div class="box example" data-title="logaritmikus integrálok">
+  <p><strong>Feladat.</strong> Számítsuk ki:
+  $$\begin{aligned}&\text{(a)}\ \ \int \frac{2x}{x^2 + 1}\dd x;\\[4pt] &\text{(b)}\ \ \int \tg x\dd x;\\[4pt] &\text{(c)}\ \ \int \frac{x^2}{x^3 - 8}\dd x.\end{aligned}$$</p>
+  <p><strong>Megoldás.</strong> (a) A nevező deriváltja $(x^2 + 1)' = 2x$, éppen a számláló. A nevező mindig pozitív, így az abszolútérték-jel elhagyható:
+  $$\int \frac{2x}{x^2 + 1}\dd x = \ln(x^2 + 1) + C \quad (x \in \R).$$
+  (b) $\tg x = \dfrac{\sin x}{\cos x}$, és $(\cos x)' = -\sin x$, tehát a számláló a nevező deriváltjának $(-1)$-szerese:
+  $$\begin{aligned}\int \tg x\dd x &= -\int \frac{-\sin x}{\cos x}\dd x\\ &= -\ln\abs{\cos x} + C\end{aligned}$$
+  minden olyan intervallumon, ahol $\cos x \ne 0$.<br>
+  (c) $(x^3 - 8)' = 3x^2$; a számlálóban $x^2$ áll, a hiányzó $3$-as konstans szorzó:
+  $$\begin{aligned}\int \frac{x^2}{x^3 - 8}\dd x &= \frac13\int\frac{3x^2}{x^3 - 8}\dd x\\ &= \frac13\ln\abs{x^3 - 8} + C\end{aligned}$$
+  az $x \lt 2$ és az $x \gt 2$ intervallumon.</p>
+</div>
+
+<div class="box example" data-title="a belső függvény deriváltja szorzóként">
+  <p><strong>Feladat.</strong> Számítsuk ki:
+  $$\begin{aligned}&\text{(a)}\ \ \int x(x^2 + 1)^5\dd x;\\[4pt] &\text{(b)}\ \ \int \sin^3 x\cos x\dd x;\\[4pt] &\text{(c)}\ \ \int x e^{x^2}\dd x;\\[4pt] &\text{(d)}\ \ \int \frac{\ln x}{x}\dd x.\end{aligned}$$</p>
+  <p><strong>Megoldás.</strong> (a) Belső függvény: $f(x) = x^2 + 1$, $f'(x) = 2x$. A tényező $x$, tehát a $2$-es szorzó hiányzik:
+  $$\begin{aligned}\int x(x^2+1)^5\dd x &= \frac12\int (x^2+1)^5\cdot 2x\dd x\\ &= \frac12\cdot\frac{(x^2+1)^6}{6} + C\\ &= \frac{(x^2+1)^6}{12} + C.\end{aligned}$$
+  (Kifejtve a hatodfokú polinomot is integrálhatnánk tagonként – de mennyivel hosszabb lenne!)<br>
+  (b) $f(x) = \sin x$, $f'(x) = \cos x$, és $f^3 f'$ alakot látunk: $$\int \sin^3 x\cos x\dd x = \frac{\sin^4 x}{4} + C.$$
+  (c) $f(x) = x^2$, $f'(x) = 2x$: $$\int x e^{x^2}\dd x = \frac12\int e^{x^2}\cdot 2x\dd x = \frac{e^{x^2}}{2} + C.$$
+  (d) $f(x) = \ln x$, $f'(x) = \frac1x$, és az integrandus $f\cdot f'$: $$\int \frac{\ln x}{x}\dd x = \frac{(\ln x)^2}{2} + C\quad (x \gt 0).$$</p>
+  <p><em>Ellenőrzés</em> (c)-re: $\left(\frac{e^{x^2}}{2}\right)' = \frac{e^{x^2}\cdot 2x}{2} = xe^{x^2}$. ✓</p>
+</div>
+
+<div class="box warn" data-title="nem minden tört logaritmus">
+  <p>$$\int \frac{1}{x^2 + 1}\dd x \ne \ln(x^2 + 1) + C,$$ mert $\big(\ln(x^2+1)\big)' = \frac{2x}{x^2+1}$. Az $\frac{f'}{f}$ alakhoz az kell, hogy a számláló a nevező <em>deriváltja</em> (vagy annak konstansszorosa) legyen; itt a számláló $1$, a nevező deriváltja $2x$ – a hiányzó $x$ nem konstans. (Ennek a függvénynek is van primitív függvénye, de egy olyan függvény, amelyet még nem ismerünk.)</p>
+</div>
+
+<h2>Ellenőrzés deriválással</h2>
+<div class="box method" data-title="minden integrálást deriválással zárunk">
+  <p>A deriválás „gépies”: szabályok szerint mindig elvégezhető. Az integrálás viszont <em>keresés</em>: ötlet, átalakítás, próbálkozás. Ezért a jó gyakorlat az, hogy a kapott eredményt mindig visszaderiváljuk. Ha az integrandust kapjuk vissza, az eredmény biztosan helyes – ha nem, valahol hibáztunk.</p>
+</div>
+
+<div class="box example" data-title="három különböző, mégis helyes eredmény">
+  <p><strong>Feladat.</strong> Három tanuló kiszámolta a $\displaystyle\int \sin x\cos x\dd x$ integrált. Anna: $\frac{\sin^2 x}{2} + C$; Bence: $-\frac{\cos^2 x}{2} + C$; Csilla: $-\frac{\cos 2x}{4} + C$. Ki tévedett?</p>
+  <p><strong>Megoldás.</strong> Anna $f = \sin x$, $f' = \cos x$ választással, Bence $f = \cos x$, $f' = -\sin x$ választással dolgozott, Csilla pedig a $\sin x\cos x = \frac12\sin 2x$ azonosságot és az $f(ax+b)$-szabályt használta. Deriváljunk:
+  $$\begin{aligned}
+  \left(\frac{\sin^2 x}{2}\right)' &= \sin x\cos x,\\[4pt]
+  \left(-\frac{\cos^2 x}{2}\right)' &= -\cos x\cdot(-\sin x)\\ &= \sin x\cos x,\\[4pt]
+  \left(-\frac{\cos 2x}{4}\right)' &= \frac{2\sin 2x}{4}\\ &= \sin x\cos x.
+  \end{aligned}$$
+  <strong>Senki sem tévedett!</strong> Ez nem ellentmondás: a három függvény csak konstansban különbözik, ahogy a tétel előírja:
+  $$\frac{\sin^2 x}{2} - \left(-\frac{\cos^2 x}{2}\right) = \frac12,$$
+  $$\begin{aligned}&\frac{\sin^2 x}{2} - \left(-\frac{\cos 2x}{4}\right)\\ &\quad= \frac{2\sin^2 x + 1 - 2\sin^2 x}{4} = \frac14.\end{aligned}$$
+  A különbség a $C$-ben „tűnik el”. Két integrálási eredmény összehasonlításakor tehát nem az alakjukat, hanem a <em>különbségüket</em> nézzük.</p>
+</div>
+
+<div class="box example" data-title="a deriválás leleplezi a hibát">
+  <p><strong>Feladat.</strong> Valaki így számolt:
+  $$\int x e^x\dd x = \frac{x^2}{2}\cdot e^x + C.$$
+  Helyes-e?</p>
+  <p><strong>Megoldás.</strong> A szorzatszabállyal $\left(\frac{x^2}{2}e^x\right)' = x e^x + \frac{x^2}{2}e^x \ne xe^x$. A hiba: tényezőnként integrált. (Egy helyes primitív függvényt a 12. feladatban határozunk meg.)</p>
+</div>
+
+<h2>Kidolgozott példák</h2>
+
+<div class="box example" data-title="adott ponton átmenő primitív függvény">
+  <p><strong>Feladat.</strong> Határozzuk meg az $f(x) = 3x^2 - \frac2x$ függvény $\intoo{0}{\infty}$ intervallumon értelmezett azon primitív függvényét, amelynek grafikonja átmegy a $P(1;\,5)$ ponton!</p>
+  <p><strong>Megoldás.</strong> Korábban kiszámoltuk: $x \gt 0$-ra az összes primitív függvény $F(x) = x^3 - 2\ln x + C$. A feltétel: $F(1) = 1 - 2\ln 1 + C = 1 + C = 5$, így $C = 4$, és a keresett függvény
+  $$F(x) = x^3 - 2\ln x + 4\quad (x \gt 0).$$</p>
+  <p><em>Mire figyeljünk?</em> Ha a feladat $\R \setminus \{0\}$-n kérdezné, a válasz nem volna egyértelmű: a negatív félen a konstans tetszőleges maradna, mert a $P$ pont csak a pozitív félen ad feltételt.</p>
+</div>
+
+<div class="box example" data-title="út a sebességből">
+  <p><strong>Feladat.</strong> Egy egyenes pályán mozgó test sebessége a $t$-edik másodpercben $v(t) = 6t - 3t^2$ (m/s), $0 \le t \le 3$. A $t = 0$ pillanatban a test a kezdőpontban van. Hol van a test $t$ másodperc múlva? Mikor van a legmesszebb a kezdőponttól a pozitív irányban, és milyen messze?</p>
+  <p><strong>Megoldás.</strong> Az $s(t)$ helyzetfüggvény deriváltja a sebesség, tehát $s$ a $v$ primitív függvénye. A $v$ képlete minden valós $t$-re értelmes, ezért $s$-et $\R$-en a $v$ primitív függvényeként keressük, és csak a $0 \le t \le 3$ időszakot vizsgáljuk:
+  $$s(t) = \int (6t - 3t^2)\dd t = 3t^2 - t^3 + C.$$
+  Az $s(0) = 0$ feltételből $C = 0$, így $s(t) = 3t^2 - t^3$. A helyzet maximumát ott keressük, ahol $s'(t) = v(t) = 3t(2 - t)$ előjelet vált: $\intoo{0}{2}$-n $v \gt 0$ (a test előre megy, $s$ nő), $\intoo{2}{3}$-on $v \lt 0$ (visszafordul). A maximum $t = 2$-nél van: $s(2) = 12 - 8 = 4$ méter. (Érdekesség: $s(3) = 27 - 27 = 0$, a test $3$ másodperc múlva visszaér a kezdőpontba.)</p>
+</div>
+
+<div class="box example" data-title="függvény a második deriváltjából">
+  <p><strong>Feladat.</strong> Melyik az a kétszer differenciálható $f\colon \R\to\R$ függvény, amelyre $f''(x) = 12x^2 - 6$, és grafikonjának $x = 1$ abszcisszájú pontjában húzott érintője az $y = 2x + 1$ egyenes?</p>
+  <p><strong>Megoldás.</strong> Az érintő adataiból: $f'(1) = 2$ (az érintő meredeksége) és $f(1) = 2\cdot 1 + 1 = 3$ (az érintési pont rajta van az érintőn). Kétszer integrálunk, és minden lépésben egy feltétellel rögzítjük a konstanst:
+  $$\begin{aligned}
+  f'(x) &= 4x^3 - 6x + C_1,\\ f'(1) &= -2 + C_1 = 2 \ \Rightarrow\ C_1 = 4;\\[6pt]
+  f(x) &= x^4 - 3x^2 + 4x + C_2,\\ f(1) &= 2 + C_2 = 3 \ \Rightarrow\ C_2 = 1.
+  \end{aligned}$$
+  Tehát $f(x) = x^4 - 3x^2 + 4x + 1$. A tétel miatt ez az egyetlen megoldás: $f'$ a $12x^2 - 6$ egy primitív függvénye, tehát $4x^3 - 6x + C_1$ alakú, és $f$ ugyanígy $f'$ primitív függvénye.</p>
+</div>
+
+<div class="box example" data-title="előbb leválasztjuk a polinomrészt, majd logaritmus">
+  <p><strong>Feladat.</strong> Számítsuk ki:
+  $$\int \frac{x^3 + 2x}{x^2 + 1}\dd x.$$</p>
+  <p><strong>Megoldás.</strong> A számláló fokszáma nagyobb a nevezőénél, ezért először „kiemeljük” a nevezőt: $x^3 + 2x = x(x^2 + 1) + x$, így
+  $$\frac{x^3 + 2x}{x^2 + 1} = x + \frac{x}{x^2 + 1}.$$
+  Az első tag integrálja $\frac{x^2}{2}$, a másodiké – mivel $(x^2+1)' = 2x$ – $\frac12\ln(x^2+1)$:
+  $$\int \frac{x^3 + 2x}{x^2 + 1}\dd x = \frac{x^2}{2} + \frac12\ln(x^2 + 1) + C.$$
+  <em>Ellenőrzés:</em> $\left(\frac{x^2}{2} + \frac12\ln(x^2+1)\right)' = x + \frac{x}{x^2+1} = \frac{x^3 + 2x}{x^2+1}$. ✓</p>
+</div>
+
+<h2>Gyakori hibák</h2>
+<div class="box warn">
+  <ul>
+    <li><strong>A $+C$ elhagyása.</strong> A határozatlan integrál az <em>összes</em> primitív függvény. Kezdeti feltételes feladatban a $C$ nélkül nem is lehetne a feltételt kielégíteni.</li>
+    <li><strong>$\int \frac1x\dd x = \ln x + C$.</strong> Ez csak $x \gt 0$-ra jó; általában $\ln\abs{x} + C$. Hasonlóan $\int \frac{f'}{f} = \ln\abs{f} + C$.</li>
+    <li><strong>A hatványszabály $\alpha = -1$-re.</strong> $\int x^{-1}\dd x \ne \frac{x^0}{0}$ – ez az eset a logaritmus.</li>
+    <li><strong>Tényezőnkénti integrálás.</strong> $\int f g \ne \int f \cdot \int g$, és $\int \frac fg \ne \frac{\int f}{\int g}$.</li>
+    <li><strong>Osztás nem konstans belső deriválttal.</strong> $\int e^{x^2}\dd x \ne \frac{e^{x^2}}{2x} + C$. Az $f(ax+b)$-szabály csak lineáris belső függvényre érvényes.</li>
+    <li><strong>Előjelhiba a trigonometrikus alapintegráloknál.</strong> $\int \sin x\dd x = -\cos x + C$ (és nem $+\cos x$), $\int \cos x\dd x = +\sin x + C$.</li>
+    <li><strong>Egy konstans $C$ a nem összefüggő értelmezési tartományon.</strong> Például $\frac1{x^2}$ összes primitív függvénye $\R\setminus\{0\}$-n: $-\frac1x + C_1$, ha $x \gt 0$, és $-\frac1x + C_2$, ha $x \lt 0$, ahol $C_1$ és $C_2$ egymástól függetlenek.</li>
+  </ul>
+</div>
+
+<details class="more"><summary>Kitekintés: integrálható-e minden „képlettel”?</summary>
+  <p>A deriválás az ismert függvényekből mindig ismert függvényt ad. Az integrálás nem ilyen: vannak egyszerű képletű folytonos függvények – például $e^{-x^2}$, $\frac{\sin x}{x}$ vagy $\sin(x^2)$ –, amelyeknek van primitív függvénye, de az nem írható fel véges sok lépésben a hatvány-, exponenciális, logaritmus- és szögfüggvényekből alapműveletekkel és összetétellel. Ezt a 19. században Joseph Liouville bizonyította. Az $e^{-x^2}$ primitív függvénye például a valószínűségszámításban (a normális eloszlásnál) nélkülözhetetlen, ezért külön nevet és táblázatot kapott. A következő leckében megismerjük a határozott integrált, amellyel az ilyen primitív függvények értékei is kiszámíthatók – közelítően tetszőleges pontossággal.</p>
+</details>
+
+<h2>Feladatok</h2>
+
+<div class="exercise" data-difficulty="1">
+  <p>Melyik függvény primitív függvénye az $f(x) = \cos x + 2x$ függvénynek $\R$-en? (Több helyes válasz is lehet.)</p>
+  <ul class="mc">
+    <li data-correct>$\sin x + x^2$</li>
+    <li>$-\sin x + x^2$</li>
+    <li data-correct>$\sin x + x^2 - 7$</li>
+    <li>$-\sin x + 2$</li>
+    <li data-correct>$\sin x + (x + 1)^2 - 2x$</li>
+  </ul>
+  <details class="solution"><p>Deriváljunk: $(\sin x + x^2)' = \cos x + 2x$ ✓, és a $-7$ konstans nem változtat ezen ✓. Az utolsó: $\sin x + (x+1)^2 - 2x = \sin x + x^2 + 1$, ez az első plusz $1$ ✓. A $(-\sin x + x^2)' = -\cos x + 2x$ ✗. A $-\sin x + 2$ az $f$ <em>deriváltja</em>, nem primitív függvénye ✗.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="1">
+  <p>Mivel egyenlő $\displaystyle\int \frac{1}{x^3}\dd x$ (az $x \gt 0$ intervallumon)?</p>
+  <ul class="mc">
+    <li>$\ln\abs{x^3} + C$</li>
+    <li data-correct>$-\dfrac{1}{2x^2} + C$</li>
+    <li>$\dfrac{1}{4x^4} + C$</li>
+    <li>$-\dfrac{3}{x^4} + C$</li>
+  </ul>
+  <details class="solution"><p>$\frac1{x^3} = x^{-3}$, a hatványszabállyal $\frac{x^{-2}}{-2} + C = -\frac{1}{2x^2} + C$. Ellenőrzés: $\left(-\frac12 x^{-2}\right)' = x^{-3}$ ✓. A $\ln\abs{x^3}$ deriváltja $\frac{3}{x}$; az $\frac1{4x^4}$ deriváltja $-\frac{1}{x^5}$; a $-\frac{3}{x^4}$ pedig éppen $\frac1{x^3}$ deriváltja.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="1">
+  <p>Számítsd ki a $\displaystyle\int (4x^3 - 6x^2 + 2x - 5)\dd x$ határozatlan integrált! Legyen $F$ az a primitív függvény, amelyre $F(0) = 0$. Mennyi $F(2)$?</p>
+  <div class="check" data-answer="-6" data-label="$F(2)=$"></div>
+  <details class="solution"><p>Tagonként: $$\begin{aligned}&\int (4x^3 - 6x^2 + 2x - 5)\dd x\\ &\quad= x^4 - 2x^3 + x^2 - 5x + C.\end{aligned}$$ Az $F(0) = C = 0$ feltételből $F(x) = x^4 - 2x^3 + x^2 - 5x$, és
+  $$F(2) = 16 - 16 + 4 - 10 = -6.$$</p></details>
+</div>
+
+<div class="exercise" data-difficulty="1">
+  <p>Határozd meg a következő integrálokat:
+  $$\begin{aligned}&\text{(a)}\ \ \int \sin\!\left(3x - \frac{\pi}{4}\right)\dd x;\\[4pt] &\text{(b)}\ \ \int e^{2x + 1}\dd x;\\[4pt] &\text{(c)}\ \ \int \frac{1}{5 - 2x}\dd x;\\[4pt] &\text{(d)}\ \ \int \frac{1}{\cos^2(4x)}\dd x.\end{aligned}$$</p>
+  <details class="hint"><p>Mindegyik $f(ax + b)$ alakú. Mi az $a$?</p></details>
+  <details class="solution"><p>Az $\int f(ax+b)\dd x = \frac{F(ax+b)}{a} + C$ szabállyal:
+  $$\begin{aligned}
+  \text{(a)}\ \ & \int \sin\!\left(3x - \tfrac{\pi}{4}\right)\dd x\\ &\quad= -\frac{\cos\left(3x - \frac{\pi}{4}\right)}{3} + C;\\[6pt]
+  \text{(b)}\ \ & \int e^{2x+1}\dd x = \frac{e^{2x+1}}{2} + C;\\[6pt]
+  \text{(c)}\ \ & \int \frac{\dd x}{5 - 2x} = \frac{\ln\abs{5 - 2x}}{-2} + C\\ &\quad= -\frac12\ln\abs{5 - 2x} + C;\\[6pt]
+  \text{(d)}\ \ & \int \frac{\dd x}{\cos^2(4x)} = \frac{\tg(4x)}{4} + C.
+  \end{aligned}$$
+  A (c) az $x \lt \frac52$ és az $x \gt \frac52$ intervallumon, a (d) minden olyan intervallumon érvényes, ahol $\cos 4x \ne 0$.
+  A (c)-ben $a = -2$ – a negatív előjelet könnyű elfelejteni! Ellenőrzés: $\left(-\frac12\ln\abs{5-2x}\right)' = -\frac12\cdot\frac{-2}{5-2x} = \frac{1}{5-2x}$ ✓.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Legyen $F$ az $f(x) = \sqrt{x} + \dfrac{1}{x^2}$ függvény azon primitív függvénye az $\intoo{0}{\infty}$ intervallumon, amelyre $F(1) = 0$. Mennyi $F(4)$? (Törtként add meg!)</p>
+  <div class="check" data-answer="65/12" data-label="$F(4)=$"></div>
+  <details class="solution"><p>$\sqrt x = x^{1/2}$ és $\frac1{x^2} = x^{-2}$, így
+  $$\begin{aligned}F(x) &= \frac{x^{3/2}}{3/2} + \frac{x^{-1}}{-1} + C\\ &= \frac23 x\sqrt x - \frac1x + C.\end{aligned}$$
+  $F(1) = \frac23 - 1 + C = 0$, ahonnan $C = \frac13$. Ezért
+  $$\begin{aligned}F(4) &= \frac23\cdot 4\cdot 2 - \frac14 + \frac13\\ &= \frac{17}{3} - \frac14 = \frac{68 - 3}{12} = \frac{65}{12}.\end{aligned}$$</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Számítsd ki:
+  $$\begin{aligned}&\text{(a)}\ \ \int \frac{(x^2 + 1)^2}{x^2}\dd x;\\[4pt] &\text{(b)}\ \ \int \sin^2 x\dd x;\\[4pt] &\text{(c)}\ \ \int \frac{1}{\sin^2 x\cos^2 x}\dd x.\end{aligned}$$</p>
+  <details class="hint"><p>(c): írd a számlálóba az $1 = \sin^2 x + \cos^2 x$ azonosságot!</p></details>
+  <details class="solution"><p>(a) $\frac{(x^2+1)^2}{x^2} = \frac{x^4 + 2x^2 + 1}{x^2} = x^2 + 2 + x^{-2}$, így $$\int \frac{(x^2+1)^2}{x^2}\dd x = \frac{x^3}{3} + 2x - \frac1x + C$$ ($x \gt 0$, ill. $x \lt 0$).</p>
+  <p>(b) A félszögek képletével $\sin^2 x = \frac{1 - \cos 2x}{2}$, tehát $$\int \sin^2 x\dd x = \frac x2 - \frac{\sin 2x}{4} + C.$$</p>
+  <p>(c) $\dfrac{1}{\sin^2 x\cos^2 x} = \dfrac{\sin^2 x + \cos^2 x}{\sin^2 x\cos^2 x} = \dfrac{1}{\cos^2 x} + \dfrac{1}{\sin^2 x}$, így
+  $$\int \frac{\dd x}{\sin^2 x\cos^2 x} = \tg x - \ctg x + C$$
+  minden olyan intervallumon, ahol $\sin x\cos x \ne 0$. Ellenőrzés: $(\tg x - \ctg x)' = \frac{1}{\cos^2 x} + \frac{1}{\sin^2 x}$ ✓.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Melyik egyenlő a $\displaystyle\int 2\sin x\cos x\dd x$ integrállal? (Több helyes válasz is lehet.)</p>
+  <ul class="mc">
+    <li data-correct>$\sin^2 x + C$</li>
+    <li data-correct>$-\cos^2 x + C$</li>
+    <li data-correct>$-\dfrac12\cos 2x + C$</li>
+    <li>$\dfrac12\sin 2x + C$</li>
+  </ul>
+  <details class="solution"><p>$(\sin^2 x)' = 2\sin x\cos x$ ✓; $(-\cos^2 x)' = -2\cos x\cdot(-\sin x) = 2\sin x\cos x$ ✓; $\left(-\frac12\cos 2x\right)' = \sin 2x = 2\sin x\cos x$ ✓. A három függvény konstansban különbözik: $\sin^2 x - (-\cos^2 x) = 1$ és $\sin^2 x - \left(-\frac12\cos 2x\right) = \frac12$. Viszont $\left(\frac12\sin 2x\right)' = \cos 2x$, ami nem azonos $2\sin x\cos x = \sin 2x$-szel ✗.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Számítsd ki az $\frac{f'}{f}$ alakra visszavezetve:
+  $$\begin{aligned}&\text{(a)}\ \ \int \frac{2x + 3}{x^2 + 3x + 5}\dd x;\\[4pt] &\text{(b)}\ \ \int \frac{e^x}{e^x + 1}\dd x;\\[4pt] &\text{(c)}\ \ \int \frac{1}{x\ln x}\dd x;\\[4pt] &\text{(d)}\ \ \int \ctg x\dd x.\end{aligned}$$</p>
+  <details class="solution"><p>(a) $(x^2 + 3x + 5)' = 2x + 3$. A nevező diszkriminánsa $9 - 20 \lt 0$, tehát a nevező mindig pozitív: $\ln(x^2 + 3x + 5) + C$, $x \in \R$.</p>
+  <p>(b) $(e^x + 1)' = e^x$ és $e^x + 1 \gt 0$: $\ln(e^x + 1) + C$, $x \in \R$.</p>
+  <p>(c) $\frac{1}{x\ln x} = \frac{1/x}{\ln x}$, és $(\ln x)' = \frac1x$: $\ln\abs{\ln x} + C$. Az értelmezési tartomány $x \gt 0$, $x \ne 1$, tehát az $\intoo{0}{1}$ és az $\intoo{1}{\infty}$ intervallumon külön-külön érvényes.</p>
+  <p>(d) $\ctg x = \frac{\cos x}{\sin x}$, $(\sin x)' = \cos x$: $\ln\abs{\sin x} + C$ minden olyan intervallumon, ahol $\sin x \ne 0$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Számítsd ki a láncszabály megfordításával:
+  $$\begin{aligned}&\text{(a)}\ \ \int x^2(x^3 + 2)^4\dd x;\\[4pt] &\text{(b)}\ \ \int \frac{\cos x}{\sin^2 x}\dd x;\\[4pt] &\text{(c)}\ \ \int \frac{e^{\sqrt{x}}}{\sqrt{x}}\dd x;\\[4pt] &\text{(d)}\ \ \int x\sqrt{1 + x^2}\dd x.\end{aligned}$$</p>
+  <details class="hint"><p>Mindegyikben keresd meg a belső függvényt, és nézd meg, hogy a deriváltja (konstans szorzótól eltekintve) szorzóként szerepel-e!</p></details>
+  <details class="solution"><p>(a) $f = x^3 + 2$, $f' = 3x^2$: $$\frac13\int (x^3+2)^4\cdot 3x^2\dd x = \frac{(x^3 + 2)^5}{15} + C.$$</p>
+  <p>(b) $f = \sin x$, $f' = \cos x$, az integrandus $f^{-2}f'$: $\dfrac{(\sin x)^{-1}}{-1} + C = -\dfrac{1}{\sin x} + C$ (ahol $\sin x \ne 0$).</p>
+  <p>(c) $f = \sqrt x$, $f' = \frac{1}{2\sqrt x}$: $$2\int e^{\sqrt x}\cdot\frac{1}{2\sqrt x}\dd x = 2e^{\sqrt x} + C$$ ($x \gt 0$).</p>
+  <p>(d) $f = 1 + x^2 \gt 0$, $f' = 2x$, az integrandus $\frac12 f^{1/2}f'$: $$\begin{aligned}&\frac12\cdot\frac{(1+x^2)^{3/2}}{3/2} + C\\ &\quad= \frac{(1 + x^2)\sqrt{1+x^2}}{3} + C.\end{aligned}$$</p>
+  <p>Ellenőrzés (c)-re: $\left(2e^{\sqrt x}\right)' = 2e^{\sqrt x}\cdot\frac{1}{2\sqrt x} = \frac{e^{\sqrt x}}{\sqrt x}$ ✓.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="érettségi típus">
+  <p>Az $f\colon \R \to \R$ differenciálható függvény deriváltja $f'(x) = 6x^2 - 4x + 1$, és grafikonja átmegy az $A(1;\,3)$ ponton. Mennyi $f(2)$?</p>
+  <div class="check" data-answer="12" data-label="$f(2)=$"></div>
+  <details class="solution"><p>$f$ az $f'$ primitív függvénye $\R$-en, tehát $f(x) = 2x^3 - 2x^2 + x + C$. Az $f(1) = 2 - 2 + 1 + C = 1 + C = 3$ feltételből $C = 2$. Így $f(x) = 2x^3 - 2x^2 + x + 2$, és $f(2) = 16 - 8 + 2 + 2 = 12$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="szöveges">
+  <p>Egy egyenes pályán mozgó test sebessége a $t$-edik másodpercben $v(t) = 3t^2 - 12t + 9$ (m/s), és $t = 0$-kor a test a pálya $2$ m-es pontjánál van. (a) Mely időpontokban áll meg a test egy pillanatra ($t \gt 0$)? (b) Hol van a test a $4$. másodperc végén?</p>
+  <div class="check" data-type="set" data-answer="1;3" data-label="(a) $t=$" data-unit="s"></div>
+  <div class="check" data-answer="6" data-label="(b) $s(4)=$" data-unit="m"></div>
+  <details class="solution"><p>(a) A test ott áll meg, ahol $v(t) = 0$: $3t^2 - 12t + 9 = 3(t^2 - 4t + 3) = 3(t - 1)(t - 3) = 0$, tehát $t = 1$ és $t = 3$ másodpercnél.</p>
+  <p>(b) A helyzetfüggvény a sebesség primitív függvénye: $s(t) = t^3 - 6t^2 + 9t + C$, és $s(0) = C = 2$. Így $s(t) = t^3 - 6t^2 + 9t + 2$, és
+  $$s(4) = 64 - 96 + 36 + 2 = 6 \text{ m}.$$
+  (A mozgás: $s(1) = 6$-ig előre megy, ott megáll, visszafordul, $s(3) = 2$-nél újra megáll, majd ismét előre halad – $t = 4$-kor éppen újra a $6$ m-es pontnál jár.)</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Határozd meg az $a$ és $b$ valós számokat úgy, hogy az $F(x) = (ax + b)e^x$ függvény primitív függvénye legyen az $f(x) = xe^x$ függvénynek $\R$-en!</p>
+  <div class="check" data-answer="1" data-label="$a=$"></div>
+  <div class="check" data-answer="-1" data-label="$b=$"></div>
+  <details class="solution"><p>A szorzatszabállyal $F'(x) = a e^x + (ax + b)e^x = (ax + a + b)e^x$. Ez pontosan akkor egyenlő $xe^x$-szel minden $x$-re, ha (mivel $e^x \gt 0$) $ax + a + b = x$ minden $x$-re. Ha ez teljesül, akkor $x = 0$-t írva $a + b = 0$, $x = 1$-et írva $2a + b = 1$, ahonnan $a = 1$, $b = -1$. Ezek valóban jók: $1\cdot x + 1 - 1 = x$. Tehát
+  $$\int xe^x\dd x = (x - 1)e^x + C.$$
+  Ez a „határozatlan együtthatók” módszere: megsejtjük a primitív függvény alakját, és az együtthatókat deriválással határozzuk meg.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="érettségi típus">
+  <p>Az $f\colon \R\to\R$ kétszer differenciálható függvényre $f''(x) = 6x - 2$, és grafikonjának $x = 1$ abszcisszájú pontjában húzott érintője az $y = 3x - 1$ egyenes. Mennyi $f(2)$?</p>
+  <div class="check" data-answer="8" data-label="$f(2)=$"></div>
+  <details class="hint"><p>Az érintőből két adat olvasható ki: $f'(1)$ és $f(1)$.</p></details>
+  <details class="solution"><p>Az érintő meredeksége $f'(1) = 3$, az érintési pont második koordinátája $f(1) = 3\cdot1 - 1 = 2$. Integrálunk:
+  $$\begin{aligned}
+  f'(x) &= 3x^2 - 2x + C_1,\\ f'(1) &= 1 + C_1 = 3 \ \Rightarrow\ C_1 = 2;\\[6pt]
+  f(x) &= x^3 - x^2 + 2x + C_2,\\ f(1) &= 2 + C_2 = 2 \ \Rightarrow\ C_2 = 0.
+  \end{aligned}$$
+  Tehát $f(x) = x^3 - x^2 + 2x$, és $f(2) = 8 - 4 + 4 = 8$. A tétel szerint a feltételek egyértelműen meghatározzák $f$-et.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="3">
+  <p>(a) Határozd meg azokat az $A$, $B$ valós számokat, amelyekre minden $x \ne \pm1$ esetén $\dfrac{1}{x^2 - 1} = \dfrac{A}{x - 1} + \dfrac{B}{x + 1}$. (b) Számítsd ki a $\displaystyle\int \frac{1}{x^2 - 1}\dd x$ integrált! (c) Melyik az a primitív függvény az $\intoo{1}{\infty}$ intervallumon, amelynek határértéke a $+\infty$-ben $0$?</p>
+  <details class="hint"><p>Hozd közös nevezőre a jobb oldalt, és hasonlítsd össze a számlálókat!</p></details>
+  <details class="solution"><p>(a) $\frac{A}{x-1} + \frac{B}{x+1} = \frac{A(x+1) + B(x-1)}{x^2 - 1} = \frac{(A+B)x + (A - B)}{x^2-1}$. Ez pontosan akkor egyezik $\frac{1}{x^2-1}$-gyel minden $x \ne \pm1$ esetén, ha $(A+B)x + (A - B) = 1$ minden $x \ne \pm1$ esetén. Ha ez teljesül, akkor $x = 0$-t írva $A - B = 1$, $x = 2$-t írva $3A + B = 1$; a két egyenletet összeadva $4A = 2$, tehát $A = \frac12$, $B = -\frac12$. Ezek valóban jók: $0\cdot x + 1 = 1$.</p>
+  <p>(b) Linearitással és az $f(ax+b)$-szabállyal:
+  $$\begin{aligned}&\int\frac{\dd x}{x^2-1} = \frac12\int\frac{\dd x}{x-1} - \frac12\int\frac{\dd x}{x+1}\\ &\quad= \frac12\ln\abs{x - 1} - \frac12\ln\abs{x + 1} + C\\ &\quad= \frac12\ln\abs{\frac{x-1}{x+1}} + C.\end{aligned}$$
+  Ez a $\intoo{-\infty}{-1}$, $\intoo{-1}{1}$ és $\intoo{1}{\infty}$ intervallumon külön-külön érvényes (mindegyiken saját konstanssal).</p>
+  <p>(c) $x \gt 1$-re $\frac{x-1}{x+1} = 1 - \frac{2}{x+1} \to 1$, ha $x \to \infty$, így a $\ln$ folytonossága miatt $\frac12\ln\frac{x-1}{x+1} \to \frac12 \ln 1 = 0$. A keresett primitív függvény tehát a $C = 0$-hoz tartozó $F(x) = \frac12\ln\frac{x-1}{x+1}$. Más nincs: $\intoo{1}{\infty}$-en minden primitív függvény $\frac12\ln\frac{x-1}{x+1} + C$ alakú, ennek határértéke a $+\infty$-ben $C$, így a feltételt egyedül $C = 0$ teljesíti.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="3">
+  <p>Bizonyítsd be, hogy minden olyan intervallumon, ahol $\sin x\cos x \ne 0$,
+  $$\int \frac{1}{\sin x\cos x}\dd x = \ln\abs{\tg x} + C.$$
+  Ennek alapján számítsd ki a $\displaystyle\int\frac{\dd x}{\sin 2x}$ integrált is!</p>
+  <details class="hint"><p>Oszd el a számlálót és a nevezőt $\cos^2 x$-szel! Mi a $\tg x$ deriváltja?</p></details>
+  <details class="solution"><p>Ha $\cos x \ne 0$, akkor
+  $$\frac{1}{\sin x\cos x} = \frac{1/\cos^2 x}{\sin x/\cos x} = \frac{(\tg x)'}{\tg x}.$$
+  A $\tg x$ ott sehol sem $0$ (mert $\sin x \ne 0$), tehát a logaritmikus integrál tétele szerint $\int\frac{\dd x}{\sin x\cos x} = \ln\abs{\tg x} + C$. Deriválással is: $\left(\ln\abs{\tg x}\right)' = \frac{1}{\tg x}\cdot\frac{1}{\cos^2 x} = \frac{\cos x}{\sin x}\cdot\frac{1}{\cos^2 x} = \frac{1}{\sin x\cos x}$ ✓.</p>
+  <p>Mivel $\sin 2x = 2\sin x\cos x$, az $\frac{1}{\sin 2x} = \frac12\cdot\frac{1}{\sin x\cos x}$ azonosság miatt
+  $$\int\frac{\dd x}{\sin 2x} = \frac12\ln\abs{\tg x} + C$$
+  minden olyan intervallumon, ahol $\sin 2x \ne 0$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="bizonyítás">
+  <p>Határozd meg az $f(x) = \abs{x}$ függvény összes primitív függvényét $\R$-en! (Vigyázz: $\R$ egyetlen intervallum, és a primitív függvénynek a $0$-ban is differenciálhatónak kell lennie – ezért, ellentétben az $\frac1x$ esetével, a két félegyenesen nem választhatunk egymástól független konstansokat!)</p>
+  <details class="hint"><p>Egy primitív függvény az $\intoo{0}{\infty}$ és a $\intoo{-\infty}{0}$ intervallumon is primitív függvény. Mit mond ott a tétel? Mit jelent a $0$-beli differenciálhatóság?</p></details>
+  <details class="solution"><p><em>Ha van primitív függvény, milyen alakú?</em> Legyen $F$ primitív függvény $\R$-en. Az $\intoo{0}{\infty}$ intervallumon $F'(x) = x$, így a tétel szerint ott $F(x) = \frac{x^2}{2} + c_1$; a $\intoo{-\infty}{0}$ intervallumon $F'(x) = -x$, így ott $F(x) = -\frac{x^2}{2} + c_2$. Mivel $F$ differenciálható a $0$-ban, ott folytonos is, tehát
+  $$\begin{gathered}F(0) = \lim_{x\to0^+}F(x) = c_1\quad\text{és}\\ F(0) = \lim_{x\to 0^-}F(x) = c_2,\end{gathered}$$
+  vagyis $c_1 = c_2 = F(0) =: c$. Így $F(x) = \frac{x\abs{x}}{2} + c$ minden $x$-re (hiszen $x \gt 0$-ra $\frac{x\abs x}{2} = \frac{x^2}{2}$, $x \lt 0$-ra $-\frac{x^2}{2}$).</p>
+  <p><em>Ezek valóban primitív függvények.</em> $x \ne 0$-ra a fenti számolás mutatja, hogy $F'(x) = \abs{x}$. A $0$-ban a definícióval: $\dfrac{F(h) - F(0)}{h} = \dfrac{h\abs{h}}{2h} = \dfrac{\abs h}{2} \to 0 = \abs{0}$, ha $h \to 0$.</p>
+  <p>Tehát $\R$-en $$\int\abs{x}\dd x = \frac{x\abs{x}}{2} + C.$$</p></details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="bizonyítás">
+  <p>Bizonyítsd be, hogy az előjelfüggvénynek ($\operatorname{sgn} x = 1$, ha $x \gt 0$; $0$, ha $x = 0$; $-1$, ha $x \lt 0$) nincs primitív függvénye $\R$-en!</p>
+  <details class="hint"><p>Indirekt: tegyük fel, hogy $F' = \operatorname{sgn}$. Mi lehet $F$ a két félegyenesen? Az előző feladat gondolatmenete itt is működik.</p></details>
+  <details class="solution"><p>Tegyük fel indirekt, hogy $F$ primitív függvénye $\operatorname{sgn}$-nek $\R$-en. Az $\intoo{0}{\infty}$ intervallumon $F' = 1$, ezért ott $F(x) = x + c_1$; a $\intoo{-\infty}{0}$ intervallumon $F' = -1$, ezért ott $F(x) = -x + c_2$. Mivel $F$ differenciálható, tehát folytonos a $0$-ban, $c_1 = F(0) = c_2$. Így $F(x) = \abs{x} + c$ minden $x \in \R$ esetén. Az $\abs{x}$ (és így $\abs{x} + c$ is) azonban nem differenciálható a $0$-ban: a differenciahányados jobbról $1$-hez, balról $-1$-hez tart. Ez ellentmond annak, hogy $F$ differenciálható $\R$-en. Tehát nincs primitív függvény.</p>
+  <p><em>Megjegyzés.</em> A gondolatmenet azt is mutatja, hogy a baj az ugrás: egy deriváltfüggvény nem „ugorhat”. (Ezért fontos a következő leckében, hogy a folytonos függvényeknek mindig van primitív függvényük.)</p></details>
+</div>
+
+<div class="box summary">
+  <ul>
+    <li>$F$ az $f$ <strong>primitív függvénye</strong> az $I$ intervallumon, ha $F'(x) = f(x)$ minden $x \in I$-re. Grafikusan: $F$ érintőjének meredeksége $x$-ben $f(x)$.</li>
+    <li>Intervallumon két primitív függvény <strong>csak konstansban különbözik</strong> (a középértéktételből: a nulla deriváltú függvény konstans). Ezért egy kezdeti feltétel ($F(x_0) = y_0$) pontosan egy primitív függvényt jelöl ki. Nem összefüggő tartományon a konstans darabonként más lehet.</li>
+    <li>A <strong>határozatlan integrál</strong> az összes primitív függvény: $\int f(x)\dd x = F(x) + C$.</li>
+    <li><strong>Alapintegrálok:</strong> $\int x^\alpha\dd x = \frac{x^{\alpha+1}}{\alpha+1} + C$ ($\alpha \ne -1$), $\int \frac1x\dd x = \ln\abs{x} + C$, $\int e^x\dd x = e^x + C$, $\int a^x\dd x = \frac{a^x}{\ln a} + C$, $\int\sin x\dd x = -\cos x + C$, $\int\cos x\dd x = \sin x + C$, $\int\frac{\dd x}{\cos^2 x} = \tg x + C$, $\int\frac{\dd x}{\sin^2 x} = -\ctg x + C$.</li>
+    <li><strong>Linearitás:</strong> $\int(\alpha f + \beta g) = \alpha\int f + \beta\int g$. Szorzatra és hányadosra nincs ilyen szabály.</li>
+    <li><strong>Lineáris belső függvény:</strong> $\int f(ax + b)\dd x = \frac{F(ax + b)}{a} + C$ ($a \ne 0$).</li>
+    <li><strong>A láncszabály megfordítása:</strong> $\int g'(f(x))\,f'(x)\dd x = g(f(x)) + C$; különösen $\int \frac{f'(x)}{f(x)}\dd x = \ln\abs{f(x)} + C$ és $\int f^\alpha f' = \frac{f^{\alpha+1}}{\alpha+1} + C$.</li>
+    <li>Az integrálás keresés – az eredményt mindig <strong>deriválással ellenőrizzük</strong>. Különböző alakú eredmények is lehetnek helyesek, ha konstansban különböznek.</li>
+  </ul>
+</div>
+
+</main>
+</body>
+</html>

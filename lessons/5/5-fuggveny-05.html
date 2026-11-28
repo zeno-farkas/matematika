@@ -1,0 +1,823 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sorozatok és tulajdonságaik</title>
+<link rel="stylesheet" href="../../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../vendor/jsxgraph/jsxgraph.css">
+<link rel="stylesheet" href="../../assets/css/main.css">
+<script defer src="../../vendor/katex/katex.min.js"></script>
+<script defer src="../../vendor/katex/contrib/auto-render.min.js"></script>
+<script defer src="../../vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../../curriculum/curriculum.js"></script>
+<script defer src="../../assets/js/app.js"></script>
+</head>
+<body data-lesson="5-fuggveny-05">
+<main class="lesson">
+
+<h1>Sorozatok és tulajdonságaik</h1>
+<p class="lead">Egy sorozatról nem elég kiszámolni az első néhány tagot: azt szeretnénk <em>bizonyítani</em>, hogy minden tagja nő-e, és hogy a tagok egy korlát alatt maradnak-e. Ebben a leckében pontosan definiáljuk a monoton és a korlátos sorozatot, megtanuljuk ezeket a tulajdonságokat igazolni (gyakran teljes indukcióval), megismerjük a részletösszegek sorozatát és a Bernoulli-egyenlőtlenséget.</p>
+
+<h2>Miért érdekes?</h2>
+<p>Írjuk be a számológépbe a $0$-t, adjunk hozzá $2$-t, és vonjunk belőle négyzetgyököt. Az eredményhez megint adjunk $2$-t, és megint vonjunk gyököt – és így tovább. Az így kapott sorozat:
+$$a_1 = 0, \qquad a_{n+1} = \sqrt{2 + a_n}.$$</p>
+
+<table class="compact">
+  <tr><th>$n$</th><td>$1$</td><td>$2$</td><td>$3$</td><td>$4$</td><td>$5$</td><td>$6$</td><td>$7$</td></tr>
+  <tr><th>$a_n$</th><td>$0$</td><td>$1{,}4142$</td><td>$1{,}8478$</td><td>$1{,}9616$</td><td>$1{,}9904$</td><td>$1{,}9976$</td><td>$1{,}9994$</td></tr>
+</table>
+
+<p>A tagok egyre nőnek, és úgy tűnik, sosem érik el a $2$-t. De hét tag, sőt hétszáz kiszámolt tag sem bizonyítja, hogy ez <em>mindig</em> így marad. A lecke egyik célja, hogy ezt a két megfigyelést – „a sorozat nő” és „a tagok $2$ alatt maradnak” – pontos állításként kimondjuk és bebizonyítsuk.</p>
+
+<p>Egy másik, meglepőbb kérdés. Adjuk össze az $1, \frac12, \frac13, \frac14, \ldots$ számokat egyre tovább! Az első $40$ tag összege kb. $4{,}28$; ahhoz, hogy az összeg túllépje a $10$-et, $12\,367$ tag kell. Az összeg nagyon lassan nő – vajon egy korlát alatt marad, mint az $\frac12 + \frac14 + \frac18 + \dots$ összegek, amelyek sosem érik el az $1$-et? A válasz: <strong>nem</strong>, az $\frac1k$ számok összege bármilyen nagyra nőhet. Ezt is be fogjuk bizonyítani.</p>
+
+<h2>Ismétlés: a sorozat és megadási módjai</h2>
+<p>A <strong>sorozat</strong> olyan függvény, amelynek értelmezési tartománya a pozitív egész számok halmaza, $\N^+$. Az $n$-hez rendelt szám a sorozat $n$-edik tagja, jele $a_n$; magát a sorozatot $(a_n)$-nel jelöljük. A sorozat grafikonja az $(n;\,a_n)$ pontok halmaza: különálló pontok, amelyeket nem kötünk össze.</p>
+<p>Kétféle megadást ismerünk:</p>
+<ul>
+  <li><strong>képlettel</strong> (explicit megadás): az $a_n$ egy $n$-et tartalmazó kifejezés, például $a_n = 2^n - 1$;</li>
+  <li><strong>rekurzívan</strong>: megadjuk az első tagot (vagy az első néhányat) és egy szabályt, amely az előző tag(ok)ból megadja a következőt, például $a_1 = 1$, $a_{n+1} = 2a_n + 1$.</li>
+</ul>
+<p>A rekurzív megadás azért határozza meg egyértelműen a sorozatot, mert az első tag adott, és ha az $n$-edik tag már egyértelmű, akkor a szabály az $(n+1)$-ediket is egyértelműen megadja – ez maga is egy indukciós gondolatmenet. Ha két sorozatnak ugyanaz az első tagja, és ugyanazt a rekurziót teljesítik, akkor minden tagjuk megegyezik.</p>
+
+<div class="box example" data-title="ugyanaz a sorozat két módon">
+  <p><strong>Feladat.</strong> Legyen $a_1 = 1$ és $a_{n+1} = 2a_n + 1$. Bizonyítsuk be, hogy minden pozitív egész $n$-re $a_n = 2^n - 1$.</p>
+  <p><strong>Sejtés ellenőrzése.</strong> A rekurzióból $a_2 = 3$, $a_3 = 7$, $a_4 = 15$, $a_5 = 31$; a képletből $2^1 - 1 = 1$, $2^2 - 1 = 3$, $2^3 - 1 = 7$, $2^4-1 = 15$, $2^5 - 1 = 31$. Egyezik – de ez még nem bizonyítás.</p>
+  <p><strong>Kezdőlépés.</strong> $n = 1$: $a_1 = 1 = 2^1 - 1$. Igaz.</p>
+  <p><strong>Indukciós lépés.</strong> Tegyük fel, hogy valamely $k \ge 1$-re $a_k = 2^k - 1$. Ekkor a rekurzió szerint
+  $$a_{k+1} = 2a_k + 1 = 2\bigl(2^k - 1\bigr) + 1 = 2^{k+1} - 1,$$
+  és ez éppen az állítás $n = k + 1$-re. Az indukció elve szerint $a_n = 2^n - 1$ minden $n \ge 1$-re.</p>
+  <p><strong>Mire jó ez?</strong> A képletből azonnal látszik például, hogy $a_{20} = 2^{20} - 1 = 1\,048\,575$ – a rekurzióval ehhez $19$ lépést kellene megtenni. Másfelől egyes tulajdonságok a rekurzióból látszanak könnyebben: $a_{n+1} - a_n = a_n + 1 \gt 0$, ha $a_n \gt -1$.</p>
+</div>
+
+<p>Nem minden rekurzióhoz könnyű képletet találni: az $a_{n+1} = \sqrt{2 + a_n}$ sorozatra sincs egyszerű, eddigi eszközeinkkel felírható képlet. A tulajdonságait mégis bizonyítani tudjuk – közvetlenül a rekurzióból, indukcióval. Ehhez először pontosan meg kell mondani, mit jelent a „nő” és a „korlát alatt marad”.</p>
+
+<h2>Monoton sorozatok</h2>
+<p>A függvényeknél a szigorú monoton növekedés azt jelentette, hogy $x_1 \lt x_2$ esetén $f(x_1) \lt f(x_2)$. Sorozatnál a helyek egész számok, ezért elég a <em>szomszédos</em> tagokat összehasonlítani.</p>
+
+<div class="box def" data-title="monoton sorozat">
+  <p>Az $(a_n)$ sorozat</p>
+  <ul>
+    <li><strong>szigorúan monoton növő</strong>, ha minden $n \in \N^+$ esetén $a_{n+1} \gt a_n$;</li>
+    <li><strong>monoton növő</strong>, ha minden $n$-re $a_{n+1} \ge a_n$;</li>
+    <li><strong>szigorúan monoton csökkenő</strong>, ha minden $n$-re $a_{n+1} \lt a_n$;</li>
+    <li><strong>monoton csökkenő</strong>, ha minden $n$-re $a_{n+1} \le a_n$.</li>
+  </ul>
+  <p>A sorozat <strong>monoton</strong>, ha a fentiek közül legalább az egyik teljesül rá.</p>
+</div>
+
+<p>A szigorúan monoton sorozat egyben monoton is (a $\gt$-ből következik a $\ge$). A konstans sorozat (pl. $a_n = 5$) monoton növő és monoton csökkenő is, de egyik irányban sem szigorúan. A tagadás a kvantoros szabály szerint: az $(a_n)$ <em>nem</em> monoton növő, ha <strong>van</strong> olyan $n$, amelyre $a_{n+1} \lt a_n$ – egyetlen „visszalépés” elég a cáfolathoz.</p>
+
+<p>Vajon a szomszédos tagok összehasonlítása tényleg ugyanazt adja, mint a függvényeknél tanult definíció? Igen – és ezt indukcióval láthatjuk be.</p>
+
+<div class="box thm" data-title="szomszédos tagok és tetszőleges tagok">
+  <p>Ha minden $n$-re $a_n \lt a_{n+1}$, akkor bármely $n \lt m$ pozitív egészekre $a_n \lt a_m$. (Ugyanígy $\le$, $\gt$ és $\ge$ jellel.)</p>
+</div>
+<div class="box proof">
+  <p>Rögzítsük $n$-et, és bizonyítsunk $m$ szerinti indukcióval az $m \ge n + 1$ egészekre. <strong>Kezdőlépés:</strong> $m = n + 1$-re $a_n \lt a_{n+1}$ a feltétel. <strong>Indukciós lépés:</strong> ha valamely $m \ge n+1$-re $a_n \lt a_m$, akkor a feltétel szerint $a_m \lt a_{m+1}$ is, így $a_n \lt a_m \lt a_{m+1}$. Az indukció elve szerint $a_n \lt a_m$ minden $m \gt n$-re.</p>
+</div>
+
+<div class="box cor">
+  <p>Monoton növő sorozatban az első tag a legkisebb: $a_1 \le a_n$ minden $n$-re. Monoton csökkenő sorozatban az első tag a legnagyobb.</p>
+</div>
+
+<h3>A két vizsgálati módszer</h3>
+<div class="box method" data-title="monotonitás vizsgálata">
+  <ol>
+    <li><strong>Különbség.</strong> Számítsuk ki az $a_{n+1} - a_n$ különbséget, hozzuk a lehető legegyszerűbb alakra (közös nevező, kiemelés, szorzattá alakítás), és vizsgáljuk az előjelét. Ha minden $n$-re pozitív, a sorozat szigorúan nő; ha minden $n$-re negatív, szigorúan csökken.</li>
+    <li><strong>Hányados</strong> – <em>csak pozitív tagú sorozatra!</em> Ha minden $a_n \gt 0$, akkor
+    $$\frac{a_{n+1}}{a_n} \gt 1 \iff a_{n+1} \gt a_n,$$
+    hiszen a pozitív $a_n$-nel való szorzás nem fordítja meg a relációt. A hányados akkor kényelmes, ha a tagokban hatványok vagy sok szorzótényező van, mert ilyenkor sokat lehet egyszerűsíteni.</li>
+  </ol>
+</div>
+
+<div class="box example" data-title="különbséggel: $a_n = \frac{2n-1}{n+1}$">
+  <p>A tagok: $\frac12,\ 1,\ \frac54,\ \frac75,\ \ldots$ Úgy látszik, a sorozat nő. Az $(n+1)$-edik tag: $a_{n+1} = \frac{2(n+1) - 1}{(n+1) + 1} = \frac{2n+1}{n+2}$. A különbség közös nevezőre hozva:
+  $$\begin{aligned}
+  &a_{n+1} - a_n = \frac{2n+1}{n+2} - \frac{2n-1}{n+1}\\
+  &= \frac{(2n+1)(n+1) - (2n-1)(n+2)}{(n+1)(n+2)}\\
+  &= \frac{(2n^2 + 3n + 1) - (2n^2 + 3n - 2)}{(n+1)(n+2)}\\
+  &= \frac{3}{(n+1)(n+2)}.
+  \end{aligned}$$
+  A számláló és a nevező is pozitív, így $a_{n+1} - a_n \gt 0$ minden $n$-re: a sorozat <strong>szigorúan monoton nő</strong>.</p>
+  <p><strong>Mire figyeljünk?</strong> Az $a_{n+1}$ kiszámításakor $n$ <em>minden</em> előfordulása helyére $n + 1$ kerül, zárójelben. A gyakori hiba: $a_{n+1} = \frac{2n-1}{n+1} + 1$ – ez nem a következő tag, hanem az $n$-edik tag plusz egy.</p>
+</div>
+
+<div class="box example" data-title="hányadossal: $a_n = \frac{n}{2^n}$">
+  <p>Minden tag pozitív, és a tagokban hatvány van, ezért a hányadost vizsgáljuk:
+  $$\frac{a_{n+1}}{a_n} = \frac{n+1}{2^{n+1}} \cdot \frac{2^n}{n} = \frac{n+1}{2n}.$$
+  Ez akkor és csak akkor legfeljebb $1$, ha $n + 1 \le 2n$, azaz $n \ge 1$ – ez mindig teljesül. Egyenlőség pontosan $n = 1$-re van. Tehát $a_{n+1} \le a_n$ minden $n$-re, és $n \ge 2$ esetén $a_{n+1} \lt a_n$.</p>
+  <p>A sorozat tehát <strong>monoton csökkenő</strong>, de <strong>nem szigorúan</strong>: $a_1 = a_2 = \frac12$, utána $a_3 = \frac38$, $a_4 = \frac14$, $\ldots$ A második tagtól kezdve viszont szigorúan csökken. Ilyen finomság a hányadosból jól látszik, a tagok gyors kiszámolásából könnyen elsikkad.</p>
+</div>
+
+<div class="box example" data-title="nem monoton sorozat: $a_n = n^2 - 6n$">
+  <p>$a_{n+1} - a_n = (n+1)^2 - 6(n+1) - n^2 + 6n = 2n - 5$.</p>
+  <p>Ez $n = 1$ és $n = 2$ esetén negatív, $n \ge 3$ esetén pozitív. Tehát $a_1 \gt a_2 \gt a_3$, de $a_3 \lt a_4 \lt a_5 \lt \ldots$ A tagok: $-5,\ -8,\ -9,\ -8,\ -5,\ 0,\ 7,\ \ldots$ A sorozat <strong>nem monoton</strong>, de a $3.$ tagtól kezdve szigorúan nő; a legkisebb tagja $a_3 = -9$.</p>
+  <p>A grafikon a parabola pontjai: $a_n = (n - 3)^2 - 9$, a parabola csúcsa az $x = 3$ helyen van. A különbség előjelének vizsgálata nem igényelte a grafikont, de a kép jól egyezik vele.</p>
+</div>
+
+<p>A függvénytani ismereteink is segíthetnek. Ha $a_n = f(n)$, ahol $f$ egy, az $\intco{1}{\infty}$ intervallumon értelmezett függvény, akkor:</p>
+
+<div class="box thm" data-title="függvény és sorozat monotonitása">
+  <p>Ha $f$ az $\intco{1}{\infty}$ intervallumon szigorúan monoton növő, akkor az $a_n = f(n)$ sorozat is szigorúan monoton növő. (Ugyanígy a többi monotonitásfajtára.) A megfordítás nem igaz.</p>
+</div>
+<div class="box proof">
+  <p>Bármely $n$-re $n \lt n + 1$, és mindkettő az $\intco{1}{\infty}$ intervallumban van, így $f(n) \lt f(n+1)$, azaz $a_n \lt a_{n+1}$.</p>
+  <p>A megfordításra ellenpélda: legyen $f(x) = \bigl(x - \frac75\bigr)^2$. Ez a függvény az $\intcc{1}{\frac75}$ intervallumon csökken, tehát $\intco{1}{\infty}$-en nem monoton. Az $a_n = f(n)$ sorozat mégis szigorúan nő: $a_{n+1} - a_n = \bigl(n - \frac25\bigr)^2 - \bigl(n - \frac75\bigr)^2 = 2n - \frac95 \gt 0$ minden $n \ge 1$-re. A sorozat ugyanis csak az egész helyeken „lát” bele a függvénybe.</p>
+</div>
+
+<div class="box warn">
+  <p>A hányados-módszer negatív tagoknál félrevezet. Az $a_n = -\frac1n$ sorozatra $\frac{a_{n+1}}{a_n} = \frac{n}{n+1} \lt 1$, mégis $-1 \lt -\frac12 \lt -\frac13 \lt \ldots$, vagyis a sorozat szigorúan <em>nő</em>. A negatív $a_n$-nel szorozva a reláció megfordul! Váltakozó előjelű sorozat (pl. $a_n = \frac{(-1)^n}{n}$) pedig sosem monoton, hiszen a szomszédos tagok közül hol a nagyobb, hol a kisebb jön előbb.</p>
+</div>
+
+<h2>Korlátos sorozatok</h2>
+<p>A függvényeknél tanult korlátosságot sorozatokra is alkalmazhatjuk; a definícióban az „$x \in D_f$” helyett „$n \in \N^+$” áll.</p>
+
+<div class="box def" data-title="korlátos sorozat">
+  <ul>
+    <li>Az $(a_n)$ sorozat <strong>felülről korlátos</strong>, ha $\exists K \in \R\ \forall n \in \N^+\colon\ a_n \le K$. Az ilyen $K$ a sorozat egy <strong>felső korlátja</strong>.</li>
+    <li>Az $(a_n)$ <strong>alulról korlátos</strong>, ha $\exists k \in \R\ \forall n \in \N^+\colon\ a_n \ge k$. Az ilyen $k$ egy <strong>alsó korlát</strong>.</li>
+    <li>Az $(a_n)$ <strong>korlátos</strong>, ha alulról és felülről is korlátos; ez azzal egyenértékű, hogy van olyan $M \ge 0$, amelyre $|a_n| \le M$ minden $n$-re.</li>
+  </ul>
+</div>
+
+<p>Az egyenértékűség oka: ha $k \le a_n \le K$ minden $n$-re, akkor $M$-nek választhatjuk a $|k|$ és $|K|$ közül a nagyobbat, hiszen $a_n \le K \le |K| \le M$ és $a_n \ge k \ge -|k| \ge -M$. Megfordítva, ha $|a_n| \le M$, akkor $-M \le a_n \le M$, tehát $-M$ alsó, $M$ felső korlát.</p>
+
+<p>A tagadás: az $(a_n)$ <strong>nem</strong> felülről korlátos, ha $\forall K \in \R\ \exists n \in \N^+\colon\ a_n \gt K$. Bárki mond is egy számot, mutatni tudunk nála nagyobb tagot. Ha $K$ felső korlát, akkor minden $K$-nál nagyobb szám is az; egy felülről korlátos sorozatnak tehát végtelen sok felső korlátja van.</p>
+
+<div class="box note">
+  <p>A monotonitás és a korlátosság kapcsolata: a korábbi következmény szerint a <strong>monoton növő sorozat alulról mindig korlátos</strong>, alsó korlátja az első tag. Felülről viszont lehet korlátos is ($\frac{2n-1}{n+1}$), és lehet korlátlan is ($n^2$). Hasonlóan a monoton csökkenő sorozat felülről korlátos, $a_1$ felső korlát.</p>
+</div>
+
+<div class="box example" data-title="korlátosság bizonyítása">
+  <p><strong>a)</strong> $a_n = \frac{2n - 1}{n + 1}$. Ügyes átalakítás:
+  $$\frac{2n-1}{n+1} = \frac{2(n+1) - 3}{n+1} = 2 - \frac{3}{n+1}.$$
+  Mivel $0 \lt \frac{3}{n+1} \le \frac32$, ezért
+  $$\frac12 \le a_n \lt 2.$$
+  A sorozat korlátos; $\frac12$ alsó korlát (és egyben a legkisebb tag, $a_1$), $2$ felső korlát.</p>
+  <p><strong>b)</strong> $a_n = n^2 - 6n$ alulról korlátos, hiszen $a_n = (n-3)^2 - 9 \ge -9$. Felülről nem korlátos: legyen $K$ tetszőleges valós szám, és válasszunk egy olyan $n$ egészet, amely $7$-nél és $K$-nál is nagyobb. Ekkor $n - 6 \ge 1$, így $a_n = n(n - 6) \ge n \gt K$.</p>
+  <p><strong>c)</strong> $a_n = \frac{\sqrt n}{2}$ szigorúan nő, és felülről nem korlátos: bármely $K \gt 0$ esetén válasszunk egy $4K^2$-nél nagyobb $n$ egészet; ekkor $\sqrt n \gt \sqrt{4K^2} = 2K$, azaz $a_n \gt K$. (Az első $24$ tag mind $2{,}5$ alatt van – egy ábráról könnyű volna korlátosnak hinni!)</p>
+</div>
+
+<h3>A legkisebb felső korlát</h3>
+<p>Az $a_n = 2 - \frac{3}{n+1}$ sorozatnak felső korlátja a $2$, a $2{,}5$, a $100$ – a sok felső korlát közül a $2$ tűnik a „legjobbnak”. Valóban: ennél kisebb szám már nem felső korlát. Ha ugyanis $K \lt 2$, akkor
+$$\begin{aligned}a_n \gt K &\iff \frac{3}{n+1} \lt 2 - K\\ &\iff n + 1 \gt \frac{3}{2 - K},\end{aligned}$$
+és ilyen $n$ egész mindig van. Például $K = 1{,}99$ esetén $n + 1 \gt 300$, tehát $a_{300} \gt 1{,}99$ (valóban $a_{300} = \frac{599}{301} \approx 1{,}99003$). A $2$ tehát a legkisebb felső korlát – pedig a sorozatnak nincs $2$-vel egyenlő tagja, sőt <em>legnagyobb tagja sincs</em>.</p>
+
+<div class="box def" data-title="legkisebb felső korlát (szuprémum)">
+  <p>Az $L$ szám az $(a_n)$ sorozat <strong>legkisebb felső korlátja</strong>, ha</p>
+  <ol>
+    <li>$L$ felső korlát: $a_n \le L$ minden $n$-re, és</li>
+    <li>semmilyen $L$-nél kisebb szám nem felső korlát: $\forall K \lt L\ \ \exists n\colon\ a_n \gt K$.</li>
+  </ol>
+  <p>Idegen szóval: a sorozat <strong>szuprémuma</strong>. Ugyanígy értelmezzük a <strong>legnagyobb alsó korlátot</strong> (infimumot).</p>
+</div>
+
+<p>Szemléletesen: ha a $K$ magasságban húzott vízszintes egyenest lassan lefelé engedjük, az utolsó helyzet, ahol még egyetlen tag sincs az egyenes fölött – ennél akármilyen kicsit lejjebb engedve már „átszúrja” valamelyik tag –, a legkisebb felső korlát. Ez lehet tag is (ekkor ez a sorozat legnagyobb tagja), de lehet olyan szám is, amelyet a tagok csak megközelítenek. Elfogadjuk – ez a valós számok egyik alapvető tulajdonsága –, hogy <strong>minden felülről korlátos sorozatnak van legkisebb felső korlátja</strong>.</p>
+
+<figure class="geo" id="fig-korlat" data-bbox="-1.6,3.3,25.6,-0.9" data-keepaspect="false" data-ratio="1.45" data-axis="true" data-hint="Válassz sorozatot a gombokkal, és húzd fel-le a narancssárga K pontot az y-tengelyen!">
+  <script type="text/geo">
+    const fx = {fixed: true, highlight: false};
+    const N = 24;
+    if (b.canvasWidth < 480) b.setBoundingBox([-3.4, 3.3, 25.6, -0.9], false);
+    const fmt = (v, d) => { const p = Math.pow(10, d); const t = Math.round(v * p) / p; return (Math.abs(t) < 1e-12 ? 0 : t).toFixed(d).replace('.', ',').replace('-', '−'); };
+    const seqs = [
+      {btn: '(2n − 1)/(n + 1)', f: (n) => (2 * n - 1) / (n + 1), name: 'a<sub>n</sub> = (2n − 1)/(n + 1)',
+       mono: 'szigorúan monoton nő', sup: 2, supTxt: '2, de egyik tag sem 2 – legnagyobb tag nincs',
+       infTxt: '1/2 = a<sub>1</sub> (a legkisebb tag)'},
+      {btn: '1 + (−1)ⁿ/n', f: (n) => 1 + (n % 2 ? -1 : 1) / n, name: 'a<sub>n</sub> = 1 + (−1)<sup>n</sup>/n',
+       mono: 'nem monoton (felváltva nő és csökken)', sup: 1.5, supTxt: '3/2 = a<sub>2</sub> (a legnagyobb tag)',
+       infTxt: '0 = a<sub>1</sub> (a legkisebb tag)'},
+      {btn: '6n/(n² + 9)', f: (n) => 6 * n / (n * n + 9), name: 'a<sub>n</sub> = 6n/(n² + 9)',
+       mono: 'nem monoton (a 3. tagig nő, utána csökken)', sup: 1, supTxt: '1 = a<sub>3</sub> (a legnagyobb tag)',
+       infTxt: '0, de egyik tag sem 0 – legkisebb tag nincs'},
+      {btn: '√n / 2', f: (n) => Math.sqrt(n) / 2, name: 'a<sub>n</sub> = √n / 2',
+       mono: 'szigorúan monoton nő', sup: Infinity, supTxt: 'nincs – a sorozat felülről nem korlátos',
+       infTxt: '1/2 = a<sub>1</sub> (a legkisebb tag)'},
+    ];
+    let sel = 0;
+    const seq = () => seqs[sel];
+    const track = b.create('segment', [[0, -0.6], [0, 3.1]], {visible: false, fixed: true});
+    const Kp = b.create('glider', [0, 1.7, track], {name: 'K', size: 5, fillColor: C.orange, strokeColor: C.orange,
+      label: {strokeColor: C.orange, offset: [-24, 4], fontSize: 16}});
+    const Kv = () => Math.round(Kp.Y() * 100) / 100;
+    b.create('segment', [[-4, () => Kv()], [25.6, () => Kv()]], {...fx, strokeColor: C.orange, strokeWidth: 2});
+    const supLine = b.create('segment', [[0, () => Math.min(seq().sup, 50)], [25.6, () => Math.min(seq().sup, 50)]],
+      {...fx, strokeColor: C.green, strokeWidth: 1.5, dash: 2});
+    for (let n = 1; n <= N; n++) {
+      b.create('point', [n, () => seq().f(n)], {...fx, name: '', size: 3.5, showInfobox: false,
+        fillColor: () => (seq().f(n) > Kv() + 1e-12 ? C.red : C.blue),
+        strokeColor: () => (seq().f(n) > Kv() + 1e-12 ? C.red : C.blue)});
+    }
+    const fig = b.containerObj.closest('figure');
+    let panel = fig.querySelector('.fv-panel');
+    if (!panel) { panel = document.createElement('div'); panel.className = 'fv-panel'; (fig.querySelector('.geo-hint') || b.containerObj).after(panel); }
+    panel.style.cssText = 'margin:.5rem auto .2rem;max-width:34rem;text-align:left;line-height:1.55;font-variant-numeric:tabular-nums;';
+    panel.innerHTML = '';
+    const bar = document.createElement('div');
+    bar.style.cssText = 'display:flex;flex-wrap:wrap;gap:.4rem;margin-bottom:.5rem;';
+    const info = document.createElement('div');
+    info.setAttribute('aria-live', 'polite');
+    panel.append(bar, info);
+    const col = (c, s) => '<span style="color:' + c + '">' + s + '</span>';
+    const render = () => {
+      buttons.forEach((e, k) => { e.style.opacity = k === sel ? '1' : '0.5'; });
+      const s = seq(), K = Kv();
+      supLine.setAttribute({visible: isFinite(s.sup)});
+      let h = '<div><strong>' + s.name + '</strong> – ' + s.mono + '.</div>';
+      let first = 0;
+      if (K < s.sup) { for (let n = 1; n < 1e7; n++) { if (s.f(n) > K + 1e-12) { first = n; break; } } }
+      if (!first) {
+        h += '<div>' + col(C.green, '<strong>K = ' + fmt(K, 2) + ' felső korlát:</strong>') + ' minden tag legfeljebb ' + fmt(s.sup, 2) + ', tehát legfeljebb K.</div>';
+      } else {
+        h += '<div>' + col(C.red, '<strong>K = ' + fmt(K, 2) + ' nem felső korlát:</strong>') + ' az első K-nál nagyobb tag a<sub>' + first + '</sub> ≈ ' + fmt(s.f(first), 4) +
+          (first > N ? ' (ez már nem látszik az ábrán).' : '.') + '</div>';
+      }
+      h += '<div>' + col(C.green, 'Legkisebb felső korlát: ' + s.supTxt) + '.</div>';
+      h += '<div style="color:' + C.muted + '">Legnagyobb alsó korlát: ' + s.infTxt + '.</div>';
+      info.innerHTML = h;
+    };
+    const buttons = seqs.map((o, k) => {
+      const e = document.createElement('button');
+      e.type = 'button'; e.className = 'btn'; e.textContent = o.btn;
+      e.addEventListener('click', () => { sel = k; b.update(); render(); });
+      bar.append(e);
+      return e;
+    });
+    render();
+    b.on('update', render);
+  </script>
+  <figcaption>A sorozat első $24$ tagja. A $K$ magasságú narancssárga egyenes fölötti tagok pirosak. A zöld szaggatott vonal a legkisebb felső korlát. Próbáld ki az első sorozatnál: ha $K$-t $2$ alá viszed, mindig lesz $K$-nál nagyobb tag – legfeljebb nagyon messze. A negyedik sorozat az ábrán korlátosnak látszik, mégsem az.</figcaption>
+</figure>
+
+<details class="more"><summary>Kitekintés: miért kell ehhez a valós számok teljessége?</summary>
+  <p>A racionális számok körében a legkisebb felső korlát nem mindig létezik. Az $1;\ 1{,}4;\ 1{,}41;\ 1{,}414;\ 1{,}4142;\ \ldots$ sorozat ($\sqrt2$ tizedes közelítései) minden tagja racionális, a sorozat felülről korlátos (például $1{,}5$ felső korlát), a legkisebb felső korlátja mégis $\sqrt2$, ami irracionális. Ha csak racionális számaink volnának, ennek a sorozatnak nem volna legkisebb felső korlátja. A valós számok éppen azzal „teljesek”, hogy ilyen hézag bennük nincs. Ezt a tulajdonságot a sorozatok határértékéről szóló leckében fogjuk kihasználni.</p>
+</details>
+
+<h2>Egy rekurzív sorozat: $a_{n+1} = \sqrt{2 + a_n}$</h2>
+<p>Térjünk vissza a bevezető sorozatához: $a_1 = 0$, $a_{n+1} = \sqrt{2 + a_n}$. Két megfigyelésünk volt: a tagok $2$ alatt maradnak, és nőnek. Mindkettőhöz szükségünk lesz a négyzetgyök két egyszerű tulajdonságára.</p>
+
+<div class="box lemma" data-title="a négyzetgyök monotonitása">
+  <p><strong>a)</strong> Ha $0 \le u \lt v$, akkor $\sqrt u \lt \sqrt v$.</p>
+  <p><strong>b)</strong> Ha $x, y \ge 0$ és $x^2 \lt y^2$, akkor $x \lt y$.</p>
+</div>
+<div class="box proof">
+  <p><strong>a)</strong> Mivel $v \gt 0$, ezért $\sqrt v \gt 0$, így $\sqrt v + \sqrt u \gt 0$. A nevezetes azonosság szerint
+  $(\sqrt v - \sqrt u)(\sqrt v + \sqrt u) = v - u \gt 0$, tehát a pozitív $\sqrt v + \sqrt u$-val osztva $\sqrt v - \sqrt u \gt 0$.</p>
+  <p><strong>b)</strong> Indirekt: ha $x \ge y \ge 0$ volna, akkor a nemnegatív egyenlőtlenségeket összeszorozva ($x \ge y$ és $x \ge y$) $x^2 \ge y^2$ adódna, ellentmondásban a feltétellel.</p>
+</div>
+
+<div class="box thm" data-title="a $\sqrt{2 + a_n}$ sorozat">
+  <p>Legyen $a_1 = 0$ és $a_{n+1} = \sqrt{2 + a_n}$ minden $n \ge 1$-re. Ekkor</p>
+  <ol>
+    <li>minden $n$-re $0 \le a_n \lt 2$ (a sorozat korlátos);</li>
+    <li>a sorozat szigorúan monoton nő;</li>
+    <li>a $2$ a sorozat legkisebb felső korlátja.</li>
+  </ol>
+</div>
+
+<div class="box proof">
+  <p><strong>1. A korlátosság indukcióval.</strong> Legyen $A(n)$ az az állítás, hogy $0 \le a_n \lt 2$.</p>
+  <p><em>Kezdőlépés:</em> $a_1 = 0$, és $0 \le 0 \lt 2$. Igaz.</p>
+  <p><em>Indukciós lépés:</em> tegyük fel, hogy $0 \le a_k \lt 2$. Ekkor $2$-t hozzáadva $2 \le 2 + a_k \lt 4$. A gyök monotonitása (a lemma a) része) miatt
+  $$\sqrt 2 \le \sqrt{2 + a_k} \lt \sqrt 4,$$
+  azaz $\sqrt2 \le a_{k+1} \lt 2$.
+  Így $0 \le a_{k+1} \lt 2$ is teljesül. Az indukció elve szerint $A(n)$ minden $n$-re igaz.</p>
+
+  <p><strong>2. A monotonitás.</strong> Mivel minden tag nemnegatív, elég megmutatni, hogy $a_{n+1}^2 \gt a_n^2$ (a lemma b) része). A rekurzió szerint $a_{n+1}^2 = 2 + a_n$, ezért
+  $$\begin{aligned}a_{n+1}^2 - a_n^2 &= 2 + a_n - a_n^2\\ &= (2 - a_n)(1 + a_n).\end{aligned}$$
+  (A szorzattá alakítás ellenőrizhető a zárójelek felbontásával: $(2 - a_n)(1 + a_n) = 2 + 2a_n - a_n - a_n^2$.) Az 1. rész szerint $2 - a_n \gt 0$ és $1 + a_n \ge 1 \gt 0$, így a szorzat pozitív. Tehát $a_{n+1} \gt a_n$ minden $n$-re.</p>
+
+  <p><strong>3. A $2$ a legkisebb felső korlát.</strong> Az 1. rész szerint a $2$ felső korlát. Meg kell mutatni, hogy a $2$-nél kisebb $K$ számok nem azok, ehhez megbecsüljük, milyen messze vannak a tagok a $2$-től. Az $a_{n+1}^2 = 2 + a_n$ összefüggésből
+  $$(2 - a_{n+1})(2 + a_{n+1}) = 4 - a_{n+1}^2 = 2 - a_n.$$
+  Ebből
+  $$2 - a_{n+1} = \frac{2 - a_n}{2 + a_{n+1}}.$$
+  Itt a számláló az 1. rész szerint pozitív, a nevező pedig legalább $2$, ezért $2 - a_{n+1} \le \frac{2 - a_n}{2}$: a $2$-től való távolság lépésenként legalább a felére csökken. Indukcióval (kezdőlépés: $2 - a_1 = 2 = \frac{4}{2^1}$)
+  $$2 - a_n \le \frac{4}{2^n} \quad (n \ge 1).$$
+  Az indukcióról szóló leckében bebizonyítottuk, hogy $2^n \gt n$, ezért $2 - a_n \lt \frac4n$. Ha most $K \lt 2$ tetszőleges, és $n$ egy $\frac{4}{2-K}$-nál nagyobb egész, akkor $\frac4n \lt 2 - K$, így
+  $$a_n \gt 2 - \frac4n \gt 2 - (2 - K) = K.$$
+  Tehát $K$ nem felső korlát, a $2$ valóban a legkisebb.</p>
+</div>
+
+<div class="box note">
+  <p><strong>A monotonitás indukcióval is bizonyítható</strong> – és ez az út a korlátot sem használja. <em>Kezdőlépés:</em> $a_2 = \sqrt2 \gt 0 = a_1$. <em>Indukciós lépés:</em> ha $a_{k+1} \gt a_k \ge 0$, akkor $2 + a_{k+1} \gt 2 + a_k \ge 0$, és a gyök monotonitása miatt $\sqrt{2 + a_{k+1}} \gt \sqrt{2 + a_k}$, azaz $a_{k+2} \gt a_{k+1}$. (A tagok nemnegatívak, mert mind négyzetgyökök, kivéve $a_1 = 0$-t.) A gondolat: a rekurzió szabálya, $x \mapsto \sqrt{2 + x}$, <em>monoton növő</em> függvény, ezért „továbbörökíti” a tagok sorrendjét.</p>
+</div>
+
+<h3>A pókhálóábra</h3>
+<p>Az $a_{n+1} = g(a_n)$ alakú rekurziót (itt $g(x) = \sqrt{2 + x}$) jól lehet szemléltetni. Rajzoljuk meg a $g$ grafikonját és az $y = x$ egyenest. Az $x$-tengelyen az $a_1$-ből indulva függőlegesen felmegyünk a grafikonig: ott a magasság $g(a_1) = a_2$. Innen vízszintesen az $y = x$ egyenesig haladva az $(a_2;\,a_2)$ pontba jutunk – vagyis az $a_2$-t „visszavetítettük” az $x$-tengely fölé. Innen újra függőlegesen a grafikonig: ez $a_3$, és így tovább. A töröttvonal lépcsőzetesen halad a két vonal metszéspontja, a $(2;\,2)$ felé.</p>
+
+<figure class="geo" id="fig-pokhalo" data-bbox="-0.7,5.0,5.0,-0.7" data-axis="true" data-hint="Húzd az a₁ pontot az x-tengelyen! Próbáld ki 2-nél nagyobb kezdőértékkel is.">
+  <script type="text/geo">
+    const fx = {fixed: true, highlight: false};
+    const g = (x) => Math.sqrt(2 + x);
+    const fmt = (v) => { const t = Math.round(v * 10000) / 10000; return t.toFixed(4).replace('.', ',').replace('-', '−'); };
+    b.create('functiongraph', [(x) => x, -0.6, 4.9], {...fx, strokeColor: C.muted, strokeWidth: 1.5});
+    b.create('functiongraph', [g, -0.6, 4.9], {...fx, strokeColor: C.blue, strokeWidth: 2.8});
+    b.create('text', [3.75, 4.45, 'y = x'], {...fx, fontSize: 14, strokeColor: C.muted, anchorX: 'left', anchorY: 'middle'});
+    b.create('text', [3.2, 2.05, 'y = \\sqrt{2 + x}'], {...fx, useKatex: true, fontSize: 15, strokeColor: C.blue, anchorX: 'left', anchorY: 'top'});
+    b.create('point', [2, 2], {...fx, name: '(2; 2)', size: 3, fillColor: C.fg, strokeColor: C.fg, label: {offset: [-58, 14], strokeColor: C.fg, fontSize: 14}});
+    const track = b.create('segment', [[0, 0], [4.5, 0]], {visible: false, fixed: true});
+    const A1 = b.create('glider', [0, 0, track], {name: 'a₁', size: 5, label: {offset: [7, -14], fontSize: 15}});
+    A1.on('drag', () => { if (Math.abs(A1.X() - 2) < 0.03 && A1.X() !== 2) A1.moveTo([2, 0]); });
+    const web = b.create('curve', [[0], [0]], {...fx, strokeColor: C.red, strokeWidth: 2});
+    web.updateDataArray = function () {
+      let x = A1.X();
+      const X = [x], Y = [0];
+      for (let i = 0; i < 9; i++) {
+        const y = g(x);
+        X.push(x, y); Y.push(y, y);
+        x = y;
+      }
+      this.dataX = X; this.dataY = Y;
+    };
+    const fig = b.containerObj.closest('figure');
+    let panel = fig.querySelector('.fv-panel');
+    if (!panel) { panel = document.createElement('div'); panel.className = 'fv-panel'; panel.setAttribute('aria-live', 'polite'); (fig.querySelector('.geo-hint') || b.containerObj).after(panel); }
+    panel.style.cssText = 'margin:.5rem auto .2rem;max-width:32rem;text-align:left;line-height:1.55;font-variant-numeric:tabular-nums;';
+    const render = () => {
+      let x = A1.X();
+      const t = [x];
+      for (let i = 0; i < 5; i++) { x = g(x); t.push(x); }
+      let h = '<div>' + t.map((v, i) => 'a<sub>' + (i + 1) + '</sub> ≈ ' + fmt(v)).join(', &nbsp;') + '</div>';
+      const a = t[0];
+      if (Math.abs(a - 2) < 1e-9) h += '<div style="color:' + C.muted + '">a<sub>1</sub> = 2 esetén minden tag 2: a sorozat konstans.</div>';
+      else if (a < 2) h += '<div style="color:' + C.green + '">a<sub>1</sub> &lt; 2: a sorozat szigorúan nő, és minden tagja 2 alatt marad.</div>';
+      else h += '<div style="color:' + C.orange + '">a<sub>1</sub> &gt; 2: a sorozat szigorúan csökken, és minden tagja 2 fölött marad.</div>';
+      panel.innerHTML = h;
+    };
+    render();
+    b.on('update', render);
+  </script>
+  <figcaption>Pókhálóábra az $a_{n+1} = \sqrt{2 + a_n}$ rekurzióhoz. A piros lépcső függőleges szakaszai a grafikonig, vízszintes szakaszai az $y = x$ egyenesig érnek; a lépcsőfokok magasságai a sorozat egymás utáni tagjai.</figcaption>
+</figure>
+
+<p>Az ábrán az is látszik, honnan tudhattuk előre, hogy éppen a $2$ lesz a korlát. Ha a tagok egy $L$ számhoz „sűrűsödnek”, akkor $L$-nek a rekurzió szabályát is teljesítenie kell: $L = \sqrt{2 + L}$. Négyzetre emelve $L^2 = 2 + L$, azaz $(L - 2)(L + 1) = 0$, és mivel $L \ge 0$, $L = 2$. Ez a $(2;\,2)$ metszéspont. Ez a gondolatmenet csak <em>sejtést</em> ad – a bizonyítás az előbbi tétel. Azt, hogy mit jelent pontosan a „sűrűsödés” (a határérték), egy későbbi leckében tárgyaljuk.</p>
+
+<div class="box method" data-title="rekurzív sorozat vizsgálata">
+  <ol>
+    <li>Számolj ki néhány tagot, és fogalmazz meg sejtést (nő-e, csökken-e, mi lehet a korlát).</li>
+    <li>A lehetséges korlátot az $L = g(L)$ egyenletből sejtheted meg.</li>
+    <li>A korlátot <strong>indukcióval</strong> bizonyítsd: ha $a_k$ a korlátok között van, akkor $a_{k+1} = g(a_k)$ is.</li>
+    <li>A monotonitáshoz vizsgáld az $a_{n+1} - a_n$ (gyökös rekurziónál inkább az $a_{n+1}^2 - a_n^2$) előjelét, és használd fel a már bizonyított korlátot – vagy indukcióval örökítsd tovább a tagok sorrendjét, ha $g$ monoton növő.</li>
+  </ol>
+</div>
+
+<h2>Részletösszegek sorozata</h2>
+<p>A bevezető második kérdésében nem a tagokat, hanem a tagok <em>összegeit</em> figyeltük. Ezek maguk is sorozatot alkotnak.</p>
+
+<div class="box def" data-title="részletösszeg-sorozat">
+  <p>Az $(a_n)$ sorozat $n$-edik <strong>részletösszege</strong> az első $n$ tag összege:
+  $$S_n = a_1 + a_2 + \dots + a_n = \sum_{k=1}^{n} a_k.$$
+  Az $(S_n)$ sorozat az $(a_n)$ <strong>részletösszeg-sorozata</strong>.</p>
+</div>
+
+<p>Az $(S_n)$ sorozat rekurzívan is megadható: $S_1 = a_1$ és $S_{n+1} = S_n + a_{n+1}$ (az utolsó tag leválasztása). Ebből két hasznos következmény adódik:</p>
+
+<div class="box thm" data-title="tagok és részletösszegek">
+  <ol>
+    <li>A tagok visszakaphatók a részletösszegekből: $a_1 = S_1$, és $n \ge 2$ esetén $a_n = S_n - S_{n-1}$.</li>
+    <li>$S_{n+1} - S_n = a_{n+1}$. Ezért ha a sorozat minden tagja pozitív, akkor $(S_n)$ szigorúan monoton nő; ha minden tag nemnegatív, akkor monoton nő.</li>
+  </ol>
+</div>
+
+<div class="box example" data-title="a részletösszegekből a tagok">
+  <p><strong>Feladat.</strong> Egy sorozat első $n$ tagjának összege minden $n$-re $S_n = n^2 + 3n$. Mennyi az $n$-edik tag?</p>
+  <p><strong>Megoldás.</strong> $a_1 = S_1 = 4$. Ha $n \ge 2$:
+  $$\begin{aligned}a_n &= S_n - S_{n-1}\\ &= n^2 + 3n - \bigl[(n-1)^2 + 3(n-1)\bigr]\\ &= 2n + 2.\end{aligned}$$
+  Ez a képlet $n = 1$-re is $4$-et ad, tehát minden $n$-re $a_n = 2n + 2$.</p>
+  <p><strong>Mire figyeljünk?</strong> Az $a_n = S_n - S_{n-1}$ összefüggés csak $n \ge 2$-re érvényes (hiszen $S_0$-t nem értelmeztük), ezért az első tagot mindig külön kell ellenőrizni. Ha például $S_n = n^2 + 1$, akkor $n \ge 2$-re $a_n = 2n - 1$, de $a_1 = S_1 = 2$, nem $1$.</p>
+</div>
+
+<div class="box example" data-title="teleszkopikus összeg: $\frac{1}{k(k+1)}$">
+  <p>Legyen $a_k = \frac{1}{k(k+1)}$. A kulcs: minden tag két egyszerű tört különbsége,
+  $$\frac{1}{k(k+1)} = \frac{(k+1) - k}{k(k+1)} = \frac1k - \frac{1}{k+1}.$$
+  Így az összegben a szomszédos tagok kiejtik egymást:
+  $$\begin{aligned}
+  S_n &= \Bigl(1 - \frac12\Bigr) + \Bigl(\frac12 - \frac13\Bigr) + \dots\\
+  &\quad + \Bigl(\frac1n - \frac1{n+1}\Bigr)\\
+  &= 1 - \frac{1}{n+1} = \frac{n}{n+1}.
+  \end{aligned}$$
+  Az ilyen, „összecsukódó” összeget <strong>teleszkopikus összegnek</strong> nevezzük (mint egy összetolható távcső). Következmények: $(S_n)$ szigorúan nő (a tagok pozitívak), korlátos ($\frac12 \le S_n \lt 1$), és a legkisebb felső korlátja $1$, hiszen $K \lt 1$ esetén $S_n = 1 - \frac{1}{n+1} \gt K$, ha $n + 1 \gt \frac{1}{1-K}$.</p>
+  <p>Ha a teleszkopikus alakot nem vesszük észre, a képletet sejthetjük is ($S_1 = \frac12$, $S_2 = \frac23$, $S_3 = \frac34$), és indukcióval bizonyíthatjuk: ha $S_k = \frac{k}{k+1}$, akkor
+  $$\begin{aligned}S_{k+1} &= \frac{k}{k+1} + \frac{1}{(k+1)(k+2)}\\ &= \frac{k(k+2) + 1}{(k+1)(k+2)}\\ &= \frac{(k+1)^2}{(k+1)(k+2)} = \frac{k+1}{k+2}.\end{aligned}$$</p>
+</div>
+
+<div class="box example" data-title="felezgetés: $\frac{1}{2^k}$">
+  <p>Az indukcióról szóló leckében beláttuk, hogy $1 + 2 + 4 + \dots + 2^{n-1} = 2^n - 1$. Mindkét oldalt $2^n$-nel osztva, a tagokat fordított sorrendben írva:
+  $$S_n = \frac12 + \frac14 + \dots + \frac{1}{2^n} = \frac{2^n - 1}{2^n} = 1 - \frac{1}{2^n}.$$
+  Tehát $S_n \lt 1$ minden $n$-re, és a hiány, $\frac{1}{2^n}$, lépésenként feleződik.</p>
+</div>
+
+<figure class="svg">
+  <svg viewBox="0 0 460 96" role="img" aria-label="Egy egység hosszú szakasz felezgetése: 1/2, 1/4, 1/8, 1/16 részek egymás után, a maradék mindig az utolsó résszel egyenlő">
+    <rect x="20" y="20" width="400" height="34" fill="none" stroke="currentColor" stroke-width="1.5"/>
+    <rect x="20" y="20" width="200" height="34" fill="var(--def-soft)" stroke="currentColor" stroke-width="1.5"/>
+    <rect x="220" y="20" width="100" height="34" fill="var(--thm-soft)" stroke="currentColor" stroke-width="1.5"/>
+    <rect x="320" y="20" width="50" height="34" fill="var(--def-soft)" stroke="currentColor" stroke-width="1.5"/>
+    <rect x="370" y="20" width="25" height="34" fill="var(--thm-soft)" stroke="currentColor" stroke-width="1.5"/>
+    <rect x="395" y="20" width="12.5" height="34" fill="var(--def-soft)" stroke="currentColor" stroke-width="1"/>
+    <text x="120" y="43" text-anchor="middle" font-size="16" fill="currentColor">1/2</text>
+    <text x="270" y="43" text-anchor="middle" font-size="16" fill="currentColor">1/4</text>
+    <text x="345" y="43" text-anchor="middle" font-size="14" fill="currentColor">1/8</text>
+    <text x="440" y="42" text-anchor="middle" font-size="15" fill="var(--fg-muted)">…</text>
+    <line x1="20" y1="70" x2="420" y2="70" stroke="var(--fg-muted)" stroke-width="1"/>
+    <line x1="20" y1="64" x2="20" y2="76" stroke="var(--fg-muted)" stroke-width="1"/>
+    <line x1="420" y1="64" x2="420" y2="76" stroke="var(--fg-muted)" stroke-width="1"/>
+    <text x="20" y="91" text-anchor="middle" font-size="14" fill="var(--fg-muted)">0</text>
+    <text x="420" y="91" text-anchor="middle" font-size="14" fill="var(--fg-muted)">1</text>
+  </svg>
+  <figcaption>Az $\frac12 + \frac14 + \frac18 + \dots$ részletösszegei: minden lépés a még hiányzó rész felét pótolja, ezért az összeg sosem éri el az $1$-et.</figcaption>
+</figure>
+
+<p>És most a bevezető meglepő állítása. Az $1, \frac12, \frac13, \ldots$ sorozatot <strong>harmonikus sorozatnak</strong> nevezik; részletösszegeit $H_n$-nel jelöljük:
+$$H_n = 1 + \frac12 + \frac13 + \dots + \frac1n.$$</p>
+
+<div class="box thm" data-title="a harmonikus sorozat részletösszegei">
+  <p>A $(H_n)$ sorozat szigorúan monoton nő, és felülről nem korlátos. Pontosabban: minden $m \ge 0$ egészre
+  $$H_{2^m} \ge 1 + \frac m2.$$</p>
+</div>
+<div class="box proof">
+  <p>A szigorú növekedés abból következik, hogy minden tag pozitív. A becslést $m$ szerinti indukcióval bizonyítjuk.</p>
+  <p><em>Kezdőlépés:</em> $m = 0$-ra $H_1 = 1 \ge 1 + 0$. Igaz.</p>
+  <p><em>Indukciós lépés:</em> tegyük fel, hogy $H_{2^m} \ge 1 + \frac m2$. A $H_{2^{m+1}}$ összeg az első $2^m$ tag után még $2^m$ tagot tartalmaz, a $\frac{1}{2^m + 1}$-től a $\frac{1}{2^{m+1}}$-ig. Ezek mindegyike legalább akkora, mint a legkisebbik, $\frac{1}{2^{m+1}}$, ezért összegük legalább $2^m \cdot \frac{1}{2^{m+1}} = \frac12$. Így
+  $$\begin{aligned}H_{2^{m+1}} &\ge H_{2^m} + \frac12 \ge 1 + \frac{m}{2} + \frac12\\ &= 1 + \frac{m+1}{2}.\end{aligned}$$</p>
+  <p><em>A korlátlanság:</em> legyen $K$ tetszőleges szám, és $m$ egy $2K$-nál nagyobb pozitív egész. Ekkor $H_{2^m} \ge 1 + \frac m2 \gt 1 + K \gt K$. Tehát $K$ nem felső korlát.</p>
+</div>
+
+<p>A csoportosítás így néz ki:
+$$\begin{gathered}1 + \frac12 + \underbrace{\frac13 + \frac14}_{\ge\, 2\cdot\frac14} + \underbrace{\frac15 + \dots + \frac18}_{\ge\, 4\cdot \frac18}\\ + \underbrace{\frac19 + \dots + \frac1{16}}_{\ge\, 8 \cdot \frac1{16}} + \dots\end{gathered}$$
+Minden csoport legalább $\frac12$-et ad, és csoportból végtelen sok van. Hiába lesznek a tagok egyre kisebbek, összegük bármilyen nagyra nő – csak nagyon lassan: a becslés a $H_n \ge 10$ egyenlőtlenséget csak $n \ge 2^{18}$ (azaz legalább $262\,144$ tag) esetén garantálja, a valóságban viszont már $n = 12\,367$-re $H_n \gt 10$.</p>
+
+<figure class="geo" id="fig-reszlet" data-bbox="-2.2,4.8,42,-0.9" data-keepaspect="false" data-ratio="1.55" data-axis="true" data-hint="Válassz sorozatot a gombokkal, és állítsd az N csúszkát!">
+  <script type="text/geo">
+    const fx = {fixed: true, highlight: false};
+    const M = 40;
+    if (b.canvasWidth < 480) b.setBoundingBox([-4.6, 4.8, 42, -0.9], false);
+    const fmt = (v, d) => { const p = Math.pow(10, d); return (Math.round(v * p) / p).toFixed(d).replace('.', ',').replace('-', '−'); };
+    const opts = [
+      {btn: '1/2ᵏ', f: (k) => Math.pow(2, -k), bound: 1, txt: 'S<sub>N</sub> = 1 − 1/2<sup>N</sup> &lt; 1: korlátos, a legkisebb felső korlát 1.'},
+      {btn: '1/(k(k + 1))', f: (k) => 1 / (k * (k + 1)), bound: 1, txt: 'S<sub>N</sub> = N/(N + 1) &lt; 1: korlátos, a legkisebb felső korlát 1.'},
+      {btn: '1/k²', f: (k) => 1 / (k * k), bound: 2, txt: 'S<sub>N</sub> ≤ 2 − 1/N &lt; 2 (N ≥ 2 esetén szigorúan; lásd a feladatokat): korlátos.'},
+      {btn: '1/k', f: (k) => 1 / k, bound: NaN, txt: 'S<sub>N</sub> = H<sub>N</sub>: lassan, de korlátlanul nő.'},
+    ];
+    let sel = 0;
+    const o = () => opts[sel];
+    const sN = b.create('slider', [[3, 4.35], [24, 4.35], [1, 10, M]], {name: 'N', snapWidth: 1, precision: 0, withTicks: false, label: {fontSize: 15}});
+    const Nv = () => Math.round(sN.Value());
+    const S = (n) => { let s = 0; for (let k = 1; k <= n; k++) s += o().f(k); return s; };
+    const bars = b.create('curve', [[0], [0]], {...fx, strokeColor: C.orange, strokeWidth: 3});
+    bars.updateDataArray = function () {
+      const X = [], Y = [];
+      for (let k = 1; k <= Nv(); k++) { X.push(k, k, NaN); Y.push(0, o().f(k), NaN); }
+      this.dataX = X; this.dataY = Y;
+    };
+    const pts = [];
+    for (let n = 1; n <= M; n++) {
+      pts.push(b.create('point', [n, () => S(n)], {...fx, name: '', size: 3, fillColor: C.blue, strokeColor: C.blue, showInfobox: false}));
+    }
+    const bl = b.create('segment', [[0, () => (isFinite(o().bound) ? o().bound : 0)], [42, () => (isFinite(o().bound) ? o().bound : 0)]],
+      {...fx, strokeColor: C.green, strokeWidth: 1.5, dash: 2});
+    const fig = b.containerObj.closest('figure');
+    let panel = fig.querySelector('.fv-panel');
+    if (!panel) { panel = document.createElement('div'); panel.className = 'fv-panel'; (fig.querySelector('.geo-hint') || b.containerObj).after(panel); }
+    panel.style.cssText = 'margin:.5rem auto .2rem;max-width:34rem;text-align:left;line-height:1.55;font-variant-numeric:tabular-nums;';
+    panel.innerHTML = '';
+    const bar = document.createElement('div');
+    bar.style.cssText = 'display:flex;flex-wrap:wrap;gap:.4rem;margin-bottom:.5rem;';
+    const info = document.createElement('div');
+    info.setAttribute('aria-live', 'polite');
+    panel.append(bar, info);
+    const col = (c, s) => '<span style="color:' + c + '">' + s + '</span>';
+    let busy = false;
+    const render = () => {
+      if (busy) return;
+      busy = true;
+      buttons.forEach((e, k) => { e.style.opacity = k === sel ? '1' : '0.5'; });
+      const n = Nv();
+      pts.forEach((p, i) => p.setAttribute({visible: i < n}));
+      bl.setAttribute({visible: isFinite(o().bound)});
+      info.innerHTML = '<div>' + col(C.orange, 'tagok: a<sub>k</sub> = ' + o().btn.replace('ᵏ', '<sup>k</sup>').replace('²', '²')) + ' &nbsp;·&nbsp; ' +
+        col(C.blue, 'S<sub>' + n + '</sub> ≈ ' + fmt(S(n), 4)) + '</div><div>' + o().txt + '</div>';
+      busy = false;
+    };
+    const buttons = opts.map((q, k) => {
+      const e = document.createElement('button');
+      e.type = 'button'; e.className = 'btn'; e.textContent = q.btn;
+      e.addEventListener('click', () => { sel = k; b.update(); render(); b.update(); });
+      bar.append(e);
+      return e;
+    });
+    render();
+    b.on('update', render);
+  </script>
+  <figcaption>Narancssárga oszlopok: a tagok ($a_k$); kék pontok: a részletösszegek ($S_n$). A zöld szaggatott vonal egy felső korlát. A harmonikus sorozatnál ($\frac1k$) ilyen vonal nincs: a kék pontok – bár egyre lassabban – minden határon túl emelkednek.</figcaption>
+</figure>
+
+<h2>A Bernoulli-egyenlőtlenség</h2>
+<p>Ha egy összeget évente $1\%$-kal növelünk, minden évben $1{,}01$-szeresére nő. Vajon a $1{,}01^n$ sorozat korlátos? Az első tagok ($1{,}01$; $1{,}0201$; $1{,}0303$; $\ldots$) alig nőnek. A következő egyenlőtlenség megmutatja, hogy a növekedés mégis korlátlan.</p>
+
+<div class="box thm" data-title="Bernoulli-egyenlőtlenség">
+  <p>Ha $h \ge -1$ valós szám és $n$ pozitív egész, akkor
+  $$(1 + h)^n \ge 1 + nh.$$
+  Egyenlőség pontosan akkor áll fenn, ha $n = 1$ vagy $h = 0$.</p>
+</div>
+
+<div class="box proof">
+  <p>Rögzítsük a $h \ge -1$ számot, és bizonyítsunk $n$ szerinti indukcióval.</p>
+  <p><em>Kezdőlépés:</em> $n = 1$-re $(1 + h)^1 = 1 + h = 1 + 1\cdot h$, egyenlőség áll fenn.</p>
+  <p><em>Indukciós lépés:</em> tegyük fel, hogy $(1 + h)^k \ge 1 + kh$. Mindkét oldalt megszorozzuk az $1 + h$ számmal. <strong>Itt kell a feltétel:</strong> $h \ge -1$ miatt $1 + h \ge 0$, így a szorzás nem fordítja meg a relációt:
+  $$\begin{aligned}
+  (1 + h)^{k+1} &= (1+h)^k(1+h)\\
+  &\ge (1 + kh)(1 + h)\\
+  &= 1 + (k+1)h + kh^2\\
+  &\ge 1 + (k+1)h,
+  \end{aligned}$$
+  hiszen $kh^2 \ge 0$. Az indukció elve szerint az egyenlőtlenség minden $n \ge 1$-re igaz.</p>
+  <p><em>Az egyenlőség esete:</em> ha $h = 0$ vagy $n = 1$, mindkét oldal ugyanaz. Ha pedig $h \ne 0$, akkor a fenti láncban $kh^2 \gt 0$ (hiszen $k \ge 1$), így az utolsó lépés szigorú: $(1+h)^{k+1} \gt 1 + (k+1)h$. Ez minden $k \ge 1$-re, azaz minden $n = k + 1 \ge 2$-re szigorú egyenlőtlenséget ad.</p>
+</div>
+
+<figure class="svg small">
+  <svg viewBox="0 0 250 220" role="img" aria-label="Az 1+h oldalú négyzet felbontása: egy egységnégyzet, két 1-szer h-s téglalap és egy h oldalú kis négyzet">
+    <rect x="30" y="20" width="140" height="140" fill="var(--def-soft)" stroke="currentColor" stroke-width="2"/>
+    <rect x="170" y="20" width="50" height="140" fill="var(--thm-soft)" stroke="currentColor" stroke-width="2"/>
+    <rect x="30" y="160" width="140" height="50" fill="var(--thm-soft)" stroke="currentColor" stroke-width="2"/>
+    <rect x="170" y="160" width="50" height="50" fill="var(--warn-soft)" stroke="currentColor" stroke-width="2"/>
+    <text x="100" y="96" text-anchor="middle" font-size="18" fill="currentColor">1</text>
+    <text x="195" y="96" text-anchor="middle" font-size="18" fill="currentColor" font-style="italic">h</text>
+    <text x="100" y="191" text-anchor="middle" font-size="18" fill="currentColor" font-style="italic">h</text>
+    <text x="195" y="191" text-anchor="middle" font-size="16" fill="var(--warn)" font-style="italic">h²</text>
+    <text x="100" y="14" text-anchor="middle" font-size="14" fill="var(--fg-muted)">1</text>
+    <text x="195" y="14" text-anchor="middle" font-size="14" fill="var(--fg-muted)" font-style="italic">h</text>
+  </svg>
+  <figcaption>$n = 2$, $h \gt 0$: $(1 + h)^2 = 1 + 2h + h^2$. A Bernoulli-egyenlőtlenség jobb oldala, $1 + 2h$, a sarokban lévő $h^2$ négyzetet hagyja el – ezért kisebb.</figcaption>
+</figure>
+
+<div class="box warn">
+  <p>A $h \ge -1$ feltétel nem díszítés: a bizonyításban az $1 + h$-val való szorzáshoz kellett. Elég negatív $h$-ra az állítás nem is igaz: $h = -4$, $n = 3$ esetén $(1 + h)^3 = (-3)^3 = -27$, míg $1 + 3h = -11$, és $-27 \lt -11$.</p>
+</div>
+
+<h3>Alkalmazások</h3>
+
+<div class="box cor" data-title="$q^n$ viselkedése">
+  <ol>
+    <li>Ha $q \gt 1$, akkor a $(q^n)$ sorozat szigorúan monoton nő, és felülről nem korlátos.</li>
+    <li>Ha $0 \lt q \lt 1$, akkor a $(q^n)$ sorozat szigorúan monoton csökken, minden tagja pozitív, és a legnagyobb alsó korlátja $0$: bármely $\varepsilon \gt 0$ számhoz van olyan $n$, hogy $q^n \lt \varepsilon$.</li>
+  </ol>
+</div>
+<div class="box proof">
+  <p><strong>1.</strong> $\frac{q^{n+1}}{q^n} = q \gt 1$, és a tagok pozitívak, tehát a sorozat szigorúan nő. Legyen $h = q - 1 \gt 0$. Bernoulli szerint
+  $$q^n = (1 + h)^n \ge 1 + nh \gt nh.$$
+  Ha $K$ tetszőleges, és $n$ egy $\frac{K}{h}$-nál nagyobb pozitív egész, akkor $q^n \gt nh \gt K$.</p>
+  <p><strong>2.</strong> A szigorú csökkenés ugyanígy a hányadosból jön ($q \lt 1$). Legyen $h = \frac1q - 1 \gt 0$, ekkor $\frac1q = 1 + h$, és Bernoulli szerint
+  $$\frac{1}{q^n} = (1 + h)^n \ge 1 + nh \gt nh,$$
+  azaz $q^n \lt \frac{1}{nh}$.
+  Ha $n \gt \frac{1}{\varepsilon h}$, akkor $q^n \lt \frac{1}{nh} \lt \varepsilon$. A $0$ alsó korlát, és az előbbiek szerint egyetlen pozitív szám sem az, tehát $0$ a legnagyobb alsó korlát.</p>
+</div>
+
+<div class="box example" data-title="becslések Bernoullival">
+  <p><strong>a)</strong> Igazoljuk, hogy $1{,}01^{100} \ge 2$! Bernoulli szerint $h = 0{,}01$, $n = 100$ esetén $1{,}01^{100} \ge 1 + 100 \cdot 0{,}01 = 2$. (Valójában $1{,}01^{100} \approx 2{,}705$.)</p>
+  <p><strong>b)</strong> Melyik nagyobb: $0{,}99^{50}$ vagy $\frac12$? Most $h = -0{,}01 \ge -1$, így $0{,}99^{50} \ge 1 - 50 \cdot 0{,}01 = \frac12$, sőt $n \ge 2$ és $h \ne 0$ miatt szigorúan nagyobb. (Valójában $\approx 0{,}605$.)</p>
+  <p><strong>c)</strong> Hányadik tagtól biztosan nagyobb $1000$-nél az $1{,}05^n$ sorozat? Bernoulli szerint $1{,}05^n \ge 1 + 0{,}05n$, és ez nagyobb $1000$-nél, ha $0{,}05n \gt 999$, azaz $n \gt 19\,980$. Mivel a sorozat szigorúan nő, a $19\,981.$ tagtól kezdve minden tag $1000$ fölött van. Ez a becslés nagyon durva – számológéppel kipróbálva már $1{,}05^{142} \gt 1000$ –, de bizonyításra tökéletes: biztos, egyszerű, és megmutatja a korlátlanságot.</p>
+</div>
+
+<div class="box history">
+  <p>Az egyenlőtlenség Jakob Bernoulli (1655–1705) svájci matematikusról kapta a nevét, aki a végtelen összegekről szóló, $1689$-ben megjelent értekezésében használta (hasonló becslések már előtte is felbukkantak). Ugyanebben a munkában szerepel annak bizonyítása is, hogy a harmonikus sorozat részletösszegei korlátlanul nőnek – ezt az állítást egyébként már Nicole Oresme francia tudós is igazolta a $14.$ században, éppen a fenti csoportosítással.</p>
+</div>
+
+<h2>Gyakori hibák</h2>
+<div class="box warn">
+  <ul>
+    <li><strong>„Az első néhány tag nő, tehát a sorozat nő.”</strong> Néhány tag kiszámolása sejtés, nem bizonyítás. A $6n/(n^2+9)$ sorozat a $3.$ tagig nő, utána csökken; a $\sqrt n/2$ az első $24$ tagja alapján korlátosnak látszik.</li>
+    <li><strong>Hányados negatív tagoknál.</strong> Az $\frac{a_{n+1}}{a_n} \gt 1$ csak pozitív tagú sorozatnál jelent növekedést.</li>
+    <li><strong>Az $a_{n+1}$ hibás felírása.</strong> $n$ minden előfordulását $(n + 1)$-re kell cserélni, zárójelben: $a_n = \frac{n}{2^n}$ esetén $a_{n+1} = \frac{n+1}{2^{n+1}}$, nem $\frac{n}{2^n} + 1$ és nem $\frac{n+1}{2^n}$.</li>
+    <li><strong>A kvantorok sorrendje a korlátosságnál.</strong> A felső korlát egyetlen szám, amely <em>minden</em> tagra jó. Az, hogy „minden tag véges szám”, nem korlátosság: minden $n$-re $n \le n$, de az $(n)$ sorozat nem korlátos.</li>
+    <li><strong>Korlát és legnagyobb tag összekeverése.</strong> A felülről korlátos sorozatnak nem mindig van legnagyobb tagja ($2 - \frac{3}{n+1}$); a legkisebb felső korlát nem feltétlenül tag.</li>
+    <li><strong>$a_n = S_n - S_{n-1}$ az $n = 1$ esetre is.</strong> Ez csak $n \ge 2$-re érvényes, $a_1 = S_1$ külön ellenőrizendő.</li>
+    <li><strong>Bernoulli feltétel nélkül.</strong> Az indukciós lépésben $1 + h \ge 0$-val szorzunk; $h \lt -1$ esetén ez nem megengedett, és az állítás el is romolhat.</li>
+    <li><strong>Az indukciós lépésben a tétel feltételezése.</strong> A rekurzív sorozatnál nem azt tesszük fel, hogy „minden tag $2$ alatt van”, hanem csak azt, hogy <em>egy</em> rögzített $a_k$ az, és ebből vezetjük le $a_{k+1}$-re.</li>
+  </ul>
+</div>
+
+<h2>Feladatok</h2>
+
+<div class="exercise" data-difficulty="1">
+  <p>Legyen $a_n = \frac{3n + 2}{n + 4}$.</p>
+  <p>a) Melyik állítás igaz a sorozatra? (Több is lehet.)</p>
+  <ul class="mc">
+    <li data-correct>Szigorúan monoton nő.</li>
+    <li data-correct>Korlátos.</li>
+    <li data-correct>A $3$ felső korlátja.</li>
+    <li>A $2{,}9$ felső korlátja.</li>
+    <li>Van legnagyobb tagja.</li>
+  </ul>
+  <p>b) Hányadik az első tag, amely nagyobb $2{,}9$-nél?</p>
+  <div class="check" data-answer="97" data-label="$n=$"></div>
+  <details class="hint"><p>Írd fel az $a_{n+1} - a_n$ különbséget közös nevezővel, és alakítsd az $a_n$-t $3 - \frac{\ldots}{n+4}$ alakra!</p></details>
+  <details class="solution">
+    <p>a) $a_{n+1} = \frac{3n+5}{n+5}$, és
+    $$a_{n+1} - a_n = \frac{Z}{(n+4)(n+5)},$$
+    ahol a számláló
+    $$\begin{aligned}Z &= (3n+5)(n+4) - (3n+2)(n+5)\\ &= (3n^2 + 17n + 20)\\ &\quad - (3n^2 + 17n + 10)\\ &= 10.\end{aligned}$$
+    Tehát $a_{n+1} - a_n = \frac{10}{(n+4)(n+5)} \gt 0$. Tehát a sorozat szigorúan nő. Továbbá
+    $$a_n = \frac{3(n+4) - 10}{n+4} = 3 - \frac{10}{n+4},$$
+    így $1 = a_1 \le a_n \lt 3$: korlátos, és $3$ felső korlát. Legnagyobb tag nincs, mert a sorozat szigorúan nő (bármely tagnál a következő nagyobb). A $2{,}9$ nem felső korlát, lásd b).</p>
+    <p>b) $$\begin{aligned}a_n \gt 2{,}9 &\iff \frac{10}{n+4} \lt 0{,}1\\ &\iff n + 4 \gt 100\\ &\iff n \gt 96.\end{aligned}$$ Az első ilyen tag a $97.$: $a_{97} = \frac{293}{101} \approx 2{,}901$, míg $a_{96} = \frac{290}{100} = 2{,}9$ pontosan, ami nem nagyobb $2{,}9$-nél. (Ebből az is látszik, hogy a $3$ a legkisebb felső korlát: minden $K \lt 3$-hoz ugyanígy találunk nála nagyobb tagot.)</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="1">
+  <p>Legyen $a_1 = 2$ és $a_{n+1} = \frac{1}{1 - a_n}$. Számítsd ki az első hat tagot! Monoton-e, korlátos-e a sorozat? Mennyi $a_{100}$?</p>
+  <div class="check" data-answer="2" data-label="$a_{100}=$"></div>
+  <details class="solution">
+    <p>$$\begin{aligned}a_2 &= \frac{1}{1-2} = -1,\\ a_3 &= \frac{1}{1-(-1)} = \frac12,\\ a_4 &= \frac{1}{1 - \frac12} = 2.\end{aligned}$$
+    Mivel $a_4 = a_1$, és minden tag csak az előzőtől függ, a sorozat innen ismétlődik: $a_5 = -1$, $a_6 = \frac12$, és általában $a_{n+3} = a_n$ (ez indukcióval pontosan is igazolható). A tagok: $2, -1, \frac12, 2, -1, \frac12, \ldots$</p>
+    <p>A sorozat nem monoton ($a_1 \gt a_2$, de $a_2 \lt a_3$), viszont korlátos: $-1 \le a_n \le 2$. Mivel $100 = 3 \cdot 33 + 1$, ezért $a_{100} = a_1 = 2$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="1">
+  <p>Egy sorozat első $n$ tagjának összege minden $n$-re $S_n = 2n^2 - n$. Add meg a sorozat $n$-edik tagját! Mennyi $a_{10}$?</p>
+  <div class="check" data-answer="37" data-label="$a_{10}=$"></div>
+  <details class="solution">
+    <p>$a_1 = S_1 = 1$. Ha $n \ge 2$:
+    $$\begin{aligned}a_n &= S_n - S_{n-1}\\ &= 2n^2 - n - \bigl[2(n-1)^2 - (n - 1)\bigr]\\ &= 4n - 3.\end{aligned}$$
+    Ez $n = 1$-re is $1$-et ad, így minden $n$-re $a_n = 4n - 3$. Tehát $a_{10} = 37$. Ellenőrzés: $S_{10} - S_9 = 190 - 153 = 37$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="1" data-tag="bizonyítás">
+  <p>Legyen $a_1 = 1$ és $a_{n+1} = 3a_n + 2$. Bizonyítsd be teljes indukcióval, hogy $a_n = 2 \cdot 3^{n-1} - 1$ minden pozitív egész $n$-re! Mennyi $a_6$?</p>
+  <div class="check" data-answer="485" data-label="$a_6=$"></div>
+  <details class="solution">
+    <p><em>Kezdőlépés:</em> $n = 1$: $2 \cdot 3^0 - 1 = 1 = a_1$. <em>Indukciós lépés:</em> ha $a_k = 2 \cdot 3^{k-1} - 1$, akkor
+    $$\begin{aligned}a_{k+1} &= 3\bigl(2 \cdot 3^{k-1} - 1\bigr) + 2\\ &= 2 \cdot 3^k - 3 + 2 = 2 \cdot 3^k - 1,\end{aligned}$$
+    ami az állítás $n = k+1$-re. Tehát a képlet minden $n$-re igaz, és $a_6 = 2 \cdot 3^5 - 1 = 2 \cdot 243 - 1 = 485$. (Rekurzióval: $1, 5, 17, 53, 161, 485$.)</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Vizsgáld az $a_n = n + \frac4n$ sorozat monotonitását! Mennyi a sorozat legkisebb tagja?</p>
+  <div class="check" data-answer="4"></div>
+  <details class="hint"><p>A különbséget hozd $\frac{n(n+1) - 4}{n(n+1)}$ alakra!</p></details>
+  <details class="solution">
+    <p>$$\begin{aligned}a_{n+1} - a_n &= 1 + \frac{4}{n+1} - \frac4n\\ &= 1 - \frac{4}{n(n+1)}\\ &= \frac{n(n+1) - 4}{n(n+1)}.\end{aligned}$$
+    A nevező pozitív. A számláló $n = 1$-re $2 - 4 = -2 \lt 0$, $n = 2$-re $6 - 4 = 2 \gt 0$, és mivel $n(n+1)$ az $n$ növelésével nő, $n \ge 2$-re mindig pozitív. Tehát $a_1 \gt a_2$, és $a_2 \lt a_3 \lt a_4 \lt \ldots$ A sorozat nem monoton, de a második tagtól szigorúan nő. A legkisebb tag $a_2 = 2 + 2 = 4$ (a tagok: $5;\ 4;\ 4{,}33\ldots;\ 5;\ 5{,}8;\ \ldots$).</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Melyik a legnagyobb tagja az $a_n = \frac{n^2}{2^n}$ sorozatnak?</p>
+  <div class="check" data-answer="9/8" data-label="a legnagyobb tag:"></div>
+  <details class="hint"><p>Pozitív tagú sorozat, hatvánnyal: a hányadost érdemes vizsgálni.</p></details>
+  <details class="solution">
+    <p>Minden tag pozitív, a hányados:
+    $$\frac{a_{n+1}}{a_n} = \frac{(n+1)^2}{2^{n+1}} \cdot \frac{2^n}{n^2} = \frac{(n+1)^2}{2n^2}.$$
+    Ez pontosan akkor nagyobb $1$-nél, ha $(n+1)^2 \gt 2n^2$, azaz $2n^2 - (n+1)^2 = n^2 - 2n - 1 = n(n-2) - 1 \lt 0$. $n = 1$-re $-2 \lt 0$, $n = 2$-re $-1 \lt 0$: itt a sorozat nő. $n \ge 3$-ra $n(n-2) - 1 \ge 3 \cdot 1 - 1 = 2 \gt 0$: innen csökken. Tehát $a_1 \lt a_2 \lt a_3 \gt a_4 \gt a_5 \gt \ldots$, és a legnagyobb tag $a_3 = \frac98$. (A tagok: $\frac12;\ 1;\ \frac98;\ 1;\ \frac{25}{32};\ \ldots$) A sorozat felső korlátja $\frac98$, és ez a legkisebb felső korlát is, hiszen tag.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>A $p$ valós paraméter mely értékeire szigorúan monoton növő az alábbi sorozat?
+  $$a_n = \frac{pn + 1}{n + 2}$$</p>
+  <ul class="mc">
+    <li>$p \gt 0$</li>
+    <li data-correct>$p \gt \frac12$</li>
+    <li>$p \ge \frac12$</li>
+    <li>$p \gt 1$</li>
+    <li>minden valós $p$-re</li>
+  </ul>
+  <details class="solution">
+    <p>$a_{n+1} = \frac{p(n+1) + 1}{n+3}$, és
+    $$a_{n+1} - a_n = \frac{Z}{(n+2)(n+3)},$$
+    ahol a számláló
+    $$\begin{aligned}Z &= (pn + p + 1)(n+2)\\ &\quad - (pn+1)(n+3)\\ &= (pn^2 + 3pn + 2p + n + 2)\\ &\quad - (pn^2 + 3pn + n + 3)\\ &= 2p - 1.\end{aligned}$$ A nevező pozitív, így a különbség előjele minden $n$-re ugyanaz, mint $2p - 1$-é. A sorozat tehát pontosan akkor szigorúan nő, ha $p \gt \frac12$. (Ha $p = \frac12$, a sorozat konstans: $a_n = \frac{n/2 + 1}{n+2} = \frac12$; ha $p \lt \frac12$, szigorúan csökken.)</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Legalább mekkora $n$ esetén garantálja a Bernoulli-egyenlőtlenség, hogy $1{,}02^n \ge 10$? Hasonlítsd össze a számológéppel kapott tényleges küszöbbel!</p>
+  <div class="check" data-answer="450" data-label="$n \ge$"></div>
+  <details class="solution">
+    <p>Bernoulli szerint $1{,}02^n \ge 1 + 0{,}02n$, és ez legalább $10$, ha $0{,}02n \ge 9$, azaz $n \ge 450$. Tehát $n \ge 450$ esetén biztosan $1{,}02^n \ge 10$. A számológéppel kipróbálva $1{,}02^{116} \approx 9{,}94$ és $1{,}02^{117} \approx 10{,}14$, a tényleges küszöb tehát $117$ – a Bernoulli-becslés durva, mert a jobb oldal csak „egyenletesen”, $0{,}02$-vel nő lépésenként, a bal oldal pedig egyre gyorsabban.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Legyen $S_n = \displaystyle\sum_{k=1}^{n} \frac{1}{(2k-1)(2k+1)}$. Adj zárt képletet $S_n$-re, és határozd meg a legkisebb felső korlátját! Melyik a legkisebb $n$, amelyre $S_n \gt 0{,}49$?</p>
+  <div class="check" data-answer="25" data-label="$n=$"></div>
+  <details class="hint"><p>$\frac{1}{2k-1} - \frac{1}{2k+1} = \frac{2}{(2k-1)(2k+1)}$.</p></details>
+  <details class="solution">
+    <p>A tipp szerint
+    $$\begin{aligned}&\frac{1}{(2k-1)(2k+1)} =\\ &= \frac12\Bigl(\frac{1}{2k-1} - \frac{1}{2k+1}\Bigr),\end{aligned}$$
+    így az összeg teleszkopikus:
+    $$\begin{aligned}S_n &= \frac12\Bigl(1 - \frac13 + \frac13 - \frac15 + \dots\\ &\qquad + \frac{1}{2n-1} - \frac{1}{2n+1}\Bigr)\\ &= \frac12\Bigl(1 - \frac{1}{2n+1}\Bigr) = \frac{n}{2n+1}.\end{aligned}$$
+    A tagok pozitívak, tehát $(S_n)$ szigorúan nő, és $S_n \lt \frac12$. Ha $K \lt \frac12$, akkor
+    $$S_n = \frac12 - \frac{1}{2(2n+1)} \gt K,$$ ha $2n + 1 \gt \frac{1}{1 - 2K}$,
+    és ilyen $n$ van – tehát $\frac12$ a legkisebb felső korlát.</p>
+    <p>$$\begin{aligned}S_n \gt 0{,}49 &\iff n \gt 0{,}49(2n + 1)\\ &\iff 0{,}02n \gt 0{,}49\\ &\iff n \gt 24{,}5.\end{aligned}$$ A legkisebb ilyen $n$ a $25$: $S_{25} = \frac{25}{51} \approx 0{,}4902$, míg $S_{24} = \frac{24}{49} \approx 0{,}4898$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="bizonyítás">
+  <p>Legyen $a_1 = 1$ és $a_{n+1} = \sqrt{6 + a_n}$. Bizonyítsd be, hogy minden $n$-re $1 \le a_n \lt 3$, és hogy a sorozat szigorúan monoton nő!</p>
+  <details class="hint"><p>Melyik nemnegatív $L$-re igaz $L = \sqrt{6 + L}$? A monotonitáshoz vizsgáld az $a_{n+1}^2 - a_n^2$ különbséget, és alakítsd szorzattá!</p></details>
+  <details class="solution">
+    <p><strong>Korlát, indukcióval.</strong> $a_1 = 1$, és $1 \le 1 \lt 3$. Ha $1 \le a_k \lt 3$, akkor $7 \le 6 + a_k \lt 9$, és a gyök monotonitása miatt $\sqrt7 \le a_{k+1} \lt 3$; mivel $\sqrt 7 \gt 1$, így $1 \le a_{k+1} \lt 3$. Tehát minden $n$-re $1 \le a_n \lt 3$.</p>
+    <p><strong>Monotonitás.</strong> A tagok pozitívak, ezért elég $a_{n+1}^2 \gt a_n^2$-et belátni:
+    $$\begin{aligned}a_{n+1}^2 - a_n^2 &= 6 + a_n - a_n^2\\ &= (3 - a_n)(2 + a_n).\end{aligned}$$
+    (Ellenőrzés: $(3 - a_n)(2 + a_n) = 6 + 3a_n - 2a_n - a_n^2$.) A korlát miatt $3 - a_n \gt 0$ és $2 + a_n \gt 0$, így a különbség pozitív, $a_{n+1} \gt a_n$. (A sejtett korlát: $L^2 = 6 + L$, $(L - 3)(L + 2) = 0$, $L = 3$. Tagok: $1;\ 2{,}6458;\ 2{,}9404;\ 2{,}9900;\ \ldots$)</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="bizonyítás">
+  <p>Legyen most $a_1 = 3$ és $a_{n+1} = \sqrt{2 + a_n}$. Bizonyítsd be, hogy minden tag nagyobb $2$-nél, és a sorozat szigorúan monoton csökken! Mi a sorozat egy felső korlátja?</p>
+  <details class="solution">
+    <p><strong>Alsó korlát, indukcióval.</strong> $a_1 = 3 \gt 2$. Ha $a_k \gt 2$, akkor $2 + a_k \gt 4$, így $a_{k+1} = \sqrt{2 + a_k} \gt \sqrt4 = 2$. Tehát minden tag nagyobb $2$-nél.</p>
+    <p><strong>Monotonitás.</strong> $a_{n+1}^2 - a_n^2 = 2 + a_n - a_n^2 = (2 - a_n)(1 + a_n)$. Most $2 - a_n \lt 0$ és $1 + a_n \gt 0$, a szorzat negatív, tehát $a_{n+1}^2 \lt a_n^2$, és mivel a tagok pozitívak, $a_{n+1} \lt a_n$ (a lemma b) része). A sorozat szigorúan csökken, ezért felülről korlátos, egy felső korlátja (és egyben legnagyobb tagja) $a_1 = 3$. Tehát $2 \lt a_n \le 3$ minden $n$-re. (Tagok: $3;\ 2{,}2361;\ 2{,}0582;\ 2{,}0145;\ \ldots$ – a pókhálóábrán $a_1 = 3$-ból indulva is láthatod.)</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="bizonyítás">
+  <p>Bizonyítsd be, hogy minden $n \ge 2$ egészre
+  $$1 + \frac{1}{2^2} + \frac{1}{3^2} + \dots + \frac{1}{n^2} \lt 2 - \frac1n.$$
+  Mit mond ez a $\frac{1}{k^2}$ sorozat részletösszegeiről?</p>
+  <details class="hint"><p>Indukcióval az erősebb állítást könnyebb bizonyítani, mint a „$\lt 2$” állítást! Az indukciós lépésben ezt kell belátni: $\frac{1}{(k+1)^2} \lt \frac1k - \frac{1}{k+1}$.</p></details>
+  <details class="solution">
+    <p><em>Kezdőlépés:</em> $n = 2$: a bal oldal $1 + \frac14 = \frac54$, a jobb oldal $2 - \frac12 = \frac32$, és $\frac54 \lt \frac32$. Igaz.</p>
+    <p><em>Indukciós lépés:</em> tegyük fel, hogy valamely $k \ge 2$-re $S_k \lt 2 - \frac1k$, ahol $S_k$ az első $k$ tag összege. Ekkor
+    $$\begin{aligned}S_{k+1} &= S_k + \frac{1}{(k+1)^2}\\ &\lt 2 - \frac1k + \frac{1}{(k+1)^2}.\end{aligned}$$
+    Elég megmutatni, hogy ez legfeljebb $2 - \frac{1}{k+1}$, azaz $$\frac{1}{(k+1)^2} \le \frac1k - \frac1{k+1} = \frac{1}{k(k+1)}.$$ Ez igaz, hiszen $k(k+1) \lt (k+1)^2$, és a nagyobb pozitív nevezőjű tört kisebb. Tehát $S_{k+1} \lt 2 - \frac{1}{k+1}$.</p>
+    <p><em>Következmény:</em> a $\frac1{k^2}$ sorozat részletösszegei szigorúan nőnek és felülről korlátosak, $2$ felső korlát. Érdemes összevetni a harmonikus sorozattal: ott a tagok „lassabban kicsinyednek”, és az összeg korlátlan.</p>
+    <p><em>Megjegyzés:</em> a közvetlen „$S_n \lt 2$” állítást indukcióval nem lehetne bizonyítani: az $S_k \lt 2$ feltevésből nem következik $S_k + \frac{1}{(k+1)^2} \lt 2$. Az erősebb állítás erősebb feltevést ad – ez az indukció gyakori trükkje.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="bizonyítás">
+  <p>(Hérón módszere.) Legyen $a_1 = 2$ és
+  $$a_{n+1} = \frac12\Bigl(a_n + \frac{2}{a_n}\Bigr).$$</p>
+  <p>a) Bizonyítsd be, hogy minden tag pozitív racionális szám, és $a_n^2 \gt 2$.</p>
+  <p>b) Bizonyítsd be, hogy a sorozat szigorúan monoton csökken!</p>
+  <p>c) Számítsd ki $a_2$, $a_3$, $a_4$ értékét törtként, és vesd össze $\sqrt2$-vel!</p>
+  <details class="hint"><p>Hozd közös nevezőre: $$a_{n+1}^2 - 2 = \frac{(a_n^2 - 2)^2}{4a_n^2}.$$</p></details>
+  <details class="solution">
+    <p>a) Indukcióval: $a_1 = 2$ pozitív racionális. Ha $a_k$ pozitív racionális, akkor $a_k + \frac{2}{a_k}$ is az, és a fele is. Továbbá $a_{k+1} = \frac{a_k^2 + 2}{2a_k}$, így
+    $$\begin{aligned}a_{k+1}^2 - 2 &= \frac{(a_k^2 + 2)^2 - 8a_k^2}{4a_k^2}\\ &= \frac{(a_k^2 - 2)^2}{4a_k^2} \ge 0.\end{aligned}$$
+    (A számlálóban $(a_k^2 + 2)^2 - 8a_k^2 = a_k^4 - 4a_k^2 + 4 = (a_k^2 - 2)^2$.) Egyenlőség csak $a_k^2 = 2$ esetén lehetne, de $a_k$ racionális, $\sqrt2$ pedig irracionális, így $a_k^2 \ne 2$. Tehát $a_{k+1}^2 \gt 2$ (és $a_1^2 = 4 \gt 2$ is igaz).</p>
+    <p>b) $$a_{n+1} - a_n = \frac{a_n^2 + 2}{2a_n} - a_n = \frac{2 - a_n^2}{2a_n}.$$ Az a) szerint a számláló negatív, a nevező pozitív, tehát $a_{n+1} \lt a_n$.</p>
+    <p>c) $$\begin{aligned}a_2 &= \tfrac12(2 + 1) = \tfrac32,\\ a_3 &= \tfrac12\bigl(\tfrac32 + \tfrac43\bigr) = \tfrac{17}{12} \approx 1{,}41667,\\ a_4 &= \tfrac12\bigl(\tfrac{17}{12} + \tfrac{24}{17}\bigr) = \tfrac{577}{408} \approx 1{,}4142157,\end{aligned}$$ miközben $\sqrt2 \approx 1{,}4142136$. A sorozat tehát $\sqrt2$ fölött marad (hiszen $a_n^2 \gt 2$ és $a_n \gt 0$), szigorúan csökken, és rendkívül gyorsan közelít: $a_4$ már $5$ tizedesjegyre pontos. Ez az ókori alexandriai Hérón gyökvonó eljárása.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="bizonyítás">
+  <p>Legyen $a_1 = 1$ és $a_{n+1} = a_n + \frac{1}{a_n}$.</p>
+  <p>a) Bizonyítsd be, hogy a sorozat minden tagja pozitív, és a sorozat szigorúan monoton nő.</p>
+  <p>b) Bizonyítsd be, hogy $a_n^2 \ge 2n - 1$ minden $n$-re.</p>
+  <p>c) Mutasd meg, hogy a sorozat felülről nem korlátos, és hogy $a_{50} \gt 9{,}9$.</p>
+  <details class="hint"><p>Emeld négyzetre a rekurziót: $a_{n+1}^2 = a_n^2 + 2 + \frac{1}{a_n^2}$.</p></details>
+  <details class="solution">
+    <p>a) Indukcióval: $a_1 = 1 \gt 0$, és ha $a_k \gt 0$, akkor $\frac{1}{a_k} \gt 0$, így $a_{k+1} = a_k + \frac1{a_k} \gt 0$. Ekkor $a_{n+1} - a_n = \frac{1}{a_n} \gt 0$, tehát a sorozat szigorúan nő.</p>
+    <p>b) A rekurziót négyzetre emelve $a_{n+1}^2 = a_n^2 + 2 + \frac{1}{a_n^2} \gt a_n^2 + 2$. Indukció: $a_1^2 = 1 = 2 \cdot 1 - 1$. Ha $a_k^2 \ge 2k - 1$, akkor $a_{k+1}^2 \gt a_k^2 + 2 \ge 2k + 1 = 2(k+1) - 1$.</p>
+    <p>c) A pozitív tagokra $a_n \ge \sqrt{2n - 1}$. Ha $K \gt 0$ tetszőleges, válasszunk egy olyan $n$-et, amelyre $2n - 1 \gt K^2$; ekkor $a_n \ge \sqrt{2n-1} \gt K$. Tehát nincs felső korlát. Speciálisan $a_{50}^2 \ge 99 \gt 98{,}01 = 9{,}9^2$, így (mindkét szám pozitív) $a_{50} \gt 9{,}9$. (A tényleges érték $a_{50} \approx 10{,}08$.)</p>
+    <p><em>Érdekesség:</em> a tagok közötti különbség, $\frac{1}{a_n}$, egyre kisebb – a sorozat mégis korlátlanul nő, mint a harmonikus sorozat részletösszegei.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="bizonyítás">
+  <p>a) Bizonyítsd be, hogy ha $h \ge 0$, akkor minden pozitív egész $n$-re
+  $$(1 + h)^n \ge 1 + nh + \frac{n(n-1)}{2}h^2.$$</p>
+  <p>b) Ennek segítségével mutasd meg, hogy a $b_n = \frac{1{,}1^n}{n}$ sorozat felülről nem korlátos!</p>
+  <details class="hint"><p>Az a) rész a Bernoulli-egyenlőtlenség bizonyításának mintájára megy: szorozd meg az indukciós feltevést $(1 + h)$-val, és hagyd el a $h^3$-ös tagot! A b) részben $h = 0{,}1$, és dobd el az első két tagot.</p></details>
+  <details class="solution">
+    <p>a) <em>Kezdőlépés:</em> $n = 1$: $1 + h \ge 1 + h + 0$. Igaz. <em>Indukciós lépés:</em> ha $(1 + h)^k \ge 1 + kh + \frac{k(k-1)}{2}h^2$, akkor a nemnegatív $1 + h$-val szorozva:
+    $$\begin{aligned}
+    &(1+h)^{k+1}\\
+    &\ge \Bigl(1 + kh + \tfrac{k(k-1)}{2}h^2\Bigr)(1 + h)\\
+    &= 1 + (k+1)h + \Bigl(\tfrac{k(k-1)}{2} + k\Bigr)h^2\\
+    &\qquad + \tfrac{k(k-1)}{2}h^3\\
+    &\ge 1 + (k+1)h + \tfrac{(k+1)k}{2}h^2,
+    \end{aligned}$$
+    mert $$\frac{k(k-1)}{2} + k = \frac{(k+1)k}{2},$$ és $\frac{k(k-1)}{2}h^3 \ge 0$ (itt használtuk, hogy $h \ge 0$). Ez az állítás $n = k + 1$-re.</p>
+    <p>b) $h = 0{,}1$ választással, az első két (pozitív) tagot elhagyva:
+    $$1{,}1^n \ge \frac{n(n-1)}{2}\cdot 0{,}01 = \frac{n(n-1)}{200},$$
+    tehát
+    $$b_n = \frac{1{,}1^n}{n} \ge \frac{n - 1}{200}.$$
+    Ha $K$ tetszőleges, és $n \gt 200K + 1$, akkor $b_n \ge \frac{n-1}{200} \gt K$. A sorozat tehát felülről nem korlátos. (A sima Bernoulli-egyenlőtlenség ehhez kevés lett volna: abból csak $b_n \ge \frac1n + 0{,}1$ következik.)</p>
+  </details>
+</div>
+
+<h2>Összefoglalás</h2>
+<div class="box summary">
+  <ul>
+    <li>Sorozatnál elég a <strong>szomszédos tagokat</strong> összehasonlítani: $a_{n+1} \gt a_n$ minden $n$-re $\iff$ szigorúan monoton nő. A monotonitást az $a_{n+1} - a_n$ előjeléből vagy – pozitív tagoknál – az $\frac{a_{n+1}}{a_n}$ és $1$ viszonyából döntjük el.</li>
+    <li>A sorozat <strong>felülről korlátos</strong>, ha $\exists K\ \forall n\colon a_n \le K$; <strong>korlátos</strong>, ha alulról és felülről is az. A monoton növő sorozat alulról korlátos ($a_1$-gyel).</li>
+    <li>A <strong>legkisebb felső korlát</strong> olyan felső korlát, amelynél kisebb szám már nem az. Lehet a sorozat legnagyobb tagja, de lehet olyan szám is, amelyet egyik tag sem ér el (pl. $2 - \frac{3}{n+1}$-nél a $2$).</li>
+    <li>Rekurzív sorozatnál a korlátot <strong>indukcióval</strong> bizonyítjuk, és felhasználjuk a monotonitásnál: $a_1 = 0$, $a_{n+1} = \sqrt{2 + a_n}$ esetén $0 \le a_n \lt 2$, a sorozat szigorúan nő, legkisebb felső korlátja $2$.</li>
+    <li>A <strong>részletösszeg-sorozat</strong> $S_n = a_1 + \dots + a_n$; $a_n = S_n - S_{n-1}$ ($n \ge 2$), $a_1 = S_1$. Pozitív tagoknál $(S_n)$ szigorúan nő. Az $\frac{1}{k(k+1)}$ összegei teleszkopikusak és $1$ alatt maradnak, a harmonikus sorozat részletösszegei viszont korlátlanok.</li>
+    <li><strong>Bernoulli-egyenlőtlenség:</strong> $h \ge -1$ esetén $(1 + h)^n \ge 1 + nh$. Következménye: $q \gt 1$ esetén $q^n$ korlátlan, $0 \lt q \lt 1$ esetén $q^n$ bármilyen kicsi pozitív számnál kisebb lesz.</li>
+  </ul>
+</div>
+
+</main>
+</body>
+</html>

@@ -1,0 +1,822 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Polinomok</title>
+<link rel="stylesheet" href="../../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../vendor/jsxgraph/jsxgraph.css">
+<link rel="stylesheet" href="../../assets/css/main.css">
+<script defer src="../../vendor/katex/katex.min.js"></script>
+<script defer src="../../vendor/katex/contrib/auto-render.min.js"></script>
+<script defer src="../../vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../../curriculum/curriculum.js"></script>
+<script defer src="../../assets/js/app.js"></script>
+</head>
+<body data-lesson="5-algebra-06">
+<main class="lesson">
+
+<h1>Polinomok</h1>
+<p class="lead">A polinomokat ugyanúgy oszthatjuk maradékosan egymással, mint az egész számokat. Ebben a leckében megtanuljuk a polinomosztást és a gyors Horner-elrendezést, bebizonyítjuk a maradéktételt és a gyöktényező-tételt, és ezekkel harmad- és negyedfokú egyenleteket oldunk meg. Végül teljes indukcióval belátjuk, hogy egy $n$-edfokú polinomnak legfeljebb $n$ gyöke van. Ebből az is következik, hogy ha két polinom minden valós helyen ugyanazt az értéket veszi fel, akkor minden együtthatójuk megegyezik.</p>
+
+<h2>Miért érdekes?</h2>
+<p>A másodfokú egyenletekre van megoldóképletünk. Mi a helyzet az
+$$x^3 - 6x^2 + 11x - 6 = 0$$
+egyenlettel? Harmadfokú egyenletre is létezik megoldóképlet (a XVI. századi itáliai matematikusok találták meg), de annyira bonyolult, hogy a gyakorlatban szinte sosem használjuk. Ehelyett próbálgatunk. Az $x = 1$ helyettesítéssel $1 - 6 + 11 - 6 = 0$, tehát az $1$ gyök. Ez egy szerencsés találat, de vajon mire megyünk vele? Megvan-e így az összes gyök? És egyáltalán: hány gyöke lehet egy harmadfokú egyenletnek? Lehet-e négy?</p>
+<p>A lecke végére mindhárom kérdésre pontos választ adunk. Látni fogjuk, hogy egy megtalált gyök segítségével a harmadfokú egyenlet visszavezethető másodfokúra. Azt is meglátjuk, mi köze ehhez az általános iskolában tanult írásbeli osztásnak. Közben olyan, első ránézésre reménytelen kérdésekre is választ kapunk, mint ez: mi a maradék, ha az $x^{100} + x + 1$ polinomot elosztjuk $(x - 1)$-gyel?</p>
+
+<h2>Ismétlés: polinomok és az egyenlőségük</h2>
+
+<div class="box note" data-title="amit a polinomokról már tudunk">
+  <p>Az $x$ változó <strong>polinomja</strong> egy
+  $$P(x) = a_n x^n + a_{n-1}x^{n-1} + \ldots + a_1 x + a_0$$
+  alakú kifejezés, ahol $n$ nemnegatív egész szám, és az $a_k$ <strong>együtthatók</strong> adott valós számok. Ha $a_n \ne 0$, akkor a polinom <strong>fokszáma</strong> $n$, <strong>főegyütthatója</strong> $a_n$, $a_0$ pedig a <strong>konstans tag</strong>. A $0$ a nullapolinom; ennek nincs fokszáma. A fokszámot $\deg P$-vel is jelöljük (a latin <em>degree</em>, „fok” szóból).</p>
+  <ul>
+    <li>Összegnél és különbségnél a fokszám nem nőhet: $P \pm Q$ fokszáma legfeljebb a nagyobbik fokszám (ha nem a nullapolinom), és a főtagok ki is ejthetik egymást.</li>
+    <li>Szorzásnál a fokszámok összeadódnak: $\deg(P \cdot Q) = \deg P + \deg Q$, és a szorzat főegyütthatója a két főegyüttható szorzata. Speciálisan két nem nulla polinom szorzata sosem a nullapolinom.</li>
+  </ul>
+</div>
+
+<p>Mikor tekintünk két polinomot egyenlőnek? A $(x+1)^2$ és az $x^2 + 2x + 1$ ugyanazt a polinomot írja le, csak más alakban. Rendezett alakra hozva a kettő betűről betűre ugyanaz. Ezt tesszük definícióvá.</p>
+
+<div class="box def" data-title="polinomok egyenlősége">
+  <p>Két polinom <strong>egyenlő</strong>, ha rendezett alakjukban minden kitevőhöz ugyanaz az együttható tartozik. Vagyis
+  $$\begin{gathered}a_n x^n + \ldots + a_1 x + a_0\\ \text{és}\\ b_n x^n + \ldots + b_1 x + b_0\end{gathered}$$
+  pontosan akkor egyenlő, ha $a_n = b_n$, …, $a_1 = b_1$, $a_0 = b_0$. (A rövidebb polinomot a hiányzó tagok helyére írt $0$ együtthatókkal egészítjük ki.)</p>
+</div>
+
+<p>Ha két polinom egyenlő, akkor nyilván minden $x$ helyen ugyanaz az értékük. Ilyenkor a $P(x) = Q(x)$ egyenlőség <em>azonosság</em>: minden számra igaz. Ezt meg kell különböztetni a $P(x) = Q(x)$ <em>egyenlettől</em>, amely csak bizonyos $x$-ekre teljesül. Például az $x^2 = 2x - 1$ egyenlőség csak $x = 1$-re igaz, az $x^2$ és a $2x - 1$ polinom tehát nem egyenlő.</p>
+<p>Fordítva: ha két polinomnak minden helyen ugyanaz az értéke, akkor szükségképpen egyenlők-e az együtthatóik is? A válasz igen, de ez egyáltalán nem nyilvánvaló. A lecke végén, a gyökök számáról szóló tétel segítségével bizonyítjuk be. Addig is a definíciót használjuk, és ez már önmagában hatékony módszert ad.</p>
+
+<div class="box method" data-title="együtthatók összehasonlítása">
+  <p>Ha egy polinomot ismeretlen együtthatókkal felírt alakban keresünk, akkor a két oldalt rendezett alakra hozzuk, és kitevőnként egyenlővé tesszük az együtthatókat. Így az ismeretlen együtthatókra több egyenletet kapunk, amelyekből az ismeretlenek sorban kifejezhetők. (Ezt a <strong>határozatlan együtthatók módszerének</strong> is nevezik.)</p>
+</div>
+
+<div class="box example" data-title="egy szorzattá alakítás együtthatókkal">
+  <p>Tudjuk, hogy a $2x^3 - 3x^2 - 3x + 2$ polinom felírható $(x - 2)(ax^2 + bx + c)$ alakban. Határozzuk meg $a$, $b$ és $c$ értékét!</p>
+  <p>Bontsuk ki a szorzatot, és rendezzük kitevők szerint:
+  $$\begin{aligned}&(x - 2)(ax^2 + bx + c)\\ &= ax^3 + (b - 2a)x^2 + (c - 2b)x - 2c.\end{aligned}$$
+  Ennek egyenlőnek kell lennie a $2x^3 - 3x^2 - 3x + 2$ polinommal, tehát kitevőnként:
+  $$\begin{aligned} x^3:&\quad a = 2,\\ x^2:&\quad b - 2a = -3,\\ x^1:&\quad c - 2b = -3,\\ x^0:&\quad -2c = 2.\end{aligned}$$
+  Az első három egyenletből sorban $a = 2$, $b = 1$, $c = -1$. A negyedik egyenlet ellenőrzés: $-2\cdot(-1) = 2$ ✓. Tehát
+  $$2x^3 - 3x^2 - 3x + 2 = (x - 2)(2x^2 + x - 1).$$
+  A második tényező másodfokú, gyökei a megoldóképletből $\frac12$ és $-1$. A gyöktényezős alakkal tovább bontva $2x^2 + x - 1 = (2x - 1)(x + 1)$. Így teljes szorzatalakot kaptunk: $(x - 2)(2x - 1)(x + 1)$.</p>
+  <p><em>Mire figyeljünk?</em> Négy egyenletünk van, de csak három ismeretlenünk. A negyedik egyenlet nem „fölösleges”: ha nem teljesülne, az azt jelentené, hogy a polinom <strong>nem</strong> írható fel ilyen alakban. Például a $2x^3 - 3x^2 - 3x + 5$ polinomnál a negyedik egyenlet $-2c = 5$ lenne, ez pedig ellentmond a $c = -1$-nek. Ez a polinom tehát nem osztható $(x - 2)$-vel. Hogy ilyenkor mi „marad”, azt a következő szakaszban látjuk.</p>
+</div>
+
+<h2>Maradékos osztás polinomokkal</h2>
+
+<p>Az egész számok maradékos osztásánál $a = q\cdot b + r$, ahol $0 \le r \lt b$: a maradék „kisebb” az osztónál. Például $47 = 6\cdot 7 + 5$. Polinomoknál a „kisebb” azt jelenti, hogy <strong>kisebb a fokszáma</strong>. Az eljárás pontosan az írásbeli osztás mintájára megy: mindig a legnagyobb helyiértéken, vagyis a legmagasabb fokú tagon kezdünk.</p>
+
+<div class="box example" data-title="írásbeli polinomosztás">
+  <p>Osszuk el a $2x^3 - 3x^2 + 4x - 5$ polinomot az $x^2 + x - 1$ polinommal!
+  $$(2x^3 - 3x^2 + 4x - 5) : (x^2 + x - 1)$$
+  Az egyes lépések:</p>
+  <ol>
+    <li>Az osztandó főtagját elosztjuk az osztó főtagjával: $2x^3 : x^2 = 2x$. Ez a hányados első tagja.</li>
+    <li>Az osztót megszorozzuk $2x$-szel: $2x^3 + 2x^2 - 2x$, és ezt kivonjuk az osztandóból. A különbség $-5x^2 + 6x - 5$. A főtag éppen azért tűnt el, mert így választottuk a hányados tagját.</li>
+    <li>Ugyanezt megismételjük a különbséggel: $-5x^2 : x^2 = -5$ a hányados következő tagja. Kivonjuk a $-5(x^2 + x - 1) = -5x^2 - 5x + 5$ polinomot. Így $11x - 10$ marad.</li>
+    <li>A $11x - 10$ fokszáma ($1$) már kisebb az osztó fokszámánál ($2$), ezért tovább nem osztunk: ez a <strong>maradék</strong>.</li>
+  </ol>
+  <p>Írásbeli elrendezésben (az azonos fokú tagok egymás alatt):
+  $$\begin{array}{rrrr}
+  2x^3 & -\,3x^2 & +\,4x & -\,5\\
+  -\,(2x^3 & +\,2x^2 & -\,2x) & \\ \hline
+   & -5x^2 & +\,6x & -\,5\\
+   & -\,(-5x^2 & -\,5x & +\,5)\\ \hline
+   & & 11x & -\,10
+  \end{array}$$
+  A hányados $2x - 5$, a maradék $11x - 10$, vagyis
+  $$\begin{aligned}&2x^3 - 3x^2 + 4x - 5\\ &= (x^2 + x - 1)(2x - 5) + (11x - 10).\end{aligned}$$
+  <em>Ellenőrzés</em> $x = 1$-gyel: a bal oldal $2 - 3 + 4 - 5 = -2$, a jobb oldal $1\cdot(-3) + 1 = -2$ ✓.</p>
+</div>
+
+<div class="box thm" data-title="a maradékos osztás tétele">
+  <p>Legyen $A$ tetszőleges polinom, $B$ pedig nem a nullapolinom. Ekkor pontosan egy olyan $Q$ és $R$ polinom létezik, amelyre
+  $$A = B\cdot Q + R,$$
+  és $R$ vagy a nullapolinom, vagy $\deg R \lt \deg B$. Itt $Q$ a <strong>hányados</strong>, $R$ a <strong>maradék</strong>.</p>
+</div>
+
+<div class="box proof">
+  <p><strong>Létezés.</strong> Legyen $\deg B = m$, $B$ főegyütthatója $b \ne 0$. Ha $m = 0$, akkor $B = b$ egy nem nulla szám, és $A = b \cdot \left(\frac1b A\right) + 0$ megfelel. Legyen tehát $m \ge 1$. Teljes indukcióval igazoljuk, hogy minden $n \ge m - 1$ egészre teljesül a következő $S(n)$ állítás:</p>
+  <p><em>$S(n)$: minden polinom, amely a nullapolinom vagy legfeljebb $n$-edfokú, felírható $BQ + R$ alakban a kívánt tulajdonságú $R$-rel.</em></p>
+  <p><em>Kezdőlépés, $n = m - 1$:</em> ha $A$ nulla vagy a foka legfeljebb $m - 1$, akkor $Q = 0$ és $R = A$ megfelel.</p>
+  <p><em>Indukciós lépés:</em> tegyük fel, hogy $S(n)$ igaz valamely $n \ge m - 1$ esetén, és legyen $A$ legfeljebb $(n+1)$-edfokú. Ha $A$ foka legfeljebb $n$, akkor $S(n)$ miatt készen vagyunk. Ha $\deg A = n + 1$, és $A$ főegyütthatója $a$, akkor tekintsük az
+  $$A_1 = A - \frac{a}{b}\,x^{\,n+1-m}\cdot B$$
+  polinomot. (Itt $n + 1 - m \ge 0$, tehát $x^{n+1-m}$ valóban polinom.) A levont szorzat fokszáma $(n + 1 - m) + m = n + 1$, főegyütthatója $\frac{a}{b}\cdot b = a$. A főtagja tehát $ax^{n+1}$, ugyanaz, mint $A$-é, így a kivonásnál a főtag eltűnik. Ezért $A_1$ a nullapolinom, vagy legfeljebb $n$-edfokú. Az indukciós feltevés szerint $A_1 = BQ_1 + R$ alkalmas $Q_1$ és megfelelő $R$ mellett, és így
+  $$A = B\cdot\left(Q_1 + \frac{a}{b}x^{\,n+1-m}\right) + R.$$
+  Ez éppen $S(n+1)$. Az indukciós lépés a polinomosztás egyetlen lépése: a hányados következő tagja $\frac{a}{b}x^{n+1-m}$.</p>
+  <p><strong>Egyértelműség.</strong> Tegyük fel, hogy $BQ_1 + R_1 = BQ_2 + R_2$, ahol $R_1$ és $R_2$ is nulla vagy $m$-nél kisebb fokú. Ekkor
+  $$B\cdot(Q_1 - Q_2) = R_2 - R_1.$$
+  Ha $Q_1 \ne Q_2$, akkor a bal oldal két nem nulla polinom szorzata, így a fokszáma legalább $\deg B = m$. A jobb oldal viszont nulla vagy $m$-nél kisebb fokú. Ez ellentmondás. Tehát $Q_1 = Q_2$, és ekkor $R_2 - R_1 = 0$, azaz $R_1 = R_2$ is teljesül.</p>
+</div>
+
+<div class="box note">
+  <p>Ha $\deg A \ge \deg B$, akkor a szorzat fokszámára vonatkozó szabály miatt $\deg Q = \deg A - \deg B$. A bizonyításból az is látszik, hogy ha $A$ és $B$ egész együtthatós, és $B$ főegyütthatója $1$ (vagy $-1$), akkor $Q$ és $R$ is egész együtthatós. Hiszen ilyenkor minden lépésben $\frac{a}{b}$ egész szám.</p>
+</div>
+
+<div class="box def" data-title="polinom osztója">
+  <p>Ha az $A$ polinom $B$-vel való osztásakor a maradék a nullapolinom, vagyis $A = B\cdot Q$ valamilyen $Q$ polinommal, akkor azt mondjuk, hogy $A$ <strong>osztható</strong> $B$-vel, illetve $B$ <strong>osztója</strong> $A$-nak. Jelölés: $B \mid A$.</p>
+</div>
+
+<p>A legfontosabb eset az, amikor az osztó elsőfokú, $x - a$ alakú. Ilyenkor a maradék fokszáma kisebb $1$-nél, tehát a maradék egy szám (esetleg $0$).</p>
+
+<div class="box example" data-title="osztás elsőfokú polinommal">
+  <p>Osszuk el az $x^3 - 4x^2 + 2x + 5$ polinomot $(x - 3)$-mal!
+  $$\begin{array}{rrrr}
+  x^3 & -\,4x^2 & +\,2x & +\,5\\
+  -\,(x^3 & -\,3x^2) & & \\ \hline
+   & -x^2 & +\,2x & +\,5\\
+   & -\,(-x^2 & +\,3x) & \\ \hline
+   & & -x & +\,5\\
+   & & -\,(-x & +\,3)\\ \hline
+   & & & 2
+  \end{array}$$
+  A hányados $x^2 - x - 1$, a maradék $2$. Tehát $x^3 - 4x^2 + 2x + 5 = (x - 3)(x^2 - x - 1) + 2$. Figyeljük meg: ha ide $x = 3$-at helyettesítünk, az első tag $0$ lesz, és a polinom értéke éppen a maradék. Valóban: $27 - 36 + 6 + 5 = 2$. Ez nem véletlen.</p>
+</div>
+
+<h2>A maradéktétel és a gyöktényező-tétel</h2>
+
+<div class="box thm" data-title="maradéktétel">
+  <p>A $P$ polinomot az $(x - a)$ polinommal osztva a maradék $P(a)$.</p>
+</div>
+
+<div class="box proof">
+  <p>A maradékos osztás tétele szerint $P(x) = (x - a)\cdot Q(x) + R$, ahol $R$ a nullapolinom vagy nulladfokú, tehát mindkét esetben egy $r$ szám. Két egyenlő polinomnak minden helyen ugyanaz az értéke, így az $x = a$ helyen is:
+  $$\begin{aligned}P(a) &= (a - a)\cdot Q(a) + r\\ &= 0 \cdot Q(a) + r = r.\end{aligned}$$</p>
+</div>
+
+<p>A maradéktétel két irányban is hasznos. Egyrészt a maradékot osztás nélkül, egyetlen behelyettesítéssel megkaphatjuk. Másrészt a $P(a)$ helyettesítési érték egy osztás maradékaként is kiszámítható, és ez a Horner-elrendezésnél nagyon kényelmes lesz.</p>
+
+<div class="box def" data-title="polinom gyöke">
+  <p>Az $a$ szám a $P$ polinom <strong>gyöke</strong> (más szóval <strong>zérushelye</strong>), ha $P(a) = 0$. Vagyis a $P$ polinom gyökei a $P(x) = 0$ egyenlet megoldásai.</p>
+</div>
+
+<div class="box thm" data-title="gyöktényező-tétel">
+  <p>Az $a$ szám pontosan akkor gyöke a $P$ polinomnak, ha $P$ osztható $(x - a)$-val, vagyis ha létezik olyan $Q$ polinom, amelyre
+  $$P(x) = (x - a)\cdot Q(x).$$
+  Ha $P$ foka $n \ge 1$, akkor $Q$ foka $n - 1$, és $Q$ főegyütthatója ugyanaz, mint $P$-é.</p>
+</div>
+
+<div class="box proof">
+  <p>($\Rightarrow$) Ha $P(a) = 0$, akkor a maradéktétel szerint az $(x - a)$-val való osztás maradéka $0$, tehát $P(x) = (x - a)\cdot Q(x)$.</p>
+  <p>($\Leftarrow$) Ha $P(x) = (x - a)\cdot Q(x)$, akkor $x = a$-t helyettesítve $P(a) = 0\cdot Q(a) = 0$.</p>
+  <p>A fokszám és a főegyüttható a szorzat fokszámáról szóló szabályból adódik: $\deg P = 1 + \deg Q$, a főegyüttható pedig $1\cdot(Q \text{ főegyütthatója})$.</p>
+</div>
+
+<p>Az $x - a$ elsőfokú polinomot – ahogy a másodfokú egyenleteknél is – <strong>gyöktényezőnek</strong> nevezzük. A $P(x) = (x - a)Q(x)$ felírás a <strong>gyöktényező kiemelése</strong>. Ennek az a nagy haszna, hogy a $P(x) = 0$ egyenlet a „szorzat pontosan akkor nulla, ha valamelyik tényezője nulla” elv szerint két egyszerűbb egyenletre esik szét: $x = a$ vagy $Q(x) = 0$, ahol $Q$ már eggyel alacsonyabb fokú.</p>
+
+<details class="more"><summary>Egy második bizonyítás – osztás nélkül</summary>
+  <p>A maradéktétel az $a^n - b^n$ szorzattá alakításából közvetlenül is kijön. Legyen $P(x) = a_n x^n + \ldots + a_1 x + a_0$. Ekkor
+  $$\begin{aligned}P(x) - P(a) &= a_n(x^n - a^n) + \ldots\\ &\quad + a_2(x^2 - a^2) + a_1(x - a),\end{aligned}$$
+  hiszen a konstans tagok kiesnek. Minden $k \ge 1$ esetén
+  $$\begin{aligned}x^k - a^k = (x - a)\big(&x^{k-1} + x^{k-2}a + \ldots\\ &+ xa^{k-2} + a^{k-1}\big),\end{aligned}$$
+  így a jobb oldal minden tagjából kiemelhető $(x - a)$: $P(x) - P(a) = (x - a)\cdot Q(x)$. Tehát $P(x) = (x - a)Q(x) + P(a)$. A maradék tehát $P(a)$. Ebből a bizonyításból még valami kiolvasható. Ha $P$ együtthatói és $a$ egész számok, akkor $Q$ együtthatói is egészek, és ha $b$ is egész, akkor $P(b) - P(a)$ osztható $(b - a)$-val. Ezt egy feladatban fel is használjuk.</p>
+</details>
+
+<p>Az alábbi ábrán a maradéktételt „élőben” láthatod. A $P(x) = x^3 - 3x^2 - x + 3$ polinom grafikonja azokból az $(x;\,P(x))$ pontokból áll, amelyekben a második koordináta a polinom értéke. A polinom gyökei tehát pontosan a grafikon és az $x$-tengely közös pontjainak első koordinátái.</p>
+
+<figure class="geo" data-bbox="-2.4,7.1,4.6,-12.7" data-keepaspect="false" data-ratio="0.82" data-hint="Húzd a kék csúszkát (félegységenként ugrik)! Keresd meg azokat az a értékeket, ahol a maradék 0.">
+  <script type="text/geo">
+    const fx = {fixed: true, highlight: false};
+    const P = (x) => ((x - 3) * x - 1) * x + 3;
+    const num = (v) => { const s = String(Math.round(v * 1000) / 1000).replace('.', '{,}'); return s; };
+    const term = (c, mon, first) => {
+      if (Math.abs(c) < 1e-12) return '';
+      const s = c < 0 ? '-' : (first ? '' : '+');
+      const m = Math.abs(c);
+      const cs = (mon && Math.abs(m - 1) < 1e-12) ? '' : num(m);
+      return s + cs + mon;
+    };
+    // tengelyek
+    b.create('arrow', [[-2.3, 0], [4.5, 0]], {...fx, strokeColor: C.muted, strokeWidth: 1.2});
+    b.create('arrow', [[0, -6.8], [0, 6.9]], {...fx, strokeColor: C.muted, strokeWidth: 1.2});
+    for (let k = -2; k <= 4; k++) {
+      if (k === 0) continue;
+      b.create('segment', [[k, -0.18], [k, 0.18]], {...fx, strokeColor: C.muted, strokeWidth: 1});
+      // a gyököknél a feliratot a grafikontól elfelé toljuk
+      const dx = (k === -1 || k === 3) ? 0.1 : (k === 1 ? -0.1 : 0);
+      const ax = dx > 0 ? 'left' : (dx < 0 ? 'right' : 'middle');
+      b.create('text', [k + dx, -0.75, String(k).replace('-', '−')], {...fx, anchorX: ax, anchorY: 'middle', fontSize: 12, strokeColor: C.muted});
+    }
+    for (const k of [-6, -4, -2, 2, 4, 6]) {
+      b.create('segment', [[-0.06, k], [0.06, k]], {...fx, strokeColor: C.muted, strokeWidth: 1});
+      b.create('text', [-0.12, k, String(k).replace('-', '−')], {...fx, anchorX: 'right', anchorY: 'middle', fontSize: 12, strokeColor: C.muted});
+    }
+    b.create('text', [4.35, 0.6, 'x'], {...fx, anchorX: 'middle', anchorY: 'middle', fontSize: 14, strokeColor: C.muted, cssStyle: 'font-style:italic'});
+    b.create('text', [0.22, 6.6, 'y'], {...fx, anchorX: 'left', anchorY: 'middle', fontSize: 14, strokeColor: C.muted, cssStyle: 'font-style:italic'});
+    b.create('functiongraph', [P, -1.55, 3.55], {...fx, strokeColor: C.blue, strokeWidth: 2.5});
+    // csúszka: a csúszka pontjának első koordinátája maga az a
+    b.create('text', [-2.25, -7.9, 'a:'], {...fx, anchorY: 'middle', fontSize: 14, strokeColor: C.fg, cssStyle: 'font-style:italic'});
+    const s = b.create('slider', [[-1.5, -7.9], [3.5, -7.9], [-1.5, 0.5, 3.5]], {name: '', withLabel: false, snapWidth: 0.5, withTicks: false, size: 6});
+    const a = () => s.Value();
+    const r = () => P(a());
+    const zero = () => Math.abs(r()) < 1e-9;
+    b.create('segment', [[() => a(), -7.9], [() => a(), () => Math.min(0, r())]], {...fx, dash: 2, strokeColor: C.muted, strokeWidth: 1});
+    b.create('segment', [[() => a(), 0], [() => a(), () => r()]], {...fx, strokeColor: C.orange, strokeWidth: 4});
+    b.create('point', [() => a(), 0], {...fx, name: '', withLabel: false, size: 3, fillColor: C.fg, strokeColor: C.fg});
+    b.create('point', [() => a(), () => r()], {...fx, name: '', withLabel: false, size: 4,
+      fillColor: () => zero() ? C.green : C.red, strokeColor: () => zero() ? C.green : C.red});
+    const fac = () => 'x' + (a() === 0 ? '' : (a() > 0 ? '-' : '+') + num(Math.abs(a())));
+    const q = () => { const b1 = a() - 3, b0 = a() * b1 - 1; return 'x^2' + term(b1, 'x', false) + term(b0, '', false); };
+    const row = {...fx, useKatex: true, anchorY: 'middle', fontSize: 15};
+    b.create('text', [-2.25, -9.25, () => '\\text{hányados: } q(x) = ' + q()], {...row, strokeColor: C.fg});
+    b.create('text', [-2.25, -10.55, () => '\\text{maradék: } r = P(' + num(a()) + ') = ' + num(r())], {...row, strokeColor: C.orange});
+    b.create('text', [-2.25, -11.85, () => zero()
+      ? '\\text{a maradék } 0\\text{: } ' + fac() + '\\text{ gyöktényező}'
+      : 'P(x) = (' + fac() + ')\\cdot q(x) + r'], {...row, strokeColor: () => zero() ? C.green : C.fg});
+  </script>
+  <figcaption>A $P(x) = x^3 - 3x^2 - x + 3$ grafikonja (kék). A csúszkával választott $a$ helyen a narancs szakasz előjeles hossza $P(a)$. Ez az $(x - a)$-val való osztás maradéka. Ahol a grafikon metszi az $x$-tengelyt ($a = -1$, $1$, $3$), ott a maradék $0$, és $x - a$ gyöktényező.</figcaption>
+</figure>
+
+<div class="box example" data-title="maradék osztás nélkül">
+  <p>Mi a maradék, ha az $x^{100} + x + 1$ polinomot $(x - 1)$-gyel, illetve $(x + 1)$-gyel osztjuk?</p>
+  <p>A maradéktétel szerint az $(x - 1)$-gyel való osztás maradéka $P(1) = 1 + 1 + 1 = 3$. Az $x + 1 = x - (-1)$, tehát a második osztás maradéka $P(-1) = (-1)^{100} + (-1) + 1 = 1$. (Mire figyeljünk? Az $x + 1$ gyöktényezőhöz a $-1$ tartozik, nem a $+1$!)</p>
+</div>
+
+<div class="box example" data-title="paraméter meghatározása oszthatóságból">
+  <p>Határozzuk meg a $p$ valós paraméter értékét úgy, hogy az $x^3 + px^2 - 4x + 12$ polinom osztható legyen $(x - 2)$-vel! Ezután oldjuk meg az $x^3 + px^2 - 4x + 12 = 0$ egyenletet!</p>
+  <p>A gyöktényező-tétel szerint az oszthatóság azt jelenti, hogy $P(2) = 0$:
+  $$\begin{aligned}8 + 4p - 8 + 12 &= 0\\ 4p &= -12\\ p &= -3.\end{aligned}$$
+  Ekkor $P(x) = x^3 - 3x^2 - 4x + 12$. Kiemeljük az $(x - 2)$ gyöktényezőt (osztással vagy csoportosítással):
+  $$\begin{aligned}&x^3 - 3x^2 - 4x + 12\\ &= x^2(x - 3) - 4(x - 3)\\ &= (x - 3)(x^2 - 4)\\ &= (x - 3)(x - 2)(x + 2).\end{aligned}$$
+  Az egyenlet megoldásai tehát $x = 2$, $x = 3$ és $x = -2$.</p>
+</div>
+
+<p>A maradéktétel ötlete magasabb fokú osztóra is működik. Ha az osztó másodfokú, akkor a maradék legfeljebb elsőfokú, vagyis $cx + d$ alakú. A két ismeretlen meghatározásához két egyenlet kell.</p>
+
+<div class="box example" data-title="maradék másodfokú osztónál">
+  <p>Mi a maradék, ha az $x^{10}$ polinomot az $x^2 - 3x + 2$ polinommal osztjuk?</p>
+  <p>Az osztás elvégzése hosszadalmas lenne. Ehelyett vegyük észre, hogy $x^2 - 3x + 2 = (x - 1)(x - 2)$. A maradékos osztás tétele szerint
+  $$x^{10} = (x - 1)(x - 2)\cdot Q(x) + cx + d$$
+  alkalmas $Q$ polinommal és $c$, $d$ számokkal. Ez polinomok egyenlősége, tehát minden $x$-re igaz. Helyettesítsük be azokat a számokat, ahol az első tag eltűnik:
+  $$\begin{aligned} x = 1:&\quad 1 = c + d,\\ x = 2:&\quad 1024 = 2c + d.\end{aligned}$$
+  A két egyenlet különbségéből $c = 1023$, majd $d = 1 - 1023 = -1022$. A maradék tehát $1023x - 1022$.</p>
+  <p><em>Miért jó ez az ötlet?</em> A $Q$ hányadost egyáltalán nem kellett kiszámolnunk. Csak azt használtuk ki, hogy a gyökhelyeken a $Q$-t tartalmazó tag $0$-val szorzódik.</p>
+</div>
+
+<h2>Harmadfokú egyenlet egy kitalált gyökkel</h2>
+
+<p>A gyöktényező-tétel szerint ha egy harmadfokú egyenletnek ismerjük egy gyökét, akkor a gyöktényezőt kiemelve a maradék rész másodfokú, és arra van megoldóképletünk. A kérdés csak az: hogyan találjunk egy gyököt? Egész együtthatós egyenletnél a próbálgatás nem vak találgatás. Az egész gyökök csak a konstans tag osztói közül kerülhetnek ki.</p>
+
+<div class="box thm" data-title="egész gyökök és a konstans tag">
+  <p>Legyen $P(x) = a_n x^n + \ldots + a_1 x + a_0$ egész együtthatós polinom, és $a_0 \ne 0$. Ha az $r$ egész szám gyöke $P$-nek, akkor $r$ osztója $a_0$-nak.</p>
+</div>
+
+<div class="box proof">
+  <p>A $P(r) = 0$ feltételt átrendezve
+  $$\begin{aligned}a_0 &= -\left(a_n r^n + \ldots + a_2 r^2 + a_1 r\right)\\ &= -r\left(a_n r^{n-1} + \ldots + a_2 r + a_1\right).\end{aligned}$$
+  A zárójelben egészek szorzatainak összege áll, ez tehát egy $k$ egész szám, és $a_0 = r\cdot(-k)$. Ez éppen azt jelenti, hogy $r \mid a_0$. (Mivel $a_0 \ne 0$, ebből az is következik, hogy $r \ne 0$.)</p>
+</div>
+
+<div class="box note">
+  <p>Ha $a_0 = 0$, akkor az $x = 0$ gyök, és $x$ kiemelhető: $P(x) = x\cdot(a_n x^{n-1} + \ldots + a_1)$. A második tényezőre aztán újra alkalmazható a tétel.</p>
+</div>
+
+<div class="box method" data-title="harmad- (vagy magasabb) fokú egyenlet megoldása">
+  <ol>
+    <li>Rendezzük az egyenletet $P(x) = 0$ alakra egész együtthatókkal. (Ha törtek vannak benne, szorozzunk a közös nevezővel.)</li>
+    <li>Soroljuk fel a konstans tag pozitív és negatív osztóit: csak ezek lehetnek egész gyökök.</li>
+    <li>Helyettesítsük be őket (a kis abszolút értékűekkel kezdve), amíg gyököt nem találunk.</li>
+    <li>Emeljük ki a gyöktényezőt (osztással, csoportosítással vagy az együtthatók összehasonlításával). Ezzel eggyel alacsonyabb fokú egyenletet kapunk.</li>
+    <li>A másodfokú tényezőre alkalmazzuk a megoldóképletet.</li>
+  </ol>
+</div>
+
+<div class="box example" data-title="a bevezető egyenlete és egy irracionális gyökpár">
+  <p>a) Az $x^3 - 6x^2 + 11x - 6 = 0$ egyenletnél már tudjuk, hogy $x = 1$ gyök. Ha elosztjuk $(x - 1)$-gyel, akkor $x^2 - 5x + 6$ a hányados, tehát
+  $$x^3 - 6x^2 + 11x - 6 = (x - 1)(x^2 - 5x + 6).$$
+  A második tényező gyökei $2$ és $3$. A megoldások: $1$, $2$, $3$. Ez a három gyök <em>az összes</em>, hiszen a szorzat csak úgy lehet $0$, ha valamelyik tényezője $0$.</p>
+  <p>b) Oldjuk meg: $x^3 - 3x^2 - 2x + 4 = 0$.</p>
+  <p>Az egész gyökök a $4$ osztói közül kerülhetnek ki: $\pm1$, $\pm2$, $\pm4$. Mivel $P(1) = 1 - 3 - 2 + 4 = 0$, az $1$ gyök. Osszunk $(x - 1)$-gyel:
+  $$\begin{array}{rrrr}
+  x^3 & -\,3x^2 & -\,2x & +\,4\\
+  -\,(x^3 & -\,x^2) & & \\ \hline
+   & -2x^2 & -\,2x & +\,4\\
+   & -\,(-2x^2 & +\,2x) & \\ \hline
+   & & -4x & +\,4\\
+   & & -\,(-4x & +\,4)\\ \hline
+   & & & 0
+  \end{array}$$
+  Tehát $x^3 - 3x^2 - 2x + 4 = (x - 1)(x^2 - 2x - 4)$. A második tényezőnél a diszkrimináns $D = 4 + 16 = 20$, így
+  $$x_{2,3} = \frac{2 \pm \sqrt{20}}{2} = 1 \pm \sqrt5.$$
+  A megoldások: $1$, $1 + \sqrt5$, $1 - \sqrt5$. A konstans tag osztói közül csak az $1$ gyök. A másik két gyököt próbálgatással sosem találtuk volna meg, a gyöktényező kiemelése után viszont egyszerűen kijöttek.</p>
+</div>
+
+<div class="box example" data-title="nem egész gyök is lehet">
+  <p>Oldjuk meg: $2x^3 - x^2 - 7x + 6 = 0$.</p>
+  <p>A $6$ osztói közül próbálunk: $P(1) = 2 - 1 - 7 + 6 = 0$. Az együtthatók összehasonlításával ($2x^3 - x^2 - 7x + 6 = (x - 1)(ax^2 + bx + c)$, innen $a = 2$, $b - a = -1$, $c - b = -7$) kapjuk, hogy
+  $$2x^3 - x^2 - 7x + 6 = (x - 1)(2x^2 + x - 6).$$
+  A második tényező gyökei $\frac{-1 \pm \sqrt{1 + 48}}{4} = \frac{-1 \pm 7}{4}$, vagyis $\frac32$ és $-2$. A megoldások: $1$, $-2$ és $\frac32$.</p>
+  <p><em>Tanulság:</em> a tétel csak az <strong>egész</strong> gyökökről szól. A $\frac32$ nem osztója a $6$-nak, mégis gyök. Ha a főegyüttható nem $\pm1$, akkor törtgyökök is előfordulhatnak.</p>
+</div>
+
+<div class="box warn" data-title="nem minden egyenlet ilyen barátságos">
+  <p>Az $x^3 - 3x + 1 = 0$ egyenletnek csak a $\pm1$ lehetne egész gyöke, de $P(1) = -1$ és $P(-1) = 3$. Nincs tehát egész gyöke, és a módszerünk itt nem működik. Pedig az egyenletnek három valós gyöke is van (a grafikon háromszor metszi az $x$-tengelyt), csak ezek mind irracionálisak. Az érettségi feladatokban a harmadfokú egyenletek általában úgy vannak megválasztva, hogy legyen „kitalálható” gyökük. Ha nem találsz ilyet, előbb gondold végig, nem számoltál-e el valamit.</p>
+</div>
+
+<h2>A Horner-elrendezés</h2>
+
+<p>Az $(x - c)$-vel való osztás sokkal rövidebben is elvégezhető, ha csak az együtthatókkal számolunk. Nézzük meg, hogyan kapcsolódnak a hányados együtthatói az osztandóéihoz! Osszuk el a $P(x) = a_3x^3 + a_2x^2 + a_1x + a_0$ polinomot $(x - c)$-vel. A hányados $Q(x) = b_2x^2 + b_1x + b_0$, a maradék az $r$ szám:
+$$\begin{aligned}&a_3x^3 + a_2x^2 + a_1x + a_0\\ &= (x - c)(b_2x^2 + b_1x + b_0) + r\\ &= b_2x^3 + (b_1 - cb_2)x^2\\ &\quad + (b_0 - cb_1)x + (r - cb_0).\end{aligned}$$
+Az együtthatók összehasonlításával $a_3 = b_2$, $a_2 = b_1 - cb_2$, $a_1 = b_0 - cb_1$, $a_0 = r - cb_0$. Rendezve:
+$$\begin{aligned} b_2 &= a_3,\\ b_1 &= a_2 + c\cdot b_2,\\ b_0 &= a_1 + c\cdot b_1,\\ r &= a_0 + c\cdot b_0.\end{aligned}$$
+Tehát a hányados első együtthatója a főegyüttható. Minden további számot úgy kapunk, hogy az előzőt megszorozzuk $c$-vel, és hozzáadjuk a soron következő együtthatót. Az utolsó így kapott szám a maradék. Ugyanez a számolás tetszőleges fokszámra működik: $b_{n-1} = a_n$, majd $b_{k-1} = a_k + c\cdot b_k$, végül $r = a_0 + c\cdot b_0$.</p>
+
+<div class="box def" data-title="Horner-elrendezés">
+  <p>Az $(x - c)$-vel való osztás <strong>Horner-elrendezése</strong> (Horner-táblázata) egy kétsoros táblázat. A felső sorba $P$ együtthatói kerülnek csökkenő kitevők szerint, a <strong>hiányzó tagok helyére $0$-t írva</strong>. Az alsó sor elejére $c$-t írjuk, majd balról jobbra:</p>
+  <ul>
+    <li>az első együtthatót változatlanul „lehozzuk”;</li>
+    <li>minden további cellába az előző alsó számnak $c$-szeresét és a fölötte álló együtthatót összeadva kapott szám kerül.</li>
+  </ul>
+  <p>Az alsó sor utolsó száma a maradék, vagyis $P(c)$. Az előtte álló számok a hányados együtthatói (a hányados egy fokkal alacsonyabb, mint $P$).</p>
+</div>
+
+<figure class="svg">
+  <svg viewBox="0 0 520 238" role="img" aria-label="Horner-elrendezés a 2x a negyediken mínusz 5x a köbön plusz 7x mínusz 3 polinomra és c = 2-re: felső sor 2, −5, 0, 7, −3; középső sor a c-szeresek 4, −2, −4, 6; alsó sor 2, −1, −2, 3 és a maradék 3">
+    <defs>
+      <marker id="hornerArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M0,0 L10,5 L0,10 z" fill="var(--orange)"/>
+      </marker>
+      <marker id="hornerDown" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M0,0 L10,5 L0,10 z" fill="var(--fg-muted)"/>
+      </marker>
+    </defs>
+    <g font-size="17" fill="var(--fg-muted)" text-anchor="middle">
+      <text x="120" y="22"><tspan font-style="italic">x</tspan>⁴</text><text x="200" y="22"><tspan font-style="italic">x</tspan>³</text><text x="280" y="22"><tspan font-style="italic">x</tspan>²</text><text x="360" y="22"><tspan font-style="italic">x</tspan></text><text x="440" y="22">konst.</text>
+    </g>
+    <line x1="70" y1="35" x2="70" y2="205" stroke="currentColor" stroke-width="1.5"/>
+    <line x1="78" y1="140" x2="490" y2="140" stroke="currentColor" stroke-width="1.5"/>
+    <g font-size="20" fill="currentColor" text-anchor="middle">
+      <text x="120" y="62">2</text><text x="200" y="62">−5</text><text x="280" y="62">0</text><text x="360" y="62">7</text><text x="440" y="62">−3</text>
+    </g>
+    <text x="90" y="126" font-size="22" fill="var(--fg-muted)" text-anchor="middle">+</text>
+    <g font-size="18" fill="var(--blue)" text-anchor="middle">
+      <text x="200" y="124">4</text><text x="280" y="124">−2</text><text x="360" y="124">−4</text><text x="440" y="124">6</text>
+    </g>
+    <text x="36" y="182" font-size="19" fill="currentColor" text-anchor="middle"><tspan font-style="italic">c</tspan> = 2</text>
+    <g font-size="20" fill="var(--green)" text-anchor="middle" font-weight="bold">
+      <text x="120" y="182">2</text><text x="200" y="182">−1</text><text x="280" y="182">−2</text><text x="360" y="182">3</text>
+    </g>
+    <rect x="418" y="158" width="44" height="34" rx="6" fill="none" stroke="var(--red)" stroke-width="2"/>
+    <text x="440" y="182" font-size="20" fill="var(--red)" text-anchor="middle" font-weight="bold">3</text>
+    <line x1="120" y1="72" x2="120" y2="160" stroke="var(--fg-muted)" stroke-width="1.3" stroke-dasharray="4 3" marker-end="url(#hornerDown)"/>
+    <g stroke="var(--orange)" stroke-width="1.6" fill="none" marker-end="url(#hornerArrow)">
+      <line x1="132" y1="166" x2="186" y2="128"/>
+      <line x1="214" y1="166" x2="266" y2="128"/>
+      <line x1="294" y1="166" x2="346" y2="128"/>
+      <line x1="372" y1="166" x2="426" y2="128"/>
+    </g>
+    <g font-size="16" fill="var(--fg-muted)" text-anchor="middle">
+      <text x="240" y="228">a hányados együtthatói</text>
+      <text x="440" y="228">maradék</text>
+    </g>
+    <line x1="110" y1="206" x2="370" y2="206" stroke="var(--green)" stroke-width="1.2"/>
+  </svg>
+  <figcaption>A $2x^4 - 5x^3 + 7x - 3$ polinom osztása $(x - 2)$-vel. A hiányzó $x^2$-es tag helyén $0$ áll. Minden narancs nyíl azt jelenti: az alsó sor számát $c = 2$-vel szorozzuk, és a következő oszlopba írjuk. Ezután oszloponként összeadunk. Az alsó sor zöld számai a hányados együtthatói, a bekarikázott szám a maradék.</figcaption>
+</figure>
+
+<p>A középső sort a gyakorlatban fejben számoljuk, és csak a kétsoros táblázatot írjuk le:</p>
+
+<table class="compact">
+  <thead><tr><th></th><th>$2$</th><th>$-5$</th><th>$0$</th><th>$7$</th><th>$-3$</th></tr></thead>
+  <tbody><tr><th>$2$</th><td>$2$</td><td>$-1$</td><td>$-2$</td><td>$3$</td><td>$\boxed{3}$</td></tr></tbody>
+</table>
+
+<p>Az eredmény tehát
+$$\begin{aligned}&2x^4 - 5x^3 + 7x - 3\\ &= (x - 2)(2x^3 - x^2 - 2x + 3) + 3,\end{aligned}$$
+és $P(2) = 3$. (Ellenőrzés: $32 - 40 + 14 - 3 = 3$&nbsp;✓.)</p>
+
+<div class="box note" data-title="a Horner-elrendezés mint gyors behelyettesítés">
+  <p>A táblázat lépései valójában a polinom egy átzárójelezett alakját számolják ki. Harmadfokú polinomra:
+  $$\begin{aligned}&a_3c^3 + a_2c^2 + a_1c + a_0\\ &= \big((a_3 c + a_2)c + a_1\big)c + a_0.\end{aligned}$$
+  A bal oldal kiszámítása sok szorzást kíván (a hatványozás is szorzás), a jobb oldalé csak $3$ szorzást és $3$ összeadást. Egy $n$-edfokú polinomnál ez $n$ szorzás és $n$ összeadás. Ezért a Horner-elrendezés a helyettesítési érték kiszámításának is a leggazdaságosabb módja. Számítógépes programok is így számolják a polinomok értékét.</p>
+</div>
+
+<div class="box example" data-title="Horner-elrendezés negatív $c$-vel">
+  <p>Osszuk el az $x^4 - 3x^2 + 5x + 8$ polinomot $(x + 2)$-vel!</p>
+  <p>Mivel $x + 2 = x - (-2)$, a táblázat bal szélére $c = -2$ kerül, a hiányzó $x^3$-ös tag helyére pedig $0$:</p>
+  <table class="compact">
+    <thead><tr><th></th><th>$1$</th><th>$0$</th><th>$-3$</th><th>$5$</th><th>$8$</th></tr></thead>
+    <tbody><tr><th>$-2$</th><td>$1$</td><td>$-2$</td><td>$1$</td><td>$3$</td><td>$\boxed{2}$</td></tr></tbody>
+  </table>
+  <p>A számolás: $1$; $(-2)\cdot 1 + 0 = -2$; $(-2)\cdot(-2) - 3 = 1$; $(-2)\cdot 1 + 5 = 3$; $(-2)\cdot 3 + 8 = 2$. Tehát
+  $$\begin{aligned}&x^4 - 3x^2 + 5x + 8\\ &= (x + 2)(x^3 - 2x^2 + x + 3) + 2.\end{aligned}$$</p>
+</div>
+
+<div class="box example" data-title="negyedfokú egyenlet ismételt Horner-elrendezéssel">
+  <p>Oldjuk meg: $x^4 - 2x^3 - 3x^2 + 4x + 4 = 0$.</p>
+  <p>Az egész gyökök a $4$ osztói közül kerülhetnek ki: $\pm1$, $\pm2$, $\pm4$. Próbáljuk a $2$-t, és ha gyök, a kapott hányadossal folytassuk ugyanabban a táblázatban. Minden új sor az előző sor hányados-együtthatóiból indul:</p>
+  <table class="compact">
+    <thead><tr><th></th><th>$1$</th><th>$-2$</th><th>$-3$</th><th>$4$</th><th>$4$</th></tr></thead>
+    <tbody>
+      <tr><th>$2$</th><td>$1$</td><td>$0$</td><td>$-3$</td><td>$-2$</td><td>$\boxed{0}$</td></tr>
+      <tr><th>$2$</th><td>$1$</td><td>$2$</td><td>$1$</td><td>$\boxed{0}$</td><td></td></tr>
+      <tr><th>$-1$</th><td>$1$</td><td>$1$</td><td>$\boxed{0}$</td><td></td><td></td></tr>
+      <tr><th>$-1$</th><td>$1$</td><td>$\boxed{0}$</td><td></td><td></td><td></td></tr>
+    </tbody>
+  </table>
+  <p>Az első sor szerint $P(x) = (x - 2)(x^3 - 3x - 2)$. A második sor szerint a $2$ a hányadosnak is gyöke: $x^3 - 3x - 2 = (x - 2)(x^2 + 2x + 1)$. A harmadik és a negyedik sor a $-1$-et kétszer emeli ki. Így
+  $$\begin{aligned}&x^4 - 2x^3 - 3x^2 + 4x + 4\\ &= (x - 2)^2(x + 1)^2.\end{aligned}$$
+  Az egyenlet megoldásai $2$ és $-1$, mindkettő <strong>kétszeres gyök</strong>. (A $x^2 + 2x + 1 = (x + 1)^2$ felbontást a nevezetes azonosságból is láthattuk volna.)</p>
+</div>
+
+<div class="box warn" data-title="a két leggyakoribb Horner-hiba">
+  <ul>
+    <li><strong>A hiányzó tag kimarad.</strong> Az $x^4 - 3x^2 + 5x + 8$ együtthatói $1, 0, -3, 5, 8$, és nem $1, -3, 5, 8$. A $0$ nélkül a táblázat egy egészen más (harmadfokú) polinomot osztana el.</li>
+    <li><strong>Rossz előjelű $c$.</strong> Az $(x + 2)$-vel való osztásnál $c = -2$, nem $2$. Gondolj arra, hogy a gyöktényező $x - c$ alakú, és $c$ az a szám, ahol a gyöktényező $0$.</li>
+  </ul>
+</div>
+
+<h2>Egy $n$-edfokú polinomnak legfeljebb $n$ gyöke van</h2>
+
+<p>Az elsőfokú $ax + b$ ($a \ne 0$) polinomnak pontosan egy gyöke van. A másodfokúnak a diszkrimináns előjelétől függően $0$, $1$ vagy $2$. A harmadfokú példáinkban legfeljebb $3$ gyököt találtunk. A gyöktényező-tétel megmutatja, hogy ez általános törvény: minden megtalált gyök „elhasznál” egy fokot.</p>
+
+<div class="box thm" data-title="a gyökök száma">
+  <p>Ha a $P$ polinom nem a nullapolinom, és a fokszáma $n$, akkor $P$-nek legfeljebb $n$ különböző gyöke van.</p>
+</div>
+
+<div class="box proof">
+  <p>Teljes indukciót alkalmazunk a fokszámra.</p>
+  <p><em>Kezdőlépés, $n = 0$:</em> a nulladfokú polinom egy nem nulla $a_0$ szám. Ennek értéke minden helyen $a_0 \ne 0$, így nincs gyöke, vagyis legfeljebb $0$ gyöke van.</p>
+  <p><em>Indukciós lépés:</em> tegyük fel, hogy minden $n$-edfokú polinomnak legfeljebb $n$ gyöke van. Legyen $P$ egy $(n+1)$-edfokú polinom. Ha $P$-nek nincs gyöke, készen vagyunk. Ha van egy $a$ gyöke, akkor a gyöktényező-tétel szerint
+  $$P(x) = (x - a)\cdot Q(x),$$
+  ahol $Q$ fokszáma $n$. Legyen $b \ne a$ a $P$ egy tetszőleges másik gyöke. Ekkor
+  $$0 = P(b) = (b - a)\cdot Q(b),$$
+  és mivel $b - a \ne 0$, csak $Q(b) = 0$ lehetséges. Tehát $P$ minden $a$-tól különböző gyöke $Q$-nak is gyöke. Az indukciós feltevés szerint $Q$-nak legfeljebb $n$ gyöke van, így $P$ gyökei között $a$-n kívül legfeljebb $n$ másik lehet. Ez összesen legfeljebb $n + 1$ gyök.</p>
+  <p>Az indukció elve szerint az állítás minden $n \ge 0$ esetén igaz.</p>
+</div>
+
+<div class="box warn">
+  <p>A nullapolinomnak <em>minden</em> szám gyöke, ezért kellett kizárni a tételből. Ez nem kötözködés: a következmények bizonyításakor éppen ezt a különbséget fogjuk kihasználni.</p>
+</div>
+
+<p>Az alábbi ábrán egy tetszőleges $1$ főegyütthatós harmadfokú polinom együtthatóit állíthatod be. Akárhogy próbálkozol, a grafikon legfeljebb háromszor találkozik az $x$-tengellyel.</p>
+
+<figure class="geo" data-bbox="-5,9.4,5,-10.6" data-keepaspect="false" data-ratio="0.82" data-hint="Húzd a három csúszkát (félegységenként ugranak)! Próbáld ki például a b = 0, c = −3, d = 2 beállítást!">
+  <script type="text/geo">
+    const fx = {fixed: true, highlight: false};
+    const num = (v) => String(Math.round(v * 100) / 100).replace('.', '{,}');
+    const term = (c, mon) => {
+      if (Math.abs(c) < 1e-12) return '';
+      const m = Math.abs(c);
+      return (c < 0 ? '-' : '+') + ((mon && Math.abs(m - 1) < 1e-12) ? '' : num(m)) + mon;
+    };
+    const YM = 6.8;
+    b.create('arrow', [[-4.9, 0], [4.9, 0]], {...fx, strokeColor: C.muted, strokeWidth: 1.2});
+    b.create('arrow', [[0, -YM], [0, YM + 0.2]], {...fx, strokeColor: C.muted, strokeWidth: 1.2});
+    for (let k = -4; k <= 4; k++) {
+      if (k === 0) continue;
+      b.create('segment', [[k, -0.15], [k, 0.15]], {...fx, strokeColor: C.muted, strokeWidth: 1});
+      b.create('text', [k, -0.65, String(k).replace('-', '−')], {...fx, anchorX: 'middle', anchorY: 'middle', fontSize: 12, strokeColor: C.muted});
+    }
+    for (const k of [-6, -4, -2, 2, 4, 6]) {
+      b.create('segment', [[-0.08, k], [0.08, k]], {...fx, strokeColor: C.muted, strokeWidth: 1});
+      b.create('text', [-0.15, k, String(k).replace('-', '−')], {...fx, anchorX: 'right', anchorY: 'middle', fontSize: 12, strokeColor: C.muted});
+    }
+    const opt = {snapWidth: 0.5, withTicks: false, size: 6, label: {fontSize: 14}};
+    const sb = b.create('slider', [[-4.4, -7.7], [0.6, -7.7], [-3, 0, 3]], {...opt, name: 'b'});
+    const sc = b.create('slider', [[-4.4, -8.75], [0.6, -8.75], [-6, -3, 3]], {...opt, name: 'c'});
+    const sd = b.create('slider', [[-4.4, -9.8], [0.6, -9.8], [-6, 1, 6]], {...opt, name: 'd'});
+    const B = () => sb.Value(), Cc = () => sc.Value(), D = () => sd.Value();
+    const P = (x) => ((x + B()) * x + Cc()) * x + D();
+    const dP = (x) => (3 * x + 2 * B()) * x + Cc();
+    const curve = b.create('curve', [[], []], {...fx, strokeColor: C.blue, strokeWidth: 2.5});
+    curve.updateDataArray = function () {
+      this.dataX = []; this.dataY = [];
+      for (let x = -5; x <= 5.0001; x += 0.01) {
+        const y = P(x);
+        this.dataX.push(x); this.dataY.push(Math.abs(y) <= YM ? y : NaN);
+      }
+    };
+    const roots = () => {
+      const disc = 4 * B() * B() - 12 * Cc();
+      let cut = [-50, 50];
+      if (disc > 0) { const q = Math.sqrt(disc); cut = [-50, (-2 * B() - q) / 6, (-2 * B() + q) / 6, 50]; }
+      const out = [];
+      const add = (x) => { if (!out.some((y) => Math.abs(y - x) < 1e-6)) out.push(x); };
+      for (let i = 0; i + 1 < cut.length; i++) {
+        let l = cut[i], r = cut[i + 1];
+        const pl = P(l), pr = P(r);
+        if (Math.abs(pl) < 1e-7) add(l);
+        if (Math.abs(pr) < 1e-7) add(r);
+        if (pl * pr < 0) {
+          for (let k = 0; k < 200; k++) { const m = (l + r) / 2; if (P(l) * P(m) <= 0) r = m; else l = m; }
+          add((l + r) / 2);
+        }
+      }
+      return out.sort((u, v) => u - v);
+    };
+    for (let i = 0; i < 3; i++) {
+      b.create('point', [() => { const r = roots(); return i < r.length ? r[i] : NaN; }, 0],
+        {...fx, name: '', withLabel: false, size: 4, fillColor: C.red, strokeColor: C.red,
+         visible: () => i < roots().length});
+    }
+    b.create('text', [-4.85, 8.55, () => 'P(x) = x^3' + term(B(), 'x^2') + term(Cc(), 'x') + term(D(), '')],
+      {...fx, useKatex: true, anchorY: 'middle', fontSize: 15, strokeColor: C.blue});
+    b.create('text', [-4.85, 7.45, () => {
+      const r = roots();
+      const dbl = r.filter((x) => Math.abs(dP(x)) < 1e-6).length;
+      const tri = r.filter((x) => Math.abs(dP(x)) < 1e-6 && Math.abs(6 * x + 2 * B()) < 1e-3).length;
+      let s = 'különböző valós gyökök: ' + r.length;
+      if (tri) s += ' (háromszoros)'; else if (dbl) s += ' (egy kétszeres)';
+      return s;
+    }], {...fx, anchorY: 'middle', fontSize: 14, strokeColor: C.red});
+  </script>
+  <figcaption>Az $x^3 + bx^2 + cx + d$ polinom grafikonja és valós gyökei (piros pontok). A gyökök száma sosem több $3$-nál (hogy legalább egy mindig van, az a Kitekintésben említett, későbbi tétel). Kétszeres gyöknél a grafikon csak érinti a tengelyt (például $b = 0$, $c = -3$, $d = 2$ esetén: $x^3 - 3x + 2 = (x - 1)^2(x + 2)$).</figcaption>
+</figure>
+
+<p>A tételnek három fontos következménye van. Az első a másodfokú gyöktényezős alakot általánosítja.</p>
+
+<div class="box cor" data-title="gyöktényezős alak">
+  <p>Ha az $n$-edfokú ($n \ge 1$), $a_n$ főegyütthatójú $P$ polinomnak $n$ különböző gyöke van, $x_1, x_2, \ldots, x_n$, akkor
+  $$P(x) = a_n(x - x_1)(x - x_2)\cdots(x - x_n).$$</p>
+</div>
+
+<div class="box proof">
+  <p>Indukcióval megmutatjuk, hogy minden $k = 1, 2, \ldots, n$ esetén $P(x) = (x - x_1)\cdots(x - x_k)\cdot Q_k(x)$, ahol $Q_k$ egy $(n - k)$-adfokú, $a_n$ főegyütthatójú polinom. $k = 1$-re ez a gyöktényező-tétel. Ha $k \lt n$-re már tudjuk, helyettesítsük be az $x_{k+1}$ gyököt:
+  $$\begin{aligned}0 &= P(x_{k+1})\\ &= (x_{k+1} - x_1)\cdots(x_{k+1} - x_k)\cdot Q_k(x_{k+1}).\end{aligned}$$
+  A gyökök különbözők, így az első $k$ tényező egyike sem $0$, tehát $Q_k(x_{k+1}) = 0$. A gyöktényező-tétel szerint $Q_k(x) = (x - x_{k+1})Q_{k+1}(x)$, ahol $Q_{k+1}$ foka $n - k - 1$, főegyütthatója $a_n$. Ez az állítás $(k+1)$-re. Végül $k = n$ esetén $Q_n$ nulladfokú, $a_n$ főegyütthatójú, vagyis $Q_n = a_n$.</p>
+</div>
+
+<p>A második következmény megválaszolja a lecke elején nyitva hagyott kérdést: két polinom egyenlőségét az értékeikből is el lehet dönteni.</p>
+
+<div class="box cor" data-title="polinomok egyenlősége az értékekből">
+  <p>Ha $P$ és $Q$ legfeljebb $n$-edfokú polinomok (vagy valamelyik a nullapolinom), és $n + 1$ különböző helyen megegyezik az értékük, akkor $P = Q$, vagyis minden együtthatójuk egyenlő. Speciálisan: ha két polinomnak minden valós helyen ugyanaz az értéke, akkor az együtthatóik is rendre megegyeznek.</p>
+</div>
+
+<div class="box proof">
+  <p>Tekintsük a $D = P - Q$ polinomot. Ez a nullapolinom vagy legfeljebb $n$-edfokú. A feltétel szerint $D$-nek legalább $n + 1$ különböző gyöke van (ahol $P$ és $Q$ értéke megegyezik). Ha $D$ nem a nullapolinom volna, akkor a tétel szerint legfeljebb $n$ gyöke lehetne. Ez ellentmondás. Tehát $D$ a nullapolinom, minden együtthatója $0$, és így $P$ és $Q$ együtthatói rendre egyenlők. A „speciálisan” rész ebből következik, hiszen a valós számok között végtelen sok, így $n + 1$ különböző is van.</p>
+</div>
+
+<div class="box note">
+  <p>Ezért szabad az együtthatók összehasonlítását olyankor is alkalmazni, amikor csak annyit tudunk, hogy egy egyenlőség <em>minden $x$-re</em> teljesül. Ha egy $ax^2 + bx + c$ kifejezés minden valós $x$-re $0$, akkor $a = b = c = 0$. A következmény egy másik alakja: egy legfeljebb $n$-edfokú polinomot $n + 1$ helyen felvett értéke egyértelműen meghatároz. Például egy legfeljebb elsőfokú polinomot két helyen felvett értéke, egy legfeljebb másodfokút három helyen felvett értéke egyértelműen meghatároz.</p>
+</div>
+
+<div class="box example" data-title="ha a polinom „ismétli önmagát”">
+  <p>Bizonyítsuk be, hogy ha a $P$ polinomra minden valós $x$ esetén $P(x + 1) = P(x)$, akkor $P$ konstans!</p>
+  <p>A feltétel szerint $P(0) = P(1) = P(2) = P(3) = \ldots$, vagyis $P$ minden nemnegatív egész helyen ugyanazt az $s = P(0)$ értéket veszi fel. Az $R(x) = P(x) - s$ polinomnak tehát végtelen sok gyöke van: $0, 1, 2, \ldots$. Egy nem nulla polinomnak csak véges sok, a fokszámánál nem több gyöke lehet. Ezért $R$ a nullapolinom, vagyis $P(x) = s$ minden $x$-re.</p>
+  <p><em>Miért jó ez az ötlet?</em> Egy általános polinommal közvetlenül nehéz lenne bármit kezdeni. Ehelyett olyan segédpolinomot vezettünk be, amelynek „túl sok” gyöke van. Ez a fogás sok versenyfeladatban is visszatér.</p>
+</div>
+
+<p>A harmadik következmény a többszörös gyökökről szól. A negyedfokú példában a $2$ és a $-1$ is kétszeres gyök volt.</p>
+
+<div class="box def" data-title="többszörös gyök">
+  <p>Az $a$ a $P$ polinom <strong>$k$-szoros gyöke</strong> ($k \ge 1$), ha $P$ osztható $(x - a)^k$-nal, de nem osztható $(x - a)^{k+1}$-nel.</p>
+</div>
+
+<p>A többszörös gyökökkel való számoláshoz egy egyszerű, de fontos szabály kell: polinomokkal is szabad „egyszerűsíteni”.</p>
+
+<div class="box lemma" data-title="egyszerűsítés polinommal">
+  <p>Ha $U$ nem a nullapolinom, és $U\cdot V = U\cdot W$, akkor $V = W$.</p>
+</div>
+
+<div class="box proof">
+  <p>Átrendezve $U\cdot(V - W) = 0$. Ha $V \ne W$ volna, akkor a bal oldal két nem nulla polinom szorzata lenne, az pedig sosem a nullapolinom. Tehát $V - W = 0$, azaz $V = W$.</p>
+</div>
+
+<p>Ebből következik, hogy a $k$-szoros gyök definíciója így is mondható: <strong>$a$ pontosan akkor $k$-szoros gyöke $P$-nek, ha $P(x) = (x - a)^k Q(x)$ olyan $Q$ polinommal, amelyre $Q(a) \ne 0$.</strong> Valóban:</p>
+<ul>
+  <li>ha $P = (x - a)^k Q$ és $Q(a) = 0$, akkor a gyöktényező-tétel szerint $Q = (x - a)Q_1$, így $P = (x - a)^{k+1}Q_1$ osztható $(x - a)^{k+1}$-nel;</li>
+  <li>ha $P = (x - a)^k Q$ és $P = (x - a)^{k+1}T$ is teljesül, akkor $(x - a)^k\cdot Q = (x - a)^k\cdot\big((x - a)T\big)$, és $(x - a)^k$-nal egyszerűsítve $Q = (x - a)T$, tehát $Q(a) = 0$.</li>
+</ul>
+<p>Egy nem nulla polinom minden gyökének van ilyen $k$ multiplicitása: a gyöktényezőt addig emeljük ki, amíg a hányados $a$-ban nem $0$. Ez véget ér, mert minden kiemeléssel eggyel csökken a fokszám.</p>
+
+<div class="box cor" data-title="gyökök száma multiplicitással">
+  <p>Egy $n$-edfokú polinom gyökeinek száma legfeljebb $n$ akkor is, ha minden gyököt annyiszor számolunk, ahányszoros.</p>
+</div>
+
+<div class="box proof">
+  <p>Teljes indukció a fokszámra. Egy polinom gyökeinek multiplicitással vett számát (a multiplicitások összegét) röviden <em>gyökszámnak</em> hívjuk.</p>
+  <p><em>Kezdőlépés, $n = 0$:</em> a nem nulla konstans polinomnak nincs gyöke, a gyökszáma $0$.</p>
+  <p><em>Indukciós lépés:</em> tegyük fel, hogy minden $n$-edfokú polinom gyökszáma legfeljebb $n$, és legyen $P$ egy $(n+1)$-edfokú polinom. Ha $P$-nek nincs gyöke, készen vagyunk. Ha van egy $a$ gyöke, akkor $P(x) = (x - a)Q(x)$, ahol $Q$ foka $n$. Megmutatjuk, hogy $Q$ gyökszáma pontosan eggyel kisebb, mint $P$-é.</p>
+  <ul>
+    <li><em>Az $a$ gyök multiplicitása eggyel csökken.</em> Legyen $a$ a $P$-nek $k$-szoros gyöke: $P = (x - a)^k Q_0$, ahol $Q_0(a) \ne 0$. Ekkor $(x - a)\cdot Q = (x - a)\cdot (x - a)^{k-1}Q_0$, és $(x - a)$-val egyszerűsítve $Q = (x - a)^{k-1}Q_0$. Ha $k \ge 2$, akkor ez azt jelenti, hogy $a$ a $Q$-nak $(k-1)$-szeres gyöke; ha $k = 1$, akkor $Q = Q_0$, és $a$ nem gyöke $Q$-nak.</li>
+    <li><em>A többi gyök multiplicitása nem változik.</em> Legyen $b \ne a$ a $P$-nek $j$-szeres gyöke: $P = (x - b)^j T$, ahol $T(b) \ne 0$. Az $x = a$ helyen $0 = P(a) = (a - b)^j\, T(a)$, és $(a - b)^j \ne 0$, tehát $T(a) = 0$, így $T = (x - a)T_1$. Ekkor $(x - a)\cdot Q = (x - a)\cdot (x - b)^j T_1$, és egyszerűsítve $Q = (x - b)^j T_1$. Végül $T(b) = (b - a)T_1(b) \ne 0$ miatt $T_1(b) \ne 0$, tehát $b$ a $Q$-nak is pontosan $j$-szeres gyöke.</li>
+    <li>Fordítva, $Q$ minden gyöke $P$-nek is gyöke, hiszen $P = (x - a)Q$.</li>
+  </ul>
+  <p>Így $P$ gyökszáma $1$-gyel nagyobb $Q$ gyökszámánál. Az indukciós feltevés szerint $Q$ gyökszáma legfeljebb $n$, tehát $P$-é legfeljebb $n + 1$. Az indukció elve szerint az állítás minden $n \ge 0$-ra igaz.</p>
+</div>
+
+<details class="more"><summary>Kitekintés: mikor van pontosan $n$ gyök? Racionális gyökök</summary>
+  <p>Valós számok körében egy $n$-edfokú polinomnak lehet kevesebb gyöke is: az $x^2 + 1$-nek egy sincs. A komplex számok körében érvényes az <strong>algebra alaptétele</strong> (ennek bizonyítása messze túlmegy a középiskolai anyagon): eszerint ott minden legalább elsőfokú polinomnak van gyöke, és ezért egy $n$-edfokú polinom multiplicitással számolva <em>pontosan</em> $n$ gyökkel bír. Az is igaz (de ehhez a folytonosság fogalma kell), hogy minden páratlan fokú valós együtthatós polinomnak van legalább egy valós gyöke.</p>
+  <p>Az egész gyökökről szóló tétel törtekre is kiterjeszthető. Ha az egész együtthatós $P$ polinomnak a $\frac{p}{q}$ tovább nem egyszerűsíthető tört gyöke, akkor $p \mid a_0$ és $q \mid a_n$. (A $P\left(\frac pq\right) = 0$ egyenlőséget $q^n$-nel szorozva $p$ osztója lesz az $a_0q^n$ szorzatnak, de $p$ és $q$ relatív prímek, ezért $p$ osztja $a_0$-t; hasonlóan $q \mid a_n p^n$, így $q \mid a_n$.) A $2x^3 - x^2 - 7x + 6$ polinom $\frac32$ gyöke ennek megfelelően a $6$ egy osztójának és a $2$ egy osztójának hányadosa.</p>
+</details>
+
+<div class="box history">
+  <p>A harmadfokú egyenlet megoldóképletét a XVI. század elején Scipione del Ferro, majd tőle függetlenül Niccolò Tartaglia találta meg, és Gerolamo Cardano tette közzé 1545-ben. A negyedfokúra Cardano tanítványa, Lodovico Ferrari adott képletet. Az ötöd- és magasabb fokú egyenletekre azonban nincs a négy alapműveletből és gyökvonásokból álló általános megoldóképlet. Ezt Paolo Ruffini (1799, hiányos bizonyítással), majd teljesen Niels Henrik Abel (1824) bizonyította be. Ruffini nevéhez fűződik a róla is elnevezett osztási séma (1804), amelyet William George Horner 1819-ben a polinomok gyökeinek közelítő kiszámítására használt. Lényegében ugyanezt az eljárást a kínai Qin Jiushao (Csin Csiu-sao) már 1247-ben leírta.</p>
+</div>
+
+<h2>Gyakori hibák</h2>
+
+<div class="box warn">
+  <ul>
+    <li><strong>Az egyenlet „elosztása” $x$-szel.</strong> Az $x^3 = 4x$ egyenletből $x$-szel osztva $x^2 = 4$, és elveszik az $x = 0$ gyök. Helyesen: $x^3 - 4x = x(x - 2)(x + 2) = 0$, a megoldások $0$, $2$, $-2$. Gyöktényezővel osztani csak akkor szabad, ha a gyököt külön feljegyeztük.</li>
+    <li><strong>A konstans tag osztói nem mind gyökök.</strong> A tétel csak lehetséges jelölteket ad, ezeket egyenként ellenőrizni kell. Fordítva: ha egyik jelölt sem gyök, az csak azt jelenti, hogy nincs <em>egész</em> gyök.</li>
+    <li><strong>A maradék fokszáma.</strong> Másodfokú osztónál a maradék $cx + d$ alakú, nem egy szám. Ha a maradékot szám alakban keressük, általában ellentmondásra jutunk.</li>
+    <li><strong>Egyenlőség néhány helyen nem polinomegyenlőség.</strong> Ha két másodfokú polinom két helyen egyezik, attól még különbözhetnek. Az értékekből csak akkor következik az egyenlőség, ha a helyek száma nagyobb a fokszámnál.</li>
+    <li><strong>A gyöktényező előjele.</strong> Az $x = -3$ gyökhöz az $(x + 3)$ gyöktényező tartozik.</li>
+  </ul>
+</div>
+
+<h2>Feladatok</h2>
+
+<div class="exercise" data-difficulty="1">
+  <p>Mi a maradék, ha az $x^3 + 2x^2 - 5x + 1$ polinomot $(x - 2)$-vel osztjuk? Számold ki a maradéktétellel, és ellenőrizd polinomosztással is!</p>
+  <div class="check" data-answer="7" data-label="maradék:"></div>
+  <details class="solution"><p>A maradéktétel szerint a maradék $P(2) = 8 + 8 - 10 + 1 = 7$. Polinomosztással:
+  $$\begin{array}{rrrr}
+  x^3 & +\,2x^2 & -\,5x & +\,1\\
+  -\,(x^3 & -\,2x^2) & & \\ \hline
+   & 4x^2 & -\,5x & +\,1\\
+   & -\,(4x^2 & -\,8x) & \\ \hline
+   & & 3x & +\,1\\
+   & & -\,(3x & -\,6)\\ \hline
+   & & & 7
+  \end{array}$$
+  A hányados $x^2 + 4x + 3$, a maradék $7$, vagyis $x^3 + 2x^2 - 5x + 1 = (x - 2)(x^2 + 4x + 3) + 7$. A két módszer ugyanazt adja.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="1">
+  <p>Horner-elrendezéssel oszd el a $3x^4 - 2x^2 + x - 7$ polinomot $(x + 2)$-vel! Írd fel a hányadost! Mennyi a maradék?</p>
+  <div class="check" data-answer="31" data-label="maradék:"></div>
+  <details class="hint"><p>Két csapda is van: a hiányzó $x^3$-ös tag helyére $0$ kerül, és $c = -2$.</p></details>
+  <details class="solution"><p>Az együtthatók $3, 0, -2, 1, -7$, és $c = -2$:</p>
+  <table class="compact">
+    <thead><tr><th></th><th>$3$</th><th>$0$</th><th>$-2$</th><th>$1$</th><th>$-7$</th></tr></thead>
+    <tbody><tr><th>$-2$</th><td>$3$</td><td>$-6$</td><td>$10$</td><td>$-19$</td><td>$\boxed{31}$</td></tr></tbody>
+  </table>
+  <p>Számolás: $3$; $(-2)\cdot 3 + 0 = -6$; $(-2)(-6) - 2 = 10$; $(-2)\cdot 10 + 1 = -19$; $(-2)(-19) - 7 = 31$. A hányados $3x^3 - 6x^2 + 10x - 19$, a maradék $31$. Ellenőrzés: $P(-2) = 48 - 8 - 2 - 7 = 31$ ✓.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="1">
+  <p>Melyek gyöktényezői az $x^3 + 2x^2 - 5x - 6$ polinomnak? (Több helyes válasz is lehet.)</p>
+  <ul class="mc">
+    <li>$x - 1$</li>
+    <li data-correct>$x + 1$</li>
+    <li data-correct>$x - 2$</li>
+    <li>$x + 2$</li>
+    <li data-correct>$x + 3$</li>
+  </ul>
+  <details class="solution"><p>Az $x - c$ pontosan akkor gyöktényező, ha $P(c) = 0$. Számoljuk ki: $P(1) = 1 + 2 - 5 - 6 = -8$; $P(-1) = -1 + 2 + 5 - 6 = 0$; $P(2) = 8 + 8 - 10 - 6 = 0$; $P(-2) = -8 + 8 + 10 - 6 = 4$; $P(-3) = -27 + 18 + 15 - 6 = 0$. Tehát $x + 1$, $x - 2$ és $x + 3$ gyöktényező, és a harmadfokú polinomnak ez a három gyöke az összes: $x^3 + 2x^2 - 5x - 6 = (x + 1)(x - 2)(x + 3)$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="1">
+  <p>Határozd meg a $p$ valós paramétert úgy, hogy az $x^3 + px^2 + 3x - 10$ polinom osztható legyen $(x - 2)$-vel! Ezzel a $p$-vel hány valós megoldása van az $x^3 + px^2 + 3x - 10 = 0$ egyenletnek?</p>
+  <div class="check" data-answer="-1" data-label="$p=$"></div>
+  <div class="check" data-answer="1" data-label="valós megoldások száma:"></div>
+  <details class="solution"><p>Oszthatóság $\iff$ $P(2) = 0$: $8 + 4p + 6 - 10 = 0$, azaz $4p = -4$, $p = -1$. Ekkor Horner-elrendezéssel ($c = 2$, együtthatók $1, -1, 3, -10$) az alsó sor $1, 1, 5, 0$, tehát
+  $$\begin{aligned}&x^3 - x^2 + 3x - 10\\ &= (x - 2)(x^2 + x + 5).\end{aligned}$$
+  A második tényező diszkriminánsa $1 - 20 = -19 \lt 0$, így annak nincs valós gyöke. Az egyenletnek egyetlen valós megoldása van: $x = 2$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Oldd meg a valós számok halmazán: $x^3 - 2x^2 - 5x + 6 = 0$. (A megoldásokat pontosvesszővel elválasztva add meg.)</p>
+  <div class="check" data-type="set" data-answer="1;-2;3"></div>
+  <details class="solution"><p>Az egész gyökjelöltek a $6$ osztói: $\pm1, \pm2, \pm3, \pm6$. $P(1) = 1 - 2 - 5 + 6 = 0$, tehát $1$ gyök. Horner-elrendezéssel $c = 1$-re az alsó sor $1, -1, -6, 0$, így
+  $$\begin{aligned}&x^3 - 2x^2 - 5x + 6\\ &= (x - 1)(x^2 - x - 6).\end{aligned}$$
+  Az $x^2 - x - 6 = 0$ gyökei $\frac{1 \pm 5}{2}$, azaz $3$ és $-2$. A megoldások: $1$, $3$, $-2$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Oldd meg a valós számok halmazán: $2x^3 + 3x^2 - 8x + 3 = 0$. (Pontosvesszővel elválasztva; törtet <code>1/2</code> alakban is írhatsz.)</p>
+  <div class="check" data-type="set" data-answer="1;1/2;-3"></div>
+  <details class="hint"><p>A $3$ osztói között van gyök (kezdd az $1$-gyel). A kiemelés után kapott másodfokú tényező egyik gyöke nem egész szám.</p></details>
+  <details class="solution"><p>Jelöltek: $\pm1$, $\pm3$. $P(1) = 2 + 3 - 8 + 3 = 0$. Horner-elrendezés $c = 1$-re: együtthatók $2, 3, -8, 3$, alsó sor $2, 5, -3, 0$. Tehát
+  $$\begin{aligned}&2x^3 + 3x^2 - 8x + 3\\ &= (x - 1)(2x^2 + 5x - 3).\end{aligned}$$
+  A $2x^2 + 5x - 3 = 0$ gyökei $\frac{-5 \pm \sqrt{25 + 24}}{4} = \frac{-5 \pm 7}{4}$, vagyis $\frac12$ és $-3$. A megoldások: $1$, $\frac12$, $-3$. (Érdemes megfigyelni, hogy a $-3$ is a jelöltek között volt, a $\frac12$ viszont nem.)</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="szöveges">
+  <p>Egy téglatest élei $x$, $x + 1$ és $x + 2$ cm hosszúak, ahol $x$ pozitív valós szám, a térfogata pedig $210$&nbsp;cm³. Mekkora a legrövidebb éle? Mutasd meg, hogy más megoldás nincs (nem egész $x$ sem)!</p>
+  <div class="check" data-answer="5" data-unit="cm"></div>
+  <details class="solution"><p>Legyen a legrövidebb él $x$ cm, ekkor $x(x + 1)(x + 2) = 210$, azaz
+  $$x^3 + 3x^2 + 2x - 210 = 0.$$
+  Először egy gyököt keresünk. Az egész gyökök a $210$ osztói közül kerülnek ki, ebből sok van, de becsülhetünk: $x^3 \lt x(x+1)(x+2) = 210$, tehát $x \lt 6$, és $(x + 2)^3 \gt 210$, tehát egész $x$ esetén $x + 2 \ge 6$, azaz $x \ge 4$. (A becslés csak a jelölt megtalálására szolgál, az egyértelműséget lent minden valós $x$-re belátjuk.) Próba: $4\cdot5\cdot6 = 120$, $5\cdot 6\cdot 7 = 210$ ✓. Tehát $x = 5$ gyök, és Horner-elrendezéssel (együtthatók $1, 3, 2, -210$, $c = 5$) az alsó sor $1, 8, 42, 0$:
+  $$\begin{aligned}&x^3 + 3x^2 + 2x - 210\\ &= (x - 5)(x^2 + 8x + 42).\end{aligned}$$
+  A második tényező diszkriminánsa $64 - 168 \lt 0$, így nincs valós gyöke. Az egyenletnek tehát az $x = 5$ az egyetlen valós megoldása, így nem egész megoldás sincs: a legrövidebb él $5$ cm (az élek $5$, $6$ és $7$ cm).</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Határozd meg az $a$ és $b$ valós számokat úgy, hogy az $x^3 + ax^2 + bx - 6$ polinom osztható legyen $(x - 1)$-gyel és $(x + 2)$-vel is! Mi ekkor a polinom harmadik gyöke?</p>
+  <div class="check" data-answer="4" data-label="$a=$"></div>
+  <div class="check" data-answer="1" data-label="$b=$"></div>
+  <div class="check" data-answer="-3" data-label="harmadik gyök:"></div>
+  <details class="solution"><p>A gyöktényező-tétel szerint $P(1) = 0$ és $P(-2) = 0$:
+  $$\begin{aligned} P(1) = 1 + a + b - 6 &= 0,\\ P(-2) = -8 + 4a - 2b - 6 &= 0.\end{aligned}$$
+  Rendezve $a + b = 5$ és $4a - 2b = 14$, azaz $2a - b = 7$.
+  Összeadva $3a = 12$, így $a = 4$ és $b = 1$. A polinom $P(x) = x^3 + 4x^2 + x - 6$. A gyöktényező-tétel szerint $P(x) = (x - 1)Q(x)$, ahol $Q$ másodfokú, $1$ főegyütthatójú. Mivel $0 = P(-2) = (-3)\cdot Q(-2)$, ezért $Q(-2) = 0$, így újra a gyöktényező-tétel szerint $Q(x) = (x + 2)(x - x_3)$ valamilyen $x_3$ számmal. Tehát $x^3 + 4x^2 + x - 6 = (x - 1)(x + 2)(x - x_3)$. A konstans tagokat összevetve $(-1)\cdot 2\cdot(-x_3) = 2x_3 = -6$, tehát $x_3 = -3$. Ellenőrzés: $P(-3) = -27 + 36 - 3 - 6 = 0$ ✓.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Oldd meg a valós számok halmazán: $x^4 - 5x^3 + 5x^2 + 5x - 6 = 0$. (Pontosvesszővel elválasztva.)</p>
+  <div class="check" data-type="set" data-answer="1;-1;2;3"></div>
+  <details class="solution"><p>Jelöltek: a $6$ osztói. $P(1) = 1 - 5 + 5 + 5 - 6 = 0$ és $P(-1) = 1 + 5 + 5 - 5 - 6 = 0$. Ismételt Horner-elrendezéssel:</p>
+  <table class="compact">
+    <thead><tr><th></th><th>$1$</th><th>$-5$</th><th>$5$</th><th>$5$</th><th>$-6$</th></tr></thead>
+    <tbody>
+      <tr><th>$1$</th><td>$1$</td><td>$-4$</td><td>$1$</td><td>$6$</td><td>$\boxed{0}$</td></tr>
+      <tr><th>$-1$</th><td>$1$</td><td>$-5$</td><td>$6$</td><td>$\boxed{0}$</td><td></td></tr>
+    </tbody>
+  </table>
+  <p>Tehát $P(x) = (x - 1)(x + 1)(x^2 - 5x + 6)$, és az utolsó tényező gyökei $2$ és $3$. A megoldások: $-1$, $1$, $2$, $3$. A negyedfokú polinomnak legfeljebb $4$ gyöke lehet, tehát több nincs.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>A $P$ legfeljebb másodfokú polinomra $P(0) = 1$, $P(1) = 2$ és $P(2) = 7$. Mennyi $P(3)$? Miért csak egy ilyen polinom van?</p>
+  <div class="check" data-answer="16" data-label="$P(3)=$"></div>
+  <details class="solution"><p>Legyen $P(x) = ax^2 + bx + c$. A feltételekből $c = 1$, $a + b + c = 2$ és $4a + 2b + c = 7$, azaz $a + b = 1$ és $2a + b = 3$. Ebből $a = 2$, $b = -1$, tehát $P(x) = 2x^2 - x + 1$, és $P(3) = 18 - 3 + 1 = 16$.</p>
+  <p>Egyértelműség: ha $\tilde P$ is legfeljebb másodfokú, és a három helyen ugyanezeket az értékeket veszi fel, akkor $P$ és $\tilde P$ három különböző helyen egyezik. A leckében bizonyított következmény szerint ($n = 2$, $n + 1 = 3$ hely) ekkor $\tilde P = P$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>A $P$ polinomot $(x - 1)$-gyel osztva a maradék $3$, $(x - 2)$-vel osztva a maradék $5$. Mi a maradék, ha $P$-t $(x - 1)(x - 2)$-vel osztjuk?</p>
+  <ul class="mc">
+    <li>$8$</li>
+    <li>$15$</li>
+    <li data-correct>$2x + 1$</li>
+    <li>$3x + 5$</li>
+    <li>a feltételekből nem határozható meg</li>
+  </ul>
+  <details class="solution"><p>A maradéktétel szerint $P(1) = 3$ és $P(2) = 5$. A másodfokú osztó miatt a maradék $cx + d$ alakú:
+  $$P(x) = (x - 1)(x - 2)Q(x) + cx + d.$$
+  Az $x = 1$ és $x = 2$ helyettesítéssel $c + d = 3$ és $2c + d = 5$, ahonnan $c = 2$, $d = 1$. A maradék $2x + 1$. Figyeld meg, hogy a maradék egyértelmű, pedig $P$-ről magáról szinte semmit sem tudunk.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="3">
+  <p>Mi a maradék, ha az $x^{101} + 2x^{50} + 3$ polinomot $(x^2 - 1)$-gyel osztjuk?</p>
+  <ul class="mc">
+    <li>$6$</li>
+    <li>$4$</li>
+    <li>$x + 3$</li>
+    <li data-correct>$x + 5$</li>
+    <li>$2x + 4$</li>
+  </ul>
+  <details class="hint"><p>$x^2 - 1 = (x - 1)(x + 1)$. Melyik két helyen tűnik el a hányadost tartalmazó tag?</p></details>
+  <details class="solution"><p>Legyen $x^{101} + 2x^{50} + 3 = (x - 1)(x + 1)Q(x) + cx + d$. Az $x = 1$ helyen: $1 + 2 + 3 = 6 = c + d$. Az $x = -1$ helyen: $(-1)^{101} + 2(-1)^{50} + 3 = -1 + 2 + 3 = 4 = -c + d$. Összeadva $2d = 10$, $d = 5$, és $c = 1$. A maradék $x + 5$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="3">
+  <p>A $P$ harmadfokú polinom főegyütthatója $1$, és $P(1) = 1$, $P(2) = 2$, $P(3) = 3$. Mennyi $P(4)$?</p>
+  <div class="check" data-answer="10" data-label="$P(4)=$"></div>
+  <details class="hint"><p>Vizsgáld az $R(x) = P(x) - x$ polinomot! Mik a gyökei, mi a fokszáma és a főegyütthatója?</p></details>
+  <details class="solution"><p>Az $R(x) = P(x) - x$ polinom harmadfokú és $1$ főegyütthatójú (a $-x$ nem változtat a főtagon), és $R(1) = R(2) = R(3) = 0$. A gyöktényezős alakról szóló következmény szerint
+  $$R(x) = (x - 1)(x - 2)(x - 3).$$
+  Tehát $P(x) = (x - 1)(x - 2)(x - 3) + x$, és $P(4) = 3\cdot2\cdot1 + 4 = 10$.</p>
+  <p><em>Megjegyzés:</em> aki $P(4) = 4$-et tippel, az figyelmen kívül hagyja, hogy a $P(x) = x$ polinom nem harmadfokú. A főegyüttható ismerete nélkül $P(4)$ nem lenne meghatározható: $P(x) = k(x-1)(x-2)(x-3) + x$ bármely $k \ne 0$-ra harmadfokú, és teljesíti a három feltételt.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="3">
+  <p>Határozd meg a $k$ valós paraméter összes olyan értékét, amelyre az $x^3 - 3x + k = 0$ egyenletnek van kétszeres gyöke! (Pontosvesszővel elválasztva.)</p>
+  <div class="check" data-type="set" data-answer="2;-2"></div>
+  <details class="hint"><p>Ha $a$ kétszeres gyök, akkor $x^3 - 3x + k = (x - a)^2(x - s)$. Bontsd ki, és hasonlítsd össze az együtthatókat!</p></details>
+  <details class="solution"><p>Ha $a$ kétszeres gyök, akkor $(x - a)^2$ osztója a polinomnak, és a hányados $1$ főegyütthatójú elsőfokú: $x^3 - 3x + k = (x - a)^2(x - s)$. Kibontva:
+  $$\begin{aligned}&(x^2 - 2ax + a^2)(x - s)\\ &= x^3 - (2a + s)x^2 + (a^2 + 2as)x - a^2s.\end{aligned}$$
+  Az együtthatók összehasonlítása:
+  $$\begin{aligned} x^2:&\quad 2a + s = 0,\\ x^1:&\quad a^2 + 2as = -3,\\ x^0:&\quad -a^2s = k.\end{aligned}$$
+  Az elsőből $s = -2a$. Ezt a másodikba írva $a^2 - 4a^2 = -3a^2 = -3$, így $a = 1$ vagy $a = -1$.</p>
+  <ul>
+    <li>$a = 1$: $s = -2$, $k = -1\cdot(-2) = 2$. Valóban $x^3 - 3x + 2 = (x - 1)^2(x + 2)$.</li>
+    <li>$a = -1$: $s = 2$, $k = -1\cdot 2 = -2$. Valóban $x^3 - 3x - 2 = (x + 1)^2(x - 2)$.</li>
+  </ul>
+  <p>Mindkét esetben $s \ne a$, tehát $(x - a)^2(x - s)$-ben a második tényező $a$-ban nem $0$, így a gyök pontosan kétszeres. A keresett értékek: $k = 2$ és $k = -2$. (A második interaktív ábrán az $x^2$-es együtthatót $0$-ra, az $x$-eset $-3$-ra, a konstanst $\pm 2$-re állítva meg is nézheted.)</p></details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="bizonyítás">
+  <p>a) Legyen $P$ egész együtthatós polinom, $a$ és $b$ pedig különböző egész számok. Bizonyítsd be, hogy $P(a) - P(b)$ osztható $(a - b)$-vel!</p>
+  <p>b) Bizonyítsd be, hogy ha egy egész együtthatós $P$ polinomra $P(0)$ és $P(1)$ is páratlan, akkor $P$-nek nincs egész gyöke!</p>
+  <details class="hint"><p>a) Írd fel $P(a) - P(b)$-t tagonként, és használd az $a^k - b^k$ szorzattá alakítását! b) Ha $r$ egész gyök volna, alkalmazd az a) részt az $(r;\,0)$, illetve az $(r;\,1)$ párra, attól függően, hogy $r$ páros vagy páratlan!</p></details>
+  <details class="solution"><p>a) Legyen $P(x) = c_n x^n + \ldots + c_1 x + c_0$ egész $c_i$ együtthatókkal. Ekkor
+  $$\begin{aligned}&P(a) - P(b)\\ &= c_n(a^n - b^n) + \ldots + c_1(a - b).\end{aligned}$$
+  Minden $k \ge 1$-re $a^k - b^k = (a - b)(a^{k-1} + a^{k-2}b + \ldots + b^{k-1})$, és a második tényező egész szám. Így minden tag, és ezért az összeg is, $(a - b)$ egész számú többszöröse.</p>
+  <p>b) Indirekt: tegyük fel, hogy az $r$ egész számra $P(r) = 0$. Mivel $P(0)$ és $P(1)$ páratlan, egyikük sem $0$, így $r \ne 0$ és $r \ne 1$. Az a) rész tehát alkalmazható az $(r;\,0)$ és az $(r;\,1)$ párra.</p>
+  <ul>
+    <li>Ha $r$ páros, akkor az a) rész szerint $r - 0 = r$ osztója $P(r) - P(0) = -P(0)$-nak. Egy páros szám többszöröse csak páros szám lehet, tehát $-P(0)$, így $P(0)$ is páros volna, de $P(0)$ páratlan. Ellentmondás.</li>
+    <li>Ha $r$ páratlan, akkor $r - 1$ páros, és osztója $P(r) - P(1) = -P(1)$-nek. Így $-P(1)$ a páros $r - 1$ többszöröse, tehát páros volna, de $P(1)$ páratlan. Ellentmondás.</li>
+  </ul>
+  <p>Tehát $P$-nek nincs egész gyöke. (Például az $x^3 - 3x + 1$ polinomnál $P(0) = 1$ és $P(1) = -1$ páratlan, így egész gyöke nincs. Ezt a leckében már próbálgatással is láttuk.)</p></details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="bizonyítás">
+  <p>Bizonyítsd be, hogy nincs olyan $P$ polinom, amelyre minden valós $x$ esetén $P(x) = |x|$.</p>
+  <details class="hint"><p>Mit tudsz a $P(x) - x$ polinom gyökeiről?</p></details>
+  <details class="solution"><p>Indirekt: tegyük fel, hogy van ilyen $P$. Minden pozitív $x$-re $P(x) = |x| = x$, tehát az $R(x) = P(x) - x$ polinomnak minden pozitív szám gyöke, vagyis végtelen sok gyöke van. Egy nem nulla polinomnak legfeljebb annyi gyöke van, amennyi a fokszáma, ezért $R$ a nullapolinom, azaz $P(x) = x$ minden $x$-re. De akkor $P(-1) = -1$, holott $\abs{-1} = 1$. Ez ellentmondás, tehát ilyen polinom nincs.</p>
+  <p><em>Tanulság:</em> ha egy polinom végtelen sok helyen megegyezik egy másikkal (itt az $x$-szel), akkor mindenhol megegyezik vele. Ezért egy polinom nem „válthat képletet” úgy, ahogy az $|x|$ a $0$-ban.</p></details>
+</div>
+
+<h2>Összefoglalás</h2>
+<div class="box summary">
+  <ul>
+    <li>Két polinom akkor <strong>egyenlő</strong>, ha minden kitevőhöz ugyanaz az együtthatójuk. Ezen alapul az <strong>együtthatók összehasonlítása</strong>.</li>
+    <li><strong>Maradékos osztás:</strong> minden $A$ és $B \ne 0$ polinomhoz egyértelműen létezik $Q$ és $R$ úgy, hogy $A = BQ + R$, ahol $R = 0$ vagy $\deg R \lt \deg B$. Az osztás az írásbeli osztás mintájára, a főtagokkal kezdve történik.</li>
+    <li><strong>Maradéktétel:</strong> $P$-t $(x - a)$-val osztva a maradék $P(a)$. <strong>Gyöktényező-tétel:</strong> $P(a) = 0 \iff P(x) = (x - a)Q(x)$, ahol $Q$ eggyel alacsonyabb fokú.</li>
+    <li>Egész együtthatós polinom <strong>egész gyöke osztja a konstans tagot</strong>. Harmadfokú egyenletnél egy gyököt a jelöltek közül megkeresünk, a gyöktényezőt kiemeljük, a másodfokú hányadost a megoldóképlettel oldjuk meg.</li>
+    <li>A <strong>Horner-elrendezés</strong> az $(x - c)$-vel való osztást csak az együtthatókkal végzi: lehozás, majd „szorzás $c$-vel, hozzáadás”. Az utolsó szám a maradék, vagyis $P(c)$. A hiányzó tagok helyére $0$ kerül!</li>
+    <li>Egy $n$-edfokú polinomnak <strong>legfeljebb $n$ gyöke</strong> van (multiplicitással számolva is). Ezt indukcióval, a gyöktényező kiemelésével bizonyítottuk.</li>
+    <li>Következmény: ha két legfeljebb $n$-edfokú polinom $n + 1$ helyen egyezik, akkor egyenlők. A minden $x$-re igaz polinomazonosságban tehát az együtthatók is megegyeznek.</li>
+  </ul>
+</div>
+
+</main>
+</body>
+</html>
