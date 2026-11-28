@@ -438,9 +438,18 @@
       O.functiongraph = O.functiongraph || {}; O.functiongraph.strokeColor = C.blue; O.functiongraph.strokeWidth = 2.5;
       O.curve.strokeColor = C.blue; O.curve.strokeWidth = 2.5;
       O.slider = O.slider || {};
-      O.slider.baseline = { strokeColor: C.muted }; O.slider.highline = { strokeColor: C.blue };
-      O.slider.ticks = { strokeColor: C.muted }; O.slider.fillColor = C.blue; O.slider.strokeColor = C.blue;
-      O.slider.label = { strokeColor: C.fg };
+      // összefésülés, nem csere: a csúszka saját alapértékei (drawLabels:false, strokeWidth:3 stb.) maradjanak
+      const mergeInto = (o, k, v) => { o[k] = Object.assign({}, o[k], v); };
+      mergeInto(O.slider, "baseline", { strokeColor: C.muted }); mergeInto(O.slider, "highline", { strokeColor: C.blue });
+      mergeInto(O.slider, "ticks", { strokeColor: C.muted }); O.slider.fillColor = C.blue; O.slider.strokeColor = C.blue;
+      mergeInto(O.slider, "label", { strokeColor: C.fg });
+      // valódi mínuszjel (U+2212) a hu-HU számformázásban (csúszka- és tengelyfeliratok)
+      const GE = JXG.GeometryElement && JXG.GeometryElement.prototype;
+      if (GE && GE.formatNumberLocale && !GE._huMinus) {
+        const orig = GE.formatNumberLocale;
+        GE.formatNumberLocale = function (...a) { const r = orig.apply(this, a); return typeof r === "string" ? r.replace(/-/g, "\u2212") : r; };
+        GE._huMinus = true;
+      }
       O.board.intl = { enabled: true, locale: "hu-HU" }; // tizedesvessző a tengelyfeliratokon, csúszkákon
       O.board.showCopyright = false;
       O.board.showInfobox = false;

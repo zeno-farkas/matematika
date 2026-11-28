@@ -1,0 +1,568 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Függvényegyenletek az egész számokon</title>
+<link rel="stylesheet" href="../../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../vendor/jsxgraph/jsxgraph.css">
+<link rel="stylesheet" href="../../assets/css/main.css">
+<script defer src="../../vendor/katex/katex.min.js"></script>
+<script defer src="../../vendor/katex/contrib/auto-render.min.js"></script>
+<script defer src="../../vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../../curriculum/curriculum.js"></script>
+<script defer src="../../assets/js/app.js"></script>
+</head>
+<body data-lesson="7-algebra-08">
+<main class="lesson">
+
+<h1>Függvényegyenletek az egész számokon</h1>
+<p class="lead">Ha a függvény egész számokon van értelmezve, és egész értékeket vesz fel, akkor olyan eszközök is a kezünkbe kerülnek, amelyek a valós számokon hiányoznak: az indukció, a „két egész között nincs harmadik” típusú becslések, az oszthatóság és a prímszámok. Ebben a leckében ezeket az eszközöket rendszerezzük, és olimpiai feladatokon (IMO, ISL) gyakoroljuk a teljes, pontozásra kész megoldás leírását.</p>
+
+<h2>Miért érdekes?</h2>
+<p>Nézzünk meg négy kérdést. Mindegyikben egy egész számokon értelmezett függvényről van szó.</p>
+<ol>
+  <li>Van-e olyan $f\colon \N \to \N$ függvény, amelyre $f\bigl(f(n)\bigr) = n + 2025$ minden $n$-re? És ha $2025$ helyett $2026$ áll?</li>
+  <li>Melyek azok az $f\colon \N^+ \to \N^+$ függvények, amelyekre bármely $m$, $n$ esetén $f(m) + f(n)$ osztója $m + n$-nek?</li>
+  <li>Melyek azok az $f\colon \Z \to \Z$ függvények, amelyekre $f(m + n) = f(m) + f(n) + mn$?</li>
+  <li>Melyek azok az $f\colon \N^+ \to \N^+$ függvények, amelyekre $m^2 + f(n)$ osztója $m f(m) + n$-nek? (ISL 2013, N1)</li>
+</ol>
+<p>A valós számokon értelmezett egyenleteknél (a <a href="7-algebra-07.html">függvényegyenletek olimpiai szinten</a> leckében) a fő eszközök a helyettesítés, az injektivitás és a szürjektivitás, a monotonitás vagy a folytonosság voltak. Ezek itt is működnek, de az egész számok világában három új, nagyon erős fegyver is van:</p>
+<ul>
+  <li><strong>Diszkrétség:</strong> ha $a \lt b$ egészek, akkor $a + 1 \le b$. Ha két egész különbsége $1$-nél kisebb abszolút értékű, akkor egyenlők.</li>
+  <li><strong>Indukció:</strong> a $\N$ minden eleme elérhető $0$-ból (vagy $1$-ből) egyesével lépkedve, a $\Z$ minden eleme pedig mindkét irányban lépkedve.</li>
+  <li><strong>Oszthatóság:</strong> ha $d \mid N$ és $N \ne 0$, akkor $\abs{d} \le \abs{N}$. Ha egy rögzített egészt tetszőlegesen nagy számok osztanak, az csak a $0$ lehet. A prímszámok végtelen sokan vannak, és a kis Fermat-tétel szabályozza a hatványaik maradékát.</li>
+</ul>
+<p>A négy kérdés mindegyikére ebben a leckében válaszolunk. (Röviden: az első kérdésben a $2025$-ös változatnak nincs megoldása, a $2026$-osnak van; a második és a negyedik egyetlen megoldása az $f(n) = n$; a harmadikban $f(n) = cn + \frac{n(n-1)}{2}$ tetszőleges egész $c$-vel.)</p>
+
+<h2>Az alapvető eszközök</h2>
+<p>Jelölések, ahogy a <a href="../6/6-algebra-07.html">függvényegyenletek alapjai</a> leckében: $\N = \{0, 1, 2, \ldots\}$, $\N^+ = \{1, 2, 3, \ldots\}$. Egy függvényegyenlet megoldása mindig két részből áll: <strong>szükségesség</strong> (ha $f$ megoldás, akkor csak a felsorolt függvények valamelyike lehet) és <strong>elégségesség</strong> (a felsorolt függvények valóban megoldások).</p>
+
+<div class="box lemma" data-title="szigorúan növő függvény a pozitív egészeken">
+  <p>Ha $f\colon \N^+ \to \N^+$ szigorúan növő, akkor minden $m \gt n$ esetén $f(m) - f(n) \ge m - n$, és $f(n) \ge n$ minden $n$-re. Ha $a \lt b$ és $f(b) - f(a) = b - a$, akkor $f(k + 1) = f(k) + 1$ minden $a \le k \lt b$ esetén.</p>
+</div>
+<p>Ezt a segédtételt a <a href="../6/6-algebra-07.html">függvényegyenletek alapjai</a> leckében bizonyítottuk: minden lépés legalább $1$-gyel növel, és ha a lépések összege pontosan $b - a$, akkor mindegyik lépés pontosan $1$. Egy gyakran használt következménye:</p>
+
+<div class="box cor" data-title="beszorítás két fixpont közé">
+  <p>Ha $f\colon \N^+ \to \N^+$ szigorúan növő, és $f(a) = a$, $f(b) = b$ valamilyen $a \lt b$ esetén, akkor $f(k) = k$ minden $a \le k \le b$ esetén.</p>
+</div>
+<div class="box proof">
+  <p>$f(b) - f(a) = b - a$, tehát a segédtétel szerint minden lépés $+1$: $f(a + j) = a + j$ minden $0 \le j \le b - a$ esetén.</p>
+</div>
+
+<div class="box lemma" data-title="tetszőlegesen nagy osztó">
+  <p>Ha a $D$ egész számnak tetszőlegesen nagy pozitív osztói vannak (azaz minden $K$-hoz van $d \gt K$, amelyre $d \mid D$), akkor $D = 0$. Speciálisan: ha $D$ végtelen sok különböző prímmel osztható, akkor $D = 0$.</p>
+</div>
+<div class="box proof">
+  <p>Ha $D \ne 0$ volna, akkor minden pozitív osztójára $d \le \abs{D}$ teljesülne, tehát a $K = \abs{D}$-nél nagyobb osztó nem létezhetne. A második állítás következik az elsőből, hiszen végtelen sok különböző prím között tetszőlegesen nagy is van.</p>
+</div>
+
+<div class="box lemma" data-title="$f$ felcserélhető $f \circ f$-fel">
+  <p>Ha minden $n$-re $f\bigl(f(n)\bigr) = g(n)$, akkor minden $n$-re $f\bigl(g(n)\bigr) = g\bigl(f(n)\bigr)$.</p>
+</div>
+<div class="box proof">
+  <p>Az $f\bigl(f(f(n))\bigr)$ kifejezést kétféleképpen zárójelezzük: $f\bigl(\underbrace{f(f(n))}_{g(n)}\bigr) = f\bigl(g(n)\bigr)$, illetve $\underbrace{f\bigl(f(f(n))\bigr)}_{g \text{ az } f(n) \text{ helyen}} = g\bigl(f(n)\bigr)$.</p>
+</div>
+<p>Ez az egyszerű észrevétel az $f\bigl(f(n)\bigr)$ típusú egyenletek kulcsa. Például $f\bigl(f(n)\bigr) = 3n$ esetén $f(3n) = 3f(n)$, és $f\bigl(f(n)\bigr) = n + k$ esetén $f(n + k) = f(n) + k$: a függvény „együtt mozog” a $g$ transzformációval.</p>
+
+<div class="box note" data-title="egy klasszikus, amire építünk">
+  <p>A <a href="../6/6-algebra-07.html">függvényegyenletek alapjai</a> lecke feladataként már megoldottuk az <strong>IMO 1977/6</strong>-ot: ha $f\colon \N^+ \to \N^+$ és $f(n + 1) \gt f\bigl(f(n)\bigr)$ minden $n$-re, akkor $f(n) = n$. Ott az erősebb állítás („minden $n \ge k$ esetén $f(n) \ge k$”) indukciós bizonyítása volt a lényeg – ugyanezt a mintát látjuk majd a becslésekről szóló részben is: <em>alsó korlát indukcióval, aztán beszorítás</em>.</p>
+</div>
+
+<h2>Indukció és szigorú monotonitás</h2>
+<p>Ha $f$ szigorúan növő, és egész értékű, akkor nagyon kevés a mozgástere: ha egy szakaszon pontosan annyit nő, amennyi a szakasz hossza, akkor ott minden lépése $+1$. A módszer: néhány érték kiszámítása, egy „önhasonlósági” szabály (pl. $f(3n) = 3f(n)$), egy lépcső (pl. a $3$-hatványok), és a lépcsőfokok közötti szakaszok beszorítása.</p>
+
+<div class="box example" data-title="$f\bigl(f(n)\bigr) = 3n$, szigorúan növő $f$">
+  <p><strong>Feladat</strong> (klasszikus). Határozzuk meg az összes szigorúan növő $f\colon \N^+ \to \N^+$ függvényt, amelyre $f\bigl(f(n)\bigr) = 3n$ minden $n$-re.</p>
+  <p>A <a href="../6/6-algebra-07.html">függvényegyenletek alapjai</a> leckében ezt a feladatot már teljesen megoldottuk; itt csak a versenydolgozatba illő tömör vázát ismételjük, mert a következő szakaszban erre építünk, amikor a monotonitást elhagyjuk.</p>
+  <p><strong>(1) Kezdőértékek.</strong> Ha $f(1) = 1$, akkor $f\bigl(f(1)\bigr) = 1 \ne 3$. Tehát $f(1) \ge 2$, és a monotonitás miatt $3 = f\bigl(f(1)\bigr) \gt f(1)$. Így $f(1) = 2$ és $f(2) = 3$.</p>
+  <p><strong>(2) Önhasonlóság.</strong> A felcserélhetőségi segédtétel szerint $f(3n) = 3f(n)$. Indukcióval $f(3^k) = 2\cdot 3^k$, és ebből $f(2\cdot 3^k) = f\bigl(f(3^k)\bigr) = 3^{k+1}$ minden $k \in \N$ esetén.</p>
+  <p><strong>(3) Lapos ág.</strong> A $\intcc{3^k}{2\cdot 3^k}$ szakaszon $f$ pontosan annyit nő ($3^k$-t), amennyi a szakasz hossza, így a segédtétel szerint ott $f(n) = n + 3^k$.</p>
+  <p><strong>(4) Meredek ág.</strong> Ha $n = 2\cdot 3^k + j$ ($0 \le j \le 3^k$), akkor $f(n) = f\bigl(f(3^k + j)\bigr) = 3(3^k + j) = 3n - 3^{k+1}$.</p>
+  <p><strong>(5) Összegzés.</strong> Minden pozitív egész valamelyik szakaszba esik, tehát
+  $$f(n) = \begin{cases} n + 3^k, & 3^k \le n \le 2\cdot 3^k,\\ 3n - 3^{k+1}, & 2\cdot 3^k \le n \le 3^{k+1}. \end{cases}$$</p>
+  <p><strong>(6) Ellenőrzés.</strong> A két ág a közös végpontokban egyezik, mindkettőn nő a függvény, és mindkét ág értékei a másik ágra esnek, ahol a behelyettesítés $f\bigl(f(n)\bigr) = 3n$-et ad. <strong>Válasz:</strong> egyetlen megoldás van, a fenti függvény.</p>
+  <p><strong>Előre nézve.</strong> Legyen $n$ egy $3$-mal nem osztható szám. Ha $n = 1$ vagy $3^k \lt n \lt 2\cdot 3^k$ (a lapos ág belseje), akkor $f(n)$ sem osztható $3$-mal: $f(1) = 2$, illetve $k \ge 1$ esetén $n + 3^k \equiv n \pmod 3$. Ha viszont $2\cdot 3^k \le n \lt 3^{k+1}$ (meredek ág), akkor $f(n) = 3n - 3^{k+1}$ osztható $3$-mal. A $3$-mal nem osztható számok tehát két fajtára oszlanak. A következő szakaszban látjuk, hogy minden – nem csak a monoton – megoldás ilyen kettéosztásból, egy <em>párosításból</em> születik.</p>
+  <p><strong>Megjegyzés.</strong> Ha $\N$-en keressük a megoldást (a $0$ is az értelmezési tartomány része), akkor $f(0) = 0$: ha $f(0) = a \gt 0$ volna, akkor $f(a) \gt f(0) = a \gt 0$, pedig $f(a) = f\bigl(f(0)\bigr) = 0$. A pozitív egészeken pedig ugyanez a függvény adódik.</p>
+</div>
+
+<p>A monotonitás és az indukció együtt máskor is „kicsavarja” a függvényt. A következő klasszikus feladatban a monotonitás egy multiplikatív feltétellel találkozik.</p>
+
+<div class="box example" data-title="multiplikatív és szigorúan növő">
+  <p><strong>Feladat</strong> (klasszikus). Az $f\colon \N^+ \to \N^+$ függvény szigorúan növő, $f(2) = 2$, és bármely két relatív prím $m$, $n$ esetén $f(mn) = f(m)f(n)$. Bizonyítsuk be, hogy $f(n) = n$ minden $n$-re!</p>
+  <p><strong>Hogyan jöhetünk rá?</strong> A beszorítás miatt elég tetszőlegesen nagy fixpontokat találni: ha $f(a) = a$ és $f(b) = b$, akkor köztük minden fixpont. A $2$ fixpont, és $f(2m) = 2f(m)$ minden páratlan $m$-re, tehát egy páratlan fixpont kétszerese is fixpont. Ez egy „duplázó” indukció – csak el kell indítani, és ehhez $f(3)$ kell.</p>
+  <p><strong>(1) $f(1) = 1$.</strong> Az $1$ relatív prím önmagához, így $f(1) = f(1)^2$, azaz $f(1) = 1$.</p>
+  <p><strong>(2) $f(3) = 3$.</strong> A monotonitás miatt $f(3) \gt f(2) = 2$. Másrészt a relatív prím szorzatokra bontásokkal és a monotonitással
+  $$\begin{aligned} f(3)\,f(5) &= f(15) \lt f(18)\\ &= f(2)\,f(9) = 2f(9)\\ &\lt 2f(10) = 2f(2)\,f(5)\\ &= 4f(5). \end{aligned}$$
+  Osztva a pozitív $f(5)$-tel: $f(3) \lt 4$. Tehát $f(3) = 3$.</p>
+  <p><strong>(3) A duplázó lépés.</strong> Állítás: ha $N \ge 3$ és $f(k) = k$ minden $k \le N$ esetén, akkor $f(N + 1) = N + 1$. Legyen $M$ a legnagyobb páratlan szám, amely legfeljebb $N$; ekkor $M \ge 3$ és $M \ge N - 1$. Mivel $M$ páratlan, $\lnko(2;\,M) = 1$, tehát $f(2M) = f(2)\,f(M) = 2M$. A beszorítás szerint $f(k) = k$ minden $M \le k \le 2M$ esetén. Végül $2M \ge 2N - 2 \ge N + 1$, mert $N \ge 3$.</p>
+  <p><strong>(4) Összegzés.</strong> $f(1) = 1$, $f(2) = 2$, $f(3) = 3$, és a (3) lépés szerint indukcióval $f(n) = n$ minden $n$-re. (Az $f(n) = n$ nyilván teljesíti a feltételeket.)</p>
+  <p><strong>Mire figyeljünk?</strong> A (2) lépésben minden szorzatra bontásnál ellenőrizni kell a relatív prímséget: $15 = 3 \cdot 5$, $18 = 2\cdot 9$, $10 = 2 \cdot 5$ rendben van, de például $f(4) = f(2)^2$ <em>nem</em> következik a feltételből.</p>
+</div>
+
+<h2>Párosítási érv: $f\bigl(f(n)\bigr)$ típusú egyenletek</h2>
+<p>A <a href="../6/6-algebra-07.html">függvényegyenletek alapjai</a> lecke feladataként bebizonyítottuk az <strong>IMO 1987/4</strong> állítását: nincs olyan $f\colon \N \to \N$, amelyre $f\bigl(f(n)\bigr) = n + 1987$. A bizonyítás lényege egy párosítás volt: a „kimaradó” számok két egyforma nagyságú csoportra esnek, így számuk páros. Most megmutatjuk, hogy ez az érv pontosan megmondja, mikor van megoldás.</p>
+
+<div class="box thm" data-title="$f\bigl(f(n)\bigr) = n + k$ a természetes számokon">
+  <p>Legyen $k$ pozitív egész. Pontosan akkor létezik olyan $f\colon \N \to \N$ függvény, amelyre minden $n \in \N$ esetén
+  $$f\bigl(f(n)\bigr) = n + k,$$
+  ha $k$ páros.</p>
+</div>
+<div class="box proof">
+  <p><strong>Ha $k$ páros,</strong> akkor $f(n) = n + \frac k2$ megoldás: $f\bigl(f(n)\bigr) = n + \frac k2 + \frac k2 = n + k$.</p>
+  <p><strong>Ha van megoldás, akkor $k$ páros.</strong> Legyen $f$ megoldás. Ekkor $f$ injektív: $f(a) = f(b)$ esetén $a + k = f\bigl(f(a)\bigr) = f\bigl(f(b)\bigr) = b + k$. Jelölje $f(\N)$ az $f$ értékkészletét. Az egyenlet szerint $f\bigl(f(\N)\bigr) = \{k, k + 1, k + 2, \ldots\}$, és nyilván $f\bigl(f(\N)\bigr) \subseteq f(\N) \subseteq \N$. Legyen
+  $$A = \N \setminus f(\N), \qquad B = f(\N) \setminus f\bigl(f(\N)\bigr).$$
+  $A$ és $B$ diszjunkt, és egyesítésük $\N \setminus f\bigl(f(\N)\bigr) = \{0, 1, \ldots, k - 1\}$, tehát $\abs{A} + \abs{B} = k$. Megmutatjuk, hogy $f$ az $A$-t kölcsönösen egyértelműen $B$-re képezi.</p>
+  <ul>
+    <li><em>$f(A) \subseteq B$.</em> Ha $a \in A$, akkor $f(a) \in f(\N)$. Ha $f(a) \in f\bigl(f(\N)\bigr)$ volna, azaz $f(a) = f\bigl(f(m)\bigr)$, akkor az injektivitás miatt $a = f(m) \in f(\N)$ – ellentmondás.</li>
+    <li><em>$B$ minden eleme egy $A$-beli elem képe.</em> Ha $y \in B$, akkor $y = f(c)$ valamilyen $c$-vel. Ha $c \in f(\N)$ volna, akkor $y \in f\bigl(f(\N)\bigr)$ – ellentmondás. Tehát $c \in A$.</li>
+    <li><em>Injektív</em> az $A$-n is, hiszen az egész $\N$-en az.</li>
+  </ul>
+  <p>Így $f$ bijekció $A$ és $B$ között, $\abs{A} = \abs{B}$, és $k = 2\abs{A}$ páros.</p>
+</div>
+
+<figure class="svg">
+  <svg viewBox="0 0 520 160" role="img" aria-label="Az f(f(n)) = n + 4 egyenlet egy megoldása: a 0 és 2 az A halmazban, az 1 és 3 a B halmazban; f a 0-t az 1-be, a 2-t a 3-ba viszi.">
+    <defs>
+      <marker id="nyil-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M0,0 L10,5 L0,10 z" fill="var(--blue)"/>
+      </marker>
+      <marker id="nyil-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M0,0 L10,5 L0,10 z" fill="var(--fg-muted)"/>
+      </marker>
+    </defs>
+    <!-- számok 0..9 -->
+    <g font-size="16" text-anchor="middle" fill="currentColor">
+      <circle cx="40" cy="90" r="16" fill="none" stroke="var(--blue)" stroke-width="2.5"/>
+      <circle cx="90" cy="90" r="16" fill="none" stroke="var(--orange)" stroke-width="2.5"/>
+      <circle cx="140" cy="90" r="16" fill="none" stroke="var(--blue)" stroke-width="2.5"/>
+      <circle cx="190" cy="90" r="16" fill="none" stroke="var(--orange)" stroke-width="2.5"/>
+      <circle cx="240" cy="90" r="16" fill="none" stroke="var(--fg-muted)" stroke-width="1.5"/>
+      <circle cx="290" cy="90" r="16" fill="none" stroke="var(--fg-muted)" stroke-width="1.5"/>
+      <circle cx="340" cy="90" r="16" fill="none" stroke="var(--fg-muted)" stroke-width="1.5"/>
+      <circle cx="390" cy="90" r="16" fill="none" stroke="var(--fg-muted)" stroke-width="1.5"/>
+      <circle cx="440" cy="90" r="16" fill="none" stroke="var(--fg-muted)" stroke-width="1.5"/>
+      <text x="40" y="96">0</text><text x="90" y="96">1</text><text x="140" y="96">2</text><text x="190" y="96">3</text>
+      <text x="240" y="96">4</text><text x="290" y="96">5</text><text x="340" y="96">6</text><text x="390" y="96">7</text><text x="440" y="96">8</text>
+      <text x="485" y="96" fill="var(--fg-muted)">…</text>
+    </g>
+    <!-- f: A -> B -->
+    <path d="M44,73 Q65,48 86,73" fill="none" stroke="var(--blue)" stroke-width="2" marker-end="url(#nyil-a)"/>
+    <path d="M144,73 Q165,48 186,73" fill="none" stroke="var(--blue)" stroke-width="2" marker-end="url(#nyil-a)"/>
+    <!-- f: B -> f(f(N)) -->
+    <path d="M94,107 Q165,150 236,107" fill="none" stroke="var(--fg-muted)" stroke-width="1.5" marker-end="url(#nyil-m)"/>
+    <path d="M194,107 Q265,150 336,107" fill="none" stroke="var(--fg-muted)" stroke-width="1.5" marker-end="url(#nyil-m)"/>
+    <g font-size="17" fill="currentColor">
+      <text x="20" y="20" fill="var(--blue)">A = {0; 2}</text>
+      <text x="140" y="20" fill="var(--orange)">B = {1; 3}</text>
+      <text x="265" y="20" fill="var(--fg-muted)">f(f(ℕ)) = {4; 5; 6; …}</text>
+      <text x="65" y="52" text-anchor="middle" fill="var(--blue)" font-style="italic">f</text>
+      <text x="165" y="52" text-anchor="middle" fill="var(--blue)" font-style="italic">f</text>
+      <text x="165" y="150" text-anchor="middle" fill="var(--fg-muted)" font-style="italic">f</text>
+      <text x="265" y="150" text-anchor="middle" fill="var(--fg-muted)" font-style="italic">f</text>
+    </g>
+  </svg>
+  <figcaption>Az $f\bigl(f(n)\bigr) = n + 4$ egy megoldása: $f(4j) = 4j + 1$, $f(4j + 1) = 4j + 4$, $f(4j + 2) = 4j + 3$, $f(4j + 3) = 4j + 6$. A sosem felvett értékek $A = \{0;\,2\}$, a csak „egyszer elérhető” értékek $B = \{1;\,3\}$; $f$ az $A$-t párosítja a $B$-vel (kék nyilak), így $\abs{A} + \abs{B} = 4$ szükségképpen páros.</figcaption>
+</figure>
+
+<div class="box note" data-title="miért ennyire általános az érv?">
+  <p>A bizonyításban egyetlen dolgot használtunk: $f$ injektív, és $\N \setminus f\bigl(f(\N)\bigr)$ <em>véges, páratlan elemszámú</em>. Ugyanígy látható be például, hogy nincs olyan $f\colon \N^+ \to \N^+$, amelyre $f\bigl(f(n)\bigr) = n + 3$. Ha viszont a kimaradó halmaz végtelen (például $f\bigl(f(n)\bigr) = 3n$ esetén ez a $3$-mal nem osztható számok halmaza), a számlálás nem ad ellentmondást – ilyenkor, ahogy mindjárt látjuk, a párosítás éppen a megoldások <em>konstrukcióját</em> adja. (A $\Z$-n értelmezett $f\bigl(f(n)\bigr) = n + k$ egyenletet a 8. feladatban vizsgáljuk; ott nincs „kimaradó” halmaz, más érv kell.)</p>
+</div>
+
+<p>A párosítás nemcsak lehetetlenséget bizonyít: <em>leírja</em> a megoldásokat is. Nézzük meg, mi marad az $f\bigl(f(n)\bigr) = 3n$ egyenletből, ha a monotonitást elhagyjuk!</p>
+
+<div class="box example" data-title="$f\bigl(f(n)\bigr) = 3n$ összes megoldása">
+  <p><strong>Feladat.</strong> Írjuk le az összes $f\colon \N^+ \to \N^+$ függvényt, amelyre $f\bigl(f(n)\bigr) = 3n$ minden $n$-re (monotonitást nem kötünk ki)!</p>
+  <p><strong>Ötlet.</strong> Legyen $M$ a $3$-mal nem osztható pozitív egészek halmaza. Minden pozitív egész egyértelműen $3^a m$ alakú, ahol $a \in \N$ és $m \in M$. Mivel $f(3n) = 3f(n)$, elég ismerni $f$-et az $M$-en. Azt sejtjük, hogy $M$ elemei <em>párokba</em> rendeződnek: $u \mapsto v \mapsto 3u$.</p>
+  <p><strong>Szükségesség.</strong> $f$ injektív ($f(a) = f(b) \Rightarrow 3a = 3b$), és $f(3n) = 3f(n)$. Legyen $u \in M$, és írjuk fel $f(u) = 3^e w$ alakban ($w \in M$).</p>
+  <ul>
+    <li>Ha $e \ge 2$, akkor $3u = f\bigl(f(u)\bigr) = f(3^e w) = 3^e f(w)$, így $u = 3^{e-1} f(w)$ osztható $3$-mal – ellentmondás.</li>
+    <li>Ha $e = 1$, akkor $3u = f(3w) = 3f(w)$, tehát $f(w) = u$.</li>
+  </ul>
+  <p>Tehát minden $u \in M$ pontosan az egyik fajtához tartozik: <em>első tag</em>, ha $f(u) \in M$; <em>második tag</em>, ha $f(u) = 3w$, ahol $w \in M$ és $f(w) = u$. Ha $u$ első tag és $v = f(u)$, akkor $f(v) = 3u$, tehát $v$ második tag, és a párja $u$. Ha $v$ második tag $w$ párral, akkor $f(w) = v \in M$, tehát $w$ első tag, és $f(w) = v$. Az injektivitás miatt minden elem párja egyértelmű. Így $M$ diszjunkt $(u, v)$ rendezett párokra bomlik, amelyekre $f(u) = v$ és $f(v) = 3u$, és ebből
+  $$\begin{gathered} f(3^a u) = 3^a v, \qquad f(3^a v) = 3^{a+1} u\\ (a \in \N). \end{gathered}$$</p>
+  <p><strong>Elégségesség.</strong> Fordítva: ha $M$-et tetszőlegesen felosztjuk $(u, v)$ rendezett párokra, és $f$-et a fenti képletekkel definiáljuk, akkor $f$ jól definiált (minden szám egyértelműen $3^a m$ alakú, és $m$ pontosan egy párban szerepel), és
+  $$\begin{aligned} f\bigl(f(3^a u)\bigr) &= f(3^a v) = 3^{a+1} u,\\ f\bigl(f(3^a v)\bigr) &= f(3^{a+1} u) = 3^{a+1} v. \end{aligned}$$</p>
+  <p><strong>Válasz.</strong> A megoldások pontosan az $M$ rendezett párokra bontásainak felelnek meg – végtelen sok megoldás van. A szigorúan növő megoldás az a párosítás, amely minden $u \in M$, $3^k \lt u \lt 2\cdot 3^k$ elemet az $u + 3^k$ elemmel párosít (és az $1$-et a $2$-vel).</p>
+</div>
+
+<figure class="geo" data-bbox="-1.6,60,19.6,-27" data-ratio="0.95" data-keepaspect="false" data-axis="true" data-hint="Állítsd a p csúszkát (melyik párosítás), és az n csúszkával válassz egy számot!">
+  <script type="text/geo">
+    const yt = b.defaultAxes.y.defaultTicks, gen = yt.generateLabelText.bind(yt);
+    yt.generateLabelText = (t, z, v) => { const x = v ?? yt.getDistanceFromZero(z, t); return x < -1e-9 ? '' : gen(t, z, v); };
+    const xt = b.defaultAxes.x.defaultTicks, genx = xt.generateLabelText.bind(xt);
+    xt.generateLabelText = (t, z, v) => { const x = v ?? xt.getDistanceFromZero(z, t); return x < -1e-9 ? '' : genx(t, z, v); };
+    // n = 3^a * m, m nem osztható 3-mal; a párosítástól függően m első vagy második tag
+    const split = n => { let a = 0, m = n; while (m % 3 === 0) { m /= 3; a++; } return [a, m]; };
+    const info = (p, m) => {           // [első tag-e, pár]
+      if (p === 1) { let k = 1; while (3 * k <= m) k *= 3; return m < 2 * k ? [true, m + k] : [false, m - k]; }
+      if (p === 2) return m % 3 === 1 ? [true, m + 1] : [false, m - 1];
+      return m % 3 === 2 ? [true, m - 1] : [false, m + 1];
+    };
+    const F = (p, n) => { const [a, m] = split(n); const [first, q] = info(p, m); return first ? 3 ** a * q : 3 ** (a + 1) * q; };
+    const sp = b.create('slider', [[1, -9], [8, -9], [1, 1, 3]], {name: 'p', snapWidth: 1, precision: 0});
+    const sn = b.create('slider', [[1, -15.5], [8, -15.5], [1, 5, 18]], {name: 'n', snapWidth: 1, precision: 0});
+    const p = () => Math.round(sp.Value()), n = () => Math.round(sn.Value());
+    b.create('line', [[0, 0], [1, 1]], {strokeColor: C.muted, dash: 2, strokeWidth: 1, fixed: true, highlight: false});
+    for (let k = 1; k <= 18; k++) {
+      b.create('point', [k, () => F(p(), k)], {name: '', fixed: true, size: 3, highlight: false, showInfobox: false,
+        strokeColor: () => info(p(), split(k)[1])[0] ? C.blue : C.red,
+        fillColor: () => info(p(), split(k)[1])[0] ? C.blue : C.red});
+    }
+    b.create('point', [() => n(), () => F(p(), n())], {name: '', fixed: true, size: 6, fillColor: 'none', strokeColor: C.green, strokeWidth: 2, highlight: false, showInfobox: false});
+    const names = ['', 'p = 1: monoton (u ↔ u + 3^k)', 'p = 2: 3j+1 → 3j+2', 'p = 3: 3j+2 → 3j+1'];
+    b.create('text', [0.4, 55, () => names[p()]], {fontSize: 14, strokeColor: C.fg, fixed: true});
+    b.create('text', [0.4, -21.5, () => 'f(' + n() + ') = ' + F(p(), n()) + ',  f(' + F(p(), n()) + ') = ' + F(p(), F(p(), n())) + ' = 3·' + n()], {fontSize: 14, strokeColor: C.green, fixed: true});
+  </script>
+  <figcaption>Az $f\bigl(f(n)\bigr) = 3n$ három különböző megoldásának pontjai $n = 1, \ldots, 18$ esetén. Kék: $3^a u$ alakú szám (első tag többszöröse), piros: $3^a v$ alakú (második tag többszöröse). A három közül csak a $p = 1$ párosítás ad szigorúan növő függvényt; a $p = 2$ esetén már $f(4) = 5 \lt 6 = f(3)$.</figcaption>
+</figure>
+
+<div class="box method" data-title="$f\bigl(f(n)\bigr) = g(n)$ típusú egyenletek">
+  <ul>
+    <li>Az egyenletből rendszerint azonnal következik az injektivitás (ha $g$ injektív).</li>
+    <li>Írd fel a felcserélhetőséget: $f\bigl(g(n)\bigr) = g\bigl(f(n)\bigr)$. Ebből $f(n + k) = f(n) + k$, $f(3n) = 3f(n)$ stb.</li>
+    <li>Nézd meg a $g$ „pályáit” ($n, g(n), g(g(n)), \ldots$): $f$ pályát pályára képez, és kétszer alkalmazva egy lépéssel előre visz. A pályák (vagy a „kimaradó” elemek) <em>párokba</em> rendeződnek.</li>
+    <li>Lehetetlenségnél: páratlan sok elemet kellene párosítani. Konstrukciónál: adj meg egy párosítást, és ellenőrizd mindkét fajta elemre.</li>
+  </ul>
+</div>
+
+<h2>Oszthatósági függvényegyenletek</h2>
+<p>Ha a feltétel oszthatóság ($f(m) + f(n) \mid m + n$, $f(n)^p \equiv n \pmod{f(p)}$ stb.), akkor a megszokott helyettesítések mellett két új ötlet működik.</p>
+<ul>
+  <li><strong>Prímhelyek.</strong> Ha egy prím $p$ szerepel a feltételben (vagy $p$-t, $p - 1$-et helyettesítünk), akkor $f(p)$ csak $p$ kevés osztója közül kerülhet ki. Így végtelen sok „ismert” helyet kapunk.</li>
+  <li><strong>Végtelen sok jó hely ⇒ képlet.</strong> Ha végtelen sok $m$-re ismerjük $f(m)$-et, akkor egy rögzített $n$-re a feltétel egy olyan oszthatóságot ad, amelyben az osztó tetszőlegesen nagy, az osztandó viszont csak $n$-től függ – ez az osztandót $0$-ra kényszeríti.</li>
+</ul>
+
+<div class="box example" data-title="$f(m) + f(n) \mid m + n$">
+  <p><strong>Feladat</strong> (klasszikus). Határozzuk meg az összes $f\colon \N^+ \to \N^+$ függvényt, amelyre bármely $m$, $n$ pozitív egészek esetén $f(m) + f(n) \mid m + n$.</p>
+  <p><strong>(1) Felső korlát.</strong> $m = n$: $2f(n) \mid 2n$, tehát $f(n) \mid n$, és így $f(n) \le n$. Speciálisan $f(1) = 1$.</p>
+  <p><strong>(2) Prímhelyek.</strong> Legyen $p$ prím, $m = p - 1$, $n = 1$ (ha $p = 2$, akkor $m = 1$, ami szintén megengedett): $f(p - 1) + 1 \mid p$. Mivel $f(p - 1) + 1 \ge 2$, és $p$ osztói csak $1$ és $p$, ezért $f(p - 1) + 1 = p$, azaz $f(p - 1) = p - 1$.</p>
+  <p><strong>(3) Végtelen sok fixpont.</strong> Mivel végtelen sok prím van, végtelen sok $m$-re $f(m) = m$. Rögzítsünk egy tetszőleges $n$-et, és legyen $m$ ilyen fixpont. Ekkor $m + f(n) \mid m + n$, és így
+  $$\begin{aligned} m + f(n) &\mid (m + n) - \bigl(m + f(n)\bigr)\\ &= n - f(n). \end{aligned}$$
+  Itt $n - f(n) \ge 0$ rögzített szám, az osztó pedig tetszőlegesen nagy lehet. A „tetszőlegesen nagy osztó” segédtétel szerint $n - f(n) = 0$.</p>
+  <p><strong>(4) Ellenőrzés.</strong> $f(n) = n$ esetén $m + n \mid m + n$. ✓</p>
+  <p><strong>Válasz.</strong> $f(n) = n$.</p>
+</div>
+
+<p>A következő feladatban a prímhelyeket a <a href="../6/6-szamelmelet-02.html">kis Fermat-tétel</a> „kapcsolja össze” a többi hellyel: ha $f(q) = q$ egy prímre, akkor $f(n)^q \equiv f(n) \pmod q$ miatt $f(n) \equiv n \pmod q$ minden $n$-re.</p>
+
+<div class="box example" data-title="Fermat a prímhelyeken">
+  <p><strong>Feladat</strong> (klasszikus TST-feladat). Határozzuk meg az összes $f\colon \N^+ \to \N^+$ függvényt, amelyre minden $n$ pozitív egészre és minden $p$ prímre
+  $$f(n)^p \equiv n \pmod{f(p)}.$$</p>
+  <p><strong>Hogyan jöhetünk rá?</strong> A modulusban $f(p)$ áll, tehát először $f(p)$-t érdemes meghatározni – ehhez $n = p$ a természetes választás. Utána a kis Fermat-tétel a $p$ kitevőt „eltünteti”.</p>
+  <p><strong>(1) $f(p) \in \{1;\,p\}$.</strong> $n = p$: $f(p)^p \equiv p \pmod{f(p)}$. A bal oldal osztható $f(p)$-vel, tehát $f(p) \mid p$, így $f(p) = 1$ vagy $f(p) = p$.</p>
+  <p>Legyen $S$ azoknak a $q$ prímeknek a halmaza, amelyekre $f(q) = q$.</p>
+  <p><strong>(2) Ha $q \in S$, akkor $f(n) \equiv n \pmod q$ minden $n$-re.</strong> A feltétel $p = q$-val: $f(n)^q \equiv n \pmod q$, a kis Fermat-tétel szerint $f(n)^q \equiv f(n) \pmod q$, tehát $f(n) \equiv n \pmod q$.</p>
+  <p><strong>(3) Esetek.</strong></p>
+  <ul>
+    <li><em>$S$ üres.</em> Ekkor $f(p) = 1$ minden prímre, a modulus $1$, a feltétel mindig teljesül. Megoldás: minden olyan $f$, amelyre $f(p) = 1$ minden $p$ prímre (a többi helyen $f$ tetszőleges).</li>
+    <li><em>$S$ végtelen.</em> Rögzített $n$-re $f(n) - n$ osztható $S$ minden elemével, azaz végtelen sok prímmel – a segédtétel szerint $f(n) = n$.</li>
+    <li><em>$S$ véges, nem üres.</em> Ha $p \notin S$ prím, akkor $f(p) = 1$, és (2) szerint $1 = f(p) \equiv p \pmod q$ minden $q \in S$-re. Tegyük fel, hogy $S$-ben van egy páratlan $q$. Legyen $P$ az $S$ elemeinek szorzata, és $N = P - 1 \ge q - 1 \ge 2$. $N$ egyik prímosztója sem eleme $S$-nek (ha egy $s \in S$ osztaná $N$-et, akkor $P - N = 1$-et is osztaná), tehát $N$ minden prímtényezője $\equiv 1 \pmod q$, így $N \equiv 1 \pmod q$. Másrészt $q \mid P$ miatt $N \equiv -1 \pmod q$. Tehát $q \mid 2$, ami páratlan $q$-ra lehetetlen. Így $S = \{2\}$: $f(2) = 2$, minden páratlan $p$ prímre $f(p) = 1$, és (2) szerint $f(n) \equiv n \pmod 2$ minden $n$-re.</li>
+  </ul>
+  <p><strong>(4) Ellenőrzés.</strong></p>
+  <ul>
+    <li>$f(n) = n$: $n^p \equiv n \pmod p$ a kis Fermat-tétel. ✓</li>
+    <li>$f(p) = 1$ minden prímre: a modulus $1$. ✓</li>
+    <li>$f(2) = 2$, $f(p) = 1$ páratlan prímre, $f(n) \equiv n \pmod 2$: páratlan $p$-re a modulus $1$; $p = 2$-re $f(n)^2 \equiv f(n) \equiv n \pmod 2$, hiszen egy szám és a négyzete azonos paritású. ✓</li>
+  </ul>
+  <p><strong>Válasz.</strong> Három család: (a) $f(n) = n$; (b) $f(p) = 1$ minden prímre, máshol tetszőleges; (c) $f(2) = 2$, $f(p) = 1$ minden páratlan prímre, és $f(n) \equiv n \pmod 2$ minden $n$-re.</p>
+  <p><strong>Mire figyeljünk?</strong> A „furcsa” (b) és (c) családot könnyű elfelejteni – pedig ezek is megoldások. Az esetszétválasztás ($S$ üres, véges, végtelen) teszi teljessé a megoldást.</p>
+</div>
+
+<div class="box warn" data-title="az oszthatóság és a nulla">
+  <p>A $d \mid N \Rightarrow d \le N$ következtetés csak $N \gt 0$ esetén igaz! Minden szám osztója a $0$-nak. Ezért az <a href="#example-4">$f(m) + f(n) \mid m + n$ példa</a> (3) lépésében nem azt mondtuk, hogy „$m + f(n) \le n - f(n)$, ellentmondás”, hanem azt, hogy a nemnegatív $n - f(n)$ csak $0$ lehet. Ha az osztandó előjele nem ismert, abszolút értékkel dolgozz: $d \mid N$, $N \ne 0 \Rightarrow \abs{d} \le \abs{N}$.</p>
+</div>
+
+<h2>Cauchy-szerű egyenletek az egészeken</h2>
+<p>A $\Z$-n értelmezett additív függvényekről ($g(m + n) = g(m) + g(n)$) a <a href="../6/6-algebra-07.html">függvényegyenletek alapjai</a> leckében láttuk, hogy $g(n) = g(1)\cdot n$: itt nincs szükség monotonitásra vagy folytonosságra, mert az egészek mind elérhetők az $1$-ből összeadással és kivonással. A rokon egyenleteket kétféleképpen kezelhetjük: <em>rekurzióval</em> ($n = 1$ helyettesítés, indukció mindkét irányban), vagy egy <em>alkalmas eltolással</em> visszavezetjük a Cauchy-egyenletre. Ugyanezt a két módszert a függvényegyenletek alapjai <a href="../6/6-algebra-07.html#example-2">2. példájában</a> már láttuk; itt az új elem, hogy a részmegoldásnak egész értékűnek kell lennie (lásd a példa utáni figyelmeztetést).</p>
+
+<div class="box example" data-title="$f(m + n) = f(m) + f(n) + mn$">
+  <p><strong>Feladat.</strong> Határozzuk meg az összes $f\colon \Z \to \Z$ függvényt, amelyre minden $m$, $n$ egész esetén
+  $$f(m + n) = f(m) + f(n) + mn.$$</p>
+  <p><strong>1. út: rekurzió.</strong> $m = n = 0$: $f(0) = 2f(0)$, azaz $f(0) = 0$. Legyen $c = f(1)$. Az $n = 1$ helyettesítéssel $f(m + 1) = f(m) + c + m$. Indukcióval $m \ge 0$-ra
+  $$f(m) = cm + \frac{m(m-1)}{2}:$$
+  $m = 0$-ra igaz, és ha $m$-re igaz, akkor $f(m + 1) = cm + \frac{m(m-1)}{2} + c + m = c(m+1) + \frac{(m+1)m}{2}$. A negatív számokra az $n = -m$ helyettesítés: $0 = f(0) = f(m) + f(-m) - m^2$, így $m \ge 0$-ra
+  $$\begin{aligned} f(-m) &= m^2 - cm - \frac{m(m-1)}{2}\\ &= c(-m) + \frac{(-m)(-m-1)}{2}, \end{aligned}$$
+  vagyis ugyanaz a képlet érvényes.</p>
+  <p><strong>2. út: eltolás.</strong> Keressünk egy egyszerű „részmegoldást”! Az $mn$ tag az $(m + n)^2 = m^2 + 2mn + n^2$ azonosságra emlékeztet, ezért kínálkozik az $n^2/2$ levonása – de ez nem mindig egész. Az egész értékű $h(n) = n(n-1)/2$ is jó, mert
+  $$h(m + n) - h(m) - h(n) = mn.$$
+  Ezért $g = f - h$ egész értékű és additív: $g(m + n) = g(m) + g(n)$. Így $g(n) = cn$, és $f(n) = cn + \frac{n(n-1)}{2}$.</p>
+  <p><strong>Ellenőrzés.</strong> $h$ fenti tulajdonsága miatt $f(m + n) - f(m) - f(n) = c(m + n - m - n) + mn = mn$. ✓ Minden $c \in \Z$ esetén $f$ egész értékű, mert $n(n-1)$ két szomszédos egész szorzata, tehát páros.</p>
+  <p><strong>Válasz.</strong> $f(n) = cn + \frac{n(n-1)}{2}$, ahol $c$ tetszőleges egész.</p>
+</div>
+
+<figure class="geo small" data-bbox="-7.5,42,7.5,-26" data-ratio="0.9" data-keepaspect="false" data-axis="true" data-hint="Állítsd a c, m, n csúszkákat!">
+  <script type="text/geo">
+    const yt = b.defaultAxes.y.defaultTicks, gen = yt.generateLabelText.bind(yt);
+    yt.generateLabelText = (t, z, v) => { const x = v ?? yt.getDistanceFromZero(z, t); return x < -9 ? '' : gen(t, z, v); };
+    const sc = b.create('slider', [[-6, -12], [1, -12], [-3, 1, 3]], {name: 'c', snapWidth: 1, precision: 0});
+    const sm = b.create('slider', [[-6, -16.5], [1, -16.5], [-3, 2, 3]], {name: 'm', snapWidth: 1, precision: 0});
+    const sn = b.create('slider', [[-6, -21], [1, -21], [-3, -1, 3]], {name: 'n', snapWidth: 1, precision: 0});
+    const c = () => Math.round(sc.Value()), m = () => Math.round(sm.Value()), n = () => Math.round(sn.Value());
+    const f = k => c() * k + k * (k - 1) / 2;
+    b.create('functiongraph', [x => c() * x + x * (x - 1) / 2, -6.3, 6.3], {strokeColor: C.muted, strokeWidth: 1, dash: 2, highlight: false});
+    for (let k = -6; k <= 6; k++) b.create('point', [k, () => f(k)], {name: '', fixed: true, size: 2, color: C.fg, highlight: false, showInfobox: false});
+    b.create('point', [() => m(), () => f(m())], {name: '', fixed: true, size: 5, color: C.blue, highlight: false, showInfobox: false});
+    b.create('point', [() => n(), () => f(n())], {name: '', fixed: true, size: 5, color: C.orange, highlight: false, showInfobox: false});
+    b.create('point', [() => m() + n(), () => f(m() + n())], {name: '', fixed: true, size: 6, fillColor: 'none', strokeColor: C.green, strokeWidth: 2, highlight: false, showInfobox: false});
+    const s = v => v < 0 ? '(−' + (-v) + ')' : String(v), t = v => v < 0 ? '−' + (-v) : String(v);
+    b.create('text', [-7, 38, () => 'f(m)+f(n)+mn = ' + t(f(m())) + ' + ' + s(f(n())) + ' + ' + s(m() * n())], {fontSize: 13, strokeColor: C.fg, fixed: true});
+    b.create('text', [-7, 33, () => '= ' + t(f(m()) + f(n()) + m() * n()) + ' = f(' + t(m() + n()) + ')'], {fontSize: 13, strokeColor: C.green, fixed: true});
+  </script>
+  <figcaption>Az $f(n) = cn + \frac{n(n-1)}{2}$ megoldás értékei $-6 \le n \le 6$ esetén (a szaggatott görbe csak szemléltetés). Kék: $f(m)$, narancs: $f(n)$, zöld karika: $f(m + n)$ – a felirat mutatja, hogy $f(m) + f(n) + mn$ mindig $f(m + n)$.</figcaption>
+</figure>
+
+<div class="box warn" data-title="az eltolásnak is egésznek kell lennie">
+  <p>Ha $g(n) = f(n) - n^2/2$-t írtunk volna, $g$ nem lenne egész értékű, és a $\Z \to \Z$ additív függvényekre vonatkozó állítást nem alkalmazhatnánk szó szerint (bár $\Z \to \Q$ additív függvényekre is igaz). Mindig olyan részmegoldást keress, amely a megadott értékkészletben marad – vagy mondd ki pontosan, milyen halmazba képez a $g$ segédfüggvény.</p>
+</div>
+
+<div class="box example" data-title="IMO 2019/1">
+  <p><strong>Feladat</strong> (IMO 2019, 1. feladat). Határozzuk meg az összes $f\colon \Z \to \Z$ függvényt, amelyre minden $a$, $b$ egész esetén
+  $$f(2a) + 2f(b) = f\bigl(f(a + b)\bigr).$$</p>
+  <p><strong>Hogyan jöhetünk rá?</strong> A jobb oldal csak $a + b$-től függ. Ha a bal oldalon „átpakoljuk” az $a$ és $b$ közötti egységeket, a jobb oldal nem változik – ebből a szomszédos értékek különbségére kapunk információt. A kellemetlen $f\bigl(f(\ldots)\bigr)$-t pedig egy speciális helyettesítéssel tüntetjük el.</p>
+  <p>Jelölje $P(a, b)$ az egyenletet az $(a, b)$ helyen.</p>
+  <p><strong>(1) A dupla $f$ eltüntetése.</strong> $P(0, b)$: $f\bigl(f(b)\bigr) = f(0) + 2f(b)$ minden $b$-re. Ezt a $b \to a + b$ helyen használva $P(a, b)$ így írható:
+  $$f(2a) + 2f(b) = f(0) + 2f(a + b). \tag{$*$}$$</p>
+  <p><strong>(2) Állandó különbség.</strong> $(*)$ az $a = 1$, $b = n$ helyen, azaz $P(1, n)$:
+  $$f(n + 1) - f(n) = \frac{f(2) - f(0)}{2} =: d$$
+  minden $n \in \Z$ esetén. A bal oldal egész, tehát $d$ is. Mindkét irányú indukcióval $f(n) = dn + c$, ahol $c = f(0)$.</p>
+  <p><strong>(3) Az együtthatók.</strong> Visszahelyettesítve, $s = a + b$ jelöléssel:
+  $$\begin{aligned} f(2a) + 2f(b) &= 2ds + 3c,\\ f\bigl(f(s)\bigr) &= d^2 s + dc + c. \end{aligned}$$
+  Ennek minden $s$-re (minden $a$, $b$-re) teljesülnie kell. $s = 0$: $3c = dc + c$; $s = 1$: $2d + 3c = d^2 + dc + c$; a kettő különbsége $2d = d^2$, tehát $d = 0$ vagy $d = 2$. Ha $d = 0$, akkor $3c = c$, így $c = 0$. Ha $d = 2$, akkor $3c = 3c$, tehát $c$ tetszőleges.</p>
+  <p><strong>(4) Ellenőrzés.</strong> $f \equiv 0$ nyilván jó. $f(n) = 2n + c$ esetén a bal oldal $4a + c + 4b + 2c = 4(a + b) + 3c$, a jobb oldal $2\bigl(2(a + b) + c\bigr) + c = 4(a + b) + 3c$. ✓</p>
+  <p><strong>Válasz.</strong> $f(n) = 0$ minden $n$-re, vagy $f(n) = 2n + c$ valamely $c$ egész számmal.</p>
+  <p><strong>Mire figyeljünk?</strong> A (2) lépés <em>szükséges</em> feltételt ad; a $d$ és $c$ értékét a visszahelyettesítés szűkíti. A $d = 0$ ágon kapott $f \equiv 0$ megoldást könnyű elfelejteni.</p>
+</div>
+
+<h2>Becslés és növekedés</h2>
+<p>Az egész értékű függvényeknél a becslések gyakran „összeroppannak” egyenlőséggé. A leggyakoribb minták:</p>
+<ul>
+  <li><strong>Osztó és osztandó.</strong> Ha $d \mid N$ és $0 \lt N$, akkor $d \le N$; ha még $N \lt 2d$ is, akkor $N = d$.</li>
+  <li><strong>Szomszédos egészek.</strong> Ha $\abs{x - y} \lt 1$ egészekre, akkor $x = y$; ha $\abs{x - y} \lt 2$ és $x \ne y$, akkor $x - y = \pm 1$.</li>
+  <li><strong>Alsó korlát indukcióval.</strong> Mint az IMO 1977/6-ban: ha a kisebb értékek már „foglaltak”, akkor $f(n) \ge n$, és a feltétel egyenlőséget kényszerít ki.</li>
+  <li><strong>Növekedési ellentmondás.</strong> Ha $f$ korlátos (például periodikus), de a feltétel tetszőlegesen nagy értékeket követel, ellentmondásra jutunk nagy $n$-re.</li>
+</ul>
+
+<div class="box example" data-title="ISL 2013, N1">
+  <p><strong>Feladat</strong> (ISL 2013, N1). Határozzuk meg az összes $f\colon \N^+ \to \N^+$ függvényt, amelyre bármely $m$, $n$ pozitív egészek esetén
+  $$m^2 + f(n) \mid m f(m) + n.$$</p>
+  <p><strong>Hogyan jöhetünk rá?</strong> Az osztó $m^2$-tel nő, az osztandó csak $m f(m)$-mel. Rögzített kis $m$ felső korlátot ad $f(n)$-re, az $m = n$ helyettesítés pedig alsót.</p>
+  <p><strong>(1) $f(2) = 2$.</strong> $m = n = 2$: $4 + f(2) \mid 2f(2) + 2$. Az osztandó pozitív és kisebb, mint az osztó kétszerese: $2f(2) + 2 \lt 2\bigl(4 + f(2)\bigr)$. Tehát a hányados $1$: $2f(2) + 2 = 4 + f(2)$, azaz $f(2) = 2$.</p>
+  <p><strong>(2) Felső korlát.</strong> $m = 2$: $4 + f(n) \mid 4 + n$, és mivel $4 + n \gt 0$, ezért $4 + f(n) \le 4 + n$, azaz $f(n) \le n$.</p>
+  <p><strong>(3) Alsó korlát.</strong> $m = n$: $n^2 + f(n) \mid n f(n) + n$, tehát $n^2 + f(n) \le n f(n) + n$, átrendezve
+  $$(n - 1)\bigl(n - f(n)\bigr) \le 0.$$
+  Ha $n \ge 2$, ebből $f(n) \ge n$. A (2) lépéssel együtt $f(n) = n$ minden $n \ge 2$-re; $n = 1$-re a (2) lépés $f(1) \le 1$-et, azaz $f(1) = 1$-et adja.</p>
+  <p><strong>(4) Ellenőrzés.</strong> $m^2 + n \mid m^2 + n$. ✓ <strong>Válasz:</strong> $f(n) = n$.</p>
+</div>
+
+<p>A következő IMO-feladatban mindhárom becslési minta előkerül: a szomszédos egészek elve, a periodikus (tehát korlátos) függvény ellentmondása nagy argumentumra, és egy $\pm 1$-es lépésekből álló injektív sorozat merevsége.</p>
+
+<div class="box example" data-title="IMO 2009/5">
+  <p><strong>Feladat</strong> (IMO 2009, 5. feladat). Határozzuk meg az összes $f\colon \N^+ \to \N^+$ függvényt, amelyre bármely $a$, $b$ pozitív egészek esetén létezik olyan (nem elfajuló) háromszög, amelynek oldalai
+  $$a, \quad f(b), \quad f\bigl(b + f(a) - 1\bigr).$$</p>
+  <p>A nem elfajuló háromszög feltétele: bármely oldal kisebb a másik kettő összegénél.</p>
+  <p><strong>(1) $f(1) = 1$.</strong> $a = 1$: az $1$, $f(b)$, $f\bigl(b + f(1) - 1\bigr)$ oldalakra $f(b) \lt 1 + f\bigl(b + f(1) - 1\bigr)$ és fordítva, tehát a két egész különbsége $1$-nél kisebb abszolút értékű, így egyenlők. Legyen $t = f(1) - 1$; ekkor $f(b + t) = f(b)$ minden $b$-re. Ha $t \ge 1$ volna, $f$ periodikus lenne, tehát csak az $f(1), \ldots, f(t)$ értékeket venné fel; legyen ezek maximuma $K$. Az $a = 2K$ választással a $2K \lt f(b) + f\bigl(b + f(a) - 1\bigr) \le 2K$ ellentmondásra jutunk. Tehát $t = 0$, $f(1) = 1$.</p>
+  <p><strong>(2) $f$ involúció.</strong> $b = 1$: az $a$, $1$, $f\bigl(f(a)\bigr)$ oldalakra ugyanígy $f\bigl(f(a)\bigr) = a$. Ebből $f$ bijekció: injektív, mert $f(x) = f(y) \Rightarrow x = f\bigl(f(x)\bigr) = f\bigl(f(y)\bigr) = y$, és szürjektív, mert $a = f\bigl(f(a)\bigr)$.</p>
+  <p><strong>(3) $\pm 1$-es lépések.</strong> Legyen $z = f(2)$. Mivel $f(1) = 1$ és $f$ injektív, $z \ge 2$. $a = 2$: a $2$, $f(b)$, $f(b + z - 1)$ oldalakra $\abs{f(b + z - 1) - f(b)} \lt 2$, és a két érték különböző (injektivitás, $z - 1 \ge 1$), tehát
+  $$f(b + z - 1) = f(b) \pm 1 \quad \text{minden } b\text{-re.}$$</p>
+  <p><strong>(4) A lépések mind felfelé mennek.</strong> Legyen $x_k = f\bigl(1 + k(z - 1)\bigr)$, $k = 0, 1, 2, \ldots$ Ekkor $x_0 = 1$, a szomszédos tagok különbsége $\pm 1$, és a tagok páronként különbözők (injektivitás). Indukcióval $x_k = k + 1$: $x_1 \in \{0;\,2\}$, de $0$ nem érték, így $x_1 = 2$; ha $x_{k-1} = k$ és $x_k = k + 1$, akkor $x_{k+1} \in \{k;\,k + 2\}$, és a $k$ már foglalt, így $x_{k+1} = k + 2$.</p>
+  <p><strong>(5) $z = 2$.</strong> A $k = z - 1$ esetben $f\bigl(1 + (z - 1)^2\bigr) = z = f(2)$, az injektivitás miatt $1 + (z - 1)^2 = 2$, azaz $z = 2$. Ekkor (4) szerint $f(1 + k) = k + 1$ minden $k \ge 0$-ra: $f(n) = n$.</p>
+  <p><strong>(6) Ellenőrzés.</strong> Az $a$, $b$, $a + b - 1$ oldalakra $a + b \gt a + b - 1$, $a + (a + b - 1) \gt b$ és $b + (a + b - 1) \gt a$, mert $a, b \ge 1$. ✓ <strong>Válasz:</strong> $f(n) = n$.</p>
+</div>
+
+<details class="more"><summary>Kitekintés: miért a $\pm 1$-es séta?</summary>
+  <p>A (4) lépés egy általános, máskor is hasznos megfigyelés: egy egész számokból álló sorozat, amelynek szomszédos tagjai $1$-gyel térnek el, és amely sosem veszi fel kétszer ugyanazt az értéket, szükségképpen <em>monoton</em> (ha egyszer felfelé, aztán lefelé lépne, visszajutna egy korábbi értékre). Ha ráadásul alulról korlátos és a legkisebb lehetséges értékről indul, akkor csak felfelé mehet.</p>
+</details>
+
+<h2>A megoldás leírása teljes pontért</h2>
+<div class="box method" data-title="ellenőrző lista egész számokon értelmezett függvényegyenletekhez">
+  <ol>
+    <li><strong>A válasz kimondása az elején.</strong> „A megoldások: $f(n) = n$, valamint …” – a javító így tudja, mit kell bizonyítanod.</li>
+    <li><strong>Jelölt helyettesítések.</strong> Minden lépésnél írd ki, mit helyettesítettél: „$P(m, n)$ jelöli az állítást; $P(2, n)$-ből …”. Ellenőrizd, hogy a helyettesített érték benne van-e az értelmezési tartományban ($\N^+$-on nincs $0$, nincs $p - 1 = 0$).</li>
+    <li><strong>Indukció kimondva.</strong> Írd le pontosan az indukciós állítást (gyakran erősebbet, mint amit végül használsz), a kezdőlépést és a lépést. „És így tovább” nem bizonyítás.</li>
+    <li><strong>Esetszétválasztás teljessége.</strong> Az oszthatósági feladatokban a kis osztók ($f(p) = 1$) adják a „furcsa” megoldásokat – ne dobd el őket indoklás nélkül.</li>
+    <li><strong>Végtelen sok hely.</strong> Ha azt használod, hogy végtelen sok jó $m$ van, mondd meg, miért (pl. végtelen sok prím van), és hogy melyik segédtétel teszi a különbséget $0$-vá.</li>
+    <li><strong>Ellenőrzés.</strong> Minden kapott függvényt helyettesíts vissza – a hiánya versenyen tipikusan pontlevonás, és ha egy család „gyanúsan” bő, gyakran épp ott derül ki hiba.</li>
+  </ol>
+</div>
+
+<h2>Gyakori hibák</h2>
+<div class="box warn" data-title="kis esetekből sejtett képlet bizonyítás nélkül">
+  <p>„$f(1) = 1$, $f(2) = 2$, $f(3) = 3$, tehát $f(n) = n$” – ez sejtés, nem bizonyítás. A multiplikatív példában épp az volt a munka, hogy a sejtést duplázó indukcióval minden számra kiterjesszük.</p>
+</div>
+<div class="box warn" data-title="a monoton megoldás nem az összes megoldás">
+  <p>Az $f\bigl(f(n)\bigr) = 3n$ egyenletnek egyetlen <em>szigorúan növő</em> megoldása van, de összesen végtelen sok megoldása. Ha a feladat nem mondja ki a monotonitást, nem szabad feltenni.</p>
+</div>
+<div class="box warn" data-title="véges sok modulus nem elég">
+  <p>Ha $f(n) \equiv n \pmod q$ csak véges sok $q$-ra ismert, abból <em>nem</em> következik, hogy $f(n) = n$ (lásd a Fermat-példa (c) családját, ahol csak $\pmod 2$ teljesül). Végtelen sok (vagy tetszőlegesen nagy) modulus kell.</p>
+</div>
+<div class="box warn" data-title="a párosítási érv feltételei">
+  <p>A párosításhoz kell az injektivitás (különben két elem ugyanarra képeződhetne), és kell, hogy a kimaradó halmaz véges legyen – végtelen halmaznál a „páros elemszám” értelmetlen.</p>
+</div>
+
+<h2>Feladatok</h2>
+
+<div class="exercise" data-difficulty="1">
+  <p>Az $f\colon \N^+ \to \N^+$ szigorúan növő függvényre $f\bigl(f(n)\bigr) = 3n$ minden $n$-re. Melyik $n$-re lesz $f(n) = 2026$?</p>
+  <div class="check" data-answer="1297" data-label="$n =$"></div>
+  <details class="hint"><p>Milyen értékeket vesz fel $f$ a lapos ágon ($3^k \le n \le 2\cdot 3^k$), és milyeneket a meredek ágon ($2\cdot 3^k \le n \le 3^{k+1}$)?</p></details>
+  <details class="solution">
+    <p><strong>Az ágak értékkészlete.</strong> A lapos ágon $f(n) = n + 3^k$, és $n$ végigfut a $\intcc{3^k}{2\cdot 3^k}$ egészein, tehát $f$ a $\intcc{2\cdot 3^k}{3^{k+1}}$ intervallum <em>minden</em> egészét felveszi. A meredek ágon $f(n) = 3n - 3^{k+1}$, és $n$ a $\intcc{2\cdot 3^k}{3^{k+1}}$ egészein fut, tehát $f$ a $\intcc{3^{k+1}}{2\cdot 3^{k+1}}$ intervallumnak csak a $3$-mal osztható elemeit veszi fel.</p>
+    <p><strong>A kérdés.</strong> $3^6 = 729$, $2\cdot 3^6 = 1458$, $3^7 = 2187$, tehát $2026 \in \intcc{1458}{2187} = \intcc{2\cdot 3^6}{3^7}$. Ez a $k = 6$ lapos ág értékkészlete (a meredek ágak értékei a $\intcc{729}{1458}$, illetve a $\intcc{2187}{4374}$ intervallumba esnek, így $2026$-ot nem adhatják). Tehát $n + 729 = 2026$, azaz $n = 1297$; valóban $729 \le 1297 \le 1458$. Mivel $f$ szigorúan növő, más $n$ nem jöhet szóba.</p>
+    <p>(Ugyanígy látszik, hogy például $1000$ nem érték: a $\intcc{729}{1458}$-ba esik, ahol csak a $3$-mal osztható számok értékek.)</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="1">
+  <p>Az $f\colon \Z \to \Z$ függvényre $f(m + n) = f(m) + f(n) + mn$ minden $m$, $n$ egészre, és $f(2) = 5$. Mennyi $f(-10)$?</p>
+  <div class="check" data-answer="35" data-label="$f(-10) =$"></div>
+  <details class="solution">
+    <p>A kidolgozott példa szerint $f(n) = cn + \frac{n(n-1)}{2}$. $f(2) = 2c + 1 = 5$, így $c = 2$. Ekkor
+    $$\begin{aligned} f(-10) &= 2\cdot(-10) + \frac{(-10)\cdot(-11)}{2}\\ &= -20 + 55 = 35. \end{aligned}$$</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="1">
+  <p>Melyik állítás igaz? (Több is lehet.)</p>
+  <ul class="mc">
+    <li>Van olyan $f\colon \N \to \N$, amelyre $f\bigl(f(n)\bigr) = n + 2025$.</li>
+    <li data-correct>Van olyan $f\colon \N \to \N$, amelyre $f\bigl(f(n)\bigr) = n + 2026$.</li>
+    <li>Van olyan szigorúan növő $f\colon \N^+ \to \N^+$, amelyre $f\bigl(f(n)\bigr) = 2n$.</li>
+    <li data-correct>Van olyan $f\colon \N^+ \to \N^+$, amelyre $f\bigl(f(n)\bigr) = 2n$.</li>
+  </ul>
+  <details class="solution">
+    <p>A tétel szerint $f\bigl(f(n)\bigr) = n + k$ pontosan páros $k$-ra oldható meg $\N$-en: $2025$ páratlan (nincs megoldás), $2026$ páros ($f(n) = n + 1013$ jó). Az $f\bigl(f(n)\bigr) = 2n$ egyenletnek van megoldása, de szigorúan növő nincs – mindkettőt a 7. feladatban bizonyítjuk.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Határozd meg az összes $f\colon \N^+ \to \N^+$ függvényt, amelyre minden $n$ pozitív egészre és minden $p$ prímre $p \mid f(n)^p - n$.</p>
+  <details class="hint"><p>Mit mond a kis Fermat-tétel $f(n)^p$ maradékáról modulo $p$?</p></details>
+  <details class="solution">
+    <p>A kis Fermat-tétel szerint $f(n)^p \equiv f(n) \pmod p$, tehát a feltétel azzal ekvivalens, hogy $p \mid f(n) - n$ minden $p$ prímre. Rögzített $n$-re $f(n) - n$ tehát végtelen sok prímmel osztható, így a „tetszőlegesen nagy osztó” segédtétel szerint $f(n) - n = 0$.</p>
+    <p>Ellenőrzés: $f(n) = n$ esetén $p \mid n^p - n$ éppen a kis Fermat-tétel. Az egyetlen megoldás $f(n) = n$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Határozd meg az összes $f\colon \Z \to \Z$ függvényt, amelyre minden $m$, $n$ egész esetén
+  $$f\bigl(m + f(n)\bigr) = f(m) + n.$$</p>
+  <details class="hint"><p>Bizonyítsd be az injektivitást, majd határozd meg $f(0)$-t és $f\bigl(f(n)\bigr)$-t!</p></details>
+  <details class="solution">
+    <p><strong>Injektivitás.</strong> Ha $f(n_1) = f(n_2)$, akkor bármely $m$-re $f(m) + n_1 = f\bigl(m + f(n_1)\bigr) = f\bigl(m + f(n_2)\bigr) = f(m) + n_2$, így $n_1 = n_2$.</p>
+    <p><strong>$f(0) = 0$.</strong> $n = 0$: $f\bigl(m + f(0)\bigr) = f(m)$; az injektivitás miatt $m + f(0) = m$, tehát $f(0) = 0$. Ezután $m = 0$: $f\bigl(f(n)\bigr) = n$.</p>
+    <p><strong>Additivitás.</strong> Az egyenletben $n$ helyére $f(k)$-t írva: $f\bigl(m + f(f(k))\bigr) = f(m) + f(k)$, azaz $f(m + k) = f(m) + f(k)$ minden $m$, $k$ egészre. Az additív $\Z \to \Z$ függvények $f(n) = cn$ alakúak ($c = f(1)$).</p>
+    <p><strong>$c$ értéke.</strong> $f\bigl(f(n)\bigr) = c^2 n = n$, tehát $c^2 = 1$, $c = \pm 1$.</p>
+    <p><strong>Ellenőrzés.</strong> $f(n) = n$: $m + n = m + n$. ✓ $f(n) = -n$: $f(m - n) = -m + n = f(m) + n$. ✓</p>
+    <p><strong>Válasz:</strong> $f(n) = n$ és $f(n) = -n$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="klasszikus">
+  <p>Határozd meg az összes $f\colon \N^+ \to \N^+$ függvényt, amelyre minden $n$ pozitív egészre
+  $$f(n) + f\bigl(f(n)\bigr) + f\Bigl(f\bigl(f(n)\bigr)\Bigr) = 3n.$$</p>
+  <details class="hint"><p>$f$ injektív. Erős indukcióval tegyük fel, hogy $f(k) = k$ minden $k \lt n$-re. Miért lesz ekkor mindhárom tag legalább $n$?</p></details>
+  <details class="solution">
+    <p><strong>Injektivitás.</strong> Ha $f(a) = f(b)$, akkor a bal oldal $a$-ra és $b$-re ugyanaz, tehát $3a = 3b$.</p>
+    <p><strong>Erős indukció.</strong> Állítás: $f(n) = n$. Tegyük fel, hogy $f(k) = k$ minden $k \lt n$ esetén (ez $n = 1$-re üres feltevés).</p>
+    <p>Először: ha $m \ge n$, akkor $f(m) \ge n$. Ha ugyanis $f(m) = k \lt n$ volna, akkor $f(k) = k = f(m)$, és az injektivitás miatt $m = k \lt n$ – ellentmondás.</p>
+    <p>Ebből $f(n) \ge n$; mivel $f(n) \ge n$, az előzőt $m = f(n)$-re alkalmazva $f\bigl(f(n)\bigr) \ge n$; ugyanígy $f\Bigl(f\bigl(f(n)\bigr)\Bigr) \ge n$. Három, egyenként legalább $n$ nagyságú tag összege $3n$, tehát mindegyik pontosan $n$; speciálisan $f(n) = n$.</p>
+    <p><strong>Ellenőrzés.</strong> $n + n + n = 3n$. ✓ Az egyetlen megoldás $f(n) = n$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="bizonyítás">
+  <p>a) Bizonyítsd be, hogy nincs olyan szigorúan növő $f\colon \N^+ \to \N^+$, amelyre $f\bigl(f(n)\bigr) = 2n$ minden $n$-re.<br>
+  b) Adj meg egy (nem monoton) $f\colon \N^+ \to \N^+$ függvényt, amelyre $f\bigl(f(n)\bigr) = 2n$!</p>
+  <details class="hint"><p>b) Kövesd az $f\bigl(f(n)\bigr) = 3n$ összes megoldásáról szóló példát: párosítsd a páratlan számokat!</p></details>
+  <details class="solution">
+    <p><strong>a)</strong> Szigorúan növő $f$-re $f(n) \ge n$ minden $n$-re. Legyen $a = f(1)$. Ha $a = 1$, akkor $f\bigl(f(1)\bigr) = 1 \ne 2$. Tehát $a \ge 2$, és $2 = f(a) \ge a \ge 2$, vagyis $a = 2$ és $f(2) = 2$. De akkor $f\bigl(f(2)\bigr) = f(2) = 2 \ne 4$ – ellentmondás.</p>
+    <p><strong>b)</strong> Párosítsuk a páratlan számokat: $(4j + 1,\ 4j + 3)$, $j \in \N$. Minden pozitív egész egyértelműen $2^a m$ alakú, $m$ páratlan; legyen
+    $$\begin{aligned} f\bigl(2^a(4j + 1)\bigr) &= 2^a(4j + 3),\\ f\bigl(2^a(4j + 3)\bigr) &= 2^{a+1}(4j + 1). \end{aligned}$$
+    Ellenőrzés: $f\Bigl(f\bigl(2^a(4j + 1)\bigr)\Bigr) = f\bigl(2^a(4j + 3)\bigr) = 2^{a+1}(4j + 1)$ ✓, és $f\Bigl(f\bigl(2^a(4j + 3)\bigr)\Bigr) = f\bigl(2^{a+1}(4j + 1)\bigr) = 2^{a+1}(4j + 3)$ ✓. Az első néhány érték: $f(1) = 3$, $f(2) = 6$, $f(3) = 2$, $f(4) = 12$ – valóban nem monoton.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="bizonyítás">
+  <p>Legyen $k$ pozitív egész. Bizonyítsd be, hogy pontosan akkor létezik olyan $f\colon \Z \to \Z$ függvény, amelyre $f\bigl(f(n)\bigr) = n + k$ minden egész $n$-re, ha $k$ páros!</p>
+  <details class="hint"><p>A kimaradó halmazos érv itt nem működik ($\Z$-ben „nincs eleje”). Használd a felcserélhetőséget: $f(n + k) = f(n) + k$, és nézd meg, mit csinál $f$ a modulo $k$ maradékosztályokkal!</p></details>
+  <details class="solution">
+    <p><strong>Páros $k$.</strong> $f(n) = n + \frac k2$ megoldás.</p>
+    <p><strong>Szükségesség.</strong> A felcserélhetőségi segédtétel szerint $f(n + k) = f(n) + k$ minden $n$-re, és ebből mindkét irányú indukcióval $f(n + tk) = f(n) + tk$ minden $t \in \Z$-re (a negatív irányban: $f(n) = f\bigl((n - k) + k\bigr) = f(n - k) + k$). Ezért $f(n)$ maradéka modulo $k$ csak $n$ maradékától függ: legyen $\sigma(r)$ az $f(r)$ maradéka, ha $r \in \{0, 1, \ldots, k - 1\}$. Ekkor minden $n \equiv r$ esetén $f(n) \equiv \sigma(r) \pmod k$.</p>
+    <p>Az egyenletből $\sigma\bigl(\sigma(r)\bigr) \equiv f\bigl(f(r)\bigr) = r + k \equiv r$, tehát $\sigma$ a $\{0, \ldots, k - 1\}$ halmaz önmagára képező olyan leképezése, amelyet kétszer alkalmazva helyben hagy mindent. <em>Nincs fixpontja:</em> ha $\sigma(r) = r$ volna, azaz $f(r) = r + jk$ valamely egész $j$-vel, akkor
+    $$\begin{aligned} r + k &= f\bigl(f(r)\bigr) = f(r + jk)\\ &= f(r) + jk = r + 2jk, \end{aligned}$$
+    vagyis $2j = 1$ – lehetetlen. Így $\sigma$ a $k$ maradékot $\{r, \sigma(r)\}$ kételemű, diszjunkt párokba rendezi (ha $\sigma(r) = s$, akkor $\sigma(s) = r$, és $s \ne r$). Tehát $k$ páros.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="ISL 2004, N3">
+  <p>Határozd meg az összes $f\colon \N^+ \to \N^+$ függvényt, amelyre bármely $m$, $n$ pozitív egészek esetén
+  $$f(m)^2 + f(n) \mid (m^2 + n)^2.$$</p>
+  <details class="hint"><p>Előbb $f(1)$-et, majd $n = p - 1$ ($p$ prím) helyettesítéssel $f(p - 1)$ lehetséges értékeit határozd meg. A rossz lehetőséget a becslés zárja ki.</p></details>
+  <details class="hint"><p>Ha $f(a) = a$, akkor modulo $a^2 + f(n)$: $a^2 \equiv -f(n)$.</p></details>
+  <details class="solution">
+    <p><strong>(1) $f(1) = 1$.</strong> $m = n = 1$: $f(1)\bigl(f(1) + 1\bigr) \mid 4$. Két szomszédos pozitív egész szorzata, amely osztója $4$-nek, csak $1\cdot 2$ lehet, tehát $f(1) = 1$.</p>
+    <p><strong>(2) Két speciális eset.</strong> $m = 1$: $1 + f(n) \mid (1 + n)^2$. $n = 1$: $f(m)^2 + 1 \mid (m^2 + 1)^2$.</p>
+    <p><strong>(3) Prímhelyek.</strong> Legyen $p$ prím, $n = p - 1$ (ha $p = 2$, ez $n = 1$, ahol már tudjuk az eredményt): $1 + f(p - 1) \mid p^2$, és $1 + f(p - 1) \ge 2$, tehát $f(p - 1) = p - 1$ vagy $f(p - 1) = p^2 - 1$. Az utóbbi esetben a (2) második állítása $m = p - 1$-re:
+    $$(p^2 - 1)^2 + 1 \mid \bigl((p - 1)^2 + 1\bigr)^2.$$
+    Viszont $p^2 - 1 \gt p^2 - 2p + 2 = (p - 1)^2 + 1 \gt 0$, mert $2p \gt 3$, ezért (pozitív számokat négyzetre emelve)
+    $$\begin{aligned} (p^2 - 1)^2 + 1 &\gt (p^2 - 1)^2\\ &\gt \bigl((p - 1)^2 + 1\bigr)^2 \gt 0, \end{aligned}$$
+    azaz az osztó nagyobb a pozitív osztandónál – ellentmondás. Tehát $f(p - 1) = p - 1$ minden $p$ prímre: végtelen sok $a$ fixpont van.</p>
+    <p><strong>(4) Minden $n$.</strong> Rögzített $n$-re és egy $a = p - 1$ fixpontra $a^2 + f(n) \mid (a^2 + n)^2$. Modulo $a^2 + f(n)$ az $a^2 \equiv -f(n)$, így $(a^2 + n)^2 \equiv \bigl(n - f(n)\bigr)^2$, azaz
+    $$a^2 + f(n) \mid \bigl(n - f(n)\bigr)^2.$$
+    Az osztó tetszőlegesen nagy lehet, a jobb oldal rögzített, tehát $\bigl(n - f(n)\bigr)^2 = 0$, $f(n) = n$.</p>
+    <p><strong>(5) Ellenőrzés.</strong> $m^2 + n \mid (m^2 + n)^2$. ✓ <strong>Válasz:</strong> $f(n) = n$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="IMO 2011/5">
+  <p>Az $f\colon \Z \to \N^+$ függvényre bármely $m$, $n$ egészek esetén $f(m - n) \mid f(m) - f(n)$. Bizonyítsd be, hogy ha $f(m) \le f(n)$, akkor $f(m) \mid f(n)$!</p>
+  <details class="hint"><p>Az $f(m) = f(n)$ eset nyilvánvaló. Ha $f(m) \lt f(n)$, akkor a feltétel az $(m, n)$ helyen felső korlátot ad $f(m - n)$-re (az osztandó nem $0$!).</p></details>
+  <details class="hint"><p>Írd fel a feltételt az $(m, m - n)$ helyen is: ekkor $f(n)$ az osztó.</p></details>
+  <details class="solution">
+    <p>Jelölje $P(m, n)$ az $f(m - n) \mid f(m) - f(n)$ állítást. Ha $f(m) = f(n)$, akkor $f(m) \mid f(n)$ nyilvánvaló. Legyen tehát $f(m) \lt f(n)$.</p>
+    <p><strong>(1) Felső korlát $f(m - n)$-re.</strong> $P(m, n)$: $f(m - n) \mid f(m) - f(n)$, és itt az osztandó nem $0$. A „$d \mid N$, $N \ne 0 \Rightarrow \abs{d} \le \abs{N}$” elv szerint
+    $$f(m - n) \le f(n) - f(m) \lt f(n).$$</p>
+    <p><strong>(2) $f(m - n) = f(m)$.</strong> $P(m, m - n)$: az argumentumok különbsége $m - (m - n) = n$, tehát
+    $$f(n) \mid f(m) - f(m - n).$$
+    Itt $f(m)$ és $f(m - n)$ is pozitív egész, és mindkettő kisebb $f(n)$-nél, ezért a különbségük abszolút értéke kisebb $f(n)$-nél. Ha a különbség nem volna $0$, az osztója nem lehetne $f(n)$. Tehát $f(m - n) = f(m)$.</p>
+    <p><strong>(3) A befejezés.</strong> $P(m, n)$-be visszaírva $f(m) = f(m - n) \mid f(m) - f(n)$, és mivel $f(m) \mid f(m)$, ebből $f(m) \mid f(n)$. ✓</p>
+    <p><strong>Mire figyeljünk?</strong> A bizonyítás csak két helyettesítést és az „osztó $\le$ nem nulla osztandó” elvet használja – a nehézség a jó második helyettesítés ($n$ helyére $m - n$) megtalálása, amely $f(n)$-et teszi osztóvá. Az $f(m) \ne f(n)$ eset kiválasztása kell ahhoz, hogy az (1) lépésben az osztandó ne legyen $0$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="ISL 2015, A2">
+  <p>Határozd meg az összes $f\colon \Z \to \Z$ függvényt, amelyre minden $x$, $y$ egész esetén
+  $$f\bigl(x - f(y)\bigr) = f\bigl(f(x)\bigr) - f(y) - 1.$$</p>
+  <details class="hint"><p>Keress egy $z$ helyet, ahol $f(z) = -1$ (próbáld az $x = 0$, $y = f(0)$ helyettesítést)! Ezzel $f\bigl(f(x)\bigr)$ kifejezhető.</p></details>
+  <details class="hint"><p>Ha $f\bigl(f(x)\bigr) = f(x + 1)$, próbáld az $x = f(y) - 1$ helyettesítést!</p></details>
+  <details class="solution">
+    <p>Jelölje $P(x, y)$ az egyenletet az $(x, y)$ helyen.</p>
+    <p><strong>(1) Egy $-1$ érték.</strong> $P\bigl(0, f(0)\bigr)$:$f\bigl(-f(f(0))\bigr) = f\bigl(f(0)\bigr) - f\bigl(f(0)\bigr) - 1 = -1$. Legyen $z = -f\bigl(f(0)\bigr)$; tehát $f(z) = -1$.</p>
+    <p><strong>(2) $f\bigl(f(x)\bigr) = f(x + 1)$.</strong> $P(x, z)$:$f(x + 1) = f\bigl(f(x)\bigr) + 1 - 1 = f\bigl(f(x)\bigr)$.</p>
+    <p><strong>(3) Állandó különbség.</strong> Így $P(x, y)$ alakja: $f\bigl(x - f(y)\bigr) = f(x + 1) - f(y) - 1$. Ennek $P\bigl(f(y) - 1, y\bigr)$ esete:
+    $$\begin{aligned} f(-1) &= f\bigl(f(y)\bigr) - f(y) - 1\\ &= f(y + 1) - f(y) - 1. \end{aligned}$$
+    Tehát $f(y + 1) - f(y) = f(-1) + 1 =: A$ minden $y$-ra, és mindkét irányú indukcióval $f(x) = Ax + B$ ($B = f(0)$, $A$ egész).</p>
+    <p><strong>(4) Együtthatók.</strong> Visszahelyettesítve:
+    $$\begin{aligned} \text{bal} &= A(x - Ay - B) + B,\\ \text{jobb} &= A(Ax + B) + B\\ &\quad - (Ay + B) - 1. \end{aligned}$$
+    Rendezve: bal oldal $= Ax - A^2 y - AB + B$, jobb oldal $= A^2 x - Ay + AB - 1$. Az $x = y = 0$, majd $x = 1$, $y = 0$ helyettesítés különbsége $A = A^2$, tehát $A \in \{0;\,1\}$ (ekkor az $y$ együtthatója is egyezik). A konstans tagokból $B(1 - 2A) = -1$: $A = 0$ esetén $B = -1$, $A = 1$ esetén $B = 1$.</p>
+    <p><strong>(5) Ellenőrzés.</strong> $f \equiv -1$: bal oldal $-1$, jobb oldal $-1 + 1 - 1 = -1$. ✓ $f(x) = x + 1$: bal oldal $x - y - 1 + 1 = x - y$, jobb oldal $x + 2 - (y + 1) - 1 = x - y$. ✓</p>
+    <p><strong>Válasz:</strong> $f(x) = -1$ minden $x$-re, illetve $f(x) = x + 1$.</p>
+  </details>
+</div>
+
+<div class="box summary">
+  <ul>
+    <li>Egész számokon a fő eszközök: a <strong>diszkrétség</strong> ($a \lt b \Rightarrow a + 1 \le b$), az <strong>indukció</strong> (mindkét irányban $\Z$-n), az <strong>oszthatóság</strong> és a <strong>prímek</strong>.</li>
+    <li><strong>Monotonitás:</strong> szigorúan növő $f\colon \N^+ \to \N^+$-ra $f(n) \ge n$, és két fixpont között minden fixpont (beszorítás). Az $f\bigl(f(n)\bigr) = 3n$ szigorúan növő megoldása a $3^k$, $2\cdot 3^k$ töréspontokon át szakaszonként lineáris.</li>
+    <li><strong>$f\bigl(f(n)\bigr) = g(n)$:</strong> $f$ felcserélhető $g$-vel; a párosítási érv szerint $f\bigl(f(n)\bigr) = n + k$ pontosan páros $k$-ra oldható meg $\N$-en (és $\Z$-n is). Az $f\bigl(f(n)\bigr) = 3n$ összes megoldása a $3$-mal nem osztható számok párosításainak felel meg.</li>
+    <li><strong>Oszthatóság:</strong> $f(p)$ meghatározása a prímhelyeken (gyakran a kis Fermat-tétellel), végtelen sok ismert hely, majd: ha egy rögzített számot tetszőlegesen nagy számok osztanak, akkor az $0$.</li>
+    <li><strong>Cauchy-szerű egyenletek $\Z$-n:</strong> rekurzió ($n = 1$) és indukció mindkét irányban, vagy egész értékű részmegoldás levonása; pl. $f(m + n) = f(m) + f(n) + mn \iff f(n) = cn + \frac{n(n-1)}{2}$.</li>
+    <li><strong>Becslés:</strong> osztó $\le$ pozitív osztandó; $1$-nél kisebb különbségű egészek egyenlők; korlátos (periodikus) függvény ellentmond a nagy értékeknek.</li>
+    <li>A leírásban: válasz elöl, minden helyettesítés megnevezve, kimondott indukció, teljes esetszétválasztás, ellenőrzés a végén.</li>
+  </ul>
+</div>
+
+</main>
+</body>
+</html>

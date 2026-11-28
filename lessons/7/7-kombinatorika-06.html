@@ -1,0 +1,1012 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kombinatorikus geometria</title>
+<link rel="stylesheet" href="../../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../vendor/jsxgraph/jsxgraph.css">
+<link rel="stylesheet" href="../../assets/css/main.css">
+<script defer src="../../vendor/katex/katex.min.js"></script>
+<script defer src="../../vendor/katex/contrib/auto-render.min.js"></script>
+<script defer src="../../vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../../curriculum/curriculum.js"></script>
+<script defer src="../../assets/js/app.js"></script>
+</head>
+<body data-lesson="7-kombinatorika-06">
+<main class="lesson">
+
+<h1>Kombinatorikus geometria</h1>
+<p class="lead">Pontok, egyenesek, konvex halmazok, rácspontok, színezések és lefedések: ezekben a feladatokban a geometria csak a színtér, a döntő ötlet kombinatorikus. Megismerjük a konvex burkot, Radon és Helly tételét, az Erdős–Szekeres-féle konvex sokszög-tételt, Pick tételét, a sík színezéseinek legegyszerűbb tételét, végül a lefedési és pakolási feladatok becslő módszereit – mindezt olimpiai feladatokon kipróbálva.</p>
+
+<h2>Miért érdekes?</h2>
+<p>Néhány kérdés, amely első ránézésre geometriai, de egyikhez sem kell szögszámolás vagy hasonlóság:</p>
+<ol>
+  <li><strong>Klein Eszter kérdése (1933).</strong> A síkon adott öt pont, közülük semelyik három nincs egy egyenesen. Igaz-e, hogy mindig kiválasztható négy, amelyek egy konvex négyszög csúcsai?</li>
+  <li><strong>Lefedés hármasával.</strong> Véges sok pontról tudjuk, hogy közülük bármely három lefedhető egy egységsugarú körlappal. Lefedhető-e egyetlen egységsugarú körlappal az összes?</li>
+  <li><strong>Terület számolással.</strong> Egy sokszög minden csúcsa rácspont. Kiszámítható-e a területe pusztán abból, hogy hány rácspont van a belsejében és hány a határán?</li>
+  <li><strong>Színezett sík.</strong> A sík minden pontját pirosra vagy kékre festjük. Van-e biztosan két azonos színű pont, amelyek távolsága pontosan $1$?</li>
+  <li><strong>Pénzérmék a dobozban.</strong> Hány darab $1$ átmérőjű körlap fér el egy $10$ oldalú négyzetben átfedés nélkül? Több, mint $100$?</li>
+</ol>
+<p>Mindegyik kérdésre igen a válasz, és mindegyik mögött egy-egy általános eszköz áll. A lecke a <a href="../6/6-kombinatorika-06.html">szélsőséges elemre</a> (extremális elv), a <a href="../6/6-kombinatorika-03.html">versenyszintű skatulya-elvre</a>, a <a href="../7/7-kombinatorika-02.html">Ramsey-tétel</a> gondolatvilágára, a <a href="../5/5-geometria-05.html">koordinátás területképletre</a> és a <a href="../6/6-geometria-09.html">területbecslésekre</a> épít.</p>
+
+<h2>Konvex halmazok és a konvex burok</h2>
+
+<div class="box def" data-title="konvex halmaz">
+  <p>A sík egy $K$ ponthalmaza <strong>konvex</strong>, ha bármely két pontjával együtt az őket összekötő teljes szakaszt is tartalmazza: ha $P, Q \in K$, akkor $\szakasz{PQ} \subseteq K$.</p>
+</div>
+<p>Konvex például a pont, a szakasz, az egyenes, a félsík (nyílt és zárt is), a háromszöglap, a körlap, minden konvex sokszöglap, az egész sík – és megállapodás szerint az üres halmaz is. Nem konvex a körvonal (két pontját összekötő húr belső pontjai nincsenek rajta), a körgyűrű, a „csillag”, az L alakú sokszöglap.</p>
+
+<figure class="svg wide">
+  <svg viewBox="0 0 540 200" role="img" aria-label="Balra konvex sokszöglap két pontját összekötő szakasszal, középen L alakú nem konvex alakzat, amelyből a szakasz kilóg, jobbra egy ponthalmaz és a konvex burka">
+    <polygon points="30,150 60,45 140,30 168,112 112,172" fill="var(--def-soft)" stroke="currentColor" stroke-width="2"/>
+    <line x1="62" y1="130" x2="138" y2="60" stroke="var(--green)" stroke-width="3"/>
+    <circle cx="62" cy="130" r="4" fill="var(--green)"/><circle cx="138" cy="60" r="4" fill="var(--green)"/>
+    <text x="100" y="194" text-anchor="middle" font-size="20" fill="currentColor">konvex</text>
+    <polygon points="200,40 340,40 340,90 262,90 262,168 200,168" fill="var(--warn-soft)" stroke="currentColor" stroke-width="2"/>
+    <line x1="228" y1="150" x2="320" y2="62" stroke="var(--red)" stroke-width="3" stroke-dasharray="6 4"/>
+    <circle cx="228" cy="150" r="4" fill="var(--red)"/><circle cx="320" cy="62" r="4" fill="var(--red)"/>
+    <text x="270" y="194" text-anchor="middle" font-size="20" fill="currentColor">nem konvex</text>
+    <polygon points="378,120 412,48 480,36 526,100 478,164 404,166" fill="var(--thm-soft)" stroke="var(--thm)" stroke-width="2"/>
+    <g fill="var(--thm)">
+      <circle cx="378" cy="120" r="4.5"/><circle cx="412" cy="48" r="4.5"/><circle cx="480" cy="36" r="4.5"/>
+      <circle cx="526" cy="100" r="4.5"/><circle cx="478" cy="164" r="4.5"/><circle cx="404" cy="166" r="4.5"/>
+    </g>
+    <g fill="currentColor">
+      <circle cx="440" cy="96" r="3.5"/><circle cx="476" cy="90" r="3.5"/><circle cx="452" cy="132" r="3.5"/><circle cx="420" cy="122" r="3.5"/>
+    </g>
+    <text x="452" y="194" text-anchor="middle" font-size="20" fill="currentColor">konvex burok</text>
+  </svg>
+  <figcaption>Balra: a konvex halmaz bármely két pontját összekötő szakasz a halmazban marad. Középen: az L alakú lapból a szaggatott szakasz kilóg. Jobbra: tíz pont konvex burka egy hatszög; a hat csúcs (színes pontok) a burok extremális pontjai, a másik négy pont a belsejében van.</figcaption>
+</figure>
+
+<div class="box lemma" data-title="konvex halmazok metszete">
+  <p>Akárhány (akár végtelen sok) konvex halmaz metszete konvex.</p>
+</div>
+<div class="box proof">
+  <p>Ha $P$ és $Q$ a metszetben van, akkor mindegyik halmazban benne van, és mivel mindegyik konvex, mindegyik tartalmazza a $\szakasz{PQ}$ szakaszt. Így a szakasz a metszetben is benne van.</p>
+</div>
+<p>Az unióra ez nem igaz: két diszjunkt körlap uniója nem konvex. A metszetre vonatkozó lemma teszi lehetővé a következő definíciót.</p>
+
+<div class="box def" data-title="konvex burok, extremális pont">
+  <p>Egy $H$ ponthalmaz <strong>konvex burka</strong>, $\operatorname{conv} H$, a $H$-t tartalmazó összes konvex halmaz metszete. A lemma szerint ez konvex, tehát ez a <em>legszűkebb</em> $H$-t tartalmazó konvex halmaz: minden $H$-t tartalmazó konvex halmaz tartalmazza.</p>
+  <p>Egy $K$ konvex halmaz $P$ pontja <strong>extremális pont</strong>, ha nem belső pontja egyetlen olyan szakasznak sem, amelynek végpontjai $K$-ban vannak. Konvex sokszöglap extremális pontjai éppen a csúcsai; a körlap extremális pontjai a határoló körvonal pontjai.</p>
+</div>
+
+<p>Szemléletesen: ha a pontok helyére szöget vernénk, és egy kifeszített gumiszalagot pattintanánk rájuk, a gumi a konvex burok határát rajzolná ki. Véges halmazra ez pontosan így is van:</p>
+
+<div class="box thm" data-title="véges ponthalmaz konvex burka">
+  <p>Legyen $H$ a sík véges ponthalmaza, amelynek pontjai nincsenek mind egy egyenesen. Ekkor:</p>
+  <ol>
+    <li>$\operatorname{conv} H$ egy konvex sokszöglap, amelynek minden csúcsa $H$-beli pont (ezek a burok extremális pontjai, röviden a <strong>burok csúcsai</strong>);</li>
+    <li>egy $P \in H$ pont pontosan akkor csúcsa a buroknak, ha van olyan $P$-n átmenő egyenes, amelynek egyik nyílt oldalán van $H$ összes többi pontja;</li>
+    <li>ha a burok két szomszédos csúcsa $V$ és $W$, akkor $H$ minden pontja a $VW$ egyenes ugyanazon (zárt) oldalán van;</li>
+    <li>$H$ minden pontja, amely nem csúcs, benne van egy olyan (zárt) háromszögben, amelynek csúcsai a burok csúcsai közül valók.</li>
+  </ol>
+</div>
+<div class="box proof">
+  <p><strong>A sokszög előállítása („ajándékcsomagolás”).</strong> Legyen $V_1$ a legkisebb első koordinátájú pont (ha több ilyen van, közülük a legalsó). Ezen át a függőleges egyenes zárt jobb oldalán van minden más pont (a vele egy függőlegesen lévők $V_1$ fölött), a lefelé mutató függőleges félegyenes mentén pedig nincs pont. Forgassuk a $V_1$-ből lefelé induló félegyenest az óramutatóval ellentétes irányba, amíg először $H$-beli pontba nem ütközik; ha egyszerre többe, válasszuk a legtávolabbit. Ez lesz $V_2$, és a $V_1V_2$ egyenes egyik oldalán nincs $H$-beli pont. Most $V_2$ körül forgatunk tovább ugyanígy, és így tovább. Minden lépésben az egész $H$ az aktuális $V_iV_{i+1}$ egyenes egyik zárt oldalán marad, a forgásirány mindig ugyanaz, ezért véges sok lépés után visszaérünk $V_1$-be. A kapott $V_1V_2\ldots V_k$ sokszög minden oldalegyenesének ugyanazon az oldalán van, tehát konvex, és tartalmazza $H$-t. Mivel holtversenynél mindig a legtávolabbi pontot választjuk, egyik $V_i$ sem esik a két szomszédja közötti szakaszra (különben az előző lépésben a $V_i$-nél távolabbi szomszédot választottuk volna), így mindegyik valódi csúcs. (Ez a rész „algoritmus”; a teljes formalizálás aprólékos, de nem tartalmaz új ötletet.)</p>
+  <p><strong>A sokszög a konvex burok.</strong> Jelöljük a sokszöglapot $K$-val. $K$ konvex és tartalmazza $H$-t, tehát $\operatorname{conv} H \subseteq K$. Megfordítva: a $V_1$ csúcsból húzott átlók $K$-t a $V_1V_iV_{i+1}$ háromszögekre bontják ($i = 2, \ldots, k-1$). Bármely $H$-t tartalmazó konvex halmaz tartalmazza a $V_1, V_i, V_{i+1}$ pontokat, így (kétszer alkalmazva a konvexitást: előbb a $\szakasz{V_iV_{i+1}}$ oldalt, aztán a $V_1$-et ennek pontjaival összekötő szakaszokat) a teljes $V_1V_iV_{i+1}$ háromszöget is. Így $K \subseteq \operatorname{conv} H$, vagyis $K = \operatorname{conv} H$. Ezzel 1. és 3. kész, és 4. is: egy nem-csúcs $H$-beli pont $K$-ban van, tehát valamelyik $V_1V_iV_{i+1}$ háromszögben.</p>
+  <p><strong>A 2. állítás.</strong> Ha $P = V_i$ csúcs, akkor a $V_{i-1}V_i$ és $V_iV_{i+1}$ oldalegyenesek szögének külső szögtartományában haladó, $V_i$-n átmenő egyenes (például a $V_{i-1}V_{i+1}$-gyel párhuzamos) megfelel: egyik oldalán van az egész $K \setminus \{V_i\}$. Ha viszont $P$ nem csúcs, akkor a 4. pont szerint benne van egy $XYZ$ háromszögben ($X, Y, Z \in H$, nem $P$); egy $P$-n átmenő egyenes egyik nyílt oldala nem tartalmazhatja mindhárom csúcsot, mert akkor az egész háromszöget, így $P$-t is tartalmazná.</p>
+</div>
+
+<div class="box method" data-title="a burok és az extremális elv">
+  <p>A konvex burok az <a href="../6/6-kombinatorika-06.html">extremális elv</a> geometriai megtestesülése. A leggyakoribb fogások:</p>
+  <ul>
+    <li>A legkisebb (legnagyobb) első koordinátájú pont, a legtávolabbi pontpár végpontjai, egy tetszőleges irányban „legszélső” pont mindig a burok csúcsa.</li>
+    <li>A burok egy oldalegyenesének egyik oldalán <em>nincs</em> pont: ez a „szabad oldal” sok konstrukció kiindulópontja.</li>
+    <li>Esetszétválasztás a burok csúcsainak száma szerint (például öt pontnál: $5$, $4$ vagy $3$ csúcs) – lásd Klein Eszter tételét és az IMO 1995/3 feladatot alább.</li>
+  </ul>
+</div>
+
+<figure class="geo" data-bbox="-0.6,6.3,7.4,-1.9" data-hint="Húzd a pontokat! Figyeld, hány csúcsa van a buroknak, és melyik négy pont alkot konvex négyszöget.">
+  <script type="text/geo">
+    const narrow = b.canvasWidth < 420, fs = narrow ? 13 : 15;
+    const T = {fixed: true, highlight: false, showInfobox: false};
+    const init = [[0.3, 0.4], [6.8, 0.7], [3.4, 5.7], [2.5, 1.7], [4.4, 2.7]];
+    const names = 'ABCDE';
+    const P = init.map((c, i) => b.create('point', c, {name: names[i], size: narrow ? 5 : 6, showInfobox: false,
+      label: {offset: [8, 10], fontSize: fs + 1}}));
+    const cross = (o, a, c) => (a[0] - o[0]) * (c[1] - o[1]) - (a[1] - o[1]) * (c[0] - o[0]);
+    const hull = (pts) => {
+      const s = pts.slice().sort((p, q) => p[0] - q[0] || p[1] - q[1]);
+      const lo = [], up = [];
+      for (const p of s) { while (lo.length >= 2 && cross(lo[lo.length - 2], lo[lo.length - 1], p) <= 1e-9) lo.pop(); lo.push(p); }
+      for (const p of s.slice().reverse()) { while (up.length >= 2 && cross(up[up.length - 2], up[up.length - 1], p) <= 1e-9) up.pop(); up.push(p); }
+      return lo.slice(0, -1).concat(up.slice(0, -1));
+    };
+    const pts = () => P.map((p, i) => [p.X(), p.Y(), i]);
+    const quad = () => {
+      const a = pts();
+      for (let skip = 4; skip >= 0; skip--) { const h = hull(a.filter((_, i) => i !== skip)); if (h.length === 4) return h; }
+      return null;
+    };
+    const H = b.create('curve', [[0], [0]], Object.assign({strokeColor: C.blue, strokeWidth: 2, fillColor: C.blue, fillOpacity: 0.12}, T));
+    H.updateDataArray = function () { const h = hull(pts()); this.dataX = h.map(p => p[0]).concat([h[0][0]]); this.dataY = h.map(p => p[1]).concat([h[0][1]]); };
+    const Q = b.create('curve', [[0], [0]], Object.assign({strokeColor: C.orange, strokeWidth: 3, dash: 2}, T));
+    Q.updateDataArray = function () { const q = quad(); if (!q) { this.dataX = []; this.dataY = []; return; }
+      this.dataX = q.map(p => p[0]).concat([q[0][0]]); this.dataY = q.map(p => p[1]).concat([q[0][1]]); };
+    P.forEach((p, i) => {
+      const c = () => hull(pts()).some(q => q[2] === i) ? C.blue : C.red;
+      p.setAttribute({fillColor: c, strokeColor: c});
+    });
+    b.create('text', [-0.4, -0.75, () => 'a burok csúcsainak száma: ' + hull(pts()).length],
+      Object.assign({fontSize: fs, strokeColor: C.blue, anchorY: 'middle'}, T));
+    b.create('text', [-0.4, -1.4, () => { const q = quad(); return q ? 'konvex négyszög: ' + q.map(p => names[p[2]]).join('') : 'három pont egy egyenesen'; }],
+      Object.assign({fontSize: fs, strokeColor: C.orange, anchorY: 'middle'}, T));
+  </script>
+  <figcaption>Öt mozgatható pont és a konvex burkuk (kék). Kék pont: a burok csúcsa; piros pont: a burok belsejében van. A narancssárga szaggatott négyszög egy konvex négyszög a pontok közül – akárhogy mozgatod a pontokat, mindig van ilyen (Klein Eszter tétele, lásd alább).</figcaption>
+</figure>
+
+<h2>Radon lemmája és Helly tétele</h2>
+<p>Két konvex halmaz metszhetőségéről szól a következő, meglepően hasznos észrevétel.</p>
+
+<div class="box lemma" data-title="Radon-lemma a síkon">
+  <p>A sík bármely négy pontja szétosztható két diszjunkt, nem üres csoportra úgy, hogy a két csoport konvex burkának van közös pontja.</p>
+</div>
+<div class="box proof">
+  <p>Ha két pont egybeesik, a két csoport legyen ez a két pont külön-külön. Ha három pont egy egyenesen van, a középső legyen egyedül, a két szélső a másik csoportban: a középső rajta van a két szélső közötti szakaszon. (Ha mind a négy egy egyenesen van, ez is működik.) A maradék pont(ok) bármelyik csoportba kerülhetnek: egy csoport bővítése a konvex burkát csak növeli, így a közös pont megmarad.</p>
+  <p>Maradt az az eset, amikor nincs három pont egy egyenesen. A burok tétele szerint a négy pont konvex burka háromszög vagy négyszög.</p>
+  <ul>
+    <li>Ha háromszög, $ABC$, akkor a negyedik, $D$ pont a háromszögben van: a csoportok $\{D\}$ és $\{A, B, C\}$.</li>
+    <li>Ha konvex négyszög, $ABCD$ (ebben a körüljárási sorrendben), akkor az átlói metszik egymást: a csoportok $\{A, C\}$ és $\{B, D\}$.</li>
+  </ul>
+</div>
+
+<figure class="svg">
+  <svg viewBox="0 0 520 200" role="img" aria-label="Radon-felbontás két esete: háromszög belső ponttal, illetve konvex négyszög metsző átlókkal">
+    <polygon points="30,170 210,170 112,30" fill="var(--def-soft)" stroke="var(--def)" stroke-width="2"/>
+    <circle cx="30" cy="170" r="4.5" fill="var(--def)"/><circle cx="210" cy="170" r="4.5" fill="var(--def)"/><circle cx="112" cy="30" r="4.5" fill="var(--def)"/>
+    <circle cx="116" cy="122" r="5.5" fill="var(--red)"/>
+    <g font-size="20" font-style="italic" fill="currentColor">
+      <text x="14" y="188">A</text><text x="214" y="188">B</text><text x="118" y="24">C</text>
+    </g>
+    <text x="126" y="126" font-size="20" font-style="italic" fill="var(--red)">D</text>
+    <polygon points="290,160 470,170 490,50 330,40" fill="none" stroke="var(--fg-muted)" stroke-width="1.5" stroke-dasharray="5 4"/>
+    <line x1="290" y1="160" x2="490" y2="50" stroke="var(--def)" stroke-width="3"/>
+    <line x1="470" y1="170" x2="330" y2="40" stroke="var(--red)" stroke-width="3"/>
+    <circle cx="290" cy="160" r="4.5" fill="var(--def)"/><circle cx="490" cy="50" r="4.5" fill="var(--def)"/>
+    <circle cx="470" cy="170" r="4.5" fill="var(--red)"/><circle cx="330" cy="40" r="4.5" fill="var(--red)"/>
+    <circle cx="396" cy="101.7" r="4" fill="currentColor"/>
+    <g font-size="20" font-style="italic" fill="currentColor">
+      <text x="272" y="176">A</text><text x="474" y="190">B</text><text x="494" y="46">C</text><text x="314" y="36">D</text>
+    </g>
+  </svg>
+  <figcaption>A Radon-felbontás két esete általános helyzetű négy pontra. Balra: a $D$ pont az $ABC$ háromszögben van. Jobbra: a konvex négyszög két átlója, $\szakasz{AC}$ és $\szakasz{BD}$ metszi egymást.</figcaption>
+</figure>
+
+<details class="more"><summary>Kitekintés: Radon-lemma tetszőleges dimenzióban</summary>
+  <p>A $d$ dimenziós térben bármely $d + 2$ pont szétosztható két részre úgy, hogy a részek konvex burkai metszik egymást. A bizonyítás algebrai: a $P_1, \ldots, P_{d+2}$ pontokhoz keresünk nem csupa nulla $\lambda_1, \ldots, \lambda_{d+2}$ valós számokat, amelyekre
+  $$\sum_i \lambda_i \vec{P_i} = \vec 0 \quad\text{és}\quad \sum_i \lambda_i = 0.$$
+  Ez $d + 1$ homogén lineáris egyenlet $d + 2$ ismeretlenre, ezért van nem triviális megoldása. Az $I$ csoportba a pozitív, a $J$-be a többi $\lambda_i$-hez tartozó pontot téve, és $s = \sum_{i \in I} \lambda_i \gt 0$ jelöléssel, a
+  $$\sum_{i\in I} \frac{\lambda_i}{s}\vec{P_i} = \sum_{j\in J} \frac{-\lambda_j}{s}\vec{P_j}$$
+  pont mindkét csoport pontjainak nemnegatív, $1$ összegű súlyokkal vett súlypontja, ezért mindkét konvex burokban benne van. Síkon $d = 2$: négy pont.</p>
+</details>
+
+<div class="box thm" data-title="Helly-tétel a síkon">
+  <p>Legyen $K_1, K_2, \ldots, K_n$ ($n \ge 3$) a sík véges sok konvex halmaza. Ha közülük bármely háromnak van közös pontja, akkor mind az $n$ halmaznak van közös pontja.</p>
+</div>
+<p><strong>Hogyan jöhetünk rá a bizonyításra?</strong> Ha négy halmaz bármely hármának van közös pontja, akkor négy „tanúpontunk” van: mindegyik egy-egy halmazt kivéve az összes többiben benne van. Négy pontra pedig ott a Radon-lemma, amely egy „mindkét oldalon benne lévő” pontot ad.</p>
+<div class="box proof">
+  <p><strong>Az $n = 4$ eset.</strong> Minden $i$-re válasszunk egy $P_i$ pontot, amely a $K_i$ kivételével mind a három halmazban benne van (ilyen van, hiszen a másik három halmaznak van közös pontja). A Radon-lemma szerint a $\{P_1, P_2, P_3, P_4\}$ halmaz szétosztható két csoportra, $S$-re és $S'$-re, amelyek konvex burkának van egy közös $X$ pontja. Megmutatjuk, hogy $X$ mind a négy halmazban benne van. Rögzítsünk egy $j$-t. A $P_j$ pont $S$ és $S'$ közül csak az egyikben van, mondjuk nincs $S$-ben. Ekkor $S$ minden $P_i$ pontjára $i \ne j$, tehát $P_i \in K_j$. Mivel $K_j$ konvex és tartalmazza $S$-et, tartalmazza $\operatorname{conv} S$-et is, így $X$-et is. (Ha $P_j \notin S'$, ugyanígy $S'$-vel.) Tehát $X \in K_1 \cap K_2 \cap K_3 \cap K_4$.</p>
+  <p><strong>Indukció.</strong> $n = 3$-ra az állítás a feltétel maga, $n = 4$-et most láttuk. Tegyük fel, hogy $n \ge 4$-re igaz, és legyen adott $n + 1$ halmaz a feltétellel. Helyettesítsük az utolsó kettőt a metszetükkel: $K' = K_n \cap K_{n+1}$, ez is konvex. A $K_1, \ldots, K_{n-1}, K'$ család $n$ halmazból áll, és bármely háromnak van közös pontja: ha a három között nincs $K'$, ez a feltétel; ha van, akkor $K_i \cap K_j \cap K' = K_i \cap K_j \cap K_n \cap K_{n+1}$, és ez a négy halmaz kielégíti az $n = 4$ eset feltételét, tehát a metszetük nem üres. Az indukciós feltevés szerint a $K_1, \ldots, K_{n-1}, K'$ halmazoknak van közös pontja – ez éppen mind az $n + 1$ eredeti halmaz közös pontja.</p>
+</div>
+
+<div class="box note" data-title="a feltételek nem hagyhatók el">
+  <ul>
+    <li><strong>A „három” nem cserélhető „kettőre”.</strong> Egy háromszög három oldalegyenese páronként metszi egymást, de nincs közös pontjuk. (Az egyenesen viszont már a páronkénti metszés elég: ha véges sok intervallum páronként metszi egymást, akkor a bal végpontok legnagyobbika legfeljebb akkora, mint a jobb végpontok legkisebbike, és e kettő között minden pont közös. Ez a Helly-tétel egydimenziós alakja.)</li>
+    <li><strong>A végesség kell.</strong> Az $y \ge k$ félsíkok ($k = 1, 2, 3, \ldots$) közül bármely véges sok metszi egymást, de az összesnek nincs közös pontja. Végtelen sok halmazra a tétel akkor marad igaz, ha a halmazok zártak és korlátosak.</li>
+    <li><strong>A konvexitás kell.</strong> Körvonalakra (nem körlapokra!) a tétel nem igaz: könnyű olyan négy kört rajzolni, amelyek közül bármely háromnak van közös pontja, a négynek viszont nincs.</li>
+  </ul>
+</div>
+
+<div class="box method" data-title="hogyan alkalmazzuk Helly tételét?">
+  <p>A Helly-tételt ritkán látjuk „csupaszon”. Az alkalmazás szinte mindig egy <strong>átfogalmazással</strong> kezdődik: azt keressük, ami a feladat kérdésének megfelel (egy középpont, egy egyenes, egy irány), és minden adathoz hozzárendeljük azoknak a „jó” helyzeteknek a halmazát, amelyek arra az egy adatra megfelelnek. A feladat ezután: <em>van-e mindegyik halmazban közös elem?</em> Ezt kell ellenőrizni:</p>
+  <ol>
+    <li>a hozzárendelt halmazok konvexek (körlap, félsík, sáv, ezek metszete);</li>
+    <li>véges sok halmaz van (vagy zártak és korlátosak);</li>
+    <li>a „bármely három” eset kezelhető – ez a feladat valódi, de már csak három adatra vonatkozó része.</li>
+  </ol>
+</div>
+
+<div class="box example" data-title="lefedés egységnyi körlappal">
+  <p><strong>Feladat.</strong> A sík véges sok pontja közül bármely három lefedhető egy egységsugarú (zárt) körlappal. Bizonyítsuk be, hogy az összes pont lefedhető egyetlen egységsugarú körlappal!</p>
+  <p><strong>Átfogalmazás.</strong> Egy $1$ sugarú, $X$ középpontú körlap pontosan akkor fedi le a $P$ pontot, ha $XP \le 1$, azaz ha $X$ benne van a $P$ középpontú egységsugarú $D_P$ körlapban. A keresett középpont tehát egy közös pontja a $D_P$ körlapoknak.</p>
+  <p><strong>Helly.</strong> A $D_P$ körlapok konvexek, és véges sokan vannak. Bármely három, $D_P, D_Q, D_R$ esetén a $P, Q, R$ pontokat lefedi egy $X$ középpontú egységnyi körlap, vagyis $X \in D_P \cap D_Q \cap D_R$. (Ha legfeljebb két pont van, az állítás a feltételből közvetlenül következik.) A Helly-tétel szerint van az összes $D_P$-ben benne lévő $X$ pont, és az $X$ középpontú egységnyi körlap minden pontot lefed.</p>
+  <p><strong>Miért jó ez az ötlet?</strong> A lefedő körlap <em>középpontja</em> a keresett objektum. A „ki fed le kit” viszony megfordítása – $P$ a körlapban van $\iff$ a középpont a $P$ körüli körlapban van – az egész Helly-módszer legfontosabb fogása.</p>
+</div>
+
+<div class="box example" data-title="közös metsző egyenes – Santaló-típusú feladat">
+  <p><strong>Feladat.</strong> A síkon véges sok függőleges szakasz van, különböző első koordinátájú egyeneseken. Tudjuk, hogy bármely háromhoz van olyan egyenes, amely mindhármat metszi. Bizonyítsuk be, hogy van olyan egyenes, amely mindegyiket metszi!</p>
+  <p><strong>A paraméterek síkja.</strong> Egy függőleges egyenes legfeljebb egy szakaszt metszhet, így (legalább három szakasz esetén) csak nem függőleges egyenesek jönnek szóba: $y = mx + c$ alakúak, és mindegyiket egyértelműen megadja az $(m;\,c)$ számpár. Az $i$-edik szakasz legyen az $x = x_i$ egyenes $a_i \le y \le b_i$ része. Az $y = mx + c$ egyenes pontosan akkor metszi, ha
+  $$a_i \le m x_i + c \le b_i.$$
+  Az $(m;\,c)$ „paramétersíkban” ez két párhuzamos egyenes közötti zárt sáv, az $S_i$ halmaz (két zárt félsík metszete, ld. <a href="../5/5-geometria-06.html">az egyenes egyenleteiről szóló leckét</a>), tehát konvex.</p>
+  <p><strong>Helly.</strong> A feltétel szerint bármely három $S_i$-nek van közös pontja (a három szakaszt metsző egyenes paraméterpárja). Helly tétele szerint van közös $(m;\,c)$ pontja az összes sávnak – ez az egyenes mindegyik szakaszt metszi.</p>
+  <p><strong>Mire figyeljünk?</strong> A Helly-tételt nem a „valódi” síkban, hanem egy <em>paramétertérben</em> alkalmaztuk. Ez gyakori: a konvexitást ott kell ellenőrizni, ahol a halmazok élnek. A „különböző első koordináta” feltétel azért kell, hogy a függőleges egyenesekkel ne kelljen külön foglalkozni.</p>
+</div>
+
+<h2>Konvex sokszögek ponthalmazokban</h2>
+
+<div class="box def" data-title="általános helyzet, konvex helyzet">
+  <p>Egy véges ponthalmaz <strong>általános helyzetű</strong>, ha nincs benne három pont egy egyenesen. <strong>Konvex helyzetű</strong>, ha minden pontja a konvex burok csúcsa; ekkor a pontok (a burok körüljárási sorrendjében) egy konvex sokszög csúcsai. Négy általános helyzetű pontra azt mondjuk, hogy <strong>konvex négyszöget alkotnak</strong>, ha konvex helyzetűek.</p>
+</div>
+
+<div class="box lemma" data-title="négy pont">
+  <p>Négy általános helyzetű pont pontosan akkor alkot konvex négyszöget, ha egyikük sincs benne a másik három alkotta háromszögben.</p>
+</div>
+<div class="box proof">
+  <p>Ha az egyik pont a másik három háromszögében van, akkor nem csúcsa a buroknak (a burok tétele, 2. pont: minden rajta átmenő egyenes egyik oldalára esik a háromszög valamelyik csúcsa). Ha viszont mind a négy pont csúcs, akkor egyik sincs a többi háromszögében, ugyanezért. A két állítás együtt a lemma: a konvex burok vagy négyszög, vagy háromszög, és az utóbbi esetben a negyedik pont benne van.</p>
+</div>
+
+<div class="box thm" data-title="Klein Eszter tétele">
+  <p>Öt általános helyzetű pont közül mindig kiválasztható négy, amelyek konvex négyszöget alkotnak.</p>
+</div>
+<div class="box proof">
+  <p>Esetszétválasztás a konvex burok csúcsainak száma szerint.</p>
+  <p><strong>A buroknak $5$ vagy $4$ csúcsa van.</strong> Bármely négy csúcs konvex helyzetű: a csúcsok egy konvex sokszöget alkotnak, és ennek négy csúcsa közül egyik sincs a másik három háromszögében (mindegyik csúcson át van olyan egyenes, amelynek egyik oldalán van az összes többi csúcs).</p>
+  <p><strong>A burok háromszög</strong>, $ABC$, a másik két pont, $D$ és $E$ a belsejében van. A $DE$ egyenes nem megy át az $A$, $B$, $C$ csúcsok egyikén sem, ezért a skatulya-elv szerint két csúcs, mondjuk $A$ és $B$, az egyenes ugyanazon oldalán van. Állítjuk, hogy $A, B, E, D$ konvex négyszöget alkot. A lemma szerint elég megmutatni, hogy egyik pont sincs a másik három háromszögében.</p>
+  <ul>
+    <li>Ha $E$ az $ABD$ háromszögben volna, akkor a $D$-ből $E$ felé induló félegyenes az $ABD$ háromszögből az $\szakasz{AB}$ oldalon lépne ki, így a $DE$ egyenes elválasztaná $A$-t és $B$-t – ellentmondás. Ugyanígy $D$ sincs az $ABE$ háromszögben.</li>
+    <li>Ha $A$ a $BDE$ háromszögben volna, akkor a $B$-ből $A$ felé induló félegyenes a $\szakasz{DE}$ oldalt metszené, így az $AB$ egyenes elválasztaná $D$-t és $E$-t. Ez lehetetlen, mert $D$ és $E$ az $ABC$ háromszög belsejében, tehát az $AB$ egyenesnek ugyanazon az oldalán ($C$ oldalán) van. Ugyanígy $B$ sincs az $ADE$ háromszögben.</li>
+  </ul>
+</div>
+
+<figure class="svg small">
+  <svg viewBox="0 0 340 200" role="img" aria-label="Az ABC háromszög belsejében D és E pont; a DE egyenes egyik oldalán A és B van, az ABED négyszög konvex">
+    <polygon points="40,180 300,180 170,20" fill="var(--def-soft)" stroke="var(--def)" stroke-width="2"/>
+    <line x1="0" y1="142" x2="340" y2="108" stroke="var(--fg-muted)" stroke-width="1.5"/>
+    <polygon points="40,180 300,180 220,120 120,130" fill="none" stroke="var(--orange)" stroke-width="3" stroke-dasharray="7 4"/>
+    <g fill="currentColor">
+      <circle cx="40" cy="180" r="4.5"/><circle cx="300" cy="180" r="4.5"/><circle cx="170" cy="20" r="4.5"/>
+      <circle cx="120" cy="130" r="4.5"/><circle cx="220" cy="120" r="4.5"/>
+    </g>
+    <g font-size="16" font-style="italic" fill="currentColor">
+      <text x="24" y="196">A</text><text x="304" y="196">B</text><text x="176" y="18">C</text>
+      <text x="108" y="124">D</text><text x="222" y="112">E</text>
+    </g>
+  </svg>
+  <figcaption>A $DE$ egyenes az $A$, $B$, $C$ csúcsokat két csoportra osztja; az egyik oldalán lévő két csúcs, itt $A$ és $B$, a $D$-vel és $E$-vel együtt konvex négyszöget alkot.</figcaption>
+</figure>
+
+<p>Klein Eszter kérdése ennél többet sejtetett: elég sok általános helyzetű pont között tetszőlegesen nagy konvex sokszög is van.</p>
+
+<div class="box thm" data-title="Erdős–Szekeres-féle konvex sokszög-tétel (kimondás)">
+  <p>Minden $n \ge 3$ egészhez van olyan $N(n)$ szám, hogy bármely $N(n)$ általános helyzetű pont között van $n$ konvex helyzetű, azaz egy konvex $n$-szög csúcsait alkotó pont. A legkisebb ilyen számra
+  $$2^{n-2} + 1 \le N(n) \le \binom{2n-4}{n-2} + 1.$$</p>
+</div>
+<p>Ismert értékek: $N(3) = 3$, $N(4) = 5$ (Klein Eszter tétele és egy négy pontból álló, nem konvex helyzetű példa: háromszög és egy belső pontja), $N(5) = 9$, $N(6) = 17$. <strong>Erdős és Szekeres sejtése</strong> szerint mindig $N(n) = 2^{n-2} + 1$; az alsó becslést ők maguk igazolták egy ügyes konstrukcióval. A felső becslés bizonyítása a <a href="../7/7-kombinatorika-02.html">Ramsey-tételnél</a> látott rekurzióhoz hasonló gondolatmenet („felfelé” és „lefelé” hajló pontsorozatokra); ezt itt nem részletezzük.</p>
+
+<div class="box history">
+  <p>Klein Eszter 1933-ban vetette fel a kérdést egy budapesti diákkörben, és maga bizonyította be az öt pontra vonatkozó állítást. Erdős Pál és Szekeres György 1935-ben általánosították; a probléma nyomán Szekeres és Klein Eszter összeházasodtak, ezért Erdős „boldog befejezésű problémának” (<em>happy ending problem</em>) nevezte. $N(5) = 9$-et Makai Endre igazolta; az első nyomtatott bizonyítás Kalbfleisch, Kalbfleisch és Stanton 1970-es cikkében jelent meg. $N(6) = 17$-et Szekeres és Lindsay Peters igazolta 2006-ban, számítógép segítségével. 2017-ben Andrew Suk megmutatta, hogy a sejtés „majdnem” igaz: $N(n) \le 2^{n + o(n)}$.</p>
+</div>
+
+<div class="box example" data-title="IMO 1995/3">
+  <p><strong>Feladat.</strong> Határozzuk meg azokat az $n \gt 3$ egészeket, amelyekhez létezik a síkon $n$ általános helyzetű pont, $A_1, \ldots, A_n$, és $n$ valós szám, $r_1, \ldots, r_n$ úgy, hogy minden $i \lt j \lt k$ esetén az $A_iA_jA_k$ háromszög területe $r_i + r_j + r_k$.</p>
+  <p><strong>Jelölés.</strong> Az $A_iA_jA_k$ háromszög területét $[ijk]$ jelöli.</p>
+  <p><strong>$n = 4$ megfelel:</strong> az egységnégyzet négy csúcsa és $r_1 = r_2 = r_3 = r_4 = \tfrac16$, hiszen bármely három csúcs háromszögének területe $\tfrac12 = 3 \cdot \tfrac16$.</p>
+  <p><strong>Három segédállítás.</strong></p>
+  <ol>
+    <li><em>Konvex négyszög.</em> Ha $A_iA_jA_kA_l$ ebben a sorrendben konvex négyszög, akkor a két átló menti felbontás szerint $[ijk] + [ikl] = [jkl] + [jli]$. Behelyettesítve és egyszerűsítve: $r_i + r_k = r_j + r_l$.</li>
+    <li><em>Belső pont.</em> Ha $A_m$ az $A_iA_jA_k$ háromszög belsejében van, akkor $[ijk] = [mij] + [mjk] + [mki]$, azaz $r_i + r_j + r_k = 3r_m + 2(r_i + r_j + r_k)$, vagyis
+    $$r_i + r_j + r_k = -3r_m.$$</li>
+    <li><em>Ha $n \ge 5$, a számok különbözők.</em> Tegyük fel, hogy $r_i = r_j$. Ekkor bármely két további $k, l$ indexre $[ikl] = [jkl]$, tehát $A_i$ és $A_j$ egyenlő távol van az $A_kA_l$ egyenestől. Ha az egyenes ugyanazon oldalán vannak, akkor $A_kA_l \parallel A_iA_j$; ha különbözőn, akkor az $A_kA_l$ egyenes átmegy az $\szakasz{A_iA_j}$ szakasz $M$ felezőpontján. Válasszunk három további indexet, $k, l, m$-et (ehhez kell $n \ge 5$). Az $A_kA_l$, $A_kA_m$, $A_lA_m$ egyenesek közül bármely kettőnek van közös pontja (egy közös csúcs), ezért legfeljebb egy lehet párhuzamos $A_iA_j$-vel (különben egybeesnének, és $A_k, A_l, A_m$ egy egyenesre esne), és legfeljebb egy mehet át $M$-en (két ilyen egyenes a közös csúcsban és $M$-ben is metszené egymást; $M$ nem lehet csúcs, mert az $A_iA_j$ egyenesen van – így a két egyenes egybeesne). A három egyenesnek így legfeljebb két „helye” van – ellentmondás.</li>
+  </ol>
+  <p><strong>$n = 5$ lehetetlen</strong> (így $n \ge 5$ is, hiszen a feltétel öt pontra is öröklődik). Esetek a burok csúcsainak száma szerint:</p>
+  <ul>
+    <li><em>Ötszög</em> $A_1A_2A_3A_4A_5$: az $A_1A_2A_3A_4$ és az $A_1A_2A_3A_5$ négyszög is konvex, így $r_1 + r_3 = r_2 + r_4$ és $r_1 + r_3 = r_2 + r_5$. Tehát $r_4 = r_5$ – ellentmondás a 3. állítással.</li>
+    <li><em>Négyszög</em> $A_1A_2A_3A_4$, belsejében $A_5$: az $A_1A_3$ átló a négyszöget két háromszögre bontja, $A_5$ az egyikben van; ugyanígy a $A_2A_4$ átló két háromszöge közül is az egyikben. Ez a két háromszög négy csúcs közül választott két különböző hármas, tehát két közös csúcsuk van, és egy-egy csúcsban különböznek. A 2. állítás mindkettőre $-3r_5$-öt ad, így a két különböző csúcshoz tartozó $r$ egyenlő – ellentmondás.</li>
+    <li><em>Háromszög</em> $A_1A_2A_3$, belsejében $A_4$ és $A_5$: a 2. állítás szerint $-3r_4 = r_1 + r_2 + r_3 = -3r_5$, így $r_4 = r_5$ – ellentmondás.</li>
+  </ul>
+  <p><strong>Válasz:</strong> egyedül $n = 4$.</p>
+  <p><strong>A pontozásról.</strong> Teljes pontszámhoz mindkét irány kell: a példa $n = 4$-re és a lehetetlenség $n \ge 5$-re. Gyakori pontvesztés, ha valaki csak az ötszög esetét nézi, vagy a burok eseteit nem indokolja (miért van egy belső pont a két átló menti háromszög valamelyikében? – mert általános helyzetben egyik átlón sincs rajta).</p>
+</div>
+
+<h2>Rácspontok és a Pick-tétel</h2>
+
+<div class="box def" data-title="rácssokszög">
+  <p>A koordináta-sík egész koordinátájú pontjai a <strong>rácspontok</strong>. <strong>Rácssokszög</strong> egy olyan sokszög, amelynek minden csúcsa rácspont, és amelynek határa nem metszi önmagát (a sokszög „lyuk nélküli”, egyszerű sokszög). Egy rácssokszögre $B$ jelöli a határán lévő, $I$ a belsejében lévő rácspontok számát. A határon lévő rácspontok közé a csúcsok is beletartoznak.</p>
+</div>
+
+<div class="box thm" data-title="Pick-tétel">
+  <p>Minden rácssokszög területe
+  $$T = I + \frac{B}{2} - 1.$$</p>
+</div>
+
+<figure class="geo" data-bbox="-0.6,6.6,8.6,-1.9" data-hint="Húzd a háromszög csúcsait! Rácspontokra ugranak.">
+  <script type="text/geo">
+    const narrow = b.canvasWidth < 420, fs = narrow ? 13 : 15;
+    const T = {fixed: true, highlight: false, showInfobox: false};
+    const XM = 8, YM = 6;
+    const init = [[1, 1], [7, 2], [3, 6]];
+    const P = init.map((c, i) => {
+      const p = b.create('point', c, {name: 'ABC'[i], size: narrow ? 5 : 6, snapToGrid: true, snapSizeX: 1, snapSizeY: 1,
+        showInfobox: false, color: C.blue, label: {offset: [8, 10], fontSize: fs + 1}});
+      p.on('drag', () => {
+        const x = Math.min(XM, Math.max(0, Math.round(p.X()))), y = Math.min(YM, Math.max(0, Math.round(p.Y())));
+        if (x !== p.X() || y !== p.Y()) p.moveTo([x, y]);
+      });
+      return p;
+    });
+    b.create('polygon', P, {fillColor: C.blue, fillOpacity: 0.1, highlight: false, hasInnerPoints: false,
+      borders: {strokeColor: C.blue, strokeWidth: 2, highlight: false, fixed: true}});
+    const cr = (ax, ay, bx, by, x, y) => (bx - ax) * (y - ay) - (by - ay) * (x - ax);
+    const status = (x, y) => {
+      const v = P.map(p => [Math.round(p.X()), Math.round(p.Y())]);
+      const s = cr(v[0][0], v[0][1], v[1][0], v[1][1], v[2][0], v[2][1]);
+      if (s === 0) return 0;
+      let zero = false;
+      for (let i = 0; i < 3; i++) {
+        const [ax, ay] = v[i], [bx, by] = v[(i + 1) % 3];
+        const c = cr(ax, ay, bx, by, x, y) * Math.sign(s);
+        if (c < 0) return 0;
+        if (c === 0) zero = true;
+      }
+      return zero ? 2 : 1;
+    };
+    for (let x = 0; x <= XM; x++) for (let y = 0; y <= YM; y++) {
+      b.create('point', [x, y], Object.assign({name: '', withLabel: false,
+        size: () => status(x, y) ? (narrow ? 3 : 4) : 2,
+        strokeColor: () => [C.gray, C.green, C.red][status(x, y)],
+        fillColor: () => [C.gray, C.green, C.red][status(x, y)]}, T));
+    }
+    const counts = () => { let I = 0, B = 0; for (let x = 0; x <= XM; x++) for (let y = 0; y <= YM; y++) { const s = status(x, y); if (s === 1) I++; if (s === 2) B++; } return [I, B]; };
+    const area = () => { const v = P.map(p => [p.X(), p.Y()]); return Math.abs(cr(v[0][0], v[0][1], v[1][0], v[1][1], v[2][0], v[2][1])) / 2; };
+    const f = (v) => String(v).replace('.', ',');
+    b.create('text', [-0.4, -0.75, () => { const [I, B] = counts(); return area() === 0 ? 'elfajult háromszög' : 'I = ' + I + ' (zöld),  B = ' + B + ' (piros)'; }],
+      Object.assign({fontSize: fs, strokeColor: C.fg, anchorY: 'middle'}, T));
+    b.create('text', [-0.4, -1.4, () => { const [I, B] = counts(); return 'terület = ' + f(area()) + ',  I + B/2 − 1 = ' + f(I + B / 2 - 1); }],
+      Object.assign({fontSize: fs, strokeColor: C.blue, anchorY: 'middle'}, T));
+  </script>
+  <figcaption>Mozgasd a rácsháromszög csúcsait! A zöld rácspontok a háromszög belsejében, a pirosak a határán vannak. A terület (a koordinátás képletből) mindig egyenlő az $I + \tfrac{B}{2} - 1$ értékkel.</figcaption>
+</figure>
+
+<p><strong>A bizonyítás terve.</strong> Jelölje $f(P) = I + \tfrac{B}{2} - 1$ a „Pick-mennyiséget”. Megmutatjuk, hogy $f$ ugyanúgy viselkedik a sokszögek összeragasztásakor, mint a terület; utána egyszerű sokszögekre (téglalap, derékszögű háromszög) közvetlenül ellenőrizzük, végül mindent háromszögekre bontással visszavezetünk ezekre.</p>
+
+<div class="box lemma" data-title="additivitás">
+  <p>Vágjuk szét a $P$ rácssokszöget egy olyan töröttvonallal, amelynek csúcsai rácspontok, két végpontja $P$ határán van, többi pontja $P$ belsejében, két rácssokszögre, $P_1$-re és $P_2$-re. Ekkor $f(P) = f(P_1) + f(P_2)$.</p>
+</div>
+<div class="box proof">
+  <p>Legyen $k$ a vágóvonalon lévő rácspontok száma, a két végpontot is beleértve. A vágóvonal belső rácspontjai $P$-nek belső pontjai, $P_1$-nek és $P_2$-nek határpontjai, ezért
+  $$I = I_1 + I_2 + (k - 2).$$
+  $P$ határa két ívből áll ($P_1$ és $P_2$ határának a vágóvonalon kívüli része), közös végpontjaik a vágás végpontjai. $P_1$ határán a vágóvonal $k$ rácspontja és az első ív többi rácspontja van, $P_2$-nél ugyanígy, ezért $B_1 + B_2 = (B - 2) + 2k$, azaz
+  $$B = B_1 + B_2 - 2k + 2.$$
+  Behelyettesítve:
+  $$\begin{aligned} f(P) &= I_1 + I_2 + k - 2 \\ &\quad + \frac{B_1 + B_2}{2} - k + 1 - 1 \\ &= \Bigl(I_1 + \frac{B_1}{2} - 1\Bigr) \\ &\quad + \Bigl(I_2 + \frac{B_2}{2} - 1\Bigr). \end{aligned}$$</p>
+</div>
+
+<p>A terület is additív, ezért a $d(P) = T(P) - f(P)$ „hiba” is additív: $d(P) = d(P_1) + d(P_2)$. A célunk: $d = 0$ minden rácssokszögre.</p>
+
+<div class="box proof">
+  <p><strong>1. Téglalap.</strong> Egy $a \times b$-s, tengelyekkel párhuzamos oldalú rácstéglalapra $I = (a-1)(b-1)$ és $B = 2a + 2b$, így $f = ab - a - b + 1 + a + b - 1 = ab = T$.</p>
+  <p><strong>2. Tengelypárhuzamos befogójú derékszögű háromszög.</strong> Az $a \times b$-s téglalapot egy átlója két egybevágó derékszögű háromszögre vágja. A téglalap középpontjára vonatkozó tükrözés rácspontot rácspontba visz (a középpont koordinátái egész számok felei), és a két háromszöget egymásba viszi, ezért $f$-értékük egyenlő. Az additivitás szerint $2f(\Delta) = f(\text{téglalap}) = ab$, így $f(\Delta) = \tfrac{ab}{2} = T(\Delta)$.</p>
+  <p><strong>3. Tetszőleges rácsháromszög.</strong> Foglaljuk a $\Delta$ háromszöget a legkisebb, tengelyekkel párhuzamos oldalú $R$ téglalapba. $R$ mind a négy oldalán van a háromszögnek csúcsa, ezért (három csúcs, négy oldal) valamelyik csúcs $R$ egyik sarkában van. Két eset lehetséges (az ábra szerint): vagy a másik két csúcs a két „távoli” oldalon van, vagy az egyik a szemközti sarokban van, a harmadik pedig bárhol. Mindkét esetben $R$ egymás utáni töröttvonal menti vágásokkal felbontható $\Delta$-ra és legfeljebb három, tengelypárhuzamos befogójú derékszögű háromszögre, valamint legfeljebb egy téglalapra (ha valamelyik darab elfajul, egyszerűen kimarad). Az additivitás szerint $d(R)$ a darabok $d$-értékeinek összege; $d(R) = 0$ és a többi darabra is $d = 0$, tehát $d(\Delta) = 0$.</p>
+  <p><strong>4. Tetszőleges rácssokszög.</strong> Csúcsszám szerinti indukció. Háromszögre a 3. lépés a kezdőeset. Ha $P$-nek $n \ge 4$ csúcsa van, akkor (lásd a lenti segédtételt) van <em>átlója</em>: két csúcsát összekötő, a sokszög belsejében haladó szakasz. Ez $P$-t két, kevesebb csúcsú rácssokszögre vágja; ezekre az indukciós feltevés szerint $d = 0$, így az additivitás miatt $d(P) = 0$ is.</p>
+</div>
+
+<figure class="svg">
+  <svg viewBox="0 0 520 200" role="img" aria-label="A befoglaló téglalap felbontása a háromszögre, derékszögű háromszögekre és egy téglalapra, két esetben">
+    <rect x="20" y="30" width="220" height="140" fill="var(--note-soft)" stroke="currentColor" stroke-width="1.5"/>
+    <polygon points="20,170 240,90 120,30" fill="var(--def-soft)" stroke="var(--def)" stroke-width="2.5"/>
+    <g font-size="15" fill="currentColor">
+      <text x="160" y="155" text-anchor="middle">1</text><text x="205" y="58" text-anchor="middle">2</text><text x="48" y="70" text-anchor="middle">3</text>
+    </g>
+    <text x="128" y="108" text-anchor="middle" font-size="17" font-style="italic" fill="var(--def)">Δ</text>
+    <rect x="280" y="30" width="220" height="140" fill="var(--note-soft)" stroke="currentColor" stroke-width="1.5"/>
+    <polygon points="280,170 500,30 420,130" fill="var(--def-soft)" stroke="var(--def)" stroke-width="2.5"/>
+    <line x1="420" y1="130" x2="420" y2="170" stroke="currentColor" stroke-width="1.5" stroke-dasharray="5 3"/>
+    <line x1="420" y1="130" x2="500" y2="130" stroke="currentColor" stroke-width="1.5" stroke-dasharray="5 3"/>
+    <g font-size="15" fill="currentColor">
+      <text x="325" y="70" text-anchor="middle">1</text><text x="398" y="162" text-anchor="middle">2</text>
+      <text x="460" y="155" text-anchor="middle">3</text><text x="478" y="108" text-anchor="middle">4</text>
+    </g>
+    <text x="410" y="114" text-anchor="middle" font-size="17" font-style="italic" fill="var(--def)">Δ</text>
+  </svg>
+  <figcaption>A befoglaló téglalap felbontása. Balra: egy csúcs a sarokban, a másik kettő a két távoli oldalon; a maradék három derékszögű háromszög. Jobbra: két csúcs két szemközti sarokban; a maradék három derékszögű háromszög ($1$, $2$, $4$) és egy téglalap ($3$).</figcaption>
+</figure>
+
+<div class="box lemma" data-title="minden sokszögnek van átlója">
+  <p>Minden legalább négy csúcsú (egyszerű) sokszögnek van olyan átlója, amely a sokszög belsejében halad.</p>
+</div>
+<div class="box proof">
+  <p>Legyen $A$ a legkisebb első koordinátájú csúcs (holtverseny esetén a legalsó). A sokszög az $A$-n átmenő függőleges egyenes egyik oldalán van, és $A$ szomszédai nem lehetnek mindketten ezen az egyenesen (mindkettő $A$ fölött volna, így az $A$-ból induló két oldal átfedné egymást, a sokszög nem lenne egyszerű), ezért az $A$-nál lévő belső szög kisebb $180^\circ$-nál. Legyenek $A$ szomszédai $X$ és $Y$. Ha az $AXY$ háromszögben (a határát is beleértve) nincs más csúcs, akkor $\szakasz{XY}$ jó átló. Ha van, akkor ezek közül vegyük az $XY$ egyenestől legtávolabbit, $D$-t: az $A$-t és $D$-t összekötő szakaszt nem keresztezheti a határ, mert a határnak a háromszögbe benyúló darabjai a $D$-n átmenő, $XY$-nal párhuzamos egyenes „$XY$ felőli” oldalán maradnak. Így $\szakasz{AD}$ jó átló.</p>
+</div>
+
+<div class="box cor" data-title="elemi háromszög">
+  <p>Ha egy rácsháromszögben a csúcsain kívül nincs rácspont (sem a belsejében, sem a határán), akkor a területe $\tfrac12$. (Pick: $I = 0$, $B = 3$.) Az ilyen háromszöget <strong>elemi háromszögnek</strong> nevezzük.</p>
+</div>
+
+<div class="box note" data-title="nincs szabályos rácsháromszög">
+  <p>Ha egy szabályos háromszög minden csúcsa rácspont, akkor oldalának négyzete, $a^2$, egész szám (két rácspont távolságának négyzete a koordináták különbségeinek négyzetösszege). A területe $\tfrac{\sqrt3}{4}a^2$ irracionális, a Pick-tétel szerint viszont $I + \tfrac B2 - 1$ racionális. Tehát nincs olyan szabályos háromszög, amelynek minden csúcsa rácspont. (A <a href="../5/5-geometria-05.html">koordinátás területképlet</a> is mutatja a terület racionalitását; a Pick-tétel ennél többet mond, a pontos értéket.)</p>
+</div>
+
+<div class="box warn" data-title="mikor nem érvényes a Pick-képlet?">
+  <ul>
+    <li>Ha a sokszögnek <strong>lyuka</strong> van: például egy $3 \times 3$-as rácsnégyzetből kivágott középső egységnégyzet után a terület $8$, de a határ a külső és a belső négyzet, $B = 12 + 4 = 16$, $I = 0$, így $I + \tfrac B2 - 1 = 0 + 8 - 1 = 7$. ($h$ lyuk esetén a helyes képlet $I + \tfrac B2 - 1 + h$.)</li>
+    <li>Ha a csúcsok <strong>nem rácspontok</strong>.</li>
+    <li>A <strong>térben</strong> nincs megfelelője: a $(0;0;0)$, $(1;0;0)$, $(0;1;0)$, $(1;1;m)$ csúcsú tetraédernek ($m$ pozitív egész) a csúcsain kívül nincs rácspontja, a térfogata viszont $\tfrac m6$, ami $m$-mel tetszőlegesen nagy (Reeve példája).</li>
+    <li>A $B$ a határ <em>összes</em> rácspontja, nem csak a csúcsok száma. Az $(x_1;\,y_1)$ és $(x_2;\,y_2)$ közötti szakaszon a végpontokkal együtt $\lnko(\abs{x_2 - x_1};\,\abs{y_2 - y_1}) + 1$ rácspont van.</li>
+  </ul>
+</div>
+
+<div class="box example" data-title="egyetlen belső rácspont">
+  <p><strong>Feladat.</strong> Az $ABC$ rácsháromszög oldalain a csúcsokon kívül nincs rácspont, a belsejében pontosan egy, $P$. Bizonyítsuk be, hogy $P$ a háromszög súlypontja!</p>
+  <p><strong>Ötlet.</strong> Kössük össze $P$-t a csúcsokkal: három kisebb rácsháromszöget kapunk, és ezekre is alkalmazható a Pick-tétel.</p>
+  <p><strong>Megoldás.</strong> A $\szakasz{PA}$ szakasz $P$-től és $A$-tól különböző pontjai a háromszög belsejében vannak, így közöttük nincs rácspont (különben $I \ge 2$ volna). Ugyanez igaz $\szakasz{PB}$-re és $\szakasz{PC}$-re. A $PAB$ háromszög határán tehát csak a három csúcsa rácspont, a belseje pedig az $ABC$ belsejének $P$-t nem tartalmazó része, ott nincs rácspont. A Pick-tétel szerint $[PAB] = 0 + \tfrac32 - 1 = \tfrac12$, és ugyanígy $[PBC] = [PCA] = \tfrac12$. Tehát $[PBC] = \tfrac13[ABC]$, vagyis $P$ távolsága a $BC$ egyenestől az $A$-hoz tartozó magasság harmada.</p>
+  <p>Az ilyen pontok (az $A$ felőli oldalon) egy $BC$-vel párhuzamos egyenest alkotnak, és ezen rajta van az $S$ súlypont is, hiszen $S$ az $A$-ból induló súlyvonalat a $BC$ oldal felől számítva harmadolja. Ugyanígy $P$ és $S$ is rajta van egy $CA$-val párhuzamos egyenesen. A két egyenes nem párhuzamos, egyetlen közös pontjuk van, így $P = S$.</p>
+  <p><strong>Megjegyzés.</strong> A háromszög területe $1 + \tfrac32 - 1 = \tfrac32$. Ilyen háromszög létezik: például a $(0;0)$, $(2;1)$, $(1;2)$ csúcsú, amelynek súlypontja az $(1;1)$ rácspont.</p>
+</div>
+
+<h2>A sík színezései: egyszínű pontpárok</h2>
+<p>A <a href="../7/7-kombinatorika-02.html">Ramsey-tétel</a> szerint egy véges gráf éleinek színezésében elkerülhetetlenek az egyszínű részstruktúrák. A geometriai Ramsey-elmélet ugyanezt kérdezi a sík pontjainak színezéseiről: milyen alakzatok csúcsai lesznek biztosan egyszínűek?</p>
+
+<div class="box thm" data-title="egyszínű pontpár">
+  <p>Ha a sík minden pontját két szín valamelyikére színezzük, akkor minden $d \gt 0$ számhoz van két azonos színű pont, amelyek távolsága pontosan $d$.</p>
+</div>
+<div class="box proof">
+  <p>Vegyünk egy tetszőleges $d$ oldalú szabályos háromszöget. Három csúcsa van, de csak két szín, ezért a skatulya-elv szerint két csúcs azonos színű – és ezek távolsága $d$.</p>
+</div>
+
+<figure class="svg small">
+  <svg viewBox="0 0 240 180" role="img" aria-label="Szabályos háromszög két piros és egy kék csúccsal; a két piros csúcs közötti oldal kiemelve">
+    <polygon points="40,150 200,150 120,11.4" fill="none" stroke="var(--fg-muted)" stroke-width="2"/>
+    <line x1="40" y1="150" x2="200" y2="150" stroke="var(--red)" stroke-width="4"/>
+    <circle cx="40" cy="150" r="8" fill="var(--red)"/><circle cx="200" cy="150" r="8" fill="var(--red)"/>
+    <circle cx="120" cy="11.4" r="8" fill="var(--blue)"/>
+    <text x="120" y="172" text-anchor="middle" font-size="16" font-style="italic" fill="currentColor">d</text>
+    <text x="66" y="80" text-anchor="middle" font-size="16" font-style="italic" fill="currentColor">d</text>
+    <text x="174" y="80" text-anchor="middle" font-size="16" font-style="italic" fill="currentColor">d</text>
+  </svg>
+  <figcaption>Három pont, páronként $d$ távolságra – két szín esetén kettő biztosan azonos színű.</figcaption>
+</figure>
+
+<p>Az egyszerű bizonyítás mögött egy általános gondolat áll: <strong>keressünk egy véges ponthalmazt</strong>, amelyben a kívánt távolságok „sűrűn” előfordulnak, és ebben alkalmazzuk a skatulya-elvet vagy egy gráfszínezési érvet. A szabályos háromszög a „távolsággráfban” egy háromszög, és a háromszög csúcsai két színnel nem színezhetők jól. Három színnél egy ügyesebb, hét pontból álló ponthalmaz kell (Moser-orsó, 8. feladat).</p>
+
+<div class="box note" data-title="szabályos háromszöget már nem kényszerít a két szín">
+  <p>Egyszínű pontpár mindig van, egyszínű csúcsú egységnyi oldalú szabályos háromszög viszont nem feltétlenül. Színezzük a síkot $h = \tfrac{\sqrt3}{2}$ szélességű, vízszintes, alul zárt, felül nyílt sávokra bontva felváltva pirosra és kékre (a $kh \le y \lt (k+1)h$ sáv színe $k$ paritásától függ).</p>
+  <p>Egy egységnyi oldalú szabályos háromszög $D$ függőleges kiterjedése (a legfelső és a legalsó csúcs magasságkülönbsége) legfeljebb $1 \lt 2h$, hiszen két csúcs távolsága $1$. Másrészt $D \ge h$: a középső magasságú csúcson átmenő vízszintes egyenes a háromszöget két háromszögre vágja, amelyek közös alapja a háromszögbe eső $w \le 1$ hosszú vízszintes szakasz, magasságaik összege $D$; így a terület $\tfrac{\sqrt3}{4} = \tfrac{wD}{2} \le \tfrac D2$. Így a legalsó és a legfelső csúcs két különböző sávba esik, és ha azonos színűek, akkor a köztük lévő sávot átugorják: az alsó a $k$-adik, a felső a $(k+2)$-edik sávban van. Ha a harmadik csúcs is azonos színű, akkor a $k$-adik vagy a $(k+2)$-edik sávban van, mondjuk a $k$-adikban (a másik eset tükrös). Ekkor a felső csúcsból induló mindkét oldal függőleges vetülete nagyobb $h$-nál, tehát mindkét oldal $30^\circ$-nál kisebb szöget zár be a függőlegessel. Mivel mindkettő lefelé indul, egymással is $60^\circ$-nál kisebb szöget zárnának be – de a szabályos háromszög szöge $60^\circ$. Ellentmondás.</p>
+</div>
+
+<div class="box history">
+  <p><strong>A sík kromatikus száma.</strong> Hány szín kell legalább ahhoz, hogy a síkot egyszínű egységnyi távolságú pontpár nélkül kiszínezzük? Ez a <em>Hadwiger–Nelson-probléma</em> (Edward Nelson, 1950). A fenti tétel és a Moser-orsó szerint legalább $4$; egy alkalmas, szabályos hatszögekből álló hétszínű mintázat mutatja, hogy $7$ elég. Hosszú ideig ennyit tudtunk; 2018-ban Aubrey de Grey, egy biológus, számítógéppel talált egy $1581$ pontú egységtávolság-gráfot, amely négy színnel nem színezhető jól. Így ma annyit tudunk, hogy a válasz $5$, $6$ vagy $7$.</p>
+</div>
+
+<h2>Lefedés és pakolás</h2>
+
+<div class="box def" data-title="pakolás, lefedés">
+  <p>Egy $R$ síkidomban az $L_1, \ldots, L_k$ alakzatok egy <strong>pakolást</strong> alkotnak, ha mindegyik $R$-ben van, és páronként nincs közös belső pontjuk (átfedés nélkül fekszenek). Az $L_1, \ldots, L_k$ alakzatok <strong>lefedik</strong> $R$-et, ha $R$ minden pontja legalább egyikükben benne van.</p>
+</div>
+<p>A tipikus kérdés: <em>legfeljebb</em> hány darab fér el (pakolás), illetve <em>legalább</em> hány darab kell (lefedés). A válasz mindig két részből áll: egy <strong>becslésből</strong> (több nem fér el / kevesebb nem elég) és egy <strong>konstrukcióból</strong> (ennyi tényleg elfér / elég). Ha a kettő nem találkozik, a feladat nincs megoldva – csak korlátok közé szorítottuk a választ.</p>
+
+<div class="box method" data-title="négy becslő eszköz">
+  <ol>
+    <li><strong>Területbecslés.</strong> Pakolásnál a darabok területének összege legfeljebb $T(R)$, lefedésnél legalább $T(R)$.</li>
+    <li><strong>Felfújás.</strong> Ha $R$-ben $n$ pont páronként legalább $\delta$ távolságra van egymástól, akkor a köréjük írt $\tfrac{\delta}{2}$ sugarú körlapok nem fednek át, és mind benne vannak az $R$-et $\tfrac\delta2$-vel „megvastagító” idomban. Így $n \cdot \pi\tfrac{\delta^2}{4}$ legfeljebb ennek a nagyobb idomnak a területe (6. példa).</li>
+    <li><strong>Tanúpontok.</strong> Lefedésnél: ha találunk $m$ pontot, amelyek közül egy darab legfeljebb egyet tartalmazhat (például mert a darab átmérője kisebb, mint a pontok páronkénti távolsága), akkor legalább $m$ darab kell.</li>
+    <li><strong>Vetítés.</strong> Egy egyenesre vetítve a hosszak összegét becsüljük: ha a vetületek hosszának összege nagyobb, mint $k$-szor annak a szakasznak a hossza, amelyen a vetületek fekszenek, akkor a szakasznak van olyan pontja, amelyet legalább $k + 1$ vetület tartalmaz (10. feladat).</li>
+  </ol>
+</div>
+
+<div class="box example" data-title="körlapok egy négyzetben">
+  <p><strong>Feladat.</strong> Legalább hány, $1$ átmérőjű körlap fér el átfedés nélkül egy $10$ oldalú négyzetben? Adjunk felső becslést is!</p>
+  <p><strong>Első konstrukció: négyzetes rács.</strong> A középpontokat a $(i - \tfrac12;\, j - \tfrac12)$ pontokba téve ($i, j = 1, \ldots, 10$) $100$ körlap fér el: ez a „magától értetődő” elrendezés.</p>
+  <p><strong>Jobb konstrukció: hatszöges sorok.</strong> Tegyünk felváltva $10$ és $9$ körlapból álló sorokat, az utóbbiakat fél egységgel eltolva, a sorok középvonalai között $h = \tfrac{\sqrt3}{2}$ távolsággal. Két szomszédos sorbeli, „egymásba illeszkedő” körlap középpontjainak távolsága $\sqrt{\tfrac14 + \tfrac34} = 1$, tehát nem fednek át. Hány sor fér el? Az első sor középvonala $\tfrac12$ magasan van, a $(k+1)$-ediké $\tfrac12 + kh$ magasan, és ennek legfeljebb $9{,}5$-nek kell lennie: $kh \le 9$, azaz $k \le \tfrac{18}{\sqrt3} \approx 10{,}39$. Tehát $11$ sor fér el, $6$ darab tízes és $5$ darab kilences:
+  $$6 \cdot 10 + 5 \cdot 9 = 105$$
+  körlap. A legfelső sor középvonala $\tfrac12 + 10h \approx 9{,}16$ magasan van, bőven $9{,}5$ alatt.</p>
+  <p><strong>Felső becslés: terület.</strong> Egy körlap területe $\tfrac{\pi}{4}$, így $n \cdot \tfrac\pi4 \le 100$, azaz $n \le \tfrac{400}{\pi} \approx 127{,}3$, tehát legfeljebb $127$ körlap fér el.</p>
+  <p><strong>Mit tudunk tehát?</strong> A maximum $105$ és $127$ között van – a pontos érték megtalálása (ha egyáltalán ismert) messze túlmegy egy versenyfeladaton. Ügyesebb, vegyes elrendezéssel $106$ is elérhető (6. feladat).</p>
+</div>
+
+<figure class="svg small">
+  <svg viewBox="0 0 276 276" role="img" aria-label="105 egyforma körlap hatszöges elrendezésben egy négyzetben: felváltva tíz és kilenc körből álló sorok">
+    <rect x="8" y="8" width="260" height="260" fill="none" stroke="currentColor" stroke-width="2"/>
+      <circle cx="21.0" cy="255.0" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+      <circle cx="47.0" cy="255.0" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+      <circle cx="73.0" cy="255.0" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+      <circle cx="99.0" cy="255.0" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+      <circle cx="125.0" cy="255.0" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+      <circle cx="151.0" cy="255.0" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+      <circle cx="177.0" cy="255.0" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+      <circle cx="203.0" cy="255.0" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+      <circle cx="229.0" cy="255.0" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+      <circle cx="255.0" cy="255.0" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+      <circle cx="34.0" cy="232.5" r="12.4" fill="var(--thm-soft)" stroke="var(--thm)" stroke-width="1.2"/>
+      <circle cx="60.0" cy="232.5" r="12.4" fill="var(--thm-soft)" stroke="var(--thm)" stroke-width="1.2"/>
+      <circle cx="86.0" cy="232.5" r="12.4" fill="var(--thm-soft)" stroke="var(--thm)" stroke-width="1.2"/>
+      <circle cx="112.0" cy="232.5" r="12.4" fill="var(--thm-soft)" stroke="var(--thm)" stroke-width="1.2"/>
+      <circle cx="138.0" cy="232.5" r="12.4" fill="var(--thm-soft)" stroke="var(--thm)" stroke-width="1.2"/>
+      <circle cx="164.0" cy="232.5" r="12.4" fill="var(--thm-soft)" stroke="var(--thm)" stroke-width="1.2"/>
+      <circle cx="190.0" cy="232.5" r="12.4" fill="var(--thm-soft)" stroke="var(--thm)" stroke-width="1.2"/>
+      <circle cx="216.0" cy="232.5" r="12.4" fill="var(--thm-soft)" stroke="var(--thm)" stroke-width="1.2"/>
+      <circle cx="242.0" cy="232.5" r="12.4" fill="var(--thm-soft)" stroke="var(--thm)" stroke-width="1.2"/>
+      <circle cx="21.0" cy="210.0" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+      <circle cx="47.0" cy="210.0" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+      <circle cx="73.0" cy="210.0" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+      <circle cx="99.0" cy="210.0" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+      <circle cx="125.0" cy="210.0" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+      <circle cx="151.0" cy="210.0" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+      <circle cx="177.0" cy="210.0" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+      <circle cx="203.0" cy="210.0" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+      <circle cx="229.0" cy="210.0" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+      <circle cx="255.0" cy="210.0" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+      <circle cx="34.0" cy="187.5" r="12.4" fill="var(--thm-soft)" stroke="var(--thm)" stroke-width="1.2"/>
+      <circle cx="60.0" cy="187.5" r="12.4" fill="var(--thm-soft)" stroke="var(--thm)" stroke-width="1.2"/>
+      <circle cx="86.0" cy="187.5" r="12.4" fill="var(--thm-soft)" stroke="var(--thm)" stroke-width="1.2"/>
+      <circle cx="112.0" cy="187.5" r="12.4" fill="var(--thm-soft)" stroke="var(--thm)" stroke-width="1.2"/>
+      <circle cx="138.0" cy="187.5" r="12.4" fill="var(--thm-soft)" stroke="var(--thm)" stroke-width="1.2"/>
+      <circle cx="164.0" cy="187.5" r="12.4" fill="var(--thm-soft)" stroke="var(--thm)" stroke-width="1.2"/>
+      <circle cx="190.0" cy="187.5" r="12.4" fill="var(--thm-soft)" stroke="var(--thm)" stroke-width="1.2"/>
+      <circle cx="216.0" cy="187.5" r="12.4" fill="var(--thm-soft)" stroke="var(--thm)" stroke-width="1.2"/>
+      <circle cx="242.0" cy="187.5" r="12.4" fill="var(--thm-soft)" stroke="var(--thm)" stroke-width="1.2"/>
+      <circle cx="21.0" cy="164.9" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+      <circle cx="47.0" cy="164.9" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+      <circle cx="73.0" cy="164.9" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+      <circle cx="99.0" cy="164.9" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+      <circle cx="125.0" cy="164.9" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+      <circle cx="151.0" cy="164.9" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+      <circle cx="177.0" cy="164.9" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+      <circle cx="203.0" cy="164.9" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+      <circle cx="229.0" cy="164.9" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+      <circle cx="255.0" cy="164.9" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+      <circle cx="34.0" cy="142.4" r="12.4" fill="var(--thm-soft)" stroke="var(--thm)" stroke-width="1.2"/>
+      <circle cx="60.0" cy="142.4" r="12.4" fill="var(--thm-soft)" stroke="var(--thm)" stroke-width="1.2"/>
+      <circle cx="86.0" cy="142.4" r="12.4" fill="var(--thm-soft)" stroke="var(--thm)" stroke-width="1.2"/>
+      <circle cx="112.0" cy="142.4" r="12.4" fill="var(--thm-soft)" stroke="var(--thm)" stroke-width="1.2"/>
+      <circle cx="138.0" cy="142.4" r="12.4" fill="var(--thm-soft)" stroke="var(--thm)" stroke-width="1.2"/>
+      <circle cx="164.0" cy="142.4" r="12.4" fill="var(--thm-soft)" stroke="var(--thm)" stroke-width="1.2"/>
+      <circle cx="190.0" cy="142.4" r="12.4" fill="var(--thm-soft)" stroke="var(--thm)" stroke-width="1.2"/>
+      <circle cx="216.0" cy="142.4" r="12.4" fill="var(--thm-soft)" stroke="var(--thm)" stroke-width="1.2"/>
+      <circle cx="242.0" cy="142.4" r="12.4" fill="var(--thm-soft)" stroke="var(--thm)" stroke-width="1.2"/>
+      <circle cx="21.0" cy="119.9" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+      <circle cx="47.0" cy="119.9" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+      <circle cx="73.0" cy="119.9" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+      <circle cx="99.0" cy="119.9" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+      <circle cx="125.0" cy="119.9" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+      <circle cx="151.0" cy="119.9" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+      <circle cx="177.0" cy="119.9" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+      <circle cx="203.0" cy="119.9" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+      <circle cx="229.0" cy="119.9" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+      <circle cx="255.0" cy="119.9" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+      <circle cx="34.0" cy="97.4" r="12.4" fill="var(--thm-soft)" stroke="var(--thm)" stroke-width="1.2"/>
+      <circle cx="60.0" cy="97.4" r="12.4" fill="var(--thm-soft)" stroke="var(--thm)" stroke-width="1.2"/>
+      <circle cx="86.0" cy="97.4" r="12.4" fill="var(--thm-soft)" stroke="var(--thm)" stroke-width="1.2"/>
+      <circle cx="112.0" cy="97.4" r="12.4" fill="var(--thm-soft)" stroke="var(--thm)" stroke-width="1.2"/>
+      <circle cx="138.0" cy="97.4" r="12.4" fill="var(--thm-soft)" stroke="var(--thm)" stroke-width="1.2"/>
+      <circle cx="164.0" cy="97.4" r="12.4" fill="var(--thm-soft)" stroke="var(--thm)" stroke-width="1.2"/>
+      <circle cx="190.0" cy="97.4" r="12.4" fill="var(--thm-soft)" stroke="var(--thm)" stroke-width="1.2"/>
+      <circle cx="216.0" cy="97.4" r="12.4" fill="var(--thm-soft)" stroke="var(--thm)" stroke-width="1.2"/>
+      <circle cx="242.0" cy="97.4" r="12.4" fill="var(--thm-soft)" stroke="var(--thm)" stroke-width="1.2"/>
+      <circle cx="21.0" cy="74.9" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+      <circle cx="47.0" cy="74.9" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+      <circle cx="73.0" cy="74.9" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+      <circle cx="99.0" cy="74.9" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+      <circle cx="125.0" cy="74.9" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+      <circle cx="151.0" cy="74.9" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+      <circle cx="177.0" cy="74.9" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+      <circle cx="203.0" cy="74.9" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+      <circle cx="229.0" cy="74.9" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+      <circle cx="255.0" cy="74.9" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+      <circle cx="34.0" cy="52.4" r="12.4" fill="var(--thm-soft)" stroke="var(--thm)" stroke-width="1.2"/>
+      <circle cx="60.0" cy="52.4" r="12.4" fill="var(--thm-soft)" stroke="var(--thm)" stroke-width="1.2"/>
+      <circle cx="86.0" cy="52.4" r="12.4" fill="var(--thm-soft)" stroke="var(--thm)" stroke-width="1.2"/>
+      <circle cx="112.0" cy="52.4" r="12.4" fill="var(--thm-soft)" stroke="var(--thm)" stroke-width="1.2"/>
+      <circle cx="138.0" cy="52.4" r="12.4" fill="var(--thm-soft)" stroke="var(--thm)" stroke-width="1.2"/>
+      <circle cx="164.0" cy="52.4" r="12.4" fill="var(--thm-soft)" stroke="var(--thm)" stroke-width="1.2"/>
+      <circle cx="190.0" cy="52.4" r="12.4" fill="var(--thm-soft)" stroke="var(--thm)" stroke-width="1.2"/>
+      <circle cx="216.0" cy="52.4" r="12.4" fill="var(--thm-soft)" stroke="var(--thm)" stroke-width="1.2"/>
+      <circle cx="242.0" cy="52.4" r="12.4" fill="var(--thm-soft)" stroke="var(--thm)" stroke-width="1.2"/>
+      <circle cx="21.0" cy="29.8" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+      <circle cx="47.0" cy="29.8" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+      <circle cx="73.0" cy="29.8" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+      <circle cx="99.0" cy="29.8" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+      <circle cx="125.0" cy="29.8" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+      <circle cx="151.0" cy="29.8" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+      <circle cx="177.0" cy="29.8" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+      <circle cx="203.0" cy="29.8" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+      <circle cx="229.0" cy="29.8" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+      <circle cx="255.0" cy="29.8" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+  </svg>
+  <figcaption>$105$ körlap a $10 \times 10$-es négyzetben: $11$ sor, felváltva $10$ és $9$ körlappal, a sorok távolsága $\tfrac{\sqrt3}{2}$.</figcaption>
+</figure>
+
+<div class="box example" data-title="felfújás: távoli pontok egy négyzetben">
+  <p><strong>Feladat.</strong> Egy $10$ oldalú négyzetben (a határát is beleértve) $n$ pont van, páronként legalább $1$ távolságra egymástól. Bizonyítsuk be, hogy $n \le 153$!</p>
+  <p><strong>Miért nem elég a puszta terület?</strong> A pontoknak nincs területük, így „hány fér el” kérdésre a terület közvetlenül nem válaszol. Ha minden pont köré $\tfrac12$ sugarú körlapot rajzolunk, már vannak területek – de a határ közelében lévő pontok körlapjai kilógnak a négyzetből, ezért az $n \cdot \tfrac\pi4 \le 100$ egyenlőtlenség nincs indokolva.</p>
+  <p><strong>Felfújás.</strong> Két pont távolsága legalább $1$, ezért a köréjük írt $\tfrac12$ sugarú körlapoknak nincs közös belső pontja (egy közös belső pont mindkét középponttól $\tfrac12$-nél kisebb távolságra volna, így a középpontok távolsága $1$-nél kisebb lenne). Minden körlap benne van a négyzetből és a tőle legfeljebb $\tfrac12$ távolságra lévő pontokból álló „megvastagított” $R'$ idomban. Ez az idom a négyzetből, az oldalakra kifelé illesztett négy $10 \times \tfrac12$-es téglalapból és a sarkoknál négy negyed körlapból áll, amelyek együtt egy $\tfrac12$ sugarú körlapot adnak:
+  $$T(R') = 100 + 4 \cdot 10 \cdot \tfrac12 + \tfrac\pi4 = 120 + \tfrac\pi4.$$</p>
+  <p><strong>Becslés.</strong> Az $n$ körlap átfedés nélkül fekszik $R'$-ben, ezért
+  $$\begin{gathered} n \cdot \frac\pi4 \le 120 + \frac\pi4, \\ n \le \frac{480}{\pi} + 1 \approx 153{,}8. \end{gathered}$$
+  Mivel $n$ egész, $n \le 153$.</p>
+  <p><strong>Konstrukció és rés.</strong> A $11 \times 11$-es négyzetrács $121$ pontot ad; hatszöges sorokkal ($12$ sor $\tfrac{\sqrt3}{2}$ távolságban, felváltva $11$ és $10$ ponttal; $11 \cdot \tfrac{\sqrt3}{2} \approx 9{,}53 \le 10$) $126$ pont is elhelyezhető. A maximum tehát $126$ és $153$ között van.</p>
+  <p><strong>Miért jó ez az ötlet?</strong> A feladat egyenértékű egy pakolással: a pontok pontosan akkor vannak páronként legalább $1$ távolságra a $10$ oldalú négyzetben, ha a köréjük írt $1$ átmérőjű körlapok átfedés nélkül elférnek a $11$ oldalú négyzetben. Ott a területbecslés $n \le \tfrac{484}{\pi} \approx 154{,}1$-et adna; a felfújás azért jobb eggyel, mert a megvastagított idom sarkai lekerekítettek, így kisebb a területe a $11 \times 11$-es négyzeténél.</p>
+</div>
+
+<div class="box example" data-title="lefedés tanúpontokkal">
+  <p><strong>Feladat.</strong> Bizonyítsuk be, hogy egy $1$ oldalú szabályos háromszöglap nem fedhető le két, $1$-nél kisebb oldalú szabályos háromszöglappal!</p>
+  <p><strong>Megoldás.</strong> Egy $a \lt 1$ oldalú szabályos háromszöglap bármely két pontjának távolsága legfeljebb $a$ (a háromszöglap legtávolabbi pontpárja két csúcs). A nagy háromszög három csúcsa páronként $1$ távolságra van, ezért egy kisebb háromszöglap legfeljebb egyet tartalmazhat közülük. Két kis háromszög így legfeljebb két csúcsot fed le – a harmadik kimarad.</p>
+  <p><strong>Megjegyzés.</strong> A területbecslés itt semmit sem mondana: két, $0{,}99$ oldalú háromszög területének összege majdnem kétszerese a nagyénak. A tanúpontok módszere akkor erős, ha a darabok „kicsik” (kis átmérőjűek), de sok van belőlük – a terület akkor, ha a darabok „kövérek”.</p>
+</div>
+
+<h2>Pontok és egyenesek: egy olimpiai feladat</h2>
+
+<div class="box example" data-title="IMO 2013/2">
+  <p><strong>Feladat.</strong> A síkon $4027$ általános helyzetű pont van: $2013$ piros és $2014$ kék. Néhány egyenest húzunk, amelyek egyike sem megy át a pontokon; ezek a síkot tartományokra bontják. Az elrendezés <em>jó</em>, ha egyik tartomány sem tartalmaz két különböző színű pontot. Mi az a legkisebb $k$, amelyre minden ilyen ponthalmazhoz van $k$ egyenesből álló jó elrendezés?</p>
+  <p><strong>Válasz:</strong> $k = 2013$.</p>
+  <p><strong>Megfigyelés.</strong> Két pont pontosan akkor van ugyanabban a tartományban, ha egyik egyenes sem metszi az őket összekötő szakaszt. (Ha egyik sem metszi, a szakasz összeköti őket a tartományon belül; ha egy egyenes metszi, akkor a két pont annak az egyenesnek két különböző oldalán van.) Tehát az elrendezés pontosan akkor jó, ha minden különböző színű pontpár szakaszát metszi valamelyik egyenes.</p>
+  <p><strong>Alsó becslés: $2012$ egyenes nem mindig elég.</strong> Tegyük a pontokat egy körre, felváltva pirosat és kéket; mivel a kékekből eggyel több van, egy helyen két kék kerül egymás mellé. A szomszédos pontokat összekötő $4027$ húr egy konvex sokszög oldalai, és közülük $4026$ köt össze különböző színű pontokat; ezek mindegyikét metszenie kell valamelyik egyenesnek. Egy egyenes egy konvex sokszög határát legfeljebb két pontban metszi, így legfeljebb két oldalt metsz. Tehát legalább $\tfrac{4026}{2} = 2013$ egyenes kell.</p>
+  <p><strong>Felső becslés: $2013$ egyenes mindig elég.</strong> Kulcslépés: bármely két, $A$ és $B$ pontot „ki lehet vágni” két egyenessel. Mivel nincs három pont egy egyenesen, a többi pont mind pozitív távolságra van az $AB$ egyenestől; legyen $\varepsilon$ ezeknél a távolságoknál kisebb pozitív szám. Az $AB$-vel párhuzamos, tőle $\varepsilon$ távolságra haladó két egyenes közötti sávban csak $A$ és $B$ van, minden más pont a sávon kívül, azaz a két egyenes valamelyikének „másik” oldalán.</p>
+  <ul>
+    <li><em>Ha a konvex buroknak van piros csúcsa,</em> $R_0$, akkor a burok tétele szerint van $R_0$-n átmenő egyenes, amelynek egyik nyílt oldalán van az összes többi pont; ezt kicsit eltolva egy olyan egyenest kapunk, amely $R_0$-t elválasztja minden más ponttól. A maradék $2012$ piros pontot osszuk $1006$ párba, és mindegyik párt vágjuk ki két egyenessel. Összesen $1 + 2012 = 2013$ egyenes. Ez jó: egy piros pontot minden kéktől elválaszt vagy az első egyenes, vagy a saját párjának sávja.</li>
+    <li><em>Ha a burok minden csúcsa kék,</em> legyen $K_1$ és $K_2$ két szomszédos csúcs. A burok tétele (3. pont) és az általános helyzet szerint a többi pont a $K_1K_2$ egyenes egyik nyílt oldalán van, így egy kicsit eltolt párhuzamos egyenes elválasztja $\{K_1, K_2\}$-t a többitől. A maradék $2012$ kéket $1006$ párba osztva és kivágva ismét $1 + 2012 = 2013$ egyenest kapunk, és most minden kék pont el van választva minden pirostól.</li>
+  </ul>
+  <p><strong>Hogyan jöhetünk rá?</strong> Kis esetekkel: $1$ piros és $2$ kék pontnál $1$ egyenes kell; $2$ piros, $3$ kék esetén a körön váltakozó elrendezés már $2$-t követel. A körre helyezés „a legrosszabb eset”: minden egyenes legfeljebb két színváltást tud „elvágni”. A felső becslésben a párosítás a természetes ötlet – két egyenes egy párt vág ki –, de a $2013$ piros pont párosításánál egy pont kimarad, és azt külön kivágni további egyenesekbe kerülne. A konvex burok egy piros csúcsa viszont egyetlen egyenessel levágható – ez spórolja meg a különbséget; ha pedig nincs piros csúcs, két szomszédos kék csúcsot vágunk le egy egyenessel, és a kékeket párosítjuk.</p>
+  <p><strong>A pontozásról.</strong> Az alsó becslésben ki kell mondani, miért kell minden különböző színű szomszédos párt egy egyenesnek metszenie (a megfigyelés), és miért metsz egy egyenes legfeljebb két oldalt (konvexitás). A felső becslésben külön kell kezelni a két esetet a burok csúcsainak színe szerint – ez a megoldás leggyakrabban elhagyott része.</p>
+</div>
+
+<figure class="svg small">
+  <svg viewBox="0 0 300 180" role="img" aria-label="Két piros pontot két, az összekötő egyenessel párhuzamos egyenes közötti keskeny sáv vág ki a többi pont közül">
+    <line x1="10" y1="113.6" x2="290" y2="67" stroke="currentColor" stroke-width="1.8"/>
+    <line x1="10" y1="137.6" x2="290" y2="91" stroke="currentColor" stroke-width="1.8"/>
+    <line x1="10" y1="125.6" x2="290" y2="79" stroke="var(--fg-muted)" stroke-width="1" stroke-dasharray="4 4"/>
+    <circle cx="100" cy="110.6" r="6" fill="var(--red)"/><circle cx="210" cy="92.3" r="6" fill="var(--red)"/>
+    <g fill="var(--blue)">
+      <circle cx="60" cy="40" r="6"/><circle cx="150" cy="150" r="6"/><circle cx="255" cy="140" r="6"/><circle cx="235" cy="30" r="6"/><circle cx="40" cy="160" r="6"/><circle cx="150" cy="62" r="6"/>
+    </g>
+    <circle cx="105" cy="30" r="6" fill="var(--red)"/>
+    <text x="92" y="93" font-size="16" font-style="italic" fill="var(--red)">A</text>
+    <text x="203" y="75" font-size="16" font-style="italic" fill="var(--red)">B</text>
+  </svg>
+  <figcaption>Két azonos színű pont, $A$ és $B$ kivágása: a két párhuzamos egyenes közötti keskeny sávban csak ők vannak.</figcaption>
+</figure>
+
+<h2>Gyakori hibák</h2>
+<div class="box warn" data-title="a Helly-tétel feltételei">
+  <p>Helly tételéhez <em>konvex</em> halmazok, <em>véges</em> sok halmaz (vagy zárt, korlátos halmazok) és <em>bármely három</em> metszése kell. Ha a feladat körvonalakról, gyűrűkről vagy „legfeljebb ilyen távolságra lévő pontokról egy görbén” szól, a konvexitás könnyen elveszhet. A paramétertérben (2. példa) a konvexitást ott kell ellenőrizni, ahol a halmazok élnek.</p>
+</div>
+<div class="box warn" data-title="általános helyzet és elfajuló esetek">
+  <p>A konvex helyzetről szóló állítások általános helyzetet feltételeznek. Ha a feladat nem zárja ki, hogy három pont egy egyenesen legyen, az elfajuló eseteket külön meg kell vizsgálni (a Radon-lemma bizonyításában is ezzel kezdtünk). Szintén gyakori hiba „konvex négyszögnek” nevezni négy pontot csak azért, mert <em>valamilyen</em> sorrendben összekötve nem metsző négyszöget kapunk – egy háromszög és egy belső pontja is ilyen, mégsem konvex helyzetű.</p>
+</div>
+<div class="box warn" data-title="becslés vagy konstrukció?">
+  <p>Szélsőérték-kérdésben (legalább / legfeljebb hány) a megoldás két részből áll, és mindkettő kötelező. A területbecslés önmagában ritkán éles (körlapoknál soha nem az: a körlapok közötti hézag elvész), a konstrukció önmagában semmit sem bizonyít. A dolgozatban külön bekezdésbe kerüljön a „nem lehet kevesebb/több” és az „ennyi elég/elfér” rész.</p>
+</div>
+<div class="box warn" data-title="Pick-tétel">
+  <p>A $B$ a határ összes rácspontja (az oldalak belső rácspontjai is), a képlet lyukas sokszögre és térben nem érvényes, és csak rácspont csúcsú sokszögre vonatkozik.</p>
+</div>
+
+<h2>Feladatok</h2>
+
+<div class="exercise" data-difficulty="1" data-tag="Pick-tétel">
+  <p>Hány rácspont van a $(0;\,0)$, $(7;\,2)$, $(3;\,5)$ csúcsú háromszög belsejében?</p>
+  <div class="check" data-answer="14" data-label="$I=$"></div>
+  <details class="hint"><p>Számold ki a területet a koordinátás képlettel, a határ rácspontjait az lnko-val, és használd a Pick-tételt!</p></details>
+  <details class="solution">
+    <p><strong>Terület.</strong> A $(7;\,2)$ és $(3;\,5)$ vektorokból $T = \tfrac12\abs{7 \cdot 5 - 2 \cdot 3} = \tfrac{29}{2}$.</p>
+    <p><strong>Határ.</strong> Az oldalakon a végpontokkal együtt $\lnko(\abs{\Delta x};\,\abs{\Delta y}) + 1$ rácspont van: $\lnko(7;\,2) = 1$, $\lnko(4;\,3) = 1$, $\lnko(3;\,5) = 1$, így a csúcsokon kívül nincs rácspont a határon, $B = 3$.</p>
+    <p><strong>Pick.</strong> $\tfrac{29}{2} = I + \tfrac32 - 1$, ahonnan $I = 14$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="1" data-tag="Helly-tétel">
+  <p>Négy konvex halmaz közül bármely kettőnek van közös pontja. Mi következik ebből biztosan?</p>
+  <ul class="mc">
+    <li>Mind a négy halmaznak van közös pontja.</li>
+    <li>Bármely három halmaznak van közös pontja, a négynek viszont nem feltétlenül.</li>
+    <li data-correct>Egyik sem: lehet, hogy van három, amelynek nincs közös pontja.</li>
+  </ul>
+  <details class="solution">
+    <p>Legyen három halmaz egy háromszög három oldalegyenese, a negyedik az egész sík. Mind konvex, bármely kettőnek van közös pontja (két oldalegyenes a közös csúcsban metszi egymást, a sík mindegyiket tartalmazza), de a három oldalegyenesnek nincs közös pontja, így a négynek sincs. A Helly-tétel síkon a <em>három</em> halmazra vonatkozó feltételt kívánja meg; a páronkénti metszés csak egyenesen (intervallumokra) elég.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="Pick-tétel">
+  <p>a) Bizonyítsd be, hogy nincs olyan szabályos hatszög, amelynek minden csúcsa rácspont!</p>
+  <p>b) Egy rácsháromszög belsejében nincs rácspont, a határán pedig a csúcsokon kívül pontosan két rácspont van. Mekkora a területe? Adj példát ilyen háromszögre!</p>
+  <div class="check" data-answer="3/2" data-label="$T=$"></div>
+  <details class="solution">
+    <p><strong>a)</strong> Ha az $A_1A_2\ldots A_6$ szabályos hatszög minden csúcsa rácspont volna, akkor az $A_1A_3A_5$ háromszögé is. Ez szabályos háromszög: a hatszög középpontja körüli $120^\circ$-os forgatás az $A_1 \to A_3 \to A_5 \to A_1$ körbe viszi a csúcsokat, így az oldalak egyenlők. A Pick-tételnél láttuk, hogy szabályos rácsháromszög nincs: oldalának négyzete egész szám, ezért területe, $\tfrac{\sqrt3}{4}a^2$, irracionális, a Pick-képlet szerint viszont racionális. Ellentmondás.</p>
+    <p><strong>b)</strong> $I = 0$ és $B = 3 + 2 = 5$, így a Pick-tétel szerint $T = 0 + \tfrac52 - 1 = \tfrac32$. Példa: a $(0;\,0)$, $(3;\,0)$, $(0;\,1)$ csúcsú háromszög. Az alsó oldalán az $(1;\,0)$ és a $(2;\,0)$ rácspont van, a másik két oldalon nincs a csúcsokon kívül rácspont ($\lnko(3;\,1) = \lnko(0;\,1) = 1$), és a terület valóban $\tfrac12 \cdot 3 \cdot 1 = \tfrac32$. (A belsejében tehát nincs rácspont – ezt a Pick-tétel adja, de közvetlenül is látszik: a háromszög a $0 \le y \le 1$ sávban van, és belső pontjaira $0 \lt y \lt 1$.)</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="színezés">
+  <p>A sík minden pontját pirosra vagy kékre színeztük. Bizonyítsd be, hogy van három különböző, azonos színű pont, amelyek közül az egyik a másik kettőt összekötő szakasz felezőpontja!</p>
+  <details class="hint"><p>Indulj ki két azonos színű pontból, $P$-ből és $Q$-ból, és nézd meg a $PQ$ egyenes három „kritikus” pontját!</p></details>
+  <details class="solution">
+    <p>Legyen $P$ és $Q$ két különböző, azonos színű pont, mondjuk pirosak (ilyen van: három pont közül kettő azonos színű). Tegyük fel indirekt, hogy nincs a feladatban leírt egyszínű ponthármas. Tekintsük a $PQ$ egyenes következő három pontját:</p>
+    <ul>
+      <li>$X$: a $Q$ tükörképe $P$-re (így $P$ az $\szakasz{XQ}$ felezőpontja);</li>
+      <li>$Y$: a $P$ tükörképe $Q$-ra (így $Q$ a $\szakasz{PY}$ felezőpontja);</li>
+      <li>$M$: a $\szakasz{PQ}$ felezőpontja.</li>
+    </ul>
+    <p>Ha $X$ piros volna, akkor $X, P, Q$ egyszínű hármas volna ($P$ a felezőpont); ugyanígy $Y$ és $M$ sem lehet piros. Tehát $X$, $Y$, $M$ mind kék. De $M$ az $\szakasz{XY}$ felezőpontja is: ha $P$ és $Q$ koordinátája a $PQ$ egyenesen $0$ és $1$, akkor $X$, $M$, $Y$ koordinátája $-1$, $\tfrac12$, $2$, és $\tfrac{-1 + 2}{2} = \tfrac12$. Így $X, M, Y$ egyszínű (kék) hármas – ellentmondás.</p>
+    <p><strong>Megjegyzés.</strong> Az állítás így is mondható: két színnel bármely egyenesen van háromtagú, egyszínű számtani sorozat (a pontok egyenlő közökkel követik egymást). Ez van der Waerden tételének könnyű, „folytonos” rokona; az egész számok színezéseiről szóló tételt itt nem tárgyaljuk. A bizonyításhoz mindössze öt pontot használtunk: $X, P, M, Q, Y$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="Helly-tétel">
+  <p>Véges sok zárt félsík lefedi az egész síkot. Bizonyítsd be, hogy kiválasztható közülük legfeljebb három, amelyek már lefedik a síkot!</p>
+  <details class="hint"><p>Nézd a félsíkok komplementereit! Milyen halmazok ezek, és mit jelent, hogy nincs közös pontjuk?</p></details>
+  <details class="solution">
+    <p>Ha legfeljebb három félsík van, nincs mit bizonyítani. Legyen a félsíkok száma $n \ge 4$, és jelölje $G_i$ az $i$-edik zárt félsík komplementerét: ez egy nyílt félsík, tehát konvex. Egy pont pontosan akkor nincs lefedve az $i_1, \ldots, i_m$ félsíkokkal, ha benne van $G_{i_1} \cap \cdots \cap G_{i_m}$-ben.</p>
+    <p>Tegyük fel indirekt, hogy semelyik három félsík nem fedi le a síkot. Ekkor bármely három $G_i$-nek van közös pontja. A Helly-tétel szerint (amely tetszőleges, nem feltétlenül zárt konvex halmazokra igaz, ha véges sokan vannak) az összes $G_i$-nek van közös pontja – ez a pont egyik félsíkban sincs benne, ellentmondásban azzal, hogy a félsíkok lefedik a síkot.</p>
+    <p><strong>Megjegyzés.</strong> A „három” nem javítható kettőre. Az $x \ge 0$, $y \ge 0$, $x + y \le 1$ zárt félsíkok lefedik a síkot: ha egy pontra $x \lt 0$ és $y \lt 0$, akkor $x + y \lt 0 \le 1$. Semelyik kettő nem elég, mert a komplementereik közül bármely kettő metszi egymást: a $(-1;\,3)$ pont sem az $x \ge 0$, sem az $x + y \le 1$ félsíkban nincs benne; a $(3;\,-1)$ pont sem az $y \ge 0$, sem az $x + y \le 1$ félsíkban; a $(-1;\,-1)$ pont pedig sem az $x \ge 0$, sem az $y \ge 0$ félsíkban.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="pakolás">
+  <p>Bizonyítsd be, hogy egy $10$ oldalú négyzetbe elhelyezhető $106$ darab, $1$ átmérőjű, páronként át nem fedő körlap!</p>
+  <details class="hint"><p>A hatszöges elrendezésben a sorok közötti $\tfrac{\sqrt3}{2}$ távolság helyett néhol használj $1$-et: két egymás feletti tízes sor is lehet egymás mellett. Hány hatszöges és hány négyzetes „lépés” fér bele a magasságba?</p></details>
+  <details class="solution">
+    <p><strong>Ötlet.</strong> Tízes sorból több fér el, mint kilencesből, a hatszöges lépés viszont mindig váltakoztatja a sortípust. Ha két tízes sort közvetlenül egymás fölé teszünk ($1$ távolsággal), egy kis magasságot elvesztünk, de nyerünk egy tízes sort.</p>
+    <p><strong>Konstrukció.</strong> Legyen $h = \tfrac{\sqrt3}{2}$. Alulról felfelé $11$ sort helyezünk el: az első három tízes sor középvonala $\tfrac12$, $\tfrac32$, $\tfrac52$ magasan van (négyzetes lépések), utána $8$ hatszöges lépéssel felváltva kilences és tízes sorok jönnek:
+    $$\underbrace{10, 10, 10}_{\text{négyzetes}},\ 9,\ 10,\ 9,\ 10,\ 9,\ 10,\ 9,\ 10.$$
+    A körlapok száma $7 \cdot 10 + 4 \cdot 9 = 106$.</p>
+    <p><strong>Elfér?</strong> A legfelső sor középvonala $\tfrac52 + 8h = \tfrac52 + 4\sqrt3 \approx 9{,}43$ magasan van, ez legfeljebb $9{,}5$, tehát a körlapok a négyzetben vannak; vízszintesen a tízes sorokban a középpontok $\tfrac12, \tfrac32, \ldots, \tfrac{19}{2}$, a kilencesekben $1, 2, \ldots, 9$ első koordinátájúak.</p>
+    <p><strong>Nem fednek át?</strong> Egy soron belül a középpontok távolsága $1$. Két szomszédos négyzetes sorban a legközelebbi középpontok távolsága $1$; két szomszédos hatszöges sorban a középpontok fél egységgel el vannak tolva, így a legközelebbiek távolsága $\sqrt{\tfrac14 + h^2} = 1$. Nem szomszédos sorok középvonalai legalább $\min(2,\ 1 + h,\ 2h) = \sqrt3 \gt 1$ távolságra vannak. Tehát bármely két középpont távolsága legalább $1$, a körlapok nem fednek át.</p>
+    <figure class="svg small">
+      <svg viewBox="0 0 276 276" role="img" aria-label="106 körlap a négyzetben: alul három tízes sor egymás felett, felette felváltva kilences és tízes sorok hatszöges elrendezésben">
+        <rect x="8" y="8" width="260" height="260" fill="none" stroke="currentColor" stroke-width="2"/>
+      <circle cx="21.0" cy="255.0" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+        <circle cx="47.0" cy="255.0" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+        <circle cx="73.0" cy="255.0" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+        <circle cx="99.0" cy="255.0" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+        <circle cx="125.0" cy="255.0" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+        <circle cx="151.0" cy="255.0" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+        <circle cx="177.0" cy="255.0" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+        <circle cx="203.0" cy="255.0" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+        <circle cx="229.0" cy="255.0" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+        <circle cx="255.0" cy="255.0" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+        <circle cx="21.0" cy="229.0" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+        <circle cx="47.0" cy="229.0" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+        <circle cx="73.0" cy="229.0" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+        <circle cx="99.0" cy="229.0" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+        <circle cx="125.0" cy="229.0" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+        <circle cx="151.0" cy="229.0" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+        <circle cx="177.0" cy="229.0" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+        <circle cx="203.0" cy="229.0" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+        <circle cx="229.0" cy="229.0" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+        <circle cx="255.0" cy="229.0" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+        <circle cx="21.0" cy="203.0" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+        <circle cx="47.0" cy="203.0" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+        <circle cx="73.0" cy="203.0" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+        <circle cx="99.0" cy="203.0" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+        <circle cx="125.0" cy="203.0" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+        <circle cx="151.0" cy="203.0" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+        <circle cx="177.0" cy="203.0" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+        <circle cx="203.0" cy="203.0" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+        <circle cx="229.0" cy="203.0" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+        <circle cx="255.0" cy="203.0" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+        <circle cx="34.0" cy="180.5" r="12.4" fill="var(--thm-soft)" stroke="var(--thm)" stroke-width="1.2"/>
+        <circle cx="60.0" cy="180.5" r="12.4" fill="var(--thm-soft)" stroke="var(--thm)" stroke-width="1.2"/>
+        <circle cx="86.0" cy="180.5" r="12.4" fill="var(--thm-soft)" stroke="var(--thm)" stroke-width="1.2"/>
+        <circle cx="112.0" cy="180.5" r="12.4" fill="var(--thm-soft)" stroke="var(--thm)" stroke-width="1.2"/>
+        <circle cx="138.0" cy="180.5" r="12.4" fill="var(--thm-soft)" stroke="var(--thm)" stroke-width="1.2"/>
+        <circle cx="164.0" cy="180.5" r="12.4" fill="var(--thm-soft)" stroke="var(--thm)" stroke-width="1.2"/>
+        <circle cx="190.0" cy="180.5" r="12.4" fill="var(--thm-soft)" stroke="var(--thm)" stroke-width="1.2"/>
+        <circle cx="216.0" cy="180.5" r="12.4" fill="var(--thm-soft)" stroke="var(--thm)" stroke-width="1.2"/>
+        <circle cx="242.0" cy="180.5" r="12.4" fill="var(--thm-soft)" stroke="var(--thm)" stroke-width="1.2"/>
+        <circle cx="21.0" cy="158.0" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+        <circle cx="47.0" cy="158.0" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+        <circle cx="73.0" cy="158.0" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+        <circle cx="99.0" cy="158.0" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+        <circle cx="125.0" cy="158.0" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+        <circle cx="151.0" cy="158.0" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+        <circle cx="177.0" cy="158.0" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+        <circle cx="203.0" cy="158.0" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+        <circle cx="229.0" cy="158.0" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+        <circle cx="255.0" cy="158.0" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+        <circle cx="34.0" cy="135.5" r="12.4" fill="var(--thm-soft)" stroke="var(--thm)" stroke-width="1.2"/>
+        <circle cx="60.0" cy="135.5" r="12.4" fill="var(--thm-soft)" stroke="var(--thm)" stroke-width="1.2"/>
+        <circle cx="86.0" cy="135.5" r="12.4" fill="var(--thm-soft)" stroke="var(--thm)" stroke-width="1.2"/>
+        <circle cx="112.0" cy="135.5" r="12.4" fill="var(--thm-soft)" stroke="var(--thm)" stroke-width="1.2"/>
+        <circle cx="138.0" cy="135.5" r="12.4" fill="var(--thm-soft)" stroke="var(--thm)" stroke-width="1.2"/>
+        <circle cx="164.0" cy="135.5" r="12.4" fill="var(--thm-soft)" stroke="var(--thm)" stroke-width="1.2"/>
+        <circle cx="190.0" cy="135.5" r="12.4" fill="var(--thm-soft)" stroke="var(--thm)" stroke-width="1.2"/>
+        <circle cx="216.0" cy="135.5" r="12.4" fill="var(--thm-soft)" stroke="var(--thm)" stroke-width="1.2"/>
+        <circle cx="242.0" cy="135.5" r="12.4" fill="var(--thm-soft)" stroke="var(--thm)" stroke-width="1.2"/>
+        <circle cx="21.0" cy="112.9" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+        <circle cx="47.0" cy="112.9" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+        <circle cx="73.0" cy="112.9" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+        <circle cx="99.0" cy="112.9" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+        <circle cx="125.0" cy="112.9" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+        <circle cx="151.0" cy="112.9" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+        <circle cx="177.0" cy="112.9" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+        <circle cx="203.0" cy="112.9" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+        <circle cx="229.0" cy="112.9" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+        <circle cx="255.0" cy="112.9" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+        <circle cx="34.0" cy="90.4" r="12.4" fill="var(--thm-soft)" stroke="var(--thm)" stroke-width="1.2"/>
+        <circle cx="60.0" cy="90.4" r="12.4" fill="var(--thm-soft)" stroke="var(--thm)" stroke-width="1.2"/>
+        <circle cx="86.0" cy="90.4" r="12.4" fill="var(--thm-soft)" stroke="var(--thm)" stroke-width="1.2"/>
+        <circle cx="112.0" cy="90.4" r="12.4" fill="var(--thm-soft)" stroke="var(--thm)" stroke-width="1.2"/>
+        <circle cx="138.0" cy="90.4" r="12.4" fill="var(--thm-soft)" stroke="var(--thm)" stroke-width="1.2"/>
+        <circle cx="164.0" cy="90.4" r="12.4" fill="var(--thm-soft)" stroke="var(--thm)" stroke-width="1.2"/>
+        <circle cx="190.0" cy="90.4" r="12.4" fill="var(--thm-soft)" stroke="var(--thm)" stroke-width="1.2"/>
+        <circle cx="216.0" cy="90.4" r="12.4" fill="var(--thm-soft)" stroke="var(--thm)" stroke-width="1.2"/>
+        <circle cx="242.0" cy="90.4" r="12.4" fill="var(--thm-soft)" stroke="var(--thm)" stroke-width="1.2"/>
+        <circle cx="21.0" cy="67.9" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+        <circle cx="47.0" cy="67.9" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+        <circle cx="73.0" cy="67.9" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+        <circle cx="99.0" cy="67.9" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+        <circle cx="125.0" cy="67.9" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+        <circle cx="151.0" cy="67.9" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+        <circle cx="177.0" cy="67.9" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+        <circle cx="203.0" cy="67.9" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+        <circle cx="229.0" cy="67.9" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+        <circle cx="255.0" cy="67.9" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+        <circle cx="34.0" cy="45.4" r="12.4" fill="var(--thm-soft)" stroke="var(--thm)" stroke-width="1.2"/>
+        <circle cx="60.0" cy="45.4" r="12.4" fill="var(--thm-soft)" stroke="var(--thm)" stroke-width="1.2"/>
+        <circle cx="86.0" cy="45.4" r="12.4" fill="var(--thm-soft)" stroke="var(--thm)" stroke-width="1.2"/>
+        <circle cx="112.0" cy="45.4" r="12.4" fill="var(--thm-soft)" stroke="var(--thm)" stroke-width="1.2"/>
+        <circle cx="138.0" cy="45.4" r="12.4" fill="var(--thm-soft)" stroke="var(--thm)" stroke-width="1.2"/>
+        <circle cx="164.0" cy="45.4" r="12.4" fill="var(--thm-soft)" stroke="var(--thm)" stroke-width="1.2"/>
+        <circle cx="190.0" cy="45.4" r="12.4" fill="var(--thm-soft)" stroke="var(--thm)" stroke-width="1.2"/>
+        <circle cx="216.0" cy="45.4" r="12.4" fill="var(--thm-soft)" stroke="var(--thm)" stroke-width="1.2"/>
+        <circle cx="242.0" cy="45.4" r="12.4" fill="var(--thm-soft)" stroke="var(--thm)" stroke-width="1.2"/>
+        <circle cx="21.0" cy="22.9" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+        <circle cx="47.0" cy="22.9" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+        <circle cx="73.0" cy="22.9" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+        <circle cx="99.0" cy="22.9" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+        <circle cx="125.0" cy="22.9" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+        <circle cx="151.0" cy="22.9" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+        <circle cx="177.0" cy="22.9" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+        <circle cx="203.0" cy="22.9" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+        <circle cx="229.0" cy="22.9" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+        <circle cx="255.0" cy="22.9" r="12.4" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.2"/>
+      </svg>
+      <figcaption>$106$ körlap: alul három négyzetes sor, felettük nyolc hatszöges lépés.</figcaption>
+    </figure>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="konvex helyzet">
+  <p>a) Adott $n \ge 4$ általános helyzetű pont úgy, hogy közülük bármely négy konvex négyszöget alkot. Bizonyítsd be, hogy a pontok egy konvex $n$-szög csúcsai!</p>
+  <p>b) Bizonyítsd be, hogy $n \ge 5$ általános helyzetű pont között legalább
+  $$\frac{1}{n-4}\binom{n}{5}$$
+  konvex négyszög van!</p>
+  <details class="solution">
+    <p><strong>a)</strong> Elég megmutatni, hogy minden pont csúcsa a konvex buroknak. Ha egy $P$ pont nem csúcs, akkor a burok tétele (4. pont) szerint benne van egy háromszögben, amelynek csúcsai, $X, Y, Z$ a burok csúcsai közül valók; $P$ nem lehet a háromszög oldalán, mert akkor három pont egy egyenesre esne. Ekkor az $X, Y, Z, P$ négy pont nem konvex helyzetű (a négy pontról szóló lemma), ellentmondásban a feltétellel.</p>
+    <p><strong>b) Kettős leszámlálás.</strong> Számoljuk meg azokat a $(Q, F)$ párokat, ahol $F$ ötelemű ponthalmaz, $Q$ pedig egy $F$-beli négy pontból álló konvex négyszög. Klein Eszter tétele szerint minden $F$-hez van legalább egy ilyen $Q$, tehát a párok száma legalább $\binom n5$. Másrészt egy rögzített $Q$ négyszöghöz pontosan $n - 4$ ötelemű $F$ tartozik (az ötödik pont a maradék $n - 4$ közül bármelyik). Ha $q$ a konvex négyszögek száma, akkor $q(n - 4) \ge \binom n5$, ami az állítás.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="színezés, Moser-orsó">
+  <p>Bizonyítsd be, hogy ha a sík minden pontját három szín valamelyikére színezzük, akkor van két azonos színű pont, amelyek távolsága pontosan $1$!</p>
+  <details class="hint"><p>Két egységnyi oldalú szabályos háromszög egy közös oldal mentén egy rombuszt alkot. Mit mondhatsz a rombusz két „hegyes” csúcsának színéről? Két ilyen rombuszt egy közös csúcs körül alkalmasan elforgatva…</p></details>
+  <details class="solution">
+    <p><strong>A rombusz.</strong> Legyen $ABC$ és $BCD$ két egységnyi oldalú szabályos háromszög a $\szakasz{BC}$ közös oldallal ($A$ és $D$ a $BC$ egyenes két oldalán). Tegyük fel indirekt, hogy nincs egyszínű, egységnyi távolságú pontpár. Ekkor $A$, $B$, $C$ három különböző színű, és $B$, $C$, $D$ is. Mivel $D$ színe különbözik $B$ és $C$ színétől, csak $A$ színe lehet: $D$ és $A$ azonos színű. A rombusz hosszabb átlója $AD = 2 \cdot \tfrac{\sqrt3}{2} = \sqrt3$.</p>
+    <p><strong>A Moser-orsó.</strong> Forgassuk el a rombuszt az $A$ csúcs körül akkora szöggel, hogy a $D$ csúcs $G$ képe $D$-től pontosan $1$ távolságra kerüljön. Ilyen forgatás van: $AD = AG = \sqrt3$, és a $\varphi$ forgásszögre a $DAG$ egyenlő szárú háromszögben (az $A$-ból húzott magasság felezi az alapot és a szárak szögét) $DG = 2\sqrt3\sin\tfrac\varphi2$. Válasszuk $\varphi$-t úgy, hogy $\sin\tfrac\varphi2 = \tfrac{1}{2\sqrt3}$ legyen; ilyen $0^\circ \lt \tfrac\varphi2 \lt 90^\circ$ szög van, mert $0 \lt \tfrac{1}{2\sqrt3} \lt 1$. Ekkor $DG = 2\sqrt3 \cdot \tfrac{1}{2\sqrt3} = 1$. Legyen az elforgatott rombusz $AEGF$ ($G$ a $D$ képe, $E$ és $F$ a $B$, illetve a $C$ képe). Az előbbi érv szerint $G$ is $A$ színű. Így $D$ és $G$ azonos színű, és $DG = 1$ – ellentmondás.</p>
+    <figure class="svg small">
+      <svg viewBox="0 0 300 210" role="img" aria-label="A Moser-orsó: két egységnyi rombusz közös A csúccsal, a D és G csúcsok egységnyi távolságra">
+        <g stroke="var(--fg-muted)" stroke-width="2">
+          <line x1="150" y1="185" x2="84.4" y2="123.4"/><line x1="150" y1="185" x2="170.6" y2="97.4"/><line x1="84.4" y1="123.4" x2="170.6" y2="97.4"/>
+          <line x1="84.4" y1="123.4" x2="105" y2="35.8"/><line x1="170.6" y1="97.4" x2="105" y2="35.8"/>
+          <line x1="150" y1="185" x2="129.4" y2="97.4"/><line x1="150" y1="185" x2="215.6" y2="123.4"/><line x1="129.4" y1="97.4" x2="215.6" y2="123.4"/>
+          <line x1="129.4" y1="97.4" x2="195" y2="35.8"/><line x1="215.6" y1="123.4" x2="195" y2="35.8"/>
+        </g>
+        <line x1="105" y1="35.8" x2="195" y2="35.8" stroke="var(--red)" stroke-width="3.5"/>
+        <g fill="currentColor">
+          <circle cx="84.4" cy="123.4" r="4.5"/><circle cx="170.6" cy="97.4" r="4.5"/><circle cx="129.4" cy="97.4" r="4.5"/><circle cx="215.6" cy="123.4" r="4.5"/>
+        </g>
+        <circle cx="150" cy="185" r="6" fill="var(--red)"/><circle cx="105" cy="35.8" r="6" fill="var(--red)"/><circle cx="195" cy="35.8" r="6" fill="var(--red)"/>
+        <g font-size="16" font-style="italic" fill="currentColor">
+          <text x="156" y="203">A</text><text x="64" y="128">B</text><text x="176" y="90">C</text><text x="86" y="30">D</text>
+          <text x="110" y="90">E</text><text x="222" y="128">F</text><text x="200" y="30">G</text>
+        </g>
+      </svg>
+      <figcaption>A Moser-orsó: hét pont, tizenegy egységnyi távolság. Három színnél $A$, $D$ és $G$ színe azonos volna, de $DG = 1$.</figcaption>
+    </figure>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="Jung-tétel (1901)">
+  <p>A sík egy véges ponthalmazában bármely két pont távolsága legfeljebb $1$. Bizonyítsd be, hogy a ponthalmaz lefedhető egy $\tfrac{1}{\sqrt3}$ sugarú zárt körlappal! Mutasd meg, hogy a sugár nem csökkenthető!</p>
+  <details class="hint"><p>Helly tétele szerint elég három pontra igazolni. Három pontnál válaszd szét a hegyesszögű és a nem hegyesszögű háromszög esetét!</p></details>
+  <details class="solution">
+    <p><strong>Visszavezetés három pontra.</strong> Legyen $r = \tfrac{1}{\sqrt3}$, és minden $P$ ponthoz $D_P$ a $P$ középpontú, $r$ sugarú zárt körlap. Egy $X$ középpontú, $r$ sugarú körlap pontosan akkor fedi le $P$-t, ha $X \in D_P$. A $D_P$ halmazok konvexek és véges sokan vannak, így Helly tétele szerint elég belátni, hogy bármely három pont lefedhető egy $r$ sugarú körlappal (kettőnél kevesebb pont esetén ez nyilvánvaló, két pontnál a szakaszuk felezőpontja körüli $\tfrac12$ sugarú körlap megfelel).</p>
+    <p><strong>Három pont, $A$, $B$, $C$.</strong> Ha egy egyenesen vannak, a két szélső pont közötti szakasz mint átmérő fölé írt körlap, sugara legfeljebb $\tfrac12 \lt r$, lefedi őket. Különben háromszöget alkotnak; legyen $\alpha$ a legnagyobb szöge, a vele szemközti oldal $a \le 1$.</p>
+    <ul>
+      <li><em>Ha $\alpha \ge 90^\circ$:</em> a szemközti oldal fölé írt Thalész-körlap tartalmazza a csúcsot (a csúcsból az oldal legalább derékszögben látszik), a sugara $\tfrac a2 \le \tfrac12 \lt r$.</li>
+      <li><em>Ha $\alpha \lt 90^\circ$:</em> a legnagyobb szög legalább $60^\circ$ (a szögek összege $180^\circ$), így $60^\circ \le \alpha \lt 90^\circ$, és $\sin\alpha \ge \tfrac{\sqrt3}{2}$. A szinusztétel szerint a körülírt kör sugara
+      $$R = \frac{a}{2\sin\alpha} \le \frac{1}{2 \cdot \frac{\sqrt3}{2}} = \frac{1}{\sqrt3},$$
+      és a körülírt körlap lefedi a háromszöget.</li>
+    </ul>
+    <p>Mindkét esetben van legfeljebb $r$ sugarú, így $r$ sugarú lefedő körlap is (egy kisebb körlapot egy ugyanolyan középpontú, $r$ sugarúba foglalhatunk).</p>
+    <p><strong>Élesség.</strong> Az egységnyi oldalú szabályos háromszög három csúcsát lefedő körlap középpontja $X$; a három csúcs közül legalább az egyik legalább akkora távolságra van $X$-től, mint a körülírt kör sugara, $\tfrac{1}{\sqrt3}$. Legyen $O$ a háromszög középpontja (a körülírt kör középpontja, egyben a súlypont). A három csúcs $O$-tól mért vektorainak összege $\vec 0$, ezért ha $\vec u = \vek{OX}$, akkor
+    $$\begin{aligned} \sum_{V} \abs{\vek{XV}}^2 &= \sum_V \abs{\vek{OV} - \vec u}^2 \\ &= 3R^2 + 3\abs{\vec u}^2 \ge 3R^2, \end{aligned}$$
+    tehát valamelyik csúcs legalább $R = \tfrac{1}{\sqrt3}$ távolságra van $X$-től. Kisebb sugár tehát nem elég.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="vetítés">
+  <p>Egy egységnyi oldalú négyzetben véges sok kör van (mindegyik körvonal a négyzetben halad), a kerületük összege $10$. Bizonyítsd be, hogy van olyan egyenes, amely legalább $4$ kört metsz!</p>
+  <details class="hint"><p>Vetítsd a köröket a négyzet egyik oldalára! Mekkora a vetületek hosszának összege?</p></details>
+  <details class="solution">
+    <p><strong>Vetítés.</strong> Egy $c$ kerületű kör átmérője $\tfrac c\pi$, és a négyzet $\szakasz{AB}$ oldalára merőlegesen vetítve a kör (a körvonal) vetülete egy $\tfrac c\pi$ hosszú szakasz, amely $\szakasz{AB}$-n van. A vetületek hosszának összege $\tfrac{10}{\pi} \approx 3{,}18 \gt 3$.</p>
+    <p><strong>Egy pont legalább négy vetület belsejében.</strong> A vetületek összes végpontja (és $A$, $B$) az $\szakasz{AB}$ oldalt véges sok kis szakaszra bontja; egy-egy kis szakasz belsejében már nincs vetületvégpont, így minden vetület ilyen kis szakaszok egyesítése. Jelölje $m(s)$ az $s$ kis szakaszt tartalmazó vetületek számát. Ekkor a vetületek hosszának összege
+    $$\sum_{s} \abs{s} \cdot m(s) = \frac{10}{\pi} \gt 3 = 3\sum_s \abs{s},$$
+    ezért nem lehet minden kis szakaszra $m(s) \le 3$. Tehát van olyan $s$ kis szakasz, amelyre $m(s) \ge 4$; legyen $X$ az $s$ egy belső pontja – ez legalább négy vetület belsejében van (nem végpontja egyiknek sem).</p>
+    <p><strong>Az egyenes.</strong> Az $X$-en átmenő, $AB$-re merőleges egyenes minden olyan kört két pontban metsz, amelynek vetületének belsejében van $X$: ennek a körnek a középpontja a sugaránál kisebb távolságra van az egyenestől. Így az egyenes legalább $4$ kört metsz.</p>
+    <p><strong>Megjegyzés.</strong> A becslés lényege, hogy a vetület hosszának összege „mérhető”, és egy egységnyi szakaszon legfeljebb háromszor „fér el” átfedés nélkül. Ez a <em>vetítéses skatulya-elv</em>: a skatulyák itt a szakasz pontjai, a „tárgyak” pedig hosszak.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="rácspontok, végtelen leszállás">
+  <p>Mely $n \ge 3$ egészekre létezik olyan szabályos $n$-szög, amelynek minden csúcsa rácspont?</p>
+  <div class="check" data-answer="4" data-label="$n=$"></div>
+  <details class="hint"><p>$n = 3$ és $n = 6$ esetét már láttuk. Egyébként egy rácspont csúcsú szabályos $n$-szögből a $B_i = A_i + \vek{A_{i+1}A_{i+2}}$ pontokkal készíts egy kisebbet!</p></details>
+  <details class="solution">
+    <p><strong>$n = 4$:</strong> az egységnégyzet megfelel. <strong>$n = 3$ és $n = 6$:</strong> nincs (a Pick-tételnél és a 3. feladatban láttuk).</p>
+    <p><strong>$n = 5$ és $n \ge 7$: végtelen leszállás.</strong> Tegyük fel, hogy van rácspont csúcsú szabályos $n$-szög. Oldalhosszának négyzete pozitív egész, ezért választhatunk egy olyat, amelynek oldalhossza a lehető legkisebb: $A_1A_2\ldots A_n$, $O$ középponttal, pozitív körüljárással, $s$ oldallal. Legyen $\theta = \tfrac{360^\circ}{n}$, és $\vec v_i = \vek{A_iA_{i+1}}$ (az indexek $n$ szerint körbe értendők). Az $O$ körüli $\theta$ szögű $\rho$ forgatás $A_i$-t $A_{i+1}$-be viszi, így a $\vec v_i$ vektort $\vec v_{i+1}$-be forgatja.</p>
+    <p>Legyen $B_i = A_i + \vec v_{i+1}$, azaz $\vek{OB_i} = \vek{OA_i} + \vek{A_{i+1}A_{i+2}}$. A koordináták egész számok összegei és különbségei, tehát $B_i$ rácspont. A $\rho$ forgatás $B_i$-t $A_{i+1} + \vec v_{i+2} = B_{i+1}$-be viszi, ezért a $B_1, B_2, \ldots, B_n$ pontok egy $O$ középpontú szabályos $n$-szöget alkotnak – feltéve, hogy oldaluk nem nulla.</p>
+    <p><strong>Az oldalhossz.</strong> $\vek{B_iB_{i+1}} = \vec v_i - \vec v_{i+1} + \vec v_{i+2}$. A $\vec v_i$ és $\vec v_{i+2}$ vektorok a $\vec v_{i+1}$-ből $-\theta$, illetve $+\theta$ szögű elforgatással keletkeznek, ezért az összegük $\vec v_{i+1}$ irányú, hossza $2s\cos\theta$: $\vec v_i + \vec v_{i+2} = 2\cos\theta \cdot \vec v_{i+1}$. Így
+    $$\begin{gathered} \vek{B_iB_{i+1}} = (2\cos\theta - 1)\,\vec v_{i+1}, \\ B_iB_{i+1} = s\,\abs{2\cos\theta - 1}. \end{gathered}$$</p>
+    <ul>
+      <li>$n = 5$: $\theta = 72^\circ$, $\cos 72^\circ \approx 0{,}309$, így $\abs{2\cos\theta - 1} \approx 0{,}382$.</li>
+      <li>$n \ge 7$: $0^\circ \lt \theta \le \tfrac{360^\circ}{7} \lt 60^\circ$, így $\tfrac12 \lt \cos\theta \lt 1$, és $0 \lt 2\cos\theta - 1 \lt 1$.</li>
+    </ul>
+    <p>Mindkét esetben $0 \lt B_iB_{i+1} \lt s$: egy rácspont csúcsú, $s$-nél kisebb oldalú szabályos $n$-szöget kaptunk, ellentmondásban $s$ minimalitásával.</p>
+    <p><strong>Válasz:</strong> csak $n = 4$.</p>
+    <p><strong>Megjegyzés.</strong> $n = 4$-nél $2\cos 90^\circ - 1 = -1$, az új négyzet ugyanakkora; $n = 6$-nál $2\cos 60^\circ - 1 = 0$, a $B_i$ pontok egybeesnek – a leszállás pontosan ott nem működik, ahol nem is szabad.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="Pick-tétel, szögösszeg">
+  <p>Egy konvex rácssokszöget elemi háromszögekre bontottunk úgy, hogy a háromszögek csúcsai pontosan a sokszög rácspontjai (mindegyik rácspont csúcsa valamelyik háromszögnek), és egyik háromszög sem tartalmaz a csúcsain kívül rácspontot. Bizonyítsd be, hogy a háromszögek száma $2I + B - 2$! Hogyan következik ebből a Pick-tétel?</p>
+  <details class="hint"><p>Számold meg kétféleképpen a háromszögek összes szögét!</p></details>
+  <details class="solution">
+    <p><strong>Előkészítés.</strong> Egy háromszög csúcsa sem lehet egy másik háromszög oldalának belső pontján: az a rácspont a másik háromszögnek nem csúcsa, mégis benne volna. Így a felbontás „csúcs a csúcshoz illeszkedő”, és minden rácspont körül a háromszögek szögei hézag és átfedés nélkül töltik ki a pont körüli szögtartományt.</p>
+    <p><strong>Kettős leszámlálás.</strong> Legyen $t$ a háromszögek száma, a sokszög csúcsainak száma $n$. A háromszögek szögeinek összege $t \cdot 180^\circ$. Másrészt rendezzük a szögeket csúcsaik szerint:</p>
+    <ul>
+      <li>egy belső rácspont körül a szögek összege $360^\circ$, ez $I \cdot 360^\circ$;</li>
+      <li>egy határon lévő, de nem csúcs rácspontnál (egy oldal belsejében) $180^\circ$, ez $(B - n) \cdot 180^\circ$;</li>
+      <li>a sokszög csúcsainál a belső szögek összege $(n - 2) \cdot 180^\circ$.</li>
+    </ul>
+    <p>Tehát $t \cdot 180^\circ = (2I + B - n + n - 2) \cdot 180^\circ$, azaz $t = 2I + B - 2$.</p>
+    <p><strong>A Pick-tétel.</strong> Minden elemi háromszög területe $\tfrac12$ (ez a háromszögekre igazolt Pick-tételből következik, $I = 0$, $B = 3$). Így a sokszög területe $\tfrac t2 = I + \tfrac B2 - 1$. Ez a bizonyítás tehát a háromszögekre vonatkozó esetből a sokszögekre vonatkozót adja – ha tudjuk, hogy elemi háromszögekre bontás mindig létezik (ez igaz: a sokszöget átlókkal háromszögekre bontjuk, majd amíg van nem elemi háromszög, egy benne lévő további rácspontnál tovább daraboljuk – belső pontnál három részre, oldalon lévőnél két részre, az oldal túlsó oldalán fekvő szomszéd háromszöget is kettévágva. A háromszögek száma minden lépésben nő, de nem lehet több $2T$-nél, mert a koordinátás területképlet szerint minden rácsháromszög kétszeres területe pozitív egész, így a területe legalább $\tfrac12$.)</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="IMO 2011/2">
+  <p>Legyen $S$ a sík legalább két pontból álló véges halmaza, amelyben nincs három pont egy egyenesen. Egy <em>szélmalom</em> a következő folyamat: egy $\ell$ egyenes kezdetben egyetlen $P \in S$ ponton megy át. Az egyenes az óramutató járásával megegyező irányban forog a $P$ <em>forgáspont</em> körül, amíg először egy másik $S$-beli pontba, $Q$-ba nem ütközik. Ekkor $Q$ lesz az új forgáspont, és az egyenes tovább forog ugyanabban az irányban $Q$ körül, amíg újabb $S$-beli pontba nem ütközik, és így tovább, a végtelenségig. Bizonyítsd be, hogy választható olyan $P \in S$ és $\ell$, hogy a szélmalomban $S$ minden pontja végtelen sokszor lesz forgáspont!</p>
+  <details class="hint"><p>Lássuk el az egyenest iránnyal (nyíllal), és figyeld, hány pont van a bal és hány a jobb oldalán. Mi történik ezzel a két számmal egy forgáspont-váltásnál?</p></details>
+  <details class="solution">
+    <p>Legyen $\abs S = n$. Az egyenest ellátjuk egy iránnyal, amely vele együtt forog; így minden időpontban beszélhetünk a <em>bal</em> és a <em>jobb</em> oldaláról. Nevezzük az irányított egyenest <strong>kiegyensúlyozottnak</strong>, ha pontosan egy $S$-beli ponton megy át, és a bal oldalán $\lceil \tfrac{n-1}{2} \rceil$, a jobb oldalán $\lfloor \tfrac{n-1}{2} \rfloor$ pont van. (Páratlan $n = 2m + 1$-re mindkét oldalon $m$; páros $n = 2m$-re balra $m$, jobbra $m - 1$.) Jelölje $L = \lceil \tfrac{n-1}{2} \rceil$.</p>
+    <p><strong>1. Az oldalankénti darabszám invariáns.</strong> Két forgáspont-váltás között az egyenes egyetlen pontot sem söpör át. Nézzünk egy váltást: az egyenes $P$ körül forogva $Q$-ba ütközik. Az óramutató járásával megegyező forgásnál az egyenes irányított „eleje” jobbra, a „hátulja” balra fordul. Ha $Q$ a $P$ <em>előtt</em> van, akkor az elejét érte el, tehát jobbról érkezett; a váltás után $P$ a $Q$ <em>mögött</em> van, és a $Q$ körül forgó egyenes hátulja balra mozdul el $P$-ről, azaz $P$ a jobb oldalra kerül. Ha $Q$ a $P$ mögött van, minden fordítva: $Q$ balról érkezett, és $P$ (amely most $Q$ előtt van) a bal oldalra kerül. Mindkét esetben az egyik pont elhagyja azt az oldalt, amelyre a másik belép: a bal és a jobb oldali pontok száma változatlan. Ha tehát a kezdő egyenes kiegyensúlyozott, akkor az egyenes mindig kiegyensúlyozott, amikor csak egy ponton megy át.</p>
+    <p><strong>2. Adott irányban egyetlen kiegyensúlyozott egyenes van.</strong> Legyen $\vec d$ olyan irány, amely nem párhuzamos egyetlen, két $S$-beli pontot összekötő egyenessel sem. Az $\vec d$ irányú egyenesek közül egy adott ponton át egy megy; a pontokat „balra lévőségük” szerint (a $\vec d$-re merőleges, balra mutató irányban vett előjeles távolságuk szerint) sorba rendezhetjük, és két pont nem kerül azonos helyre. Az $X$-en átmenő $\vec d$ irányú egyenes bal oldalán az $X$-nél „balrább” lévő pontok vannak; ez pontosan akkor $L$ darab, ha $X$ a sorban az $(L+1)$-edik. Tehát minden ilyen $\vec d$ irányhoz pontosan egy $X \in S$ tartozik, amelyen át a $\vec d$ irányú egyenes kiegyensúlyozott. Speciálisan létezik kiegyensúlyozott kezdő egyenes; ezzel indítjuk a szélmalmot.</p>
+    <p><strong>3. Minden pontnak van „saját” iránya.</strong> Legyen $Y \in S$. Vegyünk egy $Y$-on átmenő, más $S$-beli pontot nem tartalmazó irányított egyenest; a bal oldalán legyen $k$ pont, a jobbon $n - 1 - k$. Forgassuk $Y$ körül $180^\circ$-kal: a végén az oldalak felcserélődnek, a bal oldalon $n - 1 - k$ pont lesz. Közben az egyenes egyesével söpör át pontokat (nincs három pont egy egyenesen), így a bal oldali darabszám egyesével változik, és felveszi a $k$ és $n - 1 - k$ közötti összes értéket. Az $L$ érték ezek között van (páratlan $n$-re $m$ a $k$ és a $2m - k$ között; páros $n$-re a $k$ és $2m - 1 - k$ közül az egyik legalább $m$, a másik legfeljebb $m - 1$). Az $L$ értéket a forgásszögek egy nyílt intervallumán veszi fel, ezért választhatunk ott egy olyan $\vec d_Y$ irányt, amely nem párhuzamos egyetlen összekötő egyenessel sem. Az $Y$-on átmenő $\vec d_Y$ irányú egyenes kiegyensúlyozott.</p>
+    <p><strong>4. Az egyenes minden irányt végtelen sokszor felvesz.</strong> Nézzük két egymást követő forgáspont-váltás közötti elfordulást. Ha a váltáskor az egyenes a $P$ és $Q$ pontokon megy át, és $Q$ az új forgáspont, akkor a következő ütközésig megtett szöget egyedül a $(P, Q)$ rendezett pár határozza meg: az egyenes a $PQ$ helyzetből $Q$ körül fordul az első olyan helyzetig, amely újabb $S$-beli ponton megy át (legkésőbb $180^\circ$ után, amikor ismét $P$-be ütközik). Ez a szög pozitív, mert a $PQ$ egyenesen nincs harmadik $S$-beli pont. Véges sok rendezett pár van, így véges sok lehetséges elfordulás van, mind pozitív; legyen $\varepsilon \gt 0$ a legkisebb. Minden szakaszban legalább $\varepsilon$-nal fordul az egyenes, mindig ugyanabba az irányba, ezért véges sok váltás után az összes elfordulás meghaladja a $360^\circ$-ot, majd annak bármely többszörösét. Forgás közben az egyenes iránya a közbülső irányokat is mind felveszi, tehát minden irányt – így a $\vec d_Y$ irányt is – végtelen sokszor felvesz.</p>
+    <p><strong>5. Befejezés.</strong> Amikor az egyenes iránya $\vec d_Y$, akkor (mivel $\vec d_Y$ nem párhuzamos összekötő egyenessel) csak a forgásponton megy át, így az 1. pont szerint kiegyensúlyozott, a 2. pont szerint tehát az egyetlen ilyen, azaz az $Y$-on átmenő egyenes: a forgáspont $Y$. Mivel $Y$ tetszőleges volt, minden pont végtelen sokszor forgáspont.</p>
+    <p><strong>A pontozásról.</strong> A megoldás lényege az invariáns (1. lépés) pontos indoklása és annak belátása, hogy a kiegyensúlyozott helyzet <em>minden</em> pontra elérhető. Gyakori hiányosság a forgáspont-váltásnál az oldalak gondos követése (elöl/hátul), páros $n$ esetén az aszimmetrikus darabszám kezelése, és annak kimondása, hogy a forgás során minden irány előfordul.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="IMO 2006/2">
+  <p>Legyen $P$ szabályos $2006$-szög. $P$ egy átlóját <em>jónak</em> nevezzük, ha a végpontjai $P$ határát két olyan részre bontják, amelyek mindegyike páratlan sok oldalból áll. $P$ oldalait is jónak tekintjük. $P$-t $2003$ átlóval, amelyek közül semelyik kettőnek nincs közös pontja $P$ belsejében, háromszögekre bontottuk. Legfeljebb hány olyan egyenlő szárú háromszög lehet a felbontásban, amelynek két oldala jó?</p>
+  <div class="check" data-answer="1003"></div>
+  <details class="hint"><p>Mutasd meg, hogy egy ilyen háromszög két jó oldala a két szára, és mindkét szár páratlan sok sokszögoldalt „vág le”. Próbálj minden ilyen háromszöghöz két saját sokszögoldalt rendelni!</p></details>
+  <details class="solution">
+    <p><strong>Jelölés.</strong> Egy $XY$ húr (oldal vagy átló) végpontjai a határt két ívre bontják; az ív <em>hossza</em> a rajta lévő sokszögoldalak száma. A két ív hosszának összege $2006$, tehát a húr pontosan akkor jó, ha (bármelyik) íve páratlan hosszú. A felbontás egy $XYZ$ háromszögének három íve: a $Z$-t nem tartalmazó $XY$ ív és a hasonlóan értelmezett $YZ$, $ZX$ ív; ezek hossza $a, b, c \ge 1$, és $a + b + c = 2006$. Egy $j$ hosszú ívhez tartozó húr hossza $2r\sin\bigl(j \cdot \tfrac{180^\circ}{2006}\bigr)$, ahol $r$ a körülírt kör sugara; két húr tehát pontosan akkor egyenlő, ha íveik egyenlők vagy $2006$-ra egészítik ki egymást.</p>
+    <p><strong>1. Az ilyen háromszögek alakja.</strong> Nevezzük a feladatbeli háromszögeket <em>jó szárúnak</em>. Egy háromszög két ívének összege kisebb $2006$-nál, ezért egyenlő oldalakhoz egyenlő ívek tartoznak: legyen $a = b$. Mivel $a + b + c = 2006$ páros, a páratlan ívek száma páros. Ha $a = b$ páros volna, akkor legfeljebb $c$ lehetne páratlan, így egyik sem, és nem volna két jó oldal. Tehát $a = b = k$ páratlan, és $c = 2006 - 2k$ páros. A két jó oldal a két szár; a közös csúcsuk legyen a háromszög <em>csúcsa</em>, a harmadik oldal az <em>alapja</em>. Mivel $2k \lt 2006$ és $k$ páratlan, $k \le 1001$. A két szár ívének egyesítése az alap végpontjai közötti, a csúcsot tartalmazó, $2k$ hosszú ív; jelöljük $\text{ív}(T)$-vel.</p>
+    <p><strong>2. Segédállítás.</strong> <em>Ha a $T'$ jó szárú háromszög minden csúcsa egy legfeljebb $1001$ hosszú $\gamma$ íven van, akkor $\text{ív}(T') \subseteq \gamma$.</em> Legyenek a csúcsok $\gamma$ mentén $X, Y, Z$ sorrendben. Az $XY$ és $YZ$ ív $\gamma$-ban van, a $ZX$ ív viszont tartalmazza $\gamma$ kiegészítőjét, így hossza legalább $2006 - 1001 = 1005 \gt 1001$. Ez nem lehet szár íve, tehát az alapé; a két szár íve $XY$ és $YZ$, így $\text{ív}(T') \subseteq \gamma$.</p>
+    <p><strong>3. Minden jó szárú háromszög kap két saját oldalt.</strong> Legyen $T = ABC$ jó szárú, $B$ csúccsal, és legyen $\gamma$ a $C$-t nem tartalmazó $AB$ ív ($k \le 1001$ hosszú, $k$ páratlan). Az $AB$ húr a felbontás egyik éle; a $P$ azon része, amely az $AB$ húrnak a $C$-vel ellentétes oldalán van (az $AB$ húr és $\gamma$ határolja), a felbontás néhány háromszögéből áll – nevezzük ezt <em>zsebnek</em>. A zsebben lévő jó szárú háromszögek csúcsai $\gamma$-n vannak, ezért a segédállítás szerint mindegyikük íve $\gamma$-nak egy rész-íve, amelynek végpontjai az alap végpontjai. Két ilyen alap a felbontás két, egymást nem metsző éle, ezért végpontjaik $\gamma$ mentén nem váltakoznak: a két ív vagy egymásba skatulyázott, vagy nincs közös oldaluk. A tartalmazásra nézve maximális ívek így páronként nem fednek át, és mindegyik páros hosszú, tehát együtt páros sok oldalt fednek le $\gamma$-ból. Mivel $\gamma$ hossza páratlan, $\gamma$-nak van olyan oldala, amely egyetlen zsebbeli jó szárú háromszög ívében sincs benne. Rendeljük ezt az oldalt $T$-hez, és ugyanígy a $BC$ szár ívéből is egy oldalt. A kettő különböző, mert az $AB$ és a $BC$ ívnek nincs közös oldala.</p>
+    <p><strong>4. Különböző háromszögek különböző oldalakat kapnak.</strong> Tegyük fel, hogy az $s$ oldalt a $T$ háromszög kapta az $AB$ szára révén, és egy másik, $T'$ háromszög is megkapta az $A'B'$ szára révén. Ekkor $s$ az $AB$ és az $A'B'$ ívnek is oldala. Ha $T'$ a $T$ $AB$-hez tartozó zsebében volna, akkor $s \in \text{ív}(T')$ miatt $T$ nem kaphatta volna meg $s$-et. Tehát $T'$ az $AB$ húrnak a $C$ felőli oldalán van, így a csúcsai, köztük $A'$ és $B'$, nincsenek az $AB$ ív belsejében. Az $A'B'$ ív tartalmazza $s$-et, végpontjai pedig az $AB$ ív belsején kívül vannak, ezért az egész $AB$ ívet tartalmazza. Ugyanezt $T'$ szemszögéből elmondva az $AB$ ív is tartalmazza az $A'B'$ ívet. A két ív tehát azonos, $\{A, B\} = \{A', B'\}$, és $T$ is, $T'$ is a közös $AB$ élnek a zsebbel ellentétes oldalán fekszik. A felbontásban egy él egyik oldalán csak egy háromszög van, így $T = T'$ – ellentmondás.</p>
+    <p><strong>5. Felső becslés.</strong> A 3. és 4. lépés szerint minden jó szárú háromszöghöz két saját oldal tartozik, és ezek különböző háromszögeknél különbözők. A sokszögnek $2006$ oldala van, így legfeljebb $\tfrac{2006}{2} = 1003$ jó szárú háromszög lehet.</p>
+    <p><strong>6. Konstrukció.</strong> A csúcsokat $A_1, \ldots, A_{2006}$-tal jelölve húzzuk be az $A_1A_3, A_3A_5, \ldots, A_{2005}A_1$ átlókat ($1003$ darab), majd a keletkező $A_1A_3\ldots A_{2005}$ konvex $1003$-szöget bontsuk háromszögekre egy csúcsából húzott $1000$ átlóval. Összesen $2003$ átlót húztunk. Az $A_{2i-1}A_{2i}A_{2i+1}$ háromszögek ($i = 1, \ldots, 1003$, $A_{2007} = A_1$) egyenlő szárúak, és két szárukként két sokszögoldaluk van, amelyek jók. Tehát $1003$ elérhető.</p>
+    <p><strong>Válasz:</strong> $1003$.</p>
+    <p><strong>Miért jó ez az ötlet?</strong> Az egyenlőtlenség egy „tanúpont”-szerű hozzárendelés: a sokszög oldalai a skatulyák, és minden jó szárú háromszög két saját skatulyát foglal el. A paritás (páratlan ív, páros hosszú belső ívek) garantálja, hogy mindig marad szabad oldal.</p>
+  </details>
+</div>
+
+<div class="box summary">
+  <ul>
+    <li><strong>Konvex halmaz:</strong> bármely két pontjával a szakaszt is tartalmazza; konvex halmazok metszete konvex. A <strong>konvex burok</strong> a legszűkebb konvex befoglaló halmaz; véges halmazé konvex sokszög, csúcsai (extremális pontjai) a halmaz pontjai, és egy pont pontosan akkor csúcs, ha egy rajta átmenő egyenes egyik oldalán van az összes többi.</li>
+    <li><strong>Radon:</strong> négy síkbeli pont két részre osztható metsző konvex burkokkal (belső pont a háromszögben, vagy egy konvex négyszög két átlója).</li>
+    <li><strong>Helly:</strong> véges sok síkbeli konvex halmaz közül ha bármely háromnak van közös pontja, akkor mindnek van. Alkalmazás: a keresett objektumot (középpont, egyenes paraméterei) a „jó helyzetek” konvex halmazainak közös pontjaként keressük.</li>
+    <li><strong>Klein Eszter:</strong> öt általános helyzetű pont közül négy konvex négyszöget alkot (esetek a burok csúcsszáma szerint). <strong>Erdős–Szekeres:</strong> elég sok pont között van konvex $n$-szög, $2^{n-2} + 1 \le N(n) \le \binom{2n-4}{n-2} + 1$.</li>
+    <li><strong>Pick-tétel:</strong> rácssokszögre $T = I + \tfrac B2 - 1$; bizonyítás: additivitás, téglalap, derékszögű háromszög, befoglaló téglalap, háromszögelés. Következmény: elemi háromszög területe $\tfrac12$, szabályos rácsháromszög nincs.</li>
+    <li><strong>Színezés:</strong> a sík két színezésénél minden távolsághoz van egyszínű pontpár (szabályos háromszög), háromnál is (Moser-orsó); szabályos háromszöget a két szín már nem kényszerít ki.</li>
+    <li><strong>Lefedés és pakolás:</strong> becslés (terület, felfújás, tanúpontok, vetítés) és konstrukció – mindkettő kell.</li>
+  </ul>
+</div>
+</main>
+</body>
+</html>

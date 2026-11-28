@@ -1,0 +1,578 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vieta-ugrás és végtelen leszállás</title>
+<link rel="stylesheet" href="../../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../vendor/jsxgraph/jsxgraph.css">
+<link rel="stylesheet" href="../../assets/css/main.css">
+<script defer src="../../vendor/katex/katex.min.js"></script>
+<script defer src="../../vendor/katex/contrib/auto-render.min.js"></script>
+<script defer src="../../vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../../curriculum/curriculum.js"></script>
+<script defer src="../../assets/js/app.js"></script>
+</head>
+<body data-lesson="7-szamelmelet-07">
+<main class="lesson">
+
+<h1>Vieta-ugrás és végtelen leszállás</h1>
+<p class="lead">Ha egy diofantoszi egyenlet az egyik ismeretlenében másodfokú, akkor egy megoldásból a Viète-formulákkal azonnal kapunk egy másikat: a gyököt kicseréljük a párjára. Ez a Vieta-ugrás. Lefelé ugrálva végtelen leszállást kapunk, amely a legkisebb megoldásnál ellentmondáshoz vagy egy alapesethez vezet. Felfelé ugrálva végtelen megoldáscsaládokat állíthatunk elő. Ebben a leckében az IMO 1988/6-tól a Markov-egyenletig bejárjuk a módszer legfontosabb változatait.</p>
+
+<h2>Miért érdekes?</h2>
+<p>Számoljuk ki néhány pozitív egész $(a;\,b)$ párra az</p>
+$$\frac{a^2 + b^2}{ab + 1}$$
+<p>hányadost! A legtöbbször nem egész: $(1;\,2)$-re $\frac53$, $(2;\,3)$-ra $\frac{13}{7}$, $(3;\,5)$-re $\frac{17}{8}$. Számítógéppel végignézve az összes $b \le a \le 300$ párt, mindössze kilenc esetben jön ki egész:</p>
+<table class="compact">
+  <tr><th>$b$</th><td>$1$</td><td>$2$</td><td>$3$</td><td>$8$</td><td>$4$</td><td>$30$</td><td>$5$</td><td>$6$</td><td>$27$</td></tr>
+  <tr><th>$a$</th><td>$1$</td><td>$8$</td><td>$27$</td><td>$30$</td><td>$64$</td><td>$112$</td><td>$125$</td><td>$216$</td><td>$240$</td></tr>
+  <tr><th>hányados</th><td>$1$</td><td>$4$</td><td>$9$</td><td>$4$</td><td>$16$</td><td>$4$</td><td>$25$</td><td>$36$</td><td>$9$</td></tr>
+</table>
+<p>Feltűnő: a hányados mindig <strong>négyzetszám</strong>, sőt mindig $\lnko(a;\,b)^2$. A sejtést könnyű megfogalmazni, de a szokásos eszközök csődöt mondanak. Szorzattá alakítani nem lehet. Becsléssel sem szűkíthetünk véges sok esetre, hiszen végtelen sok megoldás van ($2, 8, 30, 112, \ldots$ egy láncot alkotnak). Maradékvizsgálattal pedig nem lehet „négyzetszámot” kimutatni.</p>
+<p>A kulcsötlet meglepően egyszerű. Írjuk fel a feltételt egyenletként, $a^2 + b^2 = k(ab + 1)$, és tekintsük ezt <em>$a$-ban másodfokú egyenletnek</em>. Ennek két gyöke van; az egyik $a$, a másik pedig a Viète-formulák szerint szintén egész. Ez egy új, <em>kisebb</em> megoldást ad, és a kisebb megoldásokon lefelé ugrálva végül olyan megoldáshoz érünk, amelyről már minden látszik.</p>
+
+<div class="box history">
+  <p>Ez volt az 1988-as canberrai Nemzetközi Matematikai Diákolimpia utolsó feladata (IMO 1988/6, az NSZK javaslata). Arthur Engel feljegyzése szerint a rendező ország feladatválasztó bizottságában senki sem tudta megoldani a kiszabott idő alatt, és a felkért neves ausztrál számelméleti szakemberek sem jártak sikerrel. A versenyen mégis tizenegy diák oldotta meg hibátlanul. A bolgár Emanuil Atanaszov rövid, elegáns megoldásáért különdíjat kapott. Az ott használt gondolatmenetet nevezik ma <em>Vieta-ugrásnak</em> (angolul <em>Vieta jumping</em>). A név François Viète (latinosan Vieta) nevéből ered.</p>
+</div>
+
+<h2>Az alapötlet: a gyökcsere</h2>
+<p>Legyen $k$ pozitív egész szám, és tegyük fel, hogy az $(a;\,b)$ egészpár megoldása az</p>
+$$a^2 - kab + b^2 - k = 0$$
+<p>egyenletnek (ez az $a^2 + b^2 = k(ab+1)$ átrendezése). Rögzítsük $b$-t, és tekintsük az</p>
+$$f(x) = x^2 - kb\,x + (b^2 - k)$$
+<p>polinomot. Ennek $a$ gyöke. A másik gyökét jelölje $a'$. A <a href="../4/4-algebra-07.html">Viète-formulák</a> szerint</p>
+$$a + a' = kb, \qquad a\cdot a' = b^2 - k.$$
+<p>Tehát $(a';\,b)$ is megoldás, és $a'$-t kétféle alakban is felírhatjuk. Mindkettőnek megvan a maga szerepe:</p>
+$$a' = kb - a \qquad\text{és}\qquad a' = \frac{b^2 - k}{a}.$$
+<ul>
+  <li>Az <strong>összeg-alakból</strong> ($a' = kb - a$) látszik, hogy $a'$ <em>egész</em>.</li>
+  <li>A <strong>szorzat-alakból</strong> ($a' = \frac{b^2-k}{a}$) látszik a <em>mérete</em> és az <em>előjele</em>. Ha például $a \ge b$, akkor $a' \lt \frac{b^2}{a} \le b$.</li>
+</ul>
+
+<div class="box def" data-title="Vieta-ugrás (gyökcsere)">
+  <p>Legyen $F(x;\,y) = 0$ egész együtthatós egyenlet, amely $x$-ben másodfokú, $1$ főegyütthatóval:</p>
+  $$F(x;\,y) = x^2 + B(y)\,x + C(y),$$
+  <p>ahol $B(y)$ és $C(y)$ egész együtthatós kifejezések $y$-ban. Ha $(x_0;\,y_0)$ egész megoldás, akkor az $F(x;\,y_0) = 0$ másodfokú egyenlet másik gyöke</p>
+  $$x_0' = -B(y_0) - x_0 = \frac{C(y_0)}{x_0}$$
+  <p>(az utóbbi alak $x_0 \ne 0$ esetén). Ez is egész, és $(x_0';\,y_0)$ is megoldás. Az $(x_0;\,y_0) \mapsto (x_0';\,y_0)$ lépést <strong>Vieta-ugrásnak</strong> vagy <strong>gyökcserének</strong> nevezzük. Ha $x_0' = x_0$, akkor kétszeres gyökről van szó, és az ugrás helyben marad.</p>
+</div>
+
+<div class="box note">
+  <p>Az ugrás <em>önmaga fordítottja</em>: ha $x_0$-ból $x_0'$-be ugrunk, akkor $x_0'$-ből ugyanazzal a lépéssel $x_0$-ba jutunk vissza. Szimmetrikus egyenletnél (ahol $x$ és $y$ szerepe felcserélhető) a két ismeretlenben felváltva ugrálhatunk. Ezért a megoldások láncokba, háromismeretlenes esetben fákba rendeződnek.</p>
+</div>
+
+<p>A mérethez sokszor jól jön a következő egyszerű, de nagyon hasznos észrevétel.</p>
+
+<div class="box lemma" data-title="a gyökök elválasztása">
+  <p>Legyen $f(x) = x^2 + px + q$ valós gyökei $x_1 \le x_2$. Egy $t$ valós számra</p>
+  <ul>
+    <li>$f(t) \lt 0$ pontosan akkor, ha $x_1 \lt t \lt x_2$ ($t$ szigorúan a két gyök között van);</li>
+    <li>$f(t) \gt 0$ pontosan akkor, ha $t \lt x_1$ vagy $t \gt x_2$.</li>
+  </ul>
+</div>
+<div class="box proof">
+  <p>A gyöktényezős alak szerint $f(t) = (t - x_1)(t - x_2)$. Ez a szorzat pontosan akkor negatív, ha a két tényező ellentétes előjelű. Mivel $t - x_1 \ge t - x_2$, ez azt jelenti, hogy $t - x_1 \gt 0 \gt t - x_2$. A szorzat pontosan akkor pozitív, ha a két tényező azonos előjelű és nem nulla, azaz $t$ mindkét gyöknél kisebb vagy mindkettőnél nagyobb.</p>
+</div>
+
+<figure class="svg">
+  <svg viewBox="0 0 360 205" role="img" aria-label="Felfelé nyíló parabola a két gyökével; a b pont a gyökök között van, ott a függvényérték negatív">
+    <line x1="10" y1="120" x2="350" y2="120" stroke="currentColor" stroke-width="1.5"/>
+    <polygon points="350,120 341,116 341,124" fill="currentColor"/>
+    <text x="344" y="140" font-size="15" fill="currentColor" font-style="italic">x</text>
+    <path d="M 20 24 Q 185 346 350 24" fill="none" stroke="var(--def)" stroke-width="2.5"/>
+    <circle cx="80" cy="120" r="4" fill="var(--accent)"/>
+    <circle cx="290" cy="120" r="4" fill="var(--accent)"/>
+    <text x="72" y="141" font-size="16" text-anchor="end" fill="currentColor" font-style="italic">a′</text>
+    <text x="298" y="141" font-size="16" fill="currentColor" font-style="italic">a</text>
+    <line x1="185" y1="114" x2="185" y2="126" stroke="var(--fg-muted)" stroke-width="1.5"/>
+    <text x="185" y="108" font-size="14" text-anchor="middle" fill="var(--fg-muted)"><tspan font-style="italic">kb</tspan>/2</text>
+    <line x1="230" y1="120" x2="230" y2="173" stroke="var(--warn)" stroke-width="1.5" stroke-dasharray="4 3"/>
+    <circle cx="230" cy="120" r="3.5" fill="currentColor"/>
+    <text x="230" y="108" font-size="16" text-anchor="middle" fill="currentColor" font-style="italic">b</text>
+    <circle cx="230" cy="173" r="4" fill="var(--warn)"/>
+    <text x="244" y="192" font-size="15" fill="var(--warn)"><tspan font-style="italic">f</tspan>(<tspan font-style="italic">b</tspan>) &lt; 0</text>
+  </svg>
+  <figcaption>Az $f(x) = x^2 - kb\,x + (b^2 - k)$ parabola két gyöke $a'$ és $a$, ezek a $\frac{kb}{2}$ pontra szimmetrikusan helyezkednek el. Ha $f(b) \lt 0$, akkor $b$ szigorúan a két gyök között van, így a kisebbik gyök kisebb $b$-nél.</figcaption>
+</figure>
+
+<div class="box method" data-title="a Vieta-ugrás receptje">
+  <ol>
+    <li><strong>Egyenlet.</strong> Írd fel a feltételt egyenletként. Oszthatóságnál vezesd be a hányadost új ismeretlenként: $ab + 1 \mid a^2 + b^2$ helyett $a^2 + b^2 = k(ab + 1)$.</li>
+    <li><strong>Extremális választás.</strong> Rögzítsd $k$-t, és a (feltevés szerint létező, „rossz”) megoldások közül válaszd azt, amelyben $a + b$ (vagy $\max(a;\,b)$) a lehető legkisebb. Szimmetria miatt feltehető, hogy $a \ge b$.</li>
+    <li><strong>Ugrás a nagyobbikban.</strong> Ugorj $a$-ban: $a' = kb - a$. Igazold a három tulajdonságot:
+      <ul>
+        <li>$a'$ egész (összeg-alak);</li>
+        <li>$a'$ a megengedett tartományban van, például pozitív (szorzat-alak vagy maga az egyenlet);</li>
+        <li>$a' \lt a$ (szorzat-alak vagy $f(b)$ előjele).</li>
+      </ul>
+    </li>
+    <li><strong>Lezárás.</strong> Az $(a';\,b)$ kisebb megoldás ellentmond a minimalitásnak. Ha pedig a három tulajdonság közül valamelyik nem teljesül, az csak egy kivételes helyzetben történhet (pl. $a' = 0$ vagy $a = b$): ez az <em>alapeset</em>, és ez adja a választ.</li>
+  </ol>
+</div>
+
+<p>A geometriai kép sokat segít. Az $x^2 - kxy + y^2 = k$ egyenlet egy hiperbola. Ha $x$-et rögzítjük, a függőleges egyenes két pontban metszi a görbét: ez a két $y$-gyök. A Vieta-ugrás tehát függőleges (vagy vízszintes) lépés a görbe egyik ágáról a másikra. Az egymás utáni ugrások lépcsője az origó felé halad.</p>
+
+<figure class="geo" data-bbox="-5,34,34,-8" data-axis="true" data-hint="Húzd a P pontot a görbén, állítsd a k csúszkát, vagy nyomd meg a Rácspontra gombot!">
+  <script type="text/geo">
+    const narrow = b.canvasWidth < 480, fs = narrow ? 12 : 14;
+    const fx = {fixed: true, highlight: false};
+    const s = b.create('slider', [[1, -6.3], [14, -6.3], [3, 4, 10]], {name: 'k', snapWidth: 1, label: {fontSize: fs}, ticks: {insertTicks: false, ticksDistance: 13 / 7, minorTicks: 0, drawLabels: false, majorHeight: 8}});
+    const K = () => Math.round(s.Value());
+    const disc = (x) => Math.sqrt((K() * K() - 4) * x * x + 4 * K());
+    const up = (x) => (K() * x + disc(x)) / 2, lo = (x) => (K() * x - disc(x)) / 2;
+    b.create('segment', [[-5, -5], [12, 12]], {...fx, dash: 2, strokeColor: C.muted, strokeWidth: 1});
+    const gUp = b.create('functiongraph', [up, -5, 34], {...fx, strokeColor: C.blue, strokeWidth: 2.4});
+    b.create('functiongraph', [lo, -5, 34], {...fx, strokeColor: C.blue, strokeWidth: 2.4});
+    const P = b.create('glider', [8, 30, gUp], {name: 'P', size: 5, color: C.purple, label: {fontSize: fs, offset: [-22, 6]}});
+    const keepVisible = () => { if (up(P.X()) > 31) { const kk = K(), Y0 = 28; const x0 = (kk * Y0 - Math.sqrt(kk * kk * Y0 * Y0 - 4 * (Y0 * Y0 - kk))) / 2; P.moveTo([x0, Y0]); } };
+    s.on('drag', keepVisible); s.on('up', keepVisible);
+    const sq = () => { const c = Math.round(Math.sqrt(K())); return c * c === K() ? c : 0; };
+    const chain = () => { const c = sq(); if (!c) return []; const u = [0, c]; while (u.length < 6) u.push(c * c * u[u.length - 1] - u[u.length - 2]); return u; };
+    for (let i = 0; i < 4; i++) for (const sw of [false, true]) {
+      const coord = (j) => () => { const u = chain(); if (!u.length) return -100; const p = [u[i + 1], u[i]]; return sw ? p[1 - j] : p[j]; };
+      b.create('point', [coord(0), coord(1)], {...fx, name: '', size: 3.5, fillColor: C.orange, strokeColor: C.orange, showInfobox: false});
+    }
+    const snap = (v) => Math.abs(v - Math.round(v)) < 2e-3 ? Math.round(v) : v;
+    let seq = [], landed = false;
+    const zz = b.create('curve', [[0], [0]], {strokeColor: C.red, strokeWidth: 2.2, fixed: true, highlight: false});
+    zz.updateDataArray = function () {
+      const kk = K(); let x = snap(P.X()), y = snap(P.Y());
+      const X = [x], Y = [y]; seq = []; landed = false;
+      if (x > 0 && y > x) {
+        seq.push(y); let vert = true;
+        for (let g = 0; g < 30; g++) {
+          if (vert) { y = snap(kk * x - y); X.push(x); Y.push(y); seq.push(y); if (y <= 1e-9) break; }
+          else { x = snap(kk * y - x); X.push(x); Y.push(y); seq.push(x); if (x <= 1e-9) break; }
+          vert = !vert;
+        }
+        landed = Math.abs(seq[seq.length - 1]) < 1e-6;
+      }
+      this.dataX = X; this.dataY = Y;
+    };
+    const fmt = (v) => (Number.isInteger(v) ? String(v) : v.toFixed(Math.abs(v) < 1 ? 2 : 1)).replace('.', ',').replace('-', '−');
+    const tx = 13.5, ty = narrow ? 25 : 26, dy = narrow ? 2.6 : 2.4;
+    b.create('text', [tx, ty, () => { const c = sq(); return 'k = ' + K() + (c ? ' = ' + c + '², négyzetszám' : ', nem négyzetszám'); }], {...fx, fontSize: fs, strokeColor: C.fg});
+    b.create('text', [tx, ty - dy, () => 'P = (' + fmt(snap(P.X())) + '; ' + fmt(snap(P.Y())) + ')'], {...fx, fontSize: fs, strokeColor: C.purple});
+    b.create('text', [tx, ty - 2 * dy, () => {
+      if (!seq.length) return 'húzd P-t az első negyedbe';
+      const sh = seq.slice(0, 4).map(fmt).join(' → ');
+      return 'ugrások: ' + sh + (seq.length > 4 ? ' → …' : '');
+    }], {...fx, fontSize: fs, strokeColor: C.red});
+    b.create('text', [tx, ty - 3 * dy, () => !seq.length ? '' : (landed ? 'a lépcső a tengelyen áll meg' : 'a lépcső kilép a negyedből')], {...fx, fontSize: fs, strokeColor: C.fg});
+    b.create('button', [narrow ? 22.5 : 23, -6.3, 'Rácspontra', () => {
+      const u = chain(); if (!u.length) return;
+      let i = 0; while (i + 2 < u.length && u[i + 2] <= 33) i++;
+      P.moveTo([u[i], u[i + 1]]); b.update();
+    }], {fixed: true, fontSize: fs, anchorY: 'middle'});
+  </script>
+  <figcaption>Az $x^2 - kxy + y^2 = k$ görbe (kék) és a $P$ pontból induló ugrások lépcsője (piros). A függőleges lépés $x$ rögzítésével a másik $y$-gyökre ugrik: $y \mapsto kx - y$. A vízszintes lépés $y$ rögzítésével a másik $x$-gyökre: $x \mapsto ky - x$. Általános helyzetű $P$-ből a lépcső előbb-utóbb kilép az első síknegyedből. Ha viszont $k$ négyzetszám és $P$ rácspont (narancssárga pontok, a gombbal oda lehet ugrani), akkor a lépcső <em>pontosan a tengelyen</em> áll meg. Ha $k$ nem négyzetszám, a görbén nincs is rácspont az első negyedben. Ez az IMO 1988/6 tartalma.</figcaption>
+</figure>
+
+<h2>Bemelegítés: az $x^2 + y^2 + 1 = kxy$ egyenlet</h2>
+
+<div class="box example" data-title="mely $k$-ra van pozitív megoldás?">
+  <p><strong>Feladat.</strong> Mely $k$ pozitív egészekre van az $x^2 + y^2 + 1 = kxy$ egyenletnek pozitív egész megoldása?</p>
+  <p><strong>Kísérletezés.</strong> $(1;\,1)$-re $3 = k$; $(1;\,2)$-re $6 = 2k$; $(2;\,5)$-re $30 = 10k$. Mindig $k = 3$ jön ki. A sejtés: csak $k = 3$.</p>
+  <p><strong>Megoldás.</strong> Rögzítsük $k$-t úgy, hogy legyen pozitív megoldás. A pozitív megoldások között van olyan, amelyben $x + y$ a legkisebb (pozitív egészek nemüres halmazának van legkisebb eleme). Legyen ez $(x;\,y)$. A szimmetria miatt feltehetjük, hogy $x \le y$.</p>
+  <p>Az egyenlet $y$-ban másodfokú: $y^2 - kx\,y + (x^2 + 1) = 0$. A másik gyök</p>
+  $$y' = kx - y = \frac{x^2 + 1}{y}.$$
+  <p>Az első alakból $y'$ egész, a másodikból pozitív. Tehát $(x;\,y')$ is pozitív megoldás, és a minimalitás miatt $x + y' \ge x + y$, azaz $y' \ge y$. Ebből</p>
+  $$x^2 + 1 = y\,y' \ge y^2.$$
+  <p>Ha $y \gt x$ volna, akkor $y \ge x + 1$, és $y^2 \ge x^2 + 2x + 1 \gt x^2 + 1$ – ellentmondás. Tehát $y = x$, és az egyenlet $2x^2 + 1 = kx^2$, azaz $x^2(k - 2) = 1$. Így $x = 1$ és $k = 3$.</p>
+  <p><strong>Mire figyeljünk?</strong> Itt a minimális megoldás nem ellentmondáshoz vezetett, hanem egy <em>alapesethez</em> ($x = y = 1$). A minimalitásból azt kaptuk, hogy az ugrás nem csökkenthet, és ez csak a „szimmetrikus” megoldásnál lehetséges. Erre az alapesetre már közvetlenül ráláttunk.</p>
+</div>
+
+<p>Ennél többet is megtudhatunk: az összes megoldást felírhatjuk. Ehhez az ugrást <em>felfelé</em> is használjuk.</p>
+
+<div class="box thm" data-title="az $x^2 + y^2 + 1 = 3xy$ összes megoldása">
+  <p>Legyen $v_1 = v_2 = 1$ és $v_{n+1} = 3v_n - v_{n-1}$ ($n \ge 2$), vagyis</p>
+  $$1,\ 1,\ 2,\ 5,\ 13,\ 34,\ 89,\ 233,\ 610,\ \ldots$$
+  <p>Az $x^2 + y^2 + 1 = 3xy$ egyenlet $x \le y$ feltételű pozitív egész megoldásai pontosan a $(v_n;\,v_{n+1})$ párok ($n \ge 1$).</p>
+</div>
+<div class="box proof">
+  <p><em>Minden ilyen pár megoldás.</em> Teljes indukció $n$ szerint. Az $n = 1$ eset: $1 + 1 + 1 = 3$. Ha $(v_{n-1};\,v_n)$ megoldás, akkor rögzítsük $y = v_n$-t. Az $x^2 - 3v_n\,x + v_n^2 + 1 = 0$ egyenlet egyik gyöke $v_{n-1}$, a másik $3v_n - v_{n-1} = v_{n+1}$. Tehát $(v_{n+1};\,v_n)$ is megoldás, és a szimmetria miatt $(v_n;\,v_{n+1})$ is az. A sorozat nem csökken ($v_{n+1} - v_n = 2v_n - v_{n-1} \ge v_n \gt 0$ indukcióval), így $v_n \le v_{n+1}$.</p>
+  <p><em>Minden megoldás ilyen pár.</em> Teljes indukció $y$ szerint, erős alakban. (Erős indukció: feltesszük, hogy az állítás minden olyan megoldásra igaz, amelyben a nagyobbik elem kisebb $y$-nál. Ez a legkisebb ellenpélda elvével egyenértékű: ha volna kivétel, a legkisebb nagyobbik elemű kivételből ugorva – lásd alább – egy még kisebb kivételt kapnánk.) Legyen $(x;\,y)$ megoldás, $x \le y$. Ha $x = y$, akkor a bemelegítő példa szerint $x = y = 1$, ez a $(v_1;\,v_2)$ pár. Ha $x \lt y$, ugorjunk $y$-ban: $y' = 3x - y = \frac{x^2 + 1}{y}$ pozitív egész, és</p>
+  $$y' = \frac{x^2+1}{y} \le \frac{x^2+1}{x+1} \le x,$$
+  <p>mert $x^2 + 1 \le x^2 + x$. Így $(y';\,x)$ olyan megoldás, amelyben $y' \le x$, és a nagyobbik elem $x \lt y$. Az indukciós feltevés szerint $(y';\,x) = (v_{m-1};\,v_m)$ valamely $m$-re. Ekkor $y = 3x - y' = 3v_m - v_{m-1} = v_{m+1}$, tehát $(x;\,y) = (v_m;\,v_{m+1})$.</p>
+</div>
+
+<div class="box note">
+  <p>A $v_n$ számok ($n \ge 2$) a Fibonacci-sorozat ($F_1 = F_2 = 1$, $F_{n+1} = F_n + F_{n-1}$: $1,\allowbreak\ 1,\allowbreak\ 2,\allowbreak\ 3,\allowbreak\ 5,\allowbreak\ 8,\allowbreak\ 13,\allowbreak\ 21,\allowbreak\ 34,\allowbreak\ \ldots$) páratlan indexű tagjai: $v_n = F_{2n-3}$, vagyis $1,\allowbreak\ 2,\allowbreak\ 5,\allowbreak\ 13,\allowbreak\ 34,\allowbreak\ \ldots = F_1,\allowbreak\ F_3,\allowbreak\ F_5,\allowbreak\ \ldots$ A bizonyítás szerkezetét érdemes megjegyezni. <strong>Lefelé</strong> ugrálva minden megoldásból eljutunk az alapesetbe. <strong>Felfelé</strong> ugrálva az alapesetből minden megoldást megkapunk. Mivel az ugrás megfordítható, a kettő ugyanazt a láncot járja be.</p>
+</div>
+
+<h2>A nagy klasszikus: IMO 1988/6</h2>
+
+<div class="box thm" data-title="IMO 1988/6">
+  <p>Ha $a$ és $b$ pozitív egészek, és $ab + 1 \mid a^2 + b^2$, akkor $\dfrac{a^2 + b^2}{ab + 1}$ négyzetszám.</p>
+</div>
+<div class="box proof">
+  <p>Legyen $k = \frac{a^2+b^2}{ab+1}$. Ez pozitív egész. Tegyük fel indirekt, hogy $k$ nem négyzetszám. Rögzítsük ezt a $k$-t, és tekintsük az</p>
+  $$\begin{aligned}S = \bigl\{(x;\,y) :\ &x, y \in \Z^+,\\ &x^2 + y^2 = k(xy + 1)\bigr\}\end{aligned}$$
+  <p>halmazt. Ez nem üres, hiszen $(a;\,b) \in S$. Válasszunk egy olyan $(A;\,B) \in S$ párt, amelyben $A + B$ minimális. A szimmetria miatt feltehető, hogy $A \ge B$.</p>
+  <p>Az $x^2 - kB\,x + (B^2 - k) = 0$ egyenletnek $A$ gyöke. A másik gyöke</p>
+  $$A' = kB - A = \frac{B^2 - k}{A}.$$
+  <ul>
+    <li><em>$A'$ egész</em> az első alak szerint.</li>
+    <li><em>$A' \ne 0$</em>, mert különben $B^2 = k$, de $k$ nem négyzetszám.</li>
+    <li><em>$A' \gt 0$.</em> Ha $A' \le -1$ volna, akkor $A'B + 1 \le -B + 1 \le 0$, és $A'^2 + B^2 = k(A'B + 1) \le 0$ lenne. Ez lehetetlen, mert a bal oldal pozitív.</li>
+    <li><em>$A' \lt A$.</em> A második alak szerint $A' = \frac{B^2 - k}{A} \lt \frac{B^2}{A} \le \frac{A^2}{A} = A$.</li>
+  </ul>
+  <p>Tehát $(A';\,B) \in S$, és $A' + B \lt A + B$. Ez ellentmond $(A;\,B)$ választásának. Így $k$ négyzetszám.</p>
+</div>
+
+<div class="box note" data-title="Hogyan jöhetünk rá?">
+  <p>Mitől működik a bizonyítás? Két apró, de döntő részlettől.</p>
+  <ul>
+    <li>Az <strong>előjel</strong>: a negatív $A'$-t az zárja ki, hogy ekkor az $A'B + 1$ tényező, így a jobb oldal is, nem pozitív. Itt használtuk, hogy a nevezőben $+1$ áll. A $-1$-es változatban, ahol $(a^2+b^2)/(ab-1)$ a kérdés, $A' = \frac{B^2 + k}{A}$ automatikusan pozitív, és az ugrás egészen máshol akad el (lásd a feladatokat).</li>
+    <li>A <strong>nulla</strong>: a leszállás egyetlen módon akadhat el, ha $A' = 0$. Ekkor viszont $B^2 = k$. Ez tehát nem „kellemetlen kivétel”, hanem éppen <em>a</em> tétel tartalma: a lépcső a tengelyen áll meg (lásd az ábrát).</li>
+  </ul>
+</div>
+
+<p>Ugyanez a gondolatmenet indirekt feltevés nélkül, közvetlen leszállásként is leírható. Ebből az erősebb állítás is kiolvasható.</p>
+
+<div class="box thm" data-title="a hányados $\lnko(a;\,b)^2$">
+  <p>Ha $a, b$ pozitív egészek és $k = \frac{a^2+b^2}{ab+1}$ egész, akkor $k = \lnko(a;\,b)^2$.</p>
+</div>
+<div class="box proof">
+  <p>Két dolog nem változik ugrás közben: a $k$ értéke (hiszen az új pár ugyanannak az egyenletnek a megoldása) és – amíg a pár pozitív – az $\lnko$. Valóban, ha $a' = kb - a$, akkor $a = kb - a'$, ezért az <a href="../4/4-szamelmelet-01.html">oszthatóság lineáris kombinációra vonatkozó tulajdonsága</a> szerint az $(a;\,b)$ pár minden közös osztója osztja $a'$-t, és a $(b;\,a')$ pár minden közös osztója osztja $a$-t. A két pár közös osztói tehát ugyanazok, így $\lnko(b;\,a') = \lnko(a;\,b)$.</p>
+  <p>Induljunk az $(a;\,b)$ párból, $a \ge b \ge 1$. Ha $a = b$, akkor $a^2 + 1 \mid 2a^2$, így $a^2 + 1 \mid 2(a^2 + 1) - 2a^2 = 2$. Ekkor $a = 1$ és $k = 1 = \lnko(1;\,1)^2$. Ha $a \gt b$, ugorjunk: $a' = kb - a = \frac{b^2 - k}{a}$. Az előző bizonyításhoz hasonlóan $a' \ge 0$, hiszen negatív $a'$-re a jobb oldal nem pozitív, és $a' \lt \frac{b^2}{a} \lt b$. Az új pár $(b;\,a')$, ahol $b \gt a' \ge 0$.</p>
+  <p>Ha $a' \ge 1$, ismételjük a lépést a $(b;\,a')$ párral (ennek $\lnko$-ja és $k$-ja ugyanaz). A nagyobbik elem minden lépésben szigorúan csökken ($a \gt b \gt a' \gt \ldots$). Pozitív egészek szigorúan csökkenő sorozata nem lehet végtelen, ezért véges sok lépés után olyan $(p;\,q)$ párhoz jutunk ($p \gt q \ge 1$), amelyből ugorva $p' = 0$ adódik. Ekkor $p\cdot p' = q^2 - k = 0$, azaz $k = q^2$, és $p = kq - p' = q^3$. Így $\lnko(p;\,q) = \lnko(q^3;\,q) = q$, tehát $k = \lnko(p;\,q)^2$. Végül az $\lnko$ invarianciája miatt $\lnko(p;\,q) = \lnko(a;\,b)$, vagyis $k = \lnko(a;\,b)^2$.</p>
+</div>
+
+<div class="box example" data-title="a leszállás egy konkrét láncon">
+  <p>$a = 240$, $b = 27$: $k = \frac{57\,600 + 729}{6481} = \frac{58\,329}{6481} = 9$. A lépések:</p>
+  $$\begin{aligned}
+  (240;\,27) &\to (27;\,9\cdot 27 - 240) = (27;\,3),\\
+  (27;\,3) &\to (3;\,9\cdot 3 - 27) = (3;\,0).
+  \end{aligned}$$
+  <p>A lánc a $(3;\,0)$ párban áll meg, és valóban $k = 3^2$, $\lnko(240;\,27) = 3$.</p>
+</div>
+
+<h2>Megoldáscsaládok generálása</h2>
+<p>A leszállás „alulról” megfordítva <em>felépíti</em> az összes megoldást. Az alapesetből, a $(c;\,0)$ párból indulva felfelé ugrálunk:</p>
+$$(c;\,0) \to (c^3;\,c) \to (c^5 - c;\,c^3) \to \ldots$$
+
+<div class="box thm" data-title="az $a^2 + b^2 = c^2(ab+1)$ összes megoldása">
+  <p>Legyen $c \ge 2$ egész, $k = c^2$, továbbá $u_0 = 0$, $u_1 = c$ és $u_{n+1} = c^2u_n - u_{n-1}$ ($n \ge 1$). Az $a^2 + b^2 = k(ab + 1)$ egyenlet $a \ge b \ge 0$ feltételű egész megoldásai pontosan az $(u_{n+1};\,u_n)$ párok ($n \ge 0$).</p>
+</div>
+<div class="box proof">
+  <p><em>A sorozat szigorúan nő.</em> Indukcióval: ha $u_n \gt u_{n-1} \ge 0$, akkor</p>
+  $$\begin{aligned}u_{n+1} - u_n &= (c^2 - 1)u_n - u_{n-1}\\ &\ge 3u_n - u_{n-1} \gt 0.\end{aligned}$$
+  <p><em>A párok megoldások.</em> $(u_1;\,u_0) = (c;\,0)$ megoldás: $c^2 = c^2\cdot 1$. Ha $(u_n;\,u_{n-1})$ megoldás, akkor $x = u_n$ rögzítésével az $y^2 - c^2u_n\,y + (u_n^2 - c^2) = 0$ egyenlet egyik gyöke $u_{n-1}$. A másik gyöke $c^2u_n - u_{n-1} = u_{n+1}$, tehát $(u_n;\,u_{n+1})$, és szimmetria miatt $(u_{n+1};\,u_n)$ is megoldás.</p>
+  <p><em>Más megoldás nincs.</em> Az előzőhöz hasonlóan, erős indukcióval $a$ szerint. Legyen $(a;\,b)$ megoldás, $a \ge b \ge 0$. Ha $b = 0$, akkor $a^2 = c^2$, $a = c$: ez $(u_1;\,u_0)$. Ha $b \ge 1$, akkor $a \ne b$, mert $a = b$ esetén az előző bizonyítás szerint $k = 1$ volna. Ugorjunk: $a' = kb - a$, és az előzőek szerint $0 \le a' \lt b$. Az indukciós feltevés szerint a $(b;\,a')$ pár $(u_{m+1};\,u_m)$ alakú. Ekkor $a = kb - a' = c^2u_{m+1} - u_m = u_{m+2}$, tehát $(a;\,b) = (u_{m+2};\,u_{m+1})$.</p>
+</div>
+
+<p>Például:</p>
+<ul>
+  <li>$c = 2$: $0,\allowbreak\ 2,\allowbreak\ 8,\allowbreak\ 30,\allowbreak\ 112,\allowbreak\ 418,\allowbreak\ 1560,\allowbreak\ 5822,\allowbreak\ \ldots$</li>
+  <li>$c = 3$: $0,\allowbreak\ 3,\allowbreak\ 27,\allowbreak\ 240,\allowbreak\ 2133,\allowbreak\ 18\,957,\allowbreak\ \ldots$</li>
+  <li>$c = 5$: $0,\allowbreak\ 5,\allowbreak\ 125,\allowbreak\ 3120,\allowbreak\ 77\,875,\allowbreak\ \ldots$</li>
+</ul>
+<p>A bevezető táblázat minden oszlopa – az $(1;\,1)$ kivételével – valamelyik lánc két szomszédos tagja: $c = 2$ (három pár), $c = 3$ (két pár), illetve $c = 4$, $5$, $6$ ($u_1 = c$, $u_2 = c^3$: $(4;\,64)$, $(5;\,125)$, $(6;\,216)$). A $k = 1$ eset kivételes: ekkor a megoldások csak $(1;\,0)$ és $(1;\,1)$, a „lánc” nem nő tovább.</p>
+
+<div class="box method" data-title="szerkezeti tétel leszállással">
+  <p>A teljes leírás mindig ugyanabból a három lépésből áll:</p>
+  <ol>
+    <li><strong>Lefelé:</strong> bármely nem alapmegoldásból az ugrás szigorúan kisebb, ugyanolyan típusú megoldást ad.</li>
+    <li><strong>Alapesetek:</strong> megkeressük, hol akad el a leszállás (itt: $b = 0$; a bemelegítésben: $x = y$).</li>
+    <li><strong>Felfelé:</strong> az ugrás megfordítható, ezért minden megoldás az alapesetből ugrásokkal kapható. A „ki kapható” kérdésre a rekurzív sorozat felel.</li>
+  </ol>
+  <p>Ha csak a <em>létezés</em> a kérdés („van-e végtelen sok megoldás?”), elég a 3. lépés egy alapmegoldással. Ilyenkor azt kell igazolni, hogy az ugrás valóban növel, így a megoldások páronként különbözők.</p>
+</div>
+
+<h2>Mindkét gyök egyszerre: IMO 2003/2</h2>
+<p>Nem mindig kell minimális megoldást választani. Néha a két gyököt egyszerre vizsgáljuk: a nagyobbikat alulról, a kisebbiket felülről becsüljük. A kisebbik gyököt pedig olyan szűk határok közé szorítjuk, hogy csak egy lehetőség marad.</p>
+
+<div class="box example" data-title="IMO 2003/2">
+  <p><strong>Feladat.</strong> Határozzuk meg az összes olyan pozitív egész $(a;\,b)$ párt, amelyre $\dfrac{a^2}{2ab^2 - b^3 + 1}$ pozitív egész!</p>
+  <p><strong>Megoldás.</strong> Legyen $d = 2ab^2 - b^3 + 1$ és $k = \frac{a^2}{d}$ pozitív egész. Ekkor $d \gt 0$.</p>
+  <p><em>$b = 1$:</em> $d = 2a$ és $k = \frac a2$, ami pontosan akkor egész, ha $a$ páros: $(a;\,b) = (2l;\,1)$.</p>
+  <p><em>$b \ge 2$:</em> A feltétel $a^2 = k(2ab^2 - b^3 + 1)$, ami $a$-ban másodfokú egyenlet:</p>
+  $$a^2 - 2kb^2\,a + k(b^3 - 1) = 0.$$
+  <p>Legyen a két gyök $a_1 \ge a_2$ (egyikük $a$). Viète szerint</p>
+  $$a_1 + a_2 = 2kb^2, \qquad a_1a_2 = k(b^3 - 1).$$
+  <p>Az egyik gyök $a$, ami egész, és az összeg, $2kb^2$ is egész, ezért a másik gyök is egész. Mindkét gyök valós, az összegük és a szorzatuk pozitív (most $b \ge 2$), ezért mindkettő pozitív. Mivel mindkettő ugyanannak az egyenletnek a gyöke, mindkettőre $a_i^2 = k(2a_ib^2 - b^3 + 1)$ teljesül ugyanazzal a $k$-val; mivel $a_i^2 \gt 0$ és $k \gt 0$, a nevező mindkét gyökre pozitív. Most becsüljünk:</p>
+  <ul>
+    <li>$2a_1 \ge a_1 + a_2 = 2kb^2$, így $a_1 \ge kb^2$, és ezért $a_2 = \frac{k(b^3-1)}{a_1} \le \frac{b^3 - 1}{b^2} \lt b$.</li>
+    <li>$a_2^2 = k(2a_2b^2 - b^3 + 1) \gt 0$, így $2a_2b^2 \gt b^3 - 1$. Mindkét oldal egész, ezért $2a_2b^2 \ge b^3$, azaz $2a_2 \ge b$.</li>
+  </ul>
+  <p>Tehát $\frac b2 \le a_2 \lt b$. Ha $2a_2 \gt b$, akkor $2a_2 - b \ge 1$, és</p>
+  $$\begin{aligned}2a_2b^2 - b^3 + 1 &= b^2(2a_2 - b) + 1\\ &\ge b^2 + 1 \gt a_2^2.\end{aligned}$$
+  <p>Ekkor $k = \frac{a_2^2}{2a_2b^2 - b^3 + 1} \lt 1$ volna, ami ellentmondás. Így $2a_2 = b$, azaz $b = 2l$ és $a_2 = l$. Ekkor a nevező $1$, $k = l^2$, és $a_1 = 2kb^2 - a_2 = 8l^4 - l$.</p>
+  <p><strong>Ellenőrzés.</strong> $(l;\,2l)$-re $d = 8l^3 - 8l^3 + 1 = 1$ és a hányados $l^2$. $(8l^4 - l;\,2l)$-re $d = 64l^6 - 16l^3 + 1 = (8l^3 - 1)^2$, és $a^2 = l^2(8l^3 - 1)^2$, tehát a hányados ismét $l^2$.</p>
+  <p><strong>Válasz:</strong> $(2l;\,1)$, $(l;\,2l)$ és $(8l^4 - l;\,2l)$, ahol $l$ tetszőleges pozitív egész. (Például $(7;\,2)$ és $(126;\,4)$.)</p>
+  <p><strong>Miért jó ez az ötlet?</strong> Az egyenlet nem szimmetrikus $a$-ban és $b$-ben, így „felváltva ugrálni” nem lehet. Egyetlen ugrás azonban elég: a két gyök közül a kisebbik olyan kicsi ($a_2 \lt b$), hogy a nevezőt közvetlenül meg tudtuk becsülni.</p>
+</div>
+
+<h2>A Markov-egyenlet</h2>
+<p>A Vieta-ugrás három ismeretlennel is működik. Az</p>
+$$x^2 + y^2 + z^2 = 3xyz$$
+<p>egyenlet mindhárom ismeretlenében másodfokú. A $z$-ben ugrás: $z \mapsto z' = 3xy - z = \frac{x^2 + y^2}{z}$, és hasonlóan $x$-ben és $y$-ban. Pozitív megoldásból pozitív megoldást kapunk: $z'$ egész az első alak, pozitív a második alak szerint. A pozitív megoldásokat <strong>Markov-hármasoknak</strong>, elemeiket <strong>Markov-számoknak</strong> nevezzük: $1, 2, 5, 13, 29, 34, 89, 169, 194, 233, 433, \ldots$</p>
+
+<div class="box thm" data-title="Markov">
+  <p>Az $x^2 + y^2 + z^2 = 3xyz$ egyenlet minden pozitív egész megoldása megkapható az $(1;\,1;\,1)$ hármasból véges sok ugrással (és az elemek sorrendjének cseréjével). Végtelen sok megoldás van.</p>
+</div>
+<div class="box proof">
+  <p><em>Segédállítás.</em> Ha $(x;\,y;\,z)$ megoldás, $x \le y \le z$, és $(x;\,y) \ne (1;\,1)$, akkor $z' = 3xy - z \lt y$.</p>
+  <p>Legyen $f(t) = t^2 - 3xy\,t + x^2 + y^2$, ennek gyökei $z$ és $z'$. Ekkor</p>
+  $$\begin{aligned}
+  f(y) &= x^2 + 2y^2 - 3xy^2\\
+  &\le y^2 + 2y^2 - 3xy^2\\
+  &= 3y^2(1 - x) \le 0.
+  \end{aligned}$$
+  <p>Egyenlőség csak akkor lehet, ha $x = y$ (első becslés) és $x = 1$ (második becslés), ezt pedig kizártuk. Tehát $f(y) \lt 0$, így a gyökök elválasztásáról szóló segédtétel szerint $y$ szigorúan a két gyök között van. Mivel $z \ge y$, ezért $z$ a nagyobbik gyök, és $z' \lt y$.</p>
+  <p><em>Leszállás.</em> Egy $x \le y \le z$ megoldásból ugorjunk a legnagyobb elemben. Ha $(x;\,y) \ne (1;\,1)$, az új hármas $\{z', x, y\}$, a legnagyobb eleme $y$. Mivel $f(y) \lt 0 = f(z)$, ezért $y \ne z$, tehát $y \lt z$: a legnagyobb elem szigorúan csökkent. A legnagyobb elem tehát pozitív egészként szigorúan csökken, így a folyamat véges sok lépésben eléri az $x = y = 1$ esetet. Ekkor $2 + z^2 = 3z$, vagyis $z = 1$ vagy $z = 2$. Az $(1;\,1;\,2)$ hármasból egy további ugrás ($2 \mapsto 3 - 2 = 1$) az $(1;\,1;\,1)$ hármashoz vezet.</p>
+  <p><em>Visszafelé.</em> Az ugrások megfordíthatók, ezért az $(1;\,1;\,1)$-ből a lépéseket fordított sorrendben megtéve visszakapjuk a kiinduló hármast.</p>
+  <p><em>Végtelen sok.</em> Egy $x \le y \le z$ megoldásban az $x$-ben ugrás $3yz - x \ge 3z - z = 2z \gt z$ új elemet ad. Az ugrás tehát mindig új, nagyobb maximumú hármast hoz létre, így a megoldások száma végtelen.</p>
+</div>
+
+<figure class="svg">
+  <svg viewBox="0 0 540 290" role="img" aria-label="A Markov-hármasok fája az (1; 1; 1) gyökértől négy szinten">
+    <g stroke="var(--fg-muted)" stroke-width="1.5">
+      <line x1="270" y1="38" x2="270" y2="68"/>
+      <line x1="270" y1="93" x2="270" y2="123"/>
+      <line x1="262" y1="148" x2="160" y2="178"/>
+      <line x1="278" y1="148" x2="380" y2="178"/>
+      <line x1="140" y1="203" x2="76" y2="236"/>
+      <line x1="160" y1="203" x2="207" y2="236"/>
+      <line x1="380" y1="203" x2="333" y2="236"/>
+      <line x1="400" y1="203" x2="464" y2="236"/>
+    </g>
+    <g font-size="16" text-anchor="middle" fill="currentColor">
+      <text x="270" y="30">(1; 1; 1)</text>
+      <text x="270" y="85">(1; 1; <tspan fill="var(--accent)" font-weight="bold">2</tspan>)</text>
+      <text x="270" y="140">(1; 2; <tspan fill="var(--accent)" font-weight="bold">5</tspan>)</text>
+      <text x="150" y="195">(1; 5; <tspan fill="var(--accent)" font-weight="bold">13</tspan>)</text>
+      <text x="390" y="195">(2; 5; <tspan fill="var(--accent)" font-weight="bold">29</tspan>)</text>
+      <text x="68" y="255">(1; 13; <tspan fill="var(--accent)" font-weight="bold">34</tspan>)</text>
+      <text x="207" y="255">(5; 13; <tspan fill="var(--accent)" font-weight="bold">194</tspan>)</text>
+      <text x="333" y="255">(2; 29; <tspan fill="var(--accent)" font-weight="bold">169</tspan>)</text>
+      <text x="472" y="255">(5; 29; <tspan fill="var(--accent)" font-weight="bold">433</tspan>)</text>
+    </g>
+    <g font-size="16" text-anchor="middle" fill="var(--fg-muted)">
+      <text x="68" y="280">⋮</text><text x="207" y="280">⋮</text><text x="333" y="280">⋮</text><text x="472" y="280">⋮</text>
+    </g>
+  </svg>
+  <figcaption>A Markov-hármasok fája (növekvő sorrendbe rendezve). Kiemelve az ugrással kapott új elem. Például $(1;\,5;\,13)$-ból az $5$ helyére $3\cdot 1\cdot 13 - 5 = 34$, az $1$ helyére $3\cdot 5\cdot 13 - 1 = 194$ kerül. Az $(1;\,2;\,5)$-től kezdve minden hármasnak két „gyereke” és egy „szülője” van.</figcaption>
+</figure>
+
+<details class="more"><summary>Kitekintés: a Markov-számok és az egyértelműségi sejtés</summary>
+  <p>Andrej Markov orosz matematikus 1879–1880-ban kvadratikus alakok vizsgálata közben találkozott ezzel az egyenlettel. Kiderült, hogy a Markov-számok szoros kapcsolatban állnak azzal, mennyire jól közelíthetők irracionális számok törtekkel. Az irracionális számok közül az aranymetszés aránya, $\frac{1+\sqrt5}{2}$ közelíthető „a legrosszabbul”, ehhez tartozik az $1$-es Markov-szám. A következő „legrosszabb” szám $\sqrt 2$, ehhez a $2$ tartozik, és így tovább.</p>
+  <p>Georg Frobenius 1913-ban sejtette meg, hogy minden Markov-szám <em>pontosan egy</em> rendezett Markov-hármasnak a legnagyobb eleme. Például $13$ csak az $(1;\,5;\,13)$ hármas maximuma. Ez az <em>egyértelműségi sejtés</em>, amely több mint száz év után ma is nyitott.</p>
+  <p>Adolf Hurwitz általánosította a kérdést: az $x^2 + y^2 + z^2 = kxyz$ egyenletnek csak $k = 1$ és $k = 3$ esetén van pozitív megoldása. Ezt az egyik feladatban mi is bebizonyítjuk.</p>
+</details>
+
+<h2>A végtelen leszállás haladó formái</h2>
+<p>A <a href="../6/6-szamelmelet-07.html">Diofantoszi egyenletek módszerei</a> című leckében a leszállás egyszerű formáját láttuk: egy maradékvizsgálat megmutatja, hogy minden ismeretlen osztható $p$-vel, és $p$-vel osztva újra megoldást kapunk. Az <a href="../6/6-kombinatorika-06.html">extremális elv</a> nyelvén ez ugyanaz, mint a legkisebb megoldás választása. A Vieta-ugrás ezt több irányban is kitágítja.</p>
+
+<div class="box method" data-title="a leszállás változatai">
+  <ol>
+    <li><strong>Osztásos leszállás:</strong> $(x;\,y;\,z) \to \left(\frac x3;\,\frac y3;\,\frac z3\right)$. Az új megoldás az eredeti „kicsinyített mása”.</li>
+    <li><strong>Ugrásos leszállás:</strong> az új megoldás nem a régi többszöröse, hanem a gyök párja. A <em>mértéket</em> (amit csökkentünk) jól kell megválasztani: $a + b$, $\max(a;\,b;\,c)$, $|x| + |y| + |z|$. A lényeg, hogy nemnegatív egész legyen, és az ugrás szigorúan csökkentse.</li>
+    <li><strong>Leszállás alapesetig:</strong> nem mindig ellentmondás a cél. Ha a leszállás egy alapesetnél akad el, és az ugrás bizonyos mennyiségeket nem változtat meg (invariánsok: $k$, $\lnko$), akkor minden megoldásra igaz az, ami az alapesetre igaz. Így bizonyítottuk, hogy $k = \lnko(a;\,b)^2$.</li>
+    <li><strong>Leszállás egyenletcsaládban:</strong> lépésenként a paraméter is változhat. Az $x^2 + y^2 + z^2 = 2^j xyz$ egyenletből $2$-vel osztva a $2^{j+1}$-es egyenlet lesz. Ilyenkor az egész <em>családra</em> kell kimondani a leszálló lépést.</li>
+    <li><strong>Kombinált leszállás:</strong> a Vieta-ugrás korlátozza a paramétert (pl. $k \le 4$), a maradék kevés esetet pedig osztásos leszállás zárja ki (Hurwitz-feladat).</li>
+    <li><strong>Felfelé ugrás (konstrukció):</strong> ugyanaz a lépés fordítva végtelen sok megoldást gyárt. A különbözőséget a növekedés igazolja.</li>
+  </ol>
+  <p>A két megfogalmazás – a „legkisebb ellenpélda” és a „nincs végtelen, szigorúan csökkenő pozitív egész sorozat” – egyenértékű. Írásban a legkisebb ellenpéldás forma általában rövidebb és biztonságosabb. A szerkezeti tételeknél viszont az erős indukció (lásd a $v_n$-es tétel bizonyítását) a legtisztább.</p>
+</div>
+
+<h2>Gyakori hibák</h2>
+<div class="box warn" data-title="az egészség és az előjel">
+  <p>Az $a' = \frac{b^2 - k}{a}$ alakból önmagában <em>nem</em> következik, hogy $a'$ egész. Ehhez az $a' = kb - a$ alak kell. Fordítva: az összeg-alakból nem látszik az előjel. Mindkét alakot fel kell írni, és mindkettőt kifejezetten használni.</p>
+</div>
+<div class="box warn" data-title="a minimalitás csak a halmazon belül érvényes">
+  <p>A „kisebb megoldás” csak akkor ellentmondás, ha ugyanabba a halmazba tartozik, amelyben a minimumot választottuk. Ugyanaz a $k$, és teljesülnie kell minden kikötésnek (pozitivitás, $a \ne b$, nem négyzetszám stb.). Ha a halmaz „pozitív megoldások”, akkor $a' \gt 0$-t bizonyítani kell, nem elég $a' \ge 0$. A $0$ esetet külön kell kezelni.</p>
+</div>
+<div class="box warn" data-title="az általánosság megszorítása">
+  <p>Az „$a \ge b$ feltehető” csak szimmetrikus feltétel esetén igaz, és ezt ki is kell mondani. Nem szimmetrikus egyenletnél (mint az IMO 2003/2) nem cserélhetjük fel a változókat. Ilyenkor pontosan meg kell mondani, melyik változóban ugrunk.</p>
+</div>
+<div class="box warn" data-title="rossz változóban ugrás">
+  <p>Mindig a <em>nagyobbik</em> ismeretlenben ugorjunk. Ha $a \ge b$ és $b$-ben ugrunk, a $b' = ka - b$ általában nagyobb lesz, és felfelé haladunk. Ez konstrukcióhoz jó, leszálláshoz nem.</p>
+</div>
+<div class="box warn" data-title="egyenlőség és határesetek">
+  <p>Az $a = b$ esetben a „szigorúan kisebb” becslés gyakran elromlik (például az $x^2 + y^2 + 1 = kxy$ egyenletnél $x = y$ esetén $y' = \frac{x^2+1}{x} \gt x$, az ugrás felfelé visz, és az $y' \le x$ becslés elromlik). Ezt az esetet külön kell vizsgálni, és ugyanígy azt is, amikor egy nevezőben $0$ állna (osztás $a$-val, ha $a = 0$ lehet).</p>
+</div>
+
+<h2>A megoldás leírása teljes pontszámért</h2>
+<div class="box method" data-title="hogyan írjuk le?">
+  <ol>
+    <li><strong>Nevezd meg a halmazt.</strong> „Legyen $S$ az $x^2 + y^2 = k(xy+1)$ egyenlet pozitív egész megoldásainak halmaza, ahol $k$ a rögzített hányados.” Mondd ki, hogy $S$ nem üres.</li>
+    <li><strong>Extremális választás indoklással.</strong> „Válasszuk $S$ azon elemét, amelyben $x + y$ minimális (pozitív egészek nemüres halmazának van legkisebb eleme). A szimmetria miatt feltehető, hogy $x \ge y$.”</li>
+    <li><strong>A másik gyök két alakban.</strong> Írd fel a másodfokú egyenletet, és a Viète-formulákból mindkét alakot: $x' = ky - x = \frac{y^2 - k}{x}$.</li>
+    <li><strong>A három tulajdonság külön pontban.</strong> Egész; a megengedett tartományban van (a $0$ és a negatív esetek külön); szigorúan kisebb. Mindegyiknél jelöld, melyik alakot használod.</li>
+    <li><strong>Lezárás.</strong> „Tehát $(x';\,y) \in S$ és $x' + y \lt x + y$, ami ellentmond a választásnak.” Szerkezeti tételnél: az alapesetek felsorolása és a felfelé ugrás indukcióval.</li>
+    <li><strong>Ellenőrzés.</strong> Ha a feladat „határozzuk meg az összeset”, mutasd meg, hogy a talált megoldások valóban megoldások.</li>
+  </ol>
+  <p>Tipikus pontlevonások: hiányzik az $a' \gt 0$ vagy az $a'$ egészségének igazolása; a $k$-t nem rögzítették a minimum választása előtt; az $a = b$ vagy az $a' = 0$ eset kimaradt; a „végtelen sok” állításnál nincs igazolva, hogy a megoldások különbözők.</p>
+</div>
+
+<h2>Feladatok</h2>
+
+<div class="exercise" data-difficulty="1">
+  <p>Az $a$, $b$ pozitív egészekre $\dfrac{a^2 + b^2}{ab}$ egész szám. Mennyi lehet az értéke?</p>
+  <div class="check" data-answer="2"></div>
+  <details class="hint"><p>Legyen $k$ a hányados, és válaszd a legkisebb $a + b$ összegű megoldást, $a \ge b$. Mi lesz a másik gyök szorzat-alakja?</p></details>
+  <details class="solution">
+    <p>Legyen $k = \frac{a^2+b^2}{ab}$, és rögzítsük ezt az értéket. Az $a^2 + b^2 = kab$ egyenlet pozitív megoldásai közül válasszuk a legkisebb $a + b$ összegűt, $a \ge b$. Az $x^2 - kb\,x + b^2 = 0$ egyenlet másik gyöke $a' = kb - a = \frac{b^2}{a}$. Ez egész és pozitív, tehát $(a';\,b)$ is megoldás. A minimalitás miatt $a' \ge a$, azaz $b^2 \ge a^2$, $b \ge a$. Így $a = b$, és $k = \frac{2a^2}{a^2} = 2$.</p>
+    <p>A $k = 2$ értéket például $a = b = 1$ adja. A válasz tehát: csak $2$.</p>
+    <p>(Ugrás nélkül is megy: ha $d = \lnko(a;\,b)$, $a = dp$, $b = dq$, akkor $pq \mid p^2 + q^2$. Ebből $p \mid q^2$, és $\lnko(p;\,q) = 1$ miatt $p = 1$; hasonlóan $q = 1$.)</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="1">
+  <p>A $(8;\,30)$ pár megoldása az $a^2 + b^2 = 4(ab + 1)$ egyenletnek. Egyetlen Vieta-ugrással add meg azt a $(30;\,b)$ megoldást, amelyben $b \gt 30$!</p>
+  <div class="check" data-answer="112" data-label="$b=$"></div>
+  <details class="solution">
+    <p>Ellenőrzés: $64 + 900 = 964 = 4\cdot 241$. Rögzítsük a $30$-at. Az $x^2 - 4\cdot 30\,x + (900 - 4) = 0$ egyenlet egyik gyöke $8$, a másik $4\cdot 30 - 8 = 112$. Valóban: $30^2 + 112^2 = 900 + 12\,544 = 13\,444 = 4\cdot(3360 + 1)$. A $(30;\,112)$ a lánc következő tagja ($0, 2, 8, 30, 112, \ldots$).</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="1">
+  <p>Számolás nélkül (csak a tanult tétel alapján) határozd meg, mennyi a $\dfrac{3120^2 + 125^2}{3120\cdot 125 + 1}$ hányados, ha tudjuk, hogy egész!</p>
+  <div class="check" data-answer="25"></div>
+  <details class="solution">
+    <p>A tétel szerint a hányados $\lnko(3120;\,125)^2$. Mivel $3120 = 2^4\cdot 3\cdot 5\cdot 13$ és $125 = 5^3$, $\lnko = 5$, a hányados $25$. A leszállás is ellenőrzi: $(3120;\,125) \to (125;\,25\cdot 125 - 3120) = (125;\,5) \to (5;\,25\cdot 5 - 125) = (5;\,0)$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Egy diák így írta le az IMO 1988/6 leszálló lépését: „Legyen $(A;\,B)$ a minimális összegű megoldás, $A \ge B$. A másik gyök $A' = \frac{B^2 - k}{A} \lt \frac{B^2}{A} \le B \le A$, tehát $(A';\,B)$ kisebb összegű megoldás – ellentmondás.” Melyik állítás igazolása hiányzik a gondolatmenetből? (Több helyes válasz is lehet.)</p>
+  <ul class="mc">
+    <li data-correct>$A'$ egész szám.</li>
+    <li data-correct>$A'$ pozitív.</li>
+    <li>$A' \lt A$.</li>
+    <li>$(A';\,B)$ ugyanazt a $k$ hányadost adja.</li>
+  </ul>
+  <details class="solution">
+    <p>Az $A' \lt A$ becslés szerepel, és az is igaz, hogy $(A';\,B)$ ugyanannak az egyenletnek a gyöke (ugyanaz a $k$). Ezt Viète adja, a diák ezt használja is. Hiányzik viszont, hogy $A'$ egész: ez a szorzat-alakból nem látszik, az $A' = kB - A$ összeg-alak kell hozzá. Az is hiányzik, hogy $A'$ pozitív. Az $A' \le 0$ esetet külön ki kell zárni: a negatív esetet az $A'B + 1 \le 0$ érvvel, az $A' = 0$ esetet pedig azzal, hogy ekkor $k = B^2$ négyzetszám. Ez utóbbi eset a tétel lényege, nem pusztán formaság.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Hány olyan $(x;\,y;\,z)$ Markov-hármas van, amelyre $x \le y \le z \le 100$?</p>
+  <div class="check" data-answer="7"></div>
+  <details class="hint"><p>Mutasd meg, hogy a fában a gyökértől távolodva (az ábrán lefelé) a legnagyobb elem nő. Így elég a fát addig bejárni, amíg a maximum $100$ fölé nem nő.</p></details>
+  <details class="solution">
+    <p>A Markov-tétel szerint minden hármas a fában van. Egy $x \le y \le z$ hármasból az $x$-ben ugrás $3yz - x \ge 2z \gt z$, az $y$-ban ugrás $3xz - y \ge 3z - z = 2z \gt z$ elemet ad. A „gyerekek” maximuma tehát nagyobb, mint a szülőé. Ezért egy legfeljebb $100$ maximumú hármas minden őse is legfeljebb $100$ maximumú, és elég azokat az ágakat bejárni, ahol a maximum még nem lépte túl a $100$-at.</p>
+    <p>A bejárás: $(1;1;1)$, $(1;1;2)$, $(1;2;5)$, $(1;5;13)$, $(2;5;29)$, $(1;13;34)$, $(1;34;89)$. A többi gyerek már túl nagy: $(5;13;194)$, $(2;29;169)$, $(5;29;433)$, $(13;34;1325)$, $(1;89;233)$, $(34;89;9077)$. A válasz: $7$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="bizonyítás">
+  <p>Bizonyítsd be, hogy az $x^2 + y^2 + z^2 = xyz$ egyenlet pozitív egész megoldásai pontosan a $(3p;\,3q;\,3r)$ hármasok, ahol $(p;\,q;\,r)$ Markov-hármas!</p>
+  <details class="hint"><p>Vizsgáld az egyenletet modulo $3$! Négyzetszám maradéka $3$-mal osztva csak $0$ vagy $1$.</p></details>
+  <details class="solution">
+    <p>Legyen $(x;\,y;\,z)$ pozitív megoldás, és legyen $m$ azok száma $x, y, z$ közül, amelyek nem oszthatók $3$-mal. A bal oldal maradéka modulo $3$ egyenlő $m$-mel, mert a nem osztható számok négyzete $1$, a többié $0$ maradékot ad.</p>
+    <ul>
+      <li>Ha $m = 3$, a bal oldal $\equiv 0$, de a jobb oldal $xyz$ nem osztható $3$-mal – ellentmondás.</li>
+      <li>Ha $m = 1$ vagy $2$, a bal oldal $\equiv 1$ vagy $2$, a jobb oldal viszont osztható $3$-mal (van $3$-mal osztható tényező) – ellentmondás.</li>
+    </ul>
+    <p>Tehát $m = 0$: $x = 3p$, $y = 3q$, $z = 3r$. Behelyettesítve $9(p^2 + q^2 + r^2) = 27pqr$, azaz $p^2 + q^2 + r^2 = 3pqr$, így $(p;\,q;\,r)$ Markov-hármas. Megfordítva, ha $(p;\,q;\,r)$ Markov-hármas, akkor ugyanez a számolás visszafelé mutatja, hogy $(3p;\,3q;\,3r)$ megoldás. A legkisebb megoldás tehát $(3;\,3;\,3)$, utána $(3;\,3;\,6)$ és $(3;\,6;\,15)$ jön.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Mely $a$ pozitív egészekre egész az $\dfrac{a^2 + 64}{8a + 1}$ szám? (Pontosvesszővel elválasztva add meg mindet!)</p>
+  <div class="check" data-type="set" data-answer="2;30;512"></div>
+  <details class="hint"><p>A hányados $\lnko(a;\,8)^2$, és a megoldáspár a megfelelő lánc két szomszédos tagja. Melyik láncban szerepel a $8$?</p></details>
+  <details class="solution">
+    <p>Legyen $k = \frac{a^2 + 8^2}{8a + 1}$ egész. A tanult tétel szerint $k = c^2$, ahol $c = \lnko(a;\,8) \in \{1, 2, 4, 8\}$. A $c = 1$ esetben ($k = 1$) a megoldások csak $(1;\,0)$ és $(1;\,1)$, ezekben nincs $8$-as. Ha $c \ge 2$, a szerkezeti tétel szerint a rendezett pár az $u_0 = 0$, $u_1 = c$, $u_{n+1} = c^2u_n - u_{n-1}$ lánc két szomszédos tagja, és ezek között ott kell lennie a $8$-nak:</p>
+    <ul>
+      <li>$c = 2$: $0, 2, 8, 30, 112, \ldots$ – a $8$ szomszédai $2$ és $30$, tehát $a = 2$ vagy $a = 30$.</li>
+      <li>$c = 4$: $0, 4, 64, \ldots$ – a $8$ nem szerepel (a lánc szigorúan nő).</li>
+      <li>$c = 8$: $0, 8, 512, \ldots$ – a $8$ szomszédai $0$ (nem pozitív) és $512$, tehát $a = 512$.</li>
+    </ul>
+    <p>Ellenőrzés: $\frac{68}{17} = 4$, $\frac{964}{241} = 4$, $\frac{262\,208}{4097} = 64$. A megoldások: $a = 2$, $30$, $512$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="klasszikus">
+  <p>Hány olyan $(a;\,b)$ pozitív egész pár van, amelyre $a \le b \le 1000$, $a \mid b^2 + 1$ és $b \mid a^2 + 1$?</p>
+  <div class="check" data-answer="8"></div>
+  <details class="hint"><p>Mutasd meg, hogy $\lnko(a;\,b) = 1$, és ebből $ab \mid a^2 + b^2 + 1$. Mennyi lehet a hányados?</p></details>
+  <details class="solution">
+    <p>Ha $d \mid a$ és $d \mid b$, akkor $d \mid b^2 + 1$ és $d \mid b^2$, így $d \mid 1$, tehát $\lnko(a;\,b) = 1$. Mivel $a \mid b^2 + 1$, ezért $a \mid a^2 + b^2 + 1$. Hasonlóan $b \mid a^2 + b^2 + 1$. Két relatív prím szám mindegyike osztja, ezért a szorzatuk is: $ab \mid a^2 + b^2 + 1$. A bemelegítő példa szerint a hányados csak $3$ lehet, az $x^2 + y^2 + 1 = 3xy$ egyenlet megoldásai pedig a szomszédos $(v_n;\,v_{n+1})$ párok.</p>
+    <p>Megfordítva, ha $v_{n}^2 + v_{n+1}^2 + 1 = 3v_nv_{n+1}$, akkor $v_n \mid v_{n+1}^2 + 1$ és $v_{n+1} \mid v_n^2 + 1$. Tehát a keresett párok pontosan a szomszédos tagok:</p>
+    $$\begin{gathered}(1;1),\ (1;2),\ (2;5),\ (5;13),\\ (13;34),\ (34;89),\ (89;233),\ (233;610).\end{gathered}$$
+    <p>A következő pár $(610;\,1597)$ már túllépi az $1000$-et. A válasz: $8$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="bizonyítás, klasszikus">
+  <p>Legyenek $a, b, c$ pozitív egészek, és tegyük fel, hogy $0 \lt a^2 + b^2 - abc \le c$. Bizonyítsd be, hogy $a^2 + b^2 - abc$ négyzetszám! (Az IMO 1988/6 ennek a $c = k$ speciális esete.)</p>
+  <details class="hint"><p>Rögzítsd $c$-t és $k = a^2 + b^2 - abc$ értékét, és ismételd meg az IMO 1988/6 bizonyítását! Hol kell a $k \le c$ feltétel?</p></details>
+  <details class="solution">
+    <p>Legyen $k = a^2 + b^2 - abc$, és tegyük fel indirekt, hogy $k$ nem négyzetszám. Rögzített $c$ és $k$ mellett legyen $S$ az $x^2 + y^2 - cxy = k$ egyenlet pozitív egész megoldásainak halmaza. Ez nem üres. Válasszuk a minimális $A + B$ összegű $(A;\,B)$ elemét, $A \ge B$ (szimmetria). A másik gyök</p>
+    $$A' = cB - A = \frac{B^2 - k}{A}.$$
+    <ul>
+      <li>$A'$ egész, és $A' \ne 0$, mert különben $k = B^2$.</li>
+      <li>$A' \gt 0$: ha $A' \le -1$ volna, akkor $-A'Bc \ge Bc \ge c \ge k$, és így $A'^2 + B^2 - cA'B \gt k$, hiszen $A'^2 + B^2 \gt 0$. Ez ellentmondás. (Itt kell a $k \le c$ feltétel.)</li>
+      <li>$A' \lt \frac{B^2}{A} \le B \le A$ (itt kell a $k \gt 0$ feltétel).</li>
+    </ul>
+    <p>Tehát $(A';\,B) \in S$ kisebb összeggel – ellentmondás. Így $k$ négyzetszám.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="klasszikus">
+  <p>Az $a$, $b$ pozitív egészekre $ab \gt 1$, és $\dfrac{a^2 + b^2}{ab - 1}$ egész szám. Mennyi lehet az értéke?</p>
+  <div class="check" data-answer="5"></div>
+  <details class="hint"><p>A minimális megoldásban mindkét gyök legalább $b$, ezért $f(b) \ge 0$. Mutasd meg ebből, hogy $b = 1$! Hasznos még, hogy $a^2 + b^2 \ge 2ab$, így a hányados nagyobb $2$-nél.</p></details>
+  <details class="solution">
+    <p>Legyen $k = \frac{a^2+b^2}{ab-1}$. Ez pozitív egész, sőt $k \gt \frac{a^2+b^2}{ab} \ge 2$, mert $a^2 + b^2 - 2ab = (a-b)^2 \ge 0$. Tehát $k \ge 3$.</p>
+    <p>Rögzített $k$ mellett válasszuk az $x^2 + y^2 = k(xy - 1)$ egyenlet minimális összegű pozitív megoldását; a továbbiakban ezt jelölje $(a;\,b)$, ahol $a \ge b$. Legyen $f(x) = x^2 - kb\,x + (b^2 + k)$. Ennek gyökei $a$ és $a' = kb - a = \frac{b^2 + k}{a}$, ez pozitív egész. Az $(a';\,b)$ is megoldás ($a'b - 1 = \frac{a'^2 + b^2}{k} \gt 0$, tehát $a'b \gt 1$), így a minimalitás miatt $a' \ge a$. Ekkor $b \le a \le a'$, vagyis $b$ egyik gyöknél sem nagyobb, ezért</p>
+    $$f(b) = (b - a)(b - a') \ge 0.$$
+    <p>Másrészt $f(b) = (2 - k)b^2 + k$, így $k(b^2 - 1) \le 2b^2$. Mivel $k \ge 3$, ebből $3(b^2 - 1) \le 2b^2$, azaz $b^2 \le 3$, tehát $b = 1$.</p>
+    <p>Ekkor $k = \frac{a^2 + 1}{a - 1}$ ($a \ge 2$). Mivel $a^2 + 1 = (a - 1)(a + 1) + 2$, ezért $a - 1 \mid 2$, azaz $a = 2$ vagy $a = 3$. Mindkét esetben $k = 5$ ($\frac51 = \frac{10}{2} = 5$). A minimális megoldás ugyanehhez a $k$-hoz tartozik, tehát $k = 5$.</p>
+    <p>A válasz: csak $5$. (Például $(1;\,2)$, $(1;\,3)$, $(2;\,9)$, $(3;\,14)$, $(9;\,43)$ ilyen párok.)</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="Hurwitz, klasszikus">
+  <p>Mely $k$ pozitív egészekre van az $x^2 + y^2 + z^2 = kxyz$ egyenletnek pozitív egész megoldása? (Pontosvesszővel elválasztva add meg mindet!)</p>
+  <div class="check" data-type="set" data-answer="1;3"></div>
+  <details class="hint"><p>A minimális megoldásban ($x \le y \le z$) a $z$-ben ugrás nem csökkenthet. Ebből $z^2 \le x^2 + y^2$, és innen $kx \le 4$. A $k = 2$ és $k = 4$ esetet paritással, osztásos leszállással zárd ki!</p></details>
+  <details class="solution">
+    <p><em>1. lépés: $k \le 4$.</em> Rögzített $k$ mellett legyen $(x;\,y;\,z)$ a minimális összegű pozitív megoldás, $x \le y \le z$. A $z$-ben ugrás $z' = kxy - z = \frac{x^2 + y^2}{z}$ pozitív egész, így a minimalitás miatt $z' \ge z$, azaz $z^2 \le x^2 + y^2 \le 2y^2$. Másrészt</p>
+    $$kxyz = x^2 + y^2 + z^2 \le 3z^2,$$
+    <p>tehát $kxy \le 3z$. Négyzetre emelve és $z^2 \le 2y^2$-et használva $k^2x^2y^2 \le 9z^2 \le 18y^2$, azaz $(kx)^2 \le 18$, és így $kx \le 4$. Ebből $k \le 4$.</p>
+    <p><em>2. lépés: $k \ne 2, 4$.</em> Belátjuk, hogy ha $x^2 + y^2 + z^2 = 2^j xyz$ valamely $j \ge 1$-re, akkor $x, y, z$ mind párosak. A jobb oldal páros, így a páratlanok száma $0$ vagy $2$. Ha két páratlan van, a bal oldal $\equiv 1 + 1 + 0 = 2 \pmod 4$. A jobb oldalon viszont $xyz$ páros, így $2^j xyz$ osztható $4$-gyel – ellentmondás. Tehát mind páros, és $2$-vel osztva $x_1^2 + y_1^2 + z_1^2 = 2^{j+1}x_1y_1z_1$. Ez ugyanilyen alakú egyenlet. Ha volna pozitív megoldás, a legkisebb $x + y + z$ összegűt (az összes $j \ge 1$ kitevőt megengedve) felezve kisebbet kapnánk – ellentmondás. A $k = 2$ ($j = 1$) és a $k = 4$ ($j = 2$) esetnek tehát nincs pozitív megoldása.</p>
+    <p><em>3. lépés: létezés.</em> $k = 1$: $(3;\,3;\,3)$, mert $27 = 27$. $k = 3$: $(1;\,1;\,1)$. A válasz: $k = 1$ és $k = 3$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="IMO 2007/5 (ISL 2007 N6)">
+  <p>Legyenek $a$ és $b$ pozitív egészek, és tegyük fel, hogy $4ab - 1 \mid (4a^2 - 1)^2$. Bizonyítsd be, hogy $a = b$!</p>
+  <details class="hint"><p>Először mutasd meg, hogy $4ab - 1 \mid (a - b)^2$. (Szorozz $b^2$-tel, és használd, hogy $4ab \equiv 1$!) Utána Vieta-ugrás a $(a - b)^2 = k(4ab - 1)$ egyenletre.</p></details>
+  <details class="solution">
+    <p><em>Átfogalmazás.</em> Legyen $n = 4ab - 1$. Modulo $n$ igaz, hogy $4ab \equiv 1$, így $4a^2b = a\cdot 4ab \equiv a$. Ezért</p>
+    $$\begin{aligned}b^2(4a^2 - 1)^2 &= (4a^2b - b)^2\\ &\equiv (a - b)^2 \pmod n.\end{aligned}$$
+    <p>Mivel $n \mid (4a^2 - 1)^2$, ezért $n \mid b^2(4a^2-1)^2$, és így $n \mid (a - b)^2$.</p>
+    <p><em>Vieta-ugrás.</em> Tegyük fel indirekt, hogy $a \ne b$. Ekkor $(a - b)^2 = k(4ab - 1)$ valamely $k \ge 1$ egészre. Rögzítsük $k$-t, és legyen $S$ az</p>
+    $$(x - y)^2 = k(4xy - 1),\quad x \ne y$$
+    <p>feltételű pozitív egész párok halmaza. Ez nem üres és szimmetrikus. Legyen $(A;\,B) \in S$ minimális összegű, $A \gt B$. Kifejtve:</p>
+    $$A^2 - (4k + 2)B\,A + (B^2 + k) = 0.$$
+    <p>A másik gyök $A' = (4k+2)B - A = \frac{B^2 + k}{A}$. Ez egész és pozitív. Továbbá $A' \ne B$, mert $A' = B$ esetén $0 = k(4B^2 - 1) \gt 0$ lenne. Tehát $(A';\,B) \in S$, és a minimalitás miatt $A' \ge A$, vagyis $B^2 + k \ge A^2$, azaz $k \ge (A - B)(A + B)$. Ezt beírva:</p>
+    $$\begin{aligned}
+    (A - B)^2 &= k(4AB - 1)\\
+    &\ge (A-B)(A+B)(4AB - 1).
+    \end{aligned}$$
+    <p>Osztva az $A - B \gt 0$ számmal: $A - B \ge (A + B)(4AB - 1) \ge A + B \gt A - B$, ami ellentmondás. Tehát $a = b$.</p>
+  </details>
+</div>
+
+<div class="box summary">
+  <ul>
+    <li><strong>Vieta-ugrás:</strong> ha az egyenlet $x$-ben másodfokú ($1$ főegyütthatóval), az $(x;\,y)$ megoldásból $(x';\,y)$ is megoldás, ahol $x + x' = -B(y)$ és $xx' = C(y)$. Az összeg-alak az egészséget, a szorzat-alak a méretet és az előjelet adja.</li>
+    <li><strong>Minimális megoldás:</strong> rögzítsd a paramétert ($k$), válaszd a legkisebb $a + b$ összegű megoldást, $a \ge b$, ugorj a nagyobbikban. Igazold, hogy az új gyök egész, a megengedett tartományban van, és szigorúan kisebb.</li>
+    <li><strong>Gyökök elválasztása:</strong> $f(t) \lt 0 \iff t$ a gyökök között van. Ezzel kapjuk meg, hogy a kisebbik gyök kisebb $b$-nél.</li>
+    <li><strong>IMO 1988/6:</strong> $ab + 1 \mid a^2 + b^2 \Rightarrow \frac{a^2+b^2}{ab+1} = \lnko(a;\,b)^2$. A leszállás a $(c;\,0)$ párban áll meg.</li>
+    <li><strong>Megoldáscsaládok:</strong> az alapesetből felfelé ugrálva rekurzív láncot kapunk: $u_{n+1} = ku_n - u_{n-1}$. Az ugrás megfordíthatósága miatt ez az összes megoldás.</li>
+    <li><strong>Markov-egyenlet:</strong> $x^2 + y^2 + z^2 = 3xyz$ minden megoldása az $(1;\,1;\,1)$-ből kapható. A megoldások végtelen fát alkotnak.</li>
+    <li><strong>Haladó leszállás:</strong> jól választott mérték (összeg, maximum); leszállás alapesetig invariánsokkal; egyenletcsalád; ugrásos és osztásos leszállás kombinálása.</li>
+  </ul>
+</div>
+
+</main>
+</body>
+</html>

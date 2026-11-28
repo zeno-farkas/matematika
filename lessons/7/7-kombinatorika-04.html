@@ -1,0 +1,767 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Párosítások és a Hall-tétel</title>
+<link rel="stylesheet" href="../../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../vendor/jsxgraph/jsxgraph.css">
+<link rel="stylesheet" href="../../assets/css/main.css">
+<script defer src="../../vendor/katex/katex.min.js"></script>
+<script defer src="../../vendor/katex/contrib/auto-render.min.js"></script>
+<script defer src="../../vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../../curriculum/curriculum.js"></script>
+<script defer src="../../assets/js/app.js"></script>
+</head>
+<body data-lesson="7-kombinatorika-04">
+<main class="lesson">
+
+<h1>Párosítások és a Hall-tétel</h1>
+<p class="lead">Mikor lehet egy páros gráf egyik oldalának minden csúcsát a másik oldal különböző csúcsaihoz rendelni? Hall tétele szerint pontosan akkor, ha ennek nincs „nyilvánvaló” akadálya. Ebben a leckében bebizonyítjuk a tételt, levezetjük belőle a reguláris páros gráfokról, a latin négyzetekről és a lefogó csúcsokról szóló klasszikus tételeket, és valódi versenyfeladatokat (Putnam, Baltic Way, kanadai és kazahsztáni olimpia) oldunk meg velük.</p>
+
+<h2>Miért érdekes?</h2>
+<p>Három kérdés, amelyek első ránézésre nem hasonlítanak egymásra:</p>
+<ol>
+  <li><strong>Kártyák.</strong> Egy $52$ lapos francia kártyát (tizenhárom érték, mindegyikből négy szín) tetszőlegesen szétosztunk $13$ darab, egyenként $4$ lapos kupacba. Igaz-e, hogy mindig kiválasztható minden kupacból egy-egy lap úgy, hogy a kiválasztott $13$ lap között mind a $13$ érték előforduljon?</li>
+  <li><strong>Latin négyzet.</strong> Egy $7 \times 7$-es táblázat első három sorát kitöltöttük az $1, 2, \ldots, 7$ számokkal úgy, hogy egyik sorban és egyik oszlopban sincs ismétlődés. Befejezhető-e mindig a kitöltés ugyanilyen szabállyal?</li>
+  <li><strong>Bástyák.</strong> Egy $8 \times 8$-as tábla néhány mezőjét megjelöltük. Legfeljebb hány ütésmentes bástya tehető a megjelölt mezőkre, és hogyan <em>bizonyíthatjuk</em> egy konkrét táblán, hogy többet nem lehet?</li>
+</ol>
+<p>Mindhárom kérdés mögött ugyanaz a probléma áll: egy páros gráfban párosítást keresünk. Az első kettőre a válasz „igen, mindig”, és a bizonyítás néhány sor lesz, ha egyszer kezünkben van <strong>Hall tétele</strong>. A harmadikra König Dénes tétele felel: a legnagyobb ütésmentes bástyaelrendezés mérete egyenlő azon sorok és oszlopok legkisebb számával, amelyek együtt minden megjelölt mezőt tartalmaznak. A tételek közös üzenete: <em>ha a nyilvánvaló akadály nincs meg, akkor nincs is akadály.</em></p>
+
+<h2>Párosítások</h2>
+<p>Az előző leckékből (<a href="../6/6-kombinatorika-08.html">Gráfelmélet versenyszinten</a>) ismerjük a páros gráfot: csúcshalmaza két diszjunkt osztályra, $A$-ra és $B$-re bomlik, és minden él egy $A$-beli és egy $B$-beli csúcsot köt össze. A $v$ csúcs szomszédainak halmaza $N(v)$, foka $d(v)$. Ebben a leckében a páros gráfokban <strong>párhuzamos élek is lehetnek</strong> (a <a href="../5/5-kombinatorika-02.html">multigráfok</a> mintájára), mert több alkalmazásban – kártyák, órarend – természetesen jelennek meg; a fokszám ilyenkor a párhuzamos éleket külön-külön számolja.</p>
+
+<div class="box def" data-title="párosítás, teljes párosítás">
+  <p>Egy $G$ gráf éleinek egy $M$ halmaza <strong>párosítás</strong>, ha $M$ semelyik két élének nincs közös végpontja. Az $M$ párosítás <strong>fedi</strong> a $v$ csúcsot, ha $v$ valamelyik $M$-beli él végpontja; ekkor az él másik végpontja $v$ <strong>párja</strong>. A párosítás <strong>mérete</strong> éleinek száma, $|M|$. A $G$ legnagyobb párosításának méretét $\nu(G)$ jelöli (ejtsd: nű).</p>
+  <p>A párosítás <strong>teljes</strong>, ha a gráf minden csúcsát fedi. Az $A$, $B$ osztályú páros gráfban egy párosítás <strong>$A$-t fedő</strong>, ha $A$ minden csúcsát fedi.</p>
+</div>
+<p>Páros gráfban egy párosítás éppen egy <em>kölcsönösen egyértelmű</em> hozzárendelés $A$ egy részhalmaza és $B$ egy részhalmaza között, amely csak éleken halad. Az $A$-t fedő párosítás tehát egy olyan injektív $f\colon A \to B$ leképezés, amelyre $a$ és $f(a)$ minden $a$-ra szomszédos. Teljes párosítás csak $|A| = |B|$ esetén lehet; ekkor a teljes és az $A$-t fedő párosítás ugyanaz.</p>
+
+<figure class="svg">
+  <svg viewBox="0 0 400 180" role="img" aria-label="Páros gráf öt felső (A-beli) és öt alsó (B-beli) csúccsal. Öt vastag narancssárga él teljes párosítást alkot: a1–b2, a2–b1, a3–b3, a4–b4, a5–b5. A többi él vékony.">
+    <g stroke="var(--fg-muted)" stroke-width="1.5">
+      <line x1="50" y1="40" x2="50" y2="140"/><line x1="125" y1="40" x2="200" y2="140"/>
+      <line x1="200" y1="40" x2="125" y2="140"/><line x1="200" y1="40" x2="275" y2="140"/>
+      <line x1="275" y1="40" x2="350" y2="140"/><line x1="350" y1="40" x2="200" y2="140"/>
+    </g>
+    <g stroke="var(--orange)" stroke-width="4.5">
+      <line x1="50" y1="40" x2="125" y2="140"/><line x1="125" y1="40" x2="50" y2="140"/>
+      <line x1="200" y1="40" x2="200" y2="140"/><line x1="275" y1="40" x2="275" y2="140"/>
+      <line x1="350" y1="40" x2="350" y2="140"/>
+    </g>
+    <g fill="var(--blue)"><circle cx="50" cy="40" r="8"/><circle cx="125" cy="40" r="8"/><circle cx="200" cy="40" r="8"/><circle cx="275" cy="40" r="8"/><circle cx="350" cy="40" r="8"/></g>
+    <g fill="var(--green)"><circle cx="50" cy="140" r="8"/><circle cx="125" cy="140" r="8"/><circle cx="200" cy="140" r="8"/><circle cx="275" cy="140" r="8"/><circle cx="350" cy="140" r="8"/></g>
+    <g font-size="18" fill="currentColor" text-anchor="middle" font-style="italic">
+      <text x="50" y="22">a<tspan font-size="13" dy="4">1</tspan></text><text x="125" y="22">a<tspan font-size="13" dy="4">2</tspan></text><text x="200" y="22">a<tspan font-size="13" dy="4">3</tspan></text><text x="275" y="22">a<tspan font-size="13" dy="4">4</tspan></text><text x="350" y="22">a<tspan font-size="13" dy="4">5</tspan></text>
+      <text x="50" y="168">b<tspan font-size="13" dy="4">1</tspan></text><text x="125" y="168">b<tspan font-size="13" dy="4">2</tspan></text><text x="200" y="168">b<tspan font-size="13" dy="4">3</tspan></text><text x="275" y="168">b<tspan font-size="13" dy="4">4</tspan></text><text x="350" y="168">b<tspan font-size="13" dy="4">5</tspan></text>
+    </g>
+  </svg>
+  <figcaption>Páros gráf a kék $A$ és a zöld $B$ osztállyal. A narancssárga élek teljes párosítást alkotnak: minden csúcsra pontosan egy illeszkedik.</figcaption>
+</figure>
+
+<div class="box warn">
+  <p><strong>A tartalmazásra maximális nem ugyanaz, mint a legnagyobb.</strong> Egy párosítás <em>tartalmazásra nézve maximális</em>, ha egyetlen él sem vehető hozzá. Ez sokkal gyengébb, mint hogy a mérete $\nu(G)$. A $4$ csúcsú $u_1u_2u_3u_4$ úton a középső $u_2u_3$ él egymagában tartalmazásra maximális párosítás, a legnagyobb párosítás viszont az $\{u_1u_2,\ u_3u_4\}$, két éllel. A „vegyünk mohón éleket, amíg lehet” eljárás tehát általában <em>nem</em> ad legnagyobb párosítást.</p>
+</div>
+
+<h2>A Hall-feltétel</h2>
+<p>Mi akadályozhatja meg, hogy $A$ minden csúcsa párt kapjon? Ha például három fiú összesen csak két lányt ismer, a három fiú nem kaphat három különböző ismerős lányt. Ez az akadály általánosan is megfogalmazható. Egy $S \subseteq A$ halmaz <strong>szomszédsága</strong>
+$$N(S) = \bigcup_{a \in S} N(a),$$
+azaz azoknak a $B$-beli csúcsoknak a halmaza, amelyek legalább egy $S$-beli csúccsal szomszédosak.</p>
+
+<div class="box def" data-title="Hall-feltétel">
+  <p>Az $A$, $B$ osztályú páros gráf teljesíti a <strong>Hall-feltételt</strong> (az $A$ oldalra), ha
+  $$|N(S)| \ge |S| \quad \text{minden } S \subseteq A \text{ esetén.}$$</p>
+</div>
+
+<div class="box lemma" data-title="a Hall-feltétel szükséges">
+  <p>Ha a páros gráfban van $A$-t fedő párosítás, akkor teljesül a Hall-feltétel.</p>
+</div>
+<div class="box proof">
+  <p>Legyen $M$ egy $A$-t fedő párosítás, és $S \subseteq A$. Az $S$ elemeinek $M$-beli párjai páronként különbözők (egy $B$-beli csúcsra legfeljebb egy $M$-él illeszkedik), és mindegyik $N(S)$-ben van (hiszen egy $S$-beli csúcs szomszédja). Így $N(S)$-nek legalább $|S|$ eleme van.</p>
+</div>
+
+<p>A szükségesség tehát triviális. A Hall-feltétel viszont $2^{|A|}$ darab egyenlőtlenség – első ránézésre nem világos, miért lenne könnyebb ellenőrizni, mint magát a párosítást megkeresni. A Hall-tétel ereje nem a gyors ellenőrzésben van, hanem abban, hogy a versenyfeladatokban a feltétel <em>tetszőleges</em> $S$-re igazolható egy általános érvvel (leggyakrabban kettős leszámlálással), konkrét párosítás megadása nélkül. Az alábbi ábrán kísérletezhetsz.</p>
+
+<figure class="geo" data-bbox="-0.8,3.95,6.8,-2.0" data-axis="false" data-grid="false" data-hint="Kattints a felső csúcsokra, és figyeld az alsó sort!">
+  <script type="text/geo">
+    const narrow = b.canvasWidth < 480, fs = narrow ? 13 : 15;
+    const fx = {fixed: true, highlight: false, showInfobox: false};
+    const GR = [
+      [[0, 1, 2], [2, 4], [1, 3, 5], [2], [2, 4], [3, 4, 5]],
+      [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 0, 2]],
+      [[1, 3], [0, 1, 2], [3, 5], [1, 5], [0, 2, 4], [1, 3, 5]],
+    ];
+    const sub = ['₁', '₂', '₃', '₄', '₅', '₆'];
+    const X = (i) => 1.2 * i, YA = 2.0, YB = 0;
+    let g = 0, mode = false;
+    const S = new Set();
+    const segs = GR.map((E, gi) => E.flatMap((nb, i) => nb.map((j) => ({i, j,
+      s: b.create('segment', [[X(i), YA], [X(j), YB]], {...fx, strokeColor: C.muted, strokeWidth: 1.5, visible: gi === 0})}))));
+    const ring = (x, y) => b.create('point', [x, y], {...fx, name: '', withLabel: false, face: 'o', size: narrow ? 14 : 17,
+      fillOpacity: 0, strokeColor: C.purple, strokeWidth: 3, visible: false});
+    const RA = [], RB = [];
+    for (let i = 0; i < 6; i++) { RA.push(ring(X(i), YA)); RB.push(ring(X(i), YB)); }
+    const PA = [], PB = [];
+    for (let i = 0; i < 6; i++) {
+      PA.push(b.create('point', [X(i), YA], {...fx, name: 'a' + sub[i], size: narrow ? 9 : 11, fillColor: C.blue, strokeColor: C.blue,
+        label: {offset: [-9, narrow ? 26 : 29], fontSize: fs, highlight: false}}));
+      PB.push(b.create('point', [X(i), YB], {...fx, name: 'b' + sub[i], size: narrow ? 9 : 11, fillColor: C.teal, strokeColor: C.teal,
+        label: {offset: [-9, narrow ? -24 : -27], fontSize: fs, highlight: false}}));
+      PA[i].on('down', () => { if (S.has(i)) S.delete(i); else S.add(i); refresh(); });
+    }
+    const nbr = () => new Set([...S].flatMap((i) => GR[g][i]));
+    function matching(E) {
+      const mA = Array(6).fill(-1), mB = Array(6).fill(-1);
+      const aug = (a, seen) => {
+        for (const j of E[a]) if (!seen[j]) {
+          seen[j] = true;
+          if (mB[j] < 0 || aug(mB[j], seen)) { mB[j] = a; mA[a] = j; return true; }
+        }
+        return false;
+      };
+      for (let a = 0; a < 6; a++) aug(a, []);
+      const ZA = new Set(), ZB = new Set(), st = [];
+      for (let a = 0; a < 6; a++) if (mA[a] < 0) { ZA.add(a); st.push(a); }
+      while (st.length) {
+        const a = st.pop();
+        for (const j of E[a]) if (!ZB.has(j)) {
+          ZB.add(j);
+          const a2 = mB[j];
+          if (a2 >= 0 && !ZA.has(a2)) { ZA.add(a2); st.push(a2); }
+        }
+      }
+      const cA = [0, 1, 2, 3, 4, 5].filter((a) => !ZA.has(a));
+      return {mA, size: mA.filter((x) => x >= 0).length, cA, cB: [...ZB]};
+    }
+    function refresh() {
+      const N = nbr(), M = mode ? matching(GR[g]) : null;
+      segs.forEach((arr, gi) => arr.forEach((e) => {
+        const vis = gi === g;
+        e.s.setAttribute({visible: vis});
+        if (!vis) return;
+        const inM = M && M.mA[e.i] === e.j, inS = S.has(e.i);
+        e.s.setAttribute({strokeColor: inM ? C.green : (inS ? C.orange : C.muted), strokeWidth: inM ? 5 : (inS ? 3 : 1.5)});
+      }));
+      PA.forEach((p, i) => p.setAttribute({fillColor: S.has(i) ? C.orange : C.blue, strokeColor: S.has(i) ? C.orange : C.blue}));
+      PB.forEach((p, j) => p.setAttribute({fillColor: N.has(j) ? C.red : C.teal, strokeColor: N.has(j) ? C.red : C.teal}));
+      RA.forEach((r, i) => r.setAttribute({visible: !!M && M.cA.includes(i)}));
+      RB.forEach((r, j) => r.setAttribute({visible: !!M && M.cB.includes(j)}));
+      b.update();
+    }
+    b.create('text', [-0.6, 3.55, () => {
+      if (!S.size) return (g + 1) + '. gráf: kattints a felső csúcsokra!';
+      return 'S = {' + [...S].sort().map((i) => 'a' + sub[i]).join(', ') + '}';
+    }], {...fx, fontSize: fs, anchorY: 'middle'});
+    b.create('text', [-0.6, 3.05, () => {
+      if (!S.size) return 'Az S szomszédai pirosak lesznek.';
+      const n = nbr().size, s = S.size;
+      const t = '|S| = ' + s + ', |N(S)| = ' + n;
+      return n < s ? t + ' – <b style="color:' + C.red + '">a Hall-feltétel sérül!</b>' : t;
+    }], {...fx, fontSize: fs, anchorY: 'middle'});
+    b.create('text', [-0.6, -0.98, () => {
+      if (!mode) return '';
+      const M = matching(GR[g]);
+      return 'ν = ' + M.size + ' (zöld élek), τ = ' + (M.cA.length + M.cB.length) + ' (lila karikák)';
+    }], {...fx, fontSize: fs, anchorY: 'middle'});
+    const bo = {fixed: true, fontSize: fs, anchorY: 'middle'};
+    b.create('button', [-0.6, -1.6, 'Másik gráf', () => { g = (g + 1) % GR.length; S.clear(); refresh(); }], bo);
+    b.create('button', [narrow ? 1.45 : 1.25, -1.6, 'S törlése', () => { S.clear(); refresh(); }], bo);
+    b.create('button', [narrow ? 3.05 : 2.75, -1.6, 'Párosítás és lefogás', () => { mode = !mode; refresh(); }], bo);
+    refresh();
+  </script>
+  <figcaption>Kattints a felső ($A$-beli) csúcsokra: ezek alkotják az $S$ halmazt, a szomszédaik ($N(S)$) pirosra váltanak. Az 1. és a 3. gráfban van olyan $S$, amelyre $|N(S)| \lt |S|$ – keresd meg! A „Párosítás és lefogás” gomb egy legnagyobb párosítást (zöld) és egy legkisebb lefogó csúcshalmazt (lila karikák, lásd König tételét lent) mutat; a kettő mérete mindig egyenlő.</figcaption>
+</figure>
+
+<h2>Hall tétele</h2>
+<div class="box thm" data-title="Hall-tétel, házassági tétel – P. Hall, 1935">
+  <p>Az $A$, $B$ osztályú páros gráfban pontosan akkor van $A$-t fedő párosítás, ha teljesül a Hall-feltétel: $|N(S)| \ge |S|$ minden $S \subseteq A$ esetén.</p>
+</div>
+<p>A „házassági” név a szemléletes megfogalmazásból jön: ha fiúk és lányok egy csoportjában bármely $k$ fiú együtt legalább $k$ lányt ismer, akkor minden fiú feleségül vehet egy ismerős lányt úgy, hogy senki se legyen bigámista.</p>
+
+<p><strong>Hogyan jöhetünk rá a bizonyításra?</strong> Indukciót szeretnénk $|A|$ szerint: vegyünk egy $ab$ élt a párosításba, hagyjuk el $a$-t és $b$-t, és párosítsuk a maradékot. A veszély: $b$ elhagyásával valamely $S$ szomszédsága eggyel csökken, és ha $S$ éppen „szoros” volt ($|N(S)| = |S|$), a Hall-feltétel elromlik. Két eset van tehát. Ha nincs szoros halmaz, van egy egységnyi „tartalékunk”, és bármelyik él jó. Ha van szoros halmaz, akkor azt kell <em>külön</em> párosítani – és kiderül, hogy a szoros halmaz pontosan két, egymástól független kisebb feladatra vágja szét a gráfot.</p>
+
+<div class="box def" data-title="kritikus halmaz">
+  <p>Egy $\emptyset \ne S_0 \subsetneq A$ halmaz <strong>kritikus</strong> (szoros), ha $|N(S_0)| = |S_0|$.</p>
+</div>
+
+<div class="box proof">
+  <p>A szükségességet a segédtételben láttuk. Az elégségességet $|A|$ szerinti teljes indukcióval bizonyítjuk; a gráfban párhuzamos élek is lehetnek.</p>
+  <p><strong>Kezdőlépés: $|A| = 1$.</strong> Ha $A = \{a\}$, akkor a Hall-feltétel $S = A$-ra azt mondja, hogy $a$-nak van szomszédja; az $a$-ból induló bármely él egymagában $A$-t fedő párosítás.</p>
+  <p><strong>Indukciós lépés.</strong> Legyen $|A| = n \ge 2$, teljesüljön a Hall-feltétel, és tegyük fel, hogy minden olyan páros gráfra igaz a tétel, amelyben az első osztálynak kevesebb mint $n$ eleme van.</p>
+  <p><strong>1. eset: nincs kritikus halmaz,</strong> azaz $|N(S)| \ge |S| + 1$ minden $\emptyset \ne S \subsetneq A$ esetén. Válasszunk egy tetszőleges $a \in A$ csúcsot és egy $b$ szomszédját (van ilyen, mert $|N(\{a\})| \ge 1$). Hagyjuk el $a$-t és $b$-t a gráfból; a kapott $G'$ osztályai $A \setminus \{a\}$ és $B \setminus \{b\}$. Ha $\emptyset \ne S \subseteq A \setminus \{a\}$, akkor $S$ az $A$ nemüres valódi részhalmaza, így
+  $$\begin{aligned} |N_{G'}(S)| &\ge |N(S)| - 1 \\ &\ge (|S| + 1) - 1 = |S|, \end{aligned}$$
+  mert a szomszédságból legfeljebb a $b$ esett ki. A $G'$ tehát teljesíti a Hall-feltételt, és az indukciós feltevés szerint van $A \setminus \{a\}$-t fedő $M'$ párosítása. Ekkor $M' \cup \{ab\}$ az $A$-t fedő párosítás.</p>
+  <p><strong>2. eset: van egy $S_0$ kritikus halmaz.</strong> Vágjuk a gráfot két részre:</p>
+  <ul>
+    <li>$G_1$: az $S_0 \cup N(S_0)$ által feszített részgráf, osztályai $S_0$ és $N(S_0)$;</li>
+    <li>$G_2$: az $(A \setminus S_0) \cup (B \setminus N(S_0))$ által feszített részgráf, osztályai $A \setminus S_0$ és $B \setminus N(S_0)$.</li>
+  </ul>
+  <p><em>$G_1$ teljesíti a Hall-feltételt:</em> ha $S \subseteq S_0$, akkor $S$ minden szomszédja $N(S_0)$-ban van, tehát $N_{G_1}(S) = N(S)$, és $|N(S)| \ge |S|$.</p>
+  <p><em>$G_2$ is teljesíti:</em> legyen $T \subseteq A \setminus S_0$. Ekkor $N_{G_2}(T) = N(T) \setminus N(S_0)$, és mivel $N(T \cup S_0) = N(T) \cup N(S_0)$,
+  $$\begin{aligned} |N_{G_2}(T)| &= |N(T \cup S_0)| - |N(S_0)| \\ &\ge |T \cup S_0| - |S_0| = |T|. \end{aligned}$$
+  Itt a Hall-feltételt az $S = T \cup S_0$ halmazra alkalmaztuk, és kihasználtuk, hogy $T$ és $S_0$ diszjunkt, valamint hogy $|N(S_0)| = |S_0|$.</p>
+  <p>Mivel $1 \le |S_0| \lt n$ és $1 \le |A \setminus S_0| \lt n$, az indukciós feltevés mindkét részgráfra alkalmazható: van $S_0$-t fedő $M_1$ párosítás $G_1$-ben és $(A \setminus S_0)$-t fedő $M_2$ párosítás $G_2$-ben. A két részgráf csúcshalmaza diszjunkt, így $M_1 \cup M_2$ párosítás, és $A$ minden csúcsát fedi.</p>
+</div>
+
+<figure class="svg">
+  <svg viewBox="0 0 460 240" role="img" aria-label="A bizonyítás második esetének vázlata. Felül az A osztály két részre osztva: S0 és A minusz S0; alul a B osztály: N(S0) és B minusz N(S0). S0-ból csak N(S0)-ba futnak élek (kék). A minusz S0 és B minusz N(S0) között zöld élek futnak. A minusz S0-ból N(S0)-ba futó éleket (szaggatott) a bizonyítás nem használja.">
+    <rect x="20" y="28" width="420" height="46" rx="10" fill="none" stroke="var(--fg-muted)" stroke-width="1.5"/>
+    <rect x="20" y="160" width="420" height="46" rx="10" fill="none" stroke="var(--fg-muted)" stroke-width="1.5"/>
+    <line x1="195" y1="22" x2="195" y2="80" stroke="var(--fg-muted)" stroke-width="1.5" stroke-dasharray="5 4"/>
+    <line x1="195" y1="154" x2="195" y2="212" stroke="var(--fg-muted)" stroke-width="1.5" stroke-dasharray="5 4"/>
+    <g stroke="var(--fg-muted)" stroke-width="1.5" stroke-dasharray="6 5">
+      <line x1="235" y1="51" x2="155" y2="183"/><line x1="295" y1="51" x2="105" y2="183"/>
+    </g>
+    <g stroke="var(--blue)" stroke-width="2.5">
+      <line x1="55" y1="51" x2="55" y2="183"/><line x1="55" y1="51" x2="105" y2="183"/><line x1="105" y1="51" x2="105" y2="183"/>
+      <line x1="105" y1="51" x2="155" y2="183"/><line x1="155" y1="51" x2="55" y2="183"/><line x1="155" y1="51" x2="155" y2="183"/>
+    </g>
+    <g stroke="var(--green)" stroke-width="2.5">
+      <line x1="235" y1="51" x2="235" y2="183"/><line x1="235" y1="51" x2="295" y2="183"/><line x1="295" y1="51" x2="295" y2="183"/>
+      <line x1="295" y1="51" x2="355" y2="183"/><line x1="355" y1="51" x2="355" y2="183"/><line x1="355" y1="51" x2="415" y2="183"/>
+      <line x1="415" y1="51" x2="415" y2="183"/><line x1="415" y1="51" x2="355" y2="183"/>
+    </g>
+    <g fill="currentColor">
+      <circle cx="55" cy="51" r="6"/><circle cx="105" cy="51" r="6"/><circle cx="155" cy="51" r="6"/>
+      <circle cx="235" cy="51" r="6"/><circle cx="295" cy="51" r="6"/><circle cx="355" cy="51" r="6"/><circle cx="415" cy="51" r="6"/>
+      <circle cx="55" cy="183" r="6"/><circle cx="105" cy="183" r="6"/><circle cx="155" cy="183" r="6"/>
+      <circle cx="235" cy="183" r="6"/><circle cx="295" cy="183" r="6"/><circle cx="355" cy="183" r="6"/><circle cx="415" cy="183" r="6"/>
+    </g>
+    <g font-size="15" fill="currentColor" text-anchor="middle">
+      <text x="105" y="17"><tspan font-style="italic">S</tspan><tspan font-size="11" dy="4">0</tspan><tspan dy="-4"> (kritikus)</tspan></text>
+      <text x="318" y="17"><tspan font-style="italic">A</tspan> ∖ <tspan font-style="italic">S</tspan><tspan font-size="11" dy="4">0</tspan></text>
+      <text x="105" y="230"><tspan font-style="italic">N</tspan>(<tspan font-style="italic">S</tspan><tspan font-size="11" dy="4">0</tspan><tspan dy="-4">)</tspan></text>
+      <text x="318" y="230"><tspan font-style="italic">B</tspan> ∖ <tspan font-style="italic">N</tspan>(<tspan font-style="italic">S</tspan><tspan font-size="11" dy="4">0</tspan><tspan dy="-4">)</tspan></text>
+    </g>
+  </svg>
+  <figcaption>A 2. eset. Az $S_0$ csúcsainak minden szomszédja $N(S_0)$-ban van, ezért az $S_0$ és $N(S_0)$ közötti (kék) élek a $G_1$-et, a jobb oldali (zöld) élek a $G_2$-t alkotják. A szaggatott, $A \setminus S_0$-ból $N(S_0)$-ba futó élekre nincs szükség: $N(S_0)$ csúcsait az $S_0$ teljesen „lefoglalja”.</figcaption>
+</figure>
+
+<div class="box note">
+  <p><strong>Miért működik?</strong> A bizonyítás kulcsa a $G_2$-re vonatkozó becslés. A $G_2$-ben csak $N(S_0)$-n kívüli párok használhatók, és $T$ ezek közül $|N(T \cup S_0)| - |N(S_0)|$ darabbal szomszédos. A Hall-feltétel az $S_0$-val <em>kibővített</em> halmazra garantálja, hogy ez legalább $|T|$. Ezt a „kiegészítés kritikus halmazzal” lépést érdemes megjegyezni: Hall-típusú tételek általánosításaiban is ez a döntő mozzanat.</p>
+</div>
+
+<div class="box cor" data-title="halmazos alak: különböző reprezentánsok">
+  <p>Legyenek $X_1, X_2, \ldots, X_n$ véges halmazok. Pontosan akkor választható olyan $x_1 \in X_1$, $x_2 \in X_2$, …, $x_n \in X_n$, hogy az $x_i$ elemek páronként különbözők (<strong>különböző reprezentánsok rendszere</strong>), ha bármely $k$ darab halmaz egyesítésének legalább $k$ eleme van, azaz
+  $$\Bigl|\bigcup_{i \in I} X_i\Bigr| \ge |I|$$
+  minden $I \subseteq \{1, \ldots, n\}$ esetén.</p>
+</div>
+<div class="box proof">
+  <p>Legyen $A = \{1, \ldots, n\}$, $B = X_1 \cup \cdots \cup X_n$, és $i \in A$ akkor legyen szomszédos $x \in B$-vel, ha $x \in X_i$. Ekkor $N(I) = \bigcup_{i \in I} X_i$, és az $A$-t fedő párosítás éppen egy különböző reprezentánsokból álló rendszer.</p>
+</div>
+
+<h3>Ha nincs teljes párosítás: a hiány</h3>
+<p>A Hall-tétel azt is megmondja, mekkora a legnagyobb párosítás, ha $A$-t nem lehet lefedni. Minden $S \subseteq A$-ra legalább $|S| - |N(S)|$ darab $S$-beli csúcs pár nélkül marad. Ez a becslés éles:</p>
+<div class="box cor" data-title="hiányos Hall-tétel – König, Ore">
+  <p>Bármely $A$, $B$ osztályú páros gráfban
+  $$\nu(G) = |A| - \max_{S \subseteq A}\bigl(|S| - |N(S)|\bigr).$$
+  (A maximumban $S = \emptyset$ is szerepel, így a kivont szám nemnegatív.)</p>
+</div>
+<div class="box proof">
+  <p>Jelölje $d$ a jobb oldali maximumot. <strong>$\nu \le |A| - d$:</strong> ha $S$-re $|S| - |N(S)| = d$, akkor bármely párosításban $S$-nek legfeljebb $|N(S)|$ csúcsa kaphat párt, így legalább $d$ csúcsa pár nélkül marad.</p>
+  <p><strong>$\nu \ge |A| - d$:</strong> vegyünk hozzá $B$-hez $d$ új csúcsot, és mindegyiket kössük össze $A$ összes csúcsával. Az új gráfban minden $S \ne \emptyset$ szomszédsága $d$-vel nőtt, így $|N'(S)| = |N(S)| + d \ge |S|$ (az $S = \emptyset$ eset magától teljesül). A Hall-tétel szerint van $A$-t fedő párosítás; ebből a legfeljebb $d$ darab, új csúcsra illeszkedő élt elhagyva az eredeti gráfban legalább $|A| - d$ élű párosítás marad.</p>
+</div>
+
+<h2>Reguláris páros gráfok és élszínezés</h2>
+<p>A Hall-feltételt a versenyfeladatokban szinte mindig <strong>kettős leszámlálással</strong> igazoljuk: megszámoljuk az $S$-ből induló éleket, és ezeknek $N(S)$-be kell érkezniük. A legtisztább példa a következő.</p>
+
+<div class="box lemma" data-title="fokszám-feltétel">
+  <p>Legyen $k \ge 1$. Ha egy $A$, $B$ osztályú páros (multi)gráfban minden $A$-beli csúcs foka legalább $k$, minden $B$-beli csúcs foka legfeljebb $k$, akkor van $A$-t fedő párosítás.</p>
+</div>
+<div class="box proof">
+  <p>Legyen $S \subseteq A$, és jelölje $e(S)$ az $S$-re illeszkedő élek számát. Mivel minden él egyik végpontja $A$-ban van, minden élt pontosan egyszer számolunk: $e(S) = \sum_{a \in S} d(a) \ge k|S|$. Mindegyik ilyen él másik végpontja $N(S)$-ben van, és egy $N(S)$-beli csúcsra legfeljebb $k$ él illeszkedik, így $e(S) \le k|N(S)|$. A kettőből $k|N(S)| \ge k|S|$, azaz $|N(S)| \ge |S|$. A Hall-tétel befejezi a bizonyítást.</p>
+</div>
+
+<div class="box thm" data-title="reguláris páros gráfok">
+  <p>Ha $k \ge 1$, akkor minden $k$-reguláris páros (multi)gráfnak van teljes párosítása.</p>
+</div>
+<div class="box proof">
+  <p>Az élek számát mindkét osztályból összeszámolva $k|A| = |E| = k|B|$, így $|A| = |B|$. A fokszám-feltétel szerint van $A$-t fedő párosítás, és ez $|A| = |B|$ miatt teljes.</p>
+</div>
+
+<div class="box def" data-title="élszínezés">
+  <p>Egy gráf éleinek <strong>jó színezése</strong> olyan színezés, amelyben a közös végpontú élek különböző színt kapnak. Ez ugyanaz, mintha az élhalmazt párosításokra (a színosztályokra) bontanánk. Egy $v$ csúcsra illeszkedő $d(v)$ él mind különböző színű, ezért minden jó élszínezéshez legalább $\Delta(G)$ szín kell.</p>
+</div>
+
+<div class="box cor" data-title="reguláris páros gráf felbontása – König, 1916">
+  <p>Egy $k$-reguláris páros (multi)gráf élhalmaza felbontható $k$ darab teljes párosításra. Más szóval: az élek kiszínezhetők $k$ színnel úgy, hogy minden csúcsnál mind a $k$ szín pontosan egyszer forduljon elő.</p>
+</div>
+<div class="box proof">
+  <p>Indukció $k$ szerint; $k = 1$-re maga az élhalmaz teljes párosítás. Ha $k \ge 2$, a tétel szerint van egy $M$ teljes párosítás. Ezt elhagyva minden csúcs foka pontosan $1$-gyel csökken, így $G - M$ egy $(k-1)$-reguláris páros multigráf; az indukciós feltevés szerint felbomlik $k - 1$ teljes párosításra, és ezekhez jön még $M$.</p>
+</div>
+
+<div class="box thm" data-title="König élszínezési tétele">
+  <p>Minden páros (multi)gráf élei jól színezhetők $\Delta$ színnel, ahol $\Delta$ a maximális fokszám.</p>
+</div>
+<div class="box proof">
+  <p>Elég megmutatni, hogy a $G$ gráf (ha $\Delta \ge 1$) részgráfja egy $\Delta$-reguláris páros $H$ multigráfnak: $H$ felbontását $\Delta$ teljes párosításra $G$ éleire megszorítva $G$ jó élszínezését kapjuk $\Delta$ színnel.</p>
+  <p>Ha az osztályok mérete különbözik, a kisebbik osztályhoz vegyünk hozzá izolált csúcsokat, hogy $|A| = |B|$ legyen. Amíg a gráf nem $\Delta$-reguláris, van olyan $a \in A$, amelyre $d(a) \lt \Delta$. (Ha minden $A$-beli fok $\Delta$ volna, akkor $\sum_{b \in B} d(b) = |E| = \Delta |A| = \Delta |B|$, és mivel minden $B$-beli fok legfeljebb $\Delta$, mind pontosan $\Delta$ volna.) Ekkor
+  $$\sum_{b \in B} d(b) = \sum_{a \in A} d(a) \lt \Delta |A| = \Delta |B|,$$
+  így van olyan $b \in B$ is, amelyre $d(b) \lt \Delta$. Vegyünk fel egy új $ab$ élt (párhuzamos élként is). A maximális fok $\Delta$ marad, az élszám eggyel nő, de legfeljebb $\Delta |A|$ lehet, így az eljárás véget ér: egy $\Delta$-reguláris páros multigráfot kapunk, amely tartalmazza $G$-t.</p>
+</div>
+
+<div class="box warn">
+  <p><strong>A páros gráf feltétel lényeges.</strong> A háromszög $2$-reguláris, de $3$ csúcsa miatt nincs teljes párosítása, és élei nem színezhetők $2$ színnel (bármely két éle szomszédos). Vannak $3$-reguláris (nem páros) gráfok is, amelyeknek nincs teljes párosítása. A Hall-tétel csak páros gráfokról szól.</p>
+</div>
+
+<div class="box example" data-title="órarend">
+  <p>Egy iskolában minden tanár néhány osztályt tanít, egy-egy osztályt hetente több órában is. Minden tanárnak legfeljebb $25$ órája van egy héten, és minden osztálynak legfeljebb $25$ órája. Igaz-e, hogy az órák mindig beoszthatók $25$ idősávba (például $5$ nap $\times$ $5$ óra) úgy, hogy senkinek ne legyen egyszerre két órája?</p>
+  <p><strong>Megoldás.</strong> Építsünk páros multigráfot: az egyik osztály a tanárok, a másik az iskolai osztályok halmaza, és a $t$ tanár és a $c$ osztály között annyi párhuzamos él fut, ahány órát $t$ tart $c$-nek hetente. A maximális fok legfeljebb $25$, így König élszínezési tétele szerint az élek jól színezhetők $25$ színnel. A színek az idősávok: egy idősávba csupa különböző tanárhoz és különböző osztályhoz tartozó óra kerül. Tehát <strong>igen</strong>, mindig beoszthatók.</p>
+  <p><strong>Tanulság.</strong> Amikor „kétféle szereplő” és „ütközés csak közös szereplőnél” a helyzet, a modell páros multigráf, és a válasz a maximális terhelés – egy olyan eredmény, amely nem páros szerkezetnél (például ha a diákok egymással is ütközhetnének) hamis.</p>
+</div>
+
+<p>Ugyanez a tétel táblázatos nyelven is gyakran előkerül. Nevezzünk egy $n \times n$-es, $0$ és $1$ számokkal kitöltött táblázatot <strong>bástyatáblázatnak</strong>, ha minden sorában és minden oszlopában pontosan egy $1$-es van (ez $n$ ütésmentes bástya a sakktáblán).</p>
+<div class="box cor" data-title="egész táblázatok felbontása">
+  <p>Ha egy $n \times n$-es táblázat elemei nemnegatív egészek, és minden sor- és oszlopösszege $k$, akkor a táblázat felírható $k$ bástyatáblázat (elemenkénti) összegeként.</p>
+</div>
+<div class="box proof">
+  <p>A sorok és az oszlopok legyenek egy páros multigráf két osztálya, és az $i$-edik sor és a $j$-edik oszlop között annyi párhuzamos él fusson, amennyi a táblázat $(i, j)$ eleme. A gráf $k$-reguláris, így felbomlik $k$ teljes párosításra; egy teljes párosítás pontosan egy bástyatáblázat.</p>
+</div>
+
+<h2>A kártyás feladat</h2>
+<div class="box example" data-title="minden kupacból egy lap – klasszikus">
+  <p><strong>Feladat.</strong> Egy $52$ lapos kártyát ($13$ érték, mindegyikből $4$ lap) tetszőlegesen $13$ darab $4$ lapos kupacba osztunk. Bizonyítsuk be, hogy minden kupacból kiválasztható egy lap úgy, hogy a kiválasztott $13$ lap értékei mind különbözők!</p>
+  <p><strong>Modell.</strong> Az egyik osztály a $13$ kupac, a másik a $13$ érték; minden lap egy él a kupaca és az értéke között. (Ha egy kupacban két azonos értékű lap van, az két párhuzamos él.) Minden kupac foka $4$ (négy lap van benne), és minden érték foka $4$ (négy lap van belőle). A gráf $4$-reguláris páros multigráf, tehát van teljes párosítása: ez minden kupachoz egy-egy lapot rendel, különböző értékekkel.</p>
+  <p><strong>Közvetlenül a Hall-feltétellel.</strong> Bármely $k$ kupacban összesen $4k$ lap van. Egy-egy értékből csak $4$ lap létezik, így ez a $4k$ lap legalább $k$ különböző értéket tartalmaz: $|N(S)| \ge |S|$. Ez a kettős leszámlálás pontosan a fokszám-feltétel bizonyítása.</p>
+</div>
+
+<div class="box example" data-title="átrendezés oszlopokon belül">
+  <p><strong>Feladat.</strong> A $52$ lapot tetszőlegesen kirakjuk egy $4$ soros, $13$ oszlopos táblázatba. Bizonyítsuk be, hogy a lapok átrendezhetők úgy, hogy minden lap a saját oszlopában maradjon, és a végén mind a négy sorban mind a $13$ érték szerepeljen!</p>
+  <p><strong>Megoldás.</strong> Az előző modellben az oszlopok legyenek a kupacok. A gráf $4$-reguláris páros multigráf, így a felbontási tétel szerint élei négy teljes párosításra bomlanak: $M_1, M_2, M_3, M_4$. Az $M_i$ minden oszlopból egy lapot választ, és ezek értékei mind különbözők. Tegyük az $M_i$ lapjait az $i$-edik sorba (mindegyiket a saját oszlopában). Minden lap pontosan egy $M_i$-ben van, így minden mező pontosan egy lapot kap, és minden sorban mind a $13$ érték szerepel.</p>
+  <p><strong>Kicsiben.</strong> Négy érték ($1$–$4$), mindegyikből három lap, $3 \times 4$-es táblázat (oszlopai $o_1, \ldots, o_4$, sorai $1.$, $2.$, $3.$). Az oszlopok tartalma: $\{1, 1, 2\}$, $\{1, 3, 3\}$, $\{2, 4, 4\}$, $\{2, 3, 4\}$. Egy teljes párosítás: $1, 3, 4, 2$; a maradékból újabb: $1, 3, 2, 4$; ami marad, az is az: $2, 1, 4, 3$.</p>
+  <table class="compact">
+    <thead><tr><th></th><th>$o_1$</th><th>$o_2$</th><th>$o_3$</th><th>$o_4$</th><th></th><th>$o_1$</th><th>$o_2$</th><th>$o_3$</th><th>$o_4$</th></tr></thead>
+    <tbody>
+      <tr><th>1.</th><td>$1$</td><td>$3$</td><td>$4$</td><td>$4$</td><td rowspan="3">$\Rightarrow$</td><td>$1$</td><td>$3$</td><td>$4$</td><td>$2$</td></tr>
+      <tr><th>2.</th><td>$1$</td><td>$1$</td><td>$2$</td><td>$2$</td><td>$1$</td><td>$3$</td><td>$2$</td><td>$4$</td></tr>
+      <tr><th>3.</th><td>$2$</td><td>$3$</td><td>$4$</td><td>$3$</td><td>$2$</td><td>$1$</td><td>$4$</td><td>$3$</td></tr>
+    </tbody>
+  </table>
+  <p><strong>Mire figyeljünk?</strong> Az első feladatnál egy teljes párosítás kell, itt az élhalmaz <em>felbontása</em>. A felbontás nem kapható úgy, hogy „ügyesen” kiválasztjuk az első sort, majd remélünk: azt kell észrevenni, hogy egy teljes párosítás elhagyása után a gráf újra reguláris, csak eggyel kisebb fokú.</p>
+</div>
+
+<h2>Latin négyzetek kiegészítése</h2>
+<div class="box def" data-title="latin négyzet, latin téglalap">
+  <p>Egy $n \times n$-es táblázat <strong>latin négyzet</strong>, ha mezőiben az $1, 2, \ldots, n$ számok állnak úgy, hogy minden sorban és minden oszlopban mindegyik pontosan egyszer szerepel. Egy $r \times n$-es táblázat ($r \le n$) <strong>latin téglalap</strong>, ha minden sorában az $1, \ldots, n$ számok mindegyike pontosan egyszer, minden oszlopában legfeljebb egyszer szerepel.</p>
+</div>
+<p>Latin négyzet minden $n$-re van: az $i$-edik sor $j$-edik helyére írjuk az $(i + j) \bmod n$ maradékot, ha $0$, akkor $n$-et. Az érdekes kérdés a kiegészítés.</p>
+
+<div class="box thm" data-title="latin téglalapok kiegészítése – M. Hall, 1945">
+  <p>Minden $r \times n$-es latin téglalap, ahol $r \lt n$, kiegészíthető egy újabb sorral $(r+1) \times n$-es latin téglalappá. Következésképpen minden latin téglalap kiegészíthető latin négyzetté.</p>
+</div>
+<div class="box proof">
+  <p>Legyen az egyik osztály az $n$ oszlop, a másik az $n$ szám, és az $o$ oszlop legyen szomszédos az $s$ számmal, ha $s$ <em>még nem szerepel</em> az $o$ oszlopban. Az új sor pontosan egy teljes párosítás ebben a gráfban: minden oszlopba egy ott még nem szereplő számot írunk, és mindegyik szám egyszer kerül a sorba.</p>
+  <p>Számoljuk a fokokat. Egy oszlopban $r$ különböző szám áll, így $n - r$ hiányzik: az oszlop foka $n - r$. Egy $s$ szám mind az $r$ sorban pontosan egyszer szerepel, és az oszlopokban legfeljebb egyszer, tehát pontosan $r$ különböző oszlopban fordul elő, $n - r$ oszlopból hiányzik: a foka is $n - r$. A gráf tehát $(n - r)$-reguláris páros gráf, $n - r \ge 1$, így van teljes párosítása. Az állítás második része $n - r$ ismétléssel következik.</p>
+</div>
+
+<figure class="svg">
+  <svg viewBox="0 0 440 220" role="img" aria-label="Balra egy 3-szor 4-es táblázat: az első sor 1 2 3 4, a második 2 3 4 1, a harmadik (narancs) 3 4 1 2. Jobbra a hozzá tartozó páros gráf: felül az o1–o4 oszlopok, alul az 1–4 számok; él köti össze az oszlopot a benne még nem szereplő számokkal. A narancs élek teljes párosítást alkotnak, amely a harmadik sort adja.">
+    <g stroke="currentColor" stroke-width="1.5" fill="none">
+      <rect x="20" y="40" width="160" height="120"/>
+      <line x1="60" y1="40" x2="60" y2="160"/><line x1="100" y1="40" x2="100" y2="160"/><line x1="140" y1="40" x2="140" y2="160"/>
+      <line x1="20" y1="80" x2="180" y2="80"/><line x1="20" y1="120" x2="180" y2="120"/>
+    </g>
+    <rect x="21" y="121" width="158" height="38" fill="var(--orange)" fill-opacity="0.18"/>
+    <g font-size="21" fill="currentColor" text-anchor="middle">
+      <text x="40" y="67">1</text><text x="80" y="66">2</text><text x="120" y="66">3</text><text x="160" y="66">4</text>
+      <text x="40" y="106">2</text><text x="80" y="106">3</text><text x="120" y="106">4</text><text x="160" y="106">1</text>
+    </g>
+    <g font-size="21" fill="var(--orange)" font-weight="bold" text-anchor="middle">
+      <text x="40" y="146">3</text><text x="80" y="146">4</text><text x="120" y="146">1</text><text x="160" y="146">2</text>
+    </g>
+    <g font-size="20" fill="var(--fg-muted)" text-anchor="middle" font-style="italic">
+      <text x="40" y="28">o<tspan font-size="14" dy="4">1</tspan></text><text x="80" y="28">o<tspan font-size="14" dy="4">2</tspan></text><text x="120" y="28">o<tspan font-size="14" dy="4">3</tspan></text><text x="160" y="28">o<tspan font-size="14" dy="4">4</tspan></text>
+    </g>
+    <text x="100" y="190" font-size="18" fill="var(--fg-muted)" text-anchor="middle">új sor =</text><text x="100" y="212" font-size="18" fill="var(--fg-muted)" text-anchor="middle">teljes párosítás</text>
+    <text x="222" y="108" font-size="30" fill="var(--fg-muted)" text-anchor="middle">⇔</text>
+    <g stroke="var(--fg-muted)" stroke-width="1.5">
+      <line x1="270" y1="50" x2="420" y2="170"/><line x1="320" y1="50" x2="270" y2="170"/>
+      <line x1="370" y1="50" x2="320" y2="170"/><line x1="420" y1="50" x2="370" y2="170"/>
+    </g>
+    <g stroke="var(--orange)" stroke-width="4.5">
+      <line x1="270" y1="50" x2="370" y2="170"/><line x1="320" y1="50" x2="420" y2="170"/>
+      <line x1="370" y1="50" x2="270" y2="170"/><line x1="420" y1="50" x2="320" y2="170"/>
+    </g>
+    <g fill="var(--blue)"><circle cx="270" cy="50" r="8"/><circle cx="320" cy="50" r="8"/><circle cx="370" cy="50" r="8"/><circle cx="420" cy="50" r="8"/></g>
+    <g fill="var(--green)"><circle cx="270" cy="170" r="8"/><circle cx="320" cy="170" r="8"/><circle cx="370" cy="170" r="8"/><circle cx="420" cy="170" r="8"/></g>
+    <g font-size="21" fill="currentColor" text-anchor="middle" font-style="italic">
+      <text x="270" y="32">o<tspan font-size="14" dy="4">1</tspan></text><text x="320" y="32">o<tspan font-size="14" dy="4">2</tspan></text><text x="370" y="32">o<tspan font-size="14" dy="4">3</tspan></text><text x="420" y="32">o<tspan font-size="14" dy="4">4</tspan></text>
+    </g>
+    <g font-size="21" fill="currentColor" text-anchor="middle">
+      <text x="270" y="202">1</text><text x="320" y="202">2</text><text x="370" y="202">3</text><text x="420" y="202">4</text>
+    </g>
+  </svg>
+  <figcaption>A $2 \times 4$-es latin téglalap gráfja: az $o_1$ oszlopból a $3$ és a $4$ hiányzik, $o_2$-ből az $1$ és a $4$, és így tovább. A gráf $2$-reguláris (egyetlen $8$ hosszú kör), két teljes párosítása van; a narancs színű a $3, 4, 1, 2$ harmadik sort adja.</figcaption>
+</figure>
+
+<div class="box warn">
+  <p><strong>Részlegesen kitöltött négyzet nem mindig egészíthető ki.</strong> A tétel lényegesen használja, hogy <em>teljes sorok</em> vannak kitöltve – ettől lesz a gráf reguláris. Ha például egy $2 \times 2$-es táblázat bal felső mezőjébe $1$-et, jobb alsó mezőjébe $2$-t írunk, a jobb felső mezőbe sem $1$ (sor), sem $2$ (oszlop) nem kerülhet. Általában is: ha az első sor $n - 1$ mezőjébe $1, 2, \ldots, n - 1$ kerül, a második sor utolsó mezőjébe pedig $n$, akkor az első sor utolsó mezője kitölthetetlen.</p>
+</div>
+
+<div class="box history">
+  <p><strong>Evans sejtése.</strong> Trevor Evans 1960-ban azt sejtette, hogy ha egy $n \times n$-es táblázat legfeljebb $n - 1$ mezője van kitöltve (ütközés nélkül), akkor a kitöltés mindig befejezhető latin négyzetté; a fenti példák mutatják, hogy $n$ mező már kevés lehet. A sejtést Bohdan Smetaniuk bizonyította be 1981-ben (tőle függetlenül Andersen és Hilton is). Herbert Ryser 1951-ben azt is megmutatta, hogy egy bal felső sarokba írt $r \times s$-es „latin téglalap” pontosan akkor egészíthető ki $n \times n$-es latin négyzetté, ha minden szám legalább $r + s - n$-szer szerepel benne.</p>
+</div>
+
+<h2>König tétele: párosítás és lefogás</h2>
+<p>A bástyás kérdéshez egy új fogalom kell. Ha egy párosításnál nagyobbat nem találunk, hogyan bizonyíthatjuk, hogy nincs is? A Hall-feltételt sértő $S$ halmaz egy lehetséges tanú; König tétele egy szimmetrikusabbat ad.</p>
+<div class="box def" data-title="lefogó csúcshalmaz">
+  <p>Egy $G$ gráf csúcsainak egy $C$ halmaza <strong>lefogó</strong>, ha minden élnek legalább az egyik végpontja $C$-ben van. A legkisebb lefogó csúcshalmaz mérete $\tau(G)$ (ejtsd: tau).</p>
+</div>
+<p><strong>Egyszerű becslés:</strong> $\nu(G) \le \tau(G)$ minden gráfban. Egy $M$ párosítás minden élét le kell fognia egy $C$-beli csúcsnak, és mivel az $M$-élek páronként diszjunktak, ezek a csúcsok különbözők: $|C| \ge |M|$. A háromszögben $\nu = 1$, de $\tau = 2$, tehát általában lehet szigorú az egyenlőtlenség. Páros gráfban viszont nem:</p>
+
+<div class="box thm" data-title="König-tétel – König Dénes, Egerváry Jenő, 1931">
+  <p>Páros gráfban a legnagyobb párosítás mérete egyenlő a legkisebb lefogó csúcshalmaz méretével: $\nu(G) = \tau(G)$.</p>
+</div>
+<div class="box proof">
+  <p>A $\nu \le \tau$ irányt láttuk. Legyen $C$ egy legkisebb lefogó csúcshalmaz, $C_A = C \cap A$ és $C_B = C \cap B$. Megmutatjuk, hogy $C_A$ párosítható $B \setminus C_B$-be, $C_B$ pedig $A \setminus C_A$-ba.</p>
+  <p>Tekintsük a $C_A$ és $B \setminus C_B$ közötti élek $H$ gráfját. Ha a Hall-feltétel sérülne, azaz valamely $S \subseteq C_A$-ra $T = N(S) \cap (B \setminus C_B)$ kevesebb elemű volna, mint $S$, akkor a
+  $$C' = (C \setminus S) \cup T$$
+  halmaz kisebb volna $C$-nél. De $C'$ is lefogó: egy $ab$ él, ahol $a \in S$, vagy $b \in C_B \subseteq C'$ miatt, vagy $b \in T \subseteq C'$ miatt le van fogva; az $S$-re nem illeszkedő éleket pedig ugyanaz a csúcs fogja le, mint $C$-ben, és az nem $S$-beli. Ez ellentmond $C$ minimalitásának. Tehát $H$-ban van $C_A$-t fedő $M_A$ párosítás. Ugyanígy van $C_B$-t fedő $M_B$ párosítás a $C_B$ és $A \setminus C_A$ közötti élekből.</p>
+  <p>$M_A$ csúcsai $C_A$-ban és $B \setminus C_B$-ben, $M_B$ csúcsai $C_B$-ben és $A \setminus C_A$-ban vannak – ezek diszjunktak, így $M_A \cup M_B$ párosítás, mérete $|C_A| + |C_B| = \tau$. Tehát $\nu \ge \tau$.</p>
+</div>
+
+<div class="box note">
+  <p><strong>A Hall-tanú és a lefogó halmaz ugyanaz.</strong> Ha $S \subseteq A$, akkor $(A \setminus S) \cup N(S)$ lefogó halmaz (egy él vagy $A \setminus S$-ből indul, vagy $S$-ből, és akkor a másik végpontja $N(S)$-ben van), mérete $|A| - (|S| - |N(S)|)$. Fordítva, egy $C$ lefogó halmazból az $S = A \setminus C$ halmazra $N(S) \subseteq C \cap B$. König tétele és a hiányos Hall-tétel tehát ugyanannak az állításnak két megfogalmazása, és mindkettő következik a Hall-tételből (és viszont).</p>
+</div>
+
+<p><strong>Táblázatos alak.</strong> Egy táblázat sorai és oszlopai legyenek a két osztály, a megjelölt (vagy $1$-essel kitöltött) mezők az élek. Párosítás = ütésmentes bástyák a megjelölt mezőkön; lefogó csúcshalmaz = sorok és oszlopok, amelyek együtt minden megjelölt mezőt tartalmaznak. Ezek közös neve <strong>vonal</strong>.</p>
+<div class="box cor" data-title="König–Egerváry, táblázatos alak">
+  <p>Egy táblázat megjelölt mezőire tehető ütésmentes bástyák legnagyobb száma egyenlő azoknak a vonalaknak (soroknak és oszlopoknak) a legkisebb számával, amelyek együtt minden megjelölt mezőt lefednek.</p>
+</div>
+
+<figure class="svg small">
+  <svg viewBox="0 0 270 245" role="img" aria-label="5-ször 5-ös táblázat, a megjelölt mezőkben 1-es. Az első két sor és a harmadik oszlop sárgán kiemelve: ez a három vonal minden 1-est lefed. Három bekarikázott 1-es (az első sor első, a második sor második és a harmadik sor harmadik mezője) ütésmentes bástyákat jelöl.">
+    <rect x="50" y="35" width="180" height="72" fill="var(--yellow)" fill-opacity="0.35"/>
+    <rect x="122" y="35" width="36" height="180" fill="var(--yellow)" fill-opacity="0.35"/>
+    <g stroke="currentColor" stroke-width="1.2" fill="none">
+      <rect x="50" y="35" width="180" height="180"/>
+      <line x1="86" y1="35" x2="86" y2="215"/><line x1="122" y1="35" x2="122" y2="215"/><line x1="158" y1="35" x2="158" y2="215"/><line x1="194" y1="35" x2="194" y2="215"/>
+      <line x1="50" y1="71" x2="230" y2="71"/><line x1="50" y1="107" x2="230" y2="107"/><line x1="50" y1="143" x2="230" y2="143"/><line x1="50" y1="179" x2="230" y2="179"/>
+    </g>
+    <g font-size="17" fill="currentColor" text-anchor="middle">
+      <text x="68" y="59">1</text><text x="140" y="59">1</text><text x="176" y="59">1</text>
+      <text x="104" y="95">1</text><text x="176" y="95">1</text><text x="212" y="95">1</text>
+      <text x="140" y="131">1</text><text x="140" y="167">1</text><text x="140" y="203">1</text>
+    </g>
+    <g fill="none" stroke="var(--red)" stroke-width="2.5">
+      <circle cx="68" cy="53" r="13"/><circle cx="104" cy="89" r="13"/><circle cx="140" cy="125" r="13"/>
+    </g>
+    <g font-size="13" fill="var(--fg-muted)" text-anchor="middle">
+      <text x="68" y="26">1.</text><text x="104" y="26">2.</text><text x="140" y="26">3.</text><text x="176" y="26">4.</text><text x="212" y="26">5.</text>
+      <text x="32" y="58">1.</text><text x="32" y="94">2.</text><text x="32" y="130">3.</text><text x="32" y="166">4.</text><text x="32" y="202">5.</text>
+    </g>
+    <text x="140" y="238" font-size="13" fill="var(--fg-muted)" text-anchor="middle">ν = τ = 3</text>
+  </svg>
+  <figcaption>Három ütésmentes bástya (piros karikák) és három vonal (sárga: az 1. és a 2. sor, valamint a 3. oszlop), amely minden $1$-est lefed. A vonalak bizonyítják, hogy $4$ bástya nem fér el: minden bástya más vonalon áll.</figcaption>
+</figure>
+
+<div class="box history">
+  <p><strong>Magyar gyökerek.</strong> König Dénes (magyarosan Kőnig Dénes, 1884–1944) 1916-ban bizonyította a reguláris páros gráfok felbontásáról és az élszínezésről szóló tételt, 1931-ben pedig a $\nu = \tau$ egyenlőséget; ugyanabban az évben Egerváry Jenő egy súlyozott általánosítást is közölt. 1936-ban megjelent könyve volt az első gráfelméleti monográfia. Philip Hall 1935-ben a halmazos alakot (különböző reprezentánsok) bizonyította. Harold Kuhn 1955-ben a két magyar matematikus eredményére építve adott hatékony eljárást a súlyozott hozzárendelési feladatra, és ezt tiszteletükre <strong>magyar módszernek</strong> nevezte el.</p>
+</div>
+
+<h2>Kidolgozott példák: klasszikus alkalmazások</h2>
+
+<div class="box example" data-title="két felosztás közös reprezentánsai – klasszikus">
+  <p><strong>Feladat.</strong> Egy $n \times n$-es tábla $n^2$ mezőjét kétféleképpen is felosztottuk $n$ darab, egyenként $n$ mezős részre: egy „piros” és egy „kék” felosztással. Bizonyítsuk be, hogy kiválasztható $n$ mező úgy, hogy minden piros és minden kék rész pontosan egy kiválasztott mezőt tartalmazzon!</p>
+  <p><strong>Hogyan jöhetünk rá?</strong> Minden piros részhez egy kék részt kell rendelnünk, kölcsönösen egyértelműen, úgy, hogy a kettőnek legyen közös mezője – és akkor abból a közös mezőből választunk. Ez teljes párosítás a „piros részek – kék részek” páros gráfban. A Hall-feltétel területszámolással (itt: mezők számolásával) igazolható.</p>
+  <p><strong>Megoldás.</strong> Legyenek a piros részek $P_1, \ldots, P_n$, a kékek $Q_1, \ldots, Q_n$, és $P_i$ legyen szomszédos $Q_j$-vel, ha van közös mezőjük. Legyen $S$ a piros részek tetszőleges halmaza. Az $S$-beli részek összesen $n|S|$ mezőt tartalmaznak. Ezek mindegyike valamelyik kék részben van, és az csak $N(S)$-beli lehet, hiszen van közös mezője egy $S$-beli piros résszel. Az $N(S)$-beli kék részeknek összesen $n|N(S)|$ mezőjük van, így $n|N(S)| \ge n|S|$, azaz $|N(S)| \ge |S|$.</p>
+  <p>A Hall-tétel szerint van teljes párosítás: egy $\sigma$ permutáció, amelyre $P_i$ és $Q_{\sigma(i)}$ minden $i$-re metszi egymást. Válasszunk egy $c_i$ mezőt $P_i \cap Q_{\sigma(i)}$-ből. A $c_i$ mezők különbözők, mert különböző (diszjunkt) piros részekben vannak; a $P_i$ rész a kiválasztottak közül csak $c_i$-t tartalmazza, és mivel $\sigma$ bijekció, minden kék rész is pontosan egyet.</p>
+  <p><strong>Megjegyzés.</strong> Ugyanez a gondolat működik, ha egy $n$ egység területű sokszöget osztunk fel kétféleképpen $n$ darab egységnyi területű részre (ez a kazahsztáni olimpia 2003-as feladata, lásd a Feladatok között). Két dologra azonban figyelni kell. A szomszédságot itt úgy definiáljuk, hogy $P_i$ és $Q_j$ közös része <em>pozitív területű</em>, és a Hall-feltételhez a mezők száma helyett a területet számoljuk. A kiválasztott pontot pedig a $P_i \cap Q_{\sigma(i)}$ közös rész belsejéből, minden rész határán kívül vesszük. Ha csak „van közös pontjuk” volna a szomszédság, a párosítás adhatna olyan párt, amely csak egy határszakaszban vagy egy pontban érintkezik, és egy határpont több részhez is tartozhat.</p>
+</div>
+
+<figure class="svg small">
+  <svg viewBox="0 0 240 240" role="img" aria-label="4-szer 4-es tábla. A piros felosztás négy 2-szer 2-es negyed (vastag vonalak). A kék felosztás négy tetromino, a mezőkben számokkal jelölve: 1, 2, 3, 4. Négy bekarikázott mező: a bal felső (1-es rész), a jobb felső (2-es rész), a bal oldali oszlop harmadik mezője (3-as rész) és a harmadik sor harmadik mezője (4-es rész).">
+    <g fill-opacity="0.3">
+      <rect x="20" y="20" width="150" height="50" fill="var(--blue)"/><rect x="120" y="70" width="50" height="50" fill="var(--blue)"/>
+      <rect x="170" y="20" width="50" height="200" fill="var(--green)"/>
+      <rect x="20" y="70" width="100" height="50" fill="var(--orange)"/><rect x="20" y="120" width="50" height="100" fill="var(--orange)"/>
+      <rect x="70" y="120" width="100" height="100" fill="var(--purple)"/>
+    </g>
+    <g stroke="var(--fg-muted)" stroke-width="1">
+      <line x1="70" y1="20" x2="70" y2="220"/><line x1="170" y1="20" x2="170" y2="220"/>
+      <line x1="20" y1="70" x2="220" y2="70"/><line x1="20" y1="170" x2="220" y2="170"/>
+    </g>
+    <g stroke="var(--red)" stroke-width="4" fill="none">
+      <rect x="20" y="20" width="200" height="200"/><line x1="120" y1="20" x2="120" y2="220"/><line x1="20" y1="120" x2="220" y2="120"/>
+    </g>
+    <g font-size="16" fill="currentColor" text-anchor="middle">
+      <text x="45" y="51">1</text><text x="95" y="51">1</text><text x="145" y="51">1</text><text x="195" y="51">2</text>
+      <text x="45" y="101">3</text><text x="95" y="101">3</text><text x="145" y="101">1</text><text x="195" y="101">2</text>
+      <text x="45" y="151">3</text><text x="95" y="151">4</text><text x="145" y="151">4</text><text x="195" y="151">2</text>
+      <text x="45" y="201">3</text><text x="95" y="201">4</text><text x="145" y="201">4</text><text x="195" y="201">2</text>
+    </g>
+    <g fill="none" stroke="currentColor" stroke-width="2.5">
+      <circle cx="45" cy="45" r="15"/><circle cx="195" cy="45" r="15"/><circle cx="45" cy="145" r="15"/><circle cx="145" cy="145" r="15"/>
+    </g>
+  </svg>
+  <figcaption>$n = 4$: a piros felosztás a négy negyed (vastag piros vonalak), a kék felosztás négy alakzat (a mezőkben a sorszámuk, színnel is jelölve). A négy bekarikázott mező minden negyedben és minden alakzatban pontosan egyszer szerepel.</figcaption>
+</figure>
+
+<div class="box example" data-title="Fitch Cheney kártyatrükkje">
+  <p><strong>Feladat.</strong> Egy bűvésztrükkben a néző egy $N$ lapos pakliból (minden lap különböző) kiválaszt $n$ lapot, és átadja a bűvész segédjének. A segéd ezek közül egyet elrejt, a többi $n - 1$ lapot valamilyen sorrendben, képpel felfelé egy sorba teszi. Ezután belép a bűvész, és a sorból kitalálja az elrejtett lapot. Előre egyeztetett stratégiával mely $N$ értékekre lehetséges ez (bármit is választ a néző)?</p>
+  <p><strong>Hogyan jöhetünk rá?</strong> A stratégia egy hozzárendelés: minden $n$ lapos „kézhez” egy kitett sorozatot rendelünk, amely a kéz lapjaiból áll. A bűvész csak akkor tud dekódolni, ha különböző kezekhez különböző sorozat tartozik. Ez egy párosítás, amely a kezeket fedi! A gráf ráadásul mindkét oldalon reguláris.</p>
+  <p><strong>Megoldás.</strong> Legyen $A$ az $n$ elemű lapkészletek (kezek) halmaza, $B$ a különböző lapokból álló, $n - 1$ hosszú sorozatoké. A $H \in A$ kéz és az $s \in B$ sorozat szomszédos, ha $s$ minden lapja $H$-ban van. Egy stratégia pontosan egy $A$-t fedő párosítás: a segéd a $H$ kézhez a párját, $s$-et teszi ki, a bűvész pedig $s$-ből visszakeresi $H$-t (az egyetlen kezet, amelynek $s$ a párja), és megnevezi $H$ azon lapját, amely nincs $s$-ben.</p>
+  <p>A fokok: egy $H$ kézhez $n \cdot (n-1)! = n!$ sorozat tartozik (melyik lapot rejtjük el, és milyen sorrendben tesszük ki a többit). Egy $s$ sorozathoz $N - (n - 1)$ kéz tartozik (az elrejtett lap bármelyik, $s$-ben nem szereplő lap lehet). Tehát $d(H) = n!$ és $d(s) = N - n + 1$ minden csúcsra.</p>
+  <ul>
+    <li><em>Ha $N - n + 1 \le n!$:</em> minden $A$-beli fok legalább $n!$, minden $B$-beli fok legfeljebb $n!$, így a fokszám-feltétel szerint van $A$-t fedő párosítás – a trükk működik.</li>
+    <li><em>Ha $N - n + 1 \gt n!$:</em> az élek kettős leszámlálása szerint $|A| \cdot n! = |E| = |B| \cdot (N - n + 1)$, így $|A| \gt |B|$, és nincs $A$-t fedő párosítás (a Hall-feltétel már $S = A$-ra sérül).</li>
+  </ul>
+  <p><strong>Válasz:</strong> a trükk pontosan akkor lehetséges, ha $N \le n! + n - 1$. A klasszikus változatban $n = 5$, és $N \le 5! + 4 = 124$, tehát az $52$ lapos francia kártyával bőven működik.</p>
+  <p><strong>Mire figyeljünk?</strong> A Hall-tétel létezést ad, konkrét stratégiát nem. $52$ lapra van egy elegáns explicit stratégia is: az $5$ lap között a skatulya-elv szerint van két azonos színű; ezek értéke a $13$ érték körén legfeljebb $6$ lépésre van egymástól (az egyik irányban). A segéd azt rejti el, amelyik „előrébb” van, a másikat teszi ki elsőnek, a maradék $3$ lap $3! = 6$ sorrendjével pedig (a $52$ lap egy előre rögzített sorrendje alapján) a távolságot ($1$–$6$) kódolja.</p>
+</div>
+
+<div class="box example" data-title="Petersen tétele, 1891">
+  <p><strong>Feladat.</strong> Bizonyítsuk be, hogy minden $2k$-reguláris egyszerű gráf élhalmaza felbontható $k$ darab <strong>2-faktorra</strong>, ahol 2-faktor egy olyan feszítő részgráf, amelyben minden csúcs foka $2$ (azaz csúcsdiszjunkt körök, amelyek együtt minden csúcson átmennek).</p>
+  <p><strong>Hogyan jöhetünk rá?</strong> A gráf nem páros, így a Hall-tétel közvetlenül nem alkalmazható. Páros gráfot kell <em>gyártani</em>. Ha az éleket úgy irányítanánk, hogy minden csúcs ki- és befoka is $k$ legyen, akkor minden csúcsot kettévághatnánk egy „kimenő” és egy „bejövő” példányra – ez $k$-reguláris páros gráf. Az irányítást az Euler-vonal adja.</p>
+  <p><strong>Megoldás.</strong> <em>1. lépés: irányítás.</em> A gráf minden komponense összefüggő, és minden fokszáma páros, így az Euler-tétel szerint <em>minden komponensnek</em> van zárt Euler-vonala. Irányítsuk minden komponens éleit a saját bejárásának irányában. Valahányszor a vonal áthalad egy csúcson, egy élen érkezik és egy másikon távozik (a kiindulópontnál a vonal zártsága miatt az első távozás és az utolsó érkezés is párt alkot), ezért minden csúcsra $d^+(v) = d^-(v) = k$.</p>
+  <p><em>2. lépés: páros gráf.</em> Minden $v$ csúcsnak legyen két példánya, $v^+$ és $v^-$, és minden $u \to v$ irányított élnek feleljen meg egy $u^+v^-$ él. A kapott $H$ páros gráf osztályai $\{v^+\}$ és $\{v^-\}$, és $d_H(v^+) = d^+(v) = k$, $d_H(v^-) = d^-(v) = k$: $H$ $k$-reguláris.</p>
+  <p><em>3. lépés: visszafordítás.</em> $H$-nak van teljes párosítása; ennek $F$ élhalmaza az eredeti gráfban olyan élhalmaz, amelyben minden csúcsból pontosan egy él indul ki és pontosan egy érkezik be. Ez a két él különböző (egyszerű gráfban az $uw$ él csak egy irányban van irányítva, így nem lehet egyszerre $u \to w$ és $w \to u$). Tehát $F$-ben minden csúcs foka $2$: $F$ egy 2-faktor.</p>
+  <p><em>4. lépés: indukció.</em> $F$ elhagyása után a gráf $2(k-1)$-reguláris; $k$ szerinti indukcióval felbomlik $k - 1$ további 2-faktorra.</p>
+  <p><strong>Tanulság.</strong> „Csúcs kettévágása be- és kimenő példányra” – ez a fogás nem páros gráfokból is páros gráfot csinál, és a Hall-tétel így irányított problémákban is használhatóvá válik. (Multigráfra is igaz a tétel, csak ott a 2-faktorban két párhuzamos élből álló „$2$ hosszú kör” is lehet.)</p>
+</div>
+
+<div class="box example" data-title="pozitív elemek ütésmentes helyeken – Birkhoff, 1946">
+  <p><strong>Feladat.</strong> Egy $n \times n$-es táblázat elemei nemnegatív valós számok, és minden sor- és oszlopösszeg $1$. Bizonyítsuk be, hogy van $n$ pozitív elem, amelyek közül semelyik kettő nincs ugyanabban a sorban vagy oszlopban!</p>
+  <p><strong>Megoldás.</strong> Legyen a sor $i$ és az oszlop $j$ szomszédos, ha $a_{ij} \gt 0$. Teljes párosítást keresünk. Legyen $S$ sorok tetszőleges halmaza. Ezekben az elemek összege $|S|$. Az $S$-beli sorok pozitív elemei mind $N(S)$-beli oszlopokban vannak, a többi elemük $0$, ezért
+  $$\begin{aligned} |S| &= \sum_{i \in S} \sum_{j \in N(S)} a_{ij} \\ &\le \sum_{j \in N(S)} \sum_{i=1}^{n} a_{ij} = |N(S)|, \end{aligned}$$
+  hiszen a jobb oldalon az $N(S)$-beli oszlopok <em>teljes</em> összegét vesszük, az pedig oszloponként $1$. A Hall-tétel szerint van teljes párosítás, és ez $n$ ütésmentes helyen álló pozitív elemet ad.</p>
+  <p><strong>Tanulság.</strong> Itt a „lapok száma” helyett súlyokat számolunk kétféleképpen: a sorok szerinti és az oszlopok szerinti összegzés összehasonlítása a kettős leszámlálás folytonos változata. A Birkhoff–Neumann-tételről szóló feladatban ebből a teljes felbontást is levezetjük.</p>
+</div>
+
+<h2>Versenyfeladatok</h2>
+<p>Az alábbi két feladatban nincs „kész” reguláris gráf. A fokszám-feltétel nem alkalmazható, így a Hall-feltételt közvetlenül kell igazolni, egy tetszőleges $S$ halmazra. Mindkét esetben indirekt érvelünk: ha $|N(S)| \lt |S|$ volna, ebből egy olyan szereplő adódik, amelynek a létezése ütközik a feltételekkel.</p>
+
+<div class="box example" data-title="minden napról egy győztes – Putnam 2012, B3">
+  <p><strong>Feladat.</strong> $2n$ csapat körmérkőzéses tornát játszik $2n - 1$ napon át. Minden nap minden csapat pontosan egy mérkőzést játszik (naponta tehát $n$ mérkőzés van), döntetlen nincs, és a torna végére bármely két csapat pontosan egyszer játszott egymással. Kiválasztható-e mindig minden napról egy-egy aznapi győztes úgy, hogy egyetlen csapatot se válasszunk ki egynél többször?</p>
+  <p><strong>Hogyan jöhetünk rá?</strong> A napokhoz kell különböző csapatokat rendelni: ez egy párosítás, amely a napokat fedi. Legyen $A$ a napok, $B$ a csapatok halmaza, és a $d$ nap legyen szomszédos a $t$ csapattal, ha $t$ a $d$ napon nyert. Egy nap foka $n$, egy csapat foka viszont $0$ és $2n - 1$ között bármi lehet, így a fokszám-feltétel nem segít. A Hall-feltételhez azt kell megmutatni, hogy bármely $k$ napon együtt legalább $k$ különböző csapat nyert. Ha ez nem így van, akkor sok csapat egyszer sem nyert ezeken a napokon, és egy ilyen csapat <em>legyőzőit</em> érdemes megszámolni.</p>
+  <p><strong>Megoldás.</strong> Legyen $S$ a napok egy $k$ elemű halmaza ($1 \le k \le 2n - 1$), és tegyük fel, hogy $|N(S)| \le k - 1$. Mivel $k - 1 \lt 2n$, van olyan $t$ csapat, amely nincs $N(S)$-ben, vagyis az $S$ egyik napján sem nyert. A $t$ minden nap játszik, így az $S$ mind a $k$ napján kikapott. A $k$ ellenfele páronként különböző, mert $t$ mindenkivel csak egyszer játszik, és mindegyikük az adott napon nyert, tehát $N(S)$-ben van. Így $|N(S)| \ge k$, ellentmondás.</p>
+  <p>A Hall-feltétel tehát teljesül, és a Hall-tétel szerint van a napokat fedő párosítás: minden naphoz egy aznapi győztes tartozik, és ezek különbözők. A válasz: <strong>igen</strong>, mindig kiválasztható.</p>
+  <p><strong>Mire figyeljünk?</strong> A „tanú” itt nem egy halmaz, hanem egyetlen csapat: aki az $S$ minden napján kikapott. Az érvelés a körmérkőzés két tulajdonságát használja: minden csapat minden nap játszik (ezért kap ki $t$ mind a $k$ napon), és két csapat csak egyszer találkozik (ezért különbözők a legyőzői).</p>
+</div>
+
+<div class="box example" data-title="ajándékosztás – Baltic Way 2013/6">
+  <p><strong>Feladat.</strong> A Mikulásnak legalább $n$ ajándéka van $n$ gyerek számára. Az $i$-edik gyerek ($i = 1, 2, \ldots, n$) az ajándékok közül $x_i \gt 0$ darabnak örülne. Tudjuk, hogy
+  $$\frac{1}{x_1} + \frac{1}{x_2} + \cdots + \frac{1}{x_n} \le 1.$$
+  Bizonyítsuk be, hogy a Mikulás minden gyereknek adhat egy-egy különböző ajándékot, aminek az örül!</p>
+  <p><strong>Hogyan jöhetünk rá?</strong> A gyerekek az $A$, az ajándékok a $B$ osztály, él köti össze a gyereket azokkal az ajándékokkal, amelyeknek örülne; így $d(i) = x_i$. Egy $A$-t fedő párosítás kell. Ha egy $S$ csoportnak kevés közös ajándéka van, akkor a csoport <em>minden</em> tagjának kevés a lehetősége, és ez a reciprokok összegét megnöveli.</p>
+  <p><strong>Megoldás.</strong> Legyen $S$ a gyerekek egy $k$ elemű halmaza, és tegyük fel, hogy $|N(S)| \le k - 1$. Ha $k = 1$, ez $x_i = 0$-t jelentené, ami kizárt. Ha $k \ge 2$, akkor minden $i \in S$ gyerekre $x_i = |N(i)| \le |N(S)| \le k - 1$, így
+  $$\sum_{i=1}^{n} \frac{1}{x_i} \ge \sum_{i \in S} \frac{1}{x_i} \ge k \cdot \frac{1}{k - 1} \gt 1,$$
+  ellentmondás. A Hall-feltétel teljesül, tehát van $A$-t fedő párosítás: minden gyerek kap egy ajándékot, aminek örül, és mindenki különbözőt.</p>
+  <p><strong>Másik út.</strong> A hivatalos megoldás mohó: rendezzük a gyerekeket úgy, hogy $x_1 \le x_2 \le \cdots \le x_n$, és ebben a sorrendben mindenki választ a megmaradt ajándékok közül. Ha a $k$-adik gyerek elakad, akkor előtte csak $k - 1$ ajándék fogyott el, tehát $x_k \le k - 1$, és így $x_1, \ldots, x_k \le k - 1$ – ugyanaz a becslés, mint fent. Itt a mohó eljárás azért működik, mert a „legszűkebb” gyerekek választanak először; általában (ahogy a lecke elején láttuk) a mohó eljárás nem ad legnagyobb párosítást, ezért biztosabb a Hall-tételre hivatkozni.</p>
+</div>
+
+<h2>Hogyan írjuk le?</h2>
+<div class="box method" data-title="teljes pontot érő Hall-érvelés">
+  <ol>
+    <li><strong>Nevezd meg a páros gráfot pontosan:</strong> mi az $A$, mi a $B$, és mikor van él. Ha párhuzamos élek kellenek (kártyák, órák), mondd ki, hogy multigráfról van szó; a Hall-tétel és a reguláris páros gráfokról szóló tétel erre is érvényes (a bizonyítások változtatás nélkül működnek).</li>
+    <li><strong>Mondd ki, mit jelent a párosítás a feladat nyelvén,</strong> és miért elég: „egy $A$-t fedő párosítás éppen egy megfelelő hozzárendelés, mert…”.</li>
+    <li><strong>A Hall-feltételt tetszőleges $S \subseteq A$-ra bizonyítsd,</strong> ne példákon. Írd ki a kettős leszámlálás két oldalát: „az $S$-re illeszkedő élek száma legalább …, és legfeljebb …”.</li>
+    <li><strong>Kritikus halmaznál ellenőrizd mindkét részt.</strong> Ha saját indukciót írsz, a $G_2$-re vonatkozó Hall-feltételhez a $T \cup S_0$ halmazt kell használni; ezt nem lehet „hasonlóan” mondattal elintézni.</li>
+    <li><strong>Fordítsd vissza a párosítást:</strong> a végén írd le, hogy a kapott párosításból hogyan lesz a kívánt objektum, és ellenőrizd a feltételeket (különbözőség, „pontosan egy”).</li>
+    <li><strong>„Nem lehet” típusú állításhoz adj tanút:</strong> egy Hall-feltételt sértő $S$ halmazt vagy egy $\nu$-nél nem nagyobb lefogó halmazt. A Hall- és a König-tételre (és a reguláris páros gráfokról szóló tételre) a versenyen név szerint hivatkozhatsz, de a feltételeik teljesülését mindig igazolnod kell.</li>
+  </ol>
+</div>
+
+<h2>Gyakori hibák</h2>
+<div class="box warn">
+  <p><strong>Csak az egyelemű halmazokat nézni.</strong> Az, hogy minden $A$-beli csúcsnak van szomszédja (vagy minden csúcs foka nagy), nem elég: ha $a_1, a_2, a_3$ mindegyike a $b_1, b_2$ csúcsokkal szomszédos, mindegyiknek két szomszédja van, de $S = \{a_1, a_2, a_3\}$-ra $|N(S)| = 2 \lt 3$.</p>
+</div>
+<div class="box warn">
+  <p><strong>Teljes párosítás és $A$-t fedő párosítás összekeverése.</strong> A Hall-feltétel az $A$-t fedő párosításra vonatkozik. Teljes párosításhoz ezen felül $|A| = |B|$ is kell. A reguláris esetben ezt a fokok összeszámlálása adja – ezt a mondatot a dolgozatból nem szabad kihagyni.</p>
+</div>
+<div class="box warn">
+  <p><strong>Nem páros gráfra alkalmazni.</strong> A Hall-tétel és König tétele páros gráfokról szól. A háromszögben $\nu = 1 \lt 2 = \tau$, és a $2$-reguláris háromszögnek nincs teljes párosítása. Ha a feladat gráfja nem páros, először páros gráfot kell építeni (mint Petersen tételénél).</p>
+</div>
+<div class="box warn">
+  <p><strong>Mohó párosítás.</strong> Egy tartalmazásra maximális párosítás nem feltétlenül legnagyobb; abból, hogy egy mohó eljárás elakad, semmi sem következik. A lehetetlenséghez tanú (sértő $S$ vagy kis lefogó halmaz) kell.</p>
+</div>
+<div class="box warn">
+  <p><strong>A felbontásnál a regularitást elfelejteni.</strong> A „vegyünk egy teljes párosítást, hagyjuk el, és ismételjük” érvelés csak azért működik, mert a maradék gráf újra reguláris. Egy nem reguláris páros gráfban a maradék gráfnak már nem feltétlenül van teljes párosítása – ezért kell a König-féle beágyazás reguláris gráfba.</p>
+</div>
+
+<details class="more"><summary>Kitekintés: javító utak és Tutte tétele</summary>
+  <p><strong>Javító út.</strong> Legyen $M$ egy párosítás. Egy út <strong>alternáló</strong>, ha élei felváltva nincsenek, illetve vannak $M$-ben, és <strong>javító</strong>, ha alternáló, és mindkét végpontját $M$ nem fedi. Egy javító út mentén az $M$-beli és a nem $M$-beli éleket felcserélve eggyel nagyobb párosítást kapunk. Berge tétele (1957) szerint egy párosítás pontosan akkor legnagyobb, ha nincs javító út – ez tetszőleges gráfban igaz. Páros gráfban a javító utakat könnyű keresni: a pár nélküli $A$-beli csúcsokból indulva felváltva nem $M$-beli és $M$-beli éleken haladunk. Ha nem találunk javító utat, akkor az elért csúcsokból éppen egy König-féle lefogó halmaz olvasható ki (a nem elért $A$-beli és az elért $B$-beli csúcsok). Az interaktív ábra is így számol.</p>
+  <p><strong>Tutte tétele (1947).</strong> Tetszőleges $G$ gráfnak pontosan akkor van teljes párosítása, ha bármely $U$ csúcshalmazt elhagyva a megmaradó gráf páratlan csúcsszámú komponenseinek száma legfeljebb $|U|$. A szükségesség itt is könnyű (minden páratlan komponensből legalább egy csúcsnak $U$-beli párja kell), az elégségesség nehezebb. Ebből következik például Petersen másik tétele: minden híd nélküli $3$-reguláris gráfnak van teljes párosítása.</p>
+</details>
+
+<h2>Feladatok</h2>
+
+<div class="exercise" data-difficulty="1">
+  <p>Hány teljes párosítása van a $K_{5,5}$ teljes páros gráfnak? Általában: hány teljes párosítása van $K_{n,n}$-nek?</p>
+  <div class="check" data-answer="120"></div>
+  <details class="solution"><p>Egy teljes párosítás az $A = \{a_1, \ldots, a_n\}$ minden eleméhez egy-egy $B$-beli csúcsot rendel kölcsönösen egyértelműen, és $K_{n,n}$-ben minden ilyen hozzárendelés éleken halad. Ezek száma az $n$ elemű $B$ permutációinak száma: $n!$. Az $a_1$ párja $n$-féle lehet, $a_2$-é $n - 1$-féle, és így tovább. $n = 5$-re $5! = 120$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="1">
+  <p>Hány teljes párosítása van a kocka gráfjának ($8$ csúcs, $12$ él)?</p>
+  <div class="check" data-answer="9"></div>
+  <details class="hint"><p>Legyen az alsó lap $ABCD$, a felső $EFGH$ (rendre fölöttük). Osztályozd a párosításokat aszerint, hány függőleges élt ($AE$, $BF$, $CG$, $DH$) tartalmaznak!</p></details>
+  <details class="solution"><p>Az alsó lap csúcsai közül azok, amelyek nem függőleges éllel kapnak párt, az alsó lapon belül párosodnak, így számuk páros; ezért a függőleges élek száma páros: $0$, $2$ vagy $4$.</p>
+  <ul>
+    <li><strong>$4$ függőleges él:</strong> $1$ párosítás.</li>
+    <li><strong>$0$ függőleges él:</strong> az alsó és a felső négyszöget külön kell párosítani; egy $4$ hosszú körnek $2$ teljes párosítása van, így $2 \cdot 2 = 4$ párosítás.</li>
+    <li><strong>$2$ függőleges él:</strong> a két függőleges él alsó végpontjain kívüli két alsó csúcsnak szomszédosnak kell lennie (és akkor felettük a két felső csúcs is az). Így a két függőleges él alsó végpontjai is szomszédosak: ez az alsó négyszög $4$ élének egyike, mindegyik pontosan egy párosítást ad. Ha a két végpont átellenes ($A$ és $C$), akkor $B$ és $D$ nem szomszédos – nincs párosítás. Összesen $4$.</li>
+  </ul>
+  <p>Összesen $1 + 4 + 4 = 9$ teljes párosítás van.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="1">
+  <p>Melyik gráfnak van teljes párosítása? (Több helyes válasz is lehet.)</p>
+  <ul class="mc">
+    <li data-correct>a $4$ csúcsú út</li>
+    <li>$K_{1,3}$ (egy csúcs három szomszéddal)</li>
+    <li data-correct>a $6$ hosszú kör</li>
+    <li>$K_{2,4}$</li>
+    <li data-correct>a $2 \times 3$-as tábla mezőinek gráfja (él: oldalban szomszédos mezők)</li>
+    <li>a $3 \times 3$-as tábla mezőinek gráfja</li>
+  </ul>
+  <details class="solution"><p>A $4$ csúcsú úton az első és a harmadik él jó. $K_{1,3}$: a három levél szomszédsága egyetlen csúcs, $|N(S)| = 1 \lt 3$. A $6$ hosszú körön minden második él. $K_{2,4}$: a négyelemű osztály szomszédsága kételemű, sérül a Hall-feltétel. A $2 \times 3$-as tábla három függőleges dominóval lefedhető, és egy dominólefedés pontosan egy teljes párosítás a mezők gráfjában. A $3 \times 3$-as táblának $9$ mezője van, páratlan számú csúcsot nem lehet párokba osztani.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="1">
+  <p>Hét diák ($1$–$7$) jelentkezik hét feladatra ($a$–$g$); mindenki csak a listáján szereplő feladatot vállalja, és minden feladatot legfeljebb egy diák kaphat. A listák:
+  $1\colon \{a, b\}$, $2\colon \{b, c\}$, $3\colon \{a, c\}$, $4\colon \{a, b, c\}$, $5\colon \{c, d, e, f, g\}$, $6\colon \{d\}$, $7\colon \{d\}$. Legfeljebb hány diák kaphat feladatot?</p>
+  <div class="check" data-answer="5"></div>
+  <details class="hint"><p>Keress olyan diákcsoportot, amelynek listái együtt kevés feladatot tartalmaznak!</p></details>
+  <details class="solution"><p><strong>Becslés.</strong> Az $S_1 = \{1, 2, 3, 4\}$ diákok listáin csak $a$, $b$, $c$ szerepel, így közülük legfeljebb $3$ kaphat feladatot; a $\{6, 7\}$ diákok csak $d$-t vállalják, közülük legfeljebb $1$. Tehát legalább $1 + 1 = 2$ diák feladat nélkül marad: a hiányos Hall-tétel nyelvén $S = \{1, 2, 3, 4, 6, 7\}$-re $|S| - |N(S)| = 6 - 4 = 2$.</p>
+  <p><strong>Példa.</strong> $1 \to a$, $2 \to b$, $3 \to c$, $6 \to d$, $5 \to e$: öt diák kap feladatot. A válasz $5$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Egy $4 \times 4$-es latin téglalap első két sora $1, 2, 3, 4$ és $2, 1, 4, 3$. Hányféleképpen egészíthető ki latin négyzetté? (Hasonlítsd össze a leckében szereplő $1, 2, 3, 4$ / $2, 3, 4, 1$ téglalappal!)</p>
+  <div class="check" data-answer="4"></div>
+  <details class="solution"><p>A harmadik sorhoz tartozó gráfban az $1.$ és a $2.$ oszlopból a $3$ és a $4$ hiányzik, a $3.$ és a $4.$ oszlopból az $1$ és a $2$. A gráf két diszjunkt $4$ hosszú körből áll ($o_1, 3, o_2, 4$ és $o_3, 1, o_4, 2$), mindkettőnek $2$ teljes párosítása van, így a harmadik sor $2 \cdot 2 = 4$-féle lehet. Ha a harmadik sor megvan, a negyedik egyértelmű: minden oszlopba az egyetlen ott még hiányzó szám kerül (és ez a tétel szerint valóban latin négyzetet ad, hiszen a gráf ekkor $1$-reguláris). Tehát $4$ kiegészítés van.</p>
+  <p>Az $1, 2, 3, 4$ / $2, 3, 4, 1$ téglalap gráfja egyetlen $8$ hosszú kör, annak csak $2$ teljes párosítása van, így ott csak $2$ kiegészítés létezik. Ugyanannyi kitöltött mező, más szerkezet – más szám.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="bizonyítás">
+  <p>Az $A$, $B$ osztályú <strong>egyszerű</strong> (párhuzamos élek nélküli) páros gráfban $|A| = |B| = n$, és minden csúcsnak legalább $\frac n2$ szomszédja van. Bizonyítsd be, hogy van teljes párosítás!</p>
+  <details class="hint"><p>Válaszd szét a $|S| \le \frac n2$ és a $|S| \gt \frac n2$ esetet. A második esetben egy $B$-beli csúcs elkerülheti-e $S$-et?</p></details>
+  <details class="solution"><p>A Hall-feltételt igazoljuk; legyen $\emptyset \ne S \subseteq A$. (Egyszerű gráfban a fok a szomszédok száma; multigráfban, ahol a fok a párhuzamos éleket is számolja, „minden fok legalább $\frac n2$” mellett az állítás hamis: $n = 4$-re ha $a_1, a_2, a_3$ mindegyike kettős éllel csak $b_1$-hez kapcsolódik, akkor $S = \{a_1, a_2, a_3\}$-ra $N(S) = \{b_1\}$.)</p>
+  <p>Ha $|S| \le \frac n2$: bármely $a \in S$-re $|N(S)| \ge |N(a)| \ge \frac n2 \ge |S|$.</p>
+  <p>Ha $|S| \gt \frac n2$: legyen $b \in B$ tetszőleges. A $b$-nek legalább $\frac n2$ szomszédja van $A$-ban, az $A \setminus S$ halmaznak viszont kevesebb mint $\frac n2$ eleme van, így $b$ valamelyik szomszédja $S$-ben van. Tehát $N(S) = B$, és $|N(S)| = n \ge |S|$.</p>
+  <p>A Hall-tétel szerint van $A$-t fedő párosítás, és $|A| = |B|$ miatt ez teljes. (A korlát éles: ha $n$ páros, a két, egyenként $K_{n/2 - 1,\, n/2 + 1}$ és $K_{n/2 + 1,\, n/2 - 1}$ alakú darabból álló gráfban minden fok legalább $\frac n2 - 1$, és nincs teljes párosítás.)</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="bizonyítás">
+  <p>Egy páros gráfban $|N(S)| \ge 2|S|$ minden $S \subseteq A$ esetén. Bizonyítsd be, hogy minden $a \in A$ csúcshoz kiválasztható két szomszédja úgy, hogy a kiválasztott $2|A|$ darab $B$-beli csúcs mind különböző legyen!</p>
+  <details class="hint"><p>„Klónozd” az $A$ csúcsait!</p></details>
+  <details class="solution"><p>Készítsünk új gráfot: minden $a \in A$ helyett vegyünk két példányt, $a'$-t és $a''$-t, mindkettőt $a$ összes szomszédjával összekötve. Legyen $S^*$ az új első osztály egy részhalmaza, és $S$ azoknak az eredeti csúcsoknak a halmaza, amelyeknek legalább egy példánya $S^*$-ban van. Ekkor $|S^*| \le 2|S|$, és $S^*$ szomszédsága $N(S)$, így
+  $$|N(S^*)| = |N(S)| \ge 2|S| \ge |S^*|.$$
+  Az új gráf teljesíti a Hall-feltételt, így van az első osztályt fedő párosítás. Az $a'$ és $a''$ párja két különböző szomszédja $a$-nak, és a párosítás miatt az összes kiválasztott csúcs különböző. (A feltétel nyilván szükséges is.) Ugyanígy: $|N(S)| \ge k|S|$ esetén mindenki $k$ saját szomszédot kaphat.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Legalább hány mezőt kell megjelölni egy $8 \times 8$-as táblán ahhoz, hogy a megjelölés módjától függetlenül biztosan el lehessen helyezni $5$ ütésmentes bástyát megjelölt mezőkön?</p>
+  <div class="check" data-answer="33"></div>
+  <details class="hint"><p>König tétele szerint, ha nincs $5$ ütésmentes bástya, akkor $4$ vonal lefedi az összes megjelölt mezőt.</p></details>
+  <details class="solution"><p><strong>$33$ elég.</strong> Ha a megjelölt mezőkön legfeljebb $4$ ütésmentes bástya fér el, akkor a sorok–oszlopok páros gráfjában $\nu \le 4$, König tétele szerint $\tau \le 4$: legfeljebb $4$ vonal (sor vagy oszlop) együtt tartalmaz minden megjelölt mezőt. Egy vonalon $8$ mező van, így legfeljebb $32$ mező lehet megjelölve. Tehát $33$ megjelölt mező esetén mindig van $5$ ütésmentes bástya.</p>
+  <p><strong>$32$ nem elég.</strong> Jelöljük meg az első négy sor összes mezőjét. Ütésmentes bástyák különböző sorokban állnak, így legfeljebb $4$ fér el.</p>
+  <p>A válasz $33$. Általában $n \times n$-es táblán $k$ ütésmentes bástyához $(k-1)n + 1$ megjelölt mező kell és elég.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="bizonyítás">
+  <p>Két iskola $n$–$n$ fős sakkcsapata úgy mérkőzik, hogy mindenki pontosan egyszer játszik a másik csapat minden tagjával, $n$ fordulóban, és minden fordulóban mindenki egy partit játszik. Az első $r$ fordulót ($r \lt n$) a szervezők rögtönözve osztották be (ügyelve arra, hogy senki ne játsszon kétszer ugyanazzal). Bizonyítsd be, hogy a hátralévő párosítások mindig beoszthatók a maradék $n - r$ fordulóba!</p>
+  <details class="solution"><p>Legyen a két osztály a két csapat, és fusson él két játékos között, ha <em>még nem</em> játszottak egymással. Az első $r$ fordulóban mindenki $r$ partit játszott, mindig más-más ellenféllel, így minden játékosnak pontosan $n - r$ még le nem játszott partija van: a gráf $(n - r)$-reguláris páros gráf. A felbontási tétel szerint élei $n - r$ teljes párosításra bomlanak; mindegyik egy-egy forduló (mindenki pontosan egy partit játszik benne), és együtt pontosan a hátralévő partikat tartalmazzák.</p>
+  <p><strong>Kapcsolat a latin négyzetekkel:</strong> ha az $x$ és $y$ játékos partijának fordulószámát az $(x, y)$ mezőbe írjuk, a teljes beosztás éppen egy $n \times n$-es latin négyzet. Az első $r$ forduló egy olyan táblázat, amelyben csak az $1, \ldots, r$ számok szerepelnek, mindegyik minden sorban és minden oszlopban pontosan egyszer. Az állítás tehát az, hogy egy ilyen részleges kitöltés mindig befejezhető latin négyzetté – a latin téglalap-tétel rokona, ugyanazzal a reguláris gráfos bizonyítással.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="bizonyítás">
+  <p>(Frobenius–König-tétel.) Egy $n \times n$-es táblázat elemei $0$ és $1$. Bizonyítsd be, hogy pontosan akkor <em>nincs</em> $n$ darab $1$-es, amelyek közül semelyik kettő nincs egy sorban vagy oszlopban, ha van $a$ sor és $b$ oszlop, $a + b = n + 1$, amelyek kereszteződéseiben mind a $0$ áll!</p>
+  <details class="hint"><p>Egy sértő $S$ sorhalmaz és az $N(S)$-en kívüli oszlopok…</p></details>
+  <details class="solution"><p>Tekintsük a sorok–oszlopok páros gráfot, él az $1$-esek helyén; $n$ „ütésmentes” $1$-es = teljes párosítás.</p>
+  <p><strong>Ha van ilyen nullás rész,</strong> akkor az $a$ sor $1$-esei a maradék $n - b = a - 1$ oszlopban vannak: $|N(S)| \le a - 1 \lt a = |S|$, a Hall-feltétel sérül, nincs teljes párosítás.</p>
+  <p><strong>Ha nincs teljes párosítás,</strong> a Hall-tétel szerint van olyan $S$ sorhalmaz, amelyre $|N(S)| \le |S| - 1$. Legyen $a = |S|$, és vegyük az $N(S)$-en kívüli oszlopokat; ezek száma $n - |N(S)| \ge n - a + 1$. Az $S$-beli sorok és ezen oszlopok kereszteződésében csupa $0$ áll (az $S$-beli sorok $1$-esei mind $N(S)$-ben vannak). Ezek közül pontosan $b = n + 1 - a$ oszlopot megtartva ($0 \le b \le n - |N(S)|$) a kívánt $a + b = n + 1$ méretű nullás részt kapjuk.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="bizonyítás">
+  <p>Bizonyítsd be, hogy minden $4$-reguláris egyszerű gráf élei kiszínezhetők pirossal és kékkel úgy, hogy minden csúcsnál pontosan $2$ piros és $2$ kék él legyen! Általánosítsd $2k$-reguláris gráfokra!</p>
+  <details class="solution"><p>Petersen tétele (lásd a kidolgozott példát) szerint egy $4$-reguláris gráf élhalmaza felbomlik két 2-faktorra, $F_1$-re és $F_2$-re. Színezzük $F_1$ éleit pirosra, $F_2$ éleit kékre. Mivel $F_1$-ben és $F_2$-ben is minden csúcs foka $2$, minden csúcsnál $2$ piros és $2$ kék él van.</p>
+  <p>Általában egy $2k$-reguláris gráf $k$ darab 2-faktorra bomlik, így élei $k$ színnel színezhetők úgy, hogy minden csúcsnál minden színből pontosan $2$ él legyen.</p>
+  <p><strong>Második megoldás a $4$-reguláris esetre.</strong> Egy $V_c$ csúcshalmazú komponens élszáma $\frac{4|V_c|}{2} = 2|V_c|$, ami páros. Színezzük a komponens zárt Euler-vonalának éleit felváltva pirosra és kékre. Minden áthaladásnál egy piros és egy kék él találkozik, és a kiindulópontnál az első és az utolsó él is különböző színű, mert az élszám páros. Így minden csúcsnál $2$ piros és $2$ kék él van.</p>
+  <p><strong>Megjegyzés.</strong> Ez a gondolat nem általánosít. Egyrészt csak két színt ad; másrészt $2k$-reguláris gráfban páratlan $k$ esetén a komponens élszáma, $k|V_c|$, páratlan lehet, és ekkor a kiindulópontnál valóban két azonos színű él találkozik. Sőt $6$-reguláris gráfban nem is mindig lehet minden csúcsnál $3$ piros és $3$ kék él: a $K_7$-ben a piros élek egy $7$ csúcsú $3$-reguláris gráfot alkotnának, ilyen pedig nincs, mert a fokszámösszeg, $21$, páratlan. A 2-faktorokra bontás viszont minden $2k$-ra működik.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>A Fitch Cheney-trükk egy változatában a néző $3$ lapot választ, a segéd egyet elrejt, a másik kettőt sorba teszi, de mindkét lapot elhelyezheti állítva vagy fektetve is (a lap képe mindig látszik). Legfeljebb hány lapos pakli esetén létezik a bűvésznek és a segédnek biztos stratégiája?</p>
+  <div class="check" data-answer="26"></div>
+  <details class="hint"><p>Számold meg újra a két oldal fokait!</p></details>
+  <details class="solution"><p>Legyen $A$ a $3$ lapos kezek, $B$ a kitehető elrendezések halmaza: két különböző lap sorrendben, mindegyik állítva vagy fektetve. A $H$ kéz és az $s$ elrendezés szomszédos, ha $s$ lapjai $H$-ban vannak. Egy stratégia egy $A$-t fedő párosítás (a bűvész $s$-ből visszakeresi a kezet).</p>
+  <p>Fokok: $d(H) = 3 \cdot 2! \cdot 2^2 = 24$ (melyik lapot rejtjük el, a másik kettő sorrendje, és a két lap állása); $d(s) = N - 2$ (az elrejtett lap bármelyik másik lap lehet).</p>
+  <p>Ha $N - 2 \le 24$, a fokszám-feltétel szerint van $A$-t fedő párosítás. Ha $N - 2 \gt 24$, akkor $|A| \cdot 24 = |E| = |B| \cdot (N - 2)$ miatt $|A| \gt |B|$, és nincs ilyen párosítás. Tehát a stratégia pontosan akkor létezik, ha $N \le 26$; a válasz $26$. (Általában $n$ lapra és két állásra: $N \le n! \cdot 2^{n-1} + n - 1$.)</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="Kazahsztán 2003">
+  <p>Két egybevágó, $2003$ területű, négyzet alakú papírlap mindegyikét felvágtuk $2003$ darab, egyenként $1$ területű sokszögre (a két felosztás különböző lehet), majd a két lapot pontosan egymásra fektettük. Bizonyítsd be, hogy a két réteg átszúrható $2003$ tűvel úgy, hogy mind a $4006$ sokszögön átmenjen egy tű!</p>
+  <details class="hint"><p>Kövesd a „két felosztás közös reprezentánsai” példát, de figyelj a kidolgozott példa utáni megjegyzésre: mikor legyen két sokszög szomszédos, és hová szúrjuk a tűt?</p></details>
+  <details class="solution"><p>Jelölje az alsó lap sokszögeit $P_1, \ldots, P_{2003}$, a felsőét $Q_1, \ldots, Q_{2003}$, és $T(X)$ az $X$ alakzat területét. Egy felosztás két sokszögének legfeljebb határpontjai közösek. Legyen $P_i$ és $Q_j$ szomszédos, ha a közös részük pozitív területű.</p>
+  <p><strong>A Hall-feltétel.</strong> Legyen $S$ az alsó sokszögek egy halmaza, $U$ az egyesítésük; ekkor $T(U) = |S|$. Az $U$ minden pontja benne van valamelyik $Q_j$-ben. Ha $Q_j \notin N(S)$, akkor $Q_j$ minden $S$-beli sokszöggel nulla területű részben metsződik, így $T(U \cap Q_j) = 0$. Ezért
+  $$\begin{aligned} |S| = T(U) &\le \sum_{Q_j \in N(S)} T(U \cap Q_j) \\ &\le \sum_{Q_j \in N(S)} T(Q_j) = |N(S)|. \end{aligned}$$</p>
+  <p><strong>A tűk.</strong> A Hall-tétel szerint van teljes párosítás: egy $\sigma$ permutáció, amelyre $P_i \cap Q_{\sigma(i)}$ minden $i$-re pozitív területű. A $4006$ sokszög határa véges sok szakaszból áll, ezek együttes területe $0$. Így minden $P_i \cap Q_{\sigma(i)}$-nek van olyan pontja, amely egyik sokszög határán sincs rajta; ide szúrjuk az $i$-edik tűt. Ez a pont $P_i$ és $Q_{\sigma(i)}$ belsejében van, más sokszögben pedig nincs, hiszen egy felosztás sokszögeinek csak határpontjai közösek. Az $i$-edik tű tehát pontosan $P_i$-t és $Q_{\sigma(i)}$-t szúrja át, és mivel $\sigma$ bijekció, minden sokszögön pontosan egy tű megy át.</p>
+  <p><strong>Miért kell a pozitív terület?</strong> Ha a szomszédság csak „van közös pontjuk” volna, a párosítás összeköthetne két olyan sokszöget is, amelyek csak egy határszakaszban érintkeznek. Az oda szúrt tű több sokszöget is átszúrhat, és akkor $2003$ tű már nem feltétlenül elég mind a $4006$-hoz.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="Kanada 2006/3">
+  <p>Egy $m$ sorból és $n$ oszlopból álló táblázat elemei nemnegatív valós számok, és minden sorban és minden oszlopban van pozitív elem. Ha egy sor és egy oszlop kereszteződésében pozitív elem áll, akkor a sor elemeinek összege egyenlő az oszlop elemeinek összegével. Bizonyítsd be, hogy $m = n$!</p>
+  <details class="hint"><p>Oszd el minden elemet a saját sorának összegével! Mik lesznek az új táblázat sor- és oszlopösszegei?</p></details>
+  <details class="hint"><p>Az első ötlet, a „sorok–oszlopok páros gráf, él a pozitív elemeknél, és $\sum_{i \in S} r_i \le \sum_{j \in N(S)} c_j$” becslés egymagában nem elég: a jobb oldalon ugyanaz a sorösszeg többször is szerepelhet.</p></details>
+  <details class="solution"><p>Jelölje $a_{ij}$ az elemeket, $r_i$ az $i$-edik sor, $c_j$ a $j$-edik oszlop összegét; ezek mind pozitívak. Legyen $b_{ij} = \frac{a_{ij}}{r_i}$. Ha $a_{ij} \gt 0$, akkor $r_i = c_j$, így $b_{ij} = \frac{a_{ij}}{c_j}$; ha $a_{ij} = 0$, akkor is $b_{ij} = 0 = \frac{a_{ij}}{c_j}$. Ezért
+  $$\sum_{j=1}^{n} b_{ij} = \frac{r_i}{r_i} = 1, \qquad \sum_{i=1}^{m} b_{ij} = \frac{c_j}{c_j} = 1.$$
+  Az új táblázatban tehát minden sor- és oszlopösszeg $1$.</p>
+  <p><strong>Hall-tétellel.</strong> Legyen a sor $i$ és az oszlop $j$ szomszédos, ha $a_{ij} \gt 0$ (azaz $b_{ij} \gt 0$). Ugyanúgy, mint a Birkhoff-példában, egy tetszőleges $S$ sorhalmazra
+  $$\begin{aligned} |S| &= \sum_{i \in S} \sum_{j \in N(S)} b_{ij} \\ &\le \sum_{j \in N(S)} \sum_{i=1}^{m} b_{ij} = |N(S)|. \end{aligned}$$
+  Van tehát a sorokat fedő párosítás, ez a sorokat injektíven az oszlopokba képezi: $m \le n$. Ugyanez az érv az oszlopokra $n \le m$-et adja, így $m = n$.</p>
+  <p><strong>Rövidebben.</strong> A $b_{ij}$ elemek összege soronként számolva $m$, oszloponként számolva $n$, tehát $m = n$. A Hall-tétel ennél többet ad: a sorok és az oszlopok úgy párosíthatók, hogy minden pár kereszteződésében pozitív elem álljon, vagyis minden sor egy vele egyenlő összegű oszlophoz tartozzon. A kulcs mindkét úton a <em>normálás</em>: a súlyok megválasztása, amellyel a kettős leszámlálás működik.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="bizonyítás">
+  <p>(Birkhoff–Neumann-tétel.) Egy $n \times n$-es táblázat elemei nemnegatív valós számok, és minden sor- és oszlopösszeg $1$. Bizonyítsd be, hogy a táblázat felírható
+  $$c_1 P_1 + c_2 P_2 + \cdots + c_m P_m$$
+  alakban, ahol $P_1, \ldots, P_m$ bástyatáblázatok, $c_1, \ldots, c_m$ pozitív számok, és $c_1 + \cdots + c_m = 1$!</p>
+  <details class="hint"><p>Indukció a pozitív elemek száma szerint; használd a kidolgozott Birkhoff-példát!</p></details>
+  <details class="solution"><p>Indukció a táblázat pozitív elemeinek $p$ számára. Mivel minden sorban van pozitív elem, $p \ge n$.</p>
+  <p>Legyen $T$ ilyen táblázat. A kidolgozott példa szerint van egy $P$ bástyatáblázat, amelynek $1$-esei helyén $T$ elemei mind pozitívak. Legyen $c$ ezen $n$ elem közül a legkisebb; $0 \lt c \le 1$.</p>
+  <p><strong>Ha $c = 1$:</strong> ekkor minden sorban van egy $1$-es elem, és a sorösszeg $1$ miatt a sor többi eleme $0$. Tehát $T = P$, és kész ($m = 1$, $c_1 = 1$). Ez az eset fedi le $p = n$-et is: ha $p = n$, minden sorban pontosan egy pozitív elem van, ez a sorösszeg miatt $1$, így $c = 1$.</p>
+  <p><strong>Ha $c \lt 1$:</strong> legyen
+  $$T' = \frac{1}{1 - c}\,(T - cP).$$
+  $T'$ elemei nemnegatívak ($P$ helyein $T$ eleme legalább $c$), minden sor- és oszlopösszege $\frac{1 - c}{1 - c} = 1$, és kevesebb pozitív eleme van, mint $T$-nek (ahol $T$ eleme éppen $c$ volt, ott $0$ lett, új pozitív elem pedig nem keletkezett). Az indukciós feltevés szerint $T' = \sum_i c'_i P'_i$, $c'_i \gt 0$, $\sum_i c'_i = 1$. Ekkor
+  $$T = cP + \sum_i (1 - c)\,c'_i\, P'_i,$$
+  az együtthatók pozitívak, és összegük $c + (1 - c) \cdot 1 = 1$.</p>
+  <p><strong>Megjegyzés.</strong> Legyen $T$ egész elemű, $k$ sor- és oszlopösszegű táblázat, és alkalmazzuk az eljárást $\frac1k T$-re. Az első lépésben $c = \frac jk$ valamilyen $1 \le j \le k$ egésszel, és ha $j \lt k$, akkor $T' = \frac{1}{k - j}\,(T - jP)$, ahol $T - jP$ egész elemű, $k - j$ sor- és oszlopösszegű. Ha (indukcióval) a $T'$ felbontásának együtthatói $\frac{1}{k-j}$ többszörösei, akkor $T$ felbontásában a $(1 - c)\,c'_i = \frac{k-j}{k}\, c'_i$ együtthatók $\frac1k$ többszörösei. Minden együttható tehát $\frac lk$ alakú; ha a $P_i$ bástyatáblázatot $l$-szer írjuk le, összesen $k$ bástyatáblázat összegeként kapjuk $T$-t – ez éppen a leckében tárgyalt felbontás. (Az együtthatók nem feltétlenül mind $\frac1k$-k: egy bástyatáblázat többször is előfordulhat.) Az eljárás legfeljebb $p - n + 1$ lépésben véget ér, így $m \le n^2 - n + 1$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="bizonyítás">
+  <p>Legyen $G$ páros multigráf $\Delta \ge 1$ maximális fokszámmal.</p>
+  <ol type="a">
+    <li>Bizonyítsd be, hogy van olyan párosítás, amely $G$ összes $\Delta$ fokú csúcsát fedi!</li>
+    <li>Vezesd le ebből újra König élszínezési tételét, beágyazás nélkül!</li>
+  </ol>
+  <details class="hint"><p>a) Először keress egy $M_A$ párosítást, amely az $A$-beli $\Delta$ fokú csúcsokat fedi, és egy $M_B$-t a $B$-beliekhez. Milyen komponensekből áll $M_A \cup M_B$?</p></details>
+  <details class="solution"><p><strong>a)</strong> Legyen $X$ az $A$-beli, $Y$ a $B$-beli $\Delta$ fokú csúcsok halmaza. Az $X$ és $B$ közötti élek gráfjában az $X$-beli fokok $\Delta$-k, a $B$-beliek legfeljebb $\Delta$-k, így a fokszám-feltétel szerint van $X$-et fedő $M_A$ párosítás. Ugyanígy van $Y$-t fedő $M_B$ párosítás.</p>
+  <p>Tekintsük az $M_A$ és az $M_B$ éleiből álló gráfot (egy közös élt kétszer, két párhuzamos élként véve). Minden csúcs foka legfeljebb $2$, és a $2$ fokú csúcsnál egy $M_A$- és egy $M_B$-él találkozik. A komponensek tehát felváltva $M_A$- és $M_B$-élekből álló utak és (páros hosszú) körök, illetve izolált csúcsok. Minden komponensből vegyük vagy az összes $M_A$-élt, vagy az összes $M_B$-élt, az alábbiak szerint; az így kapott $M$ párosítás, mert a komponensek csúcsdiszjunktak.</p>
+  <ul>
+    <li><em>Kör:</em> az $M_A$-élei a kör minden csúcsát fedik.</li>
+    <li><em>Páratlan sok élű út:</em> az első és az utolsó él azonos fajtájú; vegyük ezt a fajtát, ez az út minden csúcsát fedi.</li>
+    <li><em>Páros sok élű út:</em> a két végpont ugyanabban az osztályban van, az első és az utolsó él különböző fajtájú. Ha a végpontok $A$-ban vannak, vegyük az $M_A$-éleket: csak az a végpont marad fedetlen, amelyre $M_B$-él illeszkedik; erre $M_A$-él nem illeszkedik, így nincs $X$-ben, tehát nem $\Delta$ fokú. Ha a végpontok $B$-ben vannak, szimmetrikusan az $M_B$-éleket vesszük.</li>
+    <li><em>Izolált csúcs:</em> sem $M_A$, sem $M_B$ nem fedi, így nem $\Delta$ fokú.</li>
+  </ul>
+  <p>Minden $X$-beli csúcsot $M_A$ fed, tehát egy nem izolált komponensben van, és ugyanez igaz $Y$-ra. A fenti választás egy komponensben csak $X \cup Y$-on kívüli csúcsot hagy fedetlenül, így $M$ minden $\Delta$ fokú csúcsot fed.</p>
+  <p><strong>b)</strong> Indukció $\Delta$ szerint; $\Delta = 1$-re maga az élhalmaz párosítás. Az a) szerinti $M$ párosítást elhagyva minden $\Delta$ fokú csúcs foka eggyel csökken, a többié legfeljebb $\Delta - 1$ marad, így $G - M$ maximális foka $\Delta - 1$ (vagy $G - M$ üres). Az indukciós feltevés szerint $G - M$ élei $\Delta - 1$ színnel jól színezhetők; $M$ élei kapják a $\Delta$-adik színt.</p></details>
+</div>
+
+
+<h2>Összefoglalás</h2>
+<div class="box summary">
+  <ul>
+    <li><strong>Párosítás:</strong> közös végpont nélküli élek; teljes, ha minden csúcsot fed. $\nu(G)$ a legnagyobb méret; a tartalmazásra maximális párosítás nem feltétlenül legnagyobb.</li>
+    <li><strong>Hall-tétel:</strong> páros gráfban pontosan akkor van $A$-t fedő párosítás, ha $|N(S)| \ge |S|$ minden $S \subseteq A$-ra. A szükségesség triviális; az elégségesség indukció, a döntő eset a <strong>kritikus halmaz</strong> ($|N(S_0)| = |S_0|$), amely két kisebb feladatra vágja a gráfot. Hiányos alak: $\nu = |A| - \max_S(|S| - |N(S)|)$.</li>
+    <li><strong>Kettős leszámlálás:</strong> ha az $A$-beli fokok legalább $k$, a $B$-beliek legfeljebb $k$, van $A$-t fedő párosítás. Így minden <strong>$k$-reguláris páros (multi)gráfnak van teljes párosítása</strong>, sőt élei $k$ teljes párosításra bomlanak; minden páros gráf élei $\Delta$ színnel jól színezhetők (König).</li>
+    <li><strong>Alkalmazások:</strong> kártyák kupacokból és oszlopokon belüli átrendezése, órarend, nemnegatív egész táblázatok felbontása bástyatáblázatokra, <strong>latin téglalapok kiegészítése</strong> (a hiányzó számok gráfja $(n-r)$-reguláris), Fitch Cheney trükkje, Petersen 2-faktor-tétele (Euler-irányítás + csúcskettévágás). Versenyfeladatokban a Hall-feltételt gyakran indirekt igazoljuk: egy sértő $S$-ből egy „tanú” (Putnam 2012, B3: a mindig vesztes csapat) vagy a feltételbe ütköző becslés (Baltic Way 2013/6) adódik; súlyozott változatban előbb normálunk (Kanada 2006/3).</li>
+    <li><strong>König-tétel:</strong> páros gráfban $\nu = \tau$ (legnagyobb párosítás = legkisebb lefogó csúcshalmaz); táblázatban: ütésmentes bástyák maximuma = a megjelölt mezőket lefedő vonalak minimuma. Általános gráfban csak $\nu \le \tau$.</li>
+    <li><strong>Írásban:</strong> pontos gráfmodell, a Hall-feltétel tetszőleges $S$-re, a párosítás visszafordítása a feladat nyelvére, lehetetlenséghez tanú.</li>
+  </ul>
+</div>
+
+</main>
+</body>
+</html>

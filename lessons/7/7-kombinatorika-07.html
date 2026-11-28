@@ -1,0 +1,714 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Folyamatok és algoritmusok</title>
+<link rel="stylesheet" href="../../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../vendor/jsxgraph/jsxgraph.css">
+<link rel="stylesheet" href="../../assets/css/main.css">
+<script defer src="../../vendor/katex/katex.min.js"></script>
+<script defer src="../../vendor/katex/contrib/auto-render.min.js"></script>
+<script defer src="../../vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../../curriculum/curriculum.js"></script>
+<script defer src="../../assets/js/app.js"></script>
+</head>
+<body data-lesson="7-kombinatorika-07">
+<main class="lesson">
+
+<h1>Folyamatok és algoritmusok</h1>
+<p class="lead">Egy lépésenként változó rendszerről az olimpián három kérdést szoktak feltenni: véget ér-e, mi lesz a vége (és függ-e ez a választásainktól), illetve előállítható-e egy kívánt állapot. Ebben a leckében mindháromra eszközt adunk: monovariánsokat és lexikografikus rendezést a leállásra, a gyémánt-tulajdonságot a sorrendfüggetlenségre, mohó és kisebb lépésekre bontott algoritmusokat a konstrukciókra, végül a skatulya-elvet a ciklikus folyamatokra.</p>
+
+<h2>Miért érdekes?</h2>
+<p>Tegyünk a számegyenes $0$ pontjára $N$ zsetont. Egy lépésben kiválasztunk egy olyan egész pontot, ahol legalább két zseton áll, és onnan egy zsetont a bal, egyet a jobb szomszédos pontra teszünk át. Ezt úgy mondjuk, hogy a pont <strong>tüzel</strong> (az angol szakirodalomban: <em>chip-firing</em>). Ha már sehol sincs két zseton, a folyamat megáll.</p>
+<p>Három kérdés kínálkozik. Mindig megáll-e a folyamat? Ugyanaz lesz-e a végállapot, akárhogyan választjuk is a tüzelő pontokat? És hány lépés kell hozzá? Próbáld ki!</p>
+
+<figure class="geo" data-bbox="-7.7,8.4,7.7,-2.4" data-hint="Kattints egy oszlopra, ahol legalább két zseton áll (pirosak)! A csúszkával a zsetonok számát állíthatod.">
+  <script type="text/geo">
+    const W = b.canvasWidth, narrow = W < 450, fs = narrow ? 12 : 14;
+    const T = {fixed: true, highlight: false, showInfobox: false};
+    const XM = 7, NMAX = 13, DY = 0.5, Y0 = 0.38;
+    let cnt = {}, steps = 0, N = 0;
+    const sl = b.create('slider', [[-7.2, 7.6], [-3.6, 7.6], [1, 8, NMAX]], {snapWidth: 1, withLabel: false, size: narrow ? 6 : 8});
+    b.create('text', [-3.1, 7.6, () => 'N = ' + Math.round(sl.Value())], {...T, anchorY: 'middle', fontSize: fs});
+    b.create('segment', [[-XM - 0.5, 0], [XM + 0.5, 0]], {...T, strokeColor: C.fg, strokeWidth: 2});
+    for (let s = -XM; s <= XM; s++) {
+      b.create('segment', [[s, -0.12], [s, 0.12]], {...T, strokeColor: C.muted, strokeWidth: 1.5});
+      b.create('text', [s, -0.55, String(s).replace('-', '−')], {...T, anchorX: 'middle', anchorY: 'middle', fontSize: fs - 2, strokeColor: C.muted});
+    }
+    const ur = Math.max(3, Math.round(0.2 * b.unitX));
+    const chips = [];
+    for (let i = 0; i < NMAX; i++) chips.push(b.create('point', [0, Y0 + i * DY], {...T, name: '', withLabel: false, size: ur, fillColor: C.blue, strokeColor: C.blue}));
+    const fireable = () => Object.keys(cnt).map(Number).filter((s) => cnt[s] >= 2);
+    const status = () => fireable().length ? 'tüzelések: ' + steps : 'tüzelések: ' + steps + ' · stabil';
+    const st = b.create('text', [0.4, 7.6, status], {...T, anchorY: 'middle', fontSize: fs});
+    const draw = () => {
+      let i = 0;
+      for (let s = -XM; s <= XM; s++) {
+        const c = cnt[s] || 0;
+        for (let k = 0; k < c && i < NMAX; k++, i++) {
+          chips[i].setPosition(JXG.COORDS_BY_USER, [s, Y0 + k * DY]);
+          const col = c >= 2 ? C.red : C.blue;
+          chips[i].setAttribute({visible: true, fillColor: col, strokeColor: col});
+        }
+      }
+      for (; i < NMAX; i++) chips[i].setAttribute({visible: false});
+      st.setAttribute({strokeColor: fireable().length ? C.fg : C.green});
+      b.update();
+    };
+    const reset = () => { N = Math.round(sl.Value()); cnt = {0: N}; steps = 0; draw(); };
+    const fire = (s) => {
+      if ((cnt[s] || 0) < 2) return false;
+      cnt[s] -= 2; cnt[s - 1] = (cnt[s - 1] || 0) + 1; cnt[s + 1] = (cnt[s + 1] || 0) + 1; steps++;
+      return true;
+    };
+    const rnd = () => { const f = fireable(); if (!f.length) return false; return fire(f[Math.floor(Math.random() * f.length)]); };
+    b.on('down', (e) => {
+      const c = b.getUsrCoordsOfMouse(e);
+      if (c[1] < -0.25 || c[1] > 7.0) return;
+      if (fire(Math.round(c[0]))) draw();
+    });
+    sl.on('drag', () => { if (Math.round(sl.Value()) !== N) reset(); });
+    sl.on('up', () => { if (Math.round(sl.Value()) !== N) reset(); });
+    let bxx = -7.4;
+    const btn = (label, fn) => {
+      const e = b.create('button', [bxx, -1.6, label, fn], {fixed: true, fontSize: fs - 1, anchorY: 'middle'});
+      e.rendNodeButton.className = 'btn';
+      const w = e.rendNode.getBoundingClientRect().width || (label.length * 0.62 * fs + 26);
+      bxx += (w + 10) / b.unitX;
+    };
+    btn('Véletlen lépés', () => { rnd(); draw(); });
+    btn('Végig', () => { let g = 0; while (rnd() && g < 5000) g++; draw(); });
+    btn('Újra', reset);
+    reset();
+  </script>
+  <figcaption>Zsetontüzelés a számegyenesen. Piros az a zseton, amelynek a pontjáról tüzelni lehet. Kattints a tüzelő pontokra tetszőleges sorrendben, vagy játssz véletlen lépésekkel! Figyeld meg, hogy ugyanabból a kezdőállásból mindig ugyanaz a végállapot és ugyanannyi tüzelés jön ki.</figcaption>
+</figure>
+
+<p>Néhány kísérlet után erős sejtésünk lesz. A folyamat mindig megáll. A végén minden zseton külön ponton áll, egymás melletti pontokon (páros $N$ esetén egyetlen lyukkal, a $0$ pontban). És a lépések száma is mindig ugyanannyi. Ezt kísérletezéssel nem lehet bebizonyítani, hiszen a választási lehetőségek száma óriási. A lecke egyik célja, hogy mindhárom állítást szigorúan igazoljuk.</p>
+<p>A másik cél ennek a fordítottja. Gyakran nem egy adott folyamatot kell elemezni, hanem nekünk kell olyan <em>algoritmust</em> kitalálni, amely egy kívánt állapotot előállít. Az IMO 2010/5 feladatában például hat dobozból kell elérni, hogy az utolsóban pontosan $2010^{2010^{2010}}$ érme legyen. Ezt csak egy jól megválasztott „makrólépésekből” felépített algoritmus tudja megmutatni. A lecke végére ezek az eszközök lesznek a kezünkben:</p>
+<ul>
+  <li><strong>leállás</strong>: nemnegatív egész monovariáns, lexikografikusan csökkenő számpár, korlátossági segédtétel;</li>
+  <li><strong>sorrendfüggetlenség</strong>: a gyémánt-tulajdonság, és ennek következménye: „vagy mindig véget ér ugyanott, vagy soha”;</li>
+  <li><strong>mohó algoritmus</strong>: tanúsítvánnyal vagy cserés érveléssel bizonyított helyesség;</li>
+  <li><strong>algoritmus mint bizonyítás</strong>: ciklusinvariáns, lépésszám-becslés, kisebb lépésekre bontás;</li>
+  <li><strong>ciklikus folyamatok</strong>: véges sok állapot esetén a skatulya-elv periodicitást ad.</li>
+</ul>
+
+<h2>A folyamatok nyelve</h2>
+<p>Hogy a bizonyítások pontosak legyenek, rögzítsük a szóhasználatot.</p>
+
+<div class="box def" data-title="folyamat, lefutás, végállapot">
+  <p>Egy <strong>folyamatot</strong> az állapotok halmaza és a megengedett <strong>lépések</strong> adnak meg: minden $X$ állapotra megmondjuk, mely $Y$ állapotokba juthatunk belőle egy lépésben. Ezt így jelöljük: $X \to Y$.</p>
+  <p>Egy állapot <strong>végállapot</strong>, ha belőle nincs megengedett lépés. Egy $X_0$ állapotból induló <strong>lefutás</strong> állapotok olyan véges vagy végtelen $X_0 \to X_1 \to X_2 \to \dots$ sorozata, amelyben minden lépés megengedett, és amely nem folytatható tovább: ha véges, akkor az utolsó tagja végállapot. A lefutás <strong>hossza</strong> a lépések száma.</p>
+  <p>A folyamat <strong>determinisztikus</strong>, ha minden nem végállapotból pontosan egy lépés van. Ekkor minden állapotból egyetlen lefutás indul.</p>
+</div>
+
+<p>A versenyfeladatok szinte mindig az alábbi kérdések valamelyikét teszik fel:</p>
+<ol>
+  <li><strong>Leállás.</strong> Igaz-e, hogy minden lefutás véges? (Gyengébb kérdés: van-e véges lefutás?) Ha igen, mekkora lehet a hossza?</li>
+  <li><strong>Végállapot.</strong> Ugyanabban a végállapotban ér-e véget minden lefutás? Mi ez az állapot?</li>
+  <li><strong>Elérhetőség.</strong> Elérhető-e egy adott állapot? Az „igen” válaszhoz konstrukció, vagyis algoritmus kell, a „nem” válaszhoz invariáns vagy félinvariáns.</li>
+  <li><strong>Hosszú távú viselkedés.</strong> Ha a folyamat nem áll meg, mi történik vele? Visszatér-e a kezdőállapotba?</li>
+</ol>
+
+<div class="box note" data-title="az eddigi eszköztár">
+  <p>A <a href="../6/6-kombinatorika-04.html">Haladó invariánsok és potenciálfüggvények</a> leckéből és a korábbi monovariáns-leckékből ezeket használjuk:</p>
+  <ul>
+    <li><strong>invariáns</strong>: egyetlen lépésben sem változik; ha a célállapotban más az értéke, a cél elérhetetlen;</li>
+    <li><strong>monovariáns</strong>: egy irányban változó mennyiség; nemnegatív egész értékű, minden lépésben szigorúan csökkenő mennyiség esetén a folyamat véget ér;</li>
+    <li><strong>potenciál</strong>: valós értékű mennyiség, amely alulról korlátos, és minden lépésben legalább egy rögzített $\delta \gt 0$ értékkel csökken;</li>
+    <li><strong>lexikografikus rendezés</strong>: nemnegatív egészekből álló, rögzített hosszúságú $m$-esek között nincs végtelen, lexikografikusan szigorúan csökkenő sorozat.</li>
+  </ul>
+  <p>Az <a href="../6/6-kombinatorika-06.html">extremális elv</a> pedig azt adja, hogy véges halmazban mindig van legnagyobb vagy legkisebb elem. A ciklikus folyamatoknál ez fog dönteni.</p>
+</div>
+
+<h2>Leállás: monovariáns és lexikografikus csökkenés</h2>
+<p>Kezdjük egy összefoglaló tétellel, amely a leállás három leggyakoribb forrását egy helyre gyűjti.</p>
+
+<div class="box thm" data-title="a leállás három forrása">
+  <p>Legyen adott egy folyamat és egy $X_0$ kezdőállapot.</p>
+  <ol type="a">
+    <li>Ha van olyan nemnegatív egész értékű $\Phi$ mennyiség, amelyet minden lépés legalább $1$-gyel csökkent, akkor minden $X_0$-ból induló lefutás legfeljebb $\Phi(X_0)$ lépésből áll.</li>
+    <li>Ha minden állapothoz nemnegatív egészekből álló, rögzített hosszúságú $(\Phi_1, \dots, \Phi_m)$ $m$-est rendelünk, és ez minden lépésben lexikografikusan szigorúan csökken, akkor minden lefutás véges.</li>
+    <li>Ha az $X_0$-ból elérhető állapotok $H$ halmaza véges, és van olyan (akár valós értékű) $\Phi$ mennyiség, amelyet minden lépés szigorúan növel, akkor minden lefutás legfeljebb $\abs{H} - 1$ lépésből áll, ahol $\abs{H}$ a $H$ elemszáma.</li>
+  </ol>
+</div>
+<div class="box proof">
+  <p>Az a) és a b) a korábbi leckékből ismert. A c) bizonyítása: egy lefutás mentén $\Phi$ szigorúan nő, ezért egyetlen állapot sem fordulhat elő benne kétszer. A lefutás minden tagja $H$-ban van, így legfeljebb $\abs{H}$ tagja, azaz legfeljebb $\abs{H} - 1$ lépése van.</p>
+</div>
+
+<p>Melyiket válasszuk? Ha egy mennyiség minden lépésben javul, az a) a legjobb, mert lépésszám-becslést is ad. Gyakran azonban a „természetes” mennyiség egyes lépésekben nem változik. Ilyenkor ezek a lépések egy <em>második</em> mennyiséget javítanak, és a kettőt egy lexikografikusan rendezett párba tesszük: az első helyre a fontosabbat, a második helyre azt, amelyik csak akkor számít, ha az első nem változott. Ez a b) leggyakoribb alkalmazása.</p>
+
+<div class="box example" data-title="ISL 2012, C1">
+  <p><strong>Feladat.</strong> Egy sorban pozitív egészek állnak. Egy lépésben kiválasztunk két szomszédos számot, $x$-et és a tőle jobbra álló $y$-t, ahol $x \gt y$, és az $(x, y)$ párt vagy az $(y + 1, x)$, vagy az $(x - 1, x)$ párra cseréljük. Bizonyítsuk be, hogy csak véges sok lépést tehetünk!</p>
+  <p><strong>Hogyan jöhetünk rá?</strong> Nézzük meg, mit csinál egy lépés a számok $S$ összegével! Az első fajta lépésnél $S$ pontosan $1$-gyel nő, a másodiknál $(x - 1) - y \ge 0$-val. Az összeg tehát sosem csökken, de nem is mindig nő: ha $y = x - 1$, akkor a második fajta lépés az $(x,\, x - 1)$ párt az $(x - 1,\, x)$ párra cseréli, vagyis a két számot egyszerűen felcseréli. Ilyenkor egy másik mennyiségnek kell javulnia. A csere „rendez”, ezért kézenfekvő jelölt az inverziók száma.</p>
+  <p><strong>A számok korlátosak.</strong> Legyen $n$ a számok darabszáma, $m$ a legkisebb és $M$ a legnagyobb kezdeti szám. Állítjuk, hogy a lépések során minden szám az $\intcc{m}{M}$ intervallumban marad. Ha ez egy lépés előtt igaz, akkor utána is: az új számok $y + 1$, $x$ és $x - 1$, és itt $m \le y \lt y + 1 \le x \le M$, valamint $x - 1 \ge y \ge m$. Ezért mindig $S \le nM$.</p>
+  <p><strong>Az inverziók.</strong> Nevezzük inverziónak az olyan $(i, j)$ helypárt, ahol $i \lt j$, és az $i$-edik helyen nagyobb szám áll, mint a $j$-ediken. Jelölje $I$ az inverziók számát, ez nemnegatív egész. Ha két szomszédos helyen álló, különböző számot felcserélünk, akkor $I$ pontosan $1$-gyel változik. A két helyen álló számok egymáshoz viszonyított sorrendje ugyanis megfordul, egy kívülálló hellyel pedig a két hely együtt ugyanazt a két számot hasonlítja össze, mint előtte, csak a szerepük cserélődik.</p>
+  <p><strong>A monovariáns.</strong> Rendeljük minden állapothoz a $(nM - S,\ I)$ nemnegatív egész számpárt. Ha a lépés növeli $S$-et, akkor a pár első tagja csökken. Ha nem növeli, akkor a fentiek szerint $y = x - 1$, és a lépés az $(x,\, x - 1)$ inverziót megszüntető szomszédos csere: az első tag nem változik, $I$ pedig $1$-gyel csökken. A pár tehát minden lépésben lexikografikusan szigorúan csökken, így a tétel b) része szerint a folyamat véget ér.</p>
+  <p><strong>Lépésszám.</strong> Az $S$ összeg $nm$ és $nM$ között van, és minden növelő lépés legalább $1$-et ad hozzá, így legfeljebb $n(M - m)$ növelő lépés van. Két növelő lépés között (és az első előtt, az utolsó után) csak cserék jönnek, mindegyik csökkenti $I$-t, ezért egy-egy ilyen szakaszban legfeljebb $\frac{n(n-1)}{2}$ csere lehet. Összesen legfeljebb
+  $$\bigl(n(M - m) + 1\bigr)\left(\frac{n(n-1)}{2} + 1\right)$$
+  lépés történhet.</p>
+  <p><strong>Mire figyeljünk?</strong> Az $S$ egyedül nem elég: csak annyit tudunk róla, hogy nem csökken, a cserék pedig a végtelenségig ismétlődhetnének, ha nem volna második koordináta. Az $I$ egyedül sem elég, mert az első fajta lépés növelheti.</p>
+</div>
+
+<p>A második példában a monovariáns kézenfekvő, de nem korlátos magától. Ilyenkor először egy <em>korlátossági segédtételt</em> kell bebizonyítani. Ennek tipikus eszköze az „utolsó esemény” vizsgálata.</p>
+
+<div class="box thm" data-title="a zsetontüzelés véget ér">
+  <p>Ha a számegyenes egész pontjain véges sok zseton áll, akkor a zsetontüzelés minden lefutása véges.</p>
+</div>
+<div class="box proof">
+  <p>Legyen a zsetonok száma $N$, és kezdetben mind az $\intcc{m}{M}$ intervallum egész pontjain álljon.</p>
+  <p><em>1. észrevétel.</em> Ha valamikor egy zseton egy $p \gt M$ ponton áll, akkor minden $s$ pont, amelyre $M \le s \lt p$, korábban már tüzelt. Ugyanis kezdetben az $s$-nél nagyobb pontokon nincs zseton, és ebbe a tartományba zseton csak az $s$ pont tüzelésével kerülhet: egy $t$ pont tüzelése a $t - 1$ és $t + 1$ pontra tesz zsetont, és $t + 1 \gt s \ge t$ csak $t = s$ esetén teljesül.</p>
+  <p><em>2. észrevétel.</em> Ha két szomszédos pont, $s$ és $s + 1$ már mindketten tüzeltek, akkor ettől kezdve mindig legalább az egyikükön áll zseton. Nézzük ugyanis kettejük közül a legutóbbi tüzelést! Ha ez az $s$ tüzelése volt, akkor az $s + 1$ pontra tett egy zsetont, és $s + 1$ azóta nem tüzelt, tehát zsetont sem veszített: ott áll legalább egy zseton. Ha $s + 1$ tüzelt utoljára, ugyanígy $s$-en áll zseton.</p>
+  <p><em>A korlát.</em> Legyen egy adott pillanatban a legjobboldalibb zseton a $p$ pontban, és tegyük fel, hogy $p \gt M$. Az 1. észrevétel szerint az $M, M + 1, \dots, p - 1$ pontok mind tüzeltek már. Ezt a $p - M$ pontot osszuk szomszédos párokba, a $p - 1, p - 2$ párral kezdve. Legalább $\frac{p - M - 1}{2}$ diszjunkt pár van, és a 2. észrevétel szerint mindegyikben áll zseton. A $p$ pontban álló zsetonnal együtt
+  $$\begin{gathered} N \ge \frac{p - M - 1}{2} + 1, \\ \text{azaz}\quad p \le M + 2N - 1. \end{gathered}$$
+  Ugyanígy a legbaloldalibb zseton sem lehet $m - 2N$-nél balrább. Minden zseton tehát mindig a $\intcc{m - 2N}{M + 2N}$ intervallumban van.</p>
+  <p><em>A monovariáns.</em> Legyen $Q$ a zsetonok helyének négyzetösszege (minden zseton a saját helyének négyzetével számít). Ha az $s$ pont tüzel, két zseton az $s$-ről az $s - 1$-re és az $s + 1$-re kerül, ezért $Q$ változása
+  $$(s - 1)^2 + (s + 1)^2 - 2s^2 = 2.$$
+  A $Q$ tehát minden lépésben pontosan $2$-vel nő. A korlát szerint $Q \le N K^2$, ahol $K = \max(\abs{m}, \abs{M}) + 2N$. A $\Phi = NK^2 - Q$ nemnegatív egész, és minden lépésben $2$-vel csökken, így a tétel a) része szerint a lefutás legfeljebb $\frac{NK^2}{2}$ lépésből áll.</p>
+</div>
+
+<p>A bizonyításból egy fontos mellékeredmény is kijön. Mivel $Q$ minden tüzeléskor pontosan $2$-vel nő, egy véget érő lefutás hossza</p>
+$$\frac{Q_{\text{vég}} - Q_{\text{kezdő}}}{2}.$$
+<p>Ha tehát kiderül, hogy a végállapot nem függ a sorrendtől, akkor a lépések száma sem függ tőle. Most ezt fogjuk bebizonyítani.</p>
+
+<div class="box method" data-title="hogyan találjunk monovariánst a leálláshoz?">
+  <ol>
+    <li>Írd fel, mit csinál <em>egy</em> lépés a legegyszerűbb mennyiségekkel: összeg, négyzetösszeg, darabszám, legnagyobb elem, inverziók száma. A tüzelésnél a négyzetösszeg változása konstans, ez a legjobb eset.</li>
+    <li>Ha a mennyiség csak „nem romlik”, keresd meg azokat a lépéseket, amelyekben nem javul, és keress nekik egy második mennyiséget. A kettőből lexikografikus pár lesz.</li>
+    <li>Ha a mennyiség nő, de nem látszik korlátosnak, bizonyíts korlátossági segédtételt. Jól beválik, ha egy mező vagy pont <em>utolsó</em> változását nézzük: ami utána következik, arról sokat tudunk.</li>
+    <li>Mindig ellenőrizd <em>az összes</em> lépésfajtát, és azt is, hogy a mennyiség valóban egész (vagy legalább rögzített $\delta$-val változik).</li>
+  </ol>
+</div>
+
+<h2>Sorrendfüggetlenség: a gyémánt-tulajdonság</h2>
+<p>Miért ugyanaz a végállapot a zsetontüzelésnél? Ha két különböző pont is tüzelhet, akkor az egyik tüzelése nem akadályozza meg a másikat, hiszen a másik pont legfeljebb zsetont kap. Ráadásul a két tüzelés eredménye nem függ a sorrendjüktől. Ez a lokális tulajdonság globális következményekkel jár.</p>
+
+<div class="box def" data-title="gyémánt-tulajdonság">
+  <p>Egy folyamatnak <strong>gyémánt-tulajdonsága</strong> van, ha bármely $X$ állapotra és bármely két lépésre, $X \to Y$ és $X \to Z$, ahol $Y \ne Z$, létezik olyan $W$ állapot, amelyre $Y \to W$ és $Z \to W$, mindkettő <em>egyetlen</em> lépéssel.</p>
+</div>
+
+<figure class="svg">
+  <svg viewBox="0 0 520 200" role="img" aria-label="Bal oldalon a gyémánt: X-ből Y-ba és Z-be, azokból egy-egy lépéssel W-be. Jobb oldalon egy ellenpélda: a és b egymásba léphet, a-ból c, b-ből d végállapot.">
+    <defs><marker id="nyil7k-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
+    <line x1="111.9" y1="36.9" x2="59.4" y2="94.6" stroke="currentColor" stroke-width="1.8" marker-end="url(#nyil7k-a)"/>
+    <line x1="128.1" y1="36.9" x2="180.6" y2="94.6" stroke="currentColor" stroke-width="1.8" marker-end="url(#nyil7k-a)"/>
+    <line x1="58.1" y1="113.9" x2="103.7" y2="164" stroke="var(--accent)" stroke-width="1.8" marker-end="url(#nyil7k-a)" stroke-dasharray="5 4"/>
+    <line x1="181.9" y1="113.9" x2="136.3" y2="164" stroke="var(--accent)" stroke-width="1.8" marker-end="url(#nyil7k-a)" stroke-dasharray="5 4"/>
+    <text x="120" y="34" text-anchor="middle" font-size="22" font-style="italic" fill="currentColor">X</text>
+    <text x="50" y="111" text-anchor="middle" font-size="22" font-style="italic" fill="currentColor">Y</text>
+    <text x="190" y="111" text-anchor="middle" font-size="22" font-style="italic" fill="currentColor">Z</text>
+    <text x="120" y="188" text-anchor="middle" font-size="22" font-style="italic" fill="currentColor">W</text>
+    <line x1="352" y1="43" x2="446" y2="43" stroke="currentColor" stroke-width="1.8" marker-end="url(#nyil7k-a)"/>
+    <line x1="448" y1="57" x2="354" y2="57" stroke="currentColor" stroke-width="1.8" marker-end="url(#nyil7k-a)"/>
+    <line x1="340" y1="62" x2="340" y2="151" stroke="currentColor" stroke-width="1.8" marker-end="url(#nyil7k-a)"/>
+    <line x1="460" y1="62" x2="460" y2="151" stroke="currentColor" stroke-width="1.8" marker-end="url(#nyil7k-a)"/>
+    <text x="340" y="56" text-anchor="middle" font-size="22" font-style="italic" fill="currentColor">a</text>
+    <text x="460" y="56" text-anchor="middle" font-size="22" font-style="italic" fill="currentColor">b</text>
+    <text x="340" y="171" text-anchor="middle" font-size="22" font-style="italic" fill="var(--warn)">c</text>
+    <text x="460" y="171" text-anchor="middle" font-size="22" font-style="italic" fill="var(--warn)">d</text>
+    <line x1="268" y1="15" x2="268" y2="190" stroke="var(--fg-muted)" stroke-width="1" stroke-dasharray="3 4"/>
+  </svg>
+  <figcaption>Balra a gyémánt-tulajdonság: két különböző lépés után egy-egy további lépéssel közös állapotba jutunk. Jobbra egy folyamat, amelyben a „szétágazások” csak sok lépés után futnak össze, és két különböző végállapot ($c$ és $d$) van – erről a <em>Gyakori hibák</em> között lesz szó.</figcaption>
+</figure>
+
+<div class="box thm" data-title="gyémántlemma">
+  <p>Tegyük fel, hogy a folyamatnak gyémánt-tulajdonsága van, és az $X$ állapotból van egy $k$ lépésből álló, végállapotban végződő lefutás. Ekkor az $X$-ből induló <strong>minden</strong> lefutás pontosan $k$ lépésből áll, és ugyanabban a végállapotban ér véget.</p>
+</div>
+<div class="box proof">
+  <p>Teljes indukció $k$ szerint. Ha $k = 0$, akkor $X$ végállapot, és az egyetlen lefutás az egytagú $X$ sorozat.</p>
+  <p>Legyen $k \ge 1$, és tegyük fel, hogy az állítás $k - 1$-re igaz. Legyen $X \to Y_1 \to \dots \to T$ az adott, $k$ lépéses lefutás, ahol $T$ végállapot, és legyen $X \to Z_1 \to Z_2 \to \dots$ egy tetszőleges lefutás. (Ennek van első lépése, mert $X$ nem végállapot.) Az $Y_1$-ből van $k - 1$ lépéses, $T$-ben végződő lefutás, ezért az indukciós feltevés szerint az $Y_1$-ből induló minden lefutás pontosan $k - 1$ lépés után $T$-ben ér véget.</p>
+  <p>Ha $Z_1 = Y_1$, akkor a $Z_1 \to Z_2 \to \dots$ lefutás az $Y_1$-ből indul, tehát $k - 1$ lépés után $T$-ben ér véget, és készen vagyunk.</p>
+  <p>Ha $Z_1 \ne Y_1$, akkor a gyémánt-tulajdonság szerint van olyan $W$, amelyre $Y_1 \to W$ és $Z_1 \to W$. (Ez $k = 1$ esetén nem fordulhat elő, mert akkor $Y_1 = T$ végállapot, és belőle nincs lépés.) Vegyünk egy tetszőleges $W$-ből induló lefutást. Elé írva az $Y_1 \to W$ lépést, $Y_1$-ből induló lefutást kapunk, amely tehát $k - 1$ lépés után $T$-ben ér véget. Így a $W$-ből induló lefutás $k - 2$ lépés után $T$-ben ér véget. Ekkor viszont $Z_1 \to W \to \dots \to T$ egy $Z_1$-ből induló, $k - 1$ lépéses, végállapotban végződő lefutás. Az indukciós feltevést most $Z_1$-re alkalmazva: a $Z_1 \to Z_2 \to \dots$ lefutás is $k - 1$ lépés után $T$-ben ér véget. Az $X \to Z_1 \to \dots$ lefutás tehát $k$ lépés után $T$-ben végződik.</p>
+</div>
+
+<div class="box cor" data-title="vagy mindig, vagy soha">
+  <p>Gyémánt-tulajdonságú folyamatban egy adott kezdőállapotból vagy minden lefutás véges, és ekkor mindegyik ugyanolyan hosszú és ugyanabban a végállapotban végződik, vagy minden lefutás végtelen.</p>
+</div>
+
+<p>A következmény két irányban is hasznos. Ha be akarjuk látni, hogy a folyamat <em>mindig</em> véget ér, elég <em>egyetlen</em> véget érő lefutást mutatni. Ha pedig a végállapotot keressük, a lépéseket abban a sorrendben hajthatjuk végre, amelyik a számolást a legkényelmesebbé teszi.</p>
+
+<p>A zsetontüzelést most tetszőleges gráfon is értelmezzük, mert a feladatokban kör alakú elrendezés is előfordul. Egy gráf csúcsain zsetonok állnak. (Feltesszük, hogy minden csúcsnak van szomszédja, és mindegyiknek csak véges sok.) Egy $v$ csúcs akkor <strong>tüzelhet</strong>, ha legalább annyi zseton áll rajta, mint a fokszáma; ilyenkor minden szomszédjának ad egy zsetont. A számegyenes ennek az a speciális esete, amikor a csúcsok az egészek, és minden csúcs a két szomszédos egésszel van összekötve.</p>
+
+<div class="box thm" data-title="a zsetontüzelés sorrendfüggetlen">
+  <p>Bármely gráfon a zsetontüzelésnek gyémánt-tulajdonsága van. Ezért egy adott kezdőállásból vagy minden lefutás véges, ugyanannyi tüzeléssel és ugyanazzal a végállapottal, vagy minden lefutás végtelen. A számegyenesen véges sok zsetonnal az első eset áll fenn.</p>
+</div>
+<div class="box proof">
+  <p>Legyen az $X$ állásban $u$ és $v$ két különböző, tüzelni képes csúcs, és legyen $Y$ az $u$, $Z$ a $v$ tüzelése utáni állás. Az $u$ tüzelésekor $v$ nem veszít zsetont (ha $u$ szomszédja, egyet kap is), így $Y$-ban is legalább annyi zsetonja van, mint a fokszáma: $Y$-ban tüzelhet. Ugyanígy $Z$-ben $u$ tüzelhet. Mindkét sorrendben ugyanaz történik: $u$ elveszít a fokszámának megfelelő számú zsetont, a szomszédai kapnak egyet-egyet, majd ugyanez $v$-vel. A zsetonszámok változásai összeadódnak, ezért a két sorrend ugyanahhoz a $W$ álláshoz vezet. A gyémántlemma és a következménye adja a többit. A számegyenesen a véges lefutás létezését az előző tétel biztosítja.</p>
+</div>
+
+<div class="box example" data-title="$N$ zseton a $0$ pontban">
+  <p><strong>Feladat.</strong> Határozzuk meg a végállapotot és a tüzelések számát, ha kezdetben $N$ zseton áll a $0$ pontban!</p>
+  <p><strong>1. Szimmetria ingyen.</strong> Tükrözzük egy lefutás minden állását a $0$ pontra! Ez is szabályos lefutás, ugyanabból a kezdőállásból, és a végállapota az eredeti tükörképe. Mivel a végállapot egyértelmű, ezért <em>önmaga tükörképe</em>: a végállapot szimmetrikus a $0$-ra. Az egyértelműség itt egy olyan állítást adott, amelyet közvetlenül nehéz volna belátni.</p>
+  <p><strong>2. Egy kényelmes sorrend.</strong> Az egyértelműség miatt elég <em>egyetlen</em> lefutást kiszámolni. Ehhez a következő segédtételt használjuk. Egy <em>blokk</em> legyen egy $\intcc{a}{b}$ intervallum, amelynek minden egész pontján pontosan egy zseton áll, máshol pedig nincs zseton.</p>
+  <div class="box lemma" data-title="blokk egy plusz zsetonnal">
+    <p>Ha az $\intcc{a}{b}$ blokk egy $c$ pontjára ($a \le c \le b$) még egy zsetont teszünk, akkor a végállapotban az $\intcc{a - 1}{b + 1}$ intervallum minden egész pontján egy zseton áll, kivéve az $a + b - c$ pontot, amely üres.</p>
+  </div>
+  <div class="box proof">
+    <p>Indukció a blokk $b - a + 1$ hosszára. Tüzeljen először $c$, majd (ha $c \gt a$) sorban $c - 1, c - 2, \dots, a$. Kövessük nyomon! A $c$ tüzelése után $c$ üres, $c - 1$-en két zseton áll (ha $c \gt a$). Amikor egy $j$ pont tüzel, amelyen két zseton áll, és a jobb szomszédja üres, akkor $j$ kiürül, $j + 1$ visszakapja a zsetonját, $j - 1$-en pedig két zseton lesz. A „kettes és utána a lyuk” így balra vándorol, végül $a$ tüzel: $a - 1$ kap egy zsetont, $a$ kiürül, $a + 1$ visszakapja a sajátját. Ekkor az $a - 1$ pontban egy zseton áll, az $a$ üres, az $a + 1, \dots, c$ pontokon pedig egy-egy zseton áll.</p>
+    <p>A jobb oldalon közben a $c$ első tüzelésének másik zsetonja maradt meg. Ha $c = b$, akkor ez a $b + 1$ pontra került, és az állás stabil: az $\intcc{a - 1}{b + 1}$ pontjain egy-egy zseton áll, kivéve az $a = a + b - c$ pontot. Ha $c \lt b$, akkor a $c + 1$ pontban két zseton áll, vagyis az $\intcc{a + 1}{b}$ blokk $c + 1$ pontján van egy plusz zseton. Ez a blokk rövidebb, ezért az indukciós feltevés szerint egymagában az $\intcc{a}{b + 1}$ intervallum kitöltéséhez vezet, egyetlen lyukkal az $(a + 1) + b - (c + 1) = a + b - c$ pontban.</p>
+    <p>Miért alkalmazható az indukciós feltevés, amikor az $a - 1$ pontban is áll egy zseton? Nézzük azt az önálló lefutást, amelyben csak az $\intcc{a + 1}{b}$ blokk és a plusz zseton szerepel! Ebben az $a$ pont sosem tüzel. A legbaloldalibb pont ugyanis, amelyen valaha zseton áll, sosem tüzel (különben még balrább is kerülne zseton), így a zsetonját sem veszíti el, tehát a végállapotban is foglalt. Ez a pont nem lehet $a$-nál balrább, mert a végállapotban $a$-tól balra nincs zseton, és nem lehet $a$-nál jobbra sem, mert az $a$ a végén foglalt. Tehát ez a pont az $a$, és $a$ sosem tüzel. Ezért az $a - 1$ pontban álló zseton semmit sem befolyásol: ugyanaz a tüzelési sorozat a valódi állásban is szabályos, és a végén az $\intcc{a - 1}{b + 1}$ pontjain egy-egy zseton áll, kivéve az $a + b - c$ pontot. Ez stabil állás, tehát ez a végállapot.</p>
+  </div>
+  <p><strong>3. Indukció $N$ szerint.</strong> Állítjuk: ha $N = 2r + 1$, akkor a végállapotban a $-r, \dots, r$ pontokon áll egy-egy zseton; ha $N = 2r$, akkor a $-r, \dots, r$ pontokon, a $0$ kivételével. Ez $N = 1$-re igaz. Tegyük fel, hogy $N$-re igaz, és tegyünk a $0$-ba $N + 1$ zsetont. Futtassuk le először az $N$ zsetonra vonatkozó lefutást, a plusz zsetont a $0$-ban „félretéve”. Ez szabályos, hiszen minden pontban legalább annyi zseton áll, mint az $N$ zsetonos lefutásban. Utána az $N$ zsetonos végállapot és egy plusz zseton a $0$-ban marad.</p>
+  <ul>
+    <li>Ha $N = 2r + 1$, ez a $\intcc{-r}{r}$ blokk plusz egy zsetonnal a $0$-ban. A segédtétel szerint a vége: a $\intcc{-r - 1}{r + 1}$ minden pontján egy zseton, kivéve a $-r + r - 0 = 0$ pontot. Ez éppen az $N + 1 = 2(r + 1)$ esetre állított alak.</li>
+    <li>Ha $N = 2r$, a plusz zseton éppen a $0$-beli lyukba kerül, és a $\intcc{-r}{r}$ blokk stabil. Ez az $N + 1 = 2r + 1$ esetre állított alak.</li>
+  </ul>
+  <p><strong>4. A lépések száma.</strong> Mindkét esetben (azaz $N = 2r$ és $N = 2r + 1$ esetén is) $Q_{\text{vég}} = 2(1^2 + 2^2 + \dots + r^2) = \frac{r(r+1)(2r+1)}{3}$, és $Q_{\text{kezdő}} = 0$. A tüzelések száma tehát
+  $$\frac{r(r+1)(2r+1)}{6},$$
+  bármilyen sorrendben tüzelünk. Például $N = 8$ esetén $r = 4$, és $30$ tüzelés kell. Az ábrán ellenőrizheted.</p>
+  <p><strong>Miért jó ez az ötlet?</strong> A gyémántlemma után nem kell „minden lehetséges sorrenddel” foglalkoznunk. Kiválasztottuk azt a sorrendet, amelyben a folyamat átlátható (a plusz zsetont félretettük, a lyukat egy irányba vándoroltattuk), és ennek eredménye automatikusan érvényes minden sorrendre.</p>
+</div>
+
+<div class="box note" data-title="a tüzelések eloszlása is egyértelmű">
+  <p>Ha a lépéseket megcímkézzük (melyik csúcs tüzel), akkor a gyémántban a két oldal ugyanazokat a címkéket használja: $u$ után $v$, illetve $v$ után $u$. A gyémántlemma bizonyítása szóról szóra azt is megadja, hogy minden lefutásban ugyanazok a címkék fordulnak elő, ugyanannyiszor. A zsetontüzelésben tehát nemcsak a tüzelések száma, hanem az is egyértelmű, hogy melyik csúcs hányszor tüzel.</p>
+</div>
+
+<div class="box history">
+  <p>A zsetontüzelés a számegyenesen J. Spencer egyik vektor-kiegyensúlyozási vizsgálatában bukkant fel. A teljes elemzését (megállás, egyértelmű végállapot, lépésszám) R. J. Anderson, Lovász László, P. Shor, J. Spencer, Tardos Éva és M. Winograd adta meg 1989-ben. Tetszőleges gráfon A. Björner, Lovász László és P. Shor vizsgálta 1991-ben. Ma a téma önálló kutatási terület, kapcsolatban van a fizikából ismert „homokdomb-modellel” és a gráfok algebrai elméletével.</p>
+</div>
+
+<h2>Mohó algoritmus és cserés érvelés</h2>
+
+<div class="box def" data-title="mohó algoritmus">
+  <p>Egy algoritmus <strong>mohó</strong>, ha egy megoldást lépésenként épít fel, minden lépésben a pillanatnyilag legjobbnak látszó választással, és egy választást sosem von vissza.</p>
+</div>
+
+<p>A mohó algoritmus csábító, mert egyszerű, de gyakran téved: $1$, $4$ és $6$ forintos érmékkel a $8$ forintot a mohó módszer $6 + 1 + 1$ alakban, három érmével fizeti ki, pedig $4 + 4$ is jó. A helyességét tehát mindig bizonyítani kell. Erre két bevált sablon van.</p>
+
+<div class="box method" data-title="a mohó algoritmus helyességének két bizonyítása">
+  <ol>
+    <li><strong>Tanúsítvány.</strong> A mohó algoritmus a megoldás mellett egy olyan objektumot is gyárt, amely megmutatja, hogy jobb megoldás nincs. Például ha $k$ pont kell, és találunk $k$ olyan feladatrészt, amelyek közül bármely kettőt különböző pontnak kell lefednie, akkor $k$ a legjobb.</li>
+    <li><strong>Cserés érv.</strong> Vegyünk egy optimális megoldást, amely a mohótól „a lehető legkevésbé” tér el (például a lehető legtöbb első választásban egyezik vele, vagy a lehető legkevesebb rossz sorrendű párt tartalmazza). Ha eltér a mohótól, cseréljünk ki benne egy elemet a mohó választására úgy, hogy a megoldás ne romoljon. Ez ellentmond a minimális eltérésnek, tehát a mohó megoldás is optimális.</li>
+  </ol>
+</div>
+
+<div class="box example" data-title="pontok és intervallumok">
+  <p><strong>Feladat.</strong> A számegyenesen véges sok zárt intervallum adott. Legalább hány pontot kell kijelölni, hogy minden intervallum tartalmazzon kijelölt pontot? Bizonyítsuk be, hogy a válasz a páronként diszjunkt intervallumok legnagyobb száma!</p>
+  <p><strong>A könnyű irány.</strong> Ha $k$ intervallum páronként diszjunkt, akkor egy pont legfeljebb egyiküket fedi le, tehát legalább $k$ pont kell. A pontok legkisebb száma tehát legalább akkora, mint a diszjunkt intervallumok legnagyobb száma.</p>
+  <p><strong>A mohó algoritmus.</strong> Legyen $I_1$ az az intervallum, amelynek a jobb végpontja, $r_1$, a legkisebb. Jelöljük ki az $r_1$ pontot, és hagyjuk el az összes intervallumot, amely tartalmazza. A maradékra ismételjük meg: $I_2$ a megmaradók közül a legkisebb jobb végpontú, a jobb végpontja $r_2$, és így tovább, amíg el nem fogynak az intervallumok. Mivel minden körben legalább egy intervallum (az $I_j$) elfogy, az eljárás véget ér, mondjuk $k$ kör után.</p>
+  <p><strong>A tanúsítvány.</strong> Állítjuk, hogy $I_1, \dots, I_k$ páronként diszjunkt. Az első kör után minden megmaradó $J$ intervallum bal végpontja nagyobb $r_1$-nél. Valóban, $J$ jobb végpontja legalább $r_1$ ($r_1$ volt a legkisebb), így ha a bal végpontja legfeljebb $r_1$ volna, akkor $J$ tartalmazná $r_1$-et, és elhagytuk volna. Ugyanígy a $j$-edik kör után a megmaradók mind $r_j$-től jobbra kezdődnek. Ezért $I_{j+1}$ teljesen $r_j$-től jobbra van, míg $I_1, \dots, I_j$ jobb végpontja legfeljebb $r_j$: $I_{j+1}$ mindegyiküktől diszjunkt.</p>
+  <p>Az algoritmus tehát $k$ pontot jelölt ki, és talált $k$ páronként diszjunkt intervallumot. Így a pontok legkisebb száma legfeljebb $k$, a diszjunkt intervallumok legnagyobb száma legalább $k$. A könnyű iránnyal együtt mindkettő pontosan $k$.</p>
+  <p><strong>Mire figyeljünk?</strong> A mohó választás a <em>jobb</em> végpont szerint történik. A legkisebb <em>bal</em> végpont szerinti választás rossz: a $\intcc{0}{10}$, $\intcc{1}{2}$, $\intcc{3}{4}$ intervallumoknál a $\intcc{0}{10}$ kerülne előre, és ha a pontot ennek a jobb végpontjába tennénk, három pont kellene, pedig kettő elég.</p>
+</div>
+
+<figure class="svg">
+  <svg viewBox="0 0 520 232" role="img" aria-label="Hét intervallum a jobb végpontjuk szerint rendezve; a mohó algoritmus a 3, a 7 és a 10 pontot jelöli ki, a zöld intervallumok páronként diszjunktak.">
+    <g stroke="var(--red)" stroke-width="1.6" stroke-dasharray="5 4">
+      <line x1="144" y1="16" x2="144" y2="200"/>
+      <line x1="296" y1="16" x2="296" y2="200"/>
+      <line x1="410" y1="16" x2="410" y2="200"/>
+    </g>
+    <g stroke-width="4" stroke-linecap="round">
+      <line x1="30" y1="30" x2="144" y2="30" stroke="var(--green)"/>
+      <line x1="106" y1="54" x2="182" y2="54" stroke="currentColor"/>
+      <line x1="68" y1="78" x2="220" y2="78" stroke="currentColor"/>
+      <line x1="182" y1="102" x2="296" y2="102" stroke="var(--green)"/>
+      <line x1="258" y1="126" x2="372" y2="126" stroke="currentColor"/>
+      <line x1="334" y1="150" x2="410" y2="150" stroke="var(--green)"/>
+      <line x1="372" y1="174" x2="486" y2="174" stroke="currentColor"/>
+    </g>
+    <line x1="20" y1="200" x2="500" y2="200" stroke="var(--fg-muted)" stroke-width="1.5"/>
+    <g fill="var(--fg-muted)" font-size="16" text-anchor="middle">
+      <text x="30" y="221">0</text><text x="68" y="221">1</text><text x="106" y="221">2</text><text x="144" y="221">3</text>
+      <text x="182" y="221">4</text><text x="220" y="221">5</text><text x="258" y="221">6</text><text x="296" y="221">7</text>
+      <text x="334" y="221">8</text><text x="372" y="221">9</text><text x="410" y="221">10</text><text x="448" y="221">11</text><text x="486" y="221">12</text>
+    </g>
+    <g stroke="var(--fg-muted)" stroke-width="1.2">
+      <line x1="30" y1="196" x2="30" y2="204"/><line x1="68" y1="196" x2="68" y2="204"/><line x1="106" y1="196" x2="106" y2="204"/><line x1="144" y1="196" x2="144" y2="204"/>
+      <line x1="182" y1="196" x2="182" y2="204"/><line x1="220" y1="196" x2="220" y2="204"/><line x1="258" y1="196" x2="258" y2="204"/><line x1="296" y1="196" x2="296" y2="204"/>
+      <line x1="334" y1="196" x2="334" y2="204"/><line x1="372" y1="196" x2="372" y2="204"/><line x1="410" y1="196" x2="410" y2="204"/><line x1="448" y1="196" x2="448" y2="204"/><line x1="486" y1="196" x2="486" y2="204"/>
+    </g>
+  </svg>
+  <figcaption>A $\intcc{0}{3}$, $\intcc{2}{4}$, $\intcc{1}{5}$, $\intcc{4}{7}$, $\intcc{6}{9}$, $\intcc{8}{10}$, $\intcc{9}{12}$ intervallumok a jobb végpontjuk szerint rendezve. A mohó algoritmus a $3$, a $7$ és a $10$ pontot jelöli ki (piros szaggatott vonalak). A zöld intervallumok, $\intcc{0}{3}$, $\intcc{4}{7}$ és $\intcc{8}{10}$, páronként diszjunktak: ez a tanúsítvány, hogy két pont nem elég.</figcaption>
+</figure>
+
+<div class="box example" data-title="a rövidebb munka előre">
+  <p><strong>Feladat.</strong> Egy gépen $n$ munkát kell egymás után, szünet nélkül elvégezni, az $i$-edik munka $t_i \gt 0$ ideig tart. Egy munka <em>befejezési ideje</em> az az időpont, amikor elkészül (a kezdéstől mérve). Milyen sorrendben lesz a befejezési idők összege a lehető legkisebb?</p>
+  <p><strong>Sejtés.</strong> A mohó szabály: mindig a legrövidebb hátralévő munkát végezzük el, vagyis a munkákat idő szerint növekvő sorrendben. Két munka esetén ez nyilvánvaló: ha $t_1 \lt t_2$, akkor $t_1 + (t_1 + t_2) \lt t_2 + (t_2 + t_1)$.</p>
+  <p><strong>A csere.</strong> Tekintsünk egy sorrendet, amelyben két szomszédos munka közül az előbbi, $i$, tovább tart, mint az utána következő $j$: $t_i \gt t_j$. Cseréljük fel őket! A kettő előtt álló munkák befejezési ideje nem változik. A kettő utániaké sem, mert a két munka együttes ideje ugyanannyi. Ha a pár előtt $T$ idő telt el, akkor a pár befejezési ideje a csere előtt $T + t_i$ és $T + t_i + t_j$, utána $T + t_j$ és $T + t_j + t_i$. Az összeg tehát $t_i - t_j \gt 0$-val csökken.</p>
+  <p><strong>A befejezés.</strong> Véges sok sorrend van, válasszunk egy optimálisat. Ebben nincs a fenti módon „rossz” szomszédos pár, mert az a csere után javulna. Egy olyan sorrend, amelyben semelyik munka nem tart tovább, mint a közvetlenül utána következő, éppen a nem csökkenő sorrend. Az optimális sorrend tehát idő szerint nem csökkenő. Ha több ilyen sorrend van (egyenlő idők), akkor azok csak egyenlő idejű munkák felcserélésében különböznek, és ugyanazt az összeget adják.</p>
+  <p><strong>Miért jó ez az ötlet?</strong> Nem kellett az $n!$ sorrend mindegyikét megvizsgálni. Elég volt egy lokális cserét elemezni, és az extremális elvvel (az optimális sorrendben nincs javító csere) befejezni. Ugyanezt a szerkezetet követi a $9.$ feladat is.</p>
+</div>
+
+<p>Az olimpián a mohó algoritmus ritkán áll magában. Rendszerint előbb egyszerűsíteni kell a feladatot, és csak a „megtisztított” helyzetben működik a mohó lépés. Erre szép példa a 2014-es olimpia feladata.</p>
+
+<div class="box example" data-title="IMO 2014/5">
+  <p><strong>Feladat.</strong> A Fokvárosi Bank minden $n$ pozitív egészre $\frac1n$ értékű érméket bocsát ki. Adott ilyen érmék egy véges gyűjteménye (azonos értékű érmékből több is lehet), amelyek összértéke legfeljebb $99 + \frac12$. Bizonyítsuk be, hogy az érmék szétoszthatók legfeljebb $100$ csoportba úgy, hogy minden csoport összértéke legfeljebb $1$ legyen!</p>
+  <p><strong>Általánosítás.</strong> Igazoljuk minden $N \ge 1$ egészre: ha az összérték legfeljebb $N - \frac12$, akkor van legfeljebb $N$ csoportból álló jó szétosztás. Teljes indukciót alkalmazunk az érmék száma szerint, egyszerre minden $N$-re. (Ha nincs érme, nincs mit bizonyítani.)</p>
+  <p><strong>1. egyszerűsítés: párosítás.</strong> Ha van két $\frac{1}{2k}$ értékű érme, cseréljük őket egyetlen $\frac1k$ értékűre. Az összérték nem változik, az érmék száma csökken, ezért az indukciós feltevés szerint az új gyűjtemény jól szétosztható. Ezután a $\frac1k$ értékű érmét visszacseréljük a két eredetire, ugyanabban a csoportban: a csoport értéke nem változik.</p>
+  <p><strong>2. egyszerűsítés: teli csoport.</strong> Ha valamely $k \ge 0$ egészre van legalább $2k + 1$ darab $\frac{1}{2k+1}$ értékű érme, akkor ezek közül $2k + 1$ darab pontosan $1$ értékű csoportot alkot. Ilyenkor $N \ge 2$, hiszen $N = 1$ esetén az összérték legfeljebb $\frac12$. Tegyük félre ezt a csoportot. A maradék összértéke legfeljebb $(N - 1) - \frac12$, az érmék száma kevesebb, így az indukciós feltevés szerint a maradék legfeljebb $N - 1$ jó csoportba osztható. A félretett csoporttal együtt ez legfeljebb $N$ csoport.</p>
+  <p><strong>A megtisztított eset.</strong> Ha egyik egyszerűsítés sem alkalmazható, akkor minden $\frac{1}{2k}$ értékből legfeljebb egy érme van, minden $\frac{1}{2k+1}$ értékből legfeljebb $2k$ darab, és $1$ értékű érme nincs. Készítsünk $N$ csoportot: a $G_i$ csoportba ($i = 1, \dots, N$) tegyük az összes $\frac{1}{2i-1}$ és $\frac{1}{2i}$ értékű érmét. Ennek értéke legfeljebb
+  $$\frac{2i - 2}{2i - 1} + \frac{1}{2i} = 1 - \frac{1}{2i-1} + \frac{1}{2i} \lt 1.$$</p>
+  <p><strong>A mohó lépés.</strong> A megmaradt érmék mind legfeljebb $\frac{1}{2N+1}$ értékűek. Rakjuk be őket egyenként valamelyik csoportba, amelyben még elfér (vagyis a csoport értéke vele együtt legfeljebb $1$). Tegyük fel, hogy egyszer egy $x \le \frac{1}{2N+1}$ értékű érme sehová sem fér el. Ekkor minden csoport értéke nagyobb, mint $1 - x \ge 1 - \frac{1}{2N+1}$, így az összérték
+  $$\begin{aligned} &\gt N\left(1 - \frac{1}{2N+1}\right) \\ &= N - \frac{N}{2N+1} \gt N - \frac12, \end{aligned}$$
+  ami ellentmond a feltételnek. Tehát minden érme elfér, és $N$ jó csoportot kaptunk.</p>
+  <p><strong>Miért jó ez az ötlet?</strong> A mohó lépés csak kis érmékre működik: egy kis érme mindig elfér, ha a csoportok még nem „majdnem teliek”. A nagy érméket ezért előre, egyszerűsítésekkel és egy pontos elhelyezéssel kezeltük. Ez a „kisebb lépésekre bontás”: a nehéz esetet visszavezettük egy egyszerűbbre (kevesebb érme), és csak a már nem egyszerűsíthető esetben dolgoztunk közvetlenül.</p>
+</div>
+
+<h2>Algoritmus mint bizonyítás</h2>
+<p>Egy létezési állítást gyakran úgy bizonyítunk, hogy megadunk egy eljárást, amely a kívánt objektumot előállítja. Egy ilyen konstruktív bizonyítás akkor teljes, ha négy dolgot igazol.</p>
+
+<div class="box method" data-title="egy algoritmus helyességének négy kelléke">
+  <ol>
+    <li><strong>Végrehajthatóság:</strong> minden lépés értelmes, vagyis amit választani kell, az létezik, és amit elvenni kell, az ott van.</li>
+    <li><strong>Ciklusinvariáns:</strong> egy állítás, amely az elején igaz, és minden lépés megőrzi.</li>
+    <li><strong>Leállás</strong> (lehetőleg lépésszám-becsléssel).</li>
+    <li><strong>Eredmény:</strong> a leálláskor az invariáns és a leállási feltétel együtt adja a bizonyítandó állítást.</li>
+  </ol>
+</div>
+
+<p>Egy körmérkőzésen bármely két játékos pontosan egyszer játszik egymással, döntetlen nincs. Ezt egy <strong>turnamenttel</strong> modellezzük: ez olyan gráf, amelyben bármely két csúcs között pontosan egy él van, és minden él irányított. Az $u \to v$ él azt jelenti, hogy $u$ legyőzte $v$-t. Egy <strong>Hamilton-út</strong> a csúcsok olyan $v_1, v_2, \dots, v_n$ sorrendje, amelyben minden csúcs pontosan egyszer szerepel, és $v_1 \to v_2 \to \dots \to v_n$, vagyis mindenki legyőzte a sorban utána következőt.</p>
+
+<div class="box thm" data-title="Rédei László, 1934">
+  <p>Minden turnamentben van Hamilton-út.</p>
+</div>
+<div class="box proof">
+  <p><strong>Az algoritmus.</strong> Soroljuk fel a csúcsokat tetszőleges sorrendben: $x_1, \dots, x_n$. Egy $P$ irányított utat építünk, amelybe egyenként szúrjuk be a csúcsokat. Kezdetben $P$ az egyetlen $x_1$ csúcsból áll. Legyen $P = v_1 \to \dots \to v_k$, és szúrjuk be az $x = x_{k+1}$ csúcsot:</p>
+  <ul>
+    <li>ha $x \to v_1$, tegyük $x$-et az út elejére;</li>
+    <li>különben $v_1 \to x$. Ha $v_k \to x$, tegyük $x$-et az út végére;</li>
+    <li>különben $v_1 \to x$ és $x \to v_k$. Legyen $i$ a legnagyobb olyan index, amelyre $v_i \to x$. Ilyen van ($i = 1$ jó), és $i \lt k$. Mivel $i$ a legnagyobb, $v_{i+1}$ nem győzte le $x$-et, tehát $x \to v_{i+1}$. Szúrjuk be $x$-et $v_i$ és $v_{i+1}$ közé.</li>
+  </ul>
+  <p><strong>Invariáns.</strong> A $k$-adik beszúrás után $P$ irányított út, amely pontosan az $x_1, \dots, x_{k+1}$ csúcsokon halad át. Ez kezdetben igaz, és mindhárom eset megőrzi, mert a beszúrt $x$ mindkét új szomszédjával jó irányú éllel van összekötve.</p>
+  <p><strong>Leállás és eredmény.</strong> Pontosan $n - 1$ beszúrás történik. A végén az invariáns szerint $P$ az összes csúcson áthaladó irányított út, vagyis Hamilton-út.</p>
+</div>
+
+<p><strong>Lépésszám.</strong> Tegyük fel, hogy a mérkőzések eredményét egyenként kell lekérdeznünk. A $k$ csúcsú útba történő beszúrás a fenti módon legfeljebb $k$ kérdést igényel, így összesen legfeljebb $1 + 2 + \dots + (n - 1) = \frac{n(n-1)}{2}$ kérdés kell. Ez az összes mérkőzés száma, vagyis a becslés semmit sem nyer. Felezéses kereséssel azonban sokkal kevesebb is elég, legfeljebb $(n - 1)\ceil{\log_2 n}$ kérdés (lásd a $12.$ feladatot). Itt $\ceil{x}$ az $x$-nél nem kisebb egészek közül a legkisebb (felső egészrész), $\floor{x}$ pedig az $x$-nél nem nagyobb egészek közül a legnagyobb (alsó egészrész); például $\ceil{\log_2 5} = 3$, $\floor{\frac 72} = 3$. A konstruktív bizonyítás tehát a „mennyi munka kell?” kérdésre is választ adhat.</p>
+
+<p>A következő feladat a lecke központi példája. Itt a kívánt állapot olyan messze van, hogy egyetlen lépésről lépésre leírt sorozattal reménytelen volna elérni. Az algoritmust ezért <strong>makrólépésekből</strong> építjük fel: egyszerű, bebizonyított segédtételekből, amelyeket aztán egymásba ágyazunk.</p>
+
+<div class="box example" data-title="IMO 2010/5">
+  <p><strong>Feladat.</strong> Hat doboz áll egy sorban, $B_1, \dots, B_6$, kezdetben mindegyikben egy érme. Kétféle lépés megengedett:</p>
+  <ul>
+    <li><em>1. típus:</em> egy nem üres $B_j$ dobozból ($1 \le j \le 5$) kiveszünk egy érmét, és a $B_{j+1}$ dobozba két érmét teszünk;</li>
+    <li><em>2. típus:</em> egy nem üres $B_k$ dobozból ($1 \le k \le 4$) kiveszünk egy érmét, és felcseréljük a $B_{k+1}$ és a $B_{k+2}$ doboz (akár üres) tartalmát.</li>
+  </ul>
+  <p>Elérhető-e véges sok lépéssel, hogy a $B_1, \dots, B_5$ dobozok üresek legyenek, a $B_6$-ban pedig pontosan $A = 2010^{2010^{2010}}$ érme legyen?</p>
+  <p><strong>Válasz:</strong> igen. Az állapotot az érmeszámok $(a_1, \dots, a_6)$ hatosával írjuk le, és $U \Rightarrow V$ azt jelenti, hogy $U$-ból véges sok lépéssel $V$ elérhető. Ez a reláció tranzitív. Egy segédtétel, amely csak néhány egymást követő doboz tartalmáról szól, bármely helyzetben alkalmazható, ha a lépései csak ezeket a dobozokat érintik. Az alábbi segédtételek ilyenek.</p>
+  <p><strong>1. segédtétel.</strong> Ha $a \ge 1$, akkor három egymást követő dobozban $(a, 0, 0) \Rightarrow (0, 2^a, 0)$.</p>
+  <p><em>Bizonyítás.</em> Egy 1. típusú lépés az első dobozon: $(a, 0, 0) \to (a - 1, 2, 0)$. Ezután megmutatjuk, hogy $1 \le j \lt a$ esetén $(a - j, 2^j, 0) \Rightarrow (a - j - 1, 2^{j+1}, 0)$:
+  $$\begin{aligned}
+  (a - j,\ 2^j,\ 0) &\Rightarrow (a - j,\ 0,\ 2^{j+1}) \\
+  &\to (a - j - 1,\ 2^{j+1},\ 0).
+  \end{aligned}$$
+  Az első nyíl $2^j$ darab 1. típusú lépés a középső dobozon, a második egy 2. típusú lépés az első dobozon (amely nem üres, mert $a - j \ge 1$). A $j = 1, 2, \dots, a - 1$ értékekre egymás után alkalmazva $(0, 2^a, 0)$-hoz jutunk.</p>
+  <p><strong>2. segédtétel.</strong> Legyen $P_1 = 2$ és $P_{j+1} = 2^{P_j}$ (tehát $P_2 = 4$, $P_3 = 16$, $P_4 = 65\,536$: egyre magasabb kettes „hatványtornyok”). Ha $a \ge 1$, akkor négy egymást követő dobozban $(a, 0, 0, 0) \Rightarrow (0, P_a, 0, 0)$.</p>
+  <p><em>Bizonyítás.</em> Először $(a, 0, 0, 0) \to (a - 1, P_1, 0, 0)$ egy 1. típusú lépéssel. Ezután $1 \le j \lt a$ esetén
+  $$\begin{aligned}
+  (a - j,\ P_j,\ 0,\ 0) &\Rightarrow (a - j,\ 0,\ 2^{P_j},\ 0) \\
+  &\to (a - j - 1,\ P_{j+1},\ 0,\ 0).
+  \end{aligned}$$
+  Az első nyíl az 1. segédtétel a $2\text{–}4.$ dobozra ($P_j \ge 1$), a második egy 2. típusú lépés az első dobozon. A végén $(0, P_a, 0, 0)$ áll.</p>
+  <p><strong>A fő lépéssorozat.</strong> A kezdőállapotból:
+  $$\begin{aligned}
+  (1,1,1,1,1,1) &\to (1,1,1,1,0,3) \\
+  &\to (1,1,1,0,3,0) \\
+  &\to (1,1,0,3,0,0) \\
+  &\to (1,0,3,0,0,0) \\
+  &\to (0,3,0,0,0,0).
+  \end{aligned}$$
+  Az első lépés 1. típusú a $B_5$-ön, a többi 2. típusú, sorban a $B_4$, $B_3$, $B_2$, $B_1$ dobozon. Ezután a 2. segédtétel a $B_2\text{–}B_5$ dobozokra $(0, 0, 16, 0, 0, 0)$-t ad, majd a $B_3\text{–}B_6$ dobozokra $(0, 0, 0, P_{16}, 0, 0)$-t.</p>
+  <p><strong>A túllövés lefaragása.</strong> Megmutatjuk, hogy $P_{16} \gt A$. Mivel $2010 \lt 2^{11}$,
+  $$\begin{aligned}
+  A &\lt 2^{11 \cdot 2010^{2010}} \lt 2^{11 \cdot 2^{22\,110}} \\
+  &\lt 2^{2^{22\,114}},
+  \end{aligned}$$
+  hiszen $2010^{2010} \lt 2^{11 \cdot 2010} = 2^{22\,110}$ és $11 \lt 2^4$. Másrészt $P_4 = 65\,536 \gt 22\,114$, ezért $P_5 = 2^{P_4} \gt 2^{22\,114}$ és $P_6 = 2^{P_5} \gt 2^{2^{22\,114}} \gt A$. A $P_j$ sorozat szigorúan nő, így $P_{16} \gt A \gt \frac A4$.</p>
+  <p>A $B_4$-ből most 2. típusú lépésekkel egyesével vehetünk el érméket: ilyenkor a $B_5$ és a $B_6$ (két üres doboz) tartalma cserélődik, vagyis semmi más nem változik. Ezt $P_{16} - \frac A4$-szer megtéve $(0, 0, 0, \frac A4, 0, 0)$ áll elő; itt $\frac A4$ egész, mert $4 \mid 2010^2$. Végül $\frac A4$ darab 1. típusú lépés a $B_4$-en $(0, 0, 0, 0, \frac A2, 0)$-t, majd $\frac A2$ darab a $B_5$-ön $(0, 0, 0, 0, 0, A)$-t ad.</p>
+  <p><strong>Mire figyeljünk?</strong> Három gondolat dolgozott együtt. Az 1. segédtételben a 2. típusú lépés „visszahozza” a dobozok tartalmát, így ugyanaz a doboz újra duplázható: ez exponenciális növekedés. A 2. segédtétel ugyanezt a trükköt egy szinttel feljebb ismétli, és toronyhoz jut. A végén a pontos szám beállításához a túl sok érmét lefaragtuk, a 2. típusú lépés ugyanis üres dobozok mellett „üres lépés”.</p>
+</div>
+
+<div class="box method" data-title="kisebb lépésekre bontás">
+  <ul>
+    <li><strong>Makrólépések.</strong> Fogalmazz meg segédtételeket „$U \Rightarrow V$” alakban, pontosan megadott állapotokkal. Egy segédtétel egy tömör hatású, sokszor felhasználható lépéscsomag.</li>
+    <li><strong>Helyi hatás.</strong> Mondd ki, mely dobozokat (mezőket, számokat) érinti a segédtétel. Csak így ágyazható be nagyobb helyzetbe.</li>
+    <li><strong>Iterálás.</strong> Kérdezd meg: ha egy makrólépés a duplázást tudja, mi történik, ha egy magasabb szinten ezt ismételjük? Így lesz az összeadásból szorzás, a szorzásból hatvány, a hatványból torony.</li>
+    <li><strong>Visszavezetés.</strong> Egy nehéz esetet kisebb esetre vezetünk vissza (kevesebb érme, rövidebb blokk), és indukcióval fejezzük be, mint az IMO 2014/5-ben és a blokkos segédtételben.</li>
+    <li><strong>Finomhangolás.</strong> Ha a pontos célérték kell, először lőj túl, aztán faragd le egy olyan lépéssel, amely máshol nem változtat semmit.</li>
+  </ul>
+</div>
+
+<h2>Ciklikus folyamatok</h2>
+<p>Egy determinisztikus folyamatnál minden állapot egyértelműen meghatározza a következőt. Ha az állapotok száma véges, a folyamat nem „szaladhat el”: előbb-utóbb ismétlődnie kell.</p>
+
+<div class="box thm" data-title="véges determinisztikus folyamat periodicitása">
+  <p>Legyen $H$ véges halmaz, $f \colon H \to H$ függvény, és legyen $x_{t+1} = f(x_t)$ minden $t \ge 0$ egészre.</p>
+  <ol type="a">
+    <li>Vannak olyan $\mu \ge 0$ és $p \ge 1$ egészek, hogy minden $t \ge \mu$ esetén $x_{t+p} = x_t$. (A sorozat <strong>végül periodikus</strong>.)</li>
+    <li>Ha $f$ injektív, akkor a sorozat <strong>tisztán periodikus</strong>: van olyan $p \ge 1$, hogy $x_p = x_0$, és így minden $t \ge 0$ esetén $x_{t+p} = x_t$.</li>
+  </ol>
+</div>
+<div class="box proof">
+  <p>a) Legyen $h$ a $H$ elemszáma. Az $x_0, x_1, \dots, x_h$ tagok száma $h + 1$, ezért a skatulya-elv szerint kettő egyenlő: $x_i = x_j$, ahol $i \lt j$. Ebből $f$ alkalmazásával, teljes indukcióval $x_{i+t} = x_{j+t}$ minden $t \ge 0$ esetén. A $\mu = i$ és $p = j - i$ választás megfelel.</p>
+  <p>b) Válasszuk $i$-t a lehető legkisebbnek, amelyre valamely $j \gt i$ esetén $x_i = x_j$. Ha $i \ge 1$ volna, akkor $f(x_{i-1}) = x_i = x_j = f(x_{j-1})$, és az injektivitás miatt $x_{i-1} = x_{j-1}$, ami ellentmond $i$ minimalitásának. Tehát $i = 0$, és $p = j$ megfelel.</p>
+</div>
+
+<figure class="svg small">
+  <svg viewBox="0 0 400 190" role="img" aria-label="Rho alakú pálya: három lépéses előszakasz, utána öt állapotból álló kör.">
+    <defs><marker id="nyil7k-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
+    <line x1="38" y1="95" x2="80" y2="95" stroke="currentColor" stroke-width="1.8" marker-end="url(#nyil7k-b)"/>
+    <line x1="98" y1="95" x2="140" y2="95" stroke="currentColor" stroke-width="1.8" marker-end="url(#nyil7k-b)"/>
+    <line x1="158" y1="95" x2="198" y2="95" stroke="currentColor" stroke-width="1.8" marker-end="url(#nyil7k-b)"/>
+    <line x1="212.7" y1="88.5" x2="245" y2="44.1" stroke="currentColor" stroke-width="1.8" marker-end="url(#nyil7k-b)"/>
+    <line x1="258.4" y1="38.5" x2="310.6" y2="55.5" stroke="currentColor" stroke-width="1.8" marker-end="url(#nyil7k-b)"/>
+    <line x1="320.2" y1="66.6" x2="320.2" y2="121.4" stroke="currentColor" stroke-width="1.8" marker-end="url(#nyil7k-b)"/>
+    <line x1="312.6" y1="133.9" x2="260.4" y2="150.9" stroke="currentColor" stroke-width="1.8" marker-end="url(#nyil7k-b)"/>
+    <line x1="246.1" y1="147.5" x2="213.9" y2="103.1" stroke="currentColor" stroke-width="1.8" marker-end="url(#nyil7k-b)"/>
+    <circle cx="30" cy="95" r="4.5" fill="currentColor"/>
+    <circle cx="90" cy="95" r="4.5" fill="currentColor"/>
+    <circle cx="150" cy="95" r="4.5" fill="currentColor"/>
+    <circle cx="208" cy="95" r="4.5" fill="var(--accent)"/>
+    <circle cx="250.8" cy="36" r="4.5" fill="var(--accent)"/>
+    <circle cx="320.2" cy="58.6" r="4.5" fill="var(--accent)"/>
+    <circle cx="320.2" cy="131.4" r="4.5" fill="var(--accent)"/>
+    <circle cx="250.8" cy="154" r="4.5" fill="var(--accent)"/>
+    <g font-size="15" font-style="italic" fill="currentColor" text-anchor="middle">
+      <text x="30" y="120">x<tspan font-size="11" dy="4">0</tspan></text>
+      <text x="90" y="120">x<tspan font-size="11" dy="4">1</tspan></text>
+      <text x="150" y="120">x<tspan font-size="11" dy="4">2</tspan></text>
+      <text x="196" y="80">x<tspan font-size="11" dy="4">3</tspan></text>
+      <text x="251" y="22">x<tspan font-size="11" dy="4">4</tspan></text>
+      <text x="345" y="60">x<tspan font-size="11" dy="4">5</tspan></text>
+      <text x="345" y="138">x<tspan font-size="11" dy="4">6</tspan></text>
+      <text x="251" y="178">x<tspan font-size="11" dy="4">7</tspan></text>
+    </g>
+    <text x="90" y="150" font-size="13" fill="var(--fg-muted)" text-anchor="middle">előszakasz: μ = 3</text>
+    <text x="268" y="100" font-size="13" fill="var(--fg-muted)" text-anchor="middle">p = 5</text>
+  </svg>
+  <figcaption>Egy véges determinisztikus folyamat pályája „$\rho$ alakú”: egy előszakasz után körbe ér, és onnan periodikusan ismétlődik ($x_8 = x_3$). Ha a lépés injektív, akkor minden állapotnak legfeljebb egy előzője van, ezért nem lehet előszakasz: az $x_3$-ba nem futhat be két nyíl.</figcaption>
+</figure>
+
+<p>A tétel b) részének használatakor a döntő lépés az injektivitás ellenőrzése: meg kell mutatni, hogy a lépés utáni állapotból az előző <em>visszaszámolható</em>. Ehhez gyakran az állapotot bővebben kell értelmezni, mint ahogy a feladat mondja.</p>
+
+<div class="box example" data-title="IMO 1993/6 (a)">
+  <p><strong>Feladat.</strong> Legyen $n \ge 2$. Egy körben $n$ lámpa áll, $L_0, L_1, \dots, L_{n-1}$; az indexeket mod $n$ értjük, tehát $L_{-1} = L_{n-1}$. Kezdetben minden lámpa ég. Az $S_0, S_1, S_2, \dots$ lépéseket hajtjuk végre egymás után. Az $S_j$ lépés az $L_j$ lámpát érinti: ha az $L_{j-1}$ lámpa ég, akkor $L_j$ állapotát megváltoztatjuk (égőből kialszik, kialudtból égő lesz), ha pedig $L_{j-1}$ nem ég, akkor semmi sem történik. Bizonyítsuk be, hogy van olyan $M \ge 1$, hogy $M$ lépés után ismét minden lámpa ég!</p>
+  <p><strong>Az állapot.</strong> A lámpák állása egymagában nem határozza meg a folyamat folytatását, hiszen az is számít, melyik lépés következik. Legyen ezért az állapot a lámpák állásának és a következő lépés $j \bmod n$ indexének együttese. Ez legfeljebb $n \cdot 2^n$ féle lehet, és a következő állapotot egyértelműen meghatározza: a folyamat determinisztikus.</p>
+  <p><strong>Injektivitás.</strong> Tegyük fel, hogy ismerjük az $S_j$ lépés utáni állapotot. A következő lépés indexéből tudjuk $j$-t. Az $S_j$ lépés az $L_{j-1}$ lámpát nem változtatta meg ($n \ge 2$ miatt $L_{j-1} \ne L_j$), így annak mostani állapota a lépés előtti állapota is. Ebből tudjuk, hogy $L_j$-t átkapcsoltuk-e, tehát $L_j$ korábbi állapota is kiszámítható, a többi lámpa pedig nem változott. Az előző állapot tehát egyértelműen visszaszámolható: a lépés injektív.</p>
+  <p><strong>Befejezés.</strong> A periodicitási tétel b) része szerint van olyan $p \ge 1$, hogy $p$ lépés után az állapot ugyanaz, mint kezdetben: minden lámpa ég (és ismét az $S_0$ következne). Az $M = p$ megfelel.</p>
+  <p><strong>Mire figyeljünk?</strong> Ha az állapotba nem vesszük bele a lépés indexét, akkor a „következő állapot” nem is értelmes, és a tétel nem alkalmazható. Az eredeti feladat b) és c) része a pontos értéket is kérdezi: $n = 2^k$ esetén $n^2 - 1$, $n = 2^k + 1$ esetén $n^2 - n + 1$ lépés után ég újra minden lámpa. Ehhez már algebrai eszközök kellenek; az a) részhez elég volt a skatulya-elv.</p>
+</div>
+
+<p>A periodicitási tétel azt is lehetővé teszi, hogy egy leállási kérdést indirekt módon kezeljünk. Ha a folyamat nem állna meg, akkor egy körbe kerülne, és a körön belül alkalmazhatjuk az extremális elvet.</p>
+
+<div class="box example" data-title="Conway kártyajátéka">
+  <p><strong>Feladat.</strong> Az $1, 2, \dots, n$ számokkal jelölt kártyák tetszőleges sorrendben egy sorban fekszenek. Ha az első kártyán a $k$ szám áll, akkor az első $k$ kártya sorrendjét megfordítjuk. Ezt addig ismételjük, amíg az $1$-es kártya előre nem kerül. Bizonyítsuk be, hogy a folyamat mindig véget ér!</p>
+  <p><strong>Megoldás.</strong> A folyamat determinisztikus, és csak $n!$ sorrend van. Tegyük fel, hogy nem ér véget. A periodicitási tétel szerint egy $\mu$-edik lépéstől kezdve az állapotok periodikusan ismétlődnek; ezeket nevezzük a kör állapotainak. A $\mu$-edik lépés után már csak a kör állapotai fordulnak elő, és mindegyik végtelen sokszor. Egyikükben sincs elöl az $1$-es.</p>
+  <p>Legyen $m$ a legnagyobb olyan szám, amely a kör valamelyik állapotában elöl áll; ekkor $m \ge 2$. Vegyünk egy ilyen állapotot. A következő lépés az első $m$ kártyát fordítja meg, így az $m$-es kártya az $m$-edik helyre kerül. Ettől kezdve az $m$-edik hely csak olyan lépésnél változhatna meg, amely legalább $m$ kártyát fordít meg, vagyis amikor elöl $m$-nél nem kisebb szám áll. $m$-nél nagyobb szám a körben sosem áll elöl. Maga az $m$ sem kerülhet előre, amíg az $m$-edik helyen áll, mert $m \ge 2$. Az $m$-es kártya tehát örökre az $m$-edik helyen marad, és soha többé nem lesz elöl. Ez ellentmondás, hiszen annak a köri állapotnak, amelyben $m$ elöl állt, újra elő kellene fordulnia.</p>
+  <p><strong>Miért jó ez az ötlet?</strong> Közvetlenül nehéz monovariánst találni, mert egy fordítás sok mindent összekever. A kör viszont véges és „zárt” világ: benne van legnagyobb elöl álló szám, és erről a szélsőséges elemről már pontosan tudjuk, mi történik vele. (A $10.$ feladatban egy monovariánsos bizonyítást is látunk, lépésszám-becsléssel.)</p>
+</div>
+
+<h2>Gyakori hibák</h2>
+
+<div class="box warn" data-title="a „nem nő” még nem leállás">
+  <p>Ha egy mennyiségről csak annyit tudunk, hogy egyetlen lépésben sem nő, abból a leállás nem következik: a változatlanul hagyó lépések a végtelenségig ismétlődhetnek. Az ISL 2012 C1 feladatban az $nM - S$ mennyiség egyedül ilyen volt: az $S$ összeg sosem csökkent, de az inverziót megszüntető szomszédos cserék nem változtatták. Ki kell mutatni, hogy a nem javító lépések egy második mennyiséget javítanak, és a kettőből lexikografikus párt kell képezni.</p>
+</div>
+
+<div class="box warn" data-title="az „előbb-utóbb összefutnak” kevés">
+  <p>A gyémánt-tulajdonság <em>egy-egy</em> lépésben megkövetelt összefutást. Gyengébb feltétel, ha két szétágazás csak „valahány lépés után” fut össze. Ez önmagában nem biztosítja a végállapot egyértelműségét. Az ábra jobb oldali folyamatában $a \to b$, $b \to a$, $a \to c$ és $b \to d$ a lépések, $c$ és $d$ végállapot. Bármely két szétágazás valahány lépés után közös állapotba vihető (például $a$-ból $b$ és $c$ felé: $b \to a \to c$), mégis két különböző végállapot van. A baj az, hogy a folyamat nem mindig ér véget. Ha a leállás biztosított, akkor a gyengébb feltétel is elég (ez Newman lemmája, lásd a kitekintést), de ezt külön bizonyítani kell.</p>
+</div>
+
+<div class="box warn" data-title="mohó algoritmus bizonyítás nélkül">
+  <p>„Mindig a legnagyobbat választjuk, ez nyilván optimális” – ez nem bizonyítás. Az $1$, $4$, $6$ forintos érmék példája mutatja, hogy a mohó választás téves lehet. Kell egy tanúsítvány vagy egy cserés érv.</p>
+</div>
+
+<div class="box warn" data-title="az állapot nem teljes">
+  <p>Periodicitási érvnél az állapotnak a teljes jövőt meg kell határoznia. A lámpás feladatban a lámpák állása mellé a lépés indexe is kell. Ha valami kimarad, a folyamat nem determinisztikus az így értelmezett állapotokon, és a tétel nem alkalmazható.</p>
+</div>
+
+<div class="box warn" data-title="végül periodikus vagy tisztán periodikus?">
+  <p>A visszatérés a kezdőállapotba csak injektív lépésnél garantált. Az $x_{t+1} = x_t^2 \bmod 10$ sorozat a $2$-ből indulva $2, 4, 6, 6, 6, \dots$: végül periodikus, de a $2$-höz sosem tér vissza. A $4^2 = 16$ és a $6^2 = 36$ ugyanazt a maradékot adja, a lépés nem injektív.</p>
+</div>
+
+<div class="box warn" data-title="a lépés végrehajthatósága">
+  <p>Konstrukciónál minden egyes lépésnél ellenőrizni kell, hogy szabályos-e. Az IMO 2010/5 2. típusú lépése csak nem üres dobozból indulhat. Egy segédtétel beágyazásakor pedig azt is, hogy a lépései nem nyúlnak ki a segédtételben szereplő dobozokból.</p>
+</div>
+
+<details class="more"><summary>Kitekintés: Newman lemmája</summary>
+  <p>M. H. A. Newman 1942-ben a következőt bizonyította. Ha egy folyamatban minden lefutás véges, és bármely $X \to Y$, $X \to Z$ szétágazásnál $Y$-ból és $Z$-ből <em>valahány</em> lépéssel közös állapot érhető el, akkor minden állapotból egyetlen végállapot érhető el. A bizonyítás a gyémántlemmáéhoz hasonló, de mivel itt a lefutások hossza különböző lehet, az indukciót nem a lépésszámra végezzük, hanem azt használjuk ki, hogy a folyamat minden lefutása véges (egy legkisebb ellenpélda nem létezhet). Erre a leckében nincs szükség: a versenyfeladatokban szinte mindig az erős, egylépéses gyémánt-tulajdonság teljesül.</p>
+</details>
+
+<div class="box method" data-title="így írd le, hogy teljes pontot érjen">
+  <ul>
+    <li><strong>Leállás:</strong> nevezd meg a mennyiséget, mondd ki, hogy egész (vagy legalább $\delta$-val változik) és korlátos, és <em>minden</em> lépésfajtára számold ki a változását. Ha lexikografikus párt használsz, írd le a koordináták sorrendjét, és hogy melyik lépés melyik koordinátát csökkenti.</li>
+    <li><strong>Egyértelmű végállapot:</strong> igazold a gyémánt-tulajdonságot két tetszőleges különböző lépésre, külön figyelve arra, ha a két lépés kölcsönhatásban van (szomszédos csúcsok). Utána hivatkozz a gyémántlemmára, és mutass egy kényelmes lefutást.</li>
+    <li><strong>Konstrukció:</strong> a segédtételeket pontos állapotokkal mondd ki, és bizonyítsd. A fő sorozatban minden lépésnél jelezd a típusát és a dobozt. A becsléseket (például $P_{16} \gt A$) részletesen számold ki.</li>
+    <li><strong>Mohó algoritmus:</strong> írd le pontosan a választási szabályt (holtverseny esetén is), és adj tanúsítványt vagy cserés érvet.</li>
+    <li><strong>Periodicitás:</strong> definiáld a teljes állapotot, mutasd meg, hogy véges sok van belőle, és hogy a lépés determinisztikus és (ha kell) injektív.</li>
+  </ul>
+</div>
+
+<h2>Feladatok</h2>
+
+<div class="exercise" data-difficulty="1">
+  <p>A számegyenes $0$ pontjában $7$ zseton áll. Hány tüzelés után ér véget a zsetontüzelés?</p>
+  <div class="check" data-answer="14" data-label="tüzelések száma:"></div>
+  <details class="hint"><p>Mi a végállapot, és mennyi benne a helyek négyzetösszege?</p></details>
+  <details class="solution"><p>A kidolgozott példa szerint $N = 7 = 2 \cdot 3 + 1$ esetén a végállapotban a $-3, -2, \dots, 3$ pontokon áll egy-egy zseton, bármilyen sorrendben tüzelünk. A helyek négyzetösszege kezdetben $0$, a végén $2(1 + 4 + 9) = 28$. Minden tüzelés pontosan $2$-vel növeli a négyzetösszeget, ezért a tüzelések száma $\frac{28}{2} = 14$. (A képlettel: $r = 3$, $\frac{3 \cdot 4 \cdot 7}{6} = 14$.)</p></details>
+</div>
+
+<div class="exercise" data-difficulty="1">
+  <p>Adottak a $\intcc{1}{4}$, $\intcc{2}{6}$, $\intcc{3}{5}$, $\intcc{5}{9}$, $\intcc{7}{8}$, $\intcc{8}{12}$, $\intcc{10}{11}$, $\intcc{11}{14}$, $\intcc{13}{15}$ intervallumok. Legalább hány pontot kell kijelölni, hogy minden intervallumban legyen kijelölt pont?</p>
+  <div class="check" data-answer="4"></div>
+  <details class="hint"><p>Futtasd le a jobb végpont szerinti mohó algoritmust, és keress ugyanannyi páronként diszjunkt intervallumot!</p></details>
+  <details class="solution"><p>A jobb végpontok szerint rendezve: $\intcc{1}{4}$, $\intcc{3}{5}$, $\intcc{2}{6}$, $\intcc{7}{8}$, $\intcc{5}{9}$, $\intcc{10}{11}$, $\intcc{8}{12}$, $\intcc{11}{14}$, $\intcc{13}{15}$.</p>
+  <ul>
+    <li>Az első pont $4$: ez a $\intcc{1}{4}$, $\intcc{3}{5}$, $\intcc{2}{6}$ intervallumokat fedi le.</li>
+    <li>A megmaradók közül a legkisebb jobb végpontú a $\intcc{7}{8}$, a pont $8$: lefedi a $\intcc{7}{8}$, $\intcc{5}{9}$, $\intcc{8}{12}$ intervallumot.</li>
+    <li>Következik a $\intcc{10}{11}$, a pont $11$: lefedi a $\intcc{10}{11}$ és a $\intcc{11}{14}$ intervallumot.</li>
+    <li>Végül a $\intcc{13}{15}$, a pont $15$.</li>
+  </ul>
+  <p>Négy pont elég. Kevesebb nem, mert a $\intcc{1}{4}$, $\intcc{7}{8}$, $\intcc{10}{11}$, $\intcc{13}{15}$ intervallumok páronként diszjunktak, és mindegyikükbe külön pont kell. A válasz $4$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="periodicitás">
+  <p>Legyen $F_0 = 0$, $F_1 = 1$ és $F_{k+1} = F_k + F_{k-1}$ ($k \ge 1$). a) Bizonyítsd be, hogy minden $m \ge 2$ egészhez van olyan $n \ge 1$, hogy $m \mid F_n$! b) Melyik a legkisebb ilyen $n$, ha $m = 10$?</p>
+  <div class="check" data-answer="15" data-label="b) $n =$"></div>
+  <details class="hint"><p>Az állapot legyen a $(F_k \bmod m,\ F_{k+1} \bmod m)$ pár. Visszaszámolható-e belőle az előző pár?</p></details>
+  <details class="solution"><p>a) Legyen az állapot $x_k = (F_k \bmod m,\ F_{k+1} \bmod m)$. Ez legfeljebb $m^2$ féle lehet, és $x_{k+1}$ egyértelműen következik $x_k$-ból: ha $x_k = (u, v)$, akkor $x_{k+1} = (v,\ (u + v) \bmod m)$. A lépés injektív, mert $(v, w)$-ből az előző pár $\bigl((w - v) \bmod m,\ v\bigr)$. A periodicitási tétel b) része szerint van olyan $p \ge 1$, hogy $x_p = x_0 = (0, 1)$, vagyis $F_p \equiv 0 \pmod m$. Az $n = p$ megfelel.</p>
+  <p>b) A Fibonacci-számok utolsó jegyei $F_1$-től kezdve: $1, 1, 2, 3, 5, 8, 3, 1, 4, 5, 9, 4, 3, 7, 0$. Az első $0$ a $15.$ helyen áll ($F_{15} = 610$), előtte egyik sem $0$. A válasz $15$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="IMO 2010/5">
+  <p>Bizonyítsd be, hogy az IMO 2010/5 dobozaival <em>bármely</em> kezdőállapotból bármilyen lépéssorozat véges! Miért nincs ellentmondásban ez azzal, hogy a $(1,1,1,1,1,1)$ állapotból egy elképesztően hosszú lépéssorozat is lehetséges?</p>
+  <details class="hint"><p>Melyik az első doboz, amelynek a tartalma egy lépésben megváltozik?</p></details>
+  <details class="solution"><p>Mindkét lépésfajta egy $B_j$ dobozból vesz ki egy érmét, és csak a $j$-nél nagyobb indexű dobozokat változtatja még meg. Az 1. típusnál a $B_{j+1}$-et, a 2. típusnál a $B_{j+1}$-et és a $B_{j+2}$-t. Az $(a_1, \dots, a_6)$ hatosban tehát az első megváltozó koordináta $a_j$, és az $1$-gyel csökken. A hatos lexikografikusan szigorúan csökken, a koordináták nemnegatív egészek, így a lexikografikus rendezésről szóló tétel szerint minden lépéssorozat véges.</p>
+  <p>Nincs ellentmondás. A lexikografikus érv csak a végességet adja, a lépések számára semmilyen használható korlátot nem ad: egy koordináta $1$-gyel való csökkenése után a hátrébb állók óriásira nőhetnek. Éppen ezt használja ki az 1. és a 2. segédtétel. A fő konstrukcióban egymagában a $B_4$ lefaragása $P_{16} - \frac A4$ lépés, ami $A$-nál is jóval több. A lefutás tehát mindig véges, de elképesztően hosszú is lehet.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="IMO 2010/5 jellegű">
+  <p>Csak három doboz van, $B_1$, $B_2$, $B_3$, kezdetben mindegyikben egy érme. A lépések: 1. típusú lépés a $B_1$-en vagy a $B_2$-n, és 2. típusú lépés a $B_1$-en (ez a $B_2$ és a $B_3$ tartalmát cseréli fel). Mely $n$ értékekre érhető el, hogy a $B_1$ és a $B_2$ üres, a $B_3$-ban pedig pontosan $n$ érme legyen? (Írd be az összes lehetséges $n$-et, pontosvesszővel elválasztva!)</p>
+  <div class="check" data-type="set" data-answer="3;6;7" data-placeholder="pl. 1;2"></div>
+  <details class="hint"><p>A $B_1$-ből pontosan egyszer lépünk. Mi történik, ha a $B_1$ már üres, és a másik két dobozban $y$, illetve $z$ érme van?</p></details>
+  <details class="solution"><p><strong>Ha $B_1$ üres.</strong> Ekkor csak 1. típusú lépés lehetséges a $B_2$-n: $(0, y, z) \to (0, y - 1, z + 2)$. Ez addig ismételhető, amíg $B_2$ ki nem ürül, és a vége mindig $(0, 0, z + 2y)$.</p>
+  <p><strong>A $B_1$-ből indított lépés.</strong> A $B_1$-ben egy érme van, ezért belőle pontosan egyszer lépünk (és lépnünk is kell, hiszen a végén $B_1$ üres). Előtte csak a $B_2$-n tehetünk 1. típusú lépést, így ekkor az állapot $(1, 1, 1)$ vagy $(1, 0, 3)$. A négy lehetőség:</p>
+  <ul>
+    <li>$(1, 1, 1)$, 1. típus: $(0, 3, 1)$, a vége $1 + 6 = 7$;</li>
+    <li>$(1, 1, 1)$, 2. típus: $(0, 1, 1)$, a vége $1 + 2 = 3$;</li>
+    <li>$(1, 0, 3)$, 1. típus: $(0, 2, 3)$, a vége $3 + 4 = 7$;</li>
+    <li>$(1, 0, 3)$, 2. típus: $(0, 3, 0)$, a vége $0 + 6 = 6$.</li>
+  </ul>
+  <p>Az elérhető értékek tehát $n = 3$, $6$ és $7$. (Mindegyik lefutásban a $(0, y, z)$ állapottól kezdve a vég egyértelmű, ez a lehetőségek teljes felsorolását rövidíti le.)</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>A számegyenes $0, 1, \dots, 9$ pontjainak mindegyikén egy zseton áll, a $3$ ponton pedig még egy (ott tehát kettő). Hány tüzelés után ér véget a zsetontüzelés?</p>
+  <div class="check" data-answer="28" data-label="tüzelések száma:"></div>
+  <details class="hint"><p>A blokkos segédtétel megadja a végállapotot; a tüzelések számát a négyzetösszeg adja.</p></details>
+  <details class="solution"><p>A blokkos segédtétel szerint ($a = 0$, $b = 9$, $c = 3$) a végállapotban a $-1, 0, \dots, 10$ pontokon áll egy-egy zseton, kivéve a $0 + 9 - 3 = 6$ pontot. A helyek négyzetösszege kezdetben
+  $$0^2 + 1^2 + \dots + 9^2 + 3^2 = 285 + 9 = 294,$$
+  a végén
+  $$\begin{aligned} &(-1)^2 + 0^2 + 1^2 + \dots + 10^2 - 6^2 \\ &\quad = 1 + 385 - 36 = 350. \end{aligned}$$
+  Minden tüzelés $2$-vel növeli a négyzetösszeget, így a tüzelések száma $\frac{350 - 294}{2} = 28$, bármilyen sorrendben. (Általában a blokk egy plusz zsetonnal $(c - a + 1)(b - c + 1)$ tüzelés után stabil; itt $4 \cdot 7 = 28$.)</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="IMO 1993/6">
+  <p>Az IMO 1993/6 lámpás folyamatában legyen $n = 3$. Legkevesebb hány lépés után ég ismét mindhárom lámpa?</p>
+  <div class="check" data-answer="7" data-label="lépések száma:"></div>
+  <details class="solution"><p>Írjuk le a lámpák állását $L_0 L_1 L_2$ sorrendben ($1$: ég, $0$: nem ég). Az $S_j$ lépés az $L_{j \bmod 3}$ lámpát kapcsolja át, ha az előtte álló lámpa ég:</p>
+  <table class="compact">
+    <tr><th>lépés</th><th>érintett lámpa</th><th>előtte álló lámpa ég?</th><th>állás utána</th></tr>
+    <tr><td>$S_0$</td><td>$L_0$</td><td>$L_2$: igen</td><td>$011$</td></tr>
+    <tr><td>$S_1$</td><td>$L_1$</td><td>$L_0$: nem</td><td>$011$</td></tr>
+    <tr><td>$S_2$</td><td>$L_2$</td><td>$L_1$: igen</td><td>$010$</td></tr>
+    <tr><td>$S_3$</td><td>$L_0$</td><td>$L_2$: nem</td><td>$010$</td></tr>
+    <tr><td>$S_4$</td><td>$L_1$</td><td>$L_0$: nem</td><td>$010$</td></tr>
+    <tr><td>$S_5$</td><td>$L_2$</td><td>$L_1$: igen</td><td>$011$</td></tr>
+    <tr><td>$S_6$</td><td>$L_0$</td><td>$L_2$: igen</td><td>$111$</td></tr>
+  </table>
+  <p>A kezdőállás $111$. A $7.$ lépés ($S_6$) után ég először ismét mindhárom lámpa, előtte mindig volt kialudt lámpa. A válasz $7$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="klasszikus">
+  <p>Négy nemnegatív egész áll egy kör mentén: $a, b, c, d$. Egy lépésben mindegyiket egyszerre a jobb szomszédjával vett különbségének abszolút értékére cseréljük: $(a, b, c, d) \to (\abs{a - b}, \abs{b - c}, \abs{c - d}, \abs{d - a})$. a) Bizonyítsd be, hogy véges sok lépés után csupa $0$ áll! b) Hány lépés után lesz csupa $0$ a $(0, 1, 3, 8)$ négyesből?</p>
+  <div class="check" data-answer="6" data-label="b) lépések száma:"></div>
+  <details class="hint"><p>Vizsgáld a paritásokat négy lépésen át: $\abs{x - y}$ és $x + y$ paritása ugyanaz. Mi történik, ha minden szám páros?</p></details>
+  <details class="solution"><p>a) Jelölje $T$ a lépést, és $T^k(v)$ jelölje a $v$ négyesből $k$ lépés után kapott négyest, vagyis $T$ $k$-szori egymás utáni alkalmazásának eredményét (ez nem hatványozás). Három észrevétel:</p>
+  <ul>
+    <li>A legnagyobb szám nem nő, mert nemnegatív $x, y$ esetén $\abs{x - y} \le \max(x, y)$. Legyen $M$ a kezdeti maximum.</li>
+    <li>$T$ felcserélhető a kétszerezéssel: $\abs{2x - 2y} = 2\abs{x - y}$, ezért ha minden szám páros, $v = 2w$, akkor $T(v) = 2T(w)$.</li>
+    <li>Négy lépés után minden szám páros. Mod $2$ ugyanis $\abs{x - y} \equiv x + y$, így
+    $$\begin{aligned}
+    T(v) &\equiv (a+b,\ b+c,\ c+d,\ d+a),\\
+    T^2(v) &\equiv (a+c,\ b+d,\ a+c,\ b+d),\\
+    T^3(v) &\equiv (s,\ s,\ s,\ s),
+    \end{aligned}$$
+    ahol $v = (a, b, c, d)$ és $s = a + b + c + d$; végül $T^4(v) \equiv (2s, 2s, 2s, 2s) \equiv (0, 0, 0, 0)$.</li>
+  </ul>
+  <p>Indukcióval: $4k$ lépés után minden szám osztható $2^k$-nal. A $k = 1$ eset a harmadik észrevétel. Ha $4k$ lépés után a négyes $2^k w$, akkor a második észrevétel szerint további négy lépés után $2^k T^4(w)$, és $T^4(w)$ minden eleme páros. A számok mindig legfeljebb $M$-ek. Ha $2^k \gt M$, akkor egy $2^k$-nal osztható, legfeljebb $M$ nemnegatív egész csak $0$ lehet. Tehát legfeljebb $4k$ lépés után, ahol $2^k \gt M$, csupa $0$ áll.</p>
+  <p>b) $(0, 1, 3, 8) \to (1, 2, 5, 8) \to (1, 3, 3, 7) \to (2, 0, 4, 6) \to (2, 4, 2, 4) \to (2, 2, 2, 2) \to (0, 0, 0, 0)$: $6$ lépés.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="cserés érv">
+  <p>Egy gépen $n$ munkát kell egymás után, szünet nélkül elvégezni; az $i$-edik munka ideje $t_i \gt 0$, a határideje $d_i$. Ha a munka a $C_i$ időpontban készül el, a <em>késése</em> $C_i - d_i$ (ez negatív is lehet). a) Bizonyítsd be, hogy a legnagyobb késés akkor a legkisebb, ha a munkákat a határidejük szerint növekvő sorrendben végezzük! b) Négy munka van: $A$ ($t = 3$, $d = 5$), $B$ ($t = 2$, $d = 4$), $C$ ($t = 4$, $d = 12$), $D$ ($t = 1$, $d = 3$). Mennyi a legnagyobb késés legkisebb lehetséges értéke?</p>
+  <div class="check" data-answer="1" data-label="b)"></div>
+  <details class="hint"><p>Cserélj fel két szomszédos munkát, amelyek közül az előbbinek későbbi a határideje! Kinek nőhet a késése?</p></details>
+  <details class="solution"><p>a) Nevezzünk egy szomszédos munkapárt rossznak, ha az előbbi, $i$, határideje későbbi, mint az utána következő $j$-é: $d_i \gt d_j$. Cseréljük fel őket! A pár előtti munkák nem változnak. A pár utániak sem, mert a két munka együttes ideje ugyanaz. Ha a pár előtt $T$ idő telt el, akkor a csere előtt $C_j = T + t_i + t_j$. A csere után $j$ a $T + t_j \lt C_j$ időpontban készül el, a késése tehát csökken. Az $i$ a $T + t_i + t_j = C_j$ időpontban készül el, és a késése
+  $$C_j - d_i \lt C_j - d_j.$$
+  A pár mindkét új késése kisebb a csere előtti $C_j - d_j$ késésnél, így a legnagyobb késés nem nő.</p>
+  <p>Véges sok sorrend van. Az optimálisak (a legnagyobb késés a lehető legkisebb) közül válasszunk egyet, amelyben a lehető legkevesebb a <em>fordított pár</em>: az olyan (nem feltétlenül szomszédos) munkapár, amelynek korábban sorra kerülő tagja későbbi határidejű. Ha ebben volna rossz szomszédos pár, a csere után a sorrend továbbra is optimális volna, de eggyel kevesebb fordított párral (a két munka egymáshoz viszonyított sorrendje megfordul, a többi páré nem változik). Ez ellentmondás. Tehát van olyan optimális sorrend, amelyben nincs rossz szomszédos pár, vagyis a határidők nem csökkennek. Az egyenlő határidejű munkák szomszédos cseréje a fenti számolás szerint ($d_i = d_j$ esetén $C_j - d_i = C_j - d_j$) a legnagyobb késést nem növeli, és ugyanez fordított irányban is igaz, tehát nem is változtatja. Így minden határidő szerint növekvő sorrend optimális.</p>
+  <p>b) A határidő szerinti sorrend $D, B, A, C$. A befejezési idők $1, 3, 6, 10$, a késések $1 - 3 = -2$, $3 - 4 = -1$, $6 - 5 = 1$, $10 - 12 = -2$. A legnagyobb késés $1$, és az a) szerint ez a legkisebb lehetséges.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="lépésszám-becslés">
+  <p>Bizonyítsd be, hogy Conway kártyajátékában $n$ kártyával bármely kezdősorrendből legfeljebb $2^{n-1} - 1$ lépés után az $1$-es kártya kerül előre!</p>
+  <details class="hint"><p>Rendeld minden sorrendhez a $\sum 2^{i-2}$ összeget azokra a $2 \le i \le n$ számokra, amelyeknél az $i$-es kártya az $i$-edik helyen áll! Hogyan változik ez egy lépésben?</p></details>
+  <details class="solution"><p>Nevezzük az $i$-es kártyát a helyén lévőnek, ha az $i$-edik helyen áll. Legyen
+  $$\Phi = \sum 2^{i-2},$$
+  ahol az összegzés azokra a $2 \le i \le n$ számokra megy, amelyeknél az $i$-es kártya a helyén van. Ez nemnegatív egész, és legfeljebb $1 + 2 + \dots + 2^{n-2} = 2^{n-1} - 1$.</p>
+  <p>Vizsgáljunk egy lépést, amelyben elöl a $k \ge 2$ kártya áll. A lépés előtt a $k$-adik helyen nem a $k$-es kártya áll (az elöl van, és $k \ne 1$), a lépés után viszont igen: a $k$-es kártya a helyére kerül, ez $2^{k-2}$-vel növeli $\Phi$-t. A $k$-nál hátrébb álló kártyák nem mozdulnak. A $k$-nál előbbi helyeken legfeljebb a $2, \dots, k - 1$ kártyák kerülhetnek ki a helyükről. Ez legfeljebb
+  $$1 + 2 + \dots + 2^{k-3} = 2^{k-2} - 1$$
+  csökkenést jelent. Összesen $\Phi$ legalább $1$-gyel nő.</p>
+  <p>A $\Phi$ tehát minden lépésben legalább $1$-gyel nő, $0$ és $2^{n-1} - 1$ között marad, ezért legfeljebb $2^{n-1} - 1$ lépés lehetséges. Ez a leállás második, monovariánsos bizonyítása. (A becslés nem éles: $n = 4$ esetén a leghosszabb lefutás $4$ lépéses, például a $3142$ sorrendből: $3142 \to 4132 \to 2314 \to 3214 \to 1234$.)</p></details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="zsetontüzelés körön">
+  <p>Egy kör mentén $n \ge 3$ gyerek ül, összesen $N$ szem cukorral. Akinek legalább két szem cukra van, az adhat egyet-egyet a két szomszédjának. Ez a kör alakú gráfon (minden csúcs foka $2$) a zsetontüzelés. Bizonyítsd be: a) ha $N \gt n$, a folyamat sosem ér véget; b) ha $N \lt n$, a folyamat mindig véget ér; c) $N = n$ esetén mindkettő előfordulhat!</p>
+  <details class="hint"><p>b) Ha egy lefutás végtelen, akkor mindenki végtelen sokszor tüzel (miért?). Ha már mindenki tüzelt, nézd meg minden szomszédos párnál a későbbi tüzelést!</p></details>
+  <details class="solution"><p>a) Végállapotban senkinek sincs két szem cukra, így legfeljebb $n$ szem cukor van. Ha $N \gt n$, végállapot nem létezik, tehát a folyamat sosem ér véget.</p>
+  <p>b) Tegyük fel, hogy egy lefutás végtelen. Ekkor valaki végtelen sokszor tüzel. Ha $v$ végtelen sokszor tüzel, az $u$ szomszédja pedig csak véges sokszor, akkor $u$ utolsó tüzelése után végtelen sokszor kap cukrot, és már nem veszít: a cukra minden határon túl nőne, de összesen csak $N$ szem van. Tehát $v$ szomszédai is végtelen sokszor tüzelnek, és körbehaladva mindenki végtelen sokszor tüzel.</p>
+  <p>Vegyünk egy pillanatot, amikor már mindenki tüzelt legalább egyszer. Minden szomszédos $\{u, v\}$ párnál nézzük, melyikük tüzelt <em>később</em> (a legutóbbi tüzelésüket összehasonlítva); mondjuk $u$. Az $u$ ekkor adott egy szem cukrot $v$-nek, és $v$ azóta nem tüzelt, tehát nem is adott el cukrot. Minden $v$ gyereknél tehát legalább annyi szem cukor van, ahány szomszédja tüzelt $v$ legutóbbi tüzelése után. Összeadva: minden szomszédos párt pontosan egyszer számolunk, így $N \ge n$ (egy körben $n$ szomszédos pár van). Ez ellentmond az $N \lt n$ feltételnek. Tehát minden lefutás véges.</p>
+  <p>c) $n = 3$, $N = 3$. A $(3, 0, 0)$ állásból az első gyerek tüzel, és $(1, 1, 1)$ áll elő: véget ért. A $(2, 1, 0)$ állásból viszont egyetlen gyerek tüzelhet mindig: $(2,1,0) \to (0,2,1) \to (1,0,2) \to (2,1,0)$, és ez örökké ismétlődik. A gyémántlemma következménye szerint ebben az esetben nem is létezik véges lefutás, hiszen akkor minden lefutás véges volna.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="lépésszám-becslés">
+  <p>Egy $n$ csúcsú turnamentben a mérkőzések eredményét egyenként kérdezhetjük meg. Bizonyítsd be, hogy legfeljebb $(n - 1)\ceil{\log_2 n}$ kérdéssel találhatunk Hamilton-utat!</p>
+  <details class="hint"><p>A beszúrásnál képzelj az út elejére egy $v_0$, a végére egy $v_{k+1}$ „virtuális” csúcsot, amelyekre $v_0 \to x$ és $x \to v_{k+1}$. Felezd meg a keresés tartományát!</p></details>
+  <details class="solution"><p>Kövessük Rédei algoritmusát, de a beszúrás helyét felezéssel keressük. Legyen az út $v_1 \to \dots \to v_k$, és $x$ az új csúcs. Képzeljünk egy $v_0$ és egy $v_{k+1}$ virtuális csúcsot is, azzal a megállapodással, hogy $v_0 \to x$ és $x \to v_{k+1}$ (ezekről nem kérdezünk).</p>
+  <p><strong>Invariáns:</strong> két indexet tartunk nyilván, $\ell \lt r$, amelyekre $v_\ell \to x$ és $x \to v_r$. Kezdetben $\ell = 0$, $r = k + 1$. Ha $r - \ell \ge 2$, kérdezzük meg $x$ és $v_q$ eredményét, ahol $q = \floor{\frac{\ell + r}{2}}$, így $\ell \lt q \lt r$. Ha $v_q \to x$, legyen $\ell := q$, különben $r := q$. Az invariáns megmarad, és az $r - \ell$ különbség új értéke legfeljebb $\ceil{\frac{r - \ell}{2}}$.</p>
+  <p><strong>Leállás:</strong> amikor $r - \ell = 1$, akkor $v_\ell \to x \to v_{\ell+1}$, és $x$ a két csúcs közé szúrható. (Ha $\ell = 0$, az út elejére, ha $r = k + 1$, a végére kerül; ez is jó.) Az $r - \ell$ kezdetben $k + 1$. Ha $2^{s-1} \lt k + 1 \le 2^s$, akkor egy kérdés után $r - \ell \le 2^{s-1}$, és így tovább, $s$ kérdés után $r - \ell \le 1$. Tehát legfeljebb $\ceil{\log_2(k + 1)}$ kérdés kell.</p>
+  <p><strong>Összesítés:</strong> a $k = 1, 2, \dots, n - 1$ csúcsú utakba szúrunk be, ez összesen legfeljebb
+  $$\sum_{k=1}^{n-1} \ceil{\log_2(k + 1)} \le (n - 1)\ceil{\log_2 n}$$
+  kérdés, mert $k + 1 \le n$. Az eredmény Hamilton-út, mint Rédei bizonyításában.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="IMO 2019/5">
+  <p>Egy sorban $n$ érme fekszik, mindegyik fejjel ($F$) vagy írással ($I$) felfelé. Egy lépésben, ha pontosan $k \gt 0$ érme mutat fejet, megfordítjuk a balról $k$-adik érmét. Ha egyik sem mutat fejet, megállunk. Jelölje $L(C)$ a lépések számát a $C$ kezdőállásból. a) Bizonyítsd be, hogy a folyamat mindig véget ér! b) Mennyi $L(C)$ átlaga a $2^n$ lehetséges kezdőállásra? Add meg $n = 10$ esetén!</p>
+  <div class="check" data-answer="55/2|27.5" data-label="b) átlag $n = 10$ esetén:"></div>
+  <details class="hint"><p>Indukció $n$ szerint, az utolsó érme szerint esetszétválasztással. Ha az utolsó érme $F$, akkor az első $n - 1$ érme úgy viselkedik, mint egy másik $n - 1$ érmés játék: fordítsd meg a sorrendjüket, és cseréld fel a fejet és az írást!</p></details>
+  <details class="solution"><p>Teljes indukciót alkalmazunk $n$ szerint; $n = 1$ esetén $L(F) = 1$, $L(I) = 0$. Legyen $n \ge 2$, és írjuk a kezdőállást $C = (\bar C, c_n)$ alakba, ahol $\bar C$ az első $n - 1$ érme.</p>
+  <p><strong>Ha $c_n = I$.</strong> Az $n$-edik érmét csak $k = n$ esetén fordítanánk meg, ehhez minden érmének fejnek kellene lennie. Amíg az $n$-edik írás, ez nem következik be, így az $n$-edik érme sosem fordul meg, és a folyamat pontosan az $n - 1$ érmés folyamat $\bar C$-n. Tehát $L(C) = L(\bar C)$.</p>
+  <p><strong>Ha $c_n = F$.</strong> Legyen $h$ a $\bar C$-beli fejek száma. Ha $h \le n - 2$, akkor összesen $k = h + 1 \le n - 1$ fej van, és a $(h + 1)$-edik érmét fordítjuk meg, amely $\bar C$-ben van. Legyen $\bar C^{*}$ az az $n - 1$ érmés állás, amelyet $\bar C$-ből a sorrend megfordításával és minden érme átfordításával kapunk: $\bar C^{*}$ $i$-edik érméje a $\bar C$ $(n - i)$-edik érméjének ellentéte. A $\bar C^{*}$-ban $n - 1 - h$ fej van, így az $n - 1$ érmés folyamat ott a balról $(n - 1 - h)$-edik érmét fordítaná meg. Ez éppen a $\bar C$ $(h + 1)$-edik érméjének felel meg. A két folyamat tehát lépésről lépésre megfelel egymásnak, amíg $\bar C$ csupa fej nem lesz, azaz $\bar C^{*}$ csupa írás. Ez az indukciós feltevés szerint $L(\bar C^{*})$ lépés után következik be. Ekkor mind az $n$ érme fej, és a folyamat sorban az $n$-edik, $(n - 1)$-edik, …, $1.$ érmét fordítja meg (mindig az utolsó fejet), ez még $n$ lépés. Tehát $L(C) = L(\bar C^{*}) + n$.</p>
+  <p>a) Mindkét esetben $L(C)$ véges, ezzel az indukció kész.</p>
+  <p>b) Legyen $E_n$ az átlag. A $\bar C \mapsto \bar C^{*}$ hozzárendelés bijekció az $n - 1$ érmés állások között (kétszer alkalmazva visszakapjuk $\bar C$-t), ezért az $L(\bar C^{*})$ értékek átlaga is $E_{n-1}$. A kezdőállások fele $I$-re, fele $F$-re végződik, így
+  $$E_n = \frac{E_{n-1} + (E_{n-1} + n)}{2} = E_{n-1} + \frac n2.$$
+  Az $E_1 = \frac12$ értékből $E_n = \frac12(1 + 2 + \dots + n) = \frac{n(n+1)}{4}$. Ha $n = 10$, akkor $E_{10} = \frac{110}{4} = 27{,}5$.</p></details>
+</div>
+
+<h2>Összefoglalás</h2>
+<div class="box summary">
+  <ul>
+    <li><strong>Leállás:</strong> nemnegatív egész, minden lépésben csökkenő mennyiség (lépésszám-korláttal); lexikografikusan csökkenő $m$-es, ha egy mennyiség csak egyes lépésekben javul (ISL 2012 C1: $(nM - S,\ I)$); szükség esetén előbb korlátossági segédtétel, például az „utolsó tüzelés” vizsgálatával.</li>
+    <li><strong>Zsetontüzelés:</strong> a helyek négyzetösszege tüzelésenként pontosan $2$-vel nő; a számegyenesen véges sok zsetonnal a folyamat mindig véget ér.</li>
+    <li><strong>Gyémántlemma:</strong> ha két különböző lépés után egy-egy lépéssel közös állapotba jutunk, akkor vagy minden lefutás ugyanolyan hosszú és ugyanott ér véget, vagy mindegyik végtelen. Ezért elég egyetlen, kényelmesen választott lefutást kiszámolni, és a szimmetria is ingyen jön.</li>
+    <li><strong>Mohó algoritmus:</strong> helyességét tanúsítvánnyal (intervallumok: pontok = diszjunkt intervallumok) vagy cserés érveléssel (szomszédos csere nem ront) bizonyítjuk; olimpián gyakran előzetes egyszerűsítés kell (IMO 2014/5).</li>
+    <li><strong>Algoritmus mint bizonyítás:</strong> végrehajthatóság, ciklusinvariáns, leállás és lépésszám, eredmény (Rédei-tétel beszúrással).</li>
+    <li><strong>Kisebb lépésekre bontás:</strong> makrólépés-segédtételek „$U \Rightarrow V$” alakban, iterálva: duplázás, hatvány, torony; a végén finomhangolás (IMO 2010/5).</li>
+    <li><strong>Ciklikus folyamatok:</strong> véges sok állapot esetén a determinisztikus folyamat végül periodikus, injektív lépésnél tisztán periodikus (IMO 1993/6). Egy végtelen folyamat körében az extremális elv ellentmondáshoz vezethet (Conway kártyajátéka).</li>
+  </ul>
+</div>
+
+</main>
+</body>
+</html>

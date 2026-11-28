@@ -1,0 +1,593 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prímosztók létezése: Zsigmondy-tétel és rokonai</title>
+<link rel="stylesheet" href="../../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../vendor/jsxgraph/jsxgraph.css">
+<link rel="stylesheet" href="../../assets/css/main.css">
+<script defer src="../../vendor/katex/katex.min.js"></script>
+<script defer src="../../vendor/katex/contrib/auto-render.min.js"></script>
+<script defer src="../../vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../../curriculum/curriculum.js"></script>
+<script defer src="../../assets/js/app.js"></script>
+</head>
+<body data-lesson="7-szamelmelet-06">
+<main class="lesson">
+
+<h1>Prímosztók létezése: Zsigmondy-tétel és rokonai</h1>
+<p class="lead">Az $a^n - b^n$ számok sorozatában szinte minden tag hoz magával egy olyan prímosztót, amely egyetlen korábbi tagot sem oszt. Ez a Zsigmondy-tétel. Ebben a leckében pontosan kimondjuk a tételt a kivételeivel együtt, prímhatvány kitevőre elemi úton bebizonyítjuk a rend és az LTE segítségével, és megtanuljuk, hogyan lehet vele (vagy nélküle) exponenciális diofantoszi egyenleteket, oszthatósági és prímosztó-létezési feladatokat megoldani.</p>
+
+<h2>Miért érdekes?</h2>
+<p>Írjuk fel a $2^n - 1$ számok prímtényezős felbontását! Az alábbi táblázat utolsó oszlopában azok a prímosztók állnak, amelyek a sorozat egyetlen korábbi tagját sem osztják.</p>
+
+<table class="compact">
+  <tr><th>$n$</th><th>$2^n - 1$</th><th>új prímosztó</th></tr>
+  <tr><td>$1$</td><td>$1$</td><td>–</td></tr>
+  <tr><td>$2$</td><td>$3$</td><td>$3$</td></tr>
+  <tr><td>$3$</td><td>$7$</td><td>$7$</td></tr>
+  <tr><td>$4$</td><td>$3\cdot5$</td><td>$5$</td></tr>
+  <tr><td>$5$</td><td>$31$</td><td>$31$</td></tr>
+  <tr><td>$6$</td><td>$3^2\cdot7$</td><td><strong>–</strong></td></tr>
+  <tr><td>$7$</td><td>$127$</td><td>$127$</td></tr>
+  <tr><td>$8$</td><td>$3\cdot5\cdot17$</td><td>$17$</td></tr>
+  <tr><td>$9$</td><td>$7\cdot73$</td><td>$73$</td></tr>
+  <tr><td>$10$</td><td>$3\cdot11\cdot31$</td><td>$11$</td></tr>
+  <tr><td>$11$</td><td>$23\cdot 89$</td><td>$23,\ 89$</td></tr>
+  <tr><td>$12$</td><td>$3^2\cdot5\cdot7\cdot13$</td><td>$13$</td></tr>
+  <tr><td>$13$</td><td>$8191$</td><td>$8191$</td></tr>
+  <tr><td>$14$</td><td>$3\cdot43\cdot127$</td><td>$43$</td></tr>
+  <tr><td>$15$</td><td>$7\cdot31\cdot151$</td><td>$151$</td></tr>
+  <tr><td>$16$</td><td>$3\cdot5\cdot17\cdot257$</td><td>$257$</td></tr>
+  <tr><td>$17$</td><td>$131\,071$</td><td>$131\,071$</td></tr>
+  <tr><td>$18$</td><td>$3^3\cdot7\cdot19\cdot73$</td><td>$19$</td></tr>
+  <tr><td>$19$</td><td>$524\,287$</td><td>$524\,287$</td></tr>
+  <tr><td>$20$</td><td>$3\cdot5^2\cdot11\cdot31\cdot41$</td><td>$41$</td></tr>
+</table>
+
+<p>Két dolog tűnik fel. Az egyik, hogy az $n = 1$ és az $n = 6$ kivételével minden sor hoz új prímet. A $63 = 3^2\cdot 7$ prímosztói „régiek”: a $3$ már a $2^2 - 1$-et, a $7$ a $2^3 - 1$-et osztotta. A másik, hogy az új prímek mind $1$-et adnak maradékul $n$-nel osztva: $13 \equiv 1 \pmod{12}$, $73 \equiv 1 \pmod 9$, $41 \equiv 1 \pmod{20}$, $43 \equiv 1 \pmod{14}$. Ez nem véletlen. Az elsőt a Zsigmondy-tétel mondja ki, a második a rendről tanultakból következik.</p>
+<p>Miért fontos ez versenyen? Mert sok feladat ezen a kérdésen múlik: <em>van-e $a^n - b^n$-nek olyan prímosztója, amelyet nem ismerünk előre?</em> Például:</p>
+<ul>
+  <li>Melyek a $2^n + 1 = x^k$ egyenlet megoldásai? (Ha $x^k - 1$ minden prímosztója a $2$, akkor nincs „új” prím.)</li>
+  <li>Mikor osztja $a^m + 1$ az $(a + 1)^n$ számot? (Ekkor $a^m + 1$ minden prímosztója osztja $a + 1$-et.)</li>
+  <li>Van-e olyan $n$, amelynek pontosan $2000$ prímosztója van, és $n \mid 2^n + 1$? (Minden lépésben kell egy új prímosztó.)</li>
+</ul>
+
+<h2>Amire építünk</h2>
+<div class="box note" data-title="ismétlés: rend és LTE">
+  <p><strong>Rend</strong> (<a href="7-szamelmelet-01.html">Rend és primitív gyök</a>). Ha $p$ prím és $p \nmid c$, akkor $c$ <em>rendje</em> modulo $p$, $\operatorname{ord}_p(c)$, a legkisebb $d \ge 1$, amelyre $c^d \equiv 1 \pmod p$. Alaptulajdonsága:
+  $$c^k \equiv 1 \pmod p \iff \operatorname{ord}_p(c) \mid k.$$
+  Mivel a kis Fermat-tétel szerint $c^{p-1} \equiv 1$, ezért $\operatorname{ord}_p(c) \mid p - 1$.</p>
+  <p><strong>LTE</strong> (<a href="7-szamelmelet-04.html">A kitevőemelési lemma</a>). Legyen $p$ prím, $p \nmid ab$.</p>
+  <ul>
+    <li>Ha $p$ páratlan és $p \mid a - b$, akkor $v_p(a^n - b^n) = v_p(a - b) + v_p(n)$.</li>
+    <li>Ha $p$ páratlan, $p \mid a + b$ és $n$ páratlan, akkor $v_p(a^n + b^n) = v_p(a + b) + v_p(n)$.</li>
+    <li>$p = 2$ (ekkor $a$ és $b$ páratlan): ha $n$ páros, akkor
+    $$\begin{aligned}v_2(a^n - b^n) &= v_2(a - b) + v_2(a + b)\\ &\quad + v_2(n) - 1.\end{aligned}$$
+    Páratlan $n$-re $v_2(a^n - b^n) = v_2(a - b)$.</li>
+  </ul>
+  <p><strong>Schur tétele</strong> (<a href="7-algebra-06.html">Egész együtthatós polinomok és irreducibilitás</a>): minden nem konstans egész együtthatós polinomnak végtelen sok prímosztója van.</p>
+</div>
+
+<h2>Primitív prímosztó</h2>
+<p>A továbbiakban mindig feltesszük, hogy $a \gt b \ge 1$ <strong>relatív prím</strong> egészek. (Ha $\lnko(a;\,b) = g \gt 1$, akkor $a^n - b^n = g^n\bigl(a'^n - b'^n\bigr)$, és a $g$ prímosztói minden tagot osztanak, így a „régi” és „új” prímek megkülönböztetésének nincs értelme. Először tehát mindig kiemeljük $g^n$-t.)</p>
+
+<div class="box def" data-title="primitív prímosztó">
+  <p>A $p$ prím az $a^n - b^n$ szám <strong>primitív prímosztója</strong>, ha
+  $$p \mid a^n - b^n,\quad\text{de}\quad p \nmid a^k - b^k\ \ (1 \le k \lt n).$$
+  Röviden: $p$ az $a^1 - b^1,\ a^2 - b^2,\ \ldots$ sorozatban az $n$-edik tagnál jelenik meg először.</p>
+</div>
+
+<p>A definíció $n - 1$ feltételt ír elő. A rend segítségével ezt egyetlen feltétellé alakíthatjuk. Ha $p \mid a^n - b^n$ és $p \mid b$, akkor $p \mid a$ is teljesülne, ami $\lnko(a;\,b) = 1$ miatt lehetetlen. Tehát $p \nmid b$, így $b$-nek van $b'$ inverze modulo $p$ ($bb' \equiv 1$). Legyen $c = ab'$. Ekkor
+$$a^k - b^k \equiv b^k\bigl(c^k - 1\bigr) \pmod p,$$
+és mivel $p \nmid b^k$, ezért $p \mid a^k - b^k \iff c^k \equiv 1 \iff \operatorname{ord}_p(c) \mid k$.</p>
+
+<div class="box lemma" data-title="primitív prímosztó = pontosan $n$ rendű">
+  <p>Legyen $p$ prím, $p \mid a^n - b^n$, és $c \equiv ab' \pmod p$ a fenti módon. Ekkor
+  $$p \text{ primitív prímosztó} \iff \operatorname{ord}_p(c) = n.$$
+  Speciálisan $b = 1$ esetén: $p$ az $a^n - 1$ primitív prímosztója $\iff \operatorname{ord}_p(a) = n$.</p>
+</div>
+<div class="box proof">
+  <p>A fentiek szerint $p \mid a^k - b^k$ pontosan akkor, ha $d = \operatorname{ord}_p(c)$ osztja $k$-t. A feltétel szerint $d \mid n$. Ha $d = n$, akkor $1 \le k \lt n$ esetén $d \nmid k$, tehát $p$ primitív. Ha $d \lt n$, akkor a $k = d$ index mutatja, hogy $p$ nem primitív.</p>
+</div>
+
+<div class="box cor" data-title="a primitív prímosztók tulajdonságai">
+  <p>Legyen $p$ az $a^n - b^n$ primitív prímosztója.</p>
+  <ol>
+    <li>$p \equiv 1 \pmod n$, hiszen $n = \operatorname{ord}_p(c) \mid p - 1$. Így $p \ge n + 1$, és $p \nmid n$.</li>
+    <li>Ha $n$ páratlan és $n \gt 1$, akkor $p \equiv 1 \pmod{2n}$. (Ugyanis $p \ge n + 1 \ge 3$ páratlan, így $2 \mid p - 1$, és $n \mid p - 1$, tehát $2n \mid p - 1$.)</li>
+    <li>Különböző $n$ kitevőkhöz tartozó primitív prímosztók különbözők: egy prímnek csak egy rendje van.</li>
+    <li>Elég <em>kevés</em> $k$-t ellenőrizni: $p$ pontosan akkor primitív, ha minden $r \mid n$ prímre $p \nmid a^{n/r} - b^{n/r}$. (Ha $d \lt n$ és $d \mid n$, akkor $n/d$-nek van egy $r$ prímosztója, és ekkor $d \mid n/r$.)</li>
+  </ol>
+</div>
+
+<p>Az alábbi ábrán minden sor egy $p$ prímnek felel meg, minden oszlop egy $n$ kitevőnek. Pont jelzi, ha $p \mid a^n - 1$. A pontok egy sorban pontosan a rend többszöröseinél állnak, és a piros pont – az első – a rendnél, ahol $p$ primitív prímosztóként megjelenik.</p>
+
+<figure class="geo" data-bbox="-2.2,17.8,21.4,-2.4" data-hint="Húzd a csúszkákat: az a alapot és a kiemelt n oszlopot választhatod.">
+  <script type="text/geo">
+    const P = [2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43];
+    const NMAX = 20;
+    const narrow = b.canvasWidth < 480, fs = narrow ? 11 : 14;
+    const memo = {};
+    const ord = (a, p) => {
+      const key = a + ',' + p;
+      if (key in memo) return memo[key];
+      let r = 0;
+      if (a % p !== 0) { let x = a % p, k = 1; while (x !== 1) { x = (x * a) % p; k++; } r = k; }
+      memo[key] = r; return r;
+    };
+    const opt = {snapWidth: 1, withLabel: false, withTicks: false, size: narrow ? 6 : 8,
+      baseline: {strokeColor: C.muted, strokeWidth: 2}, highline: {strokeColor: C.blue, strokeWidth: 4}};
+    const sa = b.create('slider', [[0.4, 16.6], [7.4, 16.6], [2, 2, 12]], opt);
+    const sn = b.create('slider', [[11.6, 16.6], [18.2, 16.6], [1, 12, NMAX]], opt);
+    const A = () => Math.round(sa.Value()), Nn = () => Math.round(sn.Value());
+    b.create('text', [8.0, 16.6, () => 'a = ' + A()], {fontSize: fs + 1, anchorY: 'middle', fixed: true});
+    b.create('text', [18.8, 16.6, () => 'n = ' + Nn()], {fontSize: fs + 1, anchorY: 'middle', fixed: true});
+    const inv = {visible: false, fixed: true, withLabel: false};
+    const q1 = b.create('point', [() => Nn() - 0.45, -0.6], inv), q2 = b.create('point', [() => Nn() + 0.45, -0.6], inv);
+    const q3 = b.create('point', [() => Nn() + 0.45, 13.6], inv), q4 = b.create('point', [() => Nn() - 0.45, 13.6], inv);
+    b.create('polygon', [q1, q2, q3, q4], {fillColor: C.yellow, fillOpacity: 0.28, borders: {visible: false}, vertices: {visible: false}, fixed: true, highlight: false, hasInnerPoints: false});
+    for (let i = 0; i < P.length; i++) {
+      const p = P[i];
+      b.create('text', [-0.45, i, String(p)], {anchorX: 'right', anchorY: 'middle', fontSize: fs, fixed: true,
+        strokeColor: () => (A() % p === 0 ? C.gray : C.fg)});
+      for (let n = 1; n <= NMAX; n++) {
+        const first = () => ord(A(), p) === n;
+        b.create('point', [n, i], {name: '', fixed: true, highlight: false, showInfobox: false, withLabel: false,
+          size: () => (first() ? (narrow ? 3.5 : 4.5) : (narrow ? 1.8 : 2.5)),
+          fillColor: () => (first() ? C.red : C.blue), strokeColor: () => (first() ? C.red : C.blue),
+          visible: () => { const d = ord(A(), p); return d > 0 && n % d === 0; }});
+      }
+    }
+    for (let n = 1; n <= NMAX; n++) {
+      if (narrow && n % 2 === 0 && n !== NMAX) continue;
+      b.create('text', [n, -1.15, String(n)], {anchorX: 'middle', anchorY: 'middle', fontSize: fs - 1, fixed: true, strokeColor: C.muted});
+    }
+    b.create('text', [-1.6, 14.5, 'p'], {fontSize: fs, fixed: true, anchorY: 'middle', cssStyle: 'font-style: italic'});
+    b.create('text', [20.6, -1.15, 'n'], {fontSize: fs, fixed: true, anchorY: 'middle', cssStyle: 'font-style: italic'});
+    b.create('text', [0.4, 14.8, () => {
+      const a = A(), n = Nn();
+      const div = P.filter((p) => { const d = ord(a, p); return d > 0 && n % d === 0; });
+      const nw = div.filter((p) => ord(a, p) === n);
+      return (div.length ? 'osztók: ' + div.join(', ') : 'nincs osztó a táblában') + ';  új: ' + (nw.length ? nw.join(', ') : '–');
+    }], {fontSize: fs, fixed: true, anchorY: 'middle'});
+  </script>
+  <figcaption>A $p \mid a^n - 1$ oszthatóságok ($p \le 43$, $n \le 20$). Piros pont: $n = \operatorname{ord}_p(a)$, itt jelenik meg $p$ először. A sárga sáv a kiválasztott $n$ oszlopa; a tábla tetején a hozzá tartozó osztók, és közülük az „új” (primitív) prímek olvashatók. Próbáld ki: $a = 2$, $n = 6$ – a $6$. oszlopban nincs piros pont, és a táblán kívül sincs primitív prímosztó. Szürke prímcímke: $p \mid a$, ekkor $p$ egyetlen $a^n - 1$-et sem oszt.</figcaption>
+</figure>
+
+<p>Az ábra egy figyelmeztetést is ad: a táblán csak a kis prímek szerepelnek. Ha egy oszlopban nincs piros pont, attól még lehet primitív prímosztó $43$ felett (például $a = 2$, $n = 9$ esetén a $73$, $n = 13$-ra a $8191$ a primitív prímosztó, és mindkettő a táblán kívül van). A tétel azt garantálja, hogy <em>valahol</em> van.</p>
+
+<h2>A Zsigmondy-tétel</h2>
+<div class="box thm" data-title="Zsigmondy-tétel (1892)">
+  <p>Legyenek $a \gt b \ge 1$ relatív prím egészek és $n \ge 1$. Az $a^n - b^n$ számnak van primitív prímosztója, kivéve a következő eseteket:</p>
+  <ol>
+    <li>$n = 1$ és $a - b = 1$ (ekkor $a - b = 1$-nek nincs prímosztója);</li>
+    <li>$n = 2$ és $a + b$ a $2$ hatványa;</li>
+    <li>$n = 6$, $a = 2$, $b = 1$ (ekkor $2^6 - 1 = 63 = 3^2\cdot 7$).</li>
+  </ol>
+</div>
+
+<p>A kivételek könnyen ellenőrizhetők. A 2. esetben $a$ és $b$ páratlan (összegük páros, és relatív prímek), így $a^2 - b^2 = (a - b)(a + b)$ prímosztói: a $2$, amely már $a - b$-t is osztja, és $a - b$ prímosztói. Egyik sem új. Például $3^2 - 1 = 8$, $5^2 - 3^2 = 16$, $7^2 - 1 = 48 = 2^4\cdot3$. Az $a = 2$, $b = 1$, $n = 6$ eset az egyetlen „sporadikus” kivétel. Ezt érdemes megjegyezni, mert a versenyfeladatok gyakran éppen erre épülnek.</p>
+
+<div class="box cor" data-title="összeg alakú változat">
+  <p>Legyenek $a \gt b \ge 1$ relatív prímek és $n \ge 2$. Az $a^n + b^n$ számnak van olyan prímosztója, amely egyetlen $a^k + b^k$ számot sem oszt, ha $1 \le k \lt n$ – kivéve az $a = 2$, $b = 1$, $n = 3$ esetet ($2^3 + 1 = 9$, és $3 \mid 2^1 + 1$).</p>
+</div>
+<div class="box proof">
+  <p>Alkalmazzuk a tételt az $a^{2n} - b^{2n}$ számra. Mivel $2n \ge 4$, a 2. kivétel nem lép fel, a 3. pedig csak $2n = 6$, $a = 2$, $b = 1$ esetén. Egyébként van egy $p$ primitív prímosztó. Az
+  $$a^{2n} - b^{2n} = (a^n - b^n)(a^n + b^n)$$
+  felbontásban $p \nmid a^n - b^n$ (hiszen $n \lt 2n$), tehát $p \mid a^n + b^n$. Ha $p \mid a^k + b^k$ lenne valamilyen $k \lt n$-re, akkor $p \mid a^{2k} - b^{2k}$, ahol $2k \lt 2n$, ami ellentmond a primitivitásnak.</p>
+</div>
+
+<div class="box thm" data-title="Bang-tétel (1886)">
+  <p>Ha $a \ge 2$ és $n \ge 2$, akkor $a^n - 1$-nek van primitív prímosztója, kivéve, ha $n = 2$ és $a + 1$ a $2$ hatványa, vagy $a = 2$ és $n = 6$.</p>
+</div>
+<p>Ez a Zsigmondy-tétel $b = 1$ speciális esete. Történetileg ez volt az első. A legtöbb versenyfeladatban éppen ez a változat kell.</p>
+
+<div class="box history">
+  <p>A $b = 1$ esetet A. S. Bang dán matematikus bizonyította 1886-ban. Az általános tételt Karl Zsigmondy osztrák matematikus közölte 1892-ben. (A család magyar eredetű; testvére, Richard Zsigmondy 1925-ben kémiai Nobel-díjat kapott.) A tételt később többen újra felfedezték, például G. D. Birkhoff és H. S. Vandiver 1904-ben. Hasonló tétel szól a Fibonacci-számokról: R. D. Carmichael 1913-ban megmutatta, hogy $F_n$-nek az $n = 1, 2, 6, 12$ kivételével mindig van primitív prímosztója ($F_{12} = 144 = 2^4\cdot 3^2$). Az általános Lucas-sorozatokra Yu. Bilu, G. Hanrot és P. M. Voutier 2001-ben bizonyította: $n \gt 30$ esetén mindig van primitív prímosztó.</p>
+</div>
+
+<h2>Elemi bizonyítás prímhatvány kitevőre</h2>
+<p>Az általános tétel bizonyítása hosszú (a vázlatát a lecke végi kitekintésben adjuk meg). Ha azonban a kitevő prím vagy prímhatvány – és a versenyfeladatokban sokszor ez a helyzet –, akkor a rend és az LTE néhány sorban elvégzi a munkát. Ezt a bizonyítást érdemes annyira begyakorolni, hogy dolgozatban hivatkozás helyett le tudjuk írni.</p>
+
+<div class="box thm" data-title="Zsigmondy prímhatvány kitevőre">
+  <p>Legyenek $a \gt b \ge 1$ relatív prím egészek, $q$ prím, $k \ge 1$, és $n = q^k$. Az $a^n - b^n$ számnak van primitív prímosztója, kivéve, ha $n = 2$ és $a + b$ a $2$ hatványa.</p>
+</div>
+
+<p><strong>Az ötlet.</strong> Válasszuk le a „régi” részt: $a^{q^k} - b^{q^k}$ osztható $a^{q^{k-1}} - b^{q^{k-1}}$-nel. A hányados prímosztói közül azok, amelyek a régi részt nem osztják, automatikusan primitívek. Ha pedig minden prímosztó a régi részt is osztja, akkor ezek a prímek egy nagyon szűk halmazba esnek (csak $q$ lehet). Az LTE ráadásul megmondja, hogy $q$ pontosan az első hatványon szerepel. Így a hányados csak $q$ lehetne – de ahhoz túl nagy.</p>
+
+<div class="box proof">
+  <p>Legyen $A = a^{q^{k-1}}$, $B = b^{q^{k-1}}$. Ekkor $A \gt B \ge 1$, $\lnko(A;\,B) = 1$, és
+  $$a^n - b^n = A^q - B^q = (A - B)\cdot N,$$
+  $$N = A^{q-1} + A^{q-2}B + \ldots + AB^{q-2} + B^{q-1}.$$
+  $N$ egy $q$ tagú összeg, minden tagja legalább $1$, és az első tag $A^{q-1} \ge A \ge 2$. Ezért $N \ge q + 1$.</p>
+
+  <p><strong>1. lépés: ha $p \mid N$, de $p \nmid A - B$, akkor $p$ primitív.</strong> Ekkor $p \mid a^n - b^n$. A primitív prímosztók 4. tulajdonsága szerint elég megmutatni, hogy $p \nmid a^{n/r} - b^{n/r}$ az $n$ egyetlen $r = q$ prímosztójára. De $a^{n/q} - b^{n/q} = A - B$, és ezt $p$ a feltevés szerint nem osztja.</p>
+
+  <p><strong>2. lépés: ha $N$ minden prímosztója osztja $A - B$-t.</strong> Legyen $p \mid N$ prím (van ilyen, mert $N \gt 1$). Ekkor $A \equiv B \pmod p$, és $p \nmid B$ (különben $p \mid A$ is teljesülne). Így
+  $N$ mind a $q$ tagja $B^{q-1}$-gyel kongruens, azaz
+  $$N \equiv qB^{q-1} \pmod p,$$
+  és $p \mid N$ miatt $p \mid q$, azaz $p = q$. Tehát $N$ egyetlen prímosztója a $q$, $N = q^s$ ($s \ge 1$), és $q \mid A - B$.</p>
+  <ul>
+    <li><em>Ha $q$ páratlan:</em> az LTE szerint $v_q(A^q - B^q) = v_q(A - B) + 1$, így $v_q(N) = 1$. Tehát $N = q$, ami ellentmond az $N \ge q + 1$ becslésnek.</li>
+    <li><em>Ha $q = 2$ és $k \ge 2$:</em> $N = A + B$, ahol $A = \bigl(a^{2^{k-2}}\bigr)^2$ és $B = \bigl(b^{2^{k-2}}\bigr)^2$ négyzetszámok. Mivel $2 \mid A - B$ és $\lnko(A;\,B) = 1$, mindkettő páratlan. A páratlan négyzetszámok $4$-gyel osztva $1$ maradékot adnak, így $A + B \equiv 2 \pmod 4$. A $2$ hatványai közül ez csak a $2$ lehet, de $A + B \ge 4 + 1 = 5$. Ellentmondás.</li>
+    <li><em>Ha $q = 2$ és $k = 1$:</em> $n = 2$, $N = a + b$, és $a + b$ a $2$ hatványa. Ez éppen a kivételes eset.</li>
+  </ul>
+  <p>Ha tehát nem a kivételes esetben vagyunk, a 2. lépés helyzete lehetetlen. Így $N$-nek van olyan prímosztója, amely nem osztja $A - B$-t, és az 1. lépés szerint ez primitív.</p>
+</div>
+
+<div class="box note">
+  <p><strong>Hol használtuk a rendet, és hol az LTE-t?</strong> A rend az 1. lépésben kellett: ennek köszönhető, hogy elég egyetlen „régi” számot ($a^{n/q} - b^{n/q}$) ellenőrizni az összes $a^m - b^m$ ($m \lt n$) helyett. Az LTE a 2. lépésben kellett: ebből tudjuk, hogy a $q$ csak az első hatványon osztja $N$-et. Enélkül csak annyit tudnánk, hogy $N$ a $q$ hatványa, és ez nem vezetne ellentmondásra.</p>
+  <p>A bizonyítás azt is megmutatja, miért nem működik ugyanez minden kitevőre. Ha $n = 6$, akkor az $n$-nek két prímosztója van, így két „régi” rész is van ($a^3 - b^3$ és $a^2 - b^2$), és ezek leválasztása után a megmaradó tényező már nagyon kicsi lehet. A $2^6 - 1 = 63$ esetén ez a tényező
+  $$\frac{(2^6 - 1)(2 - 1)}{(2^3 - 1)(2^2 - 1)} = \frac{63}{21} = 3,$$
+  ami éppen a $6$ legnagyobb prímosztója – ezért nincs új prím.</p>
+</div>
+
+<h2>Mikor szabad hivatkozni rá?</h2>
+<p>A Zsigmondy-tétel ismert, publikált eredmény, így elvben ugyanúgy idézhető, mint a kis Fermat-tétel. A gyakorlatban több dologra kell figyelni.</p>
+<ul>
+  <li><strong>A feladat nem lehet maga a tétel.</strong> Ha a feladat lényegében a Zsigmondy-tétel egy speciális esetét kéri (például: „bizonyítsuk be, hogy $2^n + 1$-nek van olyan prímosztója, amely $2^k + 1$-et nem osztja $k \lt n$-re”), akkor a puszta hivatkozás nem megoldás. A javítók ilyenkor joggal tekintik a feladatot megoldatlannak.</li>
+  <li><strong>A versenyek gyakorlata eltérő.</strong> A diákolimpián a pontozás a koordinátorok döntése. Az általános tapasztalat az, hogy egy közismert tétel pontos kimondással idézhető, de a nagy, „túlerős” tételekre épülő rövid megoldás kockázatos. A hazai versenyeken (OKTV, Kürschák-verseny, KöMaL) a teljes, elemi megoldás a biztos út.</li>
+  <li><strong>Ha hivatkozunk, pontosan tegyük.</strong> Mondjuk ki, melyik változatot használjuk (különbség vagy összeg, $b = 1$ vagy általános). Ellenőrizzük és írjuk le a feltételeket ($a \gt b \ge 1$, $\lnko(a;\,b) = 1$), és <em>külön vizsgáljuk meg a kivételeket</em>. Ezek gyakran éppen a feladat megoldásai.</li>
+  <li><strong>Inkább elemi bizonyítás.</strong> Ha csak prím vagy prímhatvány kitevő kell, a fenti bizonyítás fél oldal. Gyakran még ennyi sem kell: az LTE és egy méretbecslés közvetlenül is célhoz ér (lásd a kidolgozott példákat). A Zsigmondy-tétel ilyenkor <em>iránytű</em>: megmutatja, mi az igaz, és hol kell keresni az ellentmondást. A leírt megoldás azonban elemi.</li>
+</ul>
+
+<div class="box method" data-title="a Zsigmondy-módszer lépései">
+  <ol>
+    <li><strong>Normálalak.</strong> Hozzuk a kifejezést $a^n - b^n$ vagy $a^n + b^n$ alakra, ahol $a \gt b \ge 1$ és $\lnko(a;\,b) = 1$ (emeljük ki a közös osztót, negatív alapnál váltsunk az összeg alakra).</li>
+    <li><strong>A prímek korlátozása.</strong> Keressük meg, mit tudunk a prímosztókról: mind osztanak egy rögzített számot (például $a + 1$-et), mind egy kisebb tagot osztanak, vagy mind egy adott prímmel egyenlők.</li>
+    <li><strong>Az új prím.</strong> Vegyük a megfelelő kitevőhöz tartozó $p$ primitív prímosztót, és mutassuk meg, hogy nem lehet a korlátozott halmazban (mert nem osztja a kisebb tagokat).</li>
+    <li><strong>A kivételek.</strong> Vizsgáljuk végig az $n = 1$, $n = 2$ ($a + b = 2^s$), illetve $(2, 1, 6)$ esetet. Itt kapjuk a megoldásokat.</li>
+    <li><strong>Elemi változat.</strong> Ha lehet, cseréljük le a 3. lépést egy LTE-s méretbecslésre vagy a prímhatvány kitevős bizonyításra.</li>
+  </ol>
+</div>
+
+<h2>Alkalmazás: exponenciális diofantoszi egyenletek</h2>
+
+<div class="box example" data-title="$2^n + 1 = x^k$">
+  <p><strong>Feladat.</strong> Oldjuk meg a pozitív egészek körében a $2^n + 1 = x^k$ egyenletet, ahol $k \ge 2$!</p>
+  <p><strong>Hogyan jöhetünk rá?</strong> Az egyenlet átírva $x^k - 1 = 2^n$: az $x^k - 1$ szám <em>egyetlen</em> prímosztója a $2$. A Zsigmondy-tétel szerint viszont $x^k - 1$-nek van új prímosztója, amely $x - 1$-et nem osztja, a $2$ pedig osztja $x - 1$-et (mert $x$ páratlan). Ez csak kivételes esetben lehetséges.</p>
+  <p><strong>Megoldás Bang tételével.</strong> $x$ páratlan, és $x^k = 2^n + 1 \ge 3$, így $x \ge 3$. Ha $(x, k)$ nem kivételes, akkor $x^k - 1$-nek van egy $p$ primitív prímosztója. Mivel $p \mid 2^n$, ezért $p = 2$. De $2 \mid x - 1$, és $k \ge 2$ miatt ez ellentmond a primitivitásnak. Tehát $(x, k)$ kivételes. Mivel $x \ge 3$, az $(2, 6)$ eset kizárt, így $k = 2$, és $x + 1$ a $2$ hatványa. Ekkor $(x - 1)(x + 1) = 2^n$, tehát $x - 1$ is a $2$ hatványa. Két, egymástól $2$ távolságra lévő kettőhatvány csak a $2$ és a $4$, így $x = 3$ és $2^n = 8$.</p>
+  <p><strong>Elemi megoldás (LTE és méretbecslés).</strong> $x \ge 3$ páratlan és $x^k - 1 = 2^n$, vagyis $v_2(x^k - 1) = n$, és $x^k - 1 = 2^{v_2(x^k - 1)}$.</p>
+  <ul>
+    <li>Ha $k$ páratlan: $v_2(x^k - 1) = v_2(x - 1)$, így $x^k - 1 = 2^{v_2(x-1)} \le x - 1$. De $k \ge 3$ miatt $x^k - 1 \gt x - 1$. Ellentmondás.</li>
+    <li>Ha $k$ páros: az LTE $p = 2$ esetére
+    $$\begin{aligned}x^k - 1 &= 2^{v_2(x-1) + v_2(x+1) + v_2(k) - 1}\\ &\le (x - 1)(x + 1)\cdot\tfrac k2.\end{aligned}$$
+    Mivel $k \ge 2$ páros, $x^k - 1 = (x^2 - 1)(x^{k-2} + x^{k-4} + \ldots + 1)$, a második tényező $k/2$ tagú, és minden tagja legalább $1$. A becslés szerint $x^{k-2} + \ldots + x^2 + 1 \le k/2$, ami csak akkor teljesül, ha minden tag $1$, vagyis $k = 2$. Ekkor $(x - 1)(x + 1) = 2^n$, mindkét tényező kettőhatvány, és különbségük $2$, így $x - 1 = 2$, $x = 3$, $n = 3$.</li>
+  </ul>
+  <p><strong>Eredmény.</strong> Az egyetlen megoldás $n = 3$, $x = 3$, $k = 2$: $2^3 + 1 = 3^2$.</p>
+  <p><em>Mire figyeljünk?</em> A megoldás a kivételes esetből jött. Aki a Zsigmondy-tételt kivételek nélkül idézi, az „nincs megoldás” hibás eredményre jut. A kettes LTE-nél se felejtsük el a $-1$ tagot és a páros–páratlan esetszétválasztást.</p>
+</div>
+
+<div class="box example" data-title="ISL 2000 N4">
+  <p><strong>Feladat.</strong> Határozzuk meg az összes olyan $(a, m, n)$ pozitív egészekből álló hármast, amelyre $a \ge 2$, $m \ge 2$, és $a^m + 1 \mid (a + 1)^n$!</p>
+  <p><strong>Átfogalmazás.</strong> A feltétel azt jelenti, hogy $a^m + 1$ minden prímosztója osztja $a + 1$-et. (Ha ez teljesül, akkor elég nagy $n$-re az oszthatóság is fennáll. Ha nem, akkor semmilyen $n$-re sem.)</p>
+  <p><strong>Megoldás Zsigmondy-tétellel.</strong> Tekintsük az $a^{2m} - 1$ számot. Mivel $2m \ge 4$, a kitevő nem $1$ és nem $2$. Ha $(a, 2m) \ne (2, 6)$, akkor van egy $p$ primitív prímosztó. Mivel $p \nmid a^m - 1$, ezért $p \mid a^m + 1$. Mivel $p \nmid a^2 - 1 = (a - 1)(a + 1)$, ezért $p \nmid a + 1$. Ez ellentmond a feltételnek. Tehát $a = 2$, $m = 3$, és $9 \mid 3^n \iff n \ge 2$.</p>
+  <p><strong>Elemi megoldás.</strong> Legyen $p$ az $a^m + 1$ tetszőleges prímosztója. Ekkor $p \mid a + 1$, vagyis $a \equiv -1 \pmod p$.</p>
+  <ul>
+    <li><em>Ha $m$ páros:</em> $a^m + 1 \equiv 1 + 1 = 2 \pmod p$, így $p = 2$. Tehát $a^m + 1$ a $2$ hatványa. Ekkor $a$ páratlan, $a^m$ páratlan négyzetszám, így $a^m + 1 \equiv 2 \pmod 4$. Ebből $a^m + 1 = 2$, ami $a \ge 2$ miatt lehetetlen.</li>
+    <li><em>Ha $m$ páratlan:</em> minden páratlan $p \mid a^m + 1$ prímre $p \mid a + 1$, és az LTE összeg alakja szerint $v_p(a^m + 1) = v_p(a + 1) + v_p(m)$. A $2$-re: ha $a$ páratlan, akkor
+    $$\frac{a^m + 1}{a + 1} = a^{m-1} - a^{m-2} + \ldots - a + 1$$
+    $m$ darab páratlan szám előjeles összege, így páratlan. Tehát $v_2(a^m + 1) = v_2(a + 1)$. Összefoglalva: a $\frac{a^m + 1}{a + 1}$ egész számban minden $p$ prím kitevője legfeljebb $v_p(m)$, azaz
+    $$\frac{a^m + 1}{a + 1} \;\Big|\; m, \qquad\text{tehát}\qquad \frac{a^m + 1}{a + 1} \le m.$$</li>
+  </ul>
+  <p><strong>Méretbecslés.</strong> A tagokat párosítva
+  $$\begin{aligned}\frac{a^m + 1}{a + 1} &= (a - 1)\,S + 1,\\ S &= a^{m-2} + a^{m-4} + \ldots + a,\end{aligned}$$
+  és $S \ge a^{m-2}$, $a - 1 \ge 1$ miatt
+  $$\frac{a^m + 1}{a + 1} \ge a^{m-2} + 1 \ge 2^{m-2} + 1.$$
+  Ha $m \ge 5$, akkor $2^{m-2} + 1 \gt m$, indukcióval: $m = 5$-re $9 \gt 5$, és ha $2^{m-2} + 1 \gt m$, akkor
+  $$\begin{aligned}2^{m-1} + 1 &= 2\bigl(2^{m-2} + 1\bigr) - 1\\ &\gt 2m - 1 \ge m + 1.\end{aligned}$$
+  Ekkor tehát $\frac{a^m + 1}{a + 1} \gt m$, ellentmondás. Marad $m = 3$: $a^2 - a + 1 \le 3$, ahonnan $a \le 2$, azaz $a = 2$.</p>
+  <p><strong>Eredmény.</strong> $(a, m, n) = (2, 3, n)$, ahol $n \ge 2$. (Valóban: $2^3 + 1 = 9$ és $9 \mid 3^n \iff n \ge 2$.)</p>
+  <p><em>Mire figyeljünk?</em> A megoldás itt is a sporadikus kivételből jön: $2^6 - 1 = 63$-nak nincs primitív prímosztója, ezért $2^3 + 1 = 9$ minden prímosztója (a $3$) osztja $2 + 1$-et. A két megoldás ugyanazt az utat járja be: az LTE-s változat valójában az összeg alakú Zsigmondy-tétel elemi bizonyítása $a^m + 1$-re, ha minden prímosztó osztja $a + 1$-et.</p>
+</div>
+
+<h2>Prímosztók növekedése sorozatokban</h2>
+<p>A Zsigmondy-tétel azt mondja, hogy az $u_n = a^n - b^n$ sorozat (majdnem) minden tagja hoz egy új prímet. Ebből a prímosztók <em>számára</em> és <em>nagyságára</em> is következik becslés.</p>
+
+<div class="box cor" data-title="a prímosztók száma és nagysága">
+  <p>Legyenek $a \gt b \ge 1$ relatív prímek, $n \ge 1$. Jelölje $\omega(m)$ az $m$ különböző prímosztóinak számát, $P(m)$ a legnagyobb prímosztóját, $\tau(n)$ az $n$ osztóinak számát.</p>
+  <ol>
+    <li>$\omega(a^n - b^n) \ge \tau(n) - 1$, kivéve, ha $a = 2$, $b = 1$ és $6 \mid n$. Ekkor $\omega(2^n - 1) \ge \tau(n) - 2$.</li>
+    <li>Ha $n \ge 3$, akkor $P(a^n - b^n) \ge n + 1$. Ha $n \ge 3$ páratlan, akkor $P(a^n - b^n) \ge 2n + 1$.</li>
+  </ol>
+</div>
+<div class="box proof">
+  <p><strong>1.</strong> Minden $d \mid n$ osztóra $a^d - b^d \mid a^n - b^n$. Jelölje $S_d$ az $a^d - b^d$ primitív prímosztóinak halmazát. Ezek a halmazok páronként diszjunktak (elemeik rendje $d$), és mind $a^n - b^n$ prímosztóiból állnak. A tétel szerint $S_d$ csak három esetben üres: $d = 1$ és $a - b = 1$; $d = 2$ és $a + b = 2^s$; $d = 6$ és $(a, b) = (2, 1)$. Az első kettő nem teljesülhet egyszerre, mert $a - b = 1$ esetén $a + b = 2b + 1 \ge 3$ páratlan. Ha pedig $(a, b) = (2, 1)$, akkor $a + b = 3$, így $S_2 \ne \emptyset$, és csak $S_1$ és (ha $6 \mid n$) $S_6$ üres. Tehát általában legfeljebb egy, a $(2, 1)$, $6 \mid n$ esetben legfeljebb két $S_d$ üres, ahonnan a becslések adódnak.</p>
+  <p><strong>2.</strong> Ha $n \ge 3$ és nem a $(2, 1, 6)$ esetben vagyunk, akkor egy $p$ primitív prímosztóra $p \equiv 1 \pmod n$, tehát $p \ge n + 1$. Páratlan $n$-re $p \equiv 1 \pmod{2n}$, tehát $p \ge 2n + 1$. A kivételes esetben $P(63) = 7 = 6 + 1$, így ott is igaz.</p>
+</div>
+
+<p>A becslés éles is lehet: $2^{11} - 1 = 23\cdot 89$ és $23 = 2\cdot 11 + 1$, illetve $2^4 - 1 = 15$ és $5 = 4 + 1$. A következmény lényege: <strong>$P(a^n - b^n)$ legalább lineárisan nő</strong>, így a sorozat tagjainak összes prímosztója végtelen halmazt alkot. Ez egy újabb bizonyítás arra, hogy végtelen sok prím van.</p>
+
+<div class="box note" data-title="elemi megfelelő: a Fermat-számok">
+  <p>A „minden tag új prímet hoz” jelenséget gyakran elemi úton is el lehet érni, ha a tagok <em>páronként relatív prímek</em>. A klasszikus példa az $F_k = 2^{2^k} + 1$ Fermat-számok sorozata. Ha $j \lt k$, akkor
+  $$F_k - 2 = 2^{2^k} - 1 = F_0F_1\cdots F_{k-1},$$
+  így $F_j \mid F_k - 2$, és $\lnko(F_j;\,F_k) \mid 2$. Mivel mindkettő páratlan, relatív prímek. Minden Fermat-szám tehát új prímet hoz, és $F_k$ minden $p$ prímosztójára $\operatorname{ord}_p(2) = 2^{k+1}$ (mert $2^{2^k} \equiv -1$, de $2^{2^{k+1}} \equiv 1$). Ezek a prímek tehát $1$-et adnak maradékul $2^{k+1}$-nel osztva.</p>
+</div>
+
+<p>A „minden tag új prímet hoz” tulajdonság mögött egy egyszerűbb szerkezet is áll: az $a^n - b^n$ sorozat <em>erős oszthatósági sorozat</em>. Ezt gyakran elemi megoldásban is fel lehet használni a Zsigmondy-tétel helyett.</p>
+
+<div class="box lemma" data-title="erős oszthatóság">
+  <p>Ha $\lnko(a;\,b) = 1$ és $u_n = a^n - b^n$, akkor minden $k, l \ge 1$ esetén
+  $$\lnko(u_k;\,u_l) = u_{\lnko(k;\,l)}.$$</p>
+</div>
+<div class="box proof">
+  <p>Legyen $u_0 = 0$. Ha $k \gt l$, akkor
+  $$u_k = a^{k-l}\,u_l + b^l\,u_{k-l}.$$
+  Ha $t$ közös osztója $u_l$-nek és $u_k$-nak, akkor $t \mid b^lu_{k-l}$. Mivel $t \mid a^l - b^l$, ezért $\lnko(t;\,b) = 1$ (egy közös prímosztó $a$-t is osztaná). Így $t \mid u_{k-l}$. Megfordítva, $u_l$ és $u_{k-l}$ közös osztója az azonosság szerint $u_k$-t is osztja. Tehát $\lnko(u_k;\,u_l) = \lnko(u_{k-l};\,u_l)$: az indexeken a kivonásos euklideszi algoritmus fut, amely $\lnko(k;\,l)$-nél és $0$-nál áll meg, és $\lnko(u_d;\,u_0) = u_d$.</p>
+</div>
+
+<div class="box example" data-title="nincs mértani hármas a $3^n - 2^n$ sorozatban">
+  <p><strong>Feladat</strong> (klasszikus). Bizonyítsuk be, hogy az $a_n = 3^n - 2^n$ ($n \ge 1$) sorozatnak nincs három különböző tagja, amely valamilyen sorrendben mértani sorozatot alkot!</p>
+  <p><strong>Előkészítés.</strong> A sorozat szigorúan nő, mert $a_{n+1} - a_n = 2\cdot 3^n - 2^n \gt 0$. Három pozitív szám mértani sorozat valamilyen sorrendben pontosan akkor, ha a középső négyzete a másik kettő szorzata. Tehát azt kell kizárni, hogy
+  $$a_m\,a_k = a_l^2,\qquad 1 \le m \lt l \lt k.$$</p>
+  <p><strong>Hogyan jöhetünk rá?</strong> A legnagyobb indexű $a_k$ tag hoz egy új prímet, amely a jobb oldalon nem szerepelhet, hiszen az csak $a_l$ prímosztóiból áll.</p>
+  <p><strong>Első megoldás (Zsigmondy).</strong> $\lnko(3;\,2) = 1$, $3 \gt 2$. A kivételek: $n = 1$ (mert $3 - 2 = 1$); $n = 2$ nem kivétel, mert $3 + 2 = 5$ nem kettőhatvány; a $(2, 1, 6)$ eset sem áll fenn. Mivel $k \ge 3$, az $a_k$-nak van $p$ primitív prímosztója. Ekkor $p \mid a_m a_k = a_l^2$, tehát $p \mid a_l$, ahol $l \lt k$. Ez ellentmond a primitivitásnak.</p>
+  <p><strong>Második megoldás (elemi).</strong> Legyen $d = \lnko(k;\,l)$ és $g = \lnko(a_k;\,a_l)$. Az erős oszthatóság szerint $g = a_d$. Írjuk fel: $a_k = gu$, $a_l = gw$, ahol $\lnko(u;\,w) = 1$. Az egyenletből $g u\,a_m = g^2w^2$, azaz $u\,a_m = g\,w^2$. Így $u \mid gw^2$, és $\lnko(u;\,w) = 1$ miatt $u \mid g$. Tehát
+  $$a_k = gu \le g^2 = a_d^2.$$
+  Mivel $d$ valódi osztója $k$-nak ($d \le l \lt k$), ezért $d \le j = \lfloor k/2 \rfloor$, és a monotonitás miatt $a_d \le a_j$, $a_{2j} \le a_k$. Végül
+  $$a_j^2 = 9^j - 2\cdot 6^j + 4^j \lt 9^j - 4^j = a_{2j},$$
+  mert $2\cdot 4^j \lt 2\cdot 6^j$. Összefoglalva $a_k \le a_d^2 \le a_j^2 \lt a_{2j} \le a_k$, ellentmondás.</p>
+  <p><em>Mire figyeljünk?</em> Az első megoldásban le kell írni, hogy a $3^n - 2^n$ sorozatra melyik kivétel lép fel (csak az $n = 1$), és hogy ez a $k \ge 3$ miatt nem zavar. A második megoldás a Zsigmondy-tétel „gyenge, de elemi” helyettesítője: az erős oszthatóság és egy méretbecslés. Ugyanez a gondolat működik minden $a^n - b^n$ sorozatra.</p>
+</div>
+
+<div class="box note" data-title="új prím konstrukcióban: IMO 2000/5">
+  <p>A <a href="7-szamelmelet-04.html">kitevőemelési lemmáról szóló leckében</a> megoldottuk az IMO 2000/5 feladatot: van olyan $n$, amelynek pontosan $2000$ prímosztója van, és $n \mid 2^n + 1$. A kulcslépés egy olyan $p$ prím volt, amely osztja $2^{2n} - 2^n + 1$-et, de $2^n + 1$-et nem. A Zsigmondy-tétel nyelvén ilyen prím például a $2^{6n} - 1$ bármely primitív prímosztója. Ennek rendje $6n$, így osztja $2^{3n} + 1 = (2^n + 1)(2^{2n} - 2^n + 1)$-et (hiszen $6n \nmid 3n$), de nem osztja $2^n + 1$-et, mert az a $2^{2n} - 1$ osztója, és $6n \nmid 2n$. (Fordítva nem igaz: egy ilyen prímnek nem kell primitívnek lennie.) A tétel tehát megmutatta volna, hogy ilyen prím biztosan van. A megoldásban viszont az LTE-vel és egy $\lnko$-számolással kézzel bizonyítottuk – pontosan úgy, ahogy versenyen érdemes.</p>
+</div>
+
+<details class="more"><summary>Kitekintés: milyen gyorsan nő a legnagyobb prímosztó?</summary>
+  <p>A fenti becslés szerint $P(2^n - 1) \ge n + 1$. Ennél jóval több is igaz: C. L. Stewart 2013-ban bebizonyította, hogy $P(2^n - 1)/n \to \infty$, sőt ennél jóval erősebb, explicit alsó becslést is adott. A bizonyítás a transzcendens számok elméletének mély eszközeit használja. Ugyanakkor ma sem tudjuk, hogy végtelen sok Mersenne-prím ($2^q - 1$ alakú prím) van-e.</p>
+</details>
+
+<h2>Polinomértékek prímosztói újra</h2>
+<p>Schur tétele szerint egy nem konstans egész együtthatós polinomnak végtelen sok prímosztója van, de azt nem mondja meg, <em>melyek</em> ezek. A rend segítségével egy fontos polinomcsaládra ezt pontosan meg tudjuk határozni. Ehhez az <a href="7-algebra-04.html">Egységgyökök és alkalmazásaik</a> lecke kitekintéséből idézzük fel a körosztási polinomokat.</p>
+
+<div class="box note" data-title="emlékeztető: körosztási polinomok">
+  <p>Ha $\varepsilon$ primitív $n$-edik egységgyök, akkor az $n$-edik körosztási polinom
+  $$\Phi_n(x) = \prod_{\substack{1 \le k \le n\\ \lnko(k;\,n) = 1}}\bigl(x - \varepsilon^k\bigr),$$
+  és
+  $$x^n - 1 = \prod_{d \mid n}\Phi_d(x).$$
+  $\Phi_n$ egész együtthatós, $1$ főegyütthatós, és foka $\varphi(n)$. (Az együtthatók egészek, erős indukcióval: $\Phi_n = (x^n - 1) : \prod_{d \mid n,\ d \lt n}\Phi_d$, és egész együtthatós, $1$ főegyütthatós polinommal való maradékos osztás hányadosa egész együtthatós.) Például $\Phi_p(x) = 1 + x + \ldots + x^{p-1}$ ($p$ prím), $\Phi_4 = x^2 + 1$, $\Phi_6 = x^2 - x + 1$, $\Phi_8 = x^4 + 1$.</p>
+  <p>A felbontásból következik: ha $d \mid n$ és $d \lt n$, akkor
+  $$\frac{x^n - 1}{x^d - 1} = \prod_{e \mid n,\ e \nmid d}\Phi_e(x),$$
+  és ebben a szorzatban szerepel $\Phi_n$. Így $\Phi_n(x)$ osztja az $1 + x^d + x^{2d} + \ldots + x^{n-d}$ polinomot, és egész $a$-ra $\Phi_n(a)$ osztja ennek értékét.</p>
+</div>
+
+<div class="box lemma" data-title="$\Phi_n(a)$ prímosztói">
+  <p>Legyen $a$ egész, $n \ge 1$, és $p$ olyan prím, amelyre $p \mid \Phi_n(a)$, de $p \nmid n$. Ekkor $\operatorname{ord}_p(a) = n$, és így $p \equiv 1 \pmod n$.</p>
+</div>
+<div class="box proof">
+  <p>Mivel $\Phi_n(a) \mid a^n - 1$, ezért $p \mid a^n - 1$, így $p \nmid a$. Legyen $d = \operatorname{ord}_p(a)$, ekkor $d \mid n$. Tegyük fel, hogy $d \lt n$. Az emlékeztető szerint
+  $$p \mid \Phi_n(a) \mid 1 + a^d + a^{2d} + \ldots + a^{n-d}.$$
+  Itt $a^d \equiv 1 \pmod p$, így a jobb oldal $\frac nd$ darab $1$-essel kongruens: $p \mid \frac nd$, és ezért $p \mid n$. Ez ellentmondás, tehát $d = n$. Végül $n = d \mid p - 1$.</p>
+</div>
+
+<div class="box thm" data-title="végtelen sok $p \equiv 1 \pmod n$ prím van">
+  <p>Minden $n \ge 1$ egészre végtelen sok olyan $p$ prím van, amelyre $p \equiv 1 \pmod n$.</p>
+</div>
+<div class="box proof">
+  <p>Schur tétele szerint a nem konstans $\Phi_n$ polinomnak végtelen sok prímosztója van. Ezek közül csak véges sok osztja $n$-et. A többi a lemma szerint $1$-et ad maradékul $n$-nel osztva.</p>
+</div>
+
+<p>A megfordítás is igaz: ha $p \equiv 1 \pmod n$, akkor $p$ prímosztója $\Phi_n$-nek. Valóban, ha $g$ primitív gyök modulo $p$, akkor $a = g^{(p-1)/n}$ rendje $n$. Így $p \mid a^n - 1 = \prod_{d \mid n}\Phi_d(a)$, tehát $p$ osztja valamelyik $\Phi_d(a)$-t. Mivel $p \gt n \ge d$, ezért $p \nmid d$, és a lemma szerint ekkor $\operatorname{ord}_p(a) = d$, azaz $d = n$. <strong>A $\Phi_n$ prímosztói tehát pontosan a $p \equiv 1 \pmod n$ prímek, és esetleg néhány $n$-et osztó prím.</strong> Például az $x^2 + 1$ páratlan prímosztói a $4k + 1$ alakú prímek, az $x^4 + 1$ páratlan prímosztói a $8k + 1$ alakúak, az $x^2 + x + 1$ prímosztói pedig a $3$ és a $3k + 1$ alakúak.</p>
+
+<p>Prím $n = q$ esetén ezt a <a href="7-szamelmelet-01.html">rendről szóló leckében</a> már láttuk ($\Phi_q(a) = 1 + a + \ldots + a^{q-1}$ prímosztói a $q$ és a $q$-val osztva $1$ maradékot adó prímek); az ottani ISL 2006 N5 feladat is erre épül. Most a $\Phi_n$ körosztási polinommal tetszőleges $n$-re ugyanezt kaptuk.</p>
+
+<p>A kapcsolat a Zsigmondy-tétellel: ha $p \nmid n$, akkor $p \mid \Phi_n(a)$ pontosan azt jelenti, hogy $p$ az $a^n - 1$ primitív prímosztója. A Zsigmondy-tétel tehát azt állítja, hogy $\Phi_n(a)$-nak (a kivételektől eltekintve) van $n$-et nem osztó prímosztója.</p>
+
+<div class="box example" data-title="IMO 2003/6">
+  <p><strong>Feladat.</strong> Legyen $p$ prím. Bizonyítsuk be, hogy létezik olyan $q$ prím, hogy semmilyen $n$ egészre sem osztja $q$ az $n^p - p$ számot!</p>
+  <p><strong>Hogyan jöhetünk rá?</strong> Olyan $q$ kell, amelyre a $p$ nem $p$-edik hatvány modulo $q$. Ha $q \not\equiv 1 \pmod p$, akkor az $x \mapsto x^p$ leképezés modulo $q$ kölcsönösen egyértelmű, tehát minden maradék $p$-edik hatvány – ilyen $q$ nem jó. Kézenfekvő olyan $q$-t keresni, amelynél a $p$ rendje maga is $p$: ezek a $\Phi_p(p) = 1 + p + \ldots + p^{p-1}$ prímosztói. Ezek mind $\equiv 1 \pmod p$, de a $p$-edik hatványokhoz „még több” kell: kiderül, hogy a $q \not\equiv 1 \pmod{p^2}$ feltétel elég.</p>
+  <p><strong>1. lépés: a $q$ megválasztása.</strong> Legyen
+  $$N = 1 + p + p^2 + \ldots + p^{p-1} = \frac{p^p - 1}{p - 1}.$$
+  Modulo $p^2$ a $p^2$-tel osztható tagok eltűnnek: $N \equiv 1 + p \pmod{p^2}$. Ha $N$ minden prímosztója $1$-et adna maradékul $p^2$-tel osztva, akkor a szorzatuk, $N$ is: $N \equiv 1 \pmod{p^2}$, de $1 + p \not\equiv 1$. Tehát van olyan $q \mid N$ prím, amelyre $p^2 \nmid q - 1$. Mivel $N \equiv 1 \pmod p$, ezért $q \ne p$.</p>
+  <p><strong>2. lépés: $q$ megfelel.</strong> Tegyük fel indirekt, hogy $q \mid n^p - p$ valamilyen $n$-re. Ha $q \mid n$ volna, akkor $q \mid p$, ami $q \ne p$ miatt lehetetlen. Tehát $q \nmid n$. Mivel $q \mid N \mid p^p - 1$, ezért
+  $$n^{p^2} = (n^p)^p \equiv p^p \equiv 1 \pmod q.$$
+  Így $d = \operatorname{ord}_q(n)$ osztja $p^2$-et és (a kis Fermat-tétel szerint) $q - 1$-et is. Mivel $p^2 \nmid q - 1$, a $d$ csak $1$ vagy $p$ lehet, tehát $d \mid p$ és $n^p \equiv 1 \pmod q$. Ebből $p \equiv n^p \equiv 1 \pmod q$. Ekkor viszont
+  $$N \equiv \underbrace{1 + 1 + \ldots + 1}_{p} = p \pmod q,$$
+  és $q \mid N$ miatt $q \mid p$. Ellentmondás. Tehát $q$ semmilyen $n$-re nem osztja $n^p - p$-t.</p>
+  <p><strong>Kapcsolat a leckével.</strong> $N = \Phi_p(p)$, és a lemma szerint minden $q \ne p$ prímosztója $\operatorname{ord}_q(p) = p$ rendű – vagyis $q$ a $p^p - 1$ primitív prímosztója, és $q \equiv 1 \pmod p$. A megoldás azon múlik, hogy ezek között a primitív prímek között van olyan, amely <em>nem</em> $\equiv 1 \pmod{p^2}$. Ezt egy egyszerű maradékszámolás adta.</p>
+  <p><em>Mire figyeljünk?</em> A $q \nmid n$ esetet külön kell kezelni, mielőtt a rendről beszélünk. A „$d \mid p^2$ és $d \mid q - 1$, tehát $d \mid p$” lépésnél ki kell mondani, hogy $p^2 \nmid q - 1$ miatt $d \ne p^2$. Egy kis eset: $p = 3$-ra $N = 13$, $13 \not\equiv 1 \pmod 9$, és valóban a köbszámok modulo $13$ csak $0, 1, 5, 8, 12$, a $3$ nincs köztük.</p>
+</div>
+
+<details class="more"><summary>Kitekintés: a Bang-tétel bizonyításának váza</summary>
+  <p>Az előző lemma finomításával a $b = 1$ eset általánosan is kezelhető. Legyen $a \ge 2$, $n \ge 3$, és tegyük fel, hogy $a^n - 1$-nek nincs primitív prímosztója.</p>
+  <p><strong>1. lépés.</strong> $\Phi_n(a)$ minden $p$ prímosztójára $p \mid n$ (a lemma szerint különben $p$ primitív volna). Legyen $d = \operatorname{ord}_p(a) \lt n$. A lemma bizonyításából $p \mid \frac nd$. Ha $\frac nd$-nek volna egy $r \ne p$ prímosztója, akkor $m = \frac nr$-re $d \mid m$, és ugyanez a számolás $p \mid \frac nm = r$-et adná. Ellentmondás. Tehát $n = d\cdot p^j$ ($j \ge 1$), és mivel $d \mid p - 1$, a $p$ az $n$ <em>legnagyobb</em> prímosztója. Így $\Phi_n(a)$-nak legfeljebb egy prímosztója van: az $n$ legnagyobb prímosztója.</p>
+  <p><strong>2. lépés.</strong> Az LTE szerint $p^2 \nmid \Phi_n(a)$. Ha $p$ páratlan, akkor $p \mid a^d - 1 \mid a^{n/p} - 1$, és
+  $$v_p\Bigl(\frac{a^n - 1}{a^{n/p} - 1}\Bigr) = v_p(n) - v_p\bigl(\tfrac np\bigr) = 1,$$
+  és ezt a hányadost $\Phi_n(a)$ osztja. Ha $p = 2$, akkor $n$ a $2$ hatványa, és ezt az esetet már elintéztük. Tehát $\Phi_n(a) \in \{1, p\}$.</p>
+  <p><strong>3. lépés: méretbecslés.</strong> $\Phi_n(a) = \prod\abs{a - \varepsilon^k}$, és minden $\varepsilon^k \ne 1$ egységgyökre $\abs{a - \varepsilon^k} \gt a - 1$. Így $\Phi_n(a) \gt (a - 1)^{\varphi(n)}$. Ha $a \ge 3$, akkor ez legalább $2^{\varphi(n)} \ge 2^{p-1} \ge p$ (mert $p \mid n$ miatt $p - 1 \mid \varphi(n)$). Ellentmondás. Az $a = 2$ esetben finomabb becslés kell az $\abs{2 - \varepsilon^k}$ tényezőkre. Ez minden $n \ge 3$-ra ellentmondást ad, kivéve $n = 6$-ot, ahol valóban $\Phi_6(2) = 3 = p$.</p>
+  <p>Az általános ($b \gt 1$) eset ugyanígy megy a homogén $\Phi_n(a, b) = b^{\varphi(n)}\Phi_n(a/b)$ polinommal.</p>
+</details>
+
+<h2>Gyakori hibák</h2>
+<div class="box warn">
+  <ul>
+    <li><strong>Nem relatív prím alapok.</strong> $6^n - 2^n = 2^n(3^n - 1)$: itt a tételt a $3^n - 1$ számra kell alkalmazni. Ha nem emeljük ki a közös osztót, a „primitív” fogalma értelmetlen (a $2$ minden tagot oszt).</li>
+    <li><strong>A kivételek elhagyása.</strong> Az $n = 2$ eset ($a + b = 2^s$), a $2^6 - 1$, illetve összeg alakban a $2^3 + 1$. Ezek a feladatok tipikus megoldásai. Aki elfelejti őket, a helyes választ zárja ki.</li>
+    <li><strong>Negatív alap.</strong> A tételt $a \gt b \ge 1$-re mondtuk ki. Az $a^n - (-b)^n$ páratlan $n$-re $a^n + b^n$, és ekkor az összeg alakú változat kell. Páros $n$-re a kifejezés $a^n - b^n$.</li>
+    <li><strong>„Nem osztja $a - b$-t” nem ugyanaz, mint primitív.</strong> A primitivitáshoz minden $k \lt n$-re $p \nmid a^k - b^k$ kell (vagy az ezzel ekvivalens $\operatorname{ord} = n$). Például $2^4 - 1 = 15$ esetén a $3$ nem osztja $2 - 1 = 1$-et, mégsem primitív, mert $3 \mid 2^2 - 1$. A primitív prímosztó az $5$ ($\operatorname{ord}_5(2) = 4$).</li>
+    <li><strong>A primitív prím nem feltétlenül nagy.</strong> Csak $p \equiv 1 \pmod n$ garantált, tehát $p \ge n + 1$. Nem igaz, hogy $p \gt a$ vagy $p \gt a^{n/2}$, és a primitív prím kitevője is lehet nagyobb $1$-nél.</li>
+    <li><strong>A Schur-tétel túlértelmezése.</strong> A végtelen sok prímosztó nem jelenti, hogy minden prím osztja a polinom valamelyik értékét. Az $x^4 + 1$ értékeit a $3$, $5$, $7$ soha nem osztja.</li>
+    <li><strong>Hivatkozás a feladat helyett.</strong> Ha a feladat lényegében a Zsigmondy-tétel speciális esete, a hivatkozás nem megoldás. Ilyenkor a prímhatvány kitevős bizonyítást vagy egy LTE-s érvelést kell leírni.</li>
+  </ul>
+</div>
+
+<h2>A megoldás leírása teljes pontszámért</h2>
+<div class="box method" data-title="hogyan írjuk le?">
+  <ol>
+    <li><strong>A tétel pontos kimondása.</strong> „A Zsigmondy-tétel szerint, ha $a \gt b \ge 1$ relatív prímek, akkor $a^n - b^n$-nek van primitív prímosztója, kivéve, ha …” – mindhárom kivétellel. Összeg alaknál a $2^3 + 1$ kivétellel.</li>
+    <li><strong>A feltételek ellenőrzése a konkrét számokra.</strong> Írjuk le, mi az $a$, a $b$ és az $n$, miért relatív prímek, és miért nem kivételes az eset (vagy kezeljük külön).</li>
+    <li><strong>A primitivitás használata.</strong> Mondjuk ki, melyik $k \lt n$-re használjuk, hogy $p \nmid a^k - b^k$, és miért következik ebből az ellentmondás.</li>
+    <li><strong>Rendes érvnél</strong> írjuk le, hogy $p \nmid a$ (vagy $p \nmid b$), mielőtt a rendről beszélünk, és hogy a rend osztja a kitevőt.</li>
+    <li><strong>LTE-nél</strong> soroljuk fel a feltételeket ($p$ páratlan, $p \mid a - b$, $p \nmid ab$; összegnél $n$ páratlan; $p = 2$-nél a páros $n$ és a $-1$ tag).</li>
+    <li><strong>A méretbecslés</strong> legyen teljes: ha „$N \le m$, de $N$ gyorsabban nő”, akkor a kis eseteket számoljuk ki, a nagyokra adjunk indukciót vagy közvetlen becslést.</li>
+    <li><strong>A végén ellenőrizzük</strong> a talált megoldásokat behelyettesítéssel.</li>
+  </ol>
+</div>
+
+<h2>Feladatok</h2>
+
+<div class="exercise" data-difficulty="1">
+  <p>$2^{12} - 1 = 4095 = 3^2\cdot5\cdot7\cdot13$. Melyik a primitív prímosztója?</p>
+  <div class="check" data-answer="13" data-label="$p =$"></div>
+  <details class="hint"><p>Számold ki a $2$ rendjét modulo $3$, $5$, $7$ és $13$!</p></details>
+  <details class="solution"><p>A primitív prímosztó az, amelyre $\operatorname{ord}_p(2) = 12$. $\operatorname{ord}_3(2) = 2$ ($4 \equiv 1$), $\operatorname{ord}_5(2) = 4$ ($16 \equiv 1$), $\operatorname{ord}_7(2) = 3$ ($8 \equiv 1$). Modulo $13$ a $2$ hatványai: $2, 4, 8, 3, 6, 12, \ldots$, tehát $2^6 \equiv -1$, $2^{12} \equiv 1$, és a rend osztója $12$-nek, de nem osztója $6$-nak és $4$-nek: $2^4 = 16 \equiv 3 \ne 1$. Így $\operatorname{ord}_{13}(2) = 12$, a primitív prímosztó a $13$. (Összhangban: $13 \equiv 1 \pmod{12}$.)</p></details>
+</div>
+
+<div class="exercise" data-difficulty="1">
+  <p>Mely $(a, b, n)$ hármasokra <em>nincs</em> az $a^n - b^n$ számnak primitív prímosztója? (Több helyes válasz is lehet.)</p>
+  <ul class="mc">
+    <li data-correct>$(2, 1, 6)$</li>
+    <li data-correct>$(5, 3, 2)$</li>
+    <li>$(4, 1, 2)$</li>
+    <li>$(2, 1, 3)$</li>
+    <li data-correct>$(8, 7, 1)$</li>
+    <li>$(3, 2, 6)$</li>
+  </ul>
+  <details class="solution">
+  <ul>
+    <li>$(2, 1, 6)$: $63 = 3^2\cdot7$, sporadikus kivétel.</li>
+    <li>$(5, 3, 2)$: $5 + 3 = 8 = 2^3$, kivétel; valóban $25 - 9 = 16$, és $2 \mid 5 - 3$.</li>
+    <li>$(4, 1, 2)$: $4 + 1 = 5$ nem kettőhatvány; $15 = 3\cdot 5$, és az $5$ primitív ($5 \nmid 3$).</li>
+    <li>$(2, 1, 3)$: $7$ prím, és $7 \nmid 1$, tehát primitív.</li>
+    <li>$(8, 7, 1)$: $8 - 7 = 1$-nek nincs prímosztója, kivétel.</li>
+    <li>$(3, 2, 6)$: $729 - 64 = 665 = 5\cdot7\cdot19$. Itt $5 \mid 3^2 - 2^2$ és $19 \mid 3^3 - 2^3$, de a $7$ primitív: a $3^k - 2^k$ számok $k = 1, \ldots, 5$-re $1, 5, 19, 65, 211$, és ezek egyikét sem osztja a $7$.</li>
+  </ul></details>
+</div>
+
+<div class="exercise" data-difficulty="1">
+  <p>$2^{10} + 1 = 1025 = 5^2\cdot 41$. Melyik prímosztója nem osztja egyetlen $2^k + 1$ számot sem, ha $1 \le k \lt 10$? Ha ez a prím $p$, mennyi $\operatorname{ord}_p(2)$?</p>
+  <div class="check" data-answer="41" data-label="a prím:"></div>
+  <div class="check" data-answer="20" data-label="a rend:"></div>
+  <details class="solution"><p>Az $5$ osztja $2^2 + 1$-et, tehát nem új. A $41$-re: $2^{10} = 1024 = 24\cdot 41 + 40$, tehát $2^{10} \equiv -1 \pmod{41}$, és $2^{20} \equiv 1$. A rend osztja $20$-at, de nem osztja $10$-et (hiszen $2^{10} \equiv -1 \ne 1$), és nem osztja $4$-et ($2^4 = 16 \ne 1$). Így $\operatorname{ord}_{41}(2) = 20$. Ha $41 \mid 2^k + 1$ volna, akkor $41 \mid 2^{2k} - 1$, tehát $20 \mid 2k$, $10 \mid k$, és így $k \ge 10$. Tehát a $41$ az új prím: a $2^{20} - 1$ primitív prímosztója, ahogy az összeg alakú változat bizonyítása mutatja.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="1" data-tag="bizonyítás">
+  <p>Bizonyítsd be elemi úton (a Zsigmondy-tétel nélkül), hogy $2^{2^k} - 1$-nek legalább $k$ különböző prímosztója van ($k \ge 1$)! Mit mond erről a Zsigmondy-tétel?</p>
+  <details class="hint"><p>Bontsd szorzattá: $x^2 - 1 = (x - 1)(x + 1)$ ismételten.</p></details>
+  <details class="solution"><p>Legyen $F_j = 2^{2^j} + 1$. Az $x^2 - 1 = (x - 1)(x + 1)$ azonosságot ismételten alkalmazva ($k$ szerinti indukcióval)
+  $$\begin{aligned}2^{2^k} - 1 &= (2^{2^{k-1}} - 1)\,F_{k-1}\\ &= \ldots = F_0F_1\cdots F_{k-1}.\end{aligned}$$
+  Ha $j \lt i \le k - 1$, akkor ugyanez az azonosság $i$-re: $F_i - 2 = 2^{2^i} - 1 = F_0\cdots F_{i-1}$, tehát $F_j \mid F_i - 2$. Így $\lnko(F_j;\,F_i) \mid 2$, és mivel mindkettő páratlan, relatív prímek. A $k$ darab, páronként relatív prím, $1$-nél nagyobb tényező mindegyikének van saját prímosztója, és ezek különbözők. Tehát legalább $k$ különböző prímosztó van.</p>
+  <p>A Zsigmondy-tétel szerint a $d = 2, 4, \ldots, 2^k$ osztók mindegyike ad egy primitív prímosztót ($d = 2$ sem kivétel, mert $2 + 1 = 3$ nem kettőhatvány), ez szintén $k$ prím. Az elemi bizonyítás itt ugyanezt adja, és a $2^{2^k}$ kitevő prímhatvány, így a lecke prímhatvány kitevős tétele is elég volna.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>A Zsigmondy-tétel alapján legalább hány különböző prímosztója van a $2^{60} - 1$ számnak? (A tételből kiolvasható alsó korlátot add meg.)</p>
+  <div class="check" data-answer="10"></div>
+  <details class="hint"><p>Minden $d \mid 60$ osztóhoz tartozik egy primitív prímosztó – kivéve két osztót.</p></details>
+  <details class="solution"><p>A $60$ osztóinak száma $\tau(60) = 3\cdot2\cdot2 = 12$. Minden $d \mid 60$ esetén $2^d - 1 \mid 2^{60} - 1$, és a $2^d - 1$ primitív prímosztói különbözők különböző $d$-kre. Nincs primitív prímosztó $d = 1$ ($2 - 1 = 1$) és $d = 6$ esetén. (A $d = 2$ nem kivételes, mert $2 + 1 = 3$ nem kettőhatvány.) Így legalább $12 - 2 = 10$ különböző prímosztó van.</p>
+  <p>A valóságban $2^{60} - 1 = 3^2\cdot5^2\cdot7\cdot11\cdot13\cdot31\cdot41\cdot61\cdot151\cdot331\cdot1321$, tehát $11$ prímosztó van: a $d = 60$ kitevőnek két primitív prímosztója van ($61$ és $1321$, mindkettő $\equiv 1 \pmod{60}$).</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="klasszikus">
+  <p>Határozd meg az összes olyan $n$ pozitív egészet, amelyre $2^n + 1$ a $3$ hatványa! Oldd meg elemi úton (LTE-vel), és ellenőrizd a választ a Zsigmondy-tétel összeg alakú változatával is!</p>
+  <div class="check" data-type="set" data-answer="1;3" data-label="$n\in$"></div>
+  <details class="hint"><p>Páros $n$-re nézd a maradékot modulo $3$. Páratlan $n$-re $v_3(2^n + 1) = 1 + v_3(n)$.</p></details>
+  <details class="solution"><p><strong>Elemi megoldás.</strong> Legyen $2^n + 1 = 3^k$, $k \ge 1$. Ha $n$ páros, akkor $2^n = 4^{n/2} \equiv 1 \pmod 3$, így $2^n + 1 \equiv 2 \pmod 3$, ellentmondás. Tehát $n$ páratlan. Ekkor $3 \mid 2 + 1$, és az LTE összeg alakja szerint
+  $$\begin{aligned}k = v_3(2^n + 1) &= v_3(2 + 1) + v_3(n)\\ &= 1 + v_3(n).\end{aligned}$$
+  Így $3^{k-1} \mid n$, tehát $3^{k-1} \le n$, és
+  $$2^n + 1 = 3^k = 3\cdot 3^{k-1} \le 3n.$$
+  Ha $n \ge 4$, akkor $2^n + 1 \gt 3n$ (indukcióval: $n = 4$-re $17 \gt 12$, és $n \to n + 1$ lépésben a bal oldal $2^n \ge 16$-tal, a jobb oldal $3$-mal nő). Így $n \le 3$, és $n$ páratlan: $n = 1$ ($3 = 3^1$) és $n = 3$ ($9 = 3^2$) jó.</p>
+  <p><strong>Zsigmondyval.</strong> Ha $n \ge 2$ és $n \ne 3$, akkor $2^n + 1$-nek van olyan prímosztója, amely $2^1 + 1 = 3$-at nem osztja, tehát nem a $3$. Így csak $n = 1$ és $n = 3$ jöhet szóba, és mindkettő jó.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="bizonyítás">
+  <p>Bizonyítsd be, hogy az $x^4 + 1$ polinom minden páratlan prímosztója $8k + 1$ alakú, és ebből vezesd le, hogy végtelen sok $8k + 1$ alakú prím van!</p>
+  <details class="solution"><p>Legyen $p$ páratlan prím, és $p \mid a^4 + 1$ valamilyen egész $a$-ra. Ekkor $p \nmid a$ (különben $p \mid 1$), és $a^4 \equiv -1 \pmod p$, így $a^8 \equiv 1$. A rend osztja $8$-at, de nem osztja $4$-et (mert $a^4 \equiv -1 \not\equiv 1$, hiszen $p \ne 2$). Tehát $\operatorname{ord}_p(a) = 8$, és $8 \mid p - 1$.</p>
+  <p>Schur tétele szerint $x^4 + 1$-nek végtelen sok prímosztója van. Ezek közül csak a $2$ páros (például $2 \mid 1^4 + 1$). A többi mind $8k + 1$ alakú, tehát végtelen sok ilyen prím van.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="bizonyítás">
+  <p>Legyen $q$ páratlan prím és $a \ge 2$ egész. Bizonyítsd be elemi úton, hogy az
+  $$N = \frac{a^q + 1}{a + 1}$$
+  számnak van olyan $p$ prímosztója, amelyre $p \equiv 1 \pmod{2q}$, kivéve az $a = 2$, $q = 3$ esetet!</p>
+  <details class="hint"><p>Kövesd a prímhatvány kitevős bizonyítást: ha $p \mid N$ és $p \mid a + 1$, akkor $N \equiv q \pmod p$. Ha $p \nmid a + 1$, mennyi $\operatorname{ord}_p(a)$?</p></details>
+  <details class="solution"><p>$N = a^{q-1} - a^{q-2} + \ldots - a + 1$ egész, és páratlan: ha $a$ páros, minden tag páros az utolsó kivételével; ha $a$ páratlan, $q$ darab páratlan szám előjeles összege. Így $N$ minden prímosztója páratlan.</p>
+  <p><strong>1. lépés: ha $p \mid N$ és $p \nmid a + 1$, akkor $p \equiv 1 \pmod{2q}$.</strong> Mivel $p \mid a^q + 1$, ezért $p \nmid a$, $a^q \equiv -1$, $a^{2q} \equiv 1 \pmod p$. Az $\operatorname{ord}_p(a)$ osztja $2q$-t, de nem osztja $q$-t ($a^q \equiv -1 \ne 1$, mert $p$ páratlan). Tehát a rend $2$ vagy $2q$. Ha $2$ volna, akkor $p \mid a^2 - 1 = (a - 1)(a + 1)$. A $p \mid a - 1$ esetben $a^q + 1 \equiv 2$, ami lehetetlen; a $p \mid a + 1$ esetet a feltevés kizárja. Így a rend $2q$, és $2q \mid p - 1$.</p>
+  <p><strong>2. lépés: ha $N$ minden prímosztója osztja $a + 1$-et.</strong> Legyen $p \mid N$. Ekkor $a \equiv -1 \pmod p$, és
+  $$\begin{aligned}N &= \sum_{i=0}^{q-1}(-a)^{i}\\ &\equiv \sum_{i=0}^{q-1}1 = q \pmod p,\end{aligned}$$
+  tehát $p = q$, és $N$ a $q$ hatványa. Az LTE összeg alakja szerint ($q \mid a + 1$, $q$ páratlan) $v_q(a^q + 1) = v_q(a + 1) + 1$, így $v_q(N) = 1$, azaz $N = q$.</p>
+  <p><strong>3. lépés: méretbecslés.</strong> $a \ge 2$ miatt $a + 1 \le \frac32 a$, így
+  $$N = \frac{a^q + 1}{a + 1} \gt \frac{a^q}{\frac32 a} = \frac23a^{q-1} \ge \frac{2^q}{3}.$$
+  Ha $q \ge 5$, akkor $\frac{2^q}{3} \gt q$, indukcióval: $q = 5$-re $\frac{32}{3} \gt 5$, és ha $\frac{2^q}{3} \gt q$, akkor $\frac{2^{q+1}}{3} \gt 2q \ge q + 1$. Ha $q = 3$, akkor $N = a^2 - a + 1$, és ez $a \ge 3$-ra legalább $7 \gt 3$. Tehát $N = q$ csak $a = 2$, $q = 3$ esetén lehet ($N = 3$). Minden más esetben a 2. lépés helyzete lehetetlen, így van $p \mid N$, $p \nmid a + 1$, és az 1. lépés szerint $p \equiv 1 \pmod{2q}$.</p>
+  <p><em>Megjegyzés.</em> Ez az összeg alakú Zsigmondy-tétel prím kitevőre: $p$ az $a^{2q} - 1$ primitív prímosztója.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="ISL 2002 N3">
+  <p>Legyenek $p_1, \ldots, p_n$ különböző, $3$-nál nagyobb prímek. Bizonyítsd be, hogy a $2^{p_1p_2\cdots p_n} + 1$ számnak legalább $4^n$ pozitív osztója van! Adj egy megoldást a Zsigmondy-tétellel, és egy elemit is!</p>
+  <details class="hint"><p>Zsigmondyval: a $P = p_1\cdots p_n$ minden $d$ osztójához keress olyan $q$ prímet, amelyre $\operatorname{ord}_q(2) = 2d$. Ez osztja $2^d + 1$-et.</p></details>
+  <details class="hint"><p>Elemi úton: indukció $n$ szerint. Ha $M \mid N$ és $M^2 \lt N$, akkor $\tau(N) \ge 2\tau(M)$, mert $d$ és $N/d$ különböző osztók. Mi $\lnko\bigl(2^a + 1;\ 2^q + 1\bigr)$, ha $q \nmid a$, és mindkettő páratlan?</p></details>
+  <details class="solution">
+  <p>Legyen $P = p_1p_2\cdots p_n$ (páratlan szám) és $N = 2^P + 1$. Jelölje $\tau(m)$ az $m$ pozitív osztóinak számát.</p>
+  <p><strong>Megoldás Zsigmondy-tétellel.</strong> A $P$-nek $2^n$ osztója van. Minden $d \mid P$ osztóra tekintsük a $2^{2d} - 1$ számot. Ez nem kivételes eset: $2d = 2$-re $2 + 1 = 3$ nem kettőhatvány, és $2d = 6$ nem lehet, mert $3 \nmid P$. Legyen $q_d$ a $2^{2d} - 1$ egy primitív prímosztója, ekkor $\operatorname{ord}_{q_d}(2) = 2d$. A $2^{2d} - 1 = (2^d - 1)(2^d + 1)$ felbontásban $q_d \nmid 2^d - 1$, így $q_d \mid 2^d + 1$. Mivel $P/d$ páratlan, $2^d + 1 \mid 2^P + 1$ (az $y + 1 \mid y^{P/d} + 1$ oszthatóság miatt), tehát $q_d \mid N$. A $q_d$ prímek páronként különbözők, mert a rendjük különböző.</p>
+  <p>Így $N$-nek legalább $2^n$ különböző prímosztója van, tehát legalább $2^{2^n}$ osztója (a prímosztók bármely részhalmazának szorzata osztó). Végül $2^n \ge 2n$ minden $n \ge 1$-re ($n = 1$-re egyenlőség, és ha $2^n \ge 2n$, akkor $2^{n+1} \ge 4n \ge 2(n + 1)$), így $2^{2^n} \ge 2^{2n} = 4^n$.</p>
+  <p><strong>Elemi megoldás.</strong> Két segédállítás.</p>
+  <ul>
+    <li>(i) Ha $q \gt 3$ prím, akkor $v_3(2^q + 1) = 1$. Ugyanis $3 \mid 2 + 1$ és $q$ páratlan, így az LTE összeg alakja szerint $v_3(2^q + 1) = v_3(3) + v_3(q) = 1$.</li>
+    <li>(ii) Ha $M \mid N$ és $M^2 \lt N$, akkor $\tau(N) \ge 2\tau(M)$. Ugyanis $M$ minden $d$ osztója $N$-nek is osztója, és $d \le M \lt \sqrt N$, így $N/d \gt \sqrt N$. A $d$ és az $N/d$ alakú számok tehát $2\tau(M)$ különböző osztót adnak.</li>
+  </ul>
+  <p>Ezután $n$ szerinti indukcióval bizonyítunk.</p>
+  <p><em>$n = 1$:</em> $2^{p_1} + 1 = 3m$, ahol (i) szerint $3 \nmid m$, és $m \ge \frac{33}{3} = 11$. Mivel $\lnko(3;\,m) = 1$ és $m \gt 1$, az osztók száma legalább $\tau(3)\cdot\tau(m) \ge 2\cdot 2 = 4$.</p>
+  <p><em>$n - 1 \to n$ ($n \ge 2$):</em> legyen $a = p_1\cdots p_{n-1}$, $q = p_n$ és $x = 2^a$. Ekkor $N = x^q + 1$, és az indukciós feltevés szerint $\tau(x + 1) \ge 4^{n-1}$. Legyen $m = \frac{2^q + 1}{3}$; (i) szerint $3 \nmid m$, és $m \ge 11$.</p>
+  <ul>
+    <li><em>Oszthatóság.</em> $x + 1 \mid x^q + 1 = N$, mert $q$ páratlan, és $2^q + 1 \mid N$, mert $a$ páratlan. Így $m \mid N$ is.</li>
+    <li><em>Relatív prímség.</em> Ha az $r$ prím osztja $x + 1$-et és $m$-et is, akkor $r$ páratlan, $2^a \equiv -1$ és $2^q \equiv -1 \pmod r$. Így $\operatorname{ord}_r(2)$ osztja $2a$-t és $2q$-t, tehát $\lnko(2a;\,2q) = 2$-t is (mert $q \nmid a$). Ebből $r \mid 2^2 - 1 = 3$, de $3 \nmid m$. Ellentmondás, tehát $\lnko(x + 1;\,m) = 1$.</li>
+    <li><em>Méret.</em> Legyen $M = (x + 1)\,m$; az előzőek szerint $M \mid N$, és $\tau(M) = \tau(x + 1)\,\tau(m) \ge 2\cdot 4^{n-1}$. Mivel $x \ge 2^5$, ezért $x + 1 \lt 2x$, és $m \lt 2^q$, így $M^2 \lt 4x^2\cdot 4^q = x^2\cdot 2^{2q+2}$. Másrészt $N \gt x^q = x^2\cdot x^{q-2} \ge x^2\cdot 2^{5q-10}$, és $5q - 10 \ge 2q + 2$, mert $q \ge 5$. Tehát $M^2 \lt N$.</li>
+  </ul>
+  <p>A (ii) szerint $\tau(N) \ge 2\tau(M) \ge 4\cdot 4^{n-1} = 4^n$.</p>
+  <p><em>Megjegyzés.</em> A Zsigmondy-tétel jóval erősebb becslést ad ($2^{2^n}$ osztó). Az elemi megoldás minden lépésben csak egy „új”, a régi résszel relatív prím tényezőt választ le – ez a Zsigmondy-módszer elemi változata.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="klasszikus">
+  <p>Határozd meg az összes olyan $(a, n, p, m)$ négyest, ahol $a \ge 2$, $n \ge 2$, $m \ge 1$ egészek, $p$ prím, és
+  $$a^n - 1 = p^m.$$</p>
+  <details class="hint"><p>Ha $a \ge 3$, akkor $a - 1$-nek van prímosztója, és ez csak $p$ lehet. Az $a = 2$ esetben nézd a maradékot modulo $4$!</p></details>
+  <details class="solution"><p><strong>1. eset: $a \ge 3$.</strong> Az $a - 1 \ge 2$ számnak van prímosztója, és mivel $a - 1 \mid a^n - 1 = p^m$, ez csak $p$ lehet: $p \mid a - 1$. Ha az $a^n - 1$-nek volna $r$ primitív prímosztója, akkor $r \nmid a - 1$ (mert $n \ge 2$), így $r \ne p$, de $r \mid p^m$. Ellentmondás. Tehát $(a, n)$ kivételes. Mivel $a \ge 3$, ez csak $n = 2$ és $a + 1 = 2^s$ lehet. Ekkor $p^m = (a - 1)(a + 1)$-nek a $2$ prímosztója, tehát $p = 2$, és $a - 1$ is kettőhatvány. Két, egymástól $2$-re lévő kettőhatvány: $2$ és $4$, tehát $a = 3$: $3^2 - 1 = 8 = 2^3$.</p>
+  <p><strong>2. eset: $a = 2$.</strong> $2^n - 1 = p^m$, $p$ páratlan. Mivel $n \ge 2$, $2^n - 1 \equiv 3 \pmod 4$. Ha $m$ páros volna, $p^m$ páratlan négyzetszám, $\equiv 1 \pmod 4$ – ellentmondás. Tehát $m$ páratlan. Ha $m \ge 3$:
+  $$\begin{aligned}2^n &= p^m + 1\\ &= (p + 1)\bigl(p^{m-1} - p^{m-2} + \ldots + 1\bigr),\end{aligned}$$
+  ahol a második tényező $m$ darab páratlan szám előjeles összege, tehát páratlan, és nagyobb $1$-nél (mert $p^m + 1 \gt p + 1$). Egy $1$-nél nagyobb páratlan szám nem osztója $2^n$-nek, ellentmondás. Így $m = 1$: $2^n - 1 = p$ prím (Mersenne-prím). Ekkor $n$ szükségképpen prím, mert $d \mid n$ esetén $2^d - 1 \mid 2^n - 1$.</p>
+  <p><strong>Eredmény.</strong> $(a, n, p, m) = (3, 2, 2, 3)$, valamint $(2, n, 2^n - 1, 1)$, ha $2^n - 1$ prím (ekkor $n$ prím; például $n = 2, 3, 5, 7, 13$).</p></details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="ISL 1997/14">
+  <p>Legyenek $a \ge 2$ és $m \lt n$ pozitív egészek, és tegyük fel, hogy $a^m - 1$ és $a^n - 1$ prímosztói ugyanazok. Bizonyítsd be, hogy ekkor $m = 1$, $n = 2$, és $a + 1$ a $2$ hatványa! Mutasd meg, hogy ez valóban előfordul!</p>
+  <details class="solution"><p>Mivel $m \ge 1$ és $m \lt n$, ezért $n \ge 2$. Ha $a^n - 1$-nek van $r$ primitív prímosztója, akkor $r \nmid a^m - 1$ (mert $m \lt n$), de $r$ az $a^n - 1$ prímosztója – ellentmond a feltételnek. Tehát $(a, n)$ a Zsigmondy-tétel ($b = 1$) kivételei közé tartozik.</p>
+  <ul>
+    <li><em>$a = 2$, $n = 6$:</em> $63$ prímosztói $\{3, 7\}$. Az $m = 1, \ldots, 5$ értékekre $2^m - 1 = 1, 3, 7, 15, 31$ prímosztói: $\emptyset$, $\{3\}$, $\{7\}$, $\{3, 5\}$, $\{31\}$. Egyik sem $\{3, 7\}$. Ez az eset nem fordul elő.</li>
+    <li><em>$n = 2$ és $a + 1 = 2^s$:</em> ekkor $m = 1$.</li>
+  </ul>
+  <p>Fordítva, ha $a + 1 = 2^s$ ($s \ge 2$), akkor $a$ páratlan, és $a^2 - 1 = (a - 1)(a + 1)$ prímosztói: $a - 1$ prímosztói és a $2$. Mivel $a - 1$ páros, a $2$ is az $a - 1$ prímosztója, így a két halmaz egyenlő. Például $a = 3$: $2$ és $8$; $a = 7$: $6 = 2\cdot3$ és $48 = 2^4\cdot3$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="klasszikus">
+  <p>Bizonyítsd be, hogy ha $3^n - 2^n$ egy prím (pozitív kitevős) hatványa, akkor $n$ prím! Adj két megoldást: egyet a Zsigmondy-tétellel, egyet elemi úton (LTE-vel)!</p>
+  <details class="hint"><p>Ha $n = de$ ($d, e \ge 2$), akkor $3^d - 2^d \mid 3^n - 2^n$. Melyik prím osztja $3^d - 2^d$-t, és mekkora a kitevője $3^n - 2^n$-ben az LTE szerint?</p></details>
+  <details class="solution"><p>Legyen $a_n = 3^n - 2^n = p^m$, $m \ge 1$. Mivel $a_1 = 1$, ezért $n \ge 2$. Tegyük fel indirekt, hogy $n = de$, ahol $d, e \ge 2$.</p>
+  <p><strong>Zsigmondyval.</strong> A $(3, 2)$ párra csak az $n = 1$ kivétel lép fel ($3 + 2 = 5$ nem kettőhatvány). Így $a_d$-nek és $a_n$-nek is van primitív prímosztója, $p_d$ és $p_n$. Ezek különbözők (a rendjük $d$, illetve $n$), és mindkettő osztja $a_n$-et (hiszen $a_d \mid a_n$). Egy prímhatványnak viszont csak egy prímosztója van. Ellentmondás.</p>
+  <p><strong>Elemi úton.</strong> Legyen $A = 3^d$, $B = 2^d$, ekkor $a_n = A^e - B^e$ és $A - B = a_d \ge a_2 = 5$. Mivel $a_d \mid a_n = p^m$, ezért $p \mid a_d = A - B$, és $p \ne 2, 3$ ($a_d$ nem osztható sem $2$-vel, sem $3$-mal). Az LTE ($p$ páratlan, $p \mid A - B$, $p \nmid AB$) szerint
+  $$m = v_p(A^e - B^e) = v_p(A - B) + v_p(e).$$
+  Mivel $a_d$ is a $p$ hatványa, $a_d = p^{v_p(A - B)}$, így
+  $$a_n = p^m = a_d\cdot p^{v_p(e)} \le a_d\cdot e.$$
+  Másrészt
+  $$\begin{aligned}a_n &= a_d\bigl(A^{e-1} + A^{e-2}B + \ldots + B^{e-1}\bigr)\\ &\gt a_d\cdot A^{e-1} \ge a_d\cdot 9^{e-1} \gt a_d\cdot e,\end{aligned}$$
+  hiszen $e \ge 2$-re $9^{e-1} \gt e$. Ellentmondás. Tehát $n$ prím.</p>
+  <p><em>Megjegyzés.</em> A megfordítás nem igaz: $3^7 - 2^7 = 2059 = 29\cdot 71$, és $7$ prím. Hogy végtelen sok $n$-re prím-e $3^n - 2^n$, ma sem tudjuk.</p></details>
+</div>
+
+<h2>Összefoglalás</h2>
+<div class="box summary">
+  <ul>
+    <li>A $p$ prím az $a^n - b^n$ ($\lnko(a;\,b) = 1$) <strong>primitív prímosztója</strong>, ha osztja, de egyetlen $a^k - b^k$-t ($k \lt n$) sem. Ez pontosan azt jelenti, hogy $\operatorname{ord}_p(ab') = n$. Ezért $p \equiv 1 \pmod n$, és különböző $n$-ekhez különböző primitív prímek tartoznak.</li>
+    <li><strong>Zsigmondy-tétel:</strong> $a \gt b \ge 1$ relatív prímekre $a^n - b^n$-nek van primitív prímosztója, kivéve: $n = 1$, $a - b = 1$; $n = 2$, $a + b = 2^s$; $2^6 - 1$. Összeg alakban az egyetlen kivétel $2^3 + 1$. A $b = 1$ eset a <strong>Bang-tétel</strong>.</li>
+    <li><strong>Prímhatvány kitevőre</strong> elemi bizonyítás: $a^{q^k} - b^{q^k} = (A - B)N$; az $A - B$-t nem osztó prímosztói $N$-nek primitívek, a többi csak $q$ lehet, és az LTE szerint $v_q(N) = 1$, de $N \gt q$.</li>
+    <li><strong>Hivatkozás:</strong> pontos kimondással, a feltételek ellenőrzésével és a kivételek kezelésével. Ha a feladat maga a tétel speciális esete, elemi bizonyítás kell. Az LTE és egy méretbecslés sokszor közvetlenül célhoz ér.</li>
+    <li><strong>Sorozatok:</strong> $\omega(a^n - b^n) \ge \tau(n) - 1$ (illetve $-2$), $P(a^n - b^n) \ge n + 1$, páratlan $n$-re $2n + 1$. Az $a^n - b^n$ sorozat erős oszthatósági sorozat: $\lnko(u_k;\,u_l) = u_{\lnko(k;\,l)}$; az új prím létezése tiltja a tagok közti multiplikatív összefüggéseket (nincs mértani hármas), és konstrukciók kulcsa (IMO 2000/5).</li>
+    <li><strong>Polinomértékek:</strong> ha $p \mid \Phi_n(a)$ és $p \nmid n$, akkor $\operatorname{ord}_p(a) = n$. Schur tételével: végtelen sok $p \equiv 1 \pmod n$ prím van. A $\Phi_n$ prímosztóinak ismerete hatványmaradék- és diofantoszi feladatokat old meg (IMO 2003/6).</li>
+  </ul>
+</div>
+
+</main>
+</body>
+</html>

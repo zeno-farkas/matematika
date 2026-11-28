@@ -1,0 +1,853 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Generátorfüggvények</title>
+<link rel="stylesheet" href="../../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../vendor/jsxgraph/jsxgraph.css">
+<link rel="stylesheet" href="../../assets/css/main.css">
+<script defer src="../../vendor/katex/katex.min.js"></script>
+<script defer src="../../vendor/katex/contrib/auto-render.min.js"></script>
+<script defer src="../../vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../../curriculum/curriculum.js"></script>
+<script defer src="../../assets/js/app.js"></script>
+</head>
+<body data-lesson="7-kombinatorika-01">
+<main class="lesson">
+
+<h1>Generátorfüggvények</h1>
+<p class="lead">Egy számsorozat tagjait egy „végtelen polinom”, a generátorfüggvény együtthatóiként írjuk fel. Ezután a sorozattal úgy számolhatunk, mint egyetlen algebrai kifejezéssel: a szorzás összeszámlálást végez, a törtek rekurziókat oldanak meg, a polinomok felbontása és az egységgyökök pedig olyan kérdésekre is válaszolnak, amelyekhez közvetlen leszámlálással hozzá sem tudnánk kezdeni.</p>
+
+<h2>Miért érdekes?</h2>
+<p>Nézzünk meg néhány kérdést. Mindegyik összeszámlálás, de nagyon különböző fajtájú.</p>
+<ol>
+  <li>Hányféleképpen fizethetünk ki $100$&nbsp;Ft-ot $10$, $20$ és $50$ forintos érmékkel?</li>
+  <li>Három kockával dobunk. A $6^3 = 216$ lehetséges kimenetel közül hányban lesz a dobott számok összege $10$?</li>
+  <li>Lehet-e két dobókocka lapjait a szokásostól eltérően, pozitív egészekkel megszámozni úgy, hogy az összeg minden értéke ugyanannyiféleképpen jöjjön ki, mint két szabályos kockánál?</li>
+  <li>Miért igaz, hogy minden $n$-re
+  $$\sum_{k=0}^{n}\binom{2k}{k}\binom{2n-2k}{n-k} = 4^n\;?$$</li>
+</ol>
+<p>A válaszok: $10$, $27$, igen (pontosan egy ilyen pár van), a negyedikre pedig egy négysoros bizonyítás. A közös eszköz a <strong>generátorfüggvény</strong>. Ha egy $a_0, a_1, a_2, \ldots$ sorozat érdekel minket, akkor a tagjait egy „végtelen polinom” együtthatóiként írjuk fel:
+$$A(x) = a_0 + a_1x + a_2x^2 + a_3x^3 + \ldots$$
+Az $x$ itt nem egy szám, amit be akarunk helyettesíteni. Csak egy „fogas”: az $x^n$ kitevője mutatja, hogy az együtthatója a sorozat hányadik tagja. Ennek a kis ötletnek az az ereje, hogy az ilyen kifejezéseket ugyanúgy szorozhatjuk, mint a polinomokat, és a szorzás magától elvégez egy összeszámlálást.</p>
+
+<div class="box history">
+  <p>Az ötlet Abraham de Moivre-tól származik ($1730$ körül), aki így kezelte a lineáris rekurziókat. Leonhard Euler $1748$-ban a partíciókra alkalmazta, és ezzel megteremtette a partíciók elméletét. Pierre-Simon Laplace a valószínűségszámításban használta. Herbert Wilf amerikai matematikus szellemes hasonlata szerint a generátorfüggvény olyan, mint egy ruhaszárító kötél, amelyre a sorozat tagjait kiteregetjük, hogy egyszerre lássuk mindet.</p>
+</div>
+
+<h2>Amire építünk</h2>
+<p>A polinomok szorzását és összehasonlítását (együtthatónként), a <a href="../4/4-kombinatorika-02.html">binomiális tételt</a> és az <a href="../5/5-kombinatorika-01.html">ismétléses kombinációt</a> sokszor használjuk: az $e_1 + e_2 + \ldots + e_k = n$ egyenlet nemnegatív egész megoldásainak száma $\binom{n+k-1}{k-1}$. A <a href="../6/6-algebra-08.html">lineáris rekurziókról</a> szóló leckéből a karakterisztikus egyenletet és a Binet-képletet, a <a href="../6/6-kombinatorika-10.html">Catalan-számokról</a> szólóból a $C_{n+1} = \sum_{k} C_kC_{n-k}$ rekurziót és a $C_n = \frac{1}{n+1}\binom{2n}{n}$ zárt alakot ismerjük. A <a href="../6/6-kombinatorika-01.html">partíciókat</a> és Euler tételének bijektív bizonyítását is láttuk már.</p>
+<p>Az algebrából: az <a href="../7/7-algebra-04.html">egységgyököket és az egységgyök-szűrést</a>, valamint a <a href="../7/7-algebra-06.html">racionális együtthatós polinomok irreducibilis tényezőkre bontásának egyértelműségét</a> használjuk. A deriválás szabályait csak „formálisan” vesszük át, határérték nélkül.</p>
+
+<h2>Formális hatványsorok</h2>
+
+<div class="box def" data-title="formális hatványsor, generátorfüggvény">
+  <p>Egy (komplex számokból álló) $a_0, a_1, a_2, \ldots$ sorozat <strong>generátorfüggvénye</strong> az
+  $$A(x) = \sum_{n=0}^{\infty} a_nx^n = a_0 + a_1x + a_2x^2 + \ldots$$
+  <strong>formális hatványsor</strong>. Ez valójában csak a sorozat egy másik jelölése. Két formális hatványsor akkor <strong>egyenlő</strong>, ha minden együtthatójuk megegyezik. Az $x^n$ együtthatóját $[x^n]A(x)$ jelöli, tehát $[x^n]A(x) = a_n$. Az $a_0$ a hatványsor <strong>konstans tagja</strong>. A polinomok azok a formális hatványsorok, amelyeknek csak véges sok együtthatója nem nulla.</p>
+</div>
+
+<p>A műveleteket úgy értelmezzük, ahogy a polinomoknál megszoktuk. Az összeadás és a számmal való szorzás együtthatónként történik. A szorzásnál minden tagot minden taggal szorzunk, és összegyűjtjük az azonos kitevőjű tagokat. Az $x^n$-hez az $a_kx^k \cdot b_{n-k}x^{n-k}$ szorzatok járulnak hozzá, $k = 0, 1, \ldots, n$.</p>
+
+<div class="box def" data-title="szorzat, konvolúció">
+  <p>Az $A(x) = \sum a_nx^n$ és a $B(x) = \sum b_nx^n$ hatványsor <strong>szorzata</strong> az a $C(x) = \sum c_nx^n$ hatványsor, amelyre minden $n \ge 0$ esetén
+  $$\begin{aligned}c_n &= \sum_{k=0}^{n} a_kb_{n-k}\\ &= a_0b_n + a_1b_{n-1} + \ldots + a_nb_0.\end{aligned}$$
+  A $(c_n)$ sorozatot az $(a_n)$ és a $(b_n)$ sorozat <strong>konvolúciójának</strong> nevezzük.</p>
+</div>
+
+<p>Az egész elmélet kulcsa, hogy <em>minden együttható véges sok szám összege</em>. A $c_n$ kiszámításához az $a_0, \ldots, a_n$ és a $b_0, \ldots, b_n$ számok elegendők. Ezért soha nem kell a konvergenciával törődnünk: a formális hatványsorokkal pusztán algebrai műveleteket végzünk.</p>
+
+<div class="box thm" data-title="számolási szabályok">
+  <p>A formális hatványsorok összeadása és szorzása felcserélhető és csoportosítható, a szorzás az összeadásra nézve széttagolható (disztributív), a szorzás egységeleme az $1$. Ha $A(x)B(x) = 0$, akkor $A = 0$ vagy $B = 0$.</p>
+</div>
+<div class="box proof">
+  <p>Az összeadásra a szabályok együtthatónként nyilvánvalók. A szorzás felcserélhetősége: $\sum_{k} a_kb_{n-k} = \sum_{j} b_ja_{n-j}$ (a $j = n - k$ átjelöléssel). A csoportosíthatóságnál mindkét oldalon
+  $$[x^n]\bigl(A B\bigr) C = \sum_{i+j+k=n}a_ib_jc_k = [x^n]A\bigl(BC\bigr),$$
+  ahol az összegzés az összes $i + j + k = n$ felbontásra fut ($i, j, k \ge 0$). A széttagolhatóság ugyanígy együtthatónként ellenőrizhető.</p>
+  <p>Az utolsó állítás: ha $A \ne 0$ és $B \ne 0$, legyen $a_r$ az első nem nulla együttható $A$-ban és $b_s$ a $B$-ben. Ekkor $[x^{r+s}]AB = a_rb_s \ne 0$, mert az $x^{r+s}$-hez járuló többi tagban vagy $i \lt r$, vagy $j \lt s$.</p>
+</div>
+
+<p>A számolási szabályok miatt a formális hatványsorokkal úgy számolhatunk, mint a számokkal vagy a polinomokkal: zárójelet bonthatunk, kiemelhetünk, nevezetes azonosságokat használhatunk. Egyetlen kérdés maradt: mikor oszthatunk?</p>
+
+<div class="box thm" data-title="a reciprok">
+  <p>Az $A(x) = \sum a_nx^n$ hatványsorhoz pontosan akkor létezik olyan $B(x)$, amelyre $A(x)B(x) = 1$, ha $a_0 \ne 0$. Ekkor $B$ egyértelmű. Jelölése $\frac{1}{A(x)}$, és $\frac{P(x)}{A(x)}$ a $P(x)\cdot\frac{1}{A(x)}$ szorzatot jelenti.</p>
+</div>
+<div class="box proof">
+  <p>Az $AB = 1$ egyenlőség együtthatónként azt jelenti, hogy $a_0b_0 = 1$, és $n \ge 1$ esetén $a_0b_n + a_1b_{n-1} + \ldots + a_nb_0 = 0$. Ha $a_0 = 0$, az első egyenlőség nem teljesülhet. Ha $a_0 \ne 0$, akkor ezek az egyenlőségek így írhatók át:
+  $$\begin{gathered}b_0 = \frac{1}{a_0},\\ b_n = -\frac{1}{a_0}\bigl(a_1b_{n-1} + \ldots + a_nb_0\bigr).\end{gathered}$$
+  Ez rekurzívan, egyértelműen meghatározza a $b_0, b_1, b_2, \ldots$ számokat, és az így kapott $B$-re valóban $AB = 1$.</p>
+</div>
+
+<div class="box example" data-title="a mértani sor formálisan">
+  <p>Az $1 - x$ konstans tagja $1$, tehát van reciproka. Mivel
+  $$\begin{aligned}&(1 - x)(1 + x + x^2 + \ldots)\\ &\quad= 1 + (1 - 1)x + (1 - 1)x^2 + \ldots\\ &\quad= 1,\end{aligned}$$
+  ezért
+  $$\frac{1}{1 - x} = \sum_{n=0}^{\infty}x^n.$$
+  Ugyanígy bármely $c$ számra $(1 - cx)\sum c^nx^n = 1$, mert $n \ge 1$ esetén az $x^n$ együtthatója $c^n - c\cdot c^{n-1} = 0$. Tehát
+  $$\frac{1}{1 - cx} = \sum_{n=0}^{\infty}c^nx^n.$$
+  A <a href="../5/5-fuggveny-09.html">végtelen mértani sor</a> összegképletét ismerve ez nem meglepő: ha $\abs{cx} \lt 1$, a sor valódi számként is konvergál, és az összege $\frac{1}{1 - cx}$. A formális azonosság azonban <em>minden</em> $c$-re igaz, és semmilyen konvergenciát nem használ.</p>
+</div>
+
+<div class="box warn">
+  <p><strong>Formális hatványsorba nem helyettesítünk be számot.</strong> Az $\frac{1}{1-x} = 1 + x + x^2 + \ldots$ egyenlőségbe $x = 2$-t írva a képtelen $-1 = 1 + 2 + 4 + \ldots$ adódna. A formális egyenlőség csak az együtthatókról szól. Polinomba (véges összegbe) természetesen bármit behelyettesíthetünk, és ezt ki is fogjuk használni.</p>
+</div>
+
+<p>Két egyszerű, de gyakori művelet még. Ha $a_0 = 0$, akkor $A(x)$-ből kiemelhető az $x$, így az $\frac{A(x)}{x} = a_1 + a_2x + a_3x^2 + \ldots$ hatványsor értelmes (ez a sorozat eltolása). Ha pedig $c$ szám, akkor az $A(cx) = \sum a_nc^nx^n$ hatványsorra $A(cx)B(cx) = (AB)(cx)$, hiszen $c^kc^{n-k} = c^n$.</p>
+
+<h2>A szorzás összeszámlál</h2>
+
+<p>Miért hasznos mindez a kombinatorikában? Mert a hatványsorok szorzása éppen a szorzási szabály: „válassz egyet ebből, és egyet abból”.</p>
+
+<div class="box thm" data-title="a szorzási szabály generátorfüggvényekkel">
+  <p>Tegyük fel, hogy az $\mathcal A$ és a $\mathcal B$ halmaz minden eleméhez egy nemnegatív egész „méret” tartozik, és bármely $n$-re véges sok $n$ méretű elem van. Legyen $a_n$, illetve $b_n$ az $n$ méretű elemek száma $\mathcal A$-ban, illetve $\mathcal B$-ben, $A(x)$ és $B(x)$ pedig a generátorfüggvényük. Ekkor azoknak az $(\alpha;\,\beta)$ pároknak a száma ($\alpha \in \mathcal A$, $\beta \in \mathcal B$), amelyekben a méretek összege $n$:
+  $$[x^n]\,A(x)B(x).$$
+  Ugyanez igaz több halmazra is: a méretek összege szerint a $k$ tagú sorozatokat az $A_1(x)A_2(x)\cdots A_k(x)$ szorzat számolja össze.</p>
+</div>
+<div class="box proof">
+  <p>Osszuk szét a párokat az első tag mérete szerint! Ha $\alpha$ mérete $k$ ($0 \le k \le n$), akkor $\alpha$-t $a_k$-féleképpen, utána $\beta$-t $b_{n-k}$-féleképpen választhatjuk. Az összes pár száma tehát $\sum_k a_kb_{n-k}$, ami éppen a konvolúció. Több tényezőre indukcióval következik, mert $A_1\cdots A_k = (A_1\cdots A_{k-1})\cdot A_k$.</p>
+</div>
+
+<p>Érdemes így is gondolni rá: az $\mathcal A$ generátorfüggvénye $A(x) = \sum_{\alpha\in\mathcal A}x^{\abs\alpha}$, ahol $\abs\alpha$ a méret. Két ilyen összeget összeszorozva minden $(\alpha;\,\beta)$ párból egy $x^{\abs\alpha}\cdot x^{\abs\beta} = x^{\abs\alpha + \abs\beta}$ tag lesz. A kitevők összeadódnak, a tagok száma összeszámolja a párokat.</p>
+
+<div class="box example" data-title="hányféleképpen fizethetünk?">
+  <p>Hányféleképpen fizethetünk ki $100$&nbsp;Ft-ot $10$, $20$ és $50$ forintos érmékkel?</p>
+  <p><strong>Felírás.</strong> Legyen a pénzegység $10$&nbsp;Ft, így $10$ egységet kell kifizetnünk. A $10$ forintosokból bármennyit használhatunk, ezek összege $0, 1, 2, \ldots$ egység lehet, mindegyik egyféleképpen. Generátorfüggvényük $1 + x + x^2 + \ldots = \frac{1}{1-x}$. A $20$ forintosok összege $0, 2, 4, \ldots$ egység: $\frac{1}{1 - x^2}$. Az $50$ forintosoké $0, 5, 10, \ldots$: $\frac{1}{1 - x^5}$. A szorzási szabály szerint a válasz
+  $$[x^{10}]\;\frac{1}{(1 - x)(1 - x^2)(1 - x^5)}.$$</p>
+  <p><strong>Számolás.</strong> Az első két tényező szorzatában $x^n$ együtthatója az $i + 2j = n$ egyenlet nemnegatív megoldásainak száma. A $j$ értéke $0, 1, \ldots, \floor{n/2}$ lehet, és ez meghatározza $i$-t, tehát
+  $$\frac{1}{(1 - x)(1 - x^2)} = \sum_{n=0}^{\infty}\Bigl(\floor{\tfrac n2} + 1\Bigr)x^n.$$
+  Ezt $1 + x^5 + x^{10} + \ldots$-zel szorozva az $x^{10}$ együtthatója az előző sorozat $10$., $5.$ és $0.$ tagjának összege: $6 + 3 + 1 = 10$.</p>
+  <p><em>Miért jó ez?</em> A számolás ugyanaz, mint az „ötvenesek száma szerinti esetszétválasztás”, de a generátorfüggvény <em>minden összegre egyszerre</em> megadja a választ, és bonyolultabb feltételeket is könnyen kezel. (Csak páros sok húszas? Akkor $\frac{1}{1-x^4}$ kell az $\frac{1}{1-x^2}$ helyett.)</p>
+</div>
+
+<p>A szorzási szabály leggyakoribb esete a következő tétel. Ez az ismétléses kombináció generátorfüggvényes alakja.</p>
+
+<div class="box thm" data-title="$(1-x)^{-k}$ együtthatói">
+  <p>Minden $k \ge 1$ egészre
+  $$\frac{1}{(1 - x)^k} = \sum_{n=0}^{\infty}\binom{n + k - 1}{k - 1}x^n.$$</p>
+</div>
+<div class="box proof">
+  <p>A bal oldal az $1 + x + x^2 + \ldots$ hatványsor $k$-adik hatványa. A szorzási szabály szerint $x^n$ együtthatója azoknak az $(e_1;\,\ldots;\,e_k)$ nemnegatív egész számokból álló $k$-asoknak a száma, amelyekre $e_1 + \ldots + e_k = n$. Ez az ismétléses kombinációról tanultak szerint $\binom{n+k-1}{k-1}$.</p>
+</div>
+
+<p>A kockadobásnál egy kocka generátorfüggvénye $D(x) = x + x^2 + \ldots + x^6$: minden lapot egyszer, a rajta álló szám kitevőjével írunk fel. Két kockánál a $D(x)^2$ együtthatói adják, hogy az egyes összegek hányféleképpen jönnek ki. A szorzást egy táblázatban is elvégezhetjük. Az $x^s$ együtthatója az $s$ összegű mezők száma, és ezek a mezők egy átlón vannak – a konvolúció „átlós összegzés”.</p>
+
+<figure class="svg small">
+  <svg viewBox="0 0 290 274" role="img" aria-label="A két kocka összegtáblázata; a 7-es összegű mezők egy átlón vannak">
+    <text x="168" y="18" text-anchor="middle" font-size="14" fill="currentColor">2. kocka</text>
+    <text x="16" y="158" text-anchor="middle" font-size="14" fill="currentColor" transform="rotate(-90 16 158)">1. kocka</text>
+    <text x="46" y="42" text-anchor="middle" font-size="15" fill="var(--fg-muted)">+</text>
+    <text x="78" y="42" text-anchor="middle" font-size="15" font-weight="bold" fill="currentColor">1</text>
+    <text x="114" y="42" text-anchor="middle" font-size="15" font-weight="bold" fill="currentColor">2</text>
+    <text x="150" y="42" text-anchor="middle" font-size="15" font-weight="bold" fill="currentColor">3</text>
+    <text x="186" y="42" text-anchor="middle" font-size="15" font-weight="bold" fill="currentColor">4</text>
+    <text x="222" y="42" text-anchor="middle" font-size="15" font-weight="bold" fill="currentColor">5</text>
+    <text x="258" y="42" text-anchor="middle" font-size="15" font-weight="bold" fill="currentColor">6</text>
+    <text x="46" y="73" text-anchor="middle" font-size="15" font-weight="bold" fill="currentColor">1</text>
+    <text x="46" y="109" text-anchor="middle" font-size="15" font-weight="bold" fill="currentColor">2</text>
+    <text x="46" y="145" text-anchor="middle" font-size="15" font-weight="bold" fill="currentColor">3</text>
+    <text x="46" y="181" text-anchor="middle" font-size="15" font-weight="bold" fill="currentColor">4</text>
+    <text x="46" y="217" text-anchor="middle" font-size="15" font-weight="bold" fill="currentColor">5</text>
+    <text x="46" y="253" text-anchor="middle" font-size="15" font-weight="bold" fill="currentColor">6</text>
+    <rect x="60" y="50" width="36" height="36" fill="none" stroke="var(--fg-muted)" stroke-width="1"/>
+    <rect x="96" y="50" width="36" height="36" fill="none" stroke="var(--fg-muted)" stroke-width="1"/>
+    <rect x="132" y="50" width="36" height="36" fill="none" stroke="var(--fg-muted)" stroke-width="1"/>
+    <rect x="168" y="50" width="36" height="36" fill="none" stroke="var(--fg-muted)" stroke-width="1"/>
+    <rect x="204" y="50" width="36" height="36" fill="none" stroke="var(--fg-muted)" stroke-width="1"/>
+    <rect x="60" y="86" width="36" height="36" fill="none" stroke="var(--fg-muted)" stroke-width="1"/>
+    <rect x="96" y="86" width="36" height="36" fill="none" stroke="var(--fg-muted)" stroke-width="1"/>
+    <rect x="132" y="86" width="36" height="36" fill="none" stroke="var(--fg-muted)" stroke-width="1"/>
+    <rect x="168" y="86" width="36" height="36" fill="none" stroke="var(--fg-muted)" stroke-width="1"/>
+    <rect x="240" y="86" width="36" height="36" fill="none" stroke="var(--fg-muted)" stroke-width="1"/>
+    <rect x="60" y="122" width="36" height="36" fill="none" stroke="var(--fg-muted)" stroke-width="1"/>
+    <rect x="96" y="122" width="36" height="36" fill="none" stroke="var(--fg-muted)" stroke-width="1"/>
+    <rect x="132" y="122" width="36" height="36" fill="none" stroke="var(--fg-muted)" stroke-width="1"/>
+    <rect x="204" y="122" width="36" height="36" fill="none" stroke="var(--fg-muted)" stroke-width="1"/>
+    <rect x="240" y="122" width="36" height="36" fill="none" stroke="var(--fg-muted)" stroke-width="1"/>
+    <rect x="60" y="158" width="36" height="36" fill="none" stroke="var(--fg-muted)" stroke-width="1"/>
+    <rect x="96" y="158" width="36" height="36" fill="none" stroke="var(--fg-muted)" stroke-width="1"/>
+    <rect x="168" y="158" width="36" height="36" fill="none" stroke="var(--fg-muted)" stroke-width="1"/>
+    <rect x="204" y="158" width="36" height="36" fill="none" stroke="var(--fg-muted)" stroke-width="1"/>
+    <rect x="240" y="158" width="36" height="36" fill="none" stroke="var(--fg-muted)" stroke-width="1"/>
+    <rect x="60" y="194" width="36" height="36" fill="none" stroke="var(--fg-muted)" stroke-width="1"/>
+    <rect x="132" y="194" width="36" height="36" fill="none" stroke="var(--fg-muted)" stroke-width="1"/>
+    <rect x="168" y="194" width="36" height="36" fill="none" stroke="var(--fg-muted)" stroke-width="1"/>
+    <rect x="204" y="194" width="36" height="36" fill="none" stroke="var(--fg-muted)" stroke-width="1"/>
+    <rect x="240" y="194" width="36" height="36" fill="none" stroke="var(--fg-muted)" stroke-width="1"/>
+    <rect x="96" y="230" width="36" height="36" fill="none" stroke="var(--fg-muted)" stroke-width="1"/>
+    <rect x="132" y="230" width="36" height="36" fill="none" stroke="var(--fg-muted)" stroke-width="1"/>
+    <rect x="168" y="230" width="36" height="36" fill="none" stroke="var(--fg-muted)" stroke-width="1"/>
+    <rect x="204" y="230" width="36" height="36" fill="none" stroke="var(--fg-muted)" stroke-width="1"/>
+    <rect x="240" y="230" width="36" height="36" fill="none" stroke="var(--fg-muted)" stroke-width="1"/>
+    <rect x="240" y="50" width="36" height="36" fill="var(--def-soft)" stroke="var(--def)" stroke-width="2"/>
+    <rect x="204" y="86" width="36" height="36" fill="var(--def-soft)" stroke="var(--def)" stroke-width="2"/>
+    <rect x="168" y="122" width="36" height="36" fill="var(--def-soft)" stroke="var(--def)" stroke-width="2"/>
+    <rect x="132" y="158" width="36" height="36" fill="var(--def-soft)" stroke="var(--def)" stroke-width="2"/>
+    <rect x="96" y="194" width="36" height="36" fill="var(--def-soft)" stroke="var(--def)" stroke-width="2"/>
+    <rect x="60" y="230" width="36" height="36" fill="var(--def-soft)" stroke="var(--def)" stroke-width="2"/>
+    <text x="78" y="73" text-anchor="middle" font-size="14" fill="currentColor">2</text>
+    <text x="114" y="73" text-anchor="middle" font-size="14" fill="currentColor">3</text>
+    <text x="150" y="73" text-anchor="middle" font-size="14" fill="currentColor">4</text>
+    <text x="186" y="73" text-anchor="middle" font-size="14" fill="currentColor">5</text>
+    <text x="222" y="73" text-anchor="middle" font-size="14" fill="currentColor">6</text>
+    <text x="258" y="73" text-anchor="middle" font-size="14" fill="var(--def)" font-weight="bold">7</text>
+    <text x="78" y="109" text-anchor="middle" font-size="14" fill="currentColor">3</text>
+    <text x="114" y="109" text-anchor="middle" font-size="14" fill="currentColor">4</text>
+    <text x="150" y="109" text-anchor="middle" font-size="14" fill="currentColor">5</text>
+    <text x="186" y="109" text-anchor="middle" font-size="14" fill="currentColor">6</text>
+    <text x="222" y="109" text-anchor="middle" font-size="14" fill="var(--def)" font-weight="bold">7</text>
+    <text x="258" y="109" text-anchor="middle" font-size="14" fill="currentColor">8</text>
+    <text x="78" y="145" text-anchor="middle" font-size="14" fill="currentColor">4</text>
+    <text x="114" y="145" text-anchor="middle" font-size="14" fill="currentColor">5</text>
+    <text x="150" y="145" text-anchor="middle" font-size="14" fill="currentColor">6</text>
+    <text x="186" y="145" text-anchor="middle" font-size="14" fill="var(--def)" font-weight="bold">7</text>
+    <text x="222" y="145" text-anchor="middle" font-size="14" fill="currentColor">8</text>
+    <text x="258" y="145" text-anchor="middle" font-size="14" fill="currentColor">9</text>
+    <text x="78" y="181" text-anchor="middle" font-size="14" fill="currentColor">5</text>
+    <text x="114" y="181" text-anchor="middle" font-size="14" fill="currentColor">6</text>
+    <text x="150" y="181" text-anchor="middle" font-size="14" fill="var(--def)" font-weight="bold">7</text>
+    <text x="186" y="181" text-anchor="middle" font-size="14" fill="currentColor">8</text>
+    <text x="222" y="181" text-anchor="middle" font-size="14" fill="currentColor">9</text>
+    <text x="258" y="181" text-anchor="middle" font-size="14" fill="currentColor">10</text>
+    <text x="78" y="217" text-anchor="middle" font-size="14" fill="currentColor">6</text>
+    <text x="114" y="217" text-anchor="middle" font-size="14" fill="var(--def)" font-weight="bold">7</text>
+    <text x="150" y="217" text-anchor="middle" font-size="14" fill="currentColor">8</text>
+    <text x="186" y="217" text-anchor="middle" font-size="14" fill="currentColor">9</text>
+    <text x="222" y="217" text-anchor="middle" font-size="14" fill="currentColor">10</text>
+    <text x="258" y="217" text-anchor="middle" font-size="14" fill="currentColor">11</text>
+    <text x="78" y="253" text-anchor="middle" font-size="14" fill="var(--def)" font-weight="bold">7</text>
+    <text x="114" y="253" text-anchor="middle" font-size="14" fill="currentColor">8</text>
+    <text x="150" y="253" text-anchor="middle" font-size="14" fill="currentColor">9</text>
+    <text x="186" y="253" text-anchor="middle" font-size="14" fill="currentColor">10</text>
+    <text x="222" y="253" text-anchor="middle" font-size="14" fill="currentColor">11</text>
+    <text x="258" y="253" text-anchor="middle" font-size="14" fill="currentColor">12</text>
+  </svg>
+  <figcaption>Két kocka összegtáblázata. A $D(x)^2$ szorzatban $x^7$ együtthatója a kiemelt átló mezőinek száma, azaz $6$. A többi átló adja a többi együtthatót: $D(x)^2 = x^2 + 2x^3 + 3x^4 + \ldots + 6x^7 + \ldots + x^{12}$.</figcaption>
+</figure>
+
+<div class="box example" data-title="három kocka">
+  <p>Három kockával dobva hány kimenetelnél lesz az összeg $10$?</p>
+  <p><strong>Felírás.</strong> A válasz $[x^{10}]D(x)^3$. A $D(x)$ egy mértani sorozat összege:
+  $$D(x) = x\bigl(1 + x + \ldots + x^5\bigr) = \frac{x(1 - x^6)}{1 - x}.$$
+  (Ez polinomok közötti azonosság, hiszen $(1-x)(1 + x + \ldots + x^5) = 1 - x^6$.)</p>
+  <p><strong>Számolás.</strong> Tehát
+  $$D(x)^3 = x^3\,(1 - x^6)^3\cdot\frac{1}{(1 - x)^3},$$
+  és $[x^{10}]D^3 = [x^7](1 - x^6)^3(1 - x)^{-3}$. A binomiális tétel szerint $(1 - x^6)^3 = 1 - 3x^6 + 3x^{12} - x^{18}$, az előző tétel szerint pedig $[x^m](1 - x)^{-3} = \binom{m+2}{2}$. Az $x^7$-hez csak az $1\cdot x^7$ és a $-3x^6\cdot x^1$ szorzat járul hozzá:
+  $$\binom{9}{2} - 3\binom{3}{2} = 36 - 9 = 27.$$</p>
+  <p><em>Mi történt itt?</em> A $\binom92 = 36$ az $e_1 + e_2 + e_3 = 7$ egyenlet összes nemnegatív megoldása, ha $e_i$ a „dobott szám mínusz $1$”. Ezek közül azokat kell elhagyni, amelyekben valamelyik $e_i \ge 6$ (vagyis a kockán $7$ vagy több állna). Az $(1 - x^6)^3$ tényező tehát automatikusan elvégzi a logikai szitát. Általában $n$ kockára
+  $$[x^s]D(x)^n = \sum_{j\ge 0}(-1)^j\binom nj\binom{s - 6j - 1}{n - 1},$$
+  ahol a $\binom{m}{n-1}$ értéke $0$, ha $m \lt n - 1$.</p>
+</div>
+
+<figure class="geo" data-bbox="-0.6,20,37.6,-2.4" data-hint="Állítsd a csúszkán a kockák n számát!">
+  <script type="text/geo">
+    const fx = {fixed: true, highlight: false};
+    const narrow = b.canvasWidth < 420, fs = narrow ? 11 : 14;
+    const sn = b.create('slider', [[1.5, 18.4], [10, 18.4], [1, 3, 6]], {name: 'n', snapWidth: 1, withTicks: false, label: {fontSize: fs}});
+    const N = () => Math.round(sn.Value());
+    const cache = {};
+    const coef = (n) => {
+      if (cache[n]) return cache[n];
+      let p = [1];
+      for (let t = 0; t < n; t++) {
+        const q = Array(p.length + 6).fill(0);
+        p.forEach((c, i) => { for (let f = 1; f <= 6; f++) q[i + f] += c; });
+        p = q;
+      }
+      return (cache[n] = p);
+    };
+    const mx = (n) => Math.max(...coef(n));
+    const H = (s) => { const p = coef(N()); return s < p.length ? 14 * p[s] / mx(N()) : 0; };
+    const fmt = (v) => String(v).replace(/\B(?=(\d{3})+(?!\d))/g, '\\,');
+    b.create('segment', [[0, 0], [37, 0]], {...fx, strokeColor: C.muted, strokeWidth: 1});
+    for (let s = 1; s <= 36; s++) {
+      const pts = [[s - 0.38, 0], [s + 0.38, 0], [() => s + 0.38, () => H(s)], [() => s - 0.38, () => H(s)]]
+        .map((c) => b.create('point', c, {...fx, visible: false, name: ''}));
+      b.create('polygon', pts, {...fx, fillColor: C.blue, fillOpacity: 0.55,
+        borders: {...fx, strokeColor: C.blue, strokeWidth: 1}, vertices: {visible: false}});
+    }
+    for (let s = 5; s <= 35; s += 5) {
+      b.create('text', [s, -1.1, String(s)], {...fx, anchorX: 'middle', anchorY: 'middle', fontSize: fs, strokeColor: C.muted});
+    }
+    b.create('text', [36.8, 18.4, () => '6^{' + N() + '} = ' + fmt(6 ** N()) + '\\ \\text{kimenetel}'],
+      {...fx, useKatex: true, fontSize: fs, anchorX: 'right', anchorY: 'middle'});
+    b.create('text', [36.8, 16.6, () => {
+      const p = coef(N()), m = mx(N());
+      const w = p.map((c, i) => (c === m ? i : -1)).filter((i) => i >= 0);
+      const where = w.length > 2 ? w[0] + '\\text{–}' + w[w.length - 1] : w.join('\\text{ és }');
+      return '\\text{a legtöbb: } ' + fmt(m) + '\\ (\\text{összeg: } ' + where + ')';
+    }], {...fx, useKatex: true, fontSize: fs, anchorX: 'right', anchorY: 'middle', strokeColor: C.blue});
+  </script>
+  <figcaption>A $D(x)^n = (x + x^2 + \ldots + x^6)^n$ együtthatói oszlopdiagramon: az $s$ fölötti oszlop magassága azzal arányos, hogy $n$ kockával hányféleképpen dobhatunk $s$ összeget. (Az oszlopokat a legmagasabbhoz igazítva rajzoltuk.) Ahogy $n$ nő, a diagram egyre inkább egy szimmetrikus „harang” alakját veszi fel, és a csúcs a $3{,}5n$ körül van.</figcaption>
+</figure>
+
+<h2>Eszköztár: helyettesítés, végtelen szorzat, deriválás</h2>
+
+<p>A következő műveletek is mind „véges” számolások az együtthatókon, ezért formálisan is értelmesek.</p>
+
+<p><strong>1. Az $x^k$ helyettesítése.</strong> Ha $A(x) = \sum a_nx^n$ és $k \ge 1$, akkor $A(x^k) = \sum a_nx^{kn}$. Például
+$$\frac{1}{1 - x^k} = 1 + x^k + x^{2k} + \ldots,$$
+mert $(1 - x^k)(1 + x^k + x^{2k} + \ldots) = 1$.</p>
+
+<p>A következő fogalom sokszor egyszerűsíti a bizonyításokat. Azt mondjuk, hogy $A \equiv B \pmod{x^{N+1}}$, ha $A$ és $B$ együtthatói $x^0$-tól $x^N$-ig megegyeznek. Mivel egy szorzat $x^n$-es együtthatója csak a tényezők legfeljebb $n$-edik együtthatóitól függ, ez a reláció összeadásra és szorzásra is „öröklődik”, akárcsak a számok kongruenciája. Továbbá $A = B$ pontosan akkor, ha minden $N$-re $A \equiv B \pmod{x^{N+1}}$.</p>
+
+<div class="box lemma" data-title="hatványsor helyettesítése a mértani sorba">
+  <p>Ha a $B(x)$ hatványsor konstans tagja $0$, akkor a $\sum_{m=0}^{\infty}B(x)^m$ összeg értelmes formális hatványsor, és
+  $$\sum_{m=0}^{\infty}B(x)^m = \frac{1}{1 - B(x)}.$$</p>
+</div>
+<div class="box proof">
+  <p>Mivel $B$ minden tagja legalább elsőfokú, a $B^m$ minden tagja legalább $m$-edfokú. Így $x^n$ együtthatójához csak az $m \le n$ tagok járulnak hozzá, és az összeg minden együtthatója véges összeg. Legyen $N$ rögzített és $T = \sum_m B^m$. Ekkor $T \equiv \sum_{m=0}^{N}B^m \pmod{x^{N+1}}$, és a mértani sorozat összegképlete szerint
+  $$\begin{aligned}(1 - B)\sum_{m=0}^{N}B^m &= 1 - B^{N+1}\\ &\equiv 1 \pmod{x^{N+1}}.\end{aligned}$$
+  Tehát $(1 - B)T \equiv 1 \pmod{x^{N+1}}$ minden $N$-re, vagyis $(1 - B)T = 1$.</p>
+</div>
+
+<p>Kombinatorikus jelentése a <strong>sorozatszabály</strong>: ha $B(x)$ a „darabokat” számolja méret szerint (és nincs $0$ méretű darab), akkor $\frac{1}{1 - B(x)}$ a darabokból álló <em>sorozatokat</em> számolja össze a teljes méret szerint. Az $m$ darabból álló sorozatokat a $B^m$ számolja, és $m$ tetszőleges lehet.</p>
+
+<p><strong>2. Végtelen szorzat.</strong> Ha $c_1(x), c_2(x), \ldots$ hatványsorok, és $c_k$ minden tagja legalább $k$-adfokú, akkor a $\prod_{k=1}^{\infty}\bigl(1 + c_k(x)\bigr)$ szorzatot így értelmezzük: az $x^n$ együtthatója legyen a $\prod_{k=1}^{n}(1 + c_k)$ véges szorzat $x^n$-es együtthatója. (A $k \gt n$ tényezők $x^{n+1}$ modulusra az $1$-gyel kongruensek, így nem változtatnak rajta.) Például a $\prod_{k\ge1}(1 + x^k)$ és a $\prod_{k\ge1}\frac{1}{1 - x^k}$ értelmes. A $\prod_{k \ge 1}(1 + x)$ viszont nem az.</p>
+
+<p><strong>3. Formális deriválás.</strong> Az $A(x) = \sum a_nx^n$ <strong>formális deriváltja</strong>
+$$A'(x) = \sum_{n=1}^{\infty}na_nx^{n-1} = a_1 + 2a_2x + 3a_3x^2 + \ldots$$
+Ez a polinomok deriváltjának tagonkénti kiterjesztése, határérték nélkül. Az ismert szabályok formálisan is igazak.</p>
+
+<div class="box lemma" data-title="a formális derivált szabályai">
+  <p>$(A + B)' = A' + B'$, $(cA)' = cA'$, és $(AB)' = A'B + AB'$. Ha $A' = 0$, akkor $A$ konstans.</p>
+</div>
+<div class="box proof">
+  <p>Az első kettő nyilvánvaló. A szorzatszabálynál hasonlítsuk össze az $x^{n}$ együtthatóit. Az alábbi összegek mind az $i + j = n + 1$ ($i, j \ge 0$) párokra futnak:
+  $$\begin{aligned}[x^n](AB)' &= (n+1)\sum a_ib_j\\ &= \sum (i + j)\,a_ib_j\\ &= \sum ia_i\cdot b_j + \sum a_i\cdot jb_j\\ &= [x^n]\bigl(A'B + AB'\bigr).\end{aligned}$$
+  Végül ha $A' = 0$, akkor $na_n = 0$, így $a_n = 0$ minden $n \ge 1$-re.</p>
+</div>
+<p>Ellenőrzésképpen: $\bigl(\frac{1}{1-x}\bigr)' = 1 + 2x + 3x^2 + \ldots = \frac{1}{(1-x)^2}$, összhangban a $k = 2$ esettel. Ebből $\sum_{n\ge1}nx^n = \frac{x}{(1-x)^2}$.</p>
+
+<h2>Rekurziók és részlettörtek</h2>
+
+<p>Egy rekurzió a sorozat tagjai közötti összefüggés. A generátorfüggvénnyel ebből egyetlen egyenlet lesz a hatványsorra, amelyet algebrailag megoldunk.</p>
+
+<div class="box method" data-title="rekurzió megoldása generátorfüggvénnyel">
+  <ol>
+    <li>Legyen $A(x) = \sum_{n\ge0}a_nx^n$.</li>
+    <li>Szorozzuk meg a rekurziót $x^n$-nel, és összegezzük minden olyan $n$-re, amelyre a rekurzió érvényes.</li>
+    <li>Az eltolt összegeket fejezzük ki $A(x)$-szel. Például $\sum_{n\ge0}a_{n+1}x^{n+1} = A(x) - a_0$. A kezdőtagokra figyeljünk!</li>
+    <li>Oldjuk meg a kapott egyenletet $A(x)$-re.</li>
+    <li>Bontsuk $A(x)$-et ismert hatványsorok összegére (például részlettörtekre), és olvassuk le az $x^n$ együtthatóját.</li>
+  </ol>
+</div>
+
+<div class="box thm" data-title="másodrendű lineáris rekurzió generátorfüggvénye">
+  <p>Az $(a_n)$ sorozatra pontosan akkor teljesül minden $n \ge 0$ esetén $a_{n+2} = pa_{n+1} + qa_n$, ha
+  $$(1 - px - qx^2)\,A(x) = a_0 + (a_1 - pa_0)\,x.$$
+  Ha a karakterisztikus egyenlet ($t^2 - pt - q = 0$) gyökei $\alpha$ és $\beta$, akkor $1 - px - qx^2 = (1 - \alpha x)(1 - \beta x)$.</p>
+</div>
+<div class="box proof">
+  <p>A bal oldal együtthatói: $x^0$-nál $a_0$, $x^1$-nél $a_1 - pa_0$, és $x^{n+2}$-nél ($n \ge 0$) $a_{n+2} - pa_{n+1} - qa_n$. A bal oldal tehát pontosan akkor egyenlő a jobb oldallal, ha ez utóbbiak mind nullák. A felbontás: $(1 - \alpha x)(1 - \beta x) = 1 - (\alpha + \beta)x + \alpha\beta x^2$, és a Viète-formulák szerint $\alpha + \beta = p$, $\alpha\beta = -q$.</p>
+</div>
+
+<p>A $\frac{c + dx}{(1 - \alpha x)(1 - \beta x)}$ alakú törtek együtthatóit úgy olvashatjuk le, hogy két „mértani” törtre bontjuk őket. Az $\frac{1}{1 - \alpha x}$ együtthatói már ismertek.</p>
+
+<div class="box thm" data-title="részlettörtekre bontás">
+  <p>Legyen $\alpha \ne \beta$ két komplex szám, és $c$, $d$ tetszőleges komplex számok. Ekkor egyértelműen léteznek olyan $A$, $B$ számok, amelyekre
+  $$\frac{c + dx}{(1 - \alpha x)(1 - \beta x)} = \frac{A}{1 - \alpha x} + \frac{B}{1 - \beta x}.$$
+  Következésképpen a bal oldal $x^n$-es együtthatója $A\alpha^n + B\beta^n$.</p>
+</div>
+<div class="box proof">
+  <p>Szorozzuk meg mindkét oldalt a $(1 - \alpha x)(1 - \beta x)$ szorzattal (ennek van reciproka, így ez ekvivalens átalakítás). Ekkor a polinomok közötti
+  $$c + dx = A(1 - \beta x) + B(1 - \alpha x)$$
+  egyenlőséget kapjuk. Ez együtthatónként az $A + B = c$, $A\beta + B\alpha = -d$ egyenletrendszer. Az első egyenlet $\beta$-szorosát a másodikból kivonva $B(\alpha - \beta) = -d - c\beta$. Mivel $\alpha \ne \beta$, ebből $B$ egyértelmű, és utána $A = c - B$ is. A második állítás az $\frac{1}{1 - \alpha x} = \sum\alpha^nx^n$ formulából következik.</p>
+</div>
+
+<div class="box note">
+  <p><strong>Letakarásos gyorsmódszer.</strong> Ha $\alpha \ne 0$, a $c + dx = A(1 - \beta x) + B(1 - \alpha x)$ polinom-azonosságba behelyettesíthetjük az $x = \frac1\alpha$ értéket (polinomba szabad!). Ekkor a $B$-s tag eltűnik:
+  $$A = \frac{c + d/\alpha}{1 - \beta/\alpha}.$$
+  Ugyanígy $x = \frac1\beta$ adja $B$-t. Ha a számláló legalább másodfokú, előbb végezzünk maradékos osztást: a polinomhányados csak véges sok együtthatót változtat meg.</p>
+</div>
+
+<p>A két tételből együtt visszakapjuk a lineáris rekurziókról tanult fő tételt: két különböző karakterisztikus gyök esetén $a_n = A\alpha^n + B\beta^n$. Most azonban nem kellett „megsejteni” a megoldás alakját, az magától adódott.</p>
+
+<div class="box example" data-title="a Fibonacci-sorozat és a Binet-képlet">
+  <p>Legyen $F_0 = 0$, $F_1 = 1$, $F_{n+2} = F_{n+1} + F_n$, és $F(x) = \sum F_nx^n$.</p>
+  <p><strong>A generátorfüggvény.</strong> A tétel szerint $p = q = 1$ mellett $(1 - x - x^2)F(x) = F_0 + (F_1 - F_0)x = x$, tehát
+  $$\begin{aligned}F(x) &= \frac{x}{1 - x - x^2}\\ &= x + x^2 + 2x^3 + 3x^4 + 5x^5 + \ldots\end{aligned}$$</p>
+  <p><strong>Részlettörtek.</strong> A $t^2 - t - 1 = 0$ gyökei $\varphi = \frac{1+\sqrt5}{2}$ és $\psi = \frac{1-\sqrt5}{2}$, így $1 - x - x^2 = (1 - \varphi x)(1 - \psi x)$. A letakarásos módszerrel ($c = 0$, $d = 1$):
+  $$\begin{gathered}A = \frac{1/\varphi}{1 - \psi/\varphi} = \frac{1}{\varphi - \psi} = \frac{1}{\sqrt5},\\ B = \frac{1}{\psi - \varphi} = -\frac{1}{\sqrt5}.\end{gathered}$$
+  Tehát
+  $$F(x) = \frac{1}{\sqrt5}\left(\frac{1}{1 - \varphi x} - \frac{1}{1 - \psi x}\right),$$
+  és együtthatónként $F_n = \dfrac{\varphi^n - \psi^n}{\sqrt5}$. Ez a Binet-képlet.</p>
+</div>
+
+<details class="more"><summary>Kitekintés: kétszeres gyök és több tényező</summary>
+  <p>Ha $\alpha = \beta$, a nevező $(1 - \alpha x)^2$. A $k = 2$ esetben az $x \mapsto \alpha x$ helyettesítéssel $\frac{1}{(1 - \alpha x)^2} = \sum(n+1)\alpha^nx^n$, és innen jön a kétszeres gyöknél tanult $(A + Bn)\alpha^n$ alak. Ugyanígy működik a részlettörtekre bontás több különböző elsőfokú tényezőre és magasabb hatványokra is: minden $\frac{P(x)}{Q(x)}$ racionális hatványsor (ahol $Q(0) \ne 0$) együtthatói elég nagy $n$-re (ha $\deg P \lt \deg Q$, akkor minden $n$-re) „kvázipolinomok”, vagyis $\sum_i P_i(n)\alpha_i^n$ alakúak, ahol $P_i$ polinomok, az $\alpha_i$ pedig a $Q$ gyökeinek reciprokai. Ebben a leckében csak két különböző tényezővel dolgozunk.</p>
+</details>
+
+<p>A generátorfüggvény igazi előnye ott mutatkozik meg, ahol a sorozatot nem rekurzió, hanem egy <em>összeg</em> adja. A következő módszert az angol nyelvű irodalom tréfásan „kígyóolaj-módszernek” (snake oil) nevezi, mert szinte mindenre jó.</p>
+
+<div class="box example" data-title="egy binomiális összeg">
+  <p>Számítsuk ki az $S_n = \sum_{k\ge0}\binom{n+k}{2k}$ összeget! (Például $S_3 = \binom30 + \binom42 + \binom54 + \binom66 = 1 + 6 + 5 + 1 = 13$.)</p>
+  <p><strong>Ötlet.</strong> Ne $S_n$-et számoljuk ki, hanem a $\sum_n S_nx^n$ generátorfüggvényt, és cseréljük fel az összegzés sorrendjét! A felcserélés jogos, mert $x^n$ együtthatójához csak a $k \le n$ tagok járulnak hozzá (ha $k \gt n$, akkor $\binom{n+k}{2k} = 0$).</p>
+  <p><strong>A belső összeg.</strong> Rögzített $k$-ra, az $m = n - k$ jelöléssel, az $\frac{1}{(1-x)^k}$ együtthatóiról szóló tétel szerint (most $2k+1$ tényezővel, azaz a tételbeli $k$ helyére $2k+1$-et írva)
+  $$\begin{aligned}\sum_{n\ge k}\binom{n+k}{2k}x^n &= x^k\sum_{m\ge0}\binom{m + 2k}{2k}x^m\\ &= \frac{x^k}{(1 - x)^{2k+1}}.\end{aligned}$$</p>
+  <p><strong>A külső összeg.</strong> A $B(x) = \frac{x}{(1-x)^2}$ konstans tagja $0$, így a lemma szerint
+  $$\begin{aligned}\sum_{n}S_nx^n &= \frac{1}{1 - x}\sum_{k\ge0}B(x)^k\\ &= \frac{1}{1 - x}\cdot\frac{1}{1 - \frac{x}{(1-x)^2}}\\ &= \frac{1 - x}{(1 - x)^2 - x}\\ &= \frac{1 - x}{1 - 3x + x^2}.\end{aligned}$$</p>
+  <p><strong>Az együtthatók.</strong> A nevező $1 - 3x + x^2$, tehát a tétel szerint $S_{n+2} = 3S_{n+1} - S_n$, és $S_0 = 1$, $S_1 - 3S_0 = -1$, azaz $S_1 = 2$. Ezt a rekurziót a páratlan indexű Fibonacci-számok is teljesítik: a Fibonacci-szabályt kétszer alkalmazva
+  $$\begin{aligned}F_{m+4} &= F_{m+3} + F_{m+2} = 2F_{m+2} + F_{m+1}\\ &= 3F_{m+2} - F_m,\end{aligned}$$
+  és $F_1 = 1$, $F_3 = 2$. Tehát $S_n = F_{2n+1}$ (az első néhány érték: $1, 2, 5, 13, 34$).</p>
+  <p><em>Hogyan jöhetünk rá?</em> A módszer kulcsa, hogy a nehéz, „rögzített $n$-re vett” összeg helyett az összes $n$-re egyszerre számolunk. A felcserélés után a belső összeg már ismert alakú, és a külső összeg egy mértani sor lett.</p>
+</div>
+
+<h2>Partíciók generátorfüggvénye</h2>
+
+<p>Az $n$ <a href="../6/6-kombinatorika-01.html">partícióinak</a> száma $p(n)$: ennyiféleképpen írható fel $n$ pozitív egészek összegeként, ha a tagok sorrendje nem számít. Megállapodás szerint $p(0) = 1$ (az üres összeg). Egy partíciót egyértelműen meghatároz, hogy az egyes $k$ számok hányszor szerepelnek benne részként. Ha ez a szám $m_k$, akkor $n = 1\cdot m_1 + 2\cdot m_2 + 3\cdot m_3 + \ldots$.</p>
+
+<div class="box thm" data-title="Euler: a partíciók generátorfüggvénye">
+  <p>$$\sum_{n=0}^{\infty}p(n)x^n = \prod_{k=1}^{\infty}\frac{1}{1 - x^k}.$$</p>
+</div>
+<div class="box proof">
+  <p>A $k$-adik tényező $\frac{1}{1-x^k} = \sum_{m\ge0}x^{km}$: ez felel a $k$ részek darabszámáért. Rögzített $n$-re a jobb oldal $x^n$-es együtthatója az első $n$ tényező szorzatából jön. A szorzási szabály szerint ez az $(m_1;\,\ldots;\,m_n)$ nemnegatív egészekből álló $n$-esek száma, amelyekre $1\cdot m_1 + 2\cdot m_2 + \ldots + n\cdot m_n = n$. Az $n$ partícióiban $n$-nél nagyobb rész nincs, így ezek az $n$-esek kölcsönösen egyértelműen megfelelnek az $n$ partícióinak.</p>
+</div>
+
+<p>Ugyanez a gondolat a megszorításos partíciókra is működik. Minden rész „külön dönt” arról, hányszor szerepel, és a tényező azt sorolja fel, mely darabszámok megengedettek:</p>
+<ul>
+  <li>csak az $S$ halmaz elemei lehetnek részek: $\prod_{k\in S}\frac{1}{1 - x^k}$;</li>
+  <li>páratlan részek: $\prod_{k\ge1}\frac{1}{1 - x^{2k-1}}$;</li>
+  <li>páronként különböző részek (minden rész $0$-szor vagy $1$-szer): $\prod_{k\ge1}(1 + x^k)$;</li>
+  <li>minden rész legfeljebb $(d-1)$-szer: $\prod_{k\ge1}\bigl(1 + x^k + x^{2k} + \ldots + x^{(d-1)k}\bigr)$.</li>
+</ul>
+
+<div class="box thm" data-title="Euler partíciós tétele">
+  <p>Minden $n \ge 1$ egészre az $n$ páratlan részekből álló partícióinak száma egyenlő az $n$ páronként különböző részekből álló partícióinak számával.</p>
+</div>
+<div class="box proof">
+  <p>Az előző felsorolás szerint azt kell belátnunk, hogy
+  $$\prod_{k\ge1}(1 + x^k) = \prod_{k\ge1}\frac{1}{1 - x^{2k-1}}.$$
+  A kulcs a nevezetes azonosság: $(1 + x^k)(1 - x^k) = 1 - x^{2k}$. Rögzítsünk egy $N$-et, és dolgozzunk $\pmod{x^{N+1}}$. A végtelen szorzatok helyett elég a $k \le N$ tényezőket nézni, mert a többi $\equiv 1$. Legyen $K = \prod_{k=1}^{N}(1 + x^k)$. Ekkor
+  $$\begin{aligned}K\cdot\prod_{k=1}^{N}(1 - x^k) &= \prod_{k=1}^{N}(1 - x^{2k})\\ &\equiv \prod_{\substack{k \le N\\ k\ \text{páros}}}(1 - x^{k}),\end{aligned}$$
+  hiszen a $2k \gt N$ tényezők $\equiv 1$. A bal oldali szorzatban a páros $k$-khoz tartozó tényezők ugyanezek. Mindegyiknek van reciproka, így ezekkel egyszerűsíthetünk:
+  $$K\cdot\prod_{\substack{k \le N\\ k\ \text{páratlan}}}(1 - x^k) \equiv 1 \pmod{x^{N+1}}.$$
+  Tehát $K \equiv \prod_{k\ \text{páratlan},\ k \le N}\frac{1}{1 - x^k} \pmod{x^{N+1}}$. Mindkét oldal $\pmod{x^{N+1}}$ megegyezik a megfelelő végtelen szorzattal. Mivel ez minden $N$-re igaz, a két végtelen szorzat egyenlő.</p>
+</div>
+
+<p>Szemléletesen a bizonyítás egyetlen sor:
+$$\prod_{k}(1 + x^k) = \prod_{k}\frac{1 - x^{2k}}{1 - x^k} = \prod_{k\ \text{ptl}}\frac{1}{1 - x^k},$$
+mert a számlálóban a páros kitevős tényezők mind kiejtik a nevező páros kitevős tényezőit. A versenydolgozatban viszont érdemes a fenti módon, véges szorzatokkal megindokolni a végtelen szorzatok egyszerűsítését.</p>
+
+<div class="box note">
+  <p>Ezt a tételt a <a href="../6/6-kombinatorika-01.html">bijekciókról szóló leckében</a> már beláttuk, Glaisher „szétszedés–összevonás” bijekciójával. A két bizonyítás mélyen rokon. Az $(1 + x^k) = \frac{1 - x^{2k}}{1 - x^k}$ azonosság ugyanis éppen azt kódolja, hogy egy $2k$ rész két $k$ részre szedhető szét. A generátorfüggvényes bizonyítás előnye, hogy szinte gépiesen általánosítható. Ezt mutatja a feladatok között Glaisher tétele.</p>
+</div>
+
+<h2>Sicherman-kockák</h2>
+
+<p>Térjünk vissza a bevezető harmadik kérdéséhez! Egy kockát a <strong>lappolinomjával</strong> írunk le: $D(x) = \sum x^{c}$, ahol az összegzés a kocka hat lapjára fut, és $c$ a lapon álló szám. Ha két kocka lappolinomja $D_1$ és $D_2$, akkor a szorzási szabály szerint $[x^s]D_1(x)D_2(x)$ megadja, hogy a $36$ kimenetel közül hányban lesz $s$ a dobott számok összege. A kérdés tehát az, hogy hogyan bontható fel a $(x + x^2 + \ldots + x^6)^2$ polinom két „kockapolinom” szorzatára.</p>
+
+<p><strong>A felbontás.</strong> A <a href="../7/7-algebra-04.html">körosztási polinomok</a> segítségével $x^6 - 1 = (x - 1)(x + 1)(x^2 + x + 1)(x^2 - x + 1)$. Valóban, $(x^2 + x + 1)(x^2 - x + 1) = x^4 + x^2 + 1$, és $(x^2 - 1)(x^4 + x^2 + 1) = x^6 - 1$. Az $x - 1$ tényezővel egyszerűsítve:
+$$\begin{aligned}&x + x^2 + \ldots + x^6\\ &\quad= x(1 + x)(1 + x + x^2)(1 - x + x^2).\end{aligned}$$
+Mindegyik tényező irreducibilis $\Q$ felett: az $x$ és az $1 + x$ elsőfokú, a két másodfokú tényező diszkriminánsa pedig $-3 \lt 0$, így nincs racionális gyökük. (Az $1 + x = \Phi_2$, $1 + x + x^2 = \Phi_3$ és $1 - x + x^2 = \Phi_6$ körosztási polinomok.)</p>
+
+<div class="box thm" data-title="Sicherman-tétel">
+  <p>Legyen két hatlapú kocka lapjain tetszőleges pozitív egész szám (ismétlődés is megengedett). A dobott összegek pontosan akkor jönnek ki minden értékre ugyanannyiféleképpen, mint két szabályos kockánál, ha a két kocka vagy két szabályos kocka, vagy az
+  $$\{1, 2, 2, 3, 3, 4\}\quad\text{és az}\quad\{1, 3, 4, 5, 6, 8\}$$
+  számozású pár.</p>
+</div>
+<div class="box proof">
+  <p>Legyen $D_1$ és $D_2$ a két kocka lappolinomja. A feltétel: $D_1D_2 = x^2(1 + x)^2(1 + x + x^2)^2(1 - x + x^2)^2$. Az irreducibilis tényezőkre bontás egyértelműsége szerint (konstans szorzóktól eltekintve) a $D_1$ irreducibilis tényezői a jobb oldaliak közül kerülnek ki:
+  $$\begin{aligned}D_1 = c_1\,x^{a}&(1 + x)^{b}\\ \cdot\,&(1 + x + x^2)^{e}(1 - x + x^2)^{f},\end{aligned}$$
+  ahol $0 \le a, b, e, f \le 2$, és $D_2 = c_2\,x^{2-a}(1 + x)^{2-b}(1 + x + x^2)^{2-e}(1 - x + x^2)^{2-f}$, továbbá $c_1c_2 = 1$.</p>
+  <p><strong>A konstansok.</strong> A felírt tényezők főegyütthatója mind $1$, így $D_1$ főegyütthatója $c_1$. Ez a legnagyobb lapszám előfordulásainak száma, tehát pozitív egész. Ugyanígy $c_2$ is pozitív egész, és $c_1c_2 = 1$ miatt $c_1 = c_2 = 1$.</p>
+  <p><strong>A behelyettesítések.</strong> Egy kockának hat lapja van, így $D_1(1) = 6$. Mivel $D_1(1) = 2^b\cdot3^e\cdot1^f$, ebből $b = e = 1$. A lapokon pozitív egészek állnak, ezért $D_1(0) = 0$, vagyis $a \ge 1$. Ugyanígy $D_2(0) = 0$, azaz $2 - a \ge 1$. Tehát $a = 1$.</p>
+  <p><strong>Az esetek.</strong> Csak $f \in \{0, 1, 2\}$ szabad. Ha $f = 1$, akkor $D_1 = D_2 = x + \ldots + x^6$: két szabályos kocka. Ha $f = 0$ (az $f = 2$ ugyanez, a két kocka szerepét felcserélve):
+  $$\begin{aligned}D_1 &= x(1 + x)(1 + x + x^2)\\ &= x + 2x^2 + 2x^3 + x^4,\\ D_2 &= x(1 + x)(1 + x + x^2)(1 - x + x^2)^2\\ &= x + x^3 + x^4 + x^5 + x^6 + x^8.\end{aligned}$$
+  Mindkét polinom együtthatói nemnegatív egészek, összegük $6$, tehát valóban kockák: $\{1, 2, 2, 3, 3, 4\}$ és $\{1, 3, 4, 5, 6, 8\}$. Mivel $D_1D_2 = (x + \ldots + x^6)^2$, ez a pár meg is felel.</p>
+</div>
+
+<figure class="svg small">
+  <svg viewBox="0 0 290 274" role="img" aria-label="A Sicherman-kockák összegtáblázata; a 7-es összegű mezők kiemelve">
+    <text x="168" y="18" text-anchor="middle" font-size="14" fill="currentColor">2. kocka</text>
+    <text x="16" y="158" text-anchor="middle" font-size="14" fill="currentColor" transform="rotate(-90 16 158)">1. kocka</text>
+    <text x="46" y="42" text-anchor="middle" font-size="15" fill="var(--fg-muted)">+</text>
+    <text x="78" y="42" text-anchor="middle" font-size="15" font-weight="bold" fill="currentColor">1</text>
+    <text x="114" y="42" text-anchor="middle" font-size="15" font-weight="bold" fill="currentColor">3</text>
+    <text x="150" y="42" text-anchor="middle" font-size="15" font-weight="bold" fill="currentColor">4</text>
+    <text x="186" y="42" text-anchor="middle" font-size="15" font-weight="bold" fill="currentColor">5</text>
+    <text x="222" y="42" text-anchor="middle" font-size="15" font-weight="bold" fill="currentColor">6</text>
+    <text x="258" y="42" text-anchor="middle" font-size="15" font-weight="bold" fill="currentColor">8</text>
+    <text x="46" y="73" text-anchor="middle" font-size="15" font-weight="bold" fill="currentColor">1</text>
+    <text x="46" y="109" text-anchor="middle" font-size="15" font-weight="bold" fill="currentColor">2</text>
+    <text x="46" y="145" text-anchor="middle" font-size="15" font-weight="bold" fill="currentColor">2</text>
+    <text x="46" y="181" text-anchor="middle" font-size="15" font-weight="bold" fill="currentColor">3</text>
+    <text x="46" y="217" text-anchor="middle" font-size="15" font-weight="bold" fill="currentColor">3</text>
+    <text x="46" y="253" text-anchor="middle" font-size="15" font-weight="bold" fill="currentColor">4</text>
+    <rect x="60" y="50" width="36" height="36" fill="none" stroke="var(--fg-muted)" stroke-width="1"/>
+    <rect x="96" y="50" width="36" height="36" fill="none" stroke="var(--fg-muted)" stroke-width="1"/>
+    <rect x="132" y="50" width="36" height="36" fill="none" stroke="var(--fg-muted)" stroke-width="1"/>
+    <rect x="168" y="50" width="36" height="36" fill="none" stroke="var(--fg-muted)" stroke-width="1"/>
+    <rect x="240" y="50" width="36" height="36" fill="none" stroke="var(--fg-muted)" stroke-width="1"/>
+    <rect x="60" y="86" width="36" height="36" fill="none" stroke="var(--fg-muted)" stroke-width="1"/>
+    <rect x="96" y="86" width="36" height="36" fill="none" stroke="var(--fg-muted)" stroke-width="1"/>
+    <rect x="132" y="86" width="36" height="36" fill="none" stroke="var(--fg-muted)" stroke-width="1"/>
+    <rect x="204" y="86" width="36" height="36" fill="none" stroke="var(--fg-muted)" stroke-width="1"/>
+    <rect x="240" y="86" width="36" height="36" fill="none" stroke="var(--fg-muted)" stroke-width="1"/>
+    <rect x="60" y="122" width="36" height="36" fill="none" stroke="var(--fg-muted)" stroke-width="1"/>
+    <rect x="96" y="122" width="36" height="36" fill="none" stroke="var(--fg-muted)" stroke-width="1"/>
+    <rect x="132" y="122" width="36" height="36" fill="none" stroke="var(--fg-muted)" stroke-width="1"/>
+    <rect x="204" y="122" width="36" height="36" fill="none" stroke="var(--fg-muted)" stroke-width="1"/>
+    <rect x="240" y="122" width="36" height="36" fill="none" stroke="var(--fg-muted)" stroke-width="1"/>
+    <rect x="60" y="158" width="36" height="36" fill="none" stroke="var(--fg-muted)" stroke-width="1"/>
+    <rect x="96" y="158" width="36" height="36" fill="none" stroke="var(--fg-muted)" stroke-width="1"/>
+    <rect x="168" y="158" width="36" height="36" fill="none" stroke="var(--fg-muted)" stroke-width="1"/>
+    <rect x="204" y="158" width="36" height="36" fill="none" stroke="var(--fg-muted)" stroke-width="1"/>
+    <rect x="240" y="158" width="36" height="36" fill="none" stroke="var(--fg-muted)" stroke-width="1"/>
+    <rect x="60" y="194" width="36" height="36" fill="none" stroke="var(--fg-muted)" stroke-width="1"/>
+    <rect x="96" y="194" width="36" height="36" fill="none" stroke="var(--fg-muted)" stroke-width="1"/>
+    <rect x="168" y="194" width="36" height="36" fill="none" stroke="var(--fg-muted)" stroke-width="1"/>
+    <rect x="204" y="194" width="36" height="36" fill="none" stroke="var(--fg-muted)" stroke-width="1"/>
+    <rect x="240" y="194" width="36" height="36" fill="none" stroke="var(--fg-muted)" stroke-width="1"/>
+    <rect x="60" y="230" width="36" height="36" fill="none" stroke="var(--fg-muted)" stroke-width="1"/>
+    <rect x="132" y="230" width="36" height="36" fill="none" stroke="var(--fg-muted)" stroke-width="1"/>
+    <rect x="168" y="230" width="36" height="36" fill="none" stroke="var(--fg-muted)" stroke-width="1"/>
+    <rect x="204" y="230" width="36" height="36" fill="none" stroke="var(--fg-muted)" stroke-width="1"/>
+    <rect x="240" y="230" width="36" height="36" fill="none" stroke="var(--fg-muted)" stroke-width="1"/>
+    <rect x="204" y="50" width="36" height="36" fill="var(--def-soft)" stroke="var(--def)" stroke-width="2"/>
+    <rect x="168" y="86" width="36" height="36" fill="var(--def-soft)" stroke="var(--def)" stroke-width="2"/>
+    <rect x="168" y="122" width="36" height="36" fill="var(--def-soft)" stroke="var(--def)" stroke-width="2"/>
+    <rect x="132" y="158" width="36" height="36" fill="var(--def-soft)" stroke="var(--def)" stroke-width="2"/>
+    <rect x="132" y="194" width="36" height="36" fill="var(--def-soft)" stroke="var(--def)" stroke-width="2"/>
+    <rect x="96" y="230" width="36" height="36" fill="var(--def-soft)" stroke="var(--def)" stroke-width="2"/>
+    <text x="78" y="73" text-anchor="middle" font-size="14" fill="currentColor">2</text>
+    <text x="114" y="73" text-anchor="middle" font-size="14" fill="currentColor">4</text>
+    <text x="150" y="73" text-anchor="middle" font-size="14" fill="currentColor">5</text>
+    <text x="186" y="73" text-anchor="middle" font-size="14" fill="currentColor">6</text>
+    <text x="222" y="73" text-anchor="middle" font-size="14" fill="var(--def)" font-weight="bold">7</text>
+    <text x="258" y="73" text-anchor="middle" font-size="14" fill="currentColor">9</text>
+    <text x="78" y="109" text-anchor="middle" font-size="14" fill="currentColor">3</text>
+    <text x="114" y="109" text-anchor="middle" font-size="14" fill="currentColor">5</text>
+    <text x="150" y="109" text-anchor="middle" font-size="14" fill="currentColor">6</text>
+    <text x="186" y="109" text-anchor="middle" font-size="14" fill="var(--def)" font-weight="bold">7</text>
+    <text x="222" y="109" text-anchor="middle" font-size="14" fill="currentColor">8</text>
+    <text x="258" y="109" text-anchor="middle" font-size="14" fill="currentColor">10</text>
+    <text x="78" y="145" text-anchor="middle" font-size="14" fill="currentColor">3</text>
+    <text x="114" y="145" text-anchor="middle" font-size="14" fill="currentColor">5</text>
+    <text x="150" y="145" text-anchor="middle" font-size="14" fill="currentColor">6</text>
+    <text x="186" y="145" text-anchor="middle" font-size="14" fill="var(--def)" font-weight="bold">7</text>
+    <text x="222" y="145" text-anchor="middle" font-size="14" fill="currentColor">8</text>
+    <text x="258" y="145" text-anchor="middle" font-size="14" fill="currentColor">10</text>
+    <text x="78" y="181" text-anchor="middle" font-size="14" fill="currentColor">4</text>
+    <text x="114" y="181" text-anchor="middle" font-size="14" fill="currentColor">6</text>
+    <text x="150" y="181" text-anchor="middle" font-size="14" fill="var(--def)" font-weight="bold">7</text>
+    <text x="186" y="181" text-anchor="middle" font-size="14" fill="currentColor">8</text>
+    <text x="222" y="181" text-anchor="middle" font-size="14" fill="currentColor">9</text>
+    <text x="258" y="181" text-anchor="middle" font-size="14" fill="currentColor">11</text>
+    <text x="78" y="217" text-anchor="middle" font-size="14" fill="currentColor">4</text>
+    <text x="114" y="217" text-anchor="middle" font-size="14" fill="currentColor">6</text>
+    <text x="150" y="217" text-anchor="middle" font-size="14" fill="var(--def)" font-weight="bold">7</text>
+    <text x="186" y="217" text-anchor="middle" font-size="14" fill="currentColor">8</text>
+    <text x="222" y="217" text-anchor="middle" font-size="14" fill="currentColor">9</text>
+    <text x="258" y="217" text-anchor="middle" font-size="14" fill="currentColor">11</text>
+    <text x="78" y="253" text-anchor="middle" font-size="14" fill="currentColor">5</text>
+    <text x="114" y="253" text-anchor="middle" font-size="14" fill="var(--def)" font-weight="bold">7</text>
+    <text x="150" y="253" text-anchor="middle" font-size="14" fill="currentColor">8</text>
+    <text x="186" y="253" text-anchor="middle" font-size="14" fill="currentColor">9</text>
+    <text x="222" y="253" text-anchor="middle" font-size="14" fill="currentColor">10</text>
+    <text x="258" y="253" text-anchor="middle" font-size="14" fill="currentColor">12</text>
+  </svg>
+  <figcaption>A Sicherman-kockák összegtáblázata. A $7$-es összeg itt is $6$ mezőben áll (kiemelve), és ugyanígy minden $s$ összeg ugyanannyiszor fordul elő, mint a szabályos kockák táblázatában.</figcaption>
+</figure>
+
+<div class="box history">
+  <p>A kockapárt George Sicherman amerikai rejtvénykedvelő találta meg, és Martin Gardner tette közismertté $1978$-ban a <em>Scientific American</em> rejtvényrovatában. A bizonyítás mutatja, mi történik „valójában”: a $(1 - x + x^2)^2$ tényezőt másképp osztjuk el a két kocka között. Más, meglepő megoldás nincs, mert a polinomok felbontása egyértelmű.</p>
+</div>
+
+<div class="box warn">
+  <p>A bizonyításban a lapok számát ($D(1) = 6$), a lapszámok pozitivitását ($D(0) = 0$) és a főegyüttható pozitív egész voltát használtuk ki. A végén pedig ellenőrizni kell, hogy a kapott polinomok együtthatói nemnegatív egészek (különben nem kockát kapnánk). Ha a $0$ is megengedett lapszám volna, további megoldások is lennének: például a $\{0, 1, 1, 2, 2, 3\}$ és az $\{2, 4, 5, 6, 7, 9\}$ kocka. Ezt úgy kapjuk a Sicherman-párból, hogy az egyik kocka lapjairól $1$-et levonunk, a másikéhoz $1$-et hozzáadunk. A konstansok vizsgálatát sem szabad kihagyni: e nélkül például a $c_1 = 2$, $c_2 = \frac12$ választás nem volna kizárva.</p>
+</div>
+
+<h2>Halmazok generátorfüggvénye</h2>
+
+<p>Egy nemnegatív egészekből álló $X$ halmaz generátorfüggvénye $X(x) = \sum_{a \in X}x^a$: az együtthatók $1$-esek az $X$ elemeinél és $0$-k máshol. A szorzási szabály szerint az $X(x)^2 = \sum_{a_1, a_2 \in X}x^{a_1 + a_2}$ hatványsorban $x^n$ együtthatója azoknak az $(a_1;\,a_2)$ rendezett pároknak a száma, amelyekre $a_1, a_2 \in X$ és $a_1 + a_2 = n$. Ha a két tag egyenlő, azaz $a_1 = a_2 = a$, akkor a pár összege $2a$. Az ilyen párokat az $X(x^2) = \sum_{a\in X}x^{2a}$ számolja. Ha két halmaz <em>felbontja</em> a nemnegatív egészeket (minden szám pontosan az egyikben van), akkor a generátorfüggvényük összege $1 + x + x^2 + \ldots = \frac{1}{1-x}$.</p>
+
+<div class="box example" data-title="Putnam 2003, A6">
+  <p>Egy nemnegatív egészekből álló $S$ halmazra jelölje $r_S(n)$ azoknak az $(s_1;\,s_2)$ rendezett pároknak a számát, amelyekre $s_1, s_2 \in S$, $s_1 \ne s_2$ és $s_1 + s_2 = n$. Felbontható-e a nemnegatív egészek halmaza két diszjunkt halmazra, $A$-ra és $B$-re úgy, hogy minden $n$-re $r_A(n) = r_B(n)$ legyen?</p>
+  <p><strong>Hogyan jöhetünk rá?</strong> Próbáljuk kézzel! A szerepek felcserélhetők, így feltehető, hogy $0 \in A$. Az $n = 1$ egyetlen felbontása $0 + 1$, ezért ha $1 \in A$ volna, akkor $r_A(1) = 2$, de $r_B(1) = 0$. Tehát $1 \in B$, és ugyanígy $2 \in B$ (az $1 + 1$ nem számít). Az $n = 3$-nál a $(1;\,2)$ és a $(2;\,1)$ pár $B$-ben van, így $r_A(3) = 2$ kell, azaz $3 \in A$. Így folytatva minden szám helye kikényszerül, de a szabályt nehéz megsejteni. A generátorfüggvény itt sokat segít: a feltételben <em>négyzetek</em> szerepelnek ($A(x)^2$ és $B(x)^2$), és két négyzet különbsége szorzattá alakítható. Az egyik tényező, $A(x) + B(x)$, ismert, így a másikra, $A(x) - B(x)$-re egy egyszerű egyenletet kapunk.</p>
+  <p><strong>1. A feltétel generátorfüggvényekkel.</strong> Legyen $A(x) = \sum_{a\in A}x^a$ és $B(x) = \sum_{b\in B}x^b$. Az előzőek szerint $A(x)^2$ az összes rendezett párt számolja, $A(x^2)$ pedig az egyenlő tagú párokat, így
+  $$\sum_{n\ge0}r_A(n)\,x^n = A(x)^2 - A(x^2),$$
+  és ugyanez igaz $B$-re. A feltétel tehát egyetlen egyenlőség:
+  $$A(x)^2 - A(x^2) = B(x)^2 - B(x^2).$$</p>
+  <p><strong>2. Átalakítás.</strong> Mivel $A$ és $B$ felbontja a nemnegatív egészeket, $A(x) + B(x) = \frac{1}{1-x}$. Legyen $D(x) = A(x) - B(x)$. Ekkor
+  $$\begin{aligned}A(x)^2 - B(x)^2 &= \bigl(A + B\bigr)\bigl(A - B\bigr)\\ &= \frac{D(x)}{1 - x},\\ A(x^2) - B(x^2) &= D(x^2).\end{aligned}$$
+  A feltétel tehát $\frac{D(x)}{1-x} = D(x^2)$, vagy $(1 - x)$-szel szorozva (ez megfordítható lépés, mert $1 - x$-nek van reciproka)
+  $$D(x) = (1 - x)\,D(x^2).$$</p>
+  <p><strong>3. Az együtthatók.</strong> Legyen $D(x) = \sum d_nx^n$. Itt $d_n = 1$, ha $n \in A$, és $d_n = -1$, ha $n \in B$. A jobb oldal
+  $$(1 - x)D(x^2) = \sum_{m\ge0}d_mx^{2m} - \sum_{m\ge0}d_mx^{2m+1}.$$
+  Az együtthatókat összevetve a feltétel azzal egyenértékű, hogy minden $m \ge 0$ esetén
+  $$d_{2m} = d_m\quad\text{és}\quad d_{2m+1} = -d_m.$$
+  Szavakban: $2m$ ugyanabban a halmazban van, mint $m$, a $2m + 1$ pedig a másikban.</p>
+  <p><strong>4. A konstrukció.</strong> Legyen $d_0 = 1$, és $n \ge 1$ esetén $d_{2m} = d_m$, ha $n = 2m$, illetve $d_{2m+1} = -d_m$, ha $n = 2m + 1$. Minden $n \ge 1$ pontosan egyféleképpen írható $2m$ vagy $2m + 1$ alakban, és itt $m \lt n$. Az erős indukció szerint tehát ez minden $d_n$-et egyértelműen meghatároz, és mindegyik $1$ vagy $-1$. Legyen $A = \{n : d_n = 1\}$ és $B = \{n : d_n = -1\}$. Ez felbontás, és a $(d_n)$ sorozat (az $m = 0$ esetben is) teljesíti a 3. pont feltételét. A fenti lépések mind megfordíthatók, így $r_A(n) = r_B(n)$ minden $n$-re. A válasz tehát <strong>igen</strong>:
+  $$\begin{aligned}A &= \{0, 3, 5, 6, 9, 10, 12, 15, \ldots\},\\ B &= \{1, 2, 4, 7, 8, 11, 13, 14, \ldots\}.\end{aligned}$$
+  Ellenőrzés $n = 9$-re: $A$-ban a $(0;\,9)$, $(3;\,6)$, $(6;\,3)$, $(9;\,0)$ pár, $B$-ben az $(1;\,8)$, $(2;\,7)$, $(7;\,2)$, $(8;\,1)$ pár jó, mindkettő $4$.</p>
+  <p><em>Mit kaptunk még?</em> A 3. pont szerint <em>minden</em> jó felbontásra ugyanez a rekurzió teljesül, ezért a fenti az egyetlen (az $A$ és a $B$ cseréjétől eltekintve). A $D(x) = (1-x)D(x^2)$ egyenletet önmagába helyettesítve
+  $$\begin{aligned}D(x) &= (1 - x)(1 - x^2)\,D(x^4)\\ &= (1 - x)(1 - x^2)(1 - x^4)\,D(x^8)\\ &= \ldots,\end{aligned}$$
+  és $\pmod{x^{N+1}}$ ($2^{m+1} \gt N$ esetén) $D(x^{2^{m+1}}) \equiv d_0 = 1$. Így
+  $$D(x) = \prod_{k\ge0}\bigl(1 - x^{2^k}\bigr).$$</p>
+  <p><em>A leírásban.</em> Teljes pontszámhoz ki kell mondani, hogy $A(x)^2 - A(x^2)$ miért éppen az $r_A(n)$ számokat adja (az $s_1 = s_2$ párok levonása), hogy az átalakítások ekvivalensek, és a végén a megadott felbontásra ténylegesen igazolni kell a feltételt – itt ezt a megfordítható lépések lánca adja.</p>
+</div>
+
+<div class="box history">
+  <p>A kapott $d_0, d_1, d_2, \ldots = 1, -1, -1, 1, -1, 1, 1, -1, \ldots$ sorozat a <strong>Prouhet–Thue–Morse-sorozat</strong>. Eugène Prouhet $1851$-ben, Axel Thue $1906$-ban, Marston Morse $1921$-ben találkozott vele, egymástól függetlenül. Aki ismeri a kettes számrendszert, könnyen beláthatja: $n \in A$ pontosan akkor, ha $n$ kettes számrendszerbeli alakjában páros sok $1$-es jegy áll. Hiszen a $2m$ alakja egy $0$-val, a $2m + 1$ alakja egy $1$-essel hosszabb, mint az $m$-é.</p>
+</div>
+
+<h2>Egységgyök-szűrés generátorfüggvénnyel</h2>
+
+<p>A generátorfüggvény az összes értéket egyszerre tárolja. Ha csak az $m$-mel osztható kitevőjű együtthatók összege kell, az <a href="../7/7-algebra-04.html">egységgyök-szűrés</a> kiszűri őket: ha $H(x) = \sum h_jx^j$ polinom és $\varepsilon$ primitív $m$-edik egységgyök, akkor
+$$\sum_{m \mid j}h_j = \frac1m\sum_{k=0}^{m-1}H\bigl(\varepsilon^k\bigr).$$
+Itt fontos, hogy $H$ polinom, hiszen számot helyettesítünk be. A két módszert együtt használva egy „összeg osztható $m$-mel” feltételű leszámlálás néhány soros lesz.</p>
+
+<div class="box example" data-title="IMO 1995/6">
+  <p>Legyen $p$ páratlan prím. Az $\{1, 2, \ldots, 2p\}$ halmaznak hány olyan $p$ elemű részhalmaza van, amelyben az elemek összege osztható $p$-vel?</p>
+  <p><strong>Hogyan jöhetünk rá?</strong> Két dolgot kell számon tartani: az elemszámot és az összeg maradékát. Mindkettőhöz külön „fogast” használunk. Az elemszámot az $y$, az összeget az $x$ kitevője méri. A maradékot majd az egységgyök-szűrés kezeli.</p>
+  <p><strong>A kétváltozós generátorpolinom.</strong> Legyen
+  $$G(x, y) = \prod_{j=1}^{2p}\bigl(1 + yx^j\bigr) = \sum_{A}y^{\abs A}x^{s(A)},$$
+  ahol $A$ befutja az $\{1, \ldots, 2p\}$ összes részhalmazát, és $s(A)$ az elemeinek összege. (Kifejtéskor a $j$-edik tényezőből az $1$-et vagy az $yx^j$-t választjuk, aszerint, hogy $j \notin A$ vagy $j \in A$.) Legyen $H(x)$ az $y^p$ együtthatója:
+  $$H(x) = \sum_{\abs A = p}x^{s(A)}.$$
+  Ez polinom, és a keresett szám a $p$-vel osztható kitevőjű együtthatóinak összege.</p>
+  <p><strong>Az értékek egységgyököknél.</strong> Legyen $\eta$ primitív $p$-edik egységgyök. Mivel $\eta^{j+p} = \eta^j$, és $\eta^1, \ldots, \eta^p$ az összes $p$-edik egységgyök,
+  $$G(\eta, y) = \Bigl(\prod_{r=0}^{p-1}\bigl(1 + y\eta^r\bigr)\Bigr)^2.$$
+  A belső szorzat $y$-ban $p$-edfokú polinom, amelynek gyökei a $-\eta^{-r}$ számok ($r = 0, \ldots, p-1$). Ezek páronként különbözők, és mind gyökei az $y^p + 1$ polinomnak, mert $(-\eta^{-r})^p = -1$ (itt használjuk, hogy $p$ páratlan). Két $p$-edfokú polinom, amelynek ugyanaz a $p$ különböző gyöke, csak konstans szorzóban térhet el. Mindkettő konstans tagja $1$, így
+  $$\prod_{r=0}^{p-1}\bigl(1 + y\eta^r\bigr) = 1 + y^p,$$
+  és $G(\eta, y) = 1 + 2y^p + y^{2p}$. Az $y^p$ együtthatója tehát $H(\eta) = 2$. (A $G$ polinom, így mindegy, hogy előbb $x = \eta$-t helyettesítünk, vagy előbb az $y^p$ együtthatóját vesszük.)</p>
+  <p><strong>Szűrés.</strong> Legyen $\varepsilon$ egy rögzített primitív $p$-edik egységgyök. Mivel $p$ prím, az $\varepsilon^k$ ($1 \le k \le p-1$) is primitív, így az előzőek szerint (az $\eta = \varepsilon^k$ választással) $H(\varepsilon^k) = 2$. Továbbá $H(1) = \binom{2p}{p}$. A keresett szám
+  $$\begin{aligned}&\frac1p\Bigl(\binom{2p}{p} + 2(p - 1)\Bigr)\\ &\quad= 2 + \frac1p\left(\binom{2p}{p} - 2\right).\end{aligned}$$
+  Ellenőrzés $p = 3$-ra: $\frac{20 + 4}{3} = 8$, és az $\{1, \ldots, 6\}$ halmaz $3$ elemű, $3$-mal osztható összegű részhalmazai valóban: $\{1,2,3\}$, $\{1,2,6\}$, $\{1,3,5\}$, $\{1,5,6\}$, $\{2,3,4\}$, $\{2,4,6\}$, $\{3,4,5\}$, $\{4,5,6\}$.</p>
+  <p><em>Mire figyeljünk?</em> Ezt a feladatot az egységgyökökről szóló leckében egy ügyesen választott egyváltozós szorzattal is megoldottuk. A kétváltozós generátorfüggvény a „természetes” út: amit számolni akarunk (elemszám, összeg), annak mind saját változót adunk, a maradékos feltételt pedig a szűrés intézi.</p>
+</div>
+
+<h2>A Catalan-számok generátorfüggvénye</h2>
+
+<p>Az eddigi rekurziók lineárisak voltak. A Catalan-számok rekurziója, $C_{n+1} = \sum_{k=0}^{n}C_kC_{n-k}$, viszont maga is egy konvolúció. Generátorfüggvénnyel ebből egy <em>másodfokú</em> egyenlet lesz.</p>
+
+<div class="box thm" data-title="a Catalan-számok generátorfüggvénye">
+  <p>A $C(x) = \sum_{n\ge0}C_nx^n$ hatványsorra
+  $$C(x) = 1 + x\,C(x)^2.$$
+  Megfordítva, ez az egyenlet egyértelműen meghatározza a $C(x)$ hatványsort.</p>
+</div>
+<div class="box proof">
+  <p>A $C(x)^2$ hatványsorban $x^n$ együtthatója $\sum_{k=0}^{n}C_kC_{n-k} = C_{n+1}$. Így $xC(x)^2 = \sum_{n\ge0}C_{n+1}x^{n+1} = C(x) - C_0$, és $C_0 = 1$. Megfordítva: ha $T = 1 + xT^2$, akkor a konstans tagok összevetéséből $t_0 = 1$, az $x^{n+1}$ együtthatóiból pedig $t_{n+1} = \sum_k t_kt_{n-k}$. Ez rekurzívan meghatározza a $t_n$-eket, és ugyanazt a rekurziót adja, mint a Catalan-számoké.</p>
+</div>
+
+<p><strong>Megoldás másodfokú egyenletként.</strong> Szorozzuk az $xC^2 - C + 1 = 0$ egyenletet $4x$-szel, és alakítsuk teljes négyzetté, mint a megoldóképlet levezetésénél:
+$$\begin{aligned}4x^2C^2 - 4xC + 4x &= 0,\\ (1 - 2xC)^2 &= 1 - 4x.\end{aligned}$$
+Az $S(x) = 1 - 2xC(x)$ tehát olyan hatványsor, amelynek négyzete $1 - 4x$, és konstans tagja $1$.</p>
+
+<div class="box lemma" data-title="formális négyzetgyök">
+  <p>Pontosan egy olyan $S(x)$ hatványsor van, amelyre $S(x)^2 = 1 - 4x$ és $S(0) = 1$. Ezt $\sqrt{1 - 4x}$-szel jelöljük.</p>
+</div>
+<div class="box proof">
+  <p>Létezik: az $1 - 2xC(x)$ ilyen. Egyértelmű: ha $T$ is ilyen, akkor $(S - T)(S + T) = S^2 - T^2 = 0$. Az $S + T$ konstans tagja $2 \ne 0$, tehát $S + T \ne 0$, és a számolási szabályok utolsó állítása szerint (ha egy szorzat $0$, akkor valamelyik tényezője $0$) $S - T = 0$.</p>
+</div>
+
+<p>Tehát
+$$C(x) = \frac{1 - \sqrt{1 - 4x}}{2x}.$$
+Az $x$-szel való osztás értelmes, mert az $1 - \sqrt{1-4x}$ konstans tagja $0$. A megoldóképlet másik előjele, $\frac{1 + \sqrt{1-4x}}{2x}$, nem hatványsor, hiszen a számláló konstans tagja $2$. A „melyik gyököt válasszuk?” kérdést tehát a formális keret magától eldönti.</p>
+
+<p><strong>Az együtthatók.</strong> A $\sqrt{1-4x}$ együtthatóit a binomiális tétel törtkitevős általánosításával is ki lehetne számolni, de erre nincs szükség: a Catalan-számok zárt alakját már ismerjük. A generátorfüggvény így olyan azonosságokat ad, amelyeket közvetlenül nehéz volna belátni.</p>
+
+<div class="box example" data-title="a középső binomiális együtthatók konvolúciója">
+  <p>Bizonyítsuk be, hogy minden $n \ge 0$ egészre
+  $$\sum_{k=0}^{n}\binom{2k}{k}\binom{2n-2k}{n-k} = 4^n.$$</p>
+  <p><strong>Hogyan jöhetünk rá?</strong> A bal oldal a $b_n = \binom{2n}{n}$ sorozat önmagával vett konvolúciója. Azt kell tehát belátni, hogy $B(x) = \sum b_nx^n$ négyzete $\frac{1}{1 - 4x}$. Ez úgy olvasható, hogy „$B(x) = \frac{1}{\sqrt{1-4x}}$”. Ezt a $C(x)$-ből kapjuk meg, mert a zárt alak szerint $b_n = (n+1)C_n$.</p>
+  <p><strong>1. lépés: $B$ az $xC(x)$ deriváltja.</strong> $xC(x) = \sum C_nx^{n+1}$, ezért
+  $$\begin{aligned}\bigl(xC(x)\bigr)' &= \sum_{n\ge0}(n+1)C_nx^n\\ &= \sum_{n\ge0}\binom{2n}{n}x^n = B(x).\end{aligned}$$</p>
+  <p><strong>2. lépés: deriválás $S$-sel.</strong> Mivel $xC = \frac{1 - S}{2}$, ezért $B = (xC)' = -\frac{S'}{2}$. Az $S^2 = 1 - 4x$ egyenlőséget deriválva a szorzatszabály szerint $2SS' = -4$, azaz $S' = -\frac{2}{S}$ (az $S$-nek van reciproka, mert $S(0) = 1$). Tehát
+  $$B(x) = \frac{1}{S(x)}.$$</p>
+  <p><strong>3. lépés.</strong> Négyzetre emelve $B(x)^2 = \frac{1}{S(x)^2} = \frac{1}{1 - 4x} = \sum 4^nx^n$. Az $x^n$ együtthatóit összevetve éppen a bizonyítandó azonosságot kapjuk.</p>
+  <p><em>Megjegyzés.</em> Az azonosság kombinatorikus (bijektív) bizonyítása meglepően nehéz, és csak sokkal később találták meg. A generátorfüggvényes bizonyítás néhány sor.</p>
+</div>
+
+<details class="more"><summary>Kitekintés: a zárt alak a generátorfüggvényből</summary>
+  <p>Az előző gondolatmenet meg is fordítható, így a $C_n = \frac{1}{n+1}\binom{2n}{n}$ képlet új bizonyítását kapjuk. Legyen $b_n = \binom{2n}{n}$ és $B = \sum b_nx^n$. Közvetlen számolással $(n+1)b_{n+1} = 2(2n+1)b_n$, ami hatványsorokkal $B' = 4xB' + 2B$, azaz $(1 - 4x)B' = 2B$. Ekkor a $G = (1 - 4x)B^2$ deriváltja
+  $$\begin{aligned}G' &= -4B^2 + 2(1 - 4x)BB'\\ &= -4B^2 + 4B^2 = 0,\end{aligned}$$
+  tehát $G$ konstans, $G = b_0^2 = 1$. Így $(1 - 4x)B$ négyzete $1 - 4x$, és a konstans tagja $1$, tehát a lemma szerint $(1 - 4x)B = S = 1 - 2xC$. Az $x^{n+1}$ együtthatóit összevetve $b_{n+1} - 4b_n = -2C_n$, ahonnan
+  $$\begin{aligned}C_n &= \frac{4b_n - b_{n+1}}{2}\\ &= \frac{b_n}{2}\left(4 - \frac{4n + 2}{n + 1}\right)\\ &= \frac{b_n}{n + 1}.\end{aligned}$$</p>
+</details>
+
+<h2>Gyakori hibák</h2>
+<div class="box warn">
+  <ul>
+    <li><strong>Számot helyettesíteni végtelen sorba.</strong> Formális hatványsorba nem írunk be $x = 1$-et vagy $x = \varepsilon$-t. Szűrés előtt mindig ellenőrizzük, hogy amit kiértékelünk, polinom (vagy véges összeg). Ha nem az, akkor előbb szorozzunk fel, hogy polinom-azonosságot kapjunk (lásd a feladatok között a számtani sorozatos felbontást).</li>
+    <li><strong>Osztás olyan hatványsorral, amelynek a konstans tagja $0$.</strong> Az $\frac{1}{x}$ vagy az $\frac{1}{x + x^2}$ nem formális hatványsor. Az $x$-szel csak akkor oszthatunk, ha a számláló konstans tagja $0$.</li>
+    <li><strong>Elfelejtett kezdőtagok.</strong> A rekurziót gyakran csak $n \ge 2$-re írják fel. Ilyenkor $\sum_{n\ge2}a_nx^n = A(x) - a_0 - a_1x$, és nem $A(x)$. Egy ilyen hiba rossz számlálót, és így rossz képletet ad. Mindig ellenőrizzük az eredményt az első néhány tagon!</li>
+    <li><strong>A részlettörtek rossz alakja.</strong> A nevezőt $(1 - \alpha x)(1 - \beta x)$ alakban kell felírni, ahol $\alpha$, $\beta$ a karakterisztikus gyökök. Az $(x - \alpha)(x - \beta)$ alakból $\frac{1}{x - \alpha} = -\frac{1}{\alpha}\cdot\frac{1}{1 - x/\alpha}$ lesz, és $\alpha^{-n}$ jön ki $\alpha^n$ helyett.</li>
+    <li><strong>Értelmetlen végtelen szorzat vagy összeg.</strong> A $\prod(1 + x^k)$ értelmes, mert az $x^n$ együtthatójához csak véges sok tényező járul hozzá. A $\sum_m(1 + x)^m$ viszont nem értelmes (a konstans tag végtelen). A „$B(0) = 0$” feltételt mindig ellenőrizzük.</li>
+    <li><strong>Hiányos felbontási érv.</strong> A Sicherman-típusú feladatoknál ki kell mondani, hogy a tényezők irreducibilisek, és hivatkozni kell a felbontás egyértelműségére. A konstans szorzót és a nemnegativitást is meg kell vizsgálni.</li>
+  </ul>
+</div>
+
+<h2>A megoldás leírása teljes pontszámért</h2>
+<div class="box method" data-title="hogyan írjuk le?">
+  <ol>
+    <li><strong>A generátorfüggvény pontos definíciója.</strong> Írd le, mit számol az együttható: „$[x^n]A(x)$ legyen az $n$ összegű kifizetések száma”. Ha szorzatot használsz, mondd meg, melyik tényező melyik döntésnek felel meg, és miért kapunk minden objektumot pontosan egyszer.</li>
+    <li><strong>A formális keret.</strong> Ha nem helyettesítesz be számot, elég egy mondat: „formális hatványsorokkal számolunk”. Ha behelyettesítesz (szűrés, gyöktényező), jelezd, hogy polinomról van szó.</li>
+    <li><strong>Végtelen szorzatok.</strong> Ha egyszerűsítesz, indokold véges szorzatokkal $\pmod{x^{N+1}}$, ahogy az Euler-tétel bizonyításában.</li>
+    <li><strong>Algebrai lépések.</strong> Reciproknál a konstans tag nem nulla. Részlettörteknél a gyökök különbözők. Négyzetgyöknél (Catalan) az egyértelműséget a konstans tag dönti el.</li>
+    <li><strong>Ellenőrzés kis esetre.</strong> Egy-két kis $n$-re számold ki közvetlenül is az eredményt. A javító is ezt teszi, és egy elírást így te veszel észre először.</li>
+  </ol>
+</div>
+
+<h2>Feladatok</h2>
+
+<div class="exercise" data-difficulty="1">
+  <p>Melyik szorzat generátorfüggvénye annak a sorozatnak, amelynek $n$-edik tagja azt adja meg, hogy $n$ hányféleképpen bontható fel legfeljebb $3$ nagyságú részekre úgy, hogy minden rész legfeljebb kétszer szerepeljen? (A részek sorrendje nem számít.)</p>
+  <ul class="mc">
+    <li>$\prod_{k=1}^{3}\frac{1}{1 - x^k}$</li>
+    <li data-correct>$(1 + x + x^2)(1 + x^2 + x^4)(1 + x^3 + x^6)$</li>
+    <li>$(1 + x + x^2)^3$</li>
+    <li>$(1 + x)^2(1 + x^2)^2(1 + x^3)^2$</li>
+  </ul>
+  <details class="solution"><p>A $k$ rész ($k = 1, 2, 3$) $0$-szor, $1$-szer vagy $2$-szer szerepelhet, ez $0$, $k$, illetve $2k$ járulékot ad az összeghez. A $k$-adik tényező tehát $1 + x^k + x^{2k}$. Az első szorzat bármennyi ismétlést megengedne. A harmadik minden részt $1$-esnek venne. A negyedikben az $(1 + x^k)^2 = 1 + 2x^k + x^{2k}$ az egyszer szereplő $k$-t kétszer számolná.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="1">
+  <p>Mennyi az $x^{10}$ együtthatója az $\dfrac{1}{(1 - x)(1 - x^2)(1 - x^3)}$ hatványsorban? Mit számol meg ez a szám?</p>
+  <div class="check" data-answer="14"></div>
+  <details class="solution"><p>A szorzási szabály szerint az együttható az $i + 2j + 3k = 10$ egyenlet nemnegatív egész megoldásainak száma. Ez éppen a $10$ olyan partícióinak száma, amelyekben a részek legfeljebb $3$ nagyságúak ($i$ darab $1$-es, $j$ darab $2$-es, $k$ darab $3$-as). A példában láttuk, hogy $i + 2j = m$ megoldásainak száma $\floor{m/2} + 1$. Így $k$ szerint szétválasztva:
+  $$\begin{aligned}&(\floor{10/2} + 1) + (\floor{7/2} + 1)\\ &\quad+ (\floor{4/2} + 1) + (\floor{1/2} + 1)\\ &= 6 + 4 + 3 + 1 = 14.\end{aligned}$$</p></details>
+</div>
+
+<div class="exercise" data-difficulty="1" data-tag="szöveges">
+  <p>Hányféleképpen fizethetünk ki $200$&nbsp;Ft-ot $10$, $20$, $50$ és $100$ forintos érmékkel?</p>
+  <div class="check" data-answer="40"></div>
+  <details class="solution"><p>$10$&nbsp;Ft-os egységben a válasz $[x^{20}]\frac{1}{(1-x)(1-x^2)(1-x^5)(1-x^{10})}$. Legyen $c_m = \floor{m/2} + 1$ az első két tényező szorzatának együtthatója, és $d_m = c_m + c_{m-5} + c_{m-10} + \ldots$ az első háromé. Ekkor
+  $$\begin{aligned}d_{20} &= 11 + 8 + 6 + 3 + 1 = 29,\\ d_{10} &= 6 + 3 + 1 = 10,\qquad d_0 = 1,\end{aligned}$$
+  és a negyedik tényezővel szorozva a válasz $d_{20} + d_{10} + d_0 = 40$. (Ez a százasok száma szerinti esetszétválasztás: $0$, $1$ vagy $2$ darab.)</p></details>
+</div>
+
+<div class="exercise" data-difficulty="1">
+  <p>Négy kockával dobunk. A $6^4 = 1296$ kimenetel közül hányban lesz a dobott számok összege $12$?</p>
+  <div class="check" data-answer="125"></div>
+  <details class="solution"><p>A válasz $[x^{12}]D(x)^4 = [x^{8}](1 - x^6)^4(1 - x)^{-4}$. Itt $(1 - x^6)^4 = 1 - 4x^6 + 6x^{12} - \ldots$, és $[x^m](1 - x)^{-4} = \binom{m+3}{3}$. Az $x^{8}$-hoz az $1\cdot x^{8}$ és a $-4x^6\cdot x^2$ járul hozzá:
+  $$\binom{11}{3} - 4\binom{5}{3} = 165 - 40 = 125.$$</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Legyen $a_0 = 1$, és $n \ge 1$ esetén
+  $$a_n = a_{n-1} + 2a_{n-2} + 3a_{n-3} + \ldots + na_0.$$
+  Határozd meg a generátorfüggvényt, és bizonyítsd be, hogy $a_n = F_{2n}$ minden $n \ge 1$-re! Mennyi $a_6$?</p>
+  <div class="check" data-answer="144" data-label="$a_6 =$"></div>
+  <details class="hint"><p>A jobb oldal az $(a_n)$ és az $(n)$ sorozat konvolúciója. Mi a $\sum_{k\ge1}kx^k$ generátorfüggvény?</p></details>
+  <details class="solution"><p>Legyen $K(x) = \sum_{k\ge1}kx^k = \frac{x}{(1-x)^2}$. A rekurzió jobb oldala $[x^n]K(x)A(x)$, mert $K$ konstans tagja $0$. Tehát $n \ge 1$-re $a_n = [x^n]KA$, és $a_0 = 1$, azaz $A = 1 + KA$. Innen
+  $$\begin{aligned}A &= \frac{1}{1 - K} = \frac{(1 - x)^2}{(1 - x)^2 - x}\\ &= \frac{(1-x)^2}{1 - 3x + x^2},\end{aligned}$$
+  és
+  $$\begin{aligned}A - 1 &= \frac{(1 - x)^2 - (1 - 3x + x^2)}{1 - 3x + x^2}\\ &= \frac{x}{1 - 3x + x^2}.\end{aligned}$$</p>
+  <p>A páros indexű Fibonacci-számok $u_n = F_{2n}$ sorozatára (a leckében látott $F_{m+4} = 3F_{m+2} - F_m$ miatt) $u_{n+2} = 3u_{n+1} - u_n$, és $u_0 = 0$, $u_1 = 1$. A tétel szerint $(1 - 3x + x^2)\sum u_nx^n = u_0 + (u_1 - 3u_0)x = x$. Tehát $A - 1 = \sum F_{2n}x^n$, azaz $a_n = F_{2n}$, ha $n \ge 1$. Az első tagok: $1, 1, 3, 8, 21, 55, 144$, így $a_6 = F_{12} = 144$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Az $n$ szám egy <em>páratlan tagú kompozíciója</em> az $n$ felírása páratlan pozitív egészek összegeként, ahol a tagok sorrendje számít. (Például $4 = 1 + 3 = 3 + 1 = 1 + 1 + 1 + 1$, ez $3$ kompozíció.) Bizonyítsd be, hogy $n \ge 1$ esetén a páratlan tagú kompozíciók száma $F_n$! Hány páratlan tagú kompozíciója van a $15$-nek?</p>
+  <div class="check" data-answer="610"></div>
+  <details class="hint"><p>Sorozatszabály: egy darab generátorfüggvénye $x + x^3 + x^5 + \ldots$</p></details>
+  <details class="solution"><p>Egy tag generátorfüggvénye $O(x) = x + x^3 + x^5 + \ldots = \frac{x}{1 - x^2}$, és ennek konstans tagja $0$. A kompozíciók tagok sorozatai, így a sorozatszabály szerint (az üres kompozíciót is számolva, $n = 0$ esetén)
+  $$\sum_{n\ge0}c_nx^n = \frac{1}{1 - O(x)} = \frac{1 - x^2}{1 - x - x^2}.$$
+  Ebből $1$-et levonva:
+  $$\begin{aligned}&\frac{1 - x^2 - (1 - x - x^2)}{1 - x - x^2}\\ &\quad= \frac{x}{1 - x - x^2} = F(x).\end{aligned}$$
+  Tehát $c_n = F_n$, ha $n \ge 1$. A $15$ páratlan tagú kompozícióinak száma $F_{15} = 610$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>$n$ szabályos kockával dobunk. A $6^n$ kimenetel közül hányban lesz a dobott számok összege $5$-tel osztható? Add meg a választ általánosan, és írd be az $n = 4$ esetre!</p>
+  <div class="check" data-answer="259" data-label="$n = 4$:"></div>
+  <details class="hint"><p>Ha $\eta$ primitív ötödik egységgyök, mennyi $\eta + \eta^2 + \ldots + \eta^6$?</p></details>
+  <details class="solution"><p>A keresett szám a $D(x)^n$ polinom $5$-tel osztható kitevőjű együtthatóinak összege, ahol $D(x) = x + \ldots + x^6$. Legyen $\varepsilon$ primitív ötödik egységgyök. Ha $1 \le k \le 4$, akkor $\eta = \varepsilon^k$ is primitív, így $1 + \eta + \ldots + \eta^4 = 0$, és $\eta^5 = 1$ miatt
+  $$\begin{aligned}D(\eta) &= (\eta + \eta^2 + \ldots + \eta^5) + \eta^6\\ &= 0 + \eta = \eta.\end{aligned}$$
+  A szűrés szerint a keresett szám
+  $$\frac15\Bigl(6^n + \sum_{k=1}^{4}\varepsilon^{kn}\Bigr).$$
+  A szűrőlemma szerint $\sum_{k=0}^{4}\varepsilon^{kn}$ értéke $5$, ha $5 \mid n$, és $0$ különben. Így a $k \ge 1$ tagok összege $4$, illetve $-1$. Az eredmény: $\frac{6^n + 4}{5}$, ha $5 \mid n$, és $\frac{6^n - 1}{5}$ különben. Az $n = 4$ esetben $\frac{1296 - 1}{5} = 259$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="bizonyítás">
+  <p>Egy szabályos tetraéder alakú „dobókocka” négy lapján az $1, 2, 3, 4$ szám áll. Keresd meg az összes olyan tetraéderpárt, amelynek lapjain pozitív egészek állnak (ismétlődés megengedett), és amellyel minden összeg ugyanannyiféleképpen dobható, mint két szabályos tetraéderrel!</p>
+  <details class="hint"><p>$x + x^2 + x^3 + x^4 = x(1 + x)(1 + x^2)$. Kövesd a Sicherman-tétel bizonyítását!</p></details>
+  <details class="solution"><p>Most $T(x) = x + x^2 + x^3 + x^4 = x(1 + x + x^2 + x^3)$, és $1 + x + x^2 + x^3 = (1 + x)(1 + x^2)$, tehát $T = x(1 + x)(1 + x^2)$. Ezek a tényezők irreducibilisek $\Q$ felett ($1 + x^2$-nek nincs valós gyöke). A felbontás egyértelműsége miatt a két tetraéder lappolinomja
+  $$\begin{gathered}D_1 = c_1x^a(1 + x)^b(1 + x^2)^e,\\ D_2 = c_2x^{2-a}(1 + x)^{2-b}(1 + x^2)^{2-e}.\end{gathered}$$
+  A főegyütthatók pozitív egészek, és $c_1c_2 = 1$, tehát $c_1 = c_2 = 1$. A pozitív lapszámok miatt $D_1(0) = D_2(0) = 0$, így $a = 1$. A négy lap miatt $D_1(1) = 2^{b+e} = 4$, azaz $b + e = 2$. Ha $b = e = 1$, két szabályos tetraédert kapunk. Ha $b = 2$, $e = 0$:
+  $$\begin{aligned}D_1 &= x(1 + x)^2 = x + 2x^2 + x^3,\\ D_2 &= x(1 + x^2)^2 = x + 2x^3 + x^5.\end{aligned}$$
+  Ezek a $\{1, 2, 2, 3\}$ és az $\{1, 3, 3, 5\}$ számozású tetraéderek (a $b = 0$, $e = 2$ eset ugyanez, felcserélve). Mivel $D_1D_2 = T^2$, ez a pár valóban megfelel. Tehát egyetlen nem szabályos megoldás van.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="Glaisher, bizonyítás">
+  <p>Bizonyítsd be, hogy minden $n \ge 1$-re az $n$ azon partícióinak száma, amelyekben minden rész legfeljebb kétszer szerepel, egyenlő az $n$ azon partícióinak számával, amelyekben nincs $3$-mal osztható rész! Fogalmazd meg és bizonyítsd be az állítás általánosítását tetszőleges $d \ge 2$-re!</p>
+  <details class="hint"><p>$1 + x^k + x^{2k} = \frac{1 - x^{3k}}{1 - x^k}$.</p></details>
+  <details class="solution"><p>Az első fajta partíciók generátorfüggvénye $\prod_{k\ge1}(1 + x^k + x^{2k})$, a másodiké $\prod_{3 \nmid k}\frac{1}{1 - x^k}$. Rögzített $N$ mellett dolgozzunk $\pmod{x^{N+1}}$, és csak a $k \le N$ tényezőket tartsuk meg. Legyen $K = \prod_{k=1}^{N}(1 + x^k + x^{2k})$. Mivel $(1 + x^k + x^{2k})(1 - x^k) = 1 - x^{3k}$,
+  $$\begin{aligned}K\prod_{k=1}^{N}(1 - x^k) &= \prod_{k=1}^{N}(1 - x^{3k})\\ &\equiv \prod_{\substack{k \le N\\ 3 \mid k}}(1 - x^k).\end{aligned}$$
+  A $3$-mal osztható $k$-khoz tartozó (invertálható) tényezőkkel egyszerűsítve $K\prod_{k\le N,\ 3\nmid k}(1 - x^k) \equiv 1$, azaz $K \equiv \prod_{k \le N,\ 3 \nmid k}\frac{1}{1 - x^k} \pmod{x^{N+1}}$. Ez minden $N$-re igaz, így a két generátorfüggvény egyenlő. Például $n = 5$-re mindkét fajtából $5$ van: $5$, $4+1$, $3+2$, $3+1+1$, $2+2+1$, illetve $5$, $4+1$, $2+2+1$, $2+1+1+1$, $1+1+1+1+1$.</p>
+  <p><strong>Általánosítás (Glaisher-tétel).</strong> Minden $d \ge 2$-re az $n$ azon partícióinak száma, amelyekben minden rész legfeljebb $(d-1)$-szer szerepel, egyenlő azokénak a számával, amelyekben nincs $d$-vel osztható rész. A bizonyítás ugyanez az $1 + x^k + \ldots + x^{(d-1)k} = \frac{1 - x^{dk}}{1 - x^k}$ azonossággal. A $d = 2$ eset Euler tétele.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>A <em>Motzkin-út</em> egy olyan $n$ lépéses út a $(0;\,0)$ pontból az $(n;\,0)$ pontba, amelynek lépései $(1;\,1)$ (fel), $(1;\,-1)$ (le) vagy $(1;\,0)$ (vízszintes), és az út sosem megy az $x$ tengely alá. Legyen $M_n$ az $n$ lépéses Motzkin-utak száma ($M_0 = 1$), és $M(x) = \sum M_nx^n$. Bizonyítsd be, hogy $M(x) = 1 + xM(x) + x^2M(x)^2$, és ebből számítsd ki $M_6$-ot!</p>
+  <div class="check" data-answer="51" data-label="$M_6 =$"></div>
+  <details class="hint"><p>Bontsd fel a nem üres utat az első lépése szerint! Ha az első lépés „fel”, keresd meg az első visszatérést a tengelyre, ahogy a Dyck-utaknál.</p></details>
+  <details class="solution"><p><strong>Felbontás.</strong> Egy $n \ge 1$ lépéses Motzkin-út első lépése vagy vízszintes, vagy „fel” (le nem lehet). Ha vízszintes, a maradék egy tetszőleges $n - 1$ lépéses Motzkin-út. Ha „fel”, legyen az első visszatérés a tengelyre a $j$-edik lépés. Az $1.$ és a $j$-edik lépés között egy (eggyel feljebb tolt) $j - 2$ lépéses Motzkin-út van, utána egy $n - j$ lépéses Motzkin-út. Ez a felbontás kölcsönösen egyértelmű. Így $n \ge 1$-re
+  $$M_n = M_{n-1} + \sum_{k=0}^{n-2}M_kM_{n-2-k}.$$
+  A generátorfüggvényekkel: az első tag $[x^n]\,xM$, a második $[x^n]\,x^2M^2$. Hozzávéve az $M_0 = 1$ tagot, $M = 1 + xM + x^2M^2$.</p>
+  <p><strong>Számolás.</strong> A rekurzióból: $M_1 = 1$, $M_2 = 1 + 1 = 2$, $M_3 = 2 + 2 = 4$, $M_4 = 4 + (2 + 1 + 2) = 9$, $M_5 = 9 + (4 + 2 + 2 + 4) = 21$, és
+  $$M_6 = 21 + (9 + 4 + 4 + 4 + 9) = 51.$$
+  (A másodfokú egyenletet a Catalan-esethez hasonlóan $4x^2$-tel szorozva és teljes négyzetté alakítva $(1 - x - 2x^2M)^2 = 1 - 2x - 3x^2$. A formális négyzetgyökről szóló lemma bizonyítása szó szerint megismételhető, így $1 - 2x - 3x^2$-nek is pontosan egy $1$ konstans tagú formális négyzetgyöke van: az $S = 1 - x - 2x^2M$. Tehát $M(x) = \frac{1 - x - \sqrt{1 - 2x - 3x^2}}{2x^2}$.)</p></details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="USAMO 1996/6 nyomán">
+  <p><strong>a)</strong> Bizonyítsd be, hogy $\prod_{k\ge0}\bigl(1 + x^{2^k}\bigr) = \frac{1}{1 - x}$, és mondd meg, milyen ismert tételt fejez ki ez az azonosság!<br>
+  <strong>b)</strong> Bizonyítsd be, hogy pontosan egy olyan $X$ halmaz van a nemnegatív egészek között, amelyre minden $n \ge 0$ egész pontosan egyféleképpen írható fel $n = a + 2b$ alakban, ahol $a, b \in X$! Melyik ez a halmaz?</p>
+  <details class="hint"><p>b) Legyen $X(x) = \sum_{a\in X}x^a$. A feltétel: $X(x)\,X(x^2) = \frac{1}{1-x}$. Próbáld az a) rész szorzatát két részre osztani!</p></details>
+  <details class="solution"><p><strong>a)</strong> A mértani sorozatnál tanult teleszkópos szorzással
+  $$(1 - x)\prod_{k=0}^{m}\bigl(1 + x^{2^k}\bigr) = 1 - x^{2^{m+1}},$$
+  mert $(1 - x)(1 + x) = 1 - x^2$, $(1 - x^2)(1 + x^2) = 1 - x^4$, és így tovább. Legyen $N$ rögzített, és $2^{m+1} \gt N$. Ekkor $\pmod{x^{N+1}}$ a végtelen szorzat az első $m+1$ tényező szorzatával egyezik, és $(1 - x)\cdot(\text{szorzat}) \equiv 1$. Ez minden $N$-re igaz, így a szorzat az $\frac{1}{1-x}$. Kombinatorikusan: a bal oldalon $x^n$ együtthatója azt adja meg, hányféleképpen írható fel $n$ különböző $2$-hatványok összegeként. A jobb oldalon minden együttható $1$. Az azonosság tehát a kettes számrendszerbeli felírás létezését és egyértelműségét fejezi ki.</p>
+  <p><strong>b) A feltétel átfogalmazása.</strong> Az $X(x)X(x^2) = \sum_{a,b\in X}x^{a+2b}$ hatványsorban $x^n$ együtthatója az $n = a + 2b$ ($a, b \in X$) felírások száma. A feltétel tehát: $X(x)X(x^2) = \frac{1}{1-x}$.</p>
+  <p><strong>Egyértelműség.</strong> Legyen $\chi_n = 1$, ha $n \in X$, különben $0$. Az $n = 0$ felírása csak $0 + 2\cdot0$ lehet, így $0 \in X$, azaz $\chi_0 = 1$. Ha $n \ge 1$, akkor $x^n$ együtthatója
+  $$1 = \chi_n\chi_0 + \sum_{1 \le b \le n/2}\chi_{n-2b}\,\chi_b.$$
+  A jobb oldali összegben csak $n$-nél kisebb indexek szerepelnek, így $\chi_n = 1 - \sum_b\chi_{n-2b}\chi_b$ rekurzívan, egyértelműen meghatározott. Legfeljebb egy ilyen halmaz van.</p>
+  <p><strong>Létezés.</strong> Legyen $X(x) = \prod_{j\ge0}\bigl(1 + x^{4^j}\bigr)$. Kifejtve ez a különböző $4$-hatványok összegeinek generátorfüggvénye, és az a) rész szerint minden ilyen összeg csak egyféleképpen áll elő (mert a $4$-hatványok különböző $2$-hatványok). Az együtthatók tehát $0$ vagy $1$ értékűek, és $X$ azon számok halmaza, amelyek négyes számrendszerbeli alakjában csak $0$ és $1$ számjegy áll: $X = \{0, 1, 4, 5, 16, 17, 20, 21, \ldots\}$. Ekkor
+  $$\begin{aligned}X(x)X(x^2) &= \prod_{j\ge0}\bigl(1 + x^{4^j}\bigr)\bigl(1 + x^{2\cdot4^j}\bigr)\\ &= \prod_{k\ge0}\bigl(1 + x^{2^k}\bigr) = \frac{1}{1-x}.\end{aligned}$$
+  (A végtelen szorzatok átrendezése $\pmod{x^{N+1}}$ véges szorzatokkal indokolható.) Ez az egyetlen megfelelő halmaz.</p>
+  <p><em>Megjegyzés.</em> Az eredeti USAMO-feladat az összes egész számról szólt, ott a $-4$ alapú számrendszer adja a választ.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="bizonyítás">
+  <p>Bizonyítsd be, hogy minden $n \ge 0$ egészre
+  $$\sum_{k=0}^{n}\binom{2k}{k}C_{n-k} = \binom{2n+1}{n},$$
+  ahol $C_m$ az $m$-edik Catalan-szám!</p>
+  <details class="hint"><p>Használd a leckében kapott $B(x) = \frac{1}{S(x)}$ és $C(x) = \frac{1 - S(x)}{2x}$ összefüggést, ahol $S = \sqrt{1-4x}$.</p></details>
+  <details class="solution"><p>A bal oldal a $B(x)C(x)$ szorzat $x^n$-es együtthatója. A leckében láttuk, hogy $B = \frac1S$, és $2xC = 1 - S$. Ezért
+  $$\begin{aligned}2x\,B(x)C(x) &= \frac{1 - S}{S}\\ &= \frac{1}{S} - 1 = B(x) - 1.\end{aligned}$$
+  Az $x^{n+1}$ együtthatóit összevetve $2\,[x^n](BC) = b_{n+1} = \binom{2n+2}{n+1}$. A Pascal-szabály és a szimmetria szerint
+  $$\begin{aligned}\binom{2n+2}{n+1} &= \binom{2n+1}{n} + \binom{2n+1}{n+1}\\ &= 2\binom{2n+1}{n},\end{aligned}$$
+  tehát $[x^n](BC) = \binom{2n+1}{n}$. Ellenőrzés $n = 2$-re: $1\cdot2 + 2\cdot1 + 6\cdot1 = 10 = \binom52$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="Erdős–Mirsky–Newman, bizonyítás">
+  <p>A nemnegatív egészek halmazát felbontottuk $k \ge 2$ darab páronként diszjunkt, végtelen számtani sorozatra: az $i$-edik sorozat $a_i, a_i + d_i, a_i + 2d_i, \ldots$, ahol $a_i \ge 0$ és $d_i \ge 1$ egészek. Bizonyítsd be, hogy a $d_i$ differenciák közül a legnagyobb legalább kétszer előfordul! (Speciálisan a differenciák nem lehetnek mind különbözők.)</p>
+  <details class="hint"><p>Írd fel az $\frac{1}{1-x}$ hatványsort a sorozatok generátorfüggvényeinek összegeként, szorozz fel úgy, hogy polinom-azonosságot kapj, és helyettesíts be egy alkalmas egységgyököt!</p></details>
+  <details class="solution"><p><strong>Formális azonosság.</strong> Az $i$-edik sorozat elemeinek generátorfüggvénye $x^{a_i}(1 + x^{d_i} + x^{2d_i} + \ldots) = \frac{x^{a_i}}{1 - x^{d_i}}$. Mivel minden nemnegatív egész pontosan egy sorozatban van,
+  $$\frac{1}{1 - x} = \sum_{i=1}^{k}\frac{x^{a_i}}{1 - x^{d_i}}.$$</p>
+  <p><strong>Polinom-azonosság.</strong> Tegyük fel, hogy a legnagyobb differencia csak egyszer fordul elő. Számozzuk úgy a sorozatokat, hogy ez $d_k$ legyen, így $d_j \lt d_k$, ha $j \lt k$. Mivel $k \ge 2$ és $d_1 \ge 1$, ezért $d_k \ge 2$. Szorozzuk meg az azonosságot a $Q(x) = \prod_{j=1}^{k}(1 - x^{d_j})$ polinommal:
+  $$\begin{aligned}&\bigl(1 + x + \ldots + x^{d_k - 1}\bigr)\prod_{j \lt k}(1 - x^{d_j})\\ &\quad= \sum_{i=1}^{k}x^{a_i}\prod_{j \ne i}(1 - x^{d_j}).\end{aligned}$$
+  (A bal oldalon $\frac{1 - x^{d_k}}{1 - x} = 1 + x + \ldots + x^{d_k-1}$.) Mindkét oldal polinom, és a hatványsorok egyenlősége miatt egyenlők. Ezért bármely komplex számot behelyettesíthetünk.</p>
+  <p><strong>Behelyettesítés.</strong> Legyen $\varepsilon$ primitív $d_k$-adik egységgyök. Mivel $d_k \ge 2$, $\varepsilon \ne 1$, és $1 + \varepsilon + \ldots + \varepsilon^{d_k-1} = 0$, tehát a bal oldal $0$. A jobb oldalon az $i \ne k$ tagokban szerepel az $1 - \varepsilon^{d_k} = 0$ tényező, így ezek eltűnnek. Marad az $i = k$ tag:
+  $$\varepsilon^{a_k}\prod_{j \lt k}\bigl(1 - \varepsilon^{d_j}\bigr).$$
+  Itt $1 \le d_j \lt d_k$, és $\varepsilon$ primitív, ezért $\varepsilon^{d_j} \ne 1$. Így ez a szorzat nem nulla. A bal oldal tehát $0$, a jobb oldal nem $0$: ellentmondás. Tehát a legnagyobb differencia legalább kétszer előfordul.</p>
+  <p><em>Megjegyzés.</em> Az állítást Erdős Pál sejtette meg, és Leon Mirsky és Donald Newman bizonyította (tőlük függetlenül Harold Davenport és Richard Rado is). A bizonyítás tipikus mintája a generátorfüggvény és az egységgyök közös használatának. Figyeljük meg, hogy nem a végtelen sorba helyettesítettünk, hanem előbb polinom-azonosságot csináltunk.</p></details>
+</div>
+
+<h2>Összefoglalás</h2>
+<div class="box summary">
+  <ul>
+    <li>Az $(a_n)$ sorozat generátorfüggvénye az $A(x) = \sum a_nx^n$ formális hatványsor. A szorzat együtthatói a konvolúció: $[x^n]AB = \sum_k a_kb_{n-k}$. Minden együttható véges összeg, konvergencia nem kell.</li>
+    <li>Az $A$-nak pontosan akkor van reciproka, ha $a_0 \ne 0$. Alapképletek: $\frac{1}{1 - cx} = \sum c^nx^n$, $\frac{1}{(1-x)^k} = \sum\binom{n+k-1}{k-1}x^n$, és $\frac{1}{1 - B} = \sum B^m$, ha $B(0) = 0$.</li>
+    <li>Szorzási szabály: a szorzat a párokat (sorozatokat) számolja a méretek összege szerint. Érmék, kockák: $\prod\frac{1}{1 - x^{c}}$, $(x + \ldots + x^6)^n$.</li>
+    <li>Lineáris rekurzió: $(1 - px - qx^2)A(x)$ legfeljebb elsőfokú polinom. Részlettörtekre bontással $a_n = A\alpha^n + B\beta^n$. A Fibonacci-sorozatra $F(x) = \frac{x}{1 - x - x^2}$, ebből a Binet-képlet.</li>
+    <li>Partíciók: $\sum p(n)x^n = \prod_k\frac{1}{1 - x^k}$. Az $(1 + x^k) = \frac{1 - x^{2k}}{1 - x^k}$ azonosság bizonyítja Euler tételét: a páratlan részű és a különböző részű partíciók száma egyenlő.</li>
+    <li>A polinomok egyértelmű felbontása (körosztási tényezőkkel) leírja a kockák összes „álcázását”. Ez a Sicherman-pár.</li>
+    <li>Halmaz generátorfüggvénye: $X(x)^2 - X(x^2)$ a különböző tagú rendezett párokat számolja összeg szerint. Felbontásnál $A(x) + B(x) = \frac{1}{1-x}$, és a négyzetek különbségéből a különbségre egyszerű egyenlet jön (Putnam 2003 A6, Thue–Morse-felbontás).</li>
+    <li>Generátorpolinom és egységgyök-szűrés együtt: „az összeg osztható $m$-mel” feltételű leszámlálások (IMO 1995/6). Behelyettesíteni csak polinomba szabad.</li>
+    <li>Catalan-számok: $C(x) = 1 + xC(x)^2$, így $C(x) = \frac{1 - \sqrt{1-4x}}{2x}$, ahol a gyököt a konstans tag egyértelműsíti. Ebből például $\sum_k\binom{2k}{k}\binom{2n-2k}{n-k} = 4^n$.</li>
+  </ul>
+</div>
+
+</main>
+</body>
+</html>

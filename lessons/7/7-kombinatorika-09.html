@@ -1,0 +1,628 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Becslés és konstrukció</title>
+<link rel="stylesheet" href="../../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../vendor/jsxgraph/jsxgraph.css">
+<link rel="stylesheet" href="../../assets/css/main.css">
+<script defer src="../../vendor/katex/katex.min.js"></script>
+<script defer src="../../vendor/katex/contrib/auto-render.min.js"></script>
+<script defer src="../../vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../../curriculum/curriculum.js"></script>
+<script defer src="../../assets/js/app.js"></script>
+</head>
+<body data-lesson="7-kombinatorika-09">
+<main class="lesson">
+
+<h1>Becslés és konstrukció</h1>
+<p class="lead">Az olimpiai kombinatorika-feladatok jó része így kezdődik: „legfeljebb hány…?”, „legalább hány…?”, „melyik a legkisebb $n$…?”. Az ilyen kérdésre adott válasz mindig <em>két</em> tétel: egy bizonyított korlát, amely minden lehetséges esetre érvényes, és egy konkrét példa, amely ezt a korlátot eléri. Ebben a leckében mindkét fél eszköztárát áttekintjük: a kettős leszámlálást, a súlyozást és a skatulya-elvet a becsléshez, a szimmetriát, a moduláris mintákat és a rekurzív építést a konstrukcióhoz. Azt is megnézzük, hogyan vezetnek el a kis esetek a sejtésig, és hogyan vehetjük észre, ha egy becslés nem éles.</p>
+
+<h2>Miért érdekes?</h2>
+<p>Legfeljebb hány királyt helyezhetünk el a $8 \times 8$-as sakktáblán úgy, hogy semelyik kettő ne üsse egymást? (A király a vele oldalban vagy csúcsban szomszédos mezőket támadja.) Két diák a következő megoldást adja be.</p>
+<ul>
+  <li><strong>Anna:</strong> „Ha a páratlan sorszámú sorok és oszlopok kereszteződéseibe teszünk királyt, $16$ királyt kapunk, és ezek nem ütik egymást. Sokat próbálkoztam, $17$-et nem sikerült elhelyeznem, tehát a válasz $16$.”</li>
+  <li><strong>Bence:</strong> „Osszuk a táblát $16$ darab $2 \times 2$-es négyzetre. Egy ilyen négyzet bármely két mezője szomszédos, így mindegyikben legfeljebb egy király állhat. Tehát legfeljebb $16$ király lehet, a válasz $16$.”</li>
+</ul>
+<p>Mindkettőjük végeredménye helyes, mégis mindkét megoldás hiányos – egy olimpián egyik sem érne sokkal többet a pontok felénél. Anna nem bizonyította, hogy $17$ király <em>nem</em> fér el: az, hogy neki nem sikerült, semmit sem bizonyít. Bence nem mutatta meg, hogy $16$ király <em>elfér</em>: a korlátja elvben lehetne túl bő, hiszen elképzelhető volna, hogy a blokkokba nem lehet egyszerre királyt tenni úgy, hogy a szomszédos blokkokban lévők ne üssék egymást. A teljes megoldás a kettő együtt: <em>Bence becslése és Anna példája</em>.</p>
+<p>Ez a kettősség minden extremális feladatra jellemző, és a nehézség hol az egyik, hol a másik felében van. Néha a példát könnyű megtalálni, és a korlát a feladat lényege. Máskor a korlát egy sor, a példa felépítése viszont egy oldal. A lecke végére mindkét irányban lesznek bevált fogásaid.</p>
+
+<h2>A feladattípus szerkezete: korlát és példa</h2>
+
+<div class="box def" data-title="becslés, konstrukció, éles becslés">
+  <p>Tegyük fel, hogy a megengedett konfigurációk (elrendezések, színezések, halmazok…) egy $\mathcal{K}$ halmazt alkotnak, és minden $K \in \mathcal{K}$ konfigurációhoz egy $f(K)$ egész számot rendelünk (például a királyok számát). A „legfeljebb mekkora lehet $f$?” kérdésre az $M$ szám pontosan akkor a válasz, ha
+  </p>
+  <ul>
+    <li><strong>felső becslés (korlát):</strong> minden $K \in \mathcal{K}$ esetén $f(K) \le M$, és</li>
+    <li><strong>konstrukció (példa):</strong> van olyan $K_0 \in \mathcal{K}$, amelyre $f(K_0) = M$.</li>
+  </ul>
+  <p>A konstrukció tehát a maximumra adott <strong>alsó becslés</strong>: megmutatja, hogy a maximum legalább $M$. Egy $f \le M$ becslés <strong>éles</strong>, ha van konfiguráció, amelyben egyenlőség áll. „Legalább hány?” (minimum-) kérdésnél a szerepek megfordulnak: a becslés $f(K) \ge M$ minden konfigurációra, a konstrukció egy $f(K_0) = M$ példa, és ez a minimumra adott felső becslés.</p>
+</div>
+
+<p>A két állítás logikai szerkezete eltérő, és ez meghatározza, hogyan kell bizonyítani őket. A becslés <em>univerzális</em> állítás („minden konfigurációra”): itt nem választhatunk kedvünkre, egy tetszőleges, ismeretlen konfigurációról kell érvelnünk. A konstrukció <em>egzisztenciális</em> állítás („van olyan”): itt mi döntünk mindenről, de a választott objektum minden tulajdonságát ellenőrizni kell.</p>
+
+<table class="compact">
+  <thead><tr><th>a kérdés</th><th>„minden”-állítás (becslés)</th><th>„van”-állítás (példa)</th></tr></thead>
+  <tbody>
+    <tr><td>Legfeljebb hány …?</td><td>minden jó konfigurációban $f \le M$</td><td>van jó konfiguráció, amelyben $f = M$</td></tr>
+    <tr><td>Legalább hány …?</td><td>minden jó konfigurációban $f \ge M$</td><td>van jó konfiguráció, amelyben $f = M$</td></tr>
+    <tr><td>Melyik a legkisebb $n$, amelyre <em>minden</em> … esetén igaz $P$?</td><td>$n$ esetén minden konfigurációban igaz $P$</td><td>$n - 1$ esetén van konfiguráció, amelyben $P$ hamis</td></tr>
+    <tr><td>Melyik a legnagyobb $k$, amelyre <em>mindig van</em> …?</td><td>minden konfigurációban van $k$-as</td><td>van konfiguráció, amelyben nincs $(k+1)$-es</td></tr>
+  </tbody>
+</table>
+
+<div class="box note" data-title="a monotonitás">
+  <p>Az utolsó két sorban egy csendes feltevés is lapul. Ha a $P$ tulajdonság $n$-re igaz, $n - 1$-re hamis, abból még nem következik, hogy $n$ a <em>legkisebb</em> jó érték: elvben $P$ lehetne igaz $n - 5$-re is. Ilyenkor vagy azt kell megmutatni, hogy minden $m \lt n$ rossz, vagy – ami a gyakoribb – azt, hogy a tulajdonság <strong>monoton</strong>: ha $m$-re hamis, akkor minden kisebb értékre is az. Például ha minden elrendezésben van üres $k \times k$-as négyzet, akkor üres $(k-1) \times (k-1)$-es is van (a nagyobb négyzet egy sarka). A monotonitás többnyire egy mondat, de a teljes megoldásból nem hiányozhat.</p>
+</div>
+
+<div class="box example" data-title="királyok a sakktáblán">
+  <p><strong>Feladat.</strong> Legfeljebb hány király helyezhető el a $8 \times 8$-as táblán úgy, hogy semelyik kettő ne üsse egymást?</p>
+  <p><strong>Válasz:</strong> $16$.</p>
+  <p><strong>Becslés.</strong> Osszuk a táblát $16$ darab, egymást nem fedő $2 \times 2$-es négyzetre. Egy ilyen négyzet bármely két mezője oldalban vagy csúcsban szomszédos, ezért egy négyzetben legfeljebb egy király állhat. A skatulya-elv szerint ha $17$ király volna, valamelyik négyzetbe kettő jutna, és ezek ütnék egymást. Tehát legfeljebb $16$ király lehet.</p>
+  <p><strong>Konstrukció.</strong> Tegyünk királyt azokra a mezőkre, amelyeknek a sor- és az oszlopszáma is páratlan ($1, 3, 5, 7$). Ez $4 \cdot 4 = 16$ király. Két különböző ilyen mező sorszáma vagy oszlopszáma legalább $2$-vel eltér, így nem szomszédosak.</p>
+</div>
+
+<figure class="svg">
+  <svg viewBox="0 0 520 262" role="img" aria-label="Két 8×8-as tábla: a bal oldali 16 darab 2×2-es blokkra osztva, a jobb oldalon 16 király, egymást nem ütve"><g fill="var(--def-soft)"><rect x="20" y="20" width="52" height="52"/><rect x="124" y="20" width="52" height="52"/><rect x="72" y="72" width="52" height="52"/><rect x="176" y="72" width="52" height="52"/><rect x="20" y="124" width="52" height="52"/><rect x="124" y="124" width="52" height="52"/><rect x="72" y="176" width="52" height="52"/><rect x="176" y="176" width="52" height="52"/></g><g stroke="currentColor" fill="none"><line x1="20" y1="20" x2="20" y2="228" stroke-width="2"/><line x1="20" y1="20" x2="228" y2="20" stroke-width="2"/><line x1="46" y1="20" x2="46" y2="228" stroke-width="0.6" stroke-opacity="0.45"/><line x1="20" y1="46" x2="228" y2="46" stroke-width="0.6" stroke-opacity="0.45"/><line x1="72" y1="20" x2="72" y2="228" stroke-width="2"/><line x1="20" y1="72" x2="228" y2="72" stroke-width="2"/><line x1="98" y1="20" x2="98" y2="228" stroke-width="0.6" stroke-opacity="0.45"/><line x1="20" y1="98" x2="228" y2="98" stroke-width="0.6" stroke-opacity="0.45"/><line x1="124" y1="20" x2="124" y2="228" stroke-width="2"/><line x1="20" y1="124" x2="228" y2="124" stroke-width="2"/><line x1="150" y1="20" x2="150" y2="228" stroke-width="0.6" stroke-opacity="0.45"/><line x1="20" y1="150" x2="228" y2="150" stroke-width="0.6" stroke-opacity="0.45"/><line x1="176" y1="20" x2="176" y2="228" stroke-width="2"/><line x1="20" y1="176" x2="228" y2="176" stroke-width="2"/><line x1="202" y1="20" x2="202" y2="228" stroke-width="0.6" stroke-opacity="0.45"/><line x1="20" y1="202" x2="228" y2="202" stroke-width="0.6" stroke-opacity="0.45"/><line x1="228" y1="20" x2="228" y2="228" stroke-width="2"/><line x1="20" y1="228" x2="228" y2="228" stroke-width="2"/></g><g stroke="currentColor" fill="none"><line x1="292" y1="20" x2="292" y2="228" stroke-width="2"/><line x1="292" y1="20" x2="500" y2="20" stroke-width="2"/><line x1="318" y1="20" x2="318" y2="228" stroke-width="0.6" stroke-opacity="0.45"/><line x1="292" y1="46" x2="500" y2="46" stroke-width="0.6" stroke-opacity="0.45"/><line x1="344" y1="20" x2="344" y2="228" stroke-width="0.6" stroke-opacity="0.45"/><line x1="292" y1="72" x2="500" y2="72" stroke-width="0.6" stroke-opacity="0.45"/><line x1="370" y1="20" x2="370" y2="228" stroke-width="0.6" stroke-opacity="0.45"/><line x1="292" y1="98" x2="500" y2="98" stroke-width="0.6" stroke-opacity="0.45"/><line x1="396" y1="20" x2="396" y2="228" stroke-width="0.6" stroke-opacity="0.45"/><line x1="292" y1="124" x2="500" y2="124" stroke-width="0.6" stroke-opacity="0.45"/><line x1="422" y1="20" x2="422" y2="228" stroke-width="0.6" stroke-opacity="0.45"/><line x1="292" y1="150" x2="500" y2="150" stroke-width="0.6" stroke-opacity="0.45"/><line x1="448" y1="20" x2="448" y2="228" stroke-width="0.6" stroke-opacity="0.45"/><line x1="292" y1="176" x2="500" y2="176" stroke-width="0.6" stroke-opacity="0.45"/><line x1="474" y1="20" x2="474" y2="228" stroke-width="0.6" stroke-opacity="0.45"/><line x1="292" y1="202" x2="500" y2="202" stroke-width="0.6" stroke-opacity="0.45"/><line x1="500" y1="20" x2="500" y2="228" stroke-width="2"/><line x1="292" y1="228" x2="500" y2="228" stroke-width="2"/></g><g fill="var(--blue)"><circle cx="305" cy="33" r="8"/><circle cx="357" cy="33" r="8"/><circle cx="409" cy="33" r="8"/><circle cx="461" cy="33" r="8"/><circle cx="305" cy="85" r="8"/><circle cx="357" cy="85" r="8"/><circle cx="409" cy="85" r="8"/><circle cx="461" cy="85" r="8"/><circle cx="305" cy="137" r="8"/><circle cx="357" cy="137" r="8"/><circle cx="409" cy="137" r="8"/><circle cx="461" cy="137" r="8"/><circle cx="305" cy="189" r="8"/><circle cx="357" cy="189" r="8"/><circle cx="409" cy="189" r="8"/><circle cx="461" cy="189" r="8"/></g><g font-size="18" fill="currentColor" text-anchor="middle"><text x="124" y="252">becslés: 16 blokk, mind ≤ 1</text><text x="396" y="252">példa: 16 király</text></g></svg>
+  <figcaption>A királyfeladat két fele. Balra a becslés: a $16$ blokk mindegyikében legfeljebb egy király állhat. Jobbra a konstrukció: minden blokk bal felső mezőjén áll egy király.</figcaption>
+</figure>
+
+<p>Figyeld meg, hogy a két fél „illeszkedik”: a konstrukcióban minden blokkban <em>pontosan</em> egy király van. Ez nem véletlen. Ha egy becslés éles, akkor az extremális konfigurációban a becslés minden lépésében egyenlőségnek kell állnia. Ezért az egyenlőség esetének elemzése az egyik legjobb módszer a konstrukció megtalálására, és fordítva: ha az egyenlőség feltételei nem teljesülhetnek egyszerre, akkor a becslés nem éles.</p>
+
+<h2>Becslési eszközök</h2>
+<p>A felső becslés szinte mindig egy <em>számolás</em>: valamit kétféleképpen számolunk meg, vagy skatulyákba osztunk, vagy súlyokat osztunk szét. Három eszközt nézünk meg részletesen. Az elsőt, a <strong>felosztást skatulyákra</strong>, a királyoknál már láttuk: a konfiguráció elemeit (a királyokat) olyan csoportokba osztjuk, amelyek mindegyikébe csak kevés elem kerülhet. Minimumfeladatnál ennek a párja a <strong>tanúhalmaz</strong>: olyan pontokat (mezőket, elemeket) keresünk, amelyek közül egyetlen „eszköz” legfeljebb egyet tud ellátni – ekkor legalább annyi eszköz kell, ahány tanú van. Ezt a módszert a „Hibás becslés” szakaszban fogjuk használni.</p>
+
+<h3>Kettős leszámlálás</h3>
+<p>Ha a feltétel <em>párokról</em> szól („bármely két … legfeljebb egy közös …”), akkor gyakran az a jó stratégia, hogy megszámoljuk a feltételben szereplő párokat. Egyszer a feltétel ad rájuk felső korlátot, másszor az egyes objektumok hozzájárulását alulról becsüljük meg (ehhez sokszor a négyzetes és a számtani közép közötti egyenlőtlenség kell, amely a Cauchy–Schwarz-egyenlőtlenség speciális esete). A két becslés összevetése adja a korlátot.</p>
+
+<div class="box example" data-title="kilenc diák, három válaszlehetőség (a Kína 1992 feladat kisebb változata)">
+  <p><strong>Feladat.</strong> Egy teszten minden kérdésre az $A$, $B$, $C$ válaszok egyikét kell megjelölni. A tesztet $9$ diák írta meg, mindegyikük minden kérdésre pontosan egy választ jelölt meg. Kiderült, hogy bármely két diák legfeljebb egy kérdésre adott azonos választ. Legfeljebb hány kérdésből állhatott a teszt?</p>
+  <p><strong>Válasz:</strong> $4$.</p>
+  <p><strong>Mit számoljunk?</strong> A feltétel diákpárokról és kérdésekről szól, ezért a megfelelő halmaz az <em>egyező</em> $(\text{diákpár};\,\text{kérdés})$ párok halmaza: azok, amelyekben a két diák az adott kérdésre ugyanazt válaszolta. Jelöljük a kérdések számát $N$-nel, az egyező párok számát $X$-szel.</p>
+  <p><strong>Felső becslés diákpáronként.</strong> $\binom{9}{2} = 36$ diákpár van, és mindegyik legfeljebb egy kérdésnél egyezik, ezért $X \le 36$.</p>
+  <p><strong>Alsó becslés kérdésenként.</strong> Egy adott kérdésre $a$ diák válaszolt $A$-t, $b$ diák $B$-t, $c$ diák $C$-t, ahol $a + b + c = 9$. Ennél a kérdésnél az egyező diákpárok száma
+  $$\begin{aligned}&\binom a2 + \binom b2 + \binom c2 ={}\\ &\quad\frac{a^2 + b^2 + c^2 - (a + b + c)}{2}.\end{aligned}$$
+  A négyzetes és a számtani közép közötti egyenlőtlenség (vagy a Cauchy–Schwarz-egyenlőtlenség) szerint $a^2 + b^2 + c^2 \ge \frac{(a+b+c)^2}{3} = 27$, így egy kérdésnél legalább $\frac{27 - 9}{2} = 9$ egyező pár van. Tehát $X \ge 9N$.</p>
+  <p><strong>Összevetés.</strong> $9N \le X \le 36$, azaz $N \le 4$.</p>
+  <p><strong>Hogyan jöhetünk rá a példára?</strong> Ha $N = 4$, akkor mindkét becslésben egyenlőség áll: minden kérdésre mindhárom választ pontosan $3$ diák adta, és <em>bármely</em> két diák pontosan egy kérdésnél egyezik. Rendezzük a diákokat egy $3 \times 3$-as táblázatba úgy, hogy az első kérdésre adott válasz a sort, a második kérdésre adott válasz az oszlopot adja meg. Két diák pontosan akkor egyezik az első két kérdés valamelyikén, ha egy sorban vagy egy oszlopban ülnek. A harmadik és a negyedik kérdésnek tehát olyan $3$–$3$–$3$-as csoportokat kell adnia, amelyek minden sort és minden oszlopot pontosan egy diákban metszenek: ezek a táblázat (körbefutó) „átlói”. Számokkal: ha a sor indexe $x$, az oszlopé $y$ (mindkettő $0$, $1$ vagy $2$), akkor az $x + y$, illetve az $x + 2y$ szám $3$-as maradéka szerint csoportosítunk.</p>
+  <p><strong>Konstrukció.</strong> Jelöljük a diákokat $(x;\,y)$ párokkal, ahol $x, y \in \{0, 1, 2\}$ (ez $9$ diák). A négy kérdésre adott válasz $A$, $B$ vagy $C$ aszerint, hogy az alábbi szám $3$-as maradéka $0$, $1$ vagy $2$:
+  $$\begin{aligned}&\text{1. kérdés: } x, &&\text{2. kérdés: } y,\\ &\text{3. kérdés: } x + y, &&\text{4. kérdés: } x + 2y.\end{aligned}$$
+  Megmutatjuk, hogy két különböző diák, $(x;\,y)$ és $(x';\,y')$, legfeljebb egy kérdésnél egyezik. Legyen $u = x - x'$ és $v = y - y'$; ezek $-2$ és $2$ közé eső egészek, nem mindkettő $0$. Két szám $3$-as maradéka pontosan akkor egyenlő, ha a különbségük osztható $3$-mal, tehát az egyes kérdéseknél az egyezés feltétele rendre $3 \mid u$, $3 \mid v$, $3 \mid u + v$, $3 \mid u + 2v$. Ha ezek közül kettő teljesülne, akkor:</p>
+  <ul>
+    <li>az 1. és a 2. együtt: $u = v = 0$;</li>
+    <li>az 1. és a 3. vagy a 2. és a 3.: ekkor $3 \mid u$ és $3 \mid v$ is igaz (a különbségből), tehát $u = v = 0$;</li>
+    <li>az 1. és a 4.: $3 \mid 2v$, és mivel a $3$ prím, de nem osztója a $2$-nek, $3 \mid v$; így $u = v = 0$; a 2. és a 4. ugyanígy;</li>
+    <li>a 3. és a 4.: a különbségük $v$, tehát $3 \mid v$, majd $3 \mid u$.</li>
+  </ul>
+  <p>Mivel $|u|, |v| \le 2$, a $3 \mid u$ csak $u = 0$ esetén lehet; tehát minden esetben $(x;\,y) = (x';\,y')$, ellentmondás. A teszt tehát állhat $4$ kérdésből.</p>
+</div>
+
+<table class="compact">
+  <thead><tr><th>diák</th><th>$1$</th><th>$2$</th><th>$3$</th><th>$4$</th><th>$5$</th><th>$6$</th><th>$7$</th><th>$8$</th><th>$9$</th></tr></thead>
+  <tbody>
+    <tr><th>$(x;\,y)$</th><td>$00$</td><td>$01$</td><td>$02$</td><td>$10$</td><td>$11$</td><td>$12$</td><td>$20$</td><td>$21$</td><td>$22$</td></tr>
+    <tr><th>1. kérdés</th><td>A</td><td>A</td><td>A</td><td>B</td><td>B</td><td>B</td><td>C</td><td>C</td><td>C</td></tr>
+    <tr><th>2. kérdés</th><td>A</td><td>B</td><td>C</td><td>A</td><td>B</td><td>C</td><td>A</td><td>B</td><td>C</td></tr>
+    <tr><th>3. kérdés</th><td>A</td><td>B</td><td>C</td><td>B</td><td>C</td><td>A</td><td>C</td><td>A</td><td>B</td></tr>
+    <tr><th>4. kérdés</th><td>A</td><td>C</td><td>B</td><td>B</td><td>A</td><td>C</td><td>C</td><td>B</td><td>A</td></tr>
+  </tbody>
+</table>
+<p>A táblázatból közvetlenül is ellenőrizhető, hogy bármely két oszlop pontosan egy sorban egyezik. Ez a konstrukció a <em>moduláris minta</em> tipikus példája: a „szabálytalannak” tűnő táblázatot egy egyszerű, maradékokkal megadott szabály írja le, és a helyességét is a maradékok számtana bizonyítja.</p>
+
+<details class="more"><summary>Kitekintés: tizenhat diák, négy válasz (Kína, 1992)</summary>
+  <p>Az 1992-es kínai matematikai olimpia feladata ugyanez volt $16$ diákkal és kérdésenként $4$ válaszlehetőséggel. A fenti számolás ott $\binom{16}{2} = 120$ párt és kérdésenként legalább $4\binom42 = 24$ egyező párt ad, tehát legfeljebb $5$ kérdés lehet – és ez el is érhető. A példához azonban nem elég a $4$-es maradékokkal számolni (a $4$ nem prím, így a fenti „$3 \mid 2v \Rightarrow 3 \mid v$” lépés megfelelője nem működik); egy négyelemű, a maradékok összeadásához és szorzásához hasonlóan viselkedő „számrendszer” kell hozzá. A $p^2$ diák, $p$ válasz esetet, ahol $p$ prím, a feladatok között bebizonyíthatod. Érdekesség: $36$ diák és $6$ válasz esetén a becslés $7$ kérdést engedne, de ennyi nem érhető el – ez a híres „$36$ tiszt” problémájával függ össze, és a bizonyítása nehéz (Tarry, 1900).</p>
+</details>
+
+<h3>Súlyozás</h3>
+<p>A skatulya-elv és a kettős leszámlálás egyenrangú elemekkel dolgozik: minden király, minden pár egyet ér. Gyakran azonban az objektumok <em>egyenlőtlenül</em> „foglalnak helyet”: egy rövid szó több hosszú szó elől veszi el a helyet, mint egy hosszú; egy nagy halmaz több párt fed le, mint egy kicsi. Ilyenkor minden objektum <strong>súlyt</strong> kap, amely azt méri, mekkora részt foglal el a rendelkezésre álló „helyből”. Ha minden objektum összsúlya ismert (például $1$), és a teljes súly egy másik csoportosításban felülről becsülhető, megkapjuk a korlátot.</p>
+
+<div class="box def" data-title="prefixmentes kód">
+  <p>Egy <strong>kód</strong> pontokból és vonásokból álló véges sorozatok (<strong>kódszavak</strong>) véges halmaza. A kód <strong>prefixmentes</strong>, ha egyik kódszó sem kezdőszelete egy másiknak (például a $\bullet\,\text{–}$ és a $\bullet\,\text{–}\,\text{–}\,\bullet$ nem lehet egyszerre kódszó). Az ilyen kód előnye, hogy a kódszavakat elválasztójel nélkül egymás után írva is egyértelműen visszafejthető az üzenet.</p>
+</div>
+
+<div class="box thm" data-title="Kraft-egyenlőtlenség">
+  <p>Ha egy prefixmentes kód kódszavainak hossza $\ell_1, \ell_2, \ldots, \ell_m$, akkor
+  $$2^{-\ell_1} + 2^{-\ell_2} + \dots + 2^{-\ell_m} \le 1.$$</p>
+</div>
+<div class="box proof">
+  <p>Legyen $L$ a leghosszabb kódszó hossza, és tekintsük az összes, pontosan $L$ hosszú pont–vonás sorozatot; ezek száma $2^L$. Egy $\ell$ hosszú $w$ kódszó <em>folytatásai</em> azok az $L$ hosszú sorozatok, amelyeknek $w$ a kezdőszelete; ezek száma $2^{L - \ell}$, hiszen a maradék $L - \ell$ jel szabadon választható. Két különböző kódszó folytatásai nem eshetnek egybe: ha egy sorozatnak $w$ és $w'$ is kezdőszelete, akkor a rövidebbik kezdőszelete a hosszabbiknak, ami a prefixmentesség miatt kizárt. Így a folytatáshalmazok diszjunktak, és együtt legfeljebb $2^L$ elemük van:
+  $$2^{L - \ell_1} + 2^{L - \ell_2} + \dots + 2^{L - \ell_m} \le 2^L.$$
+  $2^L$-nel osztva kapjuk az állítást.</p>
+</div>
+<p>A $2^{-\ell}$ szám tehát éppen a kódszó súlya: az $L$ hosszú sorozatoknak az a hányada, amelyet „lefoglal”. Egy hosszú kódszó kevés helyet foglal, egy rövid sokat – egy $1$ hosszú kódszó az összes sorozat felét. Ezért például egy prefixmentes kódban nem lehet egy $1$ hosszú, két $2$ hosszú és három $3$ hosszú szó: $\frac12 + \frac24 + \frac38 = \frac{11}{8} \gt 1$. Az egyenlőtlenség éles: a $2^L$ darab $L$ hosszú sorozat együtt prefixmentes kód, amelyre az összeg pontosan $1$.</p>
+
+<p>A súlyozás igazi ereje akkor látszik, ha <em>két különböző</em> súlyozást hasonlítunk össze. A következő tétel bizonyítása ennek iskolapéldája.</p>
+
+<div class="box thm" data-title="de Bruijn–Erdős-tétel, 1948">
+  <p>Legyen $H$ egy $n \ge 3$ elemű halmaz, amelynek elemeit <em>pontoknak</em> hívjuk, és legyenek $E_1, E_2, \ldots, E_m$ a $H$ részhalmazai, amelyeket <em>egyeneseknek</em> hívunk, a következő tulajdonságokkal:</p>
+  <ol>
+    <li>minden egyenes legalább $2$ pontot tartalmaz;</li>
+    <li>bármely két különböző pont pontosan egy egyenesen van rajta;</li>
+    <li>egyik egyenes sem tartalmazza az összes pontot.</li>
+  </ol>
+  <p>Ekkor $m \ge n$, vagyis legalább annyi egyenes van, ahány pont.</p>
+</div>
+<p>A tétel síkbeli pontokra és valódi egyenesekre is alkalmazható: ha $n$ pont nincs egy egyenesen, akkor legalább $n$ különböző egyenest határoznak meg. Ezt a geometriai alakot az <a href="../6/6-kombinatorika-06.html">extremális elvről szóló leckében</a> a Sylvester–Gallai-tételből vezethetted le; most viszont semmilyen geometria nem áll rendelkezésünkre, csak a három kombinatorikus feltétel.</p>
+
+<div class="box proof">
+  <p>Jelölje $r_p$ a $p$ ponton átmenő egyenesek számát, $|E|$ pedig az $E$ egyenes pontjainak számát. Két egyszerű észrevétellel kezdünk.</p>
+  <p><strong>(a) Ha $p \notin E$, akkor $r_p \ge |E|$.</strong> Minden $q \in E$ ponthoz a (2) feltétel szerint pontosan egy egyenes megy át $p$-n és $q$-n. Két különböző $q, q' \in E$ ponthoz tartozó egyenes különböző: ha egybeesnének, ez az egyenes tartalmazná $q$-t és $q'$-t, így a (2) miatt $E$ volna, de $p \notin E$. Tehát $p$-n legalább $|E|$ egyenes megy át.</p>
+  <p><strong>(b) Minden $p$ pontra $r_p \lt m$</strong>, azaz van $p$-t nem tartalmazó egyenes. Tegyük fel, hogy $p$ minden egyenesen rajta van. Legyen $q \ne p$ egy pont és $E$ a $pq$ egyenes. A (3) miatt van olyan $s$ pont, amely nincs $E$-n. A $qs$ egyenes is átmegy $p$-n (mert minden egyenes átmegy rajta), így tartalmazza $p$-t és $q$-t, tehát a (2) miatt az $E$ egyenes – de akkor $s \in E$, ellentmondás.</p>
+  <p><strong>A súlyozás.</strong> Tegyük fel indirekt, hogy $m \lt n$. Tekintsük a <em>nem illeszkedő</em> $(p;\,E)$ párokat, amelyekben $p \notin E$; a (3) miatt van ilyen pár. Kétféle súlyt adunk nekik. Egy rögzített $p$ ponthoz $m - r_p \ge 1$ nem illeszkedő pár tartozik, egy rögzített $E$ egyeneshez pedig $n - |E| \ge 1$. Ezért ha a $(p;\,E)$ pár súlya $\frac{1}{n(m - r_p)}$, akkor pontonként összegezve minden pont összesen $\frac1n$ súlyt ad; ha pedig a súly $\frac{1}{m(n - |E|)}$, akkor egyenesenként összegezve minden egyenes összesen $\frac1m$ súlyt ad. Így
+  $$\begin{aligned}\sum_{p \notin E} \frac{1}{n(m - r_p)} &= n \cdot \frac1n = 1,\\ \sum_{p \notin E} \frac{1}{m(n - |E|)} &= m \cdot \frac1m = 1,\end{aligned}$$
+  ahol mindkét összeg az összes nem illeszkedő párra fut.</p>
+  <p><strong>Tagonkénti összehasonlítás.</strong> Legyen $p \notin E$. Az (a) szerint $m - r_p \le m - |E|$, továbbá $m \lt n$ és $|E| \ge 1$ miatt $m|E| \lt n|E|$, vagyis $nm - n|E| \lt nm - m|E|$. Így
+  $$n(m - r_p) \le n(m - |E|) \lt m(n - |E|),$$
+  tehát minden nem illeszkedő párra $\frac{1}{n(m - r_p)} \gt \frac{1}{m(n - |E|)}$. Mivel legalább egy tag van, az első összeg szigorúan nagyobb a másodiknál: $1 \gt 1$. Ellentmondás, tehát $m \ge n$.</p>
+</div>
+
+<p>A becslés éles, és ráadásul kétféle, egymáshoz egyáltalán nem hasonló extremális konfiguráció is van. Az egyik a <strong>majdnem-sugársor</strong>: $n - 1$ pont egy egyenesen, és egy további $P$ pont, amelyet a többivel egy-egy kétpontú egyenes köt össze; ez $1 + (n - 1) = n$ egyenes. A másik a <strong>Fano-sík</strong>: $7$ pont és $7$ háromelemű egyenes, bármely két egyenesnek pontosan egy közös pontja van. (A Fano-síkot nem lehet valódi egyenesekkel lerajzolni: az ábrán az egyik „egyenes” kör.)</p>
+
+<figure class="svg">
+  <svg viewBox="0 0 520 250" role="img" aria-label="Bal oldalon majdnem-sugársor: 5 pont egy egyenesen és egy pont azon kívül, 6 egyenes; jobb oldalon a Fano-sík 7 ponttal és 7 egyenessel"><g stroke="var(--blue)" stroke-width="2"><line x1="22" y1="200" x2="238" y2="200" stroke="var(--red)" stroke-width="2.5"/><line x1="130" y1="45" x2="29.2" y2="218.6"/><line x1="130" y1="45" x2="79.6" y2="218.6"/><line x1="130" y1="45" x2="130" y2="218.6"/><line x1="130" y1="45" x2="180.4" y2="218.6"/><line x1="130" y1="45" x2="230.8" y2="218.6"/></g><g fill="currentColor"><circle cx="40" cy="200" r="5.5"/><circle cx="85" cy="200" r="5.5"/><circle cx="130" cy="200" r="5.5"/><circle cx="175" cy="200" r="5.5"/><circle cx="220" cy="200" r="5.5"/><circle cx="130" cy="45" r="5.5"/></g><text x="142" y="39" font-size="18" font-style="italic" fill="currentColor">P</text><g stroke="var(--green)" stroke-width="2" fill="none"><polygon points="310,205 490,205 400,49.12"/><line x1="400" y1="49.12" x2="400" y2="205"/><line x1="310" y1="205" x2="445" y2="127.06"/><line x1="490" y1="205" x2="355" y2="127.06"/><circle cx="400" cy="153.04" r="51.96"/></g><g fill="currentColor"><circle cx="310" cy="205" r="5.5"/><circle cx="490" cy="205" r="5.5"/><circle cx="400" cy="49.12" r="5.5"/><circle cx="400" cy="205" r="5.5"/><circle cx="355" cy="127.06" r="5.5"/><circle cx="445" cy="127.06" r="5.5"/><circle cx="400" cy="153.04" r="5.5"/></g><g font-size="18" fill="currentColor" text-anchor="middle"><text x="130" y="238">6 pont, 6 egyenes</text><text x="400" y="238">Fano-sík: 7 pont, 7 egyenes</text></g></svg>
+  <figcaption>A de Bruijn–Erdős-tétel két különböző extremális konfigurációja. Balra a majdnem-sugársor ($n = 6$): a piros egyenesen $5$ pont van, a kékek kétpontúak. Jobbra a Fano-sík: a háromszög $3$ oldala, $3$ súlyvonala és a beírt kör a $7$ háromelemű „egyenes”.</figcaption>
+</figure>
+
+<div class="box method" data-title="mikor gondoljunk súlyozásra?">
+  <ul>
+    <li>Ha a skatulya-elv azért nem működik, mert a skatulyák vagy a tárgyak <em>különböző méretűek</em>. A súly legyen „egy per méret”: $\frac{1}{|E|}$, $2^{-\ell}$, $\frac{1}{\text{fokszám}}$.</li>
+    <li>Ha két mennyiséget kell összehasonlítani ($m$ és $n$), és van egy tagonkénti egyenlőtlenség (itt: $r_p \ge |E|$). Ekkor keressünk olyan súlyokat, amelyekkel mindkét mennyiség <em>ugyanannak</em> a halmaznak a teljes súlya lesz.</li>
+    <li>A súlyokat úgy válasszuk, hogy egy-egy objektum összsúlya egyszerű legyen ($1$ vagy $\frac1n$): ekkor a teljes súly kiszámolható, és csak a tagonkénti összehasonlítás marad.</li>
+  </ul>
+</div>
+
+<h2>Konstrukciós ötletek</h2>
+<p>A konstrukcióhoz nincs recept, de vannak minták, amelyek újra meg újra beválnak. A legfontosabb tanács: <strong>a becslés egyenlőségi esete megmondja, hogyan kell kinéznie a példának.</strong> A kilenc diáknál az egyenlőség azt követelte, hogy minden kérdés $3$–$3$–$3$ arányban ossza szét a diákokat, és bármely két diák pontosan egyszer egyezzen – ebből szinte kiolvasható volt a $3 \times 3$-as táblázat.</p>
+
+<div class="box method" data-title="konstrukciós minták">
+  <ul>
+    <li><strong>Szimmetria.</strong> Ha a becslés egy átlagolásból jön, az egyenlőséghez minden részletnek egyformának kell lennie: egyenlő számok, egyenlő csoportméretek, ciklikusan forgatott elrendezés. Az első próbálkozás legyen a „legszimmetrikusabb” jelölt.</li>
+    <li><strong>Moduláris minta.</strong> Rácsokon és számhalmazokon sokszor egy maradékokkal megadott szabály a jó: „a $3$-mal osztva $1$ maradékot adó számok”, „$x + 2y$ maradéka”, „minden második oszlop”. A helyesség bizonyítása ekkor a maradékok számtana.</li>
+    <li><strong>Rekurzív építés.</strong> Kisebb jó konstrukciókból nagyobbat rakunk össze (eltolt másolatok, blokkok), vagy egy nagyobbat vágunk vissza (egy sor és egy oszlop elhagyásával). Ilyenkor indukcióval bizonyítunk.</li>
+    <li><strong>Kis esetekből.</strong> A kis esetek extremális példáit egymás mellé téve gyakran látszik a minta (lásd a következő szakaszt).</li>
+  </ul>
+</div>
+
+<p>A következő olimpiai feladatban a konstrukció mindhárom ötletet felhasználja: egy blokkos, „maradékos” elrendezést építünk, majd visszavágással tetszőleges méretre igazítjuk.</p>
+
+<div class="box example" data-title="békés bástyák (IMO 2014/2)">
+  <p><strong>Feladat.</strong> Legyen $n \ge 2$ egész. Egy $n \times n$-es táblán $n$ bástya <strong>békés elrendezés</strong>, ha minden sorban és minden oszlopban pontosan egy bástya áll. Határozzuk meg a legnagyobb olyan $k$ pozitív egészt, amelyre igaz: minden békés elrendezésben van olyan $k \times k$-as négyzet (a tábla $k^2$ mezőjéből álló, a táblán belüli négyzet), amelynek egyik mezőjén sincs bástya.</p>
+  <p><strong>Válasz:</strong> $k = \floor{\sqrt{n - 1}}$.</p>
+  <p><strong>Kis esetek.</strong> $1 \times 1$-es üres négyzet mindig van ($n \ge 2$ esetén van üres mező). $n = 2, 3, 4$ esetén kézzel találunk olyan elrendezést, amelyben nincs üres $2 \times 2$-es négyzet: $n = 4$-re például a bástyák a $(1;\,1)$, $(2;\,3)$, $(3;\,2)$, $(4;\,4)$ mezőkön (sor; oszlop) – érdemes lerajzolni. $n = 5$-re viszont ez nem sikerül, és rövid esetvizsgálattal be is látható, hogy ott már mindig van üres $2 \times 2$-es. Az üres $1 \times 1$-es tehát $n = 2 = 1^2 + 1$-től, az üres $2 \times 2$-es $n = 5 = 2^2 + 1$-től garantált. Ez sejteti, hogy üres $k \times k$-as négyzet pontosan akkor garantált, ha $n \ge k^2 + 1$, azaz ha $k \le \sqrt{n - 1}$. (A következő küszöböt, $n = 10$-et kézzel már nem érdemes keresni – azt a bizonyítás igazolja.)</p>
+  <p><strong>Monotonitás.</strong> Ha egy elrendezésben van üres $k \times k$-as négyzet, akkor üres $(k-1) \times (k-1)$-es is van benne. Elég tehát belátni: (A) ha $n \ge k^2 + 1$, akkor minden békés elrendezésben van üres $k \times k$-as négyzet; (B) ha $n \le k^2$, akkor van olyan békés elrendezés, amelyben nincs üres $k \times k$-as. A $k = \floor{\sqrt{n-1}}$-re (A) teljesül, a $k + 1$-re pedig $n - 1 \lt (k+1)^2$, azaz $n \le (k + 1)^2$ miatt (B).</p>
+  <p><strong>(A) A becslés.</strong> Legyen $n \ge k^2 + 1$, és nézzük az első oszlop bástyáját; legyen ez az $r$-edik sorban. Válasszunk $k$ egymás utáni sort, amelyek között ott van az $r$-edik (ez lehetséges, mert $n \ge k$). Ebben a $k$ soros csíkban pontosan $k$ bástya van (soronként egy), és egyikük az első oszlopban áll. A többi $k - 1$ bástya a $2, 3, \ldots, n$ oszlopok közül $k - 1$ oszlopot foglal el. Ezeket elhagyva a maradék oszlopok legfeljebb $k$ darab, egymás utáni oszlopokból álló blokkra esnek szét, és összesen legalább
+  $$(n - 1) - (k - 1) = n - k \ge k^2 - k + 1$$
+  oszlopot tartalmaznak. Ha minden blokk legfeljebb $k - 1$ oszlopból állna, összesen legfeljebb $k(k - 1) = k^2 - k$ oszlop volna – ez kevesebb. Tehát van egy legalább $k$ egymás utáni oszlopból álló blokk, és ennek $k$ oszlopa a csík $k$ sorával egy üres $k \times k$-as négyzetet alkot (a csík bástyái mind más oszlopokban vannak).</p>
+  <p><strong>(B) A konstrukció $n = k^2$-re.</strong> Számozzuk a sorokat és az oszlopokat $0$-tól $k^2 - 1$-ig. Minden $0 \le i, j \le k - 1$ párra tegyünk bástyát az $ik + j$ sorszámú sor és a $jk + i$ sorszámú oszlop kereszteződésébe. Az $(i;\,j) \mapsto ik + j$ hozzárendelés a $k^2$ pár és a $0, \ldots, k^2 - 1$ számok között kölcsönösen egyértelmű (maradékos osztás $k$-val), ugyanígy a $(i;\,j) \mapsto jk + i$ is, tehát minden sorban és oszlopban pontosan egy bástya áll. Szemléletesen: a tábla $k \times k$ darab $k \times k$-as blokkra oszlik, és az $i$-edik blokksor $j$-edik blokkjában a bástya a blokk $j$-edik sorában és $i$-edik oszlopában áll.</p>
+  <p>Vegyünk $k$ egymás utáni sort, az elsőt $ak + s$ alakban felírva ($0 \le s \le k - 1$). E sorok között minden $j$ maradékból pontosan egy van: a $j \ge s$ maradékú az $ak + j$, a $j \lt s$ maradékú az $(a+1)k + j$ sor. A bennük álló bástyák oszlopai rendre $jk + a$ (ha $j \ge s$) és $jk + a + 1$ (ha $j \lt s$). Növekvő sorrendben két szomszédos ilyen oszlop különbsége $k$ vagy $k - 1$, tehát közöttük legfeljebb $k - 1$ üres oszlop van. A legkisebb oszlopindex legfeljebb $k - 1$ (ha $s \gt 0$, akkor az utolsó sornak is a táblán kell lennie, így $a \le k - 2$), a legnagyobb pedig legalább $(k - 1)k = k^2 - k$. Így bármely $k$ egymás utáni oszlop közül legalább egyben áll a csík egyik bástyája: a $k$ soros csík bármely $k \times k$-as négyzetében van bástya.</p>
+  <p><strong>(B) Visszavágás $n \lt k^2$-re.</strong> Tegyük fel, hogy egy $N \times N$-es ($N \gt k$) békés elrendezésben nincs üres $k \times k$-as négyzet. Hagyjuk el az utolsó oszlopot, és annak a bástyának a sorát, amely ebben az oszlopban áll. A maradék $(N-1) \times (N-1)$-es tábla elrendezése békés. Ha volna benne egy üres $k \times k$-as $Q$ négyzet, akkor $Q$ sorai az eredeti táblán vagy $k$ egymás utáni sort adnak – ekkor $Q$ az eredeti táblán is üres $k \times k$-as négyzet –, vagy $k + 1$ egymás utáni sort, amelyek egyik közbülső sora az elhagyott sor. Utóbbi esetben az eredeti tábla $(k+1) \times k$-as téglalapja üres, hiszen az elhagyott sor bástyája az utolsó oszlopban van, $Q$ oszlopai között pedig az nem szerepel. Mindkét esetben ellentmondásra jutunk. A $k^2 \times k^2$-es konstrukcióból így lépésenként minden $k \le n \le k^2$ méretre kapunk jó elrendezést; ha pedig $n \lt k$, akkor $k \times k$-as négyzet el sem fér a táblán.</p>
+</div>
+
+<figure class="svg small">
+  <svg viewBox="0 0 260 290" role="img" aria-label="10×10-es tábla 10 békés bástyával; a második–negyedik sor alkotta csíkban az első oszlop bástyája és még két bástya van, a közöttük maradt négy egymás utáni szabad oszlopban üres 3×3-as négyzet található"><rect x="20" y="42" width="220" height="66" fill="var(--def-soft)"/><rect x="42" y="42" width="88" height="66" fill="var(--green)" fill-opacity="0.22"/><g stroke="currentColor" fill="none"><line x1="20" y1="20" x2="20" y2="240" stroke-width="2"/><line x1="20" y1="20" x2="240" y2="20" stroke-width="2"/><line x1="42" y1="20" x2="42" y2="240" stroke-width="0.6" stroke-opacity="0.45"/><line x1="20" y1="42" x2="240" y2="42" stroke-width="0.6" stroke-opacity="0.45"/><line x1="64" y1="20" x2="64" y2="240" stroke-width="0.6" stroke-opacity="0.45"/><line x1="20" y1="64" x2="240" y2="64" stroke-width="0.6" stroke-opacity="0.45"/><line x1="86" y1="20" x2="86" y2="240" stroke-width="0.6" stroke-opacity="0.45"/><line x1="20" y1="86" x2="240" y2="86" stroke-width="0.6" stroke-opacity="0.45"/><line x1="108" y1="20" x2="108" y2="240" stroke-width="0.6" stroke-opacity="0.45"/><line x1="20" y1="108" x2="240" y2="108" stroke-width="0.6" stroke-opacity="0.45"/><line x1="130" y1="20" x2="130" y2="240" stroke-width="0.6" stroke-opacity="0.45"/><line x1="20" y1="130" x2="240" y2="130" stroke-width="0.6" stroke-opacity="0.45"/><line x1="152" y1="20" x2="152" y2="240" stroke-width="0.6" stroke-opacity="0.45"/><line x1="20" y1="152" x2="240" y2="152" stroke-width="0.6" stroke-opacity="0.45"/><line x1="174" y1="20" x2="174" y2="240" stroke-width="0.6" stroke-opacity="0.45"/><line x1="20" y1="174" x2="240" y2="174" stroke-width="0.6" stroke-opacity="0.45"/><line x1="196" y1="20" x2="196" y2="240" stroke-width="0.6" stroke-opacity="0.45"/><line x1="20" y1="196" x2="240" y2="196" stroke-width="0.6" stroke-opacity="0.45"/><line x1="218" y1="20" x2="218" y2="240" stroke-width="0.6" stroke-opacity="0.45"/><line x1="20" y1="218" x2="240" y2="218" stroke-width="0.6" stroke-opacity="0.45"/><line x1="240" y1="20" x2="240" y2="240" stroke-width="2"/><line x1="20" y1="240" x2="240" y2="240" stroke-width="2"/></g><rect x="43.5" y="43.5" width="63" height="63" fill="none" stroke="var(--green)" stroke-width="3.5"/><rect x="20" y="42" width="220" height="66" fill="none" stroke="var(--def)" stroke-width="2.5"/><circle cx="97" cy="31" r="7" fill="currentColor"/><circle cx="185" cy="53" r="7" fill="var(--red)"/><circle cx="31" cy="75" r="7" fill="var(--red)"/><circle cx="141" cy="97" r="7" fill="var(--red)"/><circle cx="229" cy="119" r="7" fill="currentColor"/><circle cx="53" cy="141" r="7" fill="currentColor"/><circle cx="207" cy="163" r="7" fill="currentColor"/><circle cx="75" cy="185" r="7" fill="currentColor"/><circle cx="163" cy="207" r="7" fill="currentColor"/><circle cx="119" cy="229" r="7" fill="currentColor"/><g font-size="15" text-anchor="middle"><text x="130" y="264" fill="var(--red)">piros: a 3 soros csík 3 bástyája</text><text x="130" y="284" fill="var(--green)">zöld: 4 szabad, egymás utáni oszlop</text></g></svg>
+  <figcaption>A becslés ($n = 10$, $k = 3$): az első oszlop bástyáját tartalmazó $3$ soros csíkban a másik két bástya csak két oszlopot „zár le”, a maradék $9 - 2 = 7$ oszlop legfeljebb $3$ blokkra esik, így van köztük legalább $3$ egymás utáni. Itt a $2$–$5$. oszlop szabad, benne egy üres $3 \times 3$-as négyzet.</figcaption>
+</figure>
+
+<figure class="geo" data-bbox="-0.3,9.35,9.3,-2.85" data-hint="Húzd a kék pontot (az ablak bal felső sarka)! Az m csúszka a tábla méretét (n = m²), a w csúszka az ablak méretét állítja; a gomb üres ablakot keres.">
+  <script type="text/geo">
+    const fs = b.canvasWidth < 450 ? 12 : 14;
+    const T = {fixed: true, highlight: false};
+    const S = 9;
+    const sm = b.create('slider', [[0.3, -0.75], [3.3, -0.75], [2, 3, 4]], {name: 'm', snapWidth: 1, precision: 0});
+    const sw = b.create('slider', [[0.3, -1.55], [3.3, -1.55], [1, 3, 5]], {name: 'w', snapWidth: 1, precision: 0});
+    const M = () => Math.round(sm.Value());
+    const N = () => M() * M();
+    const H = () => S / N();
+    const W = () => Math.min(Math.round(sw.Value()), N());
+    const colOf = r => { const m = M(), i = Math.floor(r / m), j = r % m; return j * m + i; };
+    const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+    let msg = '';
+    const Q = b.create('point', [0, S], {name: '', withLabel: false, size: 6, color: C.blue, layer: 9});
+    const corner = () => {
+      const h = H(), lim = N() - W();
+      return [clamp(Math.round((S - Q.Y()) / h), 0, lim), clamp(Math.round(Q.X() / h), 0, lim)];
+    };
+    const snap = () => { const [a, c] = corner(), h = H(); Q.setPositionDirectly(JXG.COORDS_BY_USER, [c * h, S - a * h]); };
+    const inWin = r => { const [a, c] = corner(), w = W(), cc = colOf(r); return r >= a && r < a + w && cc >= c && cc < c + w; };
+    const count = () => { let k = 0; for (let r = 0; r < N(); r++) if (inWin(r)) k++; return k; };
+    Q.on('drag', () => { msg = ''; snap(); });
+    sm.on('drag', () => { msg = ''; snap(); b.update(); });
+    sw.on('drag', () => { msg = ''; snap(); b.update(); });
+    const thin = b.create('curve', [[0], [0]], Object.assign({strokeColor: C.muted, strokeWidth: 1}, T));
+    thin.updateDataArray = function () {
+      const n = N(), h = H(), X = [], Y = [];
+      for (let t = 0; t <= n; t++) { X.push(t * h, t * h, NaN, 0, S, NaN); Y.push(0, S, NaN, t * h, t * h, NaN); }
+      this.dataX = X; this.dataY = Y;
+    };
+    const thick = b.create('curve', [[0], [0]], Object.assign({strokeColor: C.fg, strokeWidth: 2}, T));
+    thick.updateDataArray = function () {
+      const n = N(), m = M(), h = H(), X = [], Y = [];
+      for (let t = 0; t <= n; t += m) { X.push(t * h, t * h, NaN, 0, S, NaN); Y.push(0, S, NaN, t * h, t * h, NaN); }
+      this.dataX = X; this.dataY = Y;
+    };
+    const win = b.create('curve', [[0], [0]], Object.assign({
+      strokeColor: () => count() ? C.orange : C.green, strokeWidth: 3,
+      fillColor: () => count() ? C.orange : C.green, fillOpacity: 0.25}, T));
+    win.updateDataArray = function () {
+      const [a, c] = corner(), h = H(), w = W();
+      const x0 = c * h, x1 = (c + w) * h, y0 = S - a * h, y1 = S - (a + w) * h;
+      this.dataX = [x0, x1, x1, x0, x0]; this.dataY = [y0, y0, y1, y1, y0];
+    };
+    for (let t = 0; t < 16; t++) {
+      b.create('point', [() => (colOf(t) + 0.5) * H(), () => S - (t + 0.5) * H()], Object.assign({
+        name: '', withLabel: false, layer: 8,
+        visible: () => t < N(),
+        size: () => N() === 4 ? 10 : (N() === 9 ? 7 : 5),
+        fillColor: () => inWin(t) ? C.red : C.fg,
+        strokeColor: () => inWin(t) ? C.red : C.fg}, T));
+    }
+    b.create('text', [0.3, -2.35, () => 'n = ' + N() + ', ablak: ' + W() + '×' + W() + ', benne ' + count() + ' bástya' + msg],
+      Object.assign({fontSize: fs, strokeColor: C.fg}, T));
+    const find = () => {
+      const n = N(), w = W(), h = H();
+      for (let a = 0; a + w <= n; a++) for (let c = 0; c + w <= n; c++) {
+        let e = true;
+        for (let r = a; r < a + w; r++) { const cc = colOf(r); if (cc >= c && cc < c + w) { e = false; break; } }
+        if (e) { msg = ''; Q.setPositionDirectly(JXG.COORDS_BY_USER, [c * h, S - a * h]); b.update(); return; }
+      }
+      msg = ' – üres ablak nincs!'; b.update();
+    };
+    const btn = b.create('button', [7.0, -1.15, 'Üres ablak keresése', find], {fixed: true, fontSize: fs, anchorX: 'middle', anchorY: 'middle'});
+    btn.rendNodeButton.className = 'btn';
+  </script>
+  <figcaption>Az IMO 2014/2 konstrukciója $n \times n$-es táblán, ahol $n = m^2$ ($m = 2, 3, 4$). A vastag vonalak az $m \times m$-es blokkokat jelölik; az $i$-edik blokksor $j$-edik blokkjában a bástya a blokk $j$-edik sorában és $i$-edik oszlopában áll. Állítsd az ablakot $w = m$ méretűre: akárhová húzod, mindig van benne bástya, és a gomb sem talál üreset. $w = m - 1$ esetén viszont van üres ablak.</figcaption>
+</figure>
+
+<div class="box note" data-title="miért éppen ez a konstrukció?">
+  <p>A becslés bizonyításában a csík első oszlopban álló bástyáján kívüli $k - 1$ bástya a $2$–$n$. oszlopokat legfeljebb $k$ blokkra vágja (általában $k$ bástya legfeljebb $k + 1$ rést hagy). Ahhoz, hogy ne maradjon $k$ széles rés, a bástyáknak egyenletesen, körülbelül $k$ oszloponként kell következniük – <em>minden</em> $k$ egymás utáni sorban. A blokkos elrendezés pontosan ezt valósítja meg: egy blokksoron belül lefelé haladva a bástyák blokkról blokkra lépnek jobbra. Az egyenlőségi eset itt is elárulta a példa szerkezetét.</p>
+</div>
+
+<div class="box example" data-title="rekurzív építés: halmaz számtani sorozat nélkül">
+  <p><strong>Feladat.</strong> Mutassunk az $\{1, 2, \ldots, N\}$ halmaznak minél nagyobb részhalmazát, amely nem tartalmaz háromtagú számtani sorozatot (azaz nincs benne $x \lt y \lt z$, amelyekre $x + z = 2y$)!</p>
+  <p><strong>Konstrukció.</strong> Legyen $S_1 = \{1, 2\}$, és $S_{k+1} = S_k \cup (S_k + 3^k)$, ahol $S_k + 3^k$ az $S_k$ elemeinek $3^k$-nal eltolt másolata. Így $S_2 = \{1, 2, 4, 5\}$, $S_3 = \{1, 2, 4, 5, 10, 11, 13, 14\}$. Indukcióval: $|S_k| = 2^k$, és $S_k \subseteq \{1, \ldots, h_k\}$, ahol $h_k = \frac{3^k + 1}{2}$ (a legnagyobb elem $h_{k+1} = h_k + 3^k$).</p>
+  <p><strong>Nincs háromtagú számtani sorozat.</strong> Indukció $k$ szerint; $S_1$-ben nincs. Legyen $A = S_k$ és $B = S_k + 3^k$. $A$ elemei legfeljebb $h_k$, $B$ elemei legalább $3^k + 1 = 2h_k$ nagyságúak, és egy halmazon belül két elem különbsége legfeljebb $h_k - 1$, míg egy $B$-beli és egy $A$-beli elem különbsége legalább $2h_k - h_k = h_k$. Legyen $x \lt y \lt z$ számtani sorozat $S_{k+1}$-ben, azaz $y - x = z - y$.</p>
+  <ul>
+    <li>Ha mindhárom $A$-ban vagy mindhárom $B$-ben van: az indukciós feltevés szerint (és mert az eltolás számtani sorozatot számtani sorozatba visz) ez lehetetlen.</li>
+    <li>Ha $x, y \in A$, $z \in B$: akkor $z - y \ge h_k \gt y - x$. Ha $x \in A$, $y, z \in B$: akkor $y - x \ge h_k \gt z - y$. Más eset nincs, mert $A$ minden eleme kisebb $B$ minden eleménél.</li>
+  </ul>
+  <p>Tehát például $\{1, \ldots, 41\}$-ben van $16$ elemű, számtani sorozatot nem tartalmazó részhalmaz.</p>
+  <p><strong>Tanulság.</strong> Ez a „rekurzív” konstrukció jó, és a $h_k = 5, 14, 41$ értékekre éppen a maximumot adja, de általában nem optimális: például $\{1, \ldots, 20\}$-ban csak $8$ elemet ad, holott $9$ is kiválasztható, nagy $N$-re pedig sokkal jobb konstrukciók ismertek. Itt a két fél nem találkozik: a pontos maximum általános $N$-re ismeretlen, a felső becslések kutatási szintű eredmények. A versenyfeladatokban szerencsére a becslés és a példa mindig összeér – ha nálad nem, akkor valamelyik fél javítható.</p>
+</div>
+
+<h2>Kis esetek, kísérletezés, sejtés</h2>
+<p>Mielőtt bármit bizonyítanánk, tudnunk kell, mit akarunk bizonyítani. A válasz megsejtéséhez nincs szükség számítógépre: a kis eseteket rendszeresen, kézzel végignézve gyakran nemcsak a számok, hanem az extremális konfigurációk <em>szerkezete</em> is kirajzolódik.</p>
+
+<div class="box method" data-title="kis esetek kézzel">
+  <ul>
+    <li><strong>Készíts táblázatot</strong> $n = 1, 2, 3, \ldots$ értékekre: a sejtett maximum és egy elérő példa. Ne csak a számot jegyezd fel, hanem a példát is!</li>
+    <li><strong>A felső korlátot kis esetben is bizonyítsd</strong> (esetszétválasztással), különben a táblázat hamis mintát mutathat.</li>
+    <li><strong>Keresd a példák közös szerkezetét:</strong> számtani sorozat? maradékosztály? blokkok? szimmetria? A jó példák általában „ugyanazok” különböző méretben.</li>
+    <li><strong>Figyeld meg, melyik feltétel aktív:</strong> a példák mely feltételeknek teljesülnek „épphogy”? Gyakran csak néhány tiltás számít igazán, és a becslést elég azokra építeni.</li>
+  </ul>
+</div>
+
+<div class="box example" data-title="összeg és különbség (klasszikus)">
+  <p><strong>Feladat.</strong> Legfeljebb hány számot választhatunk ki az $1, 2, \ldots, n$ számok közül úgy, hogy semelyik két kiválasztott szám összege ne legyen osztható a különbségükkel?</p>
+  <p><strong>Kis esetek.</strong> $n = 1, 2, 3$ esetén csak egy számot választhatunk: két szám, $a \lt b$ közül ha $b - a = 1$, az osztja az összeget; $\{1, 3\}$ esetén pedig $2 \mid 4$. $n = 4$-re az $\{1, 4\}$ jó ($3 \nmid 5$). Folytatva:</p>
+  <table class="compact">
+    <thead><tr><th>$n$</th><th>$1$–$3$</th><th>$4$–$6$</th><th>$7$–$9$</th><th>$10$–$12$</th></tr></thead>
+    <tbody>
+      <tr><th>maximum</th><td>$1$</td><td>$2$</td><td>$3$</td><td>$4$</td></tr>
+      <tr><th>egy példa</th><td>$\{1\}$</td><td>$\{1, 4\}$</td><td>$\{1, 4, 7\}$</td><td>$\{1, 4, 7, 10\}$</td></tr>
+    </tbody>
+  </table>
+  <p><strong>Sejtés:</strong> a maximum $\ceil{n/3}$, és a $3$-mal osztva $1$ maradékot adó számok jók.</p>
+  <p><strong>Melyik feltétel aktív?</strong> A példákban a szomszédos elemek különbsége pontosan $3$. Ez arra utal, hogy a $1$ és a $2$ különbség tiltott – és valóban: ha $b - a = 1$, az minden összeget oszt; ha $b - a = 2$, akkor $a$ és $b$ azonos paritású, így $a + b$ páros, tehát osztható $2$-vel.</p>
+  <p><strong>Becslés.</strong> A kiválasztott számok közül bármely kettő különbsége tehát legalább $3$. Osszuk az $1, \ldots, n$ számokat $\ceil{n/3}$ csoportba: $\{1, 2, 3\}$, $\{4, 5, 6\}$, … (az utolsó csoport lehet rövidebb). Egy csoport két eleme legfeljebb $2$-vel tér el, így minden csoportból legfeljebb egy számot választhatunk: legfeljebb $\ceil{n/3}$ szám.</p>
+  <p><strong>Konstrukció.</strong> Válasszuk ki a $3s + 1$ alakú számokat; ebből $\ceil{n/3}$ darab van $1$ és $n$ között. Két ilyen szám, $3s + 1$ és $3t + 1$ különbsége $3(t - s)$, osztható $3$-mal, az összegük $3(s + t) + 2$ viszont nem. Ha a különbség osztaná az összeget, akkor a $3$ is osztaná – ellentmondás.</p>
+  <p><strong>Tanulság.</strong> A becsléshez a sok tiltásból (minden olyan eset, amikor a különbség osztja az összeget) csak kettőt használtunk fel, a $d = 1$-et és a $d = 2$-t. Hogy éppen ezekre van szükség, azt a kis esetek mutatták meg.</p>
+</div>
+
+<h2>Hibás becslés: miért nem éles?</h2>
+<p>Gyakori helyzet: van egy szép, igaz becslésünk, de a konstrukció sehogy sem éri el. Ilyenkor két lehetőség van: vagy a példát nem találtuk még meg, vagy a becslés gyenge. Mielőtt órákat töltenénk a keresgéléssel, érdemes a becslést <em>kikérdezni</em>: mit követelne meg az egyenlőség?</p>
+
+<div class="box example" data-title="a táblát uraló királyok">
+  <p><strong>Feladat.</strong> Legalább hány királyt kell a $8 \times 8$-as táblára tenni ahhoz, hogy a tábla minden mezője vagy foglalt legyen, vagy legyen rajta álló király által támadott?</p>
+  <p><strong>Az első becslés.</strong> Egy király legfeljebb $9$ mezőt „lát” (a sajátját és a $8$ szomszédot), ezért $64$ mező ellátásához legalább $\ceil{64/9} = 8$ király kell. Próbálkozzunk $8$ királlyal! Nem megy. Miért nem?</p>
+  <p><strong>Az egyenlőség kikérdezése.</strong> Szemléletesen: $8$ király legfeljebb $72$ mezőt lát, tehát legfeljebb $8$ „pazarlás” engedhető meg (átfedés vagy táblán kívül eső mező). A tábla szélén álló király $3$ vagy $5$ mezőt eleve elveszít, és a sarkokat is el kell látni… A területi érv ezt nem látja: túl sok szabadságot hagy. Az egyenlőséghez szinte diszjunkt $3 \times 3$-as hatókörök kellenének, amelyek kitöltik a $8 \times 8$-as táblát – ez arra utal, hogy a becslés nem éles: a $8$ nem osztható $3$-mal, így a $3 \times 3$-as hatókörök nem rakhatók ki átfedés nélkül, és a $8$ mezőnyi tartalék a széleken gyorsan elfogy. <em>Ez még nem bizonyítás, csak gyanú</em> – hiszen $8$ mező pazarlását a becslés megengedi, és a királyoknak sem kell a szélen állniuk. A szigorú bizonyítás a következő, tanúkat használó becslés.</p>
+  <p><strong>Jobb becslés tanúkkal.</strong> Tekintsük azt a $9$ mezőt, amelynek sor- és oszlopszáma is $1$, $4$ vagy $7$. Ezek közül bármely kettő sorban vagy oszlopban legalább $3$-mal eltér. Egy király csak a saját mezőjétől sorban és oszlopban is legfeljebb $1$-gyel eltérő mezőket látja, ezért egy király legfeljebb egy ilyen tanúmezőt láthat: ha kettőt látna, azok egymástól legfeljebb $2$-vel térnének el. Mind a $9$ tanút el kell látni, így legalább $9$ király kell.</p>
+  <p><strong>Konstrukció.</strong> A $2$., $5$. és $8$. sor és oszlop $9$ kereszteződésébe tegyünk királyt. A $2$. sorbeli királyok az $1$–$3$., az $5$. sorbeliek a $4$–$6$., a $8$. sorbeliek a $7$–$8$. sort látják, és ugyanígy az oszlopokkal; így minden mező el van látva.</p>
+  <p><strong>Válasz:</strong> $9$.</p>
+</div>
+
+<figure class="svg">
+  <svg viewBox="0 0 520 262" role="img" aria-label="Két 8×8-as tábla: bal oldalon 9 tanúmező, amelyek közül egy király legfeljebb egyet lát; jobb oldalon 9 király a 3×3-as hatókörével, amelyek lefedik a táblát"><g stroke="currentColor" fill="none"><line x1="20" y1="20" x2="20" y2="228" stroke-width="2"/><line x1="20" y1="20" x2="228" y2="20" stroke-width="2"/><line x1="46" y1="20" x2="46" y2="228" stroke-width="0.6" stroke-opacity="0.45"/><line x1="20" y1="46" x2="228" y2="46" stroke-width="0.6" stroke-opacity="0.45"/><line x1="72" y1="20" x2="72" y2="228" stroke-width="0.6" stroke-opacity="0.45"/><line x1="20" y1="72" x2="228" y2="72" stroke-width="0.6" stroke-opacity="0.45"/><line x1="98" y1="20" x2="98" y2="228" stroke-width="0.6" stroke-opacity="0.45"/><line x1="20" y1="98" x2="228" y2="98" stroke-width="0.6" stroke-opacity="0.45"/><line x1="124" y1="20" x2="124" y2="228" stroke-width="0.6" stroke-opacity="0.45"/><line x1="20" y1="124" x2="228" y2="124" stroke-width="0.6" stroke-opacity="0.45"/><line x1="150" y1="20" x2="150" y2="228" stroke-width="0.6" stroke-opacity="0.45"/><line x1="20" y1="150" x2="228" y2="150" stroke-width="0.6" stroke-opacity="0.45"/><line x1="176" y1="20" x2="176" y2="228" stroke-width="0.6" stroke-opacity="0.45"/><line x1="20" y1="176" x2="228" y2="176" stroke-width="0.6" stroke-opacity="0.45"/><line x1="202" y1="20" x2="202" y2="228" stroke-width="0.6" stroke-opacity="0.45"/><line x1="20" y1="202" x2="228" y2="202" stroke-width="0.6" stroke-opacity="0.45"/><line x1="228" y1="20" x2="228" y2="228" stroke-width="2"/><line x1="20" y1="228" x2="228" y2="228" stroke-width="2"/></g><g fill="var(--red)" fill-opacity="0.75"><rect x="24" y="24" width="18" height="18" rx="3"/><rect x="102" y="24" width="18" height="18" rx="3"/><rect x="180" y="24" width="18" height="18" rx="3"/><rect x="24" y="102" width="18" height="18" rx="3"/><rect x="102" y="102" width="18" height="18" rx="3"/><rect x="180" y="102" width="18" height="18" rx="3"/><rect x="24" y="180" width="18" height="18" rx="3"/><rect x="102" y="180" width="18" height="18" rx="3"/><rect x="180" y="180" width="18" height="18" rx="3"/></g><g fill="var(--blue)" fill-opacity="0.13" stroke="var(--blue)" stroke-width="1.5"><rect x="294" y="22" width="74" height="74" rx="4"/><rect x="372" y="22" width="74" height="74" rx="4"/><rect x="450" y="22" width="48" height="74" rx="4"/><rect x="294" y="100" width="74" height="74" rx="4"/><rect x="372" y="100" width="74" height="74" rx="4"/><rect x="450" y="100" width="48" height="74" rx="4"/><rect x="294" y="178" width="74" height="48" rx="4"/><rect x="372" y="178" width="74" height="48" rx="4"/><rect x="450" y="178" width="48" height="48" rx="4"/></g><g stroke="currentColor" fill="none"><line x1="292" y1="20" x2="292" y2="228" stroke-width="2"/><line x1="292" y1="20" x2="500" y2="20" stroke-width="2"/><line x1="318" y1="20" x2="318" y2="228" stroke-width="0.6" stroke-opacity="0.45"/><line x1="292" y1="46" x2="500" y2="46" stroke-width="0.6" stroke-opacity="0.45"/><line x1="344" y1="20" x2="344" y2="228" stroke-width="0.6" stroke-opacity="0.45"/><line x1="292" y1="72" x2="500" y2="72" stroke-width="0.6" stroke-opacity="0.45"/><line x1="370" y1="20" x2="370" y2="228" stroke-width="0.6" stroke-opacity="0.45"/><line x1="292" y1="98" x2="500" y2="98" stroke-width="0.6" stroke-opacity="0.45"/><line x1="396" y1="20" x2="396" y2="228" stroke-width="0.6" stroke-opacity="0.45"/><line x1="292" y1="124" x2="500" y2="124" stroke-width="0.6" stroke-opacity="0.45"/><line x1="422" y1="20" x2="422" y2="228" stroke-width="0.6" stroke-opacity="0.45"/><line x1="292" y1="150" x2="500" y2="150" stroke-width="0.6" stroke-opacity="0.45"/><line x1="448" y1="20" x2="448" y2="228" stroke-width="0.6" stroke-opacity="0.45"/><line x1="292" y1="176" x2="500" y2="176" stroke-width="0.6" stroke-opacity="0.45"/><line x1="474" y1="20" x2="474" y2="228" stroke-width="0.6" stroke-opacity="0.45"/><line x1="292" y1="202" x2="500" y2="202" stroke-width="0.6" stroke-opacity="0.45"/><line x1="500" y1="20" x2="500" y2="228" stroke-width="2"/><line x1="292" y1="228" x2="500" y2="228" stroke-width="2"/></g><g fill="var(--blue)"><circle cx="331" cy="59" r="8"/><circle cx="409" cy="59" r="8"/><circle cx="487" cy="59" r="8"/><circle cx="331" cy="137" r="8"/><circle cx="409" cy="137" r="8"/><circle cx="487" cy="137" r="8"/><circle cx="331" cy="215" r="8"/><circle cx="409" cy="215" r="8"/><circle cx="487" cy="215" r="8"/></g><g font-size="18" fill="currentColor" text-anchor="middle"><text x="124" y="252">9 tanú: páronként ≥ 3 távol</text><text x="396" y="252">9 király lefedi a táblát</text></g></svg>
+  <figcaption>Balra a $9$ tanúmező: bármely kettő sorban vagy oszlopban legalább $3$-mal eltér, ezért egy király legfeljebb egyet lát közülük. Jobbra a $9$ király a hatókörével: együtt lefedik a táblát.</figcaption>
+</figure>
+
+<div class="box method" data-title="hogyan ismerjük fel a gyenge becslést?">
+  <ul>
+    <li><strong>Írd fel az egyenlőség feltételeit</strong> a becslés minden lépésére. Ha ezek ellentmondanak egymásnak, a becslés nem éles. Ha csak valószínűtlennek látszanak (például egy oszthatósági feltétel miatt: fent a $3 \times 3$-as hatókörök azért nem tölthetik ki a táblát, mert $3 \nmid 8$), a becslés gyanús; a nem élességet ezután egy jobb becsléssel kell bizonyítani.</li>
+    <li><strong>Vesd össze kis esetekkel.</strong> Ha a becslés $n = 5$-re $3$-at ad, de kézzel kimutatható, hogy $3$ nem érhető el, a becslésben veszteség van – keresd meg, melyik lépésben.</li>
+    <li><strong>Keresd a „pazarlást”:</strong> szélek és sarkok, kerekítés, egyenlőtlenül eloszló mennyiségek. Ilyenkor segít a súlyozás (a széleken másként számoló súlyok) vagy egy ügyesebben választott tanúhalmaz.</li>
+    <li><strong>Néha a jó becslés a gyenge becslés finomítása:</strong> ugyanazt a mennyiséget számoljuk, csak jobban kihasználjuk az egész számokat (például $\binom a2 + \binom b2 + \binom c2$ minimuma egészekre nagyobb lehet, mint valós számokra).</li>
+  </ul>
+</div>
+
+<h2>A megoldás leírása teljes pontszámért</h2>
+<div class="box method" data-title="így írd le">
+  <ul>
+    <li><strong>Az első mondat a válasz.</strong> „A keresett maximum $\ceil{n/3}$.” Ha a válasz $n$-től függ, pontos képlettel add meg, a kerekítéssel együtt.</li>
+    <li><strong>Két rész, két címmel:</strong> „1. A becslés: minden jó kiválasztás legfeljebb … elemű.” és „2. A konstrukció: a … halmaz jó, és … elemű.” A javítókulcsok a két részt általában külön pontozzák; a csak példát tartalmazó dolgozat jellemzően csak néhány pontot ér.</li>
+    <li><strong>A konstrukciót teljesen ellenőrizd:</strong> mondd meg pontosan, mi a példa (képlettel, nem „és így tovább” mintával), mutasd meg, hogy minden feltételnek eleget tesz, és számold meg, hogy valóban $M$ elemű. Ne csak $n = 8$-ra add meg, ha a feladat általános $n$-ről szól.</li>
+    <li><strong>A becslés tetszőleges konfigurációról szóljon.</strong> „Feltehetjük, hogy a királyok szabályosan helyezkednek el” – ilyet nem tehetsz fel, hacsak be nem bizonyítod.</li>
+    <li><strong>„Legkisebb $n$” típusú feladatban</strong> a monotonitást is mondd ki, vagy mutasd meg, hogy minden kisebb érték rossz.</li>
+    <li><strong>A számolást írd ki:</strong> „$9N \le X \le 36$, tehát $N \le 4$.” A javító nem fog helyetted számolni.</li>
+  </ul>
+</div>
+
+<h2>Gyakori hibák</h2>
+<div class="box warn" data-title="csak az egyik fél">
+  <p>„Ennél jobbat nem találtam” nem becslés, és „a korlát $16$” nem konstrukció. Mindkét állítást be kell bizonyítani.</p>
+</div>
+<div class="box warn" data-title="a „természetes” konfiguráció mint bizonyíték">
+  <p>„Nyilvánvaló, hogy a szimmetrikus elrendezés a legjobb” – a szimmetria jó ötlet a konstrukció <em>keresésére</em>, de a becslésben nem hivatkozhatunk rá. A de Bruijn–Erdős-tételnél például két teljesen különböző szerkezetű extremális konfiguráció is van.</p>
+</div>
+<div class="box warn" data-title="nem éles becslés mint válasz">
+  <p>Ha a területi érv $8$ királyt ad, az nem jelenti, hogy a válasz $8$. A válasz csak akkor $M$, ha a példa is $M$-et ad. Ha nem találsz példát, gyanakodj a becslésre!</p>
+</div>
+<div class="box warn" data-title="eggyel elcsúszott korlát, kerekítés">
+  <p>A $\frac{n}{3}$ és a $\ceil{n/3}$, a $\frac{n^2}{4}$ és a $\floor{n^2/4}$ nem ugyanaz. Ellenőrizd a képletet néhány kis esetre, és a konstrukcióban is a kerekített értéket érd el.</p>
+</div>
+<div class="box warn" data-title="a konstrukció egy hibás pontja">
+  <p>Egy konstrukció helyességét <em>minden</em> esetre ellenőrizni kell: a szélekre, a kis $n$-ekre, a maradékos képletek „átfordulási” pontjaira (lásd a bástyás konstrukcióban a $j \lt s$ és $j \ge s$ eseteket). Egy kihagyott eset a legszebb példát is értéktelenné teheti.</p>
+</div>
+
+<h2>Feladatok</h2>
+
+<div class="exercise" data-difficulty="1">
+  <p>Legfeljebb hány mezőt színezhetünk ki a $8 \times 8$-as táblán úgy, hogy ne legyen olyan L alakú, három mezőből álló alakzat (tetszőleges helyzetben), amelynek mindhárom mezője színes? (Az L alak egy $2 \times 2$-es négyzet három mezője.)</p>
+  <div class="check" data-answer="32" data-unit="mező"></div>
+  <details class="hint"><p>Mi a helyzet egy $2 \times 2$-es négyzeten belül?</p></details>
+  <details class="solution">
+    <p><strong>Válasz:</strong> $32$.</p>
+    <p><strong>Becslés.</strong> Osszuk a táblát $16$ darab $2 \times 2$-es négyzetre. Ha egy ilyen négyzetben legalább $3$ színes mező volna, akkor ezek közül három (a négyzet egy mezőjének elhagyásával) L alakot alkotna. Tehát minden négyzetben legfeljebb $2$ színes mező van, összesen legfeljebb $16 \cdot 2 = 32$.</p>
+    <p><strong>Konstrukció.</strong> Színezzük ki az $1.$, $3.$, $5.$, $7.$ oszlop minden mezőjét: ez $4 \cdot 8 = 32$ mező. Minden L alak egy $2 \times 2$-es négyzetben van, amely két szomszédos oszlopot fed le, és az L alak mindkét oszlopban tartalmaz mezőt. A két szomszédos oszlop egyike színezetlen, így az L alak egyik mezője színezetlen.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="1">
+  <p>Legfeljebb hány király helyezhető el egy $9 \times 9$-es táblán úgy, hogy semelyik kettő ne üsse egymást?</p>
+  <div class="check" data-answer="25" data-unit="király"></div>
+  <details class="hint"><p>A páratlan méret miatt a blokkok nem lehetnek mind $2 \times 2$-esek – de lehetnek kisebbek is!</p></details>
+  <details class="solution">
+    <p><strong>Válasz:</strong> $25$.</p>
+    <p><strong>Becslés.</strong> Osszuk a sorokat az $\{1, 2\}$, $\{3, 4\}$, $\{5, 6\}$, $\{7, 8\}$, $\{9\}$ csoportokra, az oszlopokat ugyanígy. Egy sorcsoport és egy oszlopcsoport metszete egy legfeljebb $2 \times 2$-es blokk; ez $5 \cdot 5 = 25$ blokk, és mindegyik bármely két mezője szomszédos. Így blokkonként legfeljebb egy király állhat, összesen legfeljebb $25$.</p>
+    <p><strong>Konstrukció.</strong> Királyt teszünk minden olyan mezőre, amelynek sor- és oszlopszáma is páratlan: $5 \cdot 5 = 25$ király, és két ilyen mező sorban vagy oszlopban legalább $2$-vel eltér, tehát nem szomszédos.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="konstrukció">
+  <p>Egy $7$ csapatos körmérkőzéses bajnokságon minden csapat minden másikkal pontosan egyszer játszik. A mérkőzéseket fordulókban rendezik, és egy fordulóban minden csapat legfeljebb egy mérkőzést játszik. Legalább hány forduló kell? Adj meg egy ennyi fordulós beosztást, és általánosítsd $2n + 1$ csapatra!</p>
+  <div class="check" data-answer="7" data-unit="forduló"></div>
+  <details class="hint"><p>Egy fordulóban legfeljebb hány mérkőzés lehet, ha a csapatok száma páratlan? A beosztáshoz számozd a csapatokat $0$-tól $6$-ig, és használd a $7$-es maradékokat!</p></details>
+  <details class="solution">
+    <p><strong>Válasz:</strong> $7$, általában $2n + 1$ forduló.</p>
+    <p><strong>Becslés.</strong> Összesen $\binom{2n+1}{2} = n(2n + 1)$ mérkőzés van. Egy fordulóban minden csapat legfeljebb egyszer játszik, és mivel a csapatok száma páratlan, legalább egy csapat pihen; így egy fordulóban legfeljebb $n$ mérkőzés van. Tehát legalább $\frac{n(2n+1)}{n} = 2n + 1$ forduló kell; $n = 3$-ra ez $7$.</p>
+    <p><strong>Konstrukció.</strong> Számozzuk a csapatokat $0, 1, \ldots, 2n$ módon, és a fordulókat is $0, 1, \ldots, 2n$ módon. Az $r$-edik fordulóban az $r$-edik csapat pihen, és az $i \ne j$ csapatok akkor játszanak, ha $i + j$ és $2r$ ugyanazt a maradékot adja $(2n+1)$-gyel osztva. (Például $7$ csapatnál a $0$. fordulóban: $1$–$6$, $2$–$5$, $3$–$4$.)</p>
+    <ul>
+      <li><em>Ez egy forduló:</em> egy $i \ne r$ csapathoz pontosan egy $j \in \{0, \ldots, 2n\}$ van, amelyre $i + j$ és $2r$ maradéka egyenlő. Ez a $j$ nem lehet $i$: akkor $2n + 1 \mid 2(i - r)$ volna, és mivel $2n + 1$ páratlan (nincs közös prímtényezője a $2$-vel), $2n + 1 \mid i - r$, azaz $i = r$. Ugyanígy $j \ne r$. Tehát a nem pihenő csapatok párokba rendeződnek.</li>
+      <li><em>Minden pár pontosan egyszer játszik:</em> az $\{i, j\}$ pár az olyan $r$ fordulóban játszik, amelyre $2r$ maradéka egyenlő $i + j$ maradékával. A $2 \cdot 0, 2 \cdot 1, \ldots, 2 \cdot 2n$ számok maradékai különbözők (ha $2r$ és $2r'$ maradéka egyenlő, akkor az előző érvvel $r = r'$), tehát mind a $2n + 1$ maradék pontosan egyszer fordul elő: pontosan egy ilyen $r$ van.</li>
+    </ul>
+    <p>Ez a szimmetrikus, „forgatott” beosztás: minden forduló az előző $1$-gyel eltolt (és maradékra visszavett) változata.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Legfeljebb hány elemű lehet az $\{1, 2, \ldots, 100\}$ halmaznak az a részhalmaza, amelyben egyik elem sem kétszerese egy másiknak?</p>
+  <div class="check" data-answer="67" data-unit="elem"></div>
+  <details class="hint"><p>Minden szám egyértelműen $m \cdot 2^j$ alakú, ahol $m$ páratlan. Rendezd a számokat „kettes láncokba”: $m, 2m, 4m, \ldots$</p></details>
+  <details class="solution">
+    <p><strong>Válasz:</strong> $67$.</p>
+    <p><strong>Becslés.</strong> Minden páratlan $m \le 100$ számhoz tartozik egy <em>lánc</em>: $m, 2m, 4m, \ldots$, amíg a tagok legfeljebb $100$-ak. Mivel minden szám egyértelműen írható fel egy páratlan szám és egy kettőhatvány szorzataként, ez az $50$ lánc diszjunkt, és együtt lefedi az $\{1, \ldots, 100\}$ halmazt. Egy lánc szomszédos tagjai közül legfeljebb az egyik lehet a részhalmazban (a nagyobbik a kisebbik kétszerese), ezért egy $L$ tagú láncból legfeljebb $\ceil{L/2}$ tag választható. (Bontsuk a láncot szomszédos tagokból álló párokra, páratlan $L$ esetén egy maradék taggal: minden párból legfeljebb egy tag kerülhet be.) A láncok hossza:</p>
+    <table class="compact">
+      <thead><tr><th>$m$</th><th>$1$</th><th>$3$</th><th>$5$</th><th>$7$, $9$, $11$</th><th>$13$–$25$</th><th>$27$–$49$</th><th>$51$–$99$</th></tr></thead>
+      <tbody>
+        <tr><th>láncok száma</th><td>$1$</td><td>$1$</td><td>$1$</td><td>$3$</td><td>$7$</td><td>$12$</td><td>$25$</td></tr>
+        <tr><th>hossz ($L$)</th><td>$7$</td><td>$6$</td><td>$5$</td><td>$4$</td><td>$3$</td><td>$2$</td><td>$1$</td></tr>
+        <tr><th>$\ceil{L/2}$</th><td>$4$</td><td>$3$</td><td>$3$</td><td>$2$</td><td>$2$</td><td>$1$</td><td>$1$</td></tr>
+      </tbody>
+    </table>
+    <p>(Például $m = 13$ esetén $13, 26, 52$, és $104 \gt 100$; $m = 27$ esetén $27, 54$.) Összesen legfeljebb
+    $$4 + 3 + 3 + 3 \cdot 2 + 7 \cdot 2 + 12 + 25 = 67$$
+    elem választható.</p>
+    <p><strong>Konstrukció.</strong> Válasszuk ki azokat a számokat, amelyekben a $2$ kitevője páros, azaz amelyek $m \cdot 4^j$ alakúak ($m$ páratlan): ezek éppen a láncok $1., 3., 5., \ldots$ tagjai, tehát pontosan $67$ szám. Ha $y = 2x$, akkor $y$-ban a $2$ kitevője eggyel nagyobb, mint $x$-ben, így a két kitevő közül az egyik páratlan – tehát $x$ és $y$ nem lehet egyszerre kiválasztva.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="súlyozás">
+  <p>Egy prefixmentes pont–vonás kódban (egyik kódszó sem kezdőszelete egy másiknak) pontosan egy $1$ hosszú és pontosan egy $2$ hosszú kódszó van, az összes többi kódszó $4$ hosszú. Legfeljebb hány kódszóból állhat a kód?</p>
+  <div class="check" data-answer="6" data-unit="kódszó"></div>
+  <details class="hint"><p>Kraft-egyenlőtlenség: $\frac12 + \frac14 + \frac{x}{16} \le 1$. Ne felejtsd el a példát!</p></details>
+  <details class="solution">
+    <p><strong>Válasz:</strong> $6$.</p>
+    <p><strong>Becslés.</strong> Ha $x$ darab $4$ hosszú kódszó van, a Kraft-egyenlőtlenség szerint $\frac12 + \frac14 + \frac{x}{16} \le 1$, azaz $x \le 4$. A kódszavak száma tehát legfeljebb $1 + 1 + 4 = 6$.</p>
+    <p>Közvetlenül, súlyozás nélkül is látható: a $16$ darab $4$ hosszú sorozat közül az $1$ hosszú kódszó $8$-nak, a $2$ hosszú $4$-nek kezdőszelete (és ezek diszjunktak), a $4$ hosszú kódszavak pedig ezek közül egyik sem lehetnek, mert akkor a rövid kódszó kezdőszeletük volna. Marad $16 - 8 - 4 = 4$ lehetőség.</p>
+    <p><strong>Konstrukció.</strong> $\bullet$, $\text{–}\,\bullet$, $\text{–}\,\text{–}\,\bullet\,\bullet$, $\text{–}\,\text{–}\,\bullet\,\text{–}$, $\text{–}\,\text{–}\,\text{–}\,\bullet$, $\text{–}\,\text{–}\,\text{–}\,\text{–}$ (a $\bullet$ a pont, a $\text{–}$ a vonás). Az első egyetlen pont: a többi mind vonással kezdődik, így nem folytatása. A második $\text{–}\,\bullet$: a $4$ hosszúak mind $\text{–}\,\text{–}$ kezdetűek, így nem folytatásai. A négy $4$ hosszú szó különböző, és egyforma hosszúak, így egyik sem kezdőszelete a másiknak.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Legfeljebb hány elemű lehet az $\{1, 2, \ldots, 2025\}$ halmaz olyan $S$ részhalmaza, amelyben nincs három (nem feltétlenül különböző) elem, $a$, $b$, $c$, amelyekre $a + b = c$? (Tehát például $x$ és $2x$ sem lehet egyszerre $S$-ben.)</p>
+  <div class="check" data-answer="1013" data-unit="elem"></div>
+  <details class="hint"><p>Legyen $a$ a legnagyobb eleme $S$-nek. Mit mondhatsz az $a - x$ számokról, ha $x \in S$, $x \lt a$?</p></details>
+  <details class="solution">
+    <p><strong>Válasz:</strong> $1013$; általában $\{1, \ldots, n\}$-ben $\ceil{n/2}$.</p>
+    <p><strong>Becslés.</strong> Legyen $S$ jó halmaz, $|S| = s \ge 1$, és $a$ a legnagyobb eleme. Ha $x \in S$ és $x \lt a$, akkor $a - x \notin S$, hiszen különben $x + (a - x) = a$ három $S$-beli elemmel (az $x = a - x$ eset is tiltott). Az $S \setminus \{a\}$ halmaz és a $\{a - x : x \in S \setminus \{a\}\}$ halmaz tehát diszjunkt, mindkettő $s - 1$ elemű, és mindkettő része az $\{1, \ldots, a - 1\}$ halmaznak. Így $2(s - 1) \le a - 1 \le n - 1$, azaz $s \le \frac{n + 1}{2}$. Egész számra ez $s \le \floor{\frac{n+1}{2}} = \ceil{\frac n2}$; $n = 2025$-re $s \le 1013$.</p>
+    <p><strong>Konstrukció.</strong> A páratlan számok halmaza jó, hiszen két páratlan szám összege páros. $1$ és $2025$ között $1013$ páratlan szám van. (A „felső fél”, $\{1013, \ldots, 2025\}$ is jó: két eleme összege legalább $2026$.)</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="tanúhalmaz">
+  <p>Legalább hány királyt kell egy $10 \times 10$-es táblára tenni, hogy minden mező foglalt vagy támadott legyen?</p>
+  <div class="check" data-answer="16" data-unit="király"></div>
+  <details class="hint"><p>A területi becslés $\ceil{100/9} = 12$ – ez nem éles. Keress tanúmezőket, amelyek közül egy király legfeljebb egyet lát!</p></details>
+  <details class="solution">
+    <p><strong>Válasz:</strong> $16$.</p>
+    <p><strong>Becslés.</strong> Legyenek a tanúk azok a mezők, amelyeknek sor- és oszlopszáma is az $1, 4, 7, 10$ számok egyike: ez $16$ mező. Két különböző tanú sorban vagy oszlopban legalább $3$-mal eltér. Egy király csak azokat a mezőket látja, amelyek tőle sorban és oszlopban is legfeljebb $1$-gyel térnek el; ha két tanút látna, azok egymástól sorban és oszlopban is legfeljebb $2$-vel térnének el. Tehát egy király legfeljebb egy tanút lát, és mind a $16$ tanút el kell látni: legalább $16$ király kell.</p>
+    <p><strong>Konstrukció.</strong> Királyt teszünk a $2., 5., 8., 10.$ sor és a $2., 5., 8., 10.$ oszlop $16$ kereszteződésébe. A $2.$, $5.$, $8.$, $10.$ sorbeli királyok rendre az $1$–$3.$, $4$–$6.$, $7$–$9.$, $9$–$10.$ sort látják, ez minden sor; ugyanígy az oszlopokkal. Egy tetszőleges mező sorát egy $r$ király-sor, oszlopát egy $c$ király-oszlop látja, és az $(r;\,c)$ mezőn álló király ezt a mezőt látja.</p>
+    <p>(Általában $n \times n$-es táblán $\ceil{n/3}^2$ a válasz, ugyanezzel a módszerrel.)</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="hibás becslés">
+  <p>Legfeljebb hány háromelemű részhalmaza választható ki az $\{1, 2, 3, 4, 5\}$ halmaznak úgy, hogy bármely két kiválasztott részhalmaznak legfeljebb egy közös eleme legyen? Mit ad a „fokszámos” becslés, és miért nem éles?</p>
+  <div class="check" data-answer="2" data-unit="részhalmaz"></div>
+  <details class="hint"><p>Egy elemet legfeljebb hány kiválasztott hármas tartalmazhat? Utána nézd meg, mit tud két hármas együtt lefedni!</p></details>
+  <details class="solution">
+    <p><strong>Válasz:</strong> $2$.</p>
+    <p><strong>A fokszámos becslés.</strong> Ha egy $x$ elem több kiválasztott hármasban is szerepel, akkor ezekben $x$ mellett két-két további elem van, és ezek a párok diszjunktak (két hármasnak csak $x$ lehet közös eleme). A másik $4$ elemből legfeljebb $2$ diszjunkt pár képezhető, tehát $x$ legfeljebb $2$ hármasban van. Ha $t$ hármast választottunk, az (elem; hármas) illeszkedések száma $3t \le 5 \cdot 2 = 10$, így $t \le 3$.</p>
+    <p><strong>Miért nem éles?</strong> Tegyük fel, hogy $T_1$, $T_2$, $T_3$ jó. $T_1$ és $T_2$ legfeljebb egy közös elemmel együtt legalább $3 + 3 - 1 = 5$ elemet fed le, tehát $T_1 \cup T_2 = \{1, \ldots, 5\}$. Ekkor $T_3 \subseteq T_1 \cup T_2$, és
+    $$|T_3| \le |T_3 \cap T_1| + |T_3 \cap T_2| \le 1 + 1 = 2,$$
+    ellentmondás. A fokszámos becslés tehát $3$-at enged, de $3$ hármas nem fér el: a becslés csak az egyes elemek „terhelését” nézi, azt nem, hogy két hármas már szinte mindent lefoglal.</p>
+    <p><strong>Konstrukció.</strong> $\{1, 2, 3\}$ és $\{1, 4, 5\}$: egy közös elemük van.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="IMO 1983/5">
+  <p>Kiválasztható-e $1983$ különböző pozitív egész szám, mindegyik legfeljebb $10^5$, úgy, hogy ne legyen közöttük három, amely háromtagú számtani sorozatot alkot?</p>
+  <ul class="mc"><li data-correct>Igen</li><li>Nem</li></ul>
+  <details class="hint"><p>Használd a „rekurzív építés” példájának $S_k$ halmazait! Mekkora $k$ kell ahhoz, hogy legalább $1983$ elem legyen, és mekkora ekkor a legnagyobb elem?</p></details>
+  <details class="solution">
+    <p><strong>Válasz:</strong> igen.</p>
+    <p>A <em>rekurzív építés</em> példájában beláttuk, hogy az $S_k$ halmaz $2^k$ elemű, nem tartalmaz háromtagú számtani sorozatot, és minden eleme legfeljebb $h_k = \frac{3^k + 1}{2}$. Mivel $2^{10} = 1024 \lt 1983 \le 2048 = 2^{11}$, a $k = 11$ választás a legkisebb jó. Ekkor
+    $$\begin{aligned}h_{11} &= \frac{3^{11} + 1}{2} = \frac{177\,148}{2}\\ &= 88\,574 \le 10^5.\end{aligned}$$
+    Válasszunk ki tetszőleges $1983$ elemet $S_{11}$-ből. Egy számtani sorozat nélküli halmaz minden részhalmaza is ilyen, tehát ez a $1983$ szám megfelel.</p>
+    <p><strong>Megjegyzés.</strong> Ez tiszta konstrukciós feladat: becslés nem kell, csak egy elég jó példa. A feladat adatai ($1983 \le 2^{11}$, $h_{11} \le 10^5$) éppen erre a rekurzív építésre vannak szabva.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="ISL 2013 C1">
+  <p>Legyen $n$ pozitív egész. Határozzuk meg a legkisebb olyan $k$ egészt, amelyre igaz: ha $a_1, a_2, \ldots, a_d$ tetszőleges ($d$ is tetszőleges) valós számok a $\intcc{0}{1}$ intervallumból, amelyek összege $n$, akkor mindig szétoszthatók $k$ csoportba (amelyek közül néhány üres is lehet) úgy, hogy minden csoportban a számok összege legfeljebb $1$ legyen. Mennyi $k$ az $n = 10$ esetben?</p>
+  <div class="check" data-answer="19" data-label="$k=$"></div>
+  <details class="hint"><p>Példa: sok egyenlő szám, amelyek mindegyike kicsit nagyobb $\frac12$-nél. Becslés: egyesítsd a csoportokat, amíg lehet; mit tudsz mondani két megmaradt csoport összegéről?</p></details>
+  <details class="solution">
+    <p><strong>Válasz:</strong> $k = 2n - 1$; $n = 10$-re $19$.</p>
+    <p><strong>A $2n - 2$ nem elég (konstrukció).</strong> Legyen $d = 2n - 1$, és minden szám $a_i = \frac{n}{2n - 1}$. Ezek a $\intcc{0}{1}$-ből valók ($n \le 2n - 1$), összegük $n$, és bármely kettő összege $\frac{2n}{2n - 1} \gt 1$. Így egy csoportba legfeljebb egy szám kerülhet, tehát legalább $2n - 1$ csoport kell.</p>
+    <p><strong>A $2n - 1$ elég (becslés).</strong> Induljunk ki abból, hogy minden szám külön csoportot alkot. Amíg van két csoport, amelyek összegeinek összege legfeljebb $1$, egyesítsük őket. Minden lépésben eggyel csökken a csoportok száma, így az eljárás véget ér; a végén minden csoport összege legfeljebb $1$ (az elején $a_i \le 1$, és egyesítéskor is legfeljebb $1$ marad). Legyenek a végső csoportok összegei $s_1, \ldots, s_m$; ekkor bármely két különböző csoportra $s_i + s_j \gt 1$. Ha $m \ge 2n$ volna, akkor
+    $$\begin{aligned}n = \sum_{i=1}^{m} s_i &\ge (s_1 + s_2) + (s_3 + s_4) + \dots\\ &\quad+ (s_{2n-1} + s_{2n}) \gt n,\end{aligned}$$
+    ellentmondás (az összegek nemnegatívak). Tehát $m \le 2n - 1$, és üres csoportokkal kiegészítve pontosan $2n - 1$ csoportot kapunk.</p>
+    <p><strong>Megjegyzés.</strong> A példa a szimmetria-ötlet tiszta esete: az egyenlőséghez minden csoportpárnak „épphogy” $1$ fölött kell lennie, ami egyenlő számokkal érhető el. Vigyázat: a $d$ szám tetszőleges, így a becslésben nem tehetjük fel, hogy kevés szám van.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="ISL 2009 C2">
+  <p>Legyen $n \ge 2$ egész. Legfeljebb hány olyan $(a_i;\,b_i;\,c_i)$ számhármas adható meg, amelyekben $a_i$, $b_i$, $c_i$ nemnegatív egészek, minden hármasra $a_i + b_i + c_i = n$, és bármely két különböző hármasnak az első tagjai is, a második tagjai is és a harmadik tagjai is különböznek? Add meg a választ $n$ függvényében, és számold ki $n = 2025$-re!</p>
+  <div class="check" data-answer="1351" data-label="$n = 2025$ esetén:"></div>
+  <details class="hint"><p>Becslés: ha $N$ hármas van, az $a_i$ számok különböző nemnegatív egészek, így az összegük legalább $0 + 1 + \dots + (N - 1)$. Ugyanez igaz a $b_i$-kre és a $c_i$-kre is.</p></details>
+  <details class="hint"><p>Konstrukció: az egyenlőséghez mindhárom koordinátának (majdnem) a $0, 1, \ldots, N - 1$ számokat kell felvennie. Keress példát $n = 3$-ra és $n = 6$-ra, és figyeld a harmadik koordináta paritását!</p></details>
+  <details class="solution">
+    <p><strong>Válasz:</strong> $\floor{2n/3} + 1$; $n = 2025$-re $1351$.</p>
+    <p><strong>Becslés.</strong> Legyen $N$ megfelelő hármas. Az $a_1, \ldots, a_N$ számok különböző nemnegatív egészek, ezért növekvő sorrendben a $j$-edik legalább $j - 1$, így az összegük legalább $0 + 1 + \dots + (N - 1) = \frac{N(N-1)}{2}$. Ugyanez igaz a $b_i$-kre és a $c_i$-kre. A három becslést összeadva
+    $$nN = \sum_{i=1}^{N} (a_i + b_i + c_i) \ge \frac{3N(N - 1)}{2},$$
+    azaz $N - 1 \le \frac{2n}{3}$. Mivel $N - 1$ egész, $N - 1 \le \floor{2n/3}$, tehát $N \le \floor{2n/3} + 1$.</p>
+    <p><strong>Konstrukció $n = 3k$ esetén</strong> ($k \ge 1$); ekkor $\floor{2n/3} + 1 = 2k + 1$. A hármasok:</p>
+    <ul>
+      <li>$(i;\ k + i;\ 2k - 2i)$, ahol $i = 0, 1, \ldots, k$ – ez $k + 1$ hármas;</li>
+      <li>$(k + i;\ i - 1;\ 2k - 2i + 1)$, ahol $i = 1, 2, \ldots, k$ – ez $k$ hármas.</li>
+    </ul>
+    <p>Mindegyik összege $3k$, és minden tag nemnegatív. Az első tagok $0, \ldots, k$, illetve $k + 1, \ldots, 2k$: ez a $0, \ldots, 2k$ számok mindegyike egyszer. A második tagok $k, \ldots, 2k$, illetve $0, \ldots, k - 1$: szintén mind különbözők. A harmadik tagok az első csoportban a $2k, 2k - 2, \ldots, 0$ páros, a másodikban a $2k - 1, 2k - 3, \ldots, 1$ páratlan számok: ezek is mind különbözők. Például $n = 6$-ra: $(0;\,2;\,4)$, $(1;\,3;\,2)$, $(2;\,4;\,0)$, $(3;\,0;\,3)$, $(4;\,1;\,1)$.</p>
+    <p><strong>Ha $n = 3k + 1$</strong> ($k \ge 1$), akkor $\frac{2n}{3} = 2k + \frac23$, így $\floor{2n/3} + 1 = 2k + 1$. A $3k$-ra adott hármasok első tagját $1$-gyel növelve az összegek $3k + 1$-re nőnek, a különbözőség megmarad.</p>
+    <p><strong>Ha $n = 3k + 2$</strong> ($k \ge 0$), akkor $\frac{2n}{3} = 2k + \frac43$, így $\floor{2n/3} + 1 = 2k + 2$. A $3k$-ra adott $2k + 1$ hármas első és második tagját is $1$-gyel növeljük (összeg $3k + 2$), és hozzávesszük a $(0;\,0;\,3k + 2)$ hármast. Ennek első és második tagja $0$, a többi hármasé legalább $1$; harmadik tagja $3k + 2 \gt 2k$, a többié legfeljebb $2k$. ($k = 0$, azaz $n = 2$ esetén a fenti képlet egyetlen $(0;\,0;\,0)$ hármast ad, ebből indulva a két hármas $(1;\,1;\,0)$ és $(0;\,0;\,2)$.)</p>
+    <p>$n = 2025 = 3 \cdot 675$ esetén a válasz $2 \cdot 675 + 1 = 1351$.</p>
+    <p><strong>Megjegyzés.</strong> $n = 3k$-ra a becslés mindhárom lépésében egyenlőség áll, így mindhárom koordinátának pontosan a $0, 1, \ldots, 2k$ számokat kell felvennie. Ez az egyenlőségi eset vezet a konstrukcióhoz: az első két koordináta „eltolt” sorozat, a harmadik pedig a maradék, amelyet a paritás szerint két részre osztva kapunk – egy kis moduláris minta.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="kettős leszámlálás">
+  <p>a) Legfeljebb hány háromelemű részhalmaza választható ki egy $9$ elemű halmaznak úgy, hogy bármely két kiválasztott részhalmaznak legfeljebb egy közös eleme legyen?</p>
+  <div class="check" data-answer="12" data-label="a)"></div>
+  <p>b) Ugyanez $8$ elemű halmazra?</p>
+  <div class="check" data-answer="8" data-label="b)"></div>
+  <details class="hint"><p>A becslés ugyanaz, mint az $\{1, 2, 3, 4, 5\}$ hármasairól szóló feladatban. A $9$ elemű példához használd a kilenc diák konstrukcióját; a $8$ eleműhöz hagyj el egy elemet!</p></details>
+  <details class="solution">
+    <p><strong>Válasz:</strong> a) $12$; b) $8$.</p>
+    <p><strong>Becslés.</strong> Egy $n$ elemű halmazban egy $x$ elemet tartalmazó kiválasztott hármasok $x$ mellett diszjunkt párokat tartalmaznak a többi $n - 1$ elemből, így $x$ legfeljebb $\floor{\frac{n-1}{2}}$ hármasban van. Az illeszkedéseket kétféleképpen számolva $3t \le n\floor{\frac{n-1}{2}}$.</p>
+    <ul>
+      <li>$n = 9$: $3t \le 9 \cdot 4 = 36$, így $t \le 12$.</li>
+      <li>$n = 8$: $3t \le 8 \cdot 3 = 24$, így $t \le 8$.</li>
+    </ul>
+    <p><strong>Konstrukció $9$ elemre.</strong> Írjuk az $1, \ldots, 9$ elemeket egy $3 \times 3$-as táblázatba soronként (első sor $1, 2, 3$, második $4, 5, 6$, harmadik $7, 8, 9$). A $12$ hármas: a $3$ sor, a $3$ oszlop, valamint a „körbefutó” átlók:
+    $$\begin{gathered}\{1,5,9\},\ \{2,6,7\},\ \{3,4,8\},\\ \{1,6,8\},\ \{2,4,9\},\ \{3,5,7\}.\end{gathered}$$
+    Ezek éppen a kilenc diák konstrukciójának válaszcsoportjai (az elemek a diákok, egy hármas: azok a diákok, akik egy adott kérdésre ugyanazt válaszolták). Két hármas ugyanabból a kérdésből diszjunkt; két különböző kérdésből legfeljebb egy közös elemük van, mert két diák legfeljebb egy kérdésnél egyezik. (A táblázat szerint két diák pontosan egy kérdésnél egyezik, így itt bármely két elem pontosan egy hármasban van együtt.)</p>
+    <p><strong>Konstrukció $8$ elemre.</strong> Hagyjuk el a $9$-es elemet és a $4$ őt tartalmazó hármast ($\{7,8,9\}$, $\{3,6,9\}$, $\{1,5,9\}$, $\{2,4,9\}$). A maradék $12 - 4 = 8$ hármas a $\{1, \ldots, 8\}$ részhalmaza, és a feltétel öröklődik. (Ez a visszavágásos, „rekurzív” ötlet: nagyobb jó konstrukcióból kisebbet.)</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="bizonyítás">
+  <p>Legyen $p$ prím. Egy teszten minden kérdésre $p$ válaszlehetőség van, a tesztet $p^2$ diák írta meg, és bármely két diák legfeljebb egy kérdésre adott azonos választ. Bizonyítsuk be, hogy a kérdések száma legfeljebb $p + 1$, és hogy $p + 1$ kérdés lehetséges!</p>
+  <details class="hint"><p>A becslés a kilenc diákos példa mintájára megy. A konstrukcióhoz: a diákok legyenek $(x;\,y)$ párok, $0 \le x, y \le p - 1$; a kérdések: „$x + ay$ maradéka $p$-vel osztva” ($a = 0, \ldots, p - 1$), és még egy: „$y$”.</p></details>
+  <details class="solution">
+    <p><strong>Becslés.</strong> Legyen $N$ a kérdések száma, $X$ az egyező (diákpár; kérdés) párok száma. Diákpáronként $X \le \binom{p^2}{2} = \frac{p^2(p^2 - 1)}{2}$. Egy kérdésnél, ha az egyes válaszokat $c_1, \ldots, c_p$ diák adta ($\sum c_i = p^2$), az egyező párok száma
+    $$\begin{aligned}\sum_{i=1}^{p} \binom{c_i}{2} &= \frac{\sum c_i^2 - p^2}{2}\\ &\ge \frac{\frac{(p^2)^2}{p} - p^2}{2} = \frac{p^2(p - 1)}{2},\end{aligned}$$
+    ahol a Cauchy–Schwarz-egyenlőtlenséget ($\sum c_i^2 \ge \frac{(\sum c_i)^2}{p}$) használtuk. Így
+    $$N \cdot \frac{p^2(p-1)}{2} \le X \le \frac{p^2(p^2 - 1)}{2},$$
+    azaz $N \le \frac{p^2 - 1}{p - 1} = p + 1$.</p>
+    <p><strong>Konstrukció.</strong> A diákok az $(x;\,y)$ párok, $x, y \in \{0, 1, \ldots, p - 1\}$: ez $p^2$ diák. A $Q_a$ kérdésre ($a = 0, 1, \ldots, p - 1$) adott válasz az $x + ay$ szám $p$-vel vett maradéka, a $Q_\ast$ kérdésre adott válasz $y$. Ez $p + 1$ kérdés, mindegyikre $p$ lehetséges válasszal.</p>
+    <p>Legyen $(x;\,y) \ne (x';\,y')$, $u = x - x'$, $v = y - y'$; ekkor $|u|, |v| \le p - 1$, tehát $p \mid u$ csak $u = 0$-ra, $p \mid v$ csak $v = 0$-ra teljesül. A $Q_a$ kérdésnél az egyezés feltétele $p \mid u + av$, a $Q_\ast$-nál $p \mid v$.</p>
+    <ul>
+      <li>Ha $Q_a$-nál és $Q_b$-nél is egyeznek ($a \ne b$): a különbségből $p \mid (a - b)v$. Mivel $0 \lt |a - b| \lt p$, a $p$ prím nem osztja $a - b$-t, így (a prímtényezős felbontás egyértelműsége miatt) $p \mid v$, vagyis $v = 0$. Ekkor $p \mid u$, azaz $u = 0$: ellentmondás.</li>
+      <li>Ha $Q_a$-nál és $Q_\ast$-nál egyeznek: $v = 0$, majd $p \mid u$, $u = 0$: ellentmondás.</li>
+    </ul>
+    <p>Tehát két különböző diák legfeljebb egy kérdésnél egyezik. ($p = 3$-ra ez a kilenc diák konstrukciója, más sorrendben.)</p>
+    <p><strong>Megjegyzés.</strong> A prímség a konstrukcióban lényeges. Ha $4$-es maradékokkal próbálkoznánk, a $(0;\,0)$ és a $(0;\,2)$ diák a $Q_0$ és a $Q_2$ kérdésnél is egyezne, hiszen $0 + 0 \cdot 2 = 0$ és $0 + 2 \cdot 2 = 4$ maradéka egyaránt $0$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="IMO 2018/4">
+  <p>Egy $20 \times 20$-as tábla mezőire Anna és Béla felváltva köveket tesz; Anna kezd. Anna minden lépésében egy piros követ tesz egy üres mezőre úgy, hogy semelyik két piros kő ne legyen egymástól lóugrásnyira (azaz a két mező ne térjen el sorban $1$-gyel és oszlopban $2$-vel, vagy fordítva). Béla minden lépésében egy kék követ tesz egy tetszőleges üres mezőre. A játék akkor ér véget, amikor a soron következő játékos nem tud lépni. Mi az a legnagyobb $K$, amelyre Anna – bárhogyan játszik is Béla – biztosan el tud helyezni legalább $K$ piros követ?</p>
+  <p>(Az eredeti feladatban a kövek az $(x;\,y)$ rácspontokra kerülnek, $1 \le x, y \le 20$, és két piros kő távolsága nem lehet $\sqrt5$. Mivel az $5$ két egész szám négyzetösszegeként csak $1^2 + 2^2$ (vagy $2^2 + 1^2$) alakban írható fel, ez éppen a lóugrás.)</p>
+  <div class="check" data-answer="100" data-label="$K=$"></div>
+  <details class="hint"><p>Anna: elég, ha a mezők felét használja, ha ezek közül semelyik kettő nincs lóugrásnyira. Mit csinál egy lóugrás a sor- és oszlopszám összegével?</p></details>
+  <details class="hint"><p>Béla: osszuk a táblát $4 \times 4$-es blokkokra, és egy blokk $16$ mezőjét négy darab, $4$ mezős „lóugrás-körre”. Ha Anna egy kör egyik mezőjére lép, hová lépjen Béla?</p></details>
+  <details class="solution">
+    <p><strong>Válasz:</strong> $K = 100$.</p>
+    <p><strong>Anna legalább $100$ követ el tud helyezni (konstrukció).</strong> Nevezzük fehérnek azt a mezőt, amelynek sor- és oszlopszámának összege páros; $200$ fehér mező van. Egy lóugrásnál ez az összeg $\pm 1 \pm 2$-vel, azaz $1$-gyel vagy $3$-mal változik, tehát páratlan számmal, így két fehér mező sosem lóugrásnyira egymástól. Anna stratégiája: mindig egy üres fehér mezőre tesz. Ez minden lépésében szabályos, hiszen az összes piros kő fehér mezőn áll. Ha mindketten $m$-szer léptek, legfeljebb $2m$ fehér mező foglalt; $m \le 99$ esetén $2m \le 198 \lt 200$, tehát Anna az $(m + 1)$-edik lépését is meg tudja tenni. Így legalább $100$ piros követ helyez el.</p>
+    <p><strong>Béla elérheti, hogy Annának legfeljebb $100$ köve legyen (becslés).</strong> Osszuk a táblát $25$ darab $4 \times 4$-es blokkra. Egy blokkon belül a sorokat és az oszlopokat $0$-tól $3$-ig számozva a $16$ mező négy darab négymezős <em>körre</em> bomlik (lásd az ábrát), amelyekben minden mező lóugrásnyira van a körbeli két szomszédjától (a mezők a körbejárás sorrendjében, (sor; oszlop) alakban; az utolsó után ismét az első következik):</p>
+    <table class="compact"><thead><tr><th>kör</th><th>1.</th><th>2.</th><th>3.</th><th>4.</th></tr></thead><tbody><tr><th>piros</th><td>$(0;\,0)$</td><td>$(1;\,2)$</td><td>$(3;\,3)$</td><td>$(2;\,1)$</td></tr><tr><th>kék</th><td>$(0;\,1)$</td><td>$(2;\,0)$</td><td>$(3;\,2)$</td><td>$(1;\,3)$</td></tr><tr><th>zöld</th><td>$(0;\,2)$</td><td>$(1;\,0)$</td><td>$(3;\,1)$</td><td>$(2;\,3)$</td></tr><tr><th>narancs</th><td>$(0;\,3)$</td><td>$(1;\,1)$</td><td>$(3;\,0)$</td><td>$(2;\,2)$</td></tr></tbody></table>
+    <p>Egy körben minden mezőnek van egy <em>szemközti</em> mezője: a körben kettővel arrébb lévő. Béla stratégiája: ha Anna egy kör valamelyik mezőjére tesz, Béla ugyanannak a körnek a szemközti mezőjére tesz.</p>
+    <figure class="svg small">
+      <svg viewBox="0 0 200 200" role="img" aria-label="4×4-es blokk, a 16 mező négy színes, négymezős lóugrás-körre bontva"><g stroke="currentColor" fill="none"><rect x="20" y="20" width="160" height="160" stroke-width="2"/><line x1="60" y1="20" x2="60" y2="180" stroke-width="0.6" stroke-opacity="0.45"/><line x1="100" y1="20" x2="100" y2="180" stroke-width="0.6" stroke-opacity="0.45"/><line x1="140" y1="20" x2="140" y2="180" stroke-width="0.6" stroke-opacity="0.45"/><line x1="20" y1="60" x2="180" y2="60" stroke-width="0.6" stroke-opacity="0.45"/><line x1="20" y1="100" x2="180" y2="100" stroke-width="0.6" stroke-opacity="0.45"/><line x1="20" y1="140" x2="180" y2="140" stroke-width="0.6" stroke-opacity="0.45"/></g><g fill="none" stroke-width="2.5" stroke-linejoin="round"><polygon points="40,40 120,80 160,160 80,120" stroke="var(--red)"/><polygon points="80,40 40,120 120,160 160,80" stroke="var(--blue)"/><polygon points="120,40 40,80 80,160 160,120" stroke="var(--green)"/><polygon points="160,40 80,80 40,160 120,120" stroke="var(--orange)"/></g><g fill="var(--red)"><circle cx="40" cy="40" r="7"/><circle cx="120" cy="80" r="7"/><circle cx="160" cy="160" r="7"/><circle cx="80" cy="120" r="7"/></g><g fill="var(--blue)"><circle cx="80" cy="40" r="7"/><circle cx="40" cy="120" r="7"/><circle cx="120" cy="160" r="7"/><circle cx="160" cy="80" r="7"/></g><g fill="var(--green)"><circle cx="120" cy="40" r="7"/><circle cx="40" cy="80" r="7"/><circle cx="80" cy="160" r="7"/><circle cx="160" cy="120" r="7"/></g><g fill="var(--orange)"><circle cx="160" cy="40" r="7"/><circle cx="80" cy="80" r="7"/><circle cx="40" cy="160" r="7"/><circle cx="120" cy="120" r="7"/></g></svg>
+      <figcaption>Az IMO 2018/4 becslésének skatulyái: egy $4 \times 4$-es blokk $16$ mezője négy, egyenként $4$ mezős lóugrás-kör (a négy szín). Egy körben a szemközti mezők egy átló két végén vannak; a másik két mező mindkettőtől lóugrásnyira van.</figcaption>
+    </figure>
+    <p>Megmutatjuk, hogy ez mindig megtehető, és minden körbe legfeljebb egy piros kő kerül. Béla csak olyan körbe tesz, amelybe Anna éppen akkor tett. Amikor Anna először tesz egy $Z$ körbe, mondjuk a $P$ mezőre, $Z$ addig üres volt, tehát $P$ szemközti mezője szabad, és Béla odatesz. $Z$ másik két mezője $P$ körbeli szomszédja, tehát $P$-től lóugrásnyira van: oda Anna később sem tehet. Így Anna minden körbe legfeljebb egy követ tesz, és minden lépésére Béla tud válaszolni. A körök száma $25 \cdot 4 = 100$, tehát Annának legfeljebb $100$ köve lesz.</p>
+    <p><strong>Megjegyzés.</strong> Játékfeladatban mindkét fél egy-egy stratégia. Anna oldalán moduláris minta (a sor- és oszlopszám összegének paritása) adja a konstrukciót, Béla oldalán a skatulya-elv: a $100$ kör a skatulya, és Béla stratégiája biztosítja, hogy mindegyikbe legfeljebb egy piros kő kerüljön.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="IMO 2003/1">
+  <p>Legyen $A$ az $S = \{1, 2, \ldots, 10^6\}$ halmaz egy $101$ elemű részhalmaza. Bizonyítsuk be, hogy léteznek olyan $t_1, t_2, \ldots, t_{100}$ számok $S$-ben, amelyekre az
+  $$A_j = \{x + t_j : x \in A\} \quad (j = 1, \ldots, 100)$$
+  halmazok páronként diszjunktak!</p>
+  <details class="hint"><p>Mikor nem diszjunkt $A_i$ és $A_j$? Válaszd a $t_j$-ket egyenként, és számold meg, legfeljebb hány érték tilos egy újabb $t$ számára!</p></details>
+  <details class="solution">
+    <p><strong>Átfogalmazás.</strong> Legyen $D = \{a - a' : a, a' \in A\}$ a különbségek halmaza. $A_i \cap A_j \ne \emptyset$ pontosan akkor, ha van $a + t_i = a' + t_j$, azaz $t_j - t_i = a - a' \in D$. A cél tehát: $100$ olyan $S$-beli számot választani, amelyek közül semelyik kettő különbsége nincs $D$-ben. (Mivel $0 \in D$, ez a $t_j$-k különbözőségét is jelenti.)</p>
+    <p><strong>$D$ mérete.</strong> Az $a - a'$ különbségek közül az $a = a'$ párok mind a $0$-t adják, a többi $101 \cdot 100$ rendezett pár legfeljebb ennyi további értéket. Így $|D| \le 101 \cdot 100 + 1 = 10\,101$.</p>
+    <p><strong>A választás.</strong> Válasszuk a $t_j$-ket egymás után. Tegyük fel, hogy $t_1, \ldots, t_k$ már megvan ($k \le 99$), és semelyik kettő különbsége nincs $D$-ben. Egy új $t$ akkor <em>tilos</em>, ha valamelyik $i \le k$-ra $t - t_i \in D$, azaz $t \in t_i + D$. A tilos értékek száma legfeljebb
+    $$\begin{aligned}k \cdot |D| &\le 99 \cdot 10\,101 = 999\,999\\ &\lt 10^6 = |S|.\end{aligned}$$
+    Van tehát nem tilos $t \in S$; legyen ez $t_{k+1}$. Mivel $D = -D$ (ha $d \in D$, akkor $-d \in D$), a $t_{k+1} - t_i \notin D$ feltétel a $t_i - t_{k+1}$ különbségre is teljesül. Így $100$ lépés után kész vagyunk.</p>
+    <p><strong>Megjegyzés.</strong> Ez „konstrukció becsléssel”: a példát nem írjuk fel konkrétan, hanem egy leszámlálással mutatjuk meg, hogy minden lépésben marad szabad választás. A számok éppen kijönnek ($999\,999 \lt 10^6$), ami arra utal, hogy a feladat adatait erre a gondolatmenetre szabták.</p>
+  </details>
+</div>
+
+<div class="box summary">
+  <ul>
+    <li>Egy „legfeljebb / legalább hány” vagy „legkisebb / legnagyobb $n$” feladat válasza két tétel: egy <strong>becslés</strong>, amely <em>minden</em> konfigurációra igaz, és egy <strong>konstrukció</strong>, amely a korlátot eléri. A „legkisebb $n$” típusnál a monotonitást is meg kell indokolni.</li>
+    <li><strong>Becslési eszközök:</strong> felosztás skatulyákra (blokkok), tanúhalmaz (minimumfeladatoknál), kettős leszámlálás (a feltételben szereplő párok megszámolása, gyakran Cauchy–Schwarz-egyenlőtlenséggel), súlyozás (különböző méretű objektumoknál; Kraft-egyenlőtlenség, de Bruijn–Erdős-tétel).</li>
+    <li><strong>Konstrukciós minták:</strong> szimmetria (egyenlő részek), moduláris minta (maradékokkal megadott szabály), rekurzív építés (összerakás vagy visszavágás). A legjobb útmutató a becslés <strong>egyenlőségi esete</strong>.</li>
+    <li><strong>Kis esetek:</strong> táblázat példákkal, a minta és az aktív feltételek felismerése; a sejtést utána kell bizonyítani.</li>
+    <li><strong>Nem éles becslés:</strong> ha az egyenlőség feltételei nem teljesülhetnek egyszerre, a becslés gyenge – finomítsuk (jobb tanúk, súlyok, egészrész), ne a példát erőltessük.</li>
+    <li><strong>Leírás:</strong> a válasz az első mondatban, a két rész külön címmel, a konstrukció teljes ellenőrzéssel.</li>
+  </ul>
+</div>
+
+
+</main>
+</body>
+</html>

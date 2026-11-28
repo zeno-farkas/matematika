@@ -1,0 +1,704 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sorozatok és rekurziók olimpiai szinten</title>
+<link rel="stylesheet" href="../../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../vendor/jsxgraph/jsxgraph.css">
+<link rel="stylesheet" href="../../assets/css/main.css">
+<script defer src="../../vendor/katex/katex.min.js"></script>
+<script defer src="../../vendor/katex/contrib/auto-render.min.js"></script>
+<script defer src="../../vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../../curriculum/curriculum.js"></script>
+<script defer src="../../assets/js/app.js"></script>
+</head>
+<body data-lesson="7-algebra-09">
+<main class="lesson">
+
+<h1>Sorozatok és rekurziók olimpiai szinten</h1>
+<p class="lead">Az olimpiai sorozatfeladatok többnyire nemlineáris rekurziókról szólnak, és a kérdés vagy az, hogy miért egész minden tag, vagy az, hogy mekkora nagyjából az $n$-edik tag, vagy az, hogy mit csinál a sorozat „hosszú távon”. Ebben a leckében a négy fő fegyvert gyakoroljuk: a <em>linearizálást</em> (a nemlineáris rekurzió mögött rejtőző lineáris rekurzió megtalálását), a sorozatok és a polinomok kapcsolatát (a Csebisev-polinomokat), az <em>aszimptotikus becslést</em> és a <em>periodicitás, illetve a végtelen leszállás</em> érveit. A végén azt nézzük meg, hogyan lehet rekurzióval végtelen sok megoldást gyártani.</p>
+
+<h2>Miért érdekes?</h2>
+<p>Legyen $a_1 = a_2 = 1$ és
+$$a_{n+1} = \frac{a_n^2 + 1}{a_{n-1}} \qquad (n \ge 2).$$
+Az első tagok: $1,\ 1,\ 2,\ 5,\ 13,\ 34,\ 89,\ 233,\ 610, \ldots$ Minden lépésben egy négyzetszám plusz egyet osztunk el az előző előtti taggal, és az osztás eddig mindig maradék nélkül ment. Véletlen ez? Ha nem, mi az oka?</p>
+<p>Nézzünk egy hasonló sorozatot is. Legyen $x_0 = 1$ és
+$$x_{n+1} = \frac{1 + x_0^2 + x_1^2 + \dots + x_n^2}{n+1}.$$
+Az első tagok $2,\ 3,\ 5,\ 10,\ 28,\ 154, \ldots$, és ez a sorozat egészen $x_{42}$-ig csupa egész számból áll. Az $x_{43}$ viszont már <em>nem</em> egész. Negyvenkét „bizonyíték” után is téves lett volna a sejtés. A mintázat tehát semmit sem bizonyít: kell egy <em>szerkezeti ok</em>. Az első sorozatnál van ilyen ok, és pontosan ezt fogjuk megtalálni.</p>
+
+<div class="box history">
+  <p>A második sorozatot Fritz Göbel német matematikusról nevezték el. A tagok kétszeresen exponenciálisan nőnek ($x_{43}$-nak több mint százmilliárd jegye van), ezért azt, hogy a $43$. tag nem egész, nem közvetlen számolással, hanem maradékokkal ellenőrizték. Richard Guy „a kis számok erős törvényének” nevezte azt a jelenséget, hogy kis esetekben hamis mintázatok is szabályosnak látszanak.</p>
+</div>
+
+<h2>Linearizálás: a nemlineáris rekurzió mögötti lineáris</h2>
+<p>A <a href="../6/6-algebra-08.html">lineáris rekurziókról</a> mindent tudunk: van explicit képletük, és ha az együtthatók és a kezdőtagok egészek, a tagok nyilván egészek. A nemlineáris rekurziók viszont nehezek. Az első ötlet ezért mindig az, hogy hátha a nemlineáris rekurzió csak egy álruhás lineáris rekurzió.</p>
+
+<div class="box thm" data-title="a $\frac{a_{n+1} + a_{n-1}}{a_n}$ invariáns">
+  <p>Legyen $(a_n)$ nem nulla valós számokból álló sorozat, és tegyük fel, hogy van olyan $c$ állandó, amelyre
+  $$a_{n+1}a_{n-1} - a_n^2 = c \qquad \text{minden } n \ge 2 \text{ esetén.}$$
+  Ekkor a $\dfrac{a_{n+1} + a_{n-1}}{a_n}$ hányados is állandó ($n \ge 2$). Ha ennek értéke $k$, akkor
+  $$a_{n+1} = k\,a_n - a_{n-1} \qquad (n \ge 2).$$</p>
+</div>
+<div class="box proof">
+  <p>Legyen $n \ge 3$. A feltételt $n$-re és $n-1$-re felírva
+  $$a_{n+1}a_{n-1} - a_n^2 = c = a_n a_{n-2} - a_{n-1}^2.$$
+  Rendezzük át úgy, hogy az egyik oldalra az $a_{n-1}$-et, a másikra az $a_n$-et tartalmazó szorzatok kerüljenek:
+  $$a_{n+1}a_{n-1} + a_{n-1}^2 = a_n^2 + a_n a_{n-2},$$
+  azaz $a_{n-1}\,(a_{n+1} + a_{n-1}) = a_n\,(a_n + a_{n-2})$. Mindkét oldalt elosztjuk a nem nulla $a_{n-1}a_n$ szorzattal:
+  $$\frac{a_{n+1} + a_{n-1}}{a_n} = \frac{a_n + a_{n-2}}{a_{n-1}}.$$
+  A hányados értéke tehát $n$-ről $n-1$-re lépve nem változik, így $n = 2$-től kezdve állandó.</p>
+</div>
+
+<p>Az állítás meg is fordítható: az $a_{n+1} = k\,a_n - a_{n-1}$ alakú lineáris rekurziókhoz mindig tartozik ilyen állandó négyzetes invariáns. (Általában $a_{n+1} = p\,a_n + q\,a_{n-1}$ esetén $D_{n+1} = -q\cdot D_n$, tehát $D_n$ csak $q = -1$ esetén állandó. A Fibonacci-sorozatnál $q = 1$, ezért váltakozik az előjel: ez a Cassini-azonosság, $F_{n+1}F_{n-1} - F_n^2 = (-1)^n$.)</p>
+
+<div class="box lemma" data-title="a megfordítás">
+  <p>Ha $a_{n+1} = k\,a_n - a_{n-1}$ minden $n \ge 2$ esetén, akkor $D_n = a_{n+1}a_{n-1} - a_n^2$ állandó: $D_n = D_2 = a_3a_1 - a_2^2$.</p>
+</div>
+<div class="box proof">
+  <p>A rekurzió szerint $a_{n+2} + a_n = k\,a_{n+1}$ és $a_{n+1} + a_{n-1} = k\,a_n$. Ezért
+  $$\begin{aligned}D_{n+1} - D_n &= a_n(a_{n+2} + a_n)\\ &\quad - a_{n+1}(a_{n+1} + a_{n-1})\\ &= a_n\cdot k a_{n+1} - a_{n+1}\cdot k a_n\\ &= 0.\end{aligned}$$
+  (Az első sorban a $D_{n+1} = a_{n+2}a_n - a_{n+1}^2$ és a $D_n = a_{n+1}a_{n-1} - a_n^2$ tagjait csoportosítottuk.)</p>
+</div>
+
+<div class="box example" data-title="a bevezető sorozat">
+  <p><strong>Feladat.</strong> $a_1 = a_2 = 1$ és $a_{n+1} = \dfrac{a_n^2 + 1}{a_{n-1}}$. Bizonyítsuk be, hogy minden tag egész.</p>
+  <p><strong>1. lépés: a sorozat értelmes.</strong> Indukcióval minden tag pozitív: ha $a_{n-1}, a_n \gt 0$, akkor $a_{n+1} = (a_n^2 + 1)/a_{n-1} \gt 0$. Így soha nem osztunk nullával, és a tétel feltétele ($a_n \ne 0$) teljesül.</p>
+  <p><strong>2. lépés: a lineáris rekurzió.</strong> A definíció átrendezve $a_{n+1}a_{n-1} - a_n^2 = 1$, tehát a tétel szerint $\frac{a_{n+1} + a_{n-1}}{a_n}$ állandó. Az értékét az első hármasból kapjuk ($a_3 = 2$):
+  $$k = \frac{a_3 + a_1}{a_2} = \frac{2 + 1}{1} = 3,$$
+  tehát $a_{n+1} = 3a_n - a_{n-1}$.</p>
+  <p><strong>3. lépés: egészértékűség.</strong> $a_1, a_2$ egészek, és ha $a_{n-1}, a_n$ egészek, akkor $a_{n+1} = 3a_n - a_{n-1}$ is az. Indukcióval minden tag egész.</p>
+  <p><strong>Ráadás.</strong> A karakterisztikus egyenlet $r^2 - 3r + 1 = 0$, a gyökei $\frac{3 \pm \sqrt5}{2} = \varphi^{\pm 2}$, ahol $\varphi = \frac{1+\sqrt5}{2}$. A sorozat valójában a Fibonacci-sorozat minden második tagja: $a_n = F_{2n-3}$ ($n \ge 2$), azaz $a_2, a_3, a_4, a_5, \ldots = 1, 2, 5, 13, \ldots = F_1, F_3, F_5, F_7, \ldots$ (Ha a Fibonacci-sorozatot visszafelé is folytatjuk, $F_{-1} = F_1 - F_0 = 1$, így $a_1 = F_{-1}$ is teljesül.)</p>
+  <p><strong>Mire figyeljünk?</strong> A sorrend számít: előbb azt igazoljuk, hogy egyik tag sem $0$ (különben a tétel bizonyításában nem oszthatnánk), és csak utána használjuk a tételt. A $k$ értékét a legelső olyan hármasból számoljuk, amelyre a feltétel már érvényes.</p>
+</div>
+
+<p>A második gyakori álruha egy <em>négyzetgyökös</em> rekurzió. Itt a négyzetre emelés után egy olyan másodfokú összefüggés marad, amely a szomszédos tagokban szimmetrikus, és Viète formulái elvégzik a többit.</p>
+
+<div class="box example" data-title="a Viète-pár">
+  <p><strong>Feladat</strong> (klasszikus). $a_0 = 0$ és $a_{n+1} = 2a_n + \sqrt{3a_n^2 + 1}$. Bizonyítsuk be, hogy minden tag egész.</p>
+  <p><strong>Kísérlet.</strong> $a_1 = 0 + 1 = 1$, $a_2 = 2 + \sqrt4 = 4$, $a_3 = 8 + \sqrt{49} = 15$, $a_4 = 30 + \sqrt{676} = 56$. A gyök alatt eddig mindig négyzetszám állt. Egy lineáris rekurziót is sejthetünk: $15 = 4\cdot 4 - 1$, $56 = 4\cdot 15 - 4$.</p>
+  <p><strong>Monotonitás.</strong> Indukcióval $a_n \ge 0$, és $a_{n+1} \ge 2a_n + 1 \gt a_n$, tehát a sorozat szigorúan nő.</p>
+  <p><strong>Négyzetre emelés.</strong> A definíció szerint $a_{n+1} - 2a_n = \sqrt{3a_n^2 + 1}$. Négyzetre emelve és rendezve
+  $$a_{n+1}^2 - 4a_na_{n+1} + a_n^2 - 1 = 0. \qquad (\ast)$$
+  Ez az összefüggés <em>szimmetrikus</em> $a_n$-ben és $a_{n+1}$-ben. Írjuk fel $(\ast)$-ot $n-1$-re is ($n \ge 1$): $a_n^2 - 4a_{n-1}a_n + a_{n-1}^2 - 1 = 0$. A két egyenlőség azt mondja, hogy $a_{n+1}$ és $a_{n-1}$ is gyöke az
+  $$x^2 - 4a_n\,x + (a_n^2 - 1) = 0$$
+  másodfokú egyenletnek. Mivel $a_{n-1} \lt a_{n+1}$, ez a két szám az egyenlet két <em>különböző</em> gyöke, így a Viète-formula szerint
+  $$a_{n+1} + a_{n-1} = 4a_n,$$
+  azaz $a_{n+1} = 4a_n - a_{n-1}$ minden $n \ge 1$ esetén.</p>
+  <p><strong>Befejezés.</strong> $a_0 = 0$ és $a_1 = 1$ egészek, a lineáris rekurzió pedig egészből egészt csinál. Mellékesen azt is kaptuk, hogy $\sqrt{3a_n^2 + 1} = a_{n+1} - 2a_n$ egész, vagyis $3a_n^2 + 1$ minden $n$-re négyzetszám.</p>
+  <p><strong>Miért működik?</strong> A négyzetre emelés eltünteti a gyököt, és egy olyan másodfokú összefüggés marad, amelyben a két szomszédos tag szerepe felcserélhető. Ilyenkor $a_{n-1}$ és $a_{n+1}$ ugyanannak a másodfokú egyenletnek a két gyöke, és ebből a gyökök összegére lineáris rekurzió adódik.</p>
+</div>
+
+<div class="box warn" data-title="a két gyöknek különbözőnek kell lennie">
+  <p>A Viète-érvben döntő, hogy $a_{n-1} \ne a_{n+1}$. Ha a két szám egyenlő lehetne, abból, hogy mindkettő gyök, semmi sem következne a gyökök összegére: mindkettő lehetne ugyanaz a gyök. Ezért kell előbb a monotonitás: a gyök nemnegatív, így $a_{n+1} \ge 2a_n + 1 \gt a_n$, vagyis $a_{n+1}$ az egyenlet nagyobbik, $a_{n-1}$ a kisebbik gyöke.</p>
+  <p>A négyzetre emelés itt csak <em>következtetés</em>: a definícióból következik $(\ast)$, így hamis gyök nem zavarhat. Az előjelre akkor kellene figyelni, ha visszafelé azt akarnánk igazolni, hogy egy lineáris rekurzióval adott sorozat kielégíti a gyökös rekurziót.</p>
+</div>
+
+<div class="box method" data-title="hogyan linearizáljunk?">
+  <ol>
+    <li><strong>Kísérletezés.</strong> Számoljuk ki az első $6\text{–}8$ tagot, és keressünk $a_{n+1} = p\,a_n + q\,a_{n-1}$ alakú összefüggést. Két ismeretlenhez két egyenlet kell, a harmadik és a negyedik hármas pedig ellenőrzésnek jó.</li>
+    <li><strong>Négyzetes invariáns.</strong> Ha a rekurzió $a_{n+1}a_{n-1} = a_n^2 + c$ alakú, akkor az előző tétel szerint $\frac{a_{n+1} + a_{n-1}}{a_n}$ állandó.</li>
+    <li><strong>Viète-pár.</strong> Ha a szomszédos tagok között szimmetrikus másodfokú összefüggés van, $a_{n-1}$ és $a_{n+1}$ ugyanannak az egyenletnek a két gyöke.</li>
+    <li><strong>Helyettesítés.</strong> $a_n = \cos\theta_n$ (ha $2a^2 - 1$ szerepel), $a_n = \frac12\bigl(x_n + \frac1{x_n}\bigr)$, $a_n = \tg\theta_n$ (ha a tangens addíciós tételének alakját látjuk), $a_n = \frac{u_n}{v_n}$ (törtlineáris rekurziónál), $b_n = \log_2 a_n$ (szorzatos rekurziónál: az $a_{n+1} = a_na_{n-1}$, $a_1 = a_2 = 2$ sorozatban $\log_2 a_n$ éppen $F_n$).</li>
+  </ol>
+</div>
+
+<p>A törtlineáris eset megérdemel egy rövid példát, mert a módszer általános: egy $a_{n+1} = \frac{p a_n + q}{r a_n + s}$ rekurziót úgy linearizálunk, hogy a tagot egy számláló és egy nevező hányadosaként keressük.</p>
+
+<div class="box example" data-title="törtlineáris rekurzió">
+  <p><strong>Feladat.</strong> $a_1 = 1$ és $a_{n+1} = \dfrac{a_n + 2}{a_n + 1}$. Adjunk explicit képletet $a_n$-re!</p>
+  <p><strong>Megoldás.</strong> Legyen $u_1 = v_1 = 1$ és
+  $$u_{n+1} = u_n + 2v_n, \qquad v_{n+1} = u_n + v_n.$$
+  Indukcióval $u_n, v_n \gt 0$ és $a_n = \frac{u_n}{v_n}$: ha ez $n$-re igaz, akkor
+  $$a_{n+1} = \frac{\frac{u_n}{v_n} + 2}{\frac{u_n}{v_n} + 1} = \frac{u_n + 2v_n}{u_n + v_n} = \frac{u_{n+1}}{v_{n+1}}.$$
+  Az $(u_n;\, v_n)$ pár lineáris rekurziót követ. Egy ügyes észrevétel: $(u_n + v_n\sqrt2)(1 + \sqrt2) = (u_n + 2v_n) + (u_n + v_n)\sqrt2 = u_{n+1} + v_{n+1}\sqrt2$, ezért $u_n + v_n\sqrt2 = (1+\sqrt2)^n$, és ugyanígy $u_n - v_n\sqrt2 = (1-\sqrt2)^n$. Ebből
+  $$a_n = \sqrt2\cdot\frac{(1+\sqrt2)^n + (1-\sqrt2)^n}{(1+\sqrt2)^n - (1-\sqrt2)^n}.$$
+  Mivel $\abs{1 - \sqrt2} \lt 1 \lt 1 + \sqrt2$, a tört $1$-hez tart, tehát $a_n \to \sqrt2$. (A tagok: $1;\ 1{,}5;\ 1{,}4;\ 1{,}41\overline{6};\ \ldots$, ezek a $\sqrt2$ jól ismert közelítő törtjei.)</p>
+</div>
+
+<h2>Egészértékűség</h2>
+<p>A „bizonyítsuk be, hogy minden tag egész” típusú feladatokban a rekurzió egy osztást vagy egy gyökvonást tartalmaz, és ránézésre semmi sem garantálja, hogy egész lesz az eredmény. A lehetséges utak:</p>
+
+<div class="box method" data-title="miért egész?">
+  <ol>
+    <li><strong>Linearizálás</strong> (az előző szakasz): ha a sorozat egész együtthatós lineáris rekurziót követ, és egészekkel indul, kész vagyunk.</li>
+    <li><strong>Explicit képlet konjugáltakkal:</strong> például $\frac{(2+\sqrt3)^n + (2-\sqrt3)^n}{2}$ egész, mert a $c_{n+1} = 4c_n - c_{n-1}$ rekurziót követi (a karakterisztikus gyökök $2 \pm \sqrt3$), és $c_0 = 1$, $c_1 = 2$. Visszafelé is hasznos: ha egy explicit képlet konjugált párokból áll, akkor lineáris rekurzió van mögötte.</li>
+    <li><strong>Erősebb állítás indukcióval:</strong> sokszor nem elég azt feltenni, hogy az eddigi tagok egészek, hanem ennél többet kell, például hogy két szomszédos tag relatív prím, vagy hogy egy segédmennyiség is egész. Ilyenkor az indukciós feltevés az egész csomagra vonatkozik.</li>
+    <li><strong>Periodikus „invariáns”:</strong> ha a $\frac{a_{n+1} + a_{n-1}}{a_n}$ hányados nem állandó, attól még lehet periodikus, és az is elég (lásd a következő példát).</li>
+  </ol>
+</div>
+
+<div class="box example" data-title="harmadrendű rekurzió, periodikus együtthatóval">
+  <p><strong>Feladat</strong> (klasszikus). $a_1 = a_2 = a_3 = 1$ és $a_{n+3}\,a_n = a_{n+2}\,a_{n+1} + 1$ ($n \ge 1$). Bizonyítsuk be, hogy minden tag egész.</p>
+  <p><strong>Kísérlet.</strong> $1,\allowbreak\ 1,\allowbreak\ 1,\allowbreak\ 2,\allowbreak\ 3,\allowbreak\ 7,\allowbreak\ 11,\allowbreak\ 26,\allowbreak\ 41,\allowbreak\ 97,\allowbreak\ 153,\allowbreak\ 362, \ldots$ Próbáljuk ki az előző tétel hányadosát! Az $\frac{a_{n+1} + a_{n-1}}{a_n}$ értékei $n = 2, 3, 4, 5, 6$ esetén $\frac{1 + 1}{1} = 2$, $\frac{2 + 1}{1} = 3$, $\frac{3 + 1}{2} = 2$, $\frac{7 + 2}{3} = 3$, $\frac{11 + 3}{7} = 2$. A hányados nem állandó, de felváltva $2$ és $3$!</p>
+  <p><strong>Bizonyítás.</strong> Először: minden tag pozitív (indukció, mint korábban), tehát a rekurzió értelmes. A feltételt $n$-re és $n-1$-re felírva ($n \ge 2$):
+  $$\begin{aligned}a_{n+3}a_n - a_{n+2}a_{n+1} &= 1,\\ a_{n+2}a_{n-1} - a_{n+1}a_n &= 1.\end{aligned}$$
+  A két bal oldal tehát egyenlő. Átrendezve $a_n(a_{n+3} + a_{n+1}) = a_{n+2}(a_{n+1} + a_{n-1})$. Vezessük be a $b_m = \frac{a_{m+1} + a_{m-1}}{a_m}$ jelölést ($m \ge 2$). Az előző egyenlőséget $a_na_{n+2}$-vel osztva
+  $$b_{n+2} = \frac{a_{n+3} + a_{n+1}}{a_{n+2}} = \frac{a_{n+1} + a_{n-1}}{a_n} = b_n.$$
+  A $(b_m)$ sorozat tehát $2$ szerint periodikus: $b_m = b_2 = 2$, ha $m$ páros, és $b_m = b_3 = 3$, ha $m$ páratlan. Vagyis
+  $$a_{m+1} = \begin{cases} 2a_m - a_{m-1}, & m \text{ páros},\\ 3a_m - a_{m-1}, & m \text{ páratlan}.\end{cases}$$
+  Ebből indukcióval (két kezdőérték, $a_1 = a_2 = 1$, és $m \ge 2$ esetén a fenti lépés) minden tag egész.</p>
+  <p><strong>Tanulság.</strong> Az invariánst nem kell kitalálni: <em>két egymást követő</em> rekurziós egyenlőség különbségéből jön elő. Ha egy $1$ vagy más állandó szerepel a jobb oldalon, a két egyenlőséget kivonva vagy egyenlővé téve az állandó kiesik, és a maradék szorzattá alakítható.</p>
+</div>
+
+<div class="box warn" data-title="tíz tag nem bizonyíték">
+  <p>A Göbel-sorozat tanulsága: egy sorozat első néhány (akár negyvenkét!) tagjának kiszámolása csak sejtést ad. Teljes pontszámot a bizonyítás ér: egy lineáris rekurzió, egy explicit képlet vagy egy indukcióval igazolt erősebb állítás.</p>
+</div>
+
+<h2>Sorozatok és polinomok: a Csebisev-polinomok</h2>
+<p>Ha $x \ne 0$ és $t = x + \frac1x$, akkor $x^2 + \frac1{x^2} = t^2 - 2$ és $x^3 + \frac1{x^3} = t^3 - 3t$. Ezt a <a href="../6/6-algebra-01.html">szimmetrikus kifejezéseknél</a> már láttuk. Most a rekurzió nyelvén mondjuk ki az általános szabályt.</p>
+
+<div class="box thm" data-title="$x^n + x^{-n}$ mint $x + \frac1x$ polinomja">
+  <p>Legyen $x \ne 0$, $t = x + \frac1x$ és $s_n = x^n + \frac{1}{x^n}$. Ekkor $s_0 = 2$, $s_1 = t$ és
+  $$s_{n+1} = t\,s_n - s_{n-1} \qquad (n \ge 1).$$
+  Következésképpen $s_n = P_n(t)$, ahol a $P_n$ polinomokat a $P_0 = 2$, $P_1 = t$, $P_{n+1} = tP_n - P_{n-1}$ rekurzió adja; $P_n$ ($n \ge 1$) egész együtthatós, $n$-edfokú, és a főegyütthatója $1$.</p>
+</div>
+<div class="box proof">
+  <p>Beszorzással $\left(x^n + \frac{1}{x^n}\right)\left(x + \frac1x\right) = x^{n+1} + \frac{1}{x^{n+1}} + x^{n-1} + \frac{1}{x^{n-1}}$, azaz $t\,s_n = s_{n+1} + s_{n-1}$. A $P_n$-ekre vonatkozó állítás indukcióval következik: ha $P_{n-1}$ és $P_n$ egész együtthatós, a fokuk $n-1$ és $n$, és $P_n$ főegyütthatója $1$, akkor $tP_n - P_{n-1}$ egész együtthatós, $(n+1)$-edfokú, és a főegyütthatója $1$. (Az $n = 1$ esetben $P_0 = 2$ konstans, ez sem rontja el a fokot.)</p>
+</div>
+<p>Az első néhány: $P_2 = t^2 - 2$, $P_3 = t^3 - 3t$, $P_4 = t^4 - 4t^2 + 2$, $P_5 = t^5 - 5t^3 + 5t$. Azonnali következmény: <em>ha $x + \frac1x$ egész, akkor minden $n$-re $x^n + \frac1{x^n}$ is egész.</em></p>
+
+<p>Most jön a csavar. A koszinusz addíciós tétele szerint $\cos(n\theta \pm \theta) = \cos n\theta\cos\theta \mp \sin n\theta\sin\theta$. A két egyenlőséget összeadva a szinuszos tagok kiesnek:
+$$\cos(n+1)\theta + \cos(n-1)\theta = 2\cos\theta\cdot\cos n\theta.$$
+Ez ugyanaz a rekurzió, mint az előbb, csak $t$ helyett $2\cos\theta$ áll benne. (Valóban: ha $x$ olyan komplex szám volna, amelyre $x + \frac1x = 2\cos\theta$, akkor $x^n + \frac1{x^n} = 2\cos n\theta$ lenne; ezt az utat azonban nem használjuk.)</p>
+
+<div class="box def" data-title="Csebisev-polinomok">
+  <p>A (elsőfajú) <strong>Csebisev-polinomokat</strong> a
+  $$T_0(x) = 1, \qquad T_1(x) = x,$$
+  $$T_{n+1}(x) = 2x\,T_n(x) - T_{n-1}(x)$$
+  rekurzió definiálja.</p>
+</div>
+
+<div class="box thm" data-title="$\cos n\theta$ mint $\cos\theta$ polinomja">
+  <p>Minden $n \ge 0$ egészre és minden $\theta$ szögre $\cos n\theta = T_n(\cos\theta)$. A $T_n$ polinom egész együtthatós, $n$-edfokú, a főegyütthatója $2^{n-1}$ (ha $n \ge 1$), és csak $n$-nel azonos paritású kitevőjű tagjai vannak. Továbbá $2\,T_n\!\left(\frac t2\right) = P_n(t)$, vagyis
+  $$2\cos n\theta = P_n(2\cos\theta),$$
+  ahol $P_n$ az előző tétel $1$ főegyütthatójú, egész együtthatós polinomja.</p>
+</div>
+<div class="box proof">
+  <p>Az első állítás erős indukció $n$ szerint: $n = 0$-ra $\cos 0 = 1 = T_0$, $n = 1$-re $\cos\theta = T_1(\cos\theta)$. Ha $n-1$-re és $n$-re igaz, akkor a fenti azonosság szerint, $c = \cos\theta$ jelöléssel
+  $$\begin{aligned}\cos(n+1)\theta &= 2c\cos n\theta - \cos(n-1)\theta\\ &= 2c\,T_n(c) - T_{n-1}(c)\\ &= T_{n+1}(c).\end{aligned}$$
+  A fokra, a főegyütthatóra és a paritásra vonatkozó állítás a rekurzióból indukcióval jön: a $2x\,T_n$ szorzat főegyütthatója $2\cdot 2^{n-1} = 2^n$, a $T_{n-1}$ kivonása a fokot nem érinti, és $x$-szel szorozva a paritás vált. ($n = 1 \to 2$: $2x\cdot x - 1$, a főegyüttható $2 = 2^1$.)</p>
+  <p>Végül legyen $Q_n(t) = 2T_n\!\left(\frac t2\right)$. Ekkor $Q_0 = 2$, $Q_1 = t$, és $u = \frac t2$ jelöléssel
+  $$\begin{aligned}Q_{n+1}(t) &= 2T_{n+1}(u)\\ &= 2u\cdot 2T_n(u) - 2T_{n-1}(u)\\ &= t\,Q_n(t) - Q_{n-1}(t).\end{aligned}$$
+  Ugyanaz a rekurzió és ugyanazok a kezdőértékek, mint a $P_n$-eknél, tehát $Q_n = P_n$.</p>
+</div>
+
+<p>Az első Csebisev-polinomok:
+$$\begin{aligned}T_2(x) &= 2x^2 - 1,\\ T_3(x) &= 4x^3 - 3x,\\ T_4(x) &= 8x^4 - 8x^2 + 1,\\ T_5(x) &= 16x^5 - 20x^3 + 5x.\end{aligned}$$
+A $T_2$ a kétszeres szög ismert képlete, a $T_3$ pedig a háromszoros szögé: $\cos3\theta = 4\cos^3\theta - 3\cos\theta$.</p>
+
+<figure class="geo" data-bbox="-1.6,2.15,1.6,-1.3" data-axis="true" data-hint="Állítsd az n csúszkát, és húzd az x pontot a [−1; 1] szakaszon!">
+  <script type="text/geo">
+    const fx = {fixed: true, highlight: false};
+    const s = b.create('slider', [[-1.45, 1.92], [-0.65, 1.92], [1, 3, 8]], {name: 'n', snapWidth: 1, label: {fontSize: 15}});
+    const N = () => Math.round(s.Value());
+    const T = (n, x) => { if (n === 0) return 1; let p = 1, q = x; for (let k = 1; k < n; k++) { const r = 2 * x * q - p; p = q; q = r; } return q; };
+    const fmt = (v, d) => v.toFixed(d).replace('.', ',').replace('-', '−');
+    for (const y of [1, -1]) for (const [u, v] of [[-1, -0.1], [0.1, 1]]) {
+      b.create('segment', [[u, y], [v, y]], {...fx, dash: 2, strokeColor: C.muted, strokeWidth: 1.2});
+    }
+    b.create('functiongraph', [(x) => T(N(), x), -1, 1], {...fx, strokeColor: C.blue, strokeWidth: 2.6});
+    const track = b.create('segment', [[-1, 0], [1, 0]], {visible: false, fixed: true});
+    const P = b.create('glider', [0.3, 0, track], {name: 'x', size: 5, label: {offset: [10, 14], fontSize: 15}});
+    const Q = b.create('point', [() => P.X(), () => T(N(), P.X())], {...fx, name: '', size: 3, fillColor: C.red, strokeColor: C.red, showInfobox: false});
+    b.create('segment', [P, Q], {...fx, dash: 2, strokeColor: C.red, strokeWidth: 1.5});
+    b.create('text', [-1.52, 1.6, () => {
+      const x = P.X(), th = Math.acos(Math.max(-1, Math.min(1, x))) * 180 / Math.PI, n = N();
+      return 'θ = ' + fmt(th, 1) + '°';
+    }], {...fx, fontSize: 14, strokeColor: C.fg, anchorY: 'middle'});
+    b.create('text', [-1.52, 1.33, () => { const x = P.X(), n = N(); return 'cos(' + n + 'θ) = ' + fmt(T(n, x), 3); }], {...fx, fontSize: 14, strokeColor: C.red, anchorY: 'middle'});
+  </script>
+  <figcaption>A $T_n$ Csebisev-polinom grafikonja a $\intcc{-1}{1}$ intervallumon. Az $x = \cos\theta$ pontban az érték $\cos n\theta$, ezért a grafikon $-1$ és $1$ között hullámzik, és a $\pm1$ értékeket összesen $n+1$ helyen veszi fel (a végpontokat is beleértve). Miközben $\theta$ $180^\circ$-ról $0^\circ$-ra csökken, az $n\theta$ szög $n\cdot 180^\circ$-ot fut be. A bal felső sarokban $\theta$ az $x = \cos\theta$ ponthoz tartozó szög.</figcaption>
+</figure>
+
+<p>Az első alkalmazás egy szép tétel arról, mikor lehet egy „szép” szög koszinusza racionális. Ehhez egy segédtétel kell az egész együtthatós polinomok racionális gyökeiről.</p>
+
+<div class="box lemma" data-title="racionális gyök">
+  <p>Ha egy $1$ főegyütthatójú, egész együtthatós polinomnak van racionális gyöke, akkor az egész szám.</p>
+</div>
+<div class="box proof">
+  <p>Legyen $x^m + c_{m-1}x^{m-1} + \dots + c_1x + c_0$ a polinom, és $\frac pq$ egy gyöke, ahol $q \ge 1$ és $\lnko(p;\,q) = 1$. Behelyettesítés és $q^m$-mel szorzás után
+  $$\begin{aligned}p^m = -\bigl(&c_{m-1}p^{m-1}q + \dots\\ &+ c_1p\,q^{m-1} + c_0q^m\bigr).\end{aligned}$$
+  A jobb oldal minden tagja osztható $q$-val, tehát $q \mid p^m$. Ha $q \gt 1$ volna, $q$ egy $r$ prímosztója osztaná $p^m$-et, így $p$-t is, ami ellentmond annak, hogy $\lnko(p;\,q) = 1$. Tehát $q = 1$.</p>
+</div>
+
+<div class="box thm" data-title="racionális szög racionális koszinusza">
+  <p>Legyen $r$ racionális szám és $\alpha = r\cdot 180^\circ$. Ha $\cos\alpha$ racionális, akkor
+  $$\cos\alpha \in \left\{0,\ \pm\tfrac12,\ \pm1\right\}.$$</p>
+</div>
+<div class="box proof">
+  <p>Legyen $r = \frac pq$ ($p$ egész, $q \ge 1$ egész). Ekkor $2q\alpha = p\cdot 360^\circ$, így $\cos 2q\alpha = 1$. Legyen $c = 2\cos\alpha$, ez racionális. Az előző tétel szerint
+  $$P_{2q}(c) = 2\cos 2q\alpha = 2,$$
+  vagyis $c$ gyöke a $P_{2q}(t) - 2$ polinomnak. Ez $1$ főegyütthatójú, egész együtthatós, $2q$-adfokú polinom, ezért a segédtétel szerint $c$ egész. Mivel $\abs{c} \le 2$, csak $c \in \{-2, -1, 0, 1, 2\}$ lehet, azaz $\cos\alpha \in \{-1, -\frac12, 0, \frac12, 1\}$.</p>
+</div>
+<p>Például $\cos 20^\circ$, $\cos 36^\circ$ vagy $\cos 1^\circ$ irracionális, hiszen ezek a szögek $180^\circ$ racionális többszörösei, a koszinuszuk pedig nem szerepel a listán. (A $\cos 36^\circ = \frac{1 + \sqrt5}{4}$ pontos értékét egy feladatban ki is számoljuk.) A bizonyítás lényege: a $2\cos$ természetes normálás, mert ezzel a Csebisev-polinom $1$ főegyütthatójú lesz.</p>
+
+<p>A második alkalmazás a <em>helyettesítéses linearizálás</em>. Az $a_{n+1} = 2a_n^2 - 1$ rekurzió pontosan $T_2$ iterálása. Ha $\abs{a_0} \le 1$, akkor $a_0 = \cos\theta$ és $a_n = \cos 2^n\theta$. Ha $a_0 \gt 1$, akkor $a_0 = \frac12\left(y + \frac1y\right)$ valamely $y \gt 1$ számra, és mivel
+$$2\left(\tfrac12\left(y + \tfrac1y\right)\right)^2 - 1 = \tfrac12\left(y^2 + \tfrac1{y^2}\right),$$
+indukcióval $a_n = \frac12\left(y^{2^n} + y^{-2^n}\right)$. Például $a_0 = \frac54$ esetén $y = 2$. Egy klasszikus IMO-feladat ugyanezt az ötletet rejti.</p>
+
+<div class="box example" data-title="IMO 1976/6">
+  <p><strong>Feladat.</strong> $u_0 = 2$, $u_1 = \frac52$ és $u_{n+1} = u_n\left(u_{n-1}^2 - 2\right) - u_1$ ($n \ge 1$). Bizonyítsuk be, hogy minden $n \ge 1$ esetén
+  $$\floor{u_n} = 2^{\frac{2^n - (-1)^n}{3}},$$
+  ahol $\floor{x}$ az $x$-nél nem nagyobb legnagyobb egész szám (az $x$ egészrésze).</p>
+  <p><strong>Kísérlet.</strong> $u_0 = 2 = 1 + 1$, $u_1 = 2 + \frac12$, $u_2 = \frac52\cdot 2 - \frac52 = \frac52 = 2 + \frac12$, $u_3 = \frac52\cdot\frac{17}{4} - \frac52 = \frac{65}{8} = 8 + \frac18$. Mindegyik $2^e + 2^{-e}$ alakú, a kitevők $0, 1, 1, 3$. A sejtés: $u_n = 2^{e_n} + 2^{-e_n}$, ahol $e_n = \frac{2^n - (-1)^n}{3}$ (ez $n = 0, 1, 2, 3$-ra valóban $0, 1, 1, 3$).</p>
+  <p><strong>Miért lehet ez jó alak?</strong> Ha $u = y + \frac1y$, akkor $u^2 - 2 = y^2 + \frac1{y^2}$, és két ilyen alakú szám szorzata ismét ilyen alakú számok összege. A rekurzió tehát „belül” a kitevőkön működik.</p>
+  <p><strong>A kitevők.</strong> Az $e_n$ egész, mert $2^n \equiv (-1)^n \pmod 3$. Két azonosság kell:
+  $$\begin{aligned}3(e_n + 2e_{n-1}) &= 2^{n+1} - (-1)^n + 2(-1)^n\\ &= 2^{n+1} - (-1)^{n+1} = 3e_{n+1},\\ 3(e_n - 2e_{n-1}) &= -(-1)^n - 2(-1)^n\\ &= -3\cdot(-1)^n.\end{aligned}$$
+  Tehát $e_n + 2e_{n-1} = e_{n+1}$ és $e_n - 2e_{n-1} = -(-1)^n = \pm 1$. (Mindkettő a $2e_{n-1} = \frac{2^n + 2(-1)^n}{3}$ átírással jön; az $e_{n+1} = e_n + 2e_{n-1}$ lineáris rekurzió karakterisztikus gyökei éppen $2$ és $-1$.)</p>
+  <p><strong>Indukció.</strong> Tegyük fel, hogy $u_{n-1} = 2^{e_{n-1}} + 2^{-e_{n-1}}$ és $u_n = 2^{e_n} + 2^{-e_n}$ ($n \ge 1$; a kezdőesetek $n = 0, 1$). Ekkor $u_{n-1}^2 - 2 = 2^{2e_{n-1}} + 2^{-2e_{n-1}}$, és
+  $$\begin{aligned}u_n\left(u_{n-1}^2 - 2\right) &= 2^{e_n + 2e_{n-1}} + 2^{-(e_n + 2e_{n-1})}\\ &\quad + 2^{e_n - 2e_{n-1}} + 2^{-(e_n - 2e_{n-1})}.\end{aligned}$$
+  Az első két tag $2^{e_{n+1}} + 2^{-e_{n+1}}$. A második kettőben a kitevő $\pm 1$, így összegük $2 + \frac12 = \frac52 = u_1$. Tehát $u_{n+1} = 2^{e_{n+1}} + 2^{-e_{n+1}}$.</p>
+  <p><strong>Befejezés.</strong> Ha $n \ge 1$, akkor $e_n \ge 1$ (a kitevők $e_1 = e_2 = 1$, majd $3, 5, 11, \ldots$, és az $e_{n+1} = e_n + 2e_{n-1}$ rekurzió pozitívból pozitívat csinál), így $0 \lt 2^{-e_n} \lt 1$, és $\floor{u_n} = 2^{e_n}$. (Az $n = 0$ eset ezért van kizárva: $u_0 = 2$, de $2^{e_0} = 1$.)</p>
+</div>
+
+<details class="more"><summary>Kitekintés: a Csebisev-polinomok további tulajdonságai</summary>
+  <p>Ezek az állítások későbbi tanulmányokban kerülnek elő, itt csak tájékoztatásul soroljuk fel őket.</p>
+  <ul>
+    <li><strong>Gyökök:</strong> $T_n$ összes gyöke valós, és a $[-1;\,1]$ intervallumba esik: $x_k = \cos\frac{(2k-1)\cdot 90^\circ}{n}$, $k = 1, \ldots, n$. (Ez a $\cos n\theta = 0$ egyenletből adódik, és a gyökök száma a fokszámmal egyezik.)</li>
+    <li><strong>Szélsőérték-tulajdonság:</strong> az $n$-edfokú, $1$ főegyütthatójú valós polinomok közül a $\frac{T_n}{2^{n-1}}$ az, amelynek az abszolút értéke a $[-1;\,1]$ intervallumon a lehető legkisebb maximumot veszi fel, és ez a maximum $2^{1-n}$. Emiatt fontosak a Csebisev-polinomok a numerikus közelítésben.</li>
+    <li><strong>Másodfajú polinomok:</strong> az $U_n$ polinomokra $U_0 = 1$, $U_1 = 2x$, és ugyanaz a rekurzió érvényes. Ezekre $\sin(n+1)\theta = \sin\theta\cdot U_n(\cos\theta)$.</li>
+    <li><strong>Összetétel:</strong> $T_m(T_n(x)) = T_{mn}(x)$, mert $\cos m(n\theta) = \cos (mn)\theta$.</li>
+  </ul>
+</details>
+
+<div class="box history">
+  <p>Pafnutyij Lvovics Csebisev (1821–1894) orosz matematikus a gépek mozgását közelítő mechanizmusok tanulmányozása közben vizsgálta azokat a polinomokat, amelyek egy intervallumon a lehető legkevésbé térnek el a nullától. A $T$ jelölés a nevének francia átírásából (<em>Tchebychef</em>) származik.</p>
+</div>
+
+<h2>Aszimptotikus becslések</h2>
+<p>Ha egy rekurzív sorozatnak nincs explicit képlete, gyakran az is érdekes, hogy <em>nagyjából</em> mekkora a tag. A <a href="../6/6-fuggveny-02.html">Sorozatok versenyszinten</a> leckében láttuk, hogy az $a_1 = 1$, $a_{n+1} = a_n + \frac1{a_n}$ sorozatra $14 \lt a_{100} \lt 14{,}4$. Most pontos jelentést adunk annak, hogy „$a_n$ körülbelül $\sqrt{2n}$”.</p>
+
+<div class="box def" data-title="aszimptotikus egyenlőség">
+  <p>Az $(a_n)$ és $(b_n)$ sorozat <strong>aszimptotikusan egyenlő</strong>, jelben $a_n \sim b_n$, ha $b_n \ne 0$ (elég nagy $n$-re) és
+  $$\lim_{n\to\infty}\frac{a_n}{b_n} = 1.$$</p>
+</div>
+<div class="box warn" data-title="a $\sim$ nem különbség">
+  <p>Az $a_n \sim b_n$ <em>nem</em> jelenti, hogy $a_n - b_n \to 0$. Például $n + \sqrt n \sim n$, de a különbség $\sqrt n \to \infty$. A hányados és a különbség viselkedése két külön kérdés, és a feladatok gyakran a különbségről kérdeznek, ami élesebb állítás.</p>
+</div>
+
+<p>A becslésekben a harmonikus összegek ($H_n = 1 + \frac12 + \dots + \frac1n$) mindig előkerülnek. Tudjuk, hogy $H_n \to \infty$, de nagyon lassan: $H_{2^k - 1} \le k$. Nekünk most az kell, hogy $H_n$ a $\sqrt n$-nél is „sokkal lassabban” nő.</p>
+
+<div class="box lemma" data-title="$H_n$ kicsi $\sqrt n$-hez képest">
+  <p>$\displaystyle\lim_{n\to\infty}\frac{H_n}{\sqrt n} = 0.$</p>
+</div>
+<div class="box proof">
+  <p>Legyen $m$ rögzített pozitív egész és $n \gt m$. Ha $k \gt m$, akkor $\frac1k = \frac{1}{\sqrt k}\cdot\frac1{\sqrt k} \lt \frac{1}{\sqrt m}\cdot\frac1{\sqrt k}$. A $\sum \frac{1}{\sqrt k} \lt 2\sqrt n$ becslést is felhasználva
+  $$\begin{aligned}H_n &= H_m + \sum_{k=m+1}^{n}\frac1k\\ &\lt H_m + \frac{1}{\sqrt m}\sum_{k=1}^{n}\frac{1}{\sqrt k}\\ &\lt H_m + \frac{2\sqrt n}{\sqrt m}.\end{aligned}$$
+  Tehát $0 \lt \frac{H_n}{\sqrt n} \lt \frac{H_m}{\sqrt n} + \frac{2}{\sqrt m}$. Legyen $\varepsilon \gt 0$. Válasszuk $m$-et úgy, hogy $\frac{2}{\sqrt m} \lt \frac\varepsilon2$, majd $n$-et olyan nagynak, hogy $\frac{H_m}{\sqrt n} \lt \frac\varepsilon2$ is teljesüljön ($m$ rögzített, tehát $H_m$ egy szám). Ekkor $\frac{H_n}{\sqrt n} \lt \varepsilon$.</p>
+</div>
+
+<div class="box thm" data-title="$a_{n+1} = a_n + \frac1{a_n}$ aszimptotikája">
+  <p>Legyen $a_1 \gt 0$ tetszőleges és $a_{n+1} = a_n + \dfrac1{a_n}$. Ekkor
+  $$\lim_{n\to\infty}\left(a_n - \sqrt{2n}\right) = 0,$$
+  speciálisan $a_n \sim \sqrt{2n}$.</p>
+</div>
+<div class="box proof">
+  <p><strong>Teleszkóp.</strong> Minden tag pozitív, és $a_{k+1}^2 = a_k^2 + 2 + \frac{1}{a_k^2}$. Ezt $k = 1, \ldots, n-1$ esetén összeadva
+  $$a_n^2 = a_1^2 + 2(n-1) + \sum_{k=1}^{n-1}\frac{1}{a_k^2}.$$
+  <strong>Durva alsó becslés.</strong> Az összeg nemnegatív, így $a_k^2 \ge 2(k-1)$ minden $k$-ra.</p>
+  <p><strong>A hiba becslése.</strong> Legyen $E_n = a_n^2 - 2n$. A $k \ge 2$ indexekre $\frac1{a_k^2} \le \frac{1}{2(k-1)}$, ezért
+  $$\begin{aligned}\abs{E_n} &= \Bigl|\,a_1^2 - 2 + \sum_{k=1}^{n-1}\frac1{a_k^2}\Bigr|\\ &\le \abs{a_1^2 - 2} + \frac1{a_1^2} + \frac12 H_{n-2} \le K + H_n,\end{aligned}$$
+  ahol $K = \abs{a_1^2 - 2} + \frac{1}{a_1^2}$ csak a kezdőértéktől függő állandó.</p>
+  <p><strong>Átírás különbségre.</strong> Gyöktelenítéssel
+  $$\abs{a_n - \sqrt{2n}} = \frac{\abs{a_n^2 - 2n}}{a_n + \sqrt{2n}} \le \frac{K + H_n}{\sqrt{2n}}.$$
+  A jobb oldal $0$-hoz tart: $\frac{K}{\sqrt{2n}} \to 0$, és a segédtétel szerint $\frac{H_n}{\sqrt{2n}} \to 0$. A rendőr-elv szerint $a_n - \sqrt{2n} \to 0$. Végül $\frac{a_n}{\sqrt{2n}} = 1 + \frac{a_n - \sqrt{2n}}{\sqrt{2n}} \to 1 + 0 = 1$.</p>
+</div>
+
+<figure class="geo" data-bbox="-3,12,43,-1.6" data-ratio="1.3" data-keepaspect="false" data-axis="true" data-hint="Állítsd az a₁ kezdőértéket a csúszkával!">
+  <script type="text/geo">
+    const fx = {fixed: true, highlight: false};
+    const s = b.create('slider', [[3, 11], [15, 11], [0.2, 1, 5]], {name: 'a₁', snapWidth: 0.1, withTicks: false, label: {fontSize: 15}});
+    const NMAX = 40;
+    let cacheV = null, cache = [];
+    const seq = () => {
+      const v = s.Value();
+      if (v !== cacheV) { cacheV = v; cache = [0, v]; for (let n = 1; n < NMAX; n++) cache.push(cache[n] + 1 / cache[n]); }
+      return cache;
+    };
+    b.create('functiongraph', [(x) => Math.sqrt(2 * x), 0, 42], {...fx, strokeColor: C.red, strokeWidth: 2.2});
+    for (let n = 1; n <= NMAX; n++) {
+      b.create('point', [n, () => seq()[n]], {...fx, name: '', size: 2.5, fillColor: C.blue, strokeColor: C.blue, showInfobox: false});
+    }
+    b.create('text', [30.5, 6.2, 'y = √(2x)'], {...fx, fontSize: 15, strokeColor: C.red, anchorY: 'top'});
+    const fmt = (v) => v.toFixed(3).replace('.', ',').replace('-', '−');
+    b.create('text', [17, 2.6, () => 'a₁₀ − √20 = ' + fmt(seq()[10] - Math.sqrt(20))], {...fx, fontSize: 14, strokeColor: C.fg});
+    b.create('text', [17, 1.2, () => 'a₄₀ − √80 = ' + fmt(seq()[40] - Math.sqrt(80))], {...fx, fontSize: 14, strokeColor: C.fg});
+  </script>
+  <figcaption>Az $a_{n+1} = a_n + \frac1{a_n}$ sorozat első $40$ tagja (kék pontok) és az $y = \sqrt{2x}$ görbe (piros). Bármilyen kezdőértékről indul a sorozat, a pontok rásimulnak a görbére: a kezdőérték „elfelejtődik”. A különbség azonban lassan csökken, mert a hibatagban a harmonikus összeg szerepel.</figcaption>
+</figure>
+
+<div class="box method" data-title="hogyan találjuk meg a jó mennyiséget?">
+  <p>Ha $a_{n+1} = a_n + f(a_n)$, ahol $f(a_n)$ „kicsi”, keressünk olyan $g$ függvényt, amelyre $g(a_{n+1}) - g(a_n)$ közel állandó. Ekkor teleszkóppal $g(a_n) \approx$ állandó $\cdot\, n$, és a hibatagot az első durva becsléssel visszahelyettesítve becsüljük meg.</p>
+  <table class="compact">
+    <tr><th>rekurzió</th><th>jó $g$</th><th>lépésenkénti változás</th><th>eredmény</th></tr>
+    <tr><td>$a + \frac1a$</td><td>$a^2$</td><td>$2 + \frac{1}{a^2}$</td><td>$a_n \sim \sqrt{2n}$</td></tr>
+    <tr><td>$a + \frac1{a^2}$</td><td>$a^3$</td><td>$3 + \frac{3}{a^3} + \frac1{a^6}$</td><td>$a_n \sim \sqrt[3]{3n}$</td></tr>
+    <tr><td>$a - a^2$</td><td>$\frac1a$</td><td>$1 + \frac{a}{1-a}$</td><td>$a_n \sim \frac1n$</td></tr>
+    <tr><td>$\frac{a}{1+a}$</td><td>$\frac1a$</td><td>pontosan $1$</td><td>$a_n = \frac{1}{n - 1 + 1/a_1}$</td></tr>
+  </table>
+  <p>Hogyan jövünk rá $g$-re? Ha $a_n$ nagyjából $n^\beta$-val arányos, akkor $a_n^{1/\beta}$ lépésenként nagyjából állandóval nő. Az $a + \frac1{a^k}$ rekurziónál $a^{k+1}$ a jó választás. A $k = 1$ és $k = 2$ esetben ez a beszorzásból látszik: $\left(a + \frac1a\right)^2 = a^2 + 2 + \frac{1}{a^2}$ és $\left(a + \frac{1}{a^2}\right)^3 = a^3 + 3 + \frac{3}{a^3} + \frac{1}{a^6}$.</p>
+</div>
+
+<div class="box example" data-title="$x_{n+1} = x_n - x_n^2$">
+  <p><strong>Feladat</strong> (klasszikus). Legyen $0 \lt x_1 \lt 1$ és $x_{n+1} = x_n - x_n^2$. Bizonyítsuk be, hogy $\displaystyle\lim_{n\to\infty} n\,x_n = 1$.</p>
+  <p><strong>Előkészítés.</strong> Ha $0 \lt x \lt 1$, akkor $0 \lt x(1-x) \lt 1$, így indukcióval minden $x_n \in \intoo{0}{1}$. A sorozat szigorúan csökken, de ez a bizonyításhoz nem is kell.</p>
+  <p><strong>A jó mennyiség: $\frac1{x_n}$.</strong> Mivel $\frac{1}{x(1-x)} = \frac1x + \frac{1}{1-x}$, ezért
+  $$\frac{1}{x_{n+1}} - \frac{1}{x_n} = \frac{1}{1 - x_n} = 1 + \frac{x_n}{1 - x_n}.$$</p>
+  <p><strong>Durva alsó becslés.</strong> A különbség nagyobb $1$-nél, így teleszkóppal $\frac{1}{x_n} \gt \frac{1}{x_1} + (n-1) \gt n - 1$, azaz $x_n \lt \frac{1}{n-1}$ ($n \ge 2$).</p>
+  <p><strong>Finomítás.</strong> Ha $n \ge 3$, akkor $x_n \lt \frac{1}{n-1}$ miatt
+  $$\frac{x_n}{1 - x_n} \lt \frac{\frac{1}{n-1}}{1 - \frac{1}{n-1}} = \frac{1}{n-2}.$$
+  A különbségeket $k = 3$-tól $n-1$-ig összeadva
+  $$\frac{1}{x_n} \lt \frac{1}{x_3} + (n - 3) + H_{n-3} \lt n + C + H_n$$
+  minden $n \ge 4$ esetén, ahol $C = \frac1{x_3}$.</p>
+  <p><strong>Befejezés.</strong> Tehát $n - 1 \lt \frac1{x_n} \lt n + C + H_n$, és $n$-nel osztva
+  $$1 - \frac1n \lt \frac{1}{n\,x_n} \lt 1 + \frac{C}{n} + \frac{H_n}{n}.$$
+  Mivel $\frac{H_n}{n} \le \frac{H_n}{\sqrt n} \to 0$, a rendőr-elv szerint $\frac{1}{n x_n} \to 1$, így $n x_n \to 1$.</p>
+  <p><strong>Mire figyeljünk?</strong> A különbség $1$-hez tart, de ebből <em>önmagában</em> nem szabad arra következtetni, hogy $\frac{1}{n x_n} \to 1$ (ez igaz, de bizonyítást igényel). Mi a különbségekre konkrét egyenlőtlenségeket adtunk, és azokat összegeztük, így elkerültük a határértékek „összeadását”.</p>
+</div>
+
+<details class="more"><summary>Kitekintés: a következő tag az aszimptotikában</summary>
+  <p>Az $a_{n+1} = a_n + \frac{1}{a_n}$ sorozatnál a hibatag $E_n = a_n^2 - 2n$ valójában a természetes alapú logaritmus felével nő: $E_n - \frac12\ln n$ egy (a kezdőértéktől függő) állandóhoz tart. Az $a_1 = 1$ esetben ez az állandó $\approx -0{,}277$. Ugyanígy az $x_{n+1} = x_n - x_n^2$ sorozatnál $\frac{1}{x_n} - n$ nagyjából $\ln n$-nel nő. Ezek bizonyításához a $H_n - \ln n$ különbség konvergenciája kell, ami az analízis későbbi eszközeivel kényelmes.</p>
+</details>
+
+<h2>Periodicitás és végtelen leszállás</h2>
+<p>Ha a tagok egy véges halmazból kerülnek ki (például maradékok), vagy egész számok, és korlátosak, akkor egy rekurzív sorozat előbb-utóbb ismétlődik. Ez a skatulya-elv rekurzív változata.</p>
+
+<div class="box lemma" data-title="véges állapottér">
+  <p>Legyen az $(a_n)$ sorozat tagjai egy $m$ elemű $S$ halmazból valók, és legyen $a_{n+1}$ meghatározva az $(a_{n-1};\, a_n)$ pár által, azaz $a_{n+1} = F(a_{n-1}, a_n)$. Ekkor<br>
+  (a) a sorozat egy idő után periodikus, és a periódus legfeljebb $m^2$;<br>
+  (b) ha ráadásul $a_{n-1}$ is meghatározható az $(a_n;\, a_{n+1})$ párból (a rekurzió „visszafelé is lejátszható”), akkor a sorozat már az első tagtól periodikus.</p>
+</div>
+<div class="box proof">
+  <p>(a) Az $(a_n;\, a_{n+1})$ párok legfeljebb $m^2$-féle értéket vehetnek fel, így az első $m^2 + 1$ pár között van két egyenlő: $(a_i;\, a_{i+1}) = (a_j;\, a_{j+1})$, $i \lt j$. Az <a href="../6/6-fuggveny-02.html">állapot ismétlődéséről</a> szóló segédtétel szerint a sorozat az $i$-edik tagtól $j - i$ szerint periodikus.</p>
+  <p>(b) Legyen $p$ periódus az $i$-edik tagtól, és tegyük fel, hogy $i \gt 1$. Mivel $a_{i-1}$-et az $(a_i;\, a_{i+1})$ pár határozza meg, $a_{i-1+p}$-t pedig az $(a_{i+p};\, a_{i+1+p})$ pár, és ez a két pár egyenlő, ezért $a_{i-1} = a_{i-1+p}$. Így a sorozat már az $(i-1)$-edik tagtól is $p$ szerint periodikus. Ezt ismételve eljutunk az első tagig.</p>
+</div>
+
+<div class="box example" data-title="Fibonacci-számok oszthatósága">
+  <p><strong>Feladat</strong> (klasszikus). Bizonyítsuk be, hogy minden $m \ge 1$ egész számra végtelen sok Fibonacci-szám osztható $m$-mel.</p>
+  <p><strong>Megoldás.</strong> Legyen $r_n$ az $F_n$ maradéka $m$-mel osztva ($n \ge 0$). Ekkor $r_n \in \{0, 1, \ldots, m-1\}$, és $r_{n+1}$ az $r_{n-1} + r_n$ maradéka, tehát $r_{n+1}$-et az $(r_{n-1};\, r_n)$ pár meghatározza. Visszafelé is: $r_{n-1}$ az $r_{n+1} - r_n$ maradéka. A segédtétel (b) része szerint $(r_n)$ az első tagtól periodikus. Legyen $p$ egy periódusa. Mivel $r_0 = 0$, ezért $r_p = r_{2p} = r_{3p} = \ldots = 0$, vagyis $m \mid F_{kp}$ minden $k \ge 1$-re.</p>
+  <p><strong>Megjegyzés.</strong> A legkisebb periódus $m = 2, 3, 4, 5, 10$ esetén rendre $3, 8, 6, 20, 60$. Ezért ismétlődik például a Fibonacci-számok utolsó jegye $60$-asával.</p>
+</div>
+
+<p>A periodicitásnak van egy rejtettebb formája is: ha egy rekurzió egy szögfüggvény addíciós tételének alakját mutatja, a helyettesítés után a sorozat egy szög egyenletes „forgatása” lesz. Ilyenkor a periodicitás a szögfüggvény periodicitásából jön (lásd a feladatokat).</p>
+
+<p>A másik nagy érvtípus a <strong>végtelen leszállás</strong>: <em>nincs pozitív egészekből álló, szigorúan csökkenő végtelen sorozat</em>. Ez a jólrendezettség (minden nem üres pozitív egész halmaznak van legkisebb eleme) átfogalmazása. Sorozatfeladatokban így használjuk: ha megmutatjuk, hogy bizonyos feltétel mellett mindig jön egy kisebb tag, akkor a feltétel nem állhat fenn örökké.</p>
+
+<div class="box example" data-title="IMO 2017/1">
+  <p><strong>Feladat.</strong> Minden $a_0 \gt 1$ egész számhoz definiáljuk az $a_0, a_1, a_2, \ldots$ sorozatot így:
+  $$a_{n+1} = \begin{cases}\sqrt{a_n}, & \text{ha } \sqrt{a_n} \text{ egész},\\ a_n + 3 & \text{különben}.\end{cases}$$
+  Határozzuk meg az összes olyan $a_0$-t, amelyre van olyan $A$ szám, hogy $a_n = A$ végtelen sok $n$-re teljesül.</p>
+  <p><strong>Válasz:</strong> pontosan a $3$-mal osztható $a_0$ értékek.</p>
+  <p><strong>Alapmegfigyelés.</strong> Egy négyzetszám $3$-as maradéka $0$ vagy $1$, és $3 \mid s^2$ pontosan akkor, ha $3 \mid s$ (mert $3$ prím). A $+3$ lépés a $3$-as maradékot nem változtatja meg. Egy $s^2$ négyzetszámból a $\sqrt{\phantom{x}}$ lépés $s$-be visz: ha $s^2 \equiv 0$, akkor $s \equiv 0$; ha $s^2 \equiv 1$, akkor $s \equiv 1$ vagy $s \equiv 2 \pmod 3$.</p>
+  <p><strong>1. eset: $a_0 \equiv 2 \pmod 3$.</strong> Ekkor egyetlen tag sem négyzetszám, így mindig $3$-at adunk hozzá: a sorozat szigorúan nő, és egyetlen érték sem ismétlődik.</p>
+  <p><strong>2. eset: $a_0 \equiv 0 \pmod 3$.</strong> Minden tag osztható $3$-mal. Megmutatjuk, hogy ha $a_n \gt 9$, akkor van későbbi, $a_n$-nél kisebb tag. Legyen $t$ a legkisebb pozitív egész, amelyre $(3t)^2 \ge a_n$. Mivel $a_n \gt 9$, ezért $t \ge 2$ és $(3t-3)^2 \lt a_n$. Az $a_n, a_n + 3, a_n + 6, \ldots$ lépések a $3$-mal osztható számokon haladnak felfelé, amíg négyzetszámhoz nem érnek. A $3$-mal osztható négyzetszámok a $3$ többszöröseinek négyzetei, és $t$ választása miatt $a_n$ és $(3t)^2$ között nincs ilyen, tehát a sorozat éppen $(3t)^2$-nél áll meg, és a következő tag $3t$. Végül
+  $$3t \le (3t - 3)^2 \lt a_n,$$
+  mert $t \ge 2$ esetén $(3t-3)^2 - 3t = 9t^2 - 21t + 9 \gt 0$. Van tehát kisebb későbbi tag. A végtelen leszállás miatt ez nem folytatódhat örökké: valamikor egy $9$-nél nem nagyobb tag jön, azaz $3$, $6$ vagy $9$. Innen $3 \to 6 \to 9 \to 3 \to \cdots$, tehát az $A = 3$ érték végtelen sokszor előfordul.</p>
+  <p><strong>3. eset: $a_0 \equiv 1 \pmod 3$.</strong> Megmutatjuk, hogy egyszer egy $2$ maradékú tag következik, és onnan az 1. eset miatt a sorozat szigorúan nő. Tegyük fel indirekt, hogy minden tag $1$ maradékú. Egyik tag sem $1$: $a_0 \gt 1$, a $+3$ lépés növel, egy $1$-nél nagyobb szám gyöke pedig $1$-nél nagyobb. Így minden tag legalább $4$. Legyen $a_n$ egy tag, és $s$ a legkisebb olyan, $3$-mal nem osztható pozitív egész, amelyre $s^2 \ge a_n$. A sorozat az $a_n$-től $3$-asával lép felfelé, és az $1$ maradékú négyzetszámok éppen a $3$-mal nem osztható számok négyzetei, ezért az első négyzetszám, amelyhez ér, $s^2$, és a következő tag $s$. Mivel $\lceil\sqrt{a_n}\,\rceil$ és $\lceil\sqrt{a_n}\,\rceil + 1$ közül legalább az egyik nem osztható $3$-mal,
+  $$s \le \lceil\sqrt{a_n}\,\rceil + 1 \lt \sqrt{a_n} + 2 \le a_n,$$
+  ahol az utolsó lépés $\sqrt{a_n} \ge 2$ miatt igaz ($u + 2 \le u^2$, ha $u \ge 2$). Tehát mindig jön egy kisebb tag, ez pedig a végtelen leszállás miatt lehetetlen. Így valamikor egy $2$ maradékú tag jön, és onnantól a sorozat szigorúan nő. Az ezt megelőző véges szakasszal együtt minden érték csak véges sokszor fordul elő.</p>
+</div>
+
+<figure class="svg">
+  <svg viewBox="0 0 520 240" role="img" aria-label="A három maradékosztály állapotábrája: a 0 maradékú osztályban +3 és gyökvonás is benn tart, az 1 maradékúból a gyökvonás az 1-esbe vagy a 2-esbe visz, a 2 maradékúban csak +3 lépés van.">
+    <defs>
+      <marker id="nyil-7a09-k" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M0,0 L10,5 L0,10 z" fill="var(--blue)"/>
+      </marker>
+      <marker id="nyil-7a09-p" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M0,0 L10,5 L0,10 z" fill="var(--red)"/>
+      </marker>
+    </defs>
+    <g fill="var(--def-soft)" stroke="currentColor" stroke-width="2">
+      <circle cx="90" cy="120" r="40"/>
+      <circle cx="270" cy="120" r="40"/>
+      <circle cx="450" cy="120" r="40"/>
+    </g>
+    <g font-size="22" fill="currentColor" text-anchor="middle">
+      <text x="90" y="128">≡ 0</text>
+      <text x="270" y="128">≡ 1</text>
+      <text x="450" y="128">≡ 2</text>
+    </g>
+    <g fill="none" stroke="var(--blue)" stroke-width="2.5" marker-end="url(#nyil-7a09-k)">
+      <path d="M70,86 C40,20 140,20 110,86"/>
+      <path d="M250,86 C220,20 320,20 290,86"/>
+      <path d="M430,86 C400,20 500,20 470,86"/>
+    </g>
+    <g font-size="20" fill="var(--blue)" text-anchor="start">
+      <text x="128" y="44">+3</text><text x="308" y="44">+3</text><text x="488" y="44">+3</text>
+    </g>
+    <g fill="none" stroke="var(--red)" stroke-width="2.5" marker-end="url(#nyil-7a09-p)">
+      <path d="M70,154 C40,220 140,220 110,154"/>
+      <path d="M250,154 C220,220 320,220 290,154"/>
+      <path d="M312,120 L404,120"/>
+    </g>
+    <g font-size="20" fill="var(--red)" text-anchor="start">
+      <text x="128" y="214">√</text><text x="308" y="214">√</text><text x="350" y="110">√</text>
+    </g>
+    <text x="450" y="190" font-size="17" fill="var(--fg-muted)" text-anchor="middle">nincs</text>
+    <text x="450" y="210" font-size="17" fill="var(--fg-muted)" text-anchor="middle">négyzetszám</text>
+  </svg>
+  <figcaption>Az IMO 2017/1 sorozatának lépései a $3$-as maradékok szerint. A $2$ maradékú osztályból nincs kiút, ott a sorozat csak nő. A $0$ maradékú osztályban a gyökvonás „lefelé húz”, az $1$ maradékúban pedig a végtelen leszállás miatt egyszer át kell lépni a $2$-es osztályba.</figcaption>
+</figure>
+
+<h2>Végtelen sok megoldás: konstrukció rekurzióval</h2>
+<p>„Bizonyítsuk be, hogy végtelen sok $n$ (vagy pár, vagy hármas) van, amelyre …” Az ilyen feladatokban gyakran nem az összes megoldást kell megtalálni, hanem elég egy <em>gépet</em> építeni, amely minden megoldásból egy nagyobbat készít.</p>
+
+<div class="box method" data-title="a megoldásgyártó gép">
+  <ol>
+    <li>Keressünk kis megoldásokat (számítógép nélkül is: táblázat, kis esetek).</li>
+    <li>Vegyük észre a kapcsolatot két egymást követő megoldás között. Ez sokszor egy lineáris rekurzió vagy egy Viète-pár.</li>
+    <li>Fogalmazzuk meg az indukciós állítást, ha kell, <em>erősebben</em>, mint amit a feladat kér (a gépnek több „üzemanyag” kell, lásd az $n \mid 2^n + 2$ feladatot).</li>
+    <li>Bizonyítsuk be, hogy a gép valóban megoldást ad, és hogy a megoldások <em>különbözők</em> (például szigorúan nőnek). E nélkül a „végtelen sok” nincs bizonyítva!</li>
+  </ol>
+</div>
+
+<div class="box example" data-title="kölcsönös oszthatóság">
+  <p><strong>Feladat</strong> (klasszikus). Bizonyítsuk be, hogy végtelen sok olyan $(a;\, b)$ pozitív egészekből álló pár van, amelyre $a \lt b$, $a \mid b^2 + 1$ és $b \mid a^2 + 1$.</p>
+  <p><strong>Kis esetek.</strong> Az $(1;\, 2)$ pár jó ($1 \mid 5$ és $2 \mid 2$), a $(2;\, 5)$ is ($2 \mid 26$ és $5 \mid 5$), és az $(5;\, 13)$ is ($5 \mid 170$ és $13 \mid 26$). Ismerős számok: ez a bevezető sorozat!</p>
+  <p><strong>Megoldás.</strong> Legyen $(a_n)$ a bevezető sorozat: $a_1 = a_2 = 1$, $a_{n+1}a_{n-1} = a_n^2 + 1$. Már tudjuk, hogy minden tag pozitív egész, és $a_{n+1} = 3a_n - a_{n-1}$. Legyen $n \ge 2$, $a = a_n$, $b = a_{n+1}$. Ekkor
+  $$\begin{aligned}a^2 + 1 &= a_{n+1}\,a_{n-1} = b\cdot a_{n-1},\\ b^2 + 1 &= a_{n+2}\,a_n = a_{n+2}\cdot a,\end{aligned}$$
+  tehát $b \mid a^2 + 1$ és $a \mid b^2 + 1$. A sorozat $a_2$-től szigorúan nő ($a_{n+1} - a_n = 2a_n - a_{n-1} \gt 0$, ha $a_n \gt a_{n-1}$, és $a_3 \gt a_2$), így az $(a_n;\, a_{n+1})$ párok különbözők, és $a \lt b$.</p>
+  <p><strong>Miért pont ez a sorozat?</strong> A feltétel azt kéri, hogy $a^2 + 1$ osztható legyen $b$-vel, $b^2 + 1$ pedig $a$-val. Az $a_{n+1}a_{n-1} = a_n^2 + 1$ rekurzió pontosan azt mondja, hogy minden tag négyzete plusz egy osztható a két szomszédjával. A rekurzió tehát magát a feltételt „kódolja”.</p>
+</div>
+
+<div class="box example" data-title="$n \mid 2^n + 1$">
+  <p><strong>Feladat.</strong> Bizonyítsuk be, hogy végtelen sok olyan $n$ pozitív egész van, amelyre $n \mid 2^n + 1$.</p>
+  <p><strong>Kis esetek.</strong> Az $n = 1$ ($1 \mid 3$), az $n = 3$ ($3 \mid 9$) és az $n = 9$ ($2^9 + 1 = 513 = 9\cdot 57$) is jó. Sejtés: $n = 3^k$.</p>
+  <p><strong>Megoldás.</strong> Indukcióval igazoljuk, hogy $3^k \mid 2^{3^k} + 1$. $k = 0$-ra igaz. Tegyük fel, hogy igaz $k$-ra, és legyen $N = 3^k$, $x = 2^N$. Ekkor
+  $$2^{3N} + 1 = x^3 + 1 = (x + 1)(x^2 - x + 1).$$
+  Az első tényező az indukciós feltevés szerint osztható $3^k$-nal. A második $3$-mal osztható: $N$ páratlan, így $x = 2^N \equiv (-1)^N = -1 \pmod 3$, és $x^2 - x + 1 \equiv 1 + 1 + 1 \equiv 0 \pmod 3$. A szorzat tehát osztható $3^{k+1}$-nel. A $3^k$ számok különbözők, így végtelen sok megoldás van.</p>
+  <p><strong>Megjegyzés.</strong> Az IMO 1990/3 a sokkal élesebb $n^2 \mid 2^n + 1$ feltételt vizsgálja: ennek csak $n = 1$ és $n = 3$ tesz eleget. Ennek bizonyításához a számelmélet későbbi eszközei (a rend, a $p$-adikus kitevő) kellenek.</p>
+</div>
+
+<h2>Gyakori hibák</h2>
+<div class="box warn" data-title="tipikus pontvesztések">
+  <ul>
+    <li><strong>Mintázat bizonyítás helyett.</strong> „Az első tíz tag egész, tehát mind egész.” A Göbel-sorozat $42$ tagig egész, utána nem.</li>
+    <li><strong>Osztás nullával.</strong> A $\frac{a_{n+1} + a_{n-1}}{a_n}$ invariánshoz előbb igazolni kell, hogy $a_n \ne 0$ (és hogy a rekurzió egyáltalán értelmes).</li>
+    <li><strong>Rossz kezdőindex.</strong> Az invariáns értékét abból a hármasból kell számolni, amelyre a feltétel már érvényes. Másodrendű indukcióhoz két kezdőeset kell.</li>
+    <li><strong>Viète különböző gyökök nélkül.</strong> A „két gyök összege” érv csak akkor működik, ha $a_{n-1} \ne a_{n+1}$; ezt a gyök előjeléből adódó monotonitás biztosítja. (A négyzetre emelés itt csak következtetés, hamis gyök nem kerülhet be.)</li>
+    <li><strong>A $\sim$ és a különbség összekeverése.</strong> $a_n \sim \sqrt{2n}$ gyengébb állítás, mint $a_n - \sqrt{2n} \to 0$.</li>
+    <li><strong>Határértékek összegzése.</strong> Abból, hogy $d_n \to 1$, nem „rögtön” következik, hogy $\frac{d_1 + \dots + d_n}{n} \to 1$ (igaz, de bizonyítani kell). Biztonságosabb konkrét egyenlőtlenségeket összegezni.</li>
+    <li><strong>„Egy idő után periodikus” kontra „periodikus”.</strong> Az első tagtól való periodicitáshoz a visszafelé lejátszhatóság kell. Ha például $a_{n+1}$ az $a_n^2$ utolsó jegye, akkor $a_1 = 2$-ből $2, 4, 6, 6, 6, \ldots$ adódik: ez csak egy idő után periodikus, mert a $6$-nak két „előzménye” is van ($4$ és $6$).</li>
+    <li><strong>„Végtelen sok” különbözőség nélkül.</strong> Ha a gép ugyanazt a megoldást adja vissza, nincs végtelen sok megoldás. Mindig mutassuk meg, hogy a megoldások nőnek.</li>
+  </ul>
+</div>
+
+<h2>A megoldás leírása teljes pontszámért</h2>
+<div class="box method" data-title="hogyan írjuk le?">
+  <ol>
+    <li><strong>Értelmesség.</strong> Az első mondat legyen az, hogy a sorozat jól definiált: a nevezők nem nullák, a gyök alatt nemnegatív szám áll. Ez általában egy egysoros indukció („minden tag pozitív”), de ha hiányzik, pontot vonnak le.</li>
+    <li><strong>A sejtés pontos kimondása.</strong> „Állítás: minden $n \ge 2$ esetén $a_{n+1} = 3a_n - a_{n-1}$.” Ne csak a számolás végén derüljön ki, mit bizonyítottunk.</li>
+    <li><strong>Indukció rendesen.</strong> Kezdőesetek (másodrendűnél kettő!), indukciós feltevés, lépés. Ha a feltevés erősebb, mint a feladat állítása, ezt mondjuk ki.</li>
+    <li><strong>Becslésnél konkrét egyenlőtlenségek.</strong> A „körülbelül” és a „$\approx$” csak a heurisztikában szerepeljen. A bizonyításban álljon ott, hogy $n - 1 \lt \frac{1}{x_n} \lt n + C + H_n$, és utána a rendőr-elv.</li>
+    <li><strong>Esetszétválasztás áttekinthetően.</strong> Az IMO 2017/1-hez hasonló feladatoknál a maradékosztályok szerinti esetek legyenek külön bekezdésben, mindegyik végén a következtetéssel.</li>
+    <li><strong>Konstrukciónál a különbözőség.</strong> „A $3^k$ számok páronként különbözők, tehát végtelen sok megoldás van.”</li>
+  </ol>
+</div>
+
+<h2>Feladatok</h2>
+
+<div class="exercise" data-difficulty="1">
+  <p>Legyen $a_1 = a_2 = 1$ és $a_{n+1} = \dfrac{a_n^2 + 2}{a_{n-1}}$ ($n \ge 2$). Milyen lineáris rekurziót követ a sorozat? Mennyi $a_7$?</p>
+  <div class="check" data-answer="571" data-label="$a_7 =$"></div>
+  <details class="hint"><p>Számold ki $a_3$-at, majd a $\frac{a_3 + a_1}{a_2}$ hányadost!</p></details>
+  <details class="solution"><p>Minden tag pozitív (indukció), és $a_{n+1}a_{n-1} - a_n^2 = 2$ állandó, így a tétel szerint $\frac{a_{n+1} + a_{n-1}}{a_n}$ állandó. Mivel $a_3 = \frac{1 + 2}{1} = 3$, az állandó $\frac{3 + 1}{1} = 4$, tehát $a_{n+1} = 4a_n - a_{n-1}$. Ebből (indukcióval) minden tag egész, és a tagok $1, 1, 3, 11, 41, 153, 571$, azaz $a_7 = 571$. Ellenőrzés az eredeti rekurzióval: $\frac{153^2 + 2}{41} = \frac{23\,411}{41} = 571$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="1">
+  <p>Számítsd ki $\cos 36^\circ$ pontos értékét a Csebisev-polinomok segítségével! (Gyökös alakban is beírhatod, pl. <code>(1+sqrt(5))/4</code>.)</p>
+  <div class="check" data-answer="(1+sqrt(5))/4" data-label="$\cos 36^\circ =$"></div>
+  <details class="hint"><p>$3\cdot 36^\circ = 180^\circ - 2\cdot 36^\circ$, tehát $\cos 108^\circ = -\cos 72^\circ$.</p></details>
+  <details class="solution"><p>Legyen $c = \cos 36^\circ$. Mivel $108^\circ = 180^\circ - 72^\circ$, ezért $\cos 108^\circ = -\cos 72^\circ$, azaz $T_3(c) = -T_2(c)$:
+  $$\begin{aligned}4c^3 - 3c &= -(2c^2 - 1),\\ 4c^3 + 2c^2 - 3c - 1 &= 0.\end{aligned}$$
+  A $c = -1$ gyök, így kiemelhető: $(c + 1)(4c^2 - 2c - 1) = 0$. Mivel $c \gt 0$, ezért $c \ne -1$, és $4c^2 - 2c - 1 = 0$ pozitív gyöke
+  $$c = \frac{2 + \sqrt{20}}{8} = \frac{1 + \sqrt5}{4} \approx 0{,}809.$$
+  Ez összhangban van a tétellel: $\cos 36^\circ$ irracionális.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="1">
+  <p>Legyen $x_1 = 1$ és $x_{n+1} = \dfrac{x_n + \sqrt3}{1 - \sqrt3\,x_n}$. Mennyi $x_{2026}$?</p>
+  <div class="check" data-answer="1" data-label="$x_{2026} =$"></div>
+  <details class="hint"><p>A tangens addíciós tétele: $\tg(\alpha + 60^\circ) = \dfrac{\tg\alpha + \tg 60^\circ}{1 - \tg\alpha\tg60^\circ}$, és $\tg 60^\circ = \sqrt3$.</p></details>
+  <details class="solution"><p>Ha $x_n = \tg\alpha$, és a nevező nem nulla, akkor a tangens addíciós tétele szerint $x_{n+1} = \tg(\alpha + 60^\circ)$. Mivel $x_1 = \tg 45^\circ$, indukcióval $x_n = \tg\bigl(45^\circ + (n-1)\cdot 60^\circ\bigr)$, amíg a rekurzió értelmes. A tangens $180^\circ$ szerint periodikus, $3\cdot 60^\circ = 180^\circ$, ezért a sorozat $3$ szerint periodikus:
+  $$\begin{aligned}x_1 &= \tg 45^\circ = 1,\\ x_2 &= \tg 105^\circ = -2 - \sqrt3,\\ x_3 &= \tg 165^\circ = \sqrt3 - 2,\\ x_4 &= \tg 225^\circ = 1.\end{aligned}$$
+  A nevező soha nem nulla, mert $1 - \sqrt3\,x = 0$ csak $x = \frac{1}{\sqrt3}$ esetén lenne, ez pedig nem szerepel a három érték között. Mivel $2026 = 3\cdot 675 + 1$, ezért $x_{2026} = x_1 = 1$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="1">
+  <p>Melyik állítás igaz? (Több helyes válasz is lehet.)</p>
+  <ul class="mc">
+    <li>Ha $a_n \sim b_n$, akkor $a_n - b_n \to 0$.</li>
+    <li data-correct>Ha $x + \frac1x$ egész, akkor $x^7 + \frac1{x^7}$ is egész.</li>
+    <li data-correct>Ha egy egész számokból álló sorozat korlátos, és $a_{n+1} = f(a_n)$ valamilyen $f$ függvénnyel, akkor a sorozat egy idő után periodikus.</li>
+    <li>Ha egy rekurzív sorozat első $40$ tagja egész, akkor minden tagja egész.</li>
+    <li data-correct>Ha $r$ racionális és $\cos(r\cdot 180^\circ) = \frac{p}{q}$ racionális, akkor $q \in \{1, 2\}$ (tovább nem egyszerűsíthető alakban).</li>
+  </ul>
+  <details class="solution"><p>(1) Hamis: $n + \sqrt n \sim n$, de a különbség $\sqrt n \to \infty$. (2) Igaz: $x^n + \frac{1}{x^n} = P_n\bigl(x + \frac1x\bigr)$, ahol $P_n$ egész együtthatós polinom. (3) Igaz: a sorozat csak véges sok értéket vehet fel, így egy érték ismétlődik, és elsőrendű rekurziónál ettől kezdve periodikus. (4) Hamis: a Göbel-sorozat ellenpélda (sőt $42$ tagig egész). (5) Igaz: a tétel szerint az érték $0, \pm\frac12, \pm1$ valamelyike.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Határozd meg a Fibonacci-számok $7$-es maradékainak legkisebb periódusát! Mely $n$-ekre osztható $F_n$ $7$-tel? ($F_0 = 0$, $F_1 = 1$.)</p>
+  <div class="check" data-answer="16" data-label="legkisebb periódus:"></div>
+  <details class="solution"><p>A maradékok $n = 0, 1, 2, \ldots$ esetén
+  $$\begin{gathered}0, 1, 1, 2, 3, 5, 1, 6,\\ 0, 6, 6, 5, 4, 2, 6, 1,\\ 0, 1, \ldots\end{gathered}$$
+  A $(0;\, 1)$ pár $n = 16$-nál tér vissza először, ezért (az állapot ismétlődése miatt) a legkisebb periódus $16$. Egy perióduson belül a $0$ maradék az $n = 0$ és az $n = 8$ helyen áll. Tehát $7 \mid F_n$ pontosan akkor, ha $8 \mid n$. (Például $F_8 = 21$, $F_{16} = 987 = 7\cdot 141$.) Figyeljük meg, hogy a periódus második fele az első fele $6$-szorosa, azaz $-1$-szerese modulo $7$: $F_{n+8} \equiv -F_n \pmod 7$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="bizonyítás">
+  <p>Legyen $a_1 = a_2 = a_3 = 1$ és $a_{n+3} = \dfrac{a_{n+2}\,a_{n+1} + 2}{a_n}$ ($n \ge 1$). Bizonyítsd be, hogy minden tag egész, és számítsd ki $a_{10}$-et!</p>
+  <div class="check" data-answer="577" data-label="$a_{10} =$"></div>
+  <details class="hint"><p>Kövesd a kidolgozott harmadrendű példát: írd fel a rekurziót $n$-re és $n-1$-re, és vizsgáld a $b_m = \frac{a_{m+1} + a_{m-1}}{a_m}$ hányadost!</p></details>
+  <details class="solution"><p>Minden tag pozitív (indukció), így a rekurzió értelmes. A feltételt $n$-re és $n-1$-re ($n \ge 2$) felírva
+  $$\begin{aligned}a_{n+3}a_n - a_{n+2}a_{n+1} &= 2,\\ a_{n+2}a_{n-1} - a_{n+1}a_n &= 2,\end{aligned}$$
+  ahonnan $a_n(a_{n+3} + a_{n+1}) = a_{n+2}(a_{n+1} + a_{n-1})$, azaz $b_{n+2} = b_n$ a $b_m = \frac{a_{m+1} + a_{m-1}}{a_m}$ jelöléssel. Mivel $a_4 = \frac{1 + 2}{1} = 3$, ezért $b_2 = \frac{a_3 + a_1}{a_2} = 2$ és $b_3 = \frac{a_4 + a_2}{a_3} = 4$. Így
+  $$a_{m+1} = \begin{cases} 2a_m - a_{m-1}, & m \text{ páros},\\ 4a_m - a_{m-1}, & m \text{ páratlan},\end{cases}$$
+  és indukcióval minden tag egész. A tagok: $1, 1, 1, 3, 5, 17, 29, 99, 169, 577$. Például $a_9 = 2\cdot 99 - 29 = 169$ ($m = 8$ páros) és $a_{10} = 4\cdot 169 - 99 = 577$ ($m = 9$ páratlan).</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="bizonyítás">
+  <p>Legyen $a_1 = 1$ és $a_{n+1} = a_n + \dfrac{1}{a_n^2}$. (A <a href="../6/6-fuggveny-02.html">Sorozatok versenyszinten</a> leckében láttuk, hogy $14{,}4 \lt a_{1000} \lt 14{,}5$.) Bizonyítsd be, hogy</p>
+  <p>(a) $\displaystyle\lim_{n\to\infty}\bigl(a_n - \sqrt[3]{3n}\,\bigr) = 0$, de<br>
+  (b) $a_n^3 - 3n \to \infty$.</p>
+  <details class="hint"><p>Köbre emelés és teleszkóp után legyen $E_n = a_n^3 - 3n$. Mutasd meg, hogy $\abs{E_n} \le 2 + 3H_n$, és használd az $a^3 - c^3 = (a - c)(a^2 + ac + c^2)$ azonosságot!</p></details>
+  <details class="hint"><p>A (b) részhez a felső becslésből $a_k^3 \le 6k$ adódik, így $\frac{3}{a_k^3} \ge \frac{1}{2k}$.</p></details>
+  <details class="solution"><p><strong>Teleszkóp.</strong> Minden tag pozitív. Köbre emelve
+  $$a_{k+1}^3 = a_k^3 + 3 + \frac{3}{a_k^3} + \frac{1}{a_k^6},$$
+  és ezt $k = 1, \ldots, n-1$ esetén összeadva
+  $$a_n^3 = 3n - 2 + \sum_{k=1}^{n-1}\left(\frac{3}{a_k^3} + \frac{1}{a_k^6}\right).$$
+  Legyen $E_n = a_n^3 - 3n$.</p>
+  <p><strong>A hiba korlátja.</strong> Az összeg nemnegatív, így $E_n \ge -2$, és $a_k^3 \ge 3k - 2 \ge k$. Ezért $\frac{3}{a_k^3} \le \frac3k$ és $\frac{1}{a_k^6} \le \frac{1}{k^2}$, tehát
+  $$\begin{aligned}E_n &\le -2 + 3H_{n-1} + \sum_{k=1}^{n-1}\frac{1}{k^2}\\ &\lt -2 + 3H_n + 2 = 3H_n.\end{aligned}$$
+  Összefoglalva $-2 \le E_n \lt 3H_n$, így $\abs{E_n} \le 2 + 3H_n$.</p>
+  <p><strong>(a)</strong> Legyen $c = \sqrt[3]{3n}$. Ekkor $E_n = a_n^3 - c^3 = (a_n - c)(a_n^2 + a_nc + c^2)$, és a második tényező legalább $c^2 = (3n)^{2/3} \ge n^{2/3} \ge \sqrt n$ (mert $a_n, c \gt 0$ és $n \ge 1$). Ezért
+  $$\abs{a_n - \sqrt[3]{3n}} \le \frac{\abs{E_n}}{\sqrt n} \le \frac{2}{\sqrt n} + 3\cdot\frac{H_n}{\sqrt n}.$$
+  A jobb oldal a $H_n$-ről szóló segédtétel szerint $0$-hoz tart, így a rendőr-elv szerint $a_n - \sqrt[3]{3n} \to 0$.</p>
+  <p><strong>(b)</strong> A felső becslésből $a_k^3 = 3k + E_k \lt 3k + 3H_k \le 6k$ (hiszen $H_k \le k$). Ezért $\frac{3}{a_k^3} \gt \frac{1}{2k}$, és a teleszkópos alakból (az $\frac{1}{a_k^6}$ tagokat elhagyva)
+  $$E_n \ge -2 + \sum_{k=1}^{n-1}\frac{3}{a_k^3} \gt -2 + \frac12 H_{n-1}.$$
+  Mivel $H_{n-1} \to \infty$, ezért $E_n \to \infty$.</p>
+  <p><strong>Tanulság.</strong> A különbség $0$-hoz tart, a köbök különbsége viszont végtelenhez: a $3n$-hez képest elhanyagolható, logaritmikus sebességgel növő hibatagot a köbgyökvonás „összenyomja”. Számszerűen $a_{1000} - \sqrt[3]{3000} \approx 0{,}013$, de $a_{1000}^3 - 3000 \approx 8{,}05$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="ISL 1994 A1">
+  <p>Legyen $a_0 = 1994$ és $a_{n+1} = \dfrac{a_n^2}{a_n + 1}$ ($n \ge 0$). Bizonyítsd be, hogy $0 \le n \le 998$ esetén $\floor{a_n} = 1994 - n$. Mennyi $\floor{a_{998}}$?</p>
+  <div class="check" data-answer="996" data-label="$\lfloor a_{998} \rfloor =$"></div>
+  <details class="hint"><p>Írd fel $a_{n+1}$-et $a_n - 1 + (\text{kicsi})$ alakban: $a^2 = (a + 1)(a - 1) + 1$. Ezután teleszkópozz!</p></details>
+  <details class="solution"><p><strong>Értelmesség.</strong> Indukcióval minden tag pozitív: ha $a_n \gt 0$, akkor $a_{n+1} = \frac{a_n^2}{a_n + 1} \gt 0$.</p>
+  <p><strong>A jó alak.</strong> Mivel $a^2 = (a + 1)(a - 1) + 1$, ezért
+  $$a_{n+1} = a_n - 1 + \frac{1}{a_n + 1}.$$
+  A sorozat tehát lépésenként majdnem pontosan $1$-gyel csökken. Teleszkóppal
+  $$\begin{gathered}a_n = 1994 - n + S_n,\\ S_n = \sum_{k=0}^{n-1}\frac{1}{a_k + 1}.\end{gathered}$$</p>
+  <p><strong>Alsó becslés.</strong> $S_0 = 0$, és $n \ge 1$ esetén $S_n \gt 0$, így $a_n \ge 1994 - n$, sőt $n \ge 1$ esetén $a_n \gt 1994 - n$.</p>
+  <p><strong>Felső becslés.</strong> Legyen $0 \le k \le 997$. Ha $k = 0$, akkor $a_0 + 1 = 1995 \gt 998$; ha $k \ge 1$, akkor az alsó becslés szerint $a_k + 1 \gt 1995 - k \ge 998$. Tehát minden ilyen $k$-ra $\frac{1}{a_k + 1} \lt \frac{1}{998}$, és $1 \le n \le 998$ esetén
+  $$S_n \lt \frac{n}{998} \le 1.$$
+  Így $1994 - n \le a_n \lt 1995 - n$, azaz $\floor{a_n} = 1994 - n$ minden $0 \le n \le 998$ esetén. Speciálisan $\floor{a_{998}} = 996$.</p>
+  <p><strong>Megjegyzés.</strong> Ez a módszerdoboz receptje a legegyszerűbb $g(a) = a$ választással: $g(a_{n+1}) - g(a_n) = -1 + \frac{1}{a_n + 1}$ közel állandó, és a hibatagot (a $\frac{1}{a_k + 1}$ összeget) a durva alsó becsléssel szorítottuk meg. A $998$ nem éles határ: a $\frac{1}{a_k + 1}$ tagok a becsültnél kisebbek, és számítógéppel ellenőrizhető, hogy az állítás egészen $n = 1261$-ig igaz.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="klasszikus">
+  <p>Bizonyítsd be, hogy $\cos 1^\circ$ irracionális! Adj két bizonyítást: egyet a racionális koszinuszról szóló tétellel, egyet pedig közvetlenül a $T_n$ rekurzióval.</p>
+  <details class="solution"><p><strong>1. bizonyítás.</strong> $1^\circ = \frac{1}{180}\cdot 180^\circ$, és $\frac12 = \cos 60^\circ \lt \cos 1^\circ \lt 1$, tehát $\cos 1^\circ \notin \{0, \pm\frac12, \pm1\}$. A tétel szerint nem lehet racionális.</p>
+  <p><strong>2. bizonyítás.</strong> Tegyük fel, hogy $c = \cos 1^\circ$ racionális. A $\cos(n+1)^\circ = 2c\cos n^\circ - \cos(n-1)^\circ$ rekurzióból indukcióval minden $\cos n^\circ$ racionális (két racionális kezdőérték: $\cos0^\circ = 1$ és $c$; racionális számokon a rekurzió racionálist ad). Speciálisan $\cos 30^\circ = \frac{\sqrt3}{2}$ is racionális volna, de $\sqrt3$ irracionális. Ellentmondás.</p>
+  <p>(Ugyanígy $\sin 1^\circ = \cos 89^\circ$ is irracionális: a tétel közvetlenül alkalmazható, mert $0 \lt \cos 89^\circ \lt \cos 60^\circ = \frac12$.)</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="konstrukció">
+  <p>Az $1 = \frac{1\cdot 2}{2}$, $36 = \frac{8\cdot 9}{2}$ és $1225 = \frac{49\cdot 50}{2}$ számok egyszerre négyzetszámok és háromszögszámok. Bizonyítsd be, hogy végtelen sok ilyen szám van! Melyik a következő az $1225$ után?</p>
+  <div class="check" data-answer="41616"></div>
+  <details class="hint"><p>$m^2 = \frac{n(n+1)}{2}$ akkor és csak akkor, ha $(2n+1)^2 - 2(2m)^2 = 1$. Keress egy lineáris lépést, amely az $x^2 - 2y^2 = 1$ megoldásaiból újabb megoldást csinál!</p></details>
+  <details class="solution"><p>$m^2 = \frac{n(n+1)}{2} \iff 8m^2 = 4n^2 + 4n \iff (2n+1)^2 - 2(2m)^2 = 1$. Az $x = 2n+1$, $y = 2m$ jelöléssel olyan $x^2 - 2y^2 = 1$ megoldások kellenek, amelyekben $x$ páratlan, $y$ páros (ekkor $n = \frac{x-1}{2}$ és $m = \frac y2$ pozitív egészek, ha $x \gt 1$).</p>
+  <p><strong>A gép:</strong> ha $x^2 - 2y^2 = 1$, akkor $(x';\, y') = (3x + 4y;\ 2x + 3y)$ is megoldás, mert
+  $$\begin{aligned}&(3x + 4y)^2 - 2(2x + 3y)^2\\ &\quad= 9x^2 + 24xy + 16y^2\\ &\qquad - 8x^2 - 24xy - 18y^2\\ &\quad= x^2 - 2y^2 = 1.\end{aligned}$$
+  A paritás öröklődik ($3x + 4y$ páratlan, $2x + 3y$ páros), és $x' \gt x$, $y' \gt y$, így a megoldások szigorúan nőnek, tehát végtelen sokan vannak. Az $(x;\, y) = (3;\, 2)$ megoldásból indulva: $(17;\, 12)$, $(99;\, 70)$, $(577;\, 408)$, $\ldots$, ami az $n = 1, 8, 49, 288$, $m = 1, 6, 35, 204$ értékeknek felel meg.</p>
+  <p><strong>Nincs más megoldás: végtelen leszállás.</strong> Azt is meg kell mutatni, hogy a gép <em>minden</em> megoldást előállít, különben $35$ és $204$ között lehetne még egy $m$. A gép visszafelé is működik: ha $x^2 - 2y^2 = 1$, $x \gt 0$ és $y \ge 1$, akkor $(x'';\, y'') = (3x - 4y;\ 3y - 2x)$ is megoldás (ugyanaz a számolás mutatja, mint az előbb), és ebből a gép éppen $(x;\, y)$-t állítja vissza: $3x'' + 4y'' = x$, $2x'' + 3y'' = y$. Továbbá
+  $$\begin{aligned}x'' \gt 0 &\iff 9x^2 \gt 16y^2\\ &\iff 18y^2 + 9 \gt 16y^2,\\ y'' \ge 0 &\iff 9y^2 \ge 4x^2 = 8y^2 + 4\\ &\iff y \ge 2,\\ y'' \lt y &\iff y \lt x,\end{aligned}$$
+  és $y \ge 2$ teljesül, mert $y = 1$ esetén $x^2 = 3$ volna, $y \lt x$ pedig $x^2 = 2y^2 + 1 \gt y^2$ miatt igaz. Tehát minden $y \ge 1$ megoldásból egy kisebb, de nemnegatív $y''$-vel rendelkező megoldáshoz lépünk vissza. Végtelen leszállás nem lehetséges, így véges sok visszalépés után $y = 0$-hoz, azaz az $(1;\, 0)$ megoldáshoz érünk. Visszafelé olvasva: minden $x \gt 0$, $y \ge 0$ megoldás az $(1;\, 0)$-ból a gép ismételt alkalmazásával áll elő, vagyis a megoldások pontosan $(1;\,0)$, $(3;\,2)$, $(17;\,12)$, $(99;\,70)$, $(577;\,408)$, $\ldots$ Ebben a láncban $y$ szigorúan nő, tehát $35$ és $204$ között nincs más $m$. (A paritással sincs gond: $x^2 = 2y^2 + 1$ miatt $x$ mindig páratlan, és $x^2 - 1 = 2y^2$ osztható $8$-cal, így $y$ páros.) Az $1225$ utáni szám tehát $204^2 = 41\,616 = \frac{288\cdot 289}{2}$.</p>
+  <p>(Az $m$ értékek a $m_{k+1} = 6m_k - m_{k-1}$ lineáris rekurziót követik: $6\cdot 35 - 6 = 204$.)</p></details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="klasszikus">
+  <p>Legyen $a_0 = 1$ és
+  $$a_{n+1} = \frac{7a_n + \sqrt{45a_n^2 - 36}}{2}.$$
+  Bizonyítsd be, hogy minden tag pozitív egész, és hogy $a_na_{n+1} - 1$ minden $n$-re négyzetszám!</p>
+  <details class="hint"><p>Viète-pár: rendezd át és emeld négyzetre a rekurziót. A négyzetszámhoz írd fel $(a_n + a_{n+1})^2$-et!</p></details>
+  <details class="solution"><p><strong>Értelmesség, monotonitás.</strong> Indukcióval $a_n \ge 1$: ekkor $45a_n^2 - 36 \ge 9 \gt 0$, és $a_{n+1} \ge \frac{7a_n}{2} \gt a_n$. A sorozat tehát jól definiált és szigorúan nő.</p>
+  <p><strong>Viète-pár.</strong> $2a_{n+1} - 7a_n = \sqrt{45a_n^2 - 36} \ge 0$. Négyzetre emelve és $4$-gyel osztva
+  $$a_{n+1}^2 - 7a_na_{n+1} + a_n^2 + 9 = 0. \qquad (\ast)$$
+  Ez szimmetrikus, így $n-1$-re felírva ($n \ge 1$) kapjuk, hogy $a_{n-1}$ és $a_{n+1}$ is gyöke az $x^2 - 7a_nx + a_n^2 + 9 = 0$ egyenletnek. Mivel $a_{n-1} \lt a_{n+1}$, ezek a két különböző gyök, és Viète szerint $a_{n+1} + a_{n-1} = 7a_n$. Az $a_0 = 1$ és $a_1 = \frac{7 + 3}{2} = 5$ egészekből indukcióval minden tag egész: $1, 5, 34, 233, 1597, \ldots$</p>
+  <p><strong>Négyzetszám.</strong> $(\ast)$ szerint $a_n^2 + a_{n+1}^2 = 7a_na_{n+1} - 9$, ezért
+  $$\begin{aligned}(a_n + a_{n+1})^2 &= 9a_na_{n+1} - 9,\\ a_na_{n+1} - 1 &= \left(\frac{a_n + a_{n+1}}{3}\right)^2.\end{aligned}$$
+  Elég tehát megmutatni, hogy $3 \mid a_n + a_{n+1}$. Legyen $s_n = a_n + a_{n+1}$. Ekkor $s_n = a_n + 7a_n - a_{n-1} = 8a_n - a_{n-1} \equiv -a_n - a_{n-1} = -s_{n-1} \pmod 3$. Mivel $s_0 = 6$ osztható $3$-mal, indukcióval minden $s_n$ is. Például $a_1a_2 - 1 = 169 = 13^2$, $a_2a_3 - 1 = 7921 = 89^2$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="klasszikus">
+  <p>Legyen $a_0 = a_1 = 1$ és $a_{n+1} = 7a_n - a_{n-1} - 2$ ($n \ge 1$). Bizonyítsd be, hogy minden tag négyzetszám!</p>
+  <details class="hint"><p>A tagok $1, 1, 4, 25, 169, \ldots$ – melyik ismerős sorozat négyzetei? Mit tudsz az egymást követő tagjairól?</p></details>
+  <details class="solution"><p>A tagok $1, 1, 4, 25, 169, 1156, \ldots$, ezek a $b_n$: $1, 1, 2, 5, 13, 34, \ldots$ számok négyzetei, ahol $b_0 = b_1 = 1$ és $b_{n+1} = 3b_n - b_{n-1}$ (a bevezető sorozat, eltolt indexszel).</p>
+  <p><strong>Segédállítás:</strong> $b_n^2 + b_{n-1}^2 + 1 = 3b_nb_{n-1}$ minden $n \ge 1$ esetén. A megfordításról szóló segédtétel szerint $b_{n+1}b_{n-1} - b_n^2$ állandó, értéke $b_2b_0 - b_1^2 = 2 - 1 = 1$. Ide $b_{n+1} = 3b_n - b_{n-1}$-et írva $3b_nb_{n-1} - b_{n-1}^2 - b_n^2 = 1$, ami éppen az állítás ($n \ge 1$).</p>
+  <p><strong>Indukció:</strong> $a_n = b_n^2$. Ez $n = 0, 1$-re igaz. Ha $a_{n-1} = b_{n-1}^2$ és $a_n = b_n^2$, akkor
+  $$\begin{aligned}b_{n+1}^2 - a_{n+1} &= (3b_n - b_{n-1})^2\\ &\quad - 7b_n^2 + b_{n-1}^2 + 2\\ &= 2\bigl(b_n^2 + b_{n-1}^2 + 1\\ &\qquad - 3b_nb_{n-1}\bigr) = 0\end{aligned}$$
+  a segédállítás szerint. Tehát $a_{n+1} = b_{n+1}^2$, és minden tag négyzetszám.</p>
+  <p><strong>Hogyan jöhetünk rá?</strong> Ha $b_{n+1} + b_{n-1} = kb_n$, akkor négyzetre emelve $b_{n+1}^2 + b_{n-1}^2 = k^2b_n^2 - 2b_{n+1}b_{n-1} = (k^2 - 2)b_n^2 - 2D$, ahol $D = b_{n+1}b_{n-1} - b_n^2$ az invariáns. A négyzetek tehát egy inhomogén másodrendű rekurziót követnek. Itt $k = 3$ és $D = 1$, ami éppen $7b_n^2 - b_{n-1}^2 - 2$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="Bolgár OM 2003/3">
+  <p>Legyen $k$ egész szám, $y_1 = y_2 = 1$ és
+  $$\begin{gathered}y_{n+2} = (4k - 5)\,y_{n+1} - y_n + 4 - 2k\\ (n \ge 1).\end{gathered}$$
+  Határozd meg az összes olyan $k$-t, amelyre a sorozat minden tagja négyzetszám! (A $0$ is négyzetszám. A válaszokat pontosvesszővel válaszd el.)</p>
+  <div class="check" data-type="set" data-answer="1;3" data-label="$k =$"></div>
+  <details class="hint"><p>Az előző feladat a $k = 3$ eset. Számold ki $y_3$-at, $y_4$-et, és keress a $\frac{a_{n+1} + a_{n-1}}{a_n}$ invariáns mintájára egy $y_{n+1}y_{n-1} - y_n^2 + (\ldots)$ alakú állandót!</p></details>
+  <details class="hint"><p>Ha $y_3$ és $y_5$ négyzetszám, akkor $y_3y_5$ is az. Mutasd meg, hogy $k \ge 4$ esetén $y_3y_5$ két szomszédos négyzetszám közé esik!</p></details>
+  <details class="solution"><p>Jelölje $p = 4k - 5$ és $c = 4 - 2k$, így $y_{n+2} + y_n = p\,y_{n+1} + c$. Az első tagok
+  $$y_3 = 2k - 2, \qquad y_4 = 8k^2 - 20k + 13.$$</p>
+  <p><strong>Egy invariáns.</strong> Legyen $D_n = y_{n+1}y_{n-1} - y_n^2 + c\,y_n$ ($n \ge 2$). A megfordításról szóló segédtétel számolását követve
+  $$\begin{aligned}D_{n+1} - D_n &= y_n(y_{n+2} + y_n)\\ &\quad - y_{n+1}(y_{n+1} + y_{n-1})\\ &\quad + c\,(y_{n+1} - y_n)\\ &= y_n(p\,y_{n+1} + c)\\ &\quad - y_{n+1}(p\,y_n + c)\\ &\quad + c\,(y_{n+1} - y_n) = 0.\end{aligned}$$
+  Tehát $D_n = D_2 = y_3y_1 - y_2^2 + c\,y_2 = (2k - 2) - 1 + (4 - 2k) = 1$, azaz minden $n \ge 2$ esetén
+  $$y_{n+1}\,y_{n-1} = y_n^2 + (2k - 4)\,y_n + 1.$$</p>
+  <p><strong>Szükségesség.</strong> Ha $k \le 0$, akkor $y_3 = 2k - 2 \lt 0$; ha $k = 2$, akkor $y_3 = 2$. Egyik sem négyzetszám. Legyen most $k \ge 4$, és $A = y_4 + k - 2$ (ez pozitív egész). Az invariánsból $n = 4$-re
+  $$\begin{aligned}y_3\,y_5 &= y_4^2 + (2k - 4)\,y_4 + 1\\ &= A^2 - (k - 1)(k - 3).\end{aligned}$$
+  Mivel $(k - 1)(k - 3) \gt 0$, ezért $y_3y_5 \lt A^2$. Másrészt
+  $$\begin{aligned}&y_3y_5 - (A - 1)^2\\ &\quad= 2A - 1 - (k - 1)(k - 3)\\ &\quad= 2y_4 + 2k - 5 - (k^2 - 4k + 3)\\ &\quad= 15k^2 - 34k + 18 \gt 0,\end{aligned}$$
+  mert $k \ge 4$ esetén $15k^2 - 34k = k(15k - 34) \gt 0$. Így $(A - 1)^2 \lt y_3y_5 \lt A^2$, tehát $y_3y_5$ nem négyzetszám. Ha viszont $y_3 = u^2$ és $y_5 = v^2$ volna, akkor $y_3y_5 = (uv)^2$ lenne. Tehát $k \ge 4$ esetén $y_3$ és $y_5$ közül legalább az egyik nem négyzetszám. Csak $k = 1$ és $k = 3$ maradhat.</p>
+  <p><strong>Elégségesség.</strong> $k = 1$ esetén $y_{n+2} = 2 - y_{n+1} - y_n$, a tagok $1, 1, 0, 1, 1, 0, \ldots$: az $(1;\,1)$ pár $y_4, y_5$-nél visszatér, ezért (az állapot ismétlődése miatt) a sorozat $3$ szerint periodikus, és minden tagja $0$ vagy $1$, azaz négyzetszám. $k = 3$ esetén $y_{n+2} = 7y_{n+1} - y_n - 2$, $y_1 = y_2 = 1$: ez az előző feladat sorozata ($y_n = a_{n-1}$), tehát minden tagja négyzetszám.</p>
+  <p>A válasz: $k = 1$ és $k = 3$.</p>
+  <p><strong>Megjegyzés.</strong> Csak $y_3$-at és $y_5$-öt használtuk. Ezek külön-külön lehetnek négyzetszámok (például $k = 9$-re $y_3 = 16$, $k = 5$-re $y_5 = 1681 = 41^2$), de a szorzatuk $k \ge 4$ esetén sosem: a szorzatos érv egyetlen egyenlőtlenséggel intézi el az összes esetet.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="IMO 1977/6">
+  <p>Az $f$ függvény a pozitív egészeken értelmezett, és pozitív egész értékeket vesz fel. Tudjuk, hogy minden $n$ pozitív egészre
+  $$f(n+1) \gt f\bigl(f(n)\bigr).$$
+  Bizonyítsd be, hogy $f(n) = n$ minden $n$-re!</p>
+  <details class="hint"><p>Bizonyítsd be $m$ szerinti indukcióval: „ha $n \ge m$, akkor $f(n) \ge m$”.</p></details>
+  <details class="solution"><p><strong>1. lépés: $f(n) \ge n$.</strong> Indukcióval igazoljuk az $A(m)$: „minden $n \ge m$ esetén $f(n) \ge m$” állítást. $A(1)$ igaz, mert $f$ pozitív egész értékű. Tegyük fel, hogy $A(m)$ igaz, és legyen $n \ge m + 1$. Ekkor $n - 1 \ge m$, így $A(m)$ szerint $f(n-1) \ge m$. Ezt az $f(n-1)$ számra alkalmazva ismét $A(m)$-et használhatjuk: $f\bigl(f(n-1)\bigr) \ge m$. A feltétel szerint $f(n) \gt f\bigl(f(n-1)\bigr) \ge m$, azaz $f(n) \ge m + 1$. Ezzel $A(m+1)$ is igaz. Az $A(n)$ állításból $n$-re alkalmazva $f(n) \ge n$.</p>
+  <p><strong>2. lépés: $f$ szigorúan nő.</strong> Az 1. lépést az $f(n)$ számra alkalmazva $f\bigl(f(n)\bigr) \ge f(n)$, így $f(n+1) \gt f\bigl(f(n)\bigr) \ge f(n)$.</p>
+  <p><strong>3. lépés: $f(n) \le n$.</strong> Ha valamely $n$-re $f(n) \ge n + 1$ volna, akkor a szigorú monotonitás miatt $f\bigl(f(n)\bigr) \ge f(n+1)$, ami ellentmond a feltételnek. Tehát $f(n) \le n$, és az 1. lépéssel együtt $f(n) = n$. (A függvény valóban megfelel: $n + 1 \gt n$.)</p>
+  <p><strong>Megjegyzés.</strong> Az 1. lépés az extremális elv indukciós formája: lényegében azt mutatja, hogy a legkisebb $f$-érték csak $f(1)$ lehet, majd ezt a gondolatot „lépteti” felfelé.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="klasszikus">
+  <p>Bizonyítsd be, hogy végtelen sok olyan $n$ pozitív egész van, amelyre $n \mid 2^n + 2$!</p>
+  <details class="hint"><p>$n = 2$ és $n = 6$ jó. Próbáld az $n \mapsto 2^n + 2$ lépést, és erősítsd meg az indukciós feltevést: tegyük fel azt is, hogy $n - 1 \mid 2^n + 1$, és hogy $n \equiv 2 \pmod 4$.</p></details>
+  <details class="solution"><p>Ha $k$ páratlan, akkor $y + 1 \mid y^k + 1$, mert $y^k + 1 = y^k - (-1)^k$ osztható $y - (-1)$-gyel. Ezt fogjuk többször használni.</p>
+  <p><strong>Erősebb állítás.</strong> Nevezzük az $n \ge 2$ számot jónak, ha (i) $n \equiv 2 \pmod 4$, (ii) $n \mid 2^n + 2$ és (iii) $n - 1 \mid 2^n + 1$. Megmutatjuk, hogy ha $n$ jó, akkor $m = 2^n + 2$ is jó. Mivel $m \gt n$, és $n = 2$ jó ($2 \equiv 2$, $2 \mid 6$, $1 \mid 5$), ebből végtelen sok jó szám adódik: $2, 6, 66, 2^{66} + 2, \ldots$</p>
+  <p><strong>(i)</strong> $n \ge 2$ miatt $4 \mid 2^n$, így $m = 2^n + 2 \equiv 2 \pmod 4$.</p>
+  <p><strong>(iii) $m$-re:</strong> (ii) szerint $m = 2^n + 2 = n\cdot q$ valamilyen $q$ egésszel. Mivel $m$ és $n$ is $2 \pmod 4$, ezért $\frac m2$ és $\frac n2$ páratlan, így $q = \frac{m/2}{n/2}$ is páratlan. Ezért $2^m + 1 = (2^n)^q + 1$ osztható $2^n + 1 = m - 1$-gyel.</p>
+  <p><strong>(ii) $m$-re:</strong> $2^m + 2 = 2\left(2^{m-1} + 1\right)$ és $m = 2\left(2^{n-1} + 1\right)$, tehát elég, hogy $2^{n-1} + 1 \mid 2^{m-1} + 1$. A (iii) feltétel szerint $m - 1 = 2^n + 1 = (n-1)\cdot j$, és $j$ páratlan, mert $m - 1$ páratlan. Így $2^{m-1} + 1 = \left(2^{n-1}\right)^j + 1$ osztható $2^{n-1} + 1$-gyel.</p>
+  <p><strong>Miért kellett az erősebb állítás?</strong> Az $n \mid 2^n + 2$ önmagában nem elég ahhoz, hogy a $2^n + 2$ szám is megfeleljen. A bizonyításban a (iii) feltétel és a $4$-es maradék „hajtja” a következő lépést. Ezt jelenti a módszerdobozban az üzemanyag.</p></details>
+</div>
+
+<div class="box summary">
+  <ul>
+    <li><strong>Linearizálás:</strong> ha $a_{n+1}a_{n-1} - a_n^2$ állandó (és $a_n \ne 0$), akkor $\frac{a_{n+1} + a_{n-1}}{a_n}$ is állandó, tehát $a_{n+1} = ka_n - a_{n-1}$. Megfordítva, minden ilyen lineáris rekurziónak van ilyen négyzetes invariánsa. Gyökös rekurziónál a négyzetre emelés után egy szimmetrikus másodfokú összefüggés marad, és Viète formulái adják a lineáris rekurziót (ha a két gyök különböző).</li>
+    <li><strong>Egészértékűség:</strong> lineáris rekurzió, konjugált explicit képlet, erősebb indukciós állítás, periodikus „invariáns”. A mintázat nem bizonyíték (Göbel).</li>
+    <li><strong>Sorozatok és polinomok:</strong> $x^n + x^{-n} = P_n(x + x^{-1})$ és $\cos n\theta = T_n(\cos\theta)$, ahol $T_{n+1} = 2xT_n - T_{n-1}$. Mivel $2\cos n\theta = P_n(2\cos\theta)$ egy $1$ főegyütthatójú egész polinommal, a $180^\circ$ racionális többszöröseinek koszinusza csak $0, \pm\frac12, \pm1$ lehet, ha racionális.</li>
+    <li><strong>Helyettesítések:</strong> $2a^2 - 1 \leftrightarrow \cos 2\theta$, $y + \frac1y$ alakú tagok (IMO 1976/6), a tangens addíciós tétele, $\frac{u_n}{v_n}$ a törtlineáris rekurziókhoz.</li>
+    <li><strong>Aszimptotika:</strong> keressünk olyan $g$-t, amelyre $g(a_{n+1}) - g(a_n)$ közel állandó, teleszkópozzunk, és a hibatagot a durva becsléssel szorítsuk meg. Az $a + \frac1a$ rekurzióra $a_n - \sqrt{2n} \to 0$, az $x - x^2$ rekurzióra $nx_n \to 1$.</li>
+    <li><strong>Periodicitás és leszállás:</strong> véges állapottérben a sorozat egy idő után periodikus, visszafelé is lejátszható rekurziónál az első tagtól (Fibonacci modulo $m$). Nincs szigorúan csökkenő végtelen pozitív egész sorozat (IMO 2017/1).</li>
+    <li><strong>Konstrukció:</strong> végtelen sok megoldáshoz egy „gép” kell, amely megoldásból nagyobb megoldást készít, sokszor erősebb indukciós állítással. A különbözőséget mindig bizonyítsuk.</li>
+  </ul>
+</div>
+
+</main>
+</body>
+</html>

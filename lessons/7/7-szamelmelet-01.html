@@ -1,0 +1,692 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rend és primitív gyök</title>
+<link rel="stylesheet" href="../../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../vendor/jsxgraph/jsxgraph.css">
+<link rel="stylesheet" href="../../assets/css/main.css">
+<script defer src="../../vendor/katex/katex.min.js"></script>
+<script defer src="../../vendor/katex/contrib/auto-render.min.js"></script>
+<script defer src="../../vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../../curriculum/curriculum.js"></script>
+<script defer src="../../assets/js/app.js"></script>
+</head>
+<body data-lesson="7-szamelmelet-01">
+<main class="lesson">
+
+<h1>Rend és primitív gyök</h1>
+<p class="lead">Az Euler–Fermat-tétel szerint $a^{\varphi(m)} \equiv 1 \pmod m$ – de melyik az a <em>legkisebb</em> kitevő, amelyre ez már teljesül? Ez a kitevő, az elem rendje, a hatványmaradékokkal kapcsolatos olimpiai feladatok legfontosabb eszköze. Megmutatjuk, hogy prím modulusnál mindig van olyan elem, amelynek a hatványai az összes nem nulla maradékot végigjárják (primitív gyök), és hogy ennek segítségével a hatványokkal való számolás lineáris kongruenciákra vezethető vissza.</p>
+
+<h2>Miért érdekes?</h2>
+<p>A <a href="../6/6-szamelmelet-02.html">kis Fermat-tétel</a> leckéjében felírtuk a hatványok maradékait modulo $7$. Most csak azt nézzük meg, hányadik hatványnál jelenik meg először az $1$:</p>
+<table class="compact">
+  <tr><th>$a$</th><th>$a^1$</th><th>$a^2$</th><th>$a^3$</th><th>$a^4$</th><th>$a^5$</th><th>$a^6$</th><th>első $1$-es</th></tr>
+  <tr><td>$1$</td><td>$1$</td><td>$1$</td><td>$1$</td><td>$1$</td><td>$1$</td><td>$1$</td><td>$1$</td></tr>
+  <tr><td>$2$</td><td>$2$</td><td>$4$</td><td>$1$</td><td>$2$</td><td>$4$</td><td>$1$</td><td>$3$</td></tr>
+  <tr><td>$3$</td><td>$3$</td><td>$2$</td><td>$6$</td><td>$4$</td><td>$5$</td><td>$1$</td><td>$6$</td></tr>
+  <tr><td>$4$</td><td>$4$</td><td>$2$</td><td>$1$</td><td>$4$</td><td>$2$</td><td>$1$</td><td>$3$</td></tr>
+  <tr><td>$5$</td><td>$5$</td><td>$4$</td><td>$6$</td><td>$2$</td><td>$3$</td><td>$1$</td><td>$6$</td></tr>
+  <tr><td>$6$</td><td>$6$</td><td>$1$</td><td>$6$</td><td>$1$</td><td>$6$</td><td>$1$</td><td>$2$</td></tr>
+</table>
+<p>Három dolog tűnik fel.</p>
+<ol>
+  <li>Az utolsó oszlopban csak a $6$ osztói állnak: $1$, $2$, $3$, $6$. Véletlen ez?</li>
+  <li>A $3$ és az $5$ hatványai <em>minden</em> nem nulla maradékot felvesznek. Minden prímhez van ilyen szám?</li>
+  <li>A $6$-os kitevő kétszer, a $3$-as kétszer, a $2$-es és az $1$-es egyszer fordul elő – éppen $\varphi(6) = 2$, $\varphi(3) = 2$, $\varphi(2) = 1$, $\varphi(1) = 1$ alkalommal. Ez sem véletlen.</li>
+</ol>
+<p>A lecke végére mindhárom megfigyelést bebizonyítjuk, és megoldunk vele olyan klasszikus feladatokat is, amelyeknél az Euler–Fermat-tétel egymagában kevés:</p>
+<ul>
+  <li><strong>Euler, 1732.</strong> Fermat azt sejtette, hogy a $2^{2^n} + 1$ számok mind prímek. Az $n = 5$ esetben $2^{32} + 1 = 4\,294\,967\,297$. Melyik prímekkel érdemes egyáltalán próbálkozni, ha osztót keresünk?</li>
+  <li><strong>IMO 1990/3.</strong> Határozzuk meg az összes olyan $n \gt 1$ egészet, amelyre $n^2 \mid 2^n + 1$.</li>
+</ul>
+
+<h2>Az elem rendje</h2>
+<p>Ha $\lnko(a;\,m) = 1$, akkor az <a href="../6/6-szamelmelet-04.html">Euler–Fermat-tétel</a> szerint $a^{\varphi(m)} \equiv 1 \pmod m$. Van tehát olyan pozitív $k$ kitevő, amelyre $a^k \equiv 1$, és a pozitív egészek között mindig van legkisebb (jólrendezettség). Ez a legkisebb kitevő a lecke főszereplője.</p>
+
+<div class="box def" data-title="rend">
+  <p>Legyen $m \ge 1$ egész, és $a$ olyan egész, amelyre $\lnko(a;\,m) = 1$. Az $a$ <strong>rendje modulo $m$</strong> az a legkisebb $d$ pozitív egész, amelyre
+  $$a^d \equiv 1 \pmod m.$$
+  Jele: $\operatorname{ord}_m(a)$ (az angol <em>order</em> szóból). Ha a modulus a szövegből egyértelmű, egyszerűen „az $a$ rendjéről” beszélünk.</p>
+</div>
+
+<p>A feltétel szükséges. Ha $\lnko(a;\,m) = t \gt 1$, akkor egyetlen pozitív kitevős hatvány sem lehet $1$-gyel kongruens: $a^k \equiv 1$ esetén $t$ osztaná $a^k$-t és $a^k - 1$-et is, tehát $1$-et is. Ilyen $a$-nak tehát nincs rendje. Prím modulusnál ez azt jelenti: $\operatorname{ord}_p(a)$ pontosan akkor értelmes, ha $p \nmid a$.</p>
+
+<p>A rend csak $a$ maradékosztályán múlik: ha $a \equiv a' \pmod m$, akkor $a^k \equiv a'^k$ minden $k$-ra, így $\operatorname{ord}_m(a) = \operatorname{ord}_m(a')$. Néhány példa:</p>
+<ul>
+  <li>$\operatorname{ord}_7(2) = 3$, mert $2^1 = 2$, $2^2 = 4$, $2^3 = 8 \equiv 1$. Ugyanígy $\operatorname{ord}_7(3) = 6$, $\operatorname{ord}_7(6) = 2$.</li>
+  <li>$\operatorname{ord}_m(1) = 1$ minden $m$-re, és $m \ge 3$ esetén $\operatorname{ord}_m(-1) = 2$.</li>
+  <li>$\operatorname{ord}_{41}(10) = 5$, hiszen $10^5 = 100\,000 = 41 \cdot 2439 + 1$, a kisebb kitevőkre pedig $10, 18, 16, 37$ a maradék. (Ezért ismétlődik az $\frac{1}{41} = 0{,}\overline{02439}$ tizedes tört szakasza ötjegyű blokkokban; a kapcsolatot az 1. feladatban egy másik számon végiggondolod.)</li>
+  <li>$\operatorname{ord}_{17}(2) = 8$, mert $2^4 = 16 \equiv -1$, így $2^8 \equiv 1$, de $2^1, 2^2, 2^4$ egyike sem $1$ (és a $2^3$, $2^5$, $2^6$, $2^7$ értékekről mindjárt látni fogjuk, hogy meg sem kell nézni őket).</li>
+</ul>
+
+<p>Modulo $13$ az összes rend:</p>
+<table class="compact">
+  <tr><th>$a$</th><td>$1$</td><td>$2$</td><td>$3$</td><td>$4$</td><td>$5$</td><td>$6$</td><td>$7$</td><td>$8$</td><td>$9$</td><td>$10$</td><td>$11$</td><td>$12$</td></tr>
+  <tr><th>$\operatorname{ord}_{13}(a)$</th><td>$1$</td><td>$12$</td><td>$3$</td><td>$6$</td><td>$4$</td><td>$12$</td><td>$12$</td><td>$4$</td><td>$3$</td><td>$6$</td><td>$12$</td><td>$2$</td></tr>
+</table>
+<p>Ismét csak a $p - 1 = 12$ osztói fordulnak elő, és a $12$-es rend $4 = \varphi(12)$-szer, a $6$-os, a $4$-es és a $3$-as rend $2$-$2$-szer.</p>
+
+<figure class="geo" data-bbox="-1.5,1.95,1.5,-1.65" data-axis="false" data-grid="false" data-hint="Húzd a csúszkákat: a felső a p prímet, az alsó az a alapot állítja. Mikor járja be a nyílsor az összes pontot?">
+  <script type="text/geo">
+    const PR = [5, 7, 11, 13, 17, 19, 23];
+    const sp = b.create('slider', [[-1.3, 1.75], [0.1, 1.75], [0, 3, 6]], {name: '', snapWidth: 1, withLabel: false});
+    const sa = b.create('slider', [[-1.3, 1.45], [0.1, 1.45], [1, 2, 22]], {name: '', snapWidth: 1, withLabel: false});
+    let key = '', st = null;
+    const S = () => {
+      const p = PR[Math.round(sp.Value())], a = Math.round(sa.Value());
+      if (key !== p + ',' + a) {
+        key = p + ',' + a;
+        const r = a % p, pw = [1], vis = new Array(p).fill(false);
+        vis[1] = true;
+        if (r !== 0) { let x = r; while (x !== 1) { pw.push(x); vis[x] = true; x = x * r % p; } }
+        st = {p, a, r, pw, vis, d: r === 0 ? 0 : pw.length};
+      }
+      return st;
+    };
+    const cx = 0, cy = -0.15, R = 1;
+    const ang = (v) => Math.PI / 2 - 2 * Math.PI * (v - 1) / (S().p - 1);
+    const X = (v, rr) => cx + rr * Math.cos(ang(v)), Y = (v, rr) => cy + rr * Math.sin(ang(v));
+    b.create('circle', [[cx, cy], R], {strokeColor: C.muted, strokeWidth: 1, dash: 2, fixed: true, highlight: false});
+    // nyilak a^k -> a^(k+1)
+    for (let k = 0; k < 22; k++) {
+      const on = () => { const s = S(); return s.d > 1 && k < s.d; };
+      const from = () => S().pw[k], to = () => { const s = S(); return s.pw[(k + 1) % s.d]; };
+      const sh = (t) => () => { const s = S(); if (!on()) return [0, 0];
+        const x1 = X(from(), R), y1 = Y(from(), R), x2 = X(to(), R), y2 = Y(to(), R);
+        const L = Math.hypot(x2 - x1, y2 - y1) || 1, e = 0.07 / L;
+        return t === 0 ? [x1 + (x2 - x1) * e, y1 + (y2 - y1) * e] : [x2 - (x2 - x1) * e, y2 - (y2 - y1) * e]; };
+      const A1 = b.create('point', [() => sh(0)()[0], () => sh(0)()[1]], {visible: false, name: '', withLabel: false});
+      const A2 = b.create('point', [() => sh(1)()[0], () => sh(1)()[1]], {visible: false, name: '', withLabel: false});
+      b.create('arrow', [A1, A2], {strokeColor: () => (S().d === S().p - 1 ? C.green : C.blue), strokeWidth: 2, visible: on, highlight: false, fixed: true});
+    }
+    // a maradékok
+    for (let v = 1; v <= 22; v++) {
+      const here = () => v <= S().p - 1;
+      b.create('point', [() => X(v, R), () => Y(v, R)], {name: '', withLabel: false, fixed: true, highlight: false,
+        size: () => (S().vis[v] ? 4 : 2), visible: here,
+        strokeColor: () => (v === 1 ? C.red : (S().vis[v] ? C.blue : C.gray)),
+        fillColor: () => (v === 1 ? C.red : (S().vis[v] ? C.blue : C.gray))});
+      b.create('text', [() => X(v, 1.16), () => Y(v, 1.16), () => String(v)], {anchorX: 'middle', anchorY: 'middle', fontSize: 13,
+        fixed: true, highlight: false, visible: here, strokeColor: () => (S().vis[v] ? C.fg : C.muted)});
+    }
+    b.create('text', [0.3, 1.75, () => 'p = ' + S().p], {anchorY: 'middle', fontSize: 15, fixed: true, highlight: false});
+    b.create('text', [0.3, 1.45, () => { const s = S(); return 'a = ' + s.a + (s.a >= s.p ? ' ≡ ' + s.r : ''); }], {anchorY: 'middle', fontSize: 15, fixed: true, highlight: false});
+    b.create('text', [-1.42, -1.5, () => { const s = S();
+      if (s.d === 0) return 'p | a: nincs rend';
+      if (s.d === s.p - 1) return 'rend = ' + s.d + ' = p − 1: primitív gyök!';
+      return 'rend = ' + s.d + ',  (p − 1) : ' + s.d + ' = ' + ((s.p - 1) / s.d); }],
+      {anchorY: 'middle', fontSize: 14, fixed: true, highlight: false, strokeColor: () => (S().d === S().p - 1 ? C.green : C.fg)});
+  </script>
+  <figcaption>A körön a nem nulla maradékok ($1, 2, \ldots, p-1$) állnak, a piros pont az $1$. A nyilak az $1 \to a \to a^2 \to \cdots$ sorozatot követik, amíg vissza nem érnek az $1$-be: a kör hossza a rend. Figyeld meg, hogy a rend mindig osztója $p - 1$-nek, és hogy minden kipróbált $p$-hez van olyan $a$, amelynél a nyílsor az összes pontot bejárja (zöld). Próbáld ki: $p = 13$, $a = 2$, $3$, $5$, $12$; $p = 23$, $a = 2$ és $a = 5$.</figcaption>
+</figure>
+
+<h2>A rend alaptulajdonsága</h2>
+<p>A legfontosabb tény egyetlen maradékos osztáson múlik, és az olimpiai feladatokban szinte mindig ezt használjuk.</p>
+
+<div class="box thm" data-title="a rend osztja a jó kitevőket">
+  <p>Legyen $\lnko(a;\,m) = 1$ és $d = \operatorname{ord}_m(a)$. Ekkor minden $k \ge 0$ egészre
+  $$a^k \equiv 1 \pmod m \iff d \mid k.$$</p>
+</div>
+<div class="box proof">
+  <p>Ha $k = dq$, akkor $a^k = (a^d)^q \equiv 1^q = 1$. Megfordítva, tegyük fel, hogy $a^k \equiv 1$, és osszuk el maradékosan $k$-t $d$-vel: $k = qd + r$, $0 \le r \lt d$. Ekkor
+  $$1 \equiv a^k = (a^d)^q \cdot a^r \equiv a^r \pmod m.$$
+  Ha $r \ge 1$ volna, akkor $r$ egy $d$-nél kisebb pozitív kitevő lenne, amelyre $a^r \equiv 1$ – ellentmondás $d$ minimalitásával. Tehát $r = 0$, azaz $d \mid k$.</p>
+</div>
+
+<div class="box cor" data-title="a rend következményei">
+  <p>Legyen $\lnko(a;\,m) = 1$ és $d = \operatorname{ord}_m(a)$.</p>
+  <ol>
+    <li>$d \mid \varphi(m)$; prím modulusra $\operatorname{ord}_p(a) \mid p - 1$.</li>
+    <li>Ha $i, j \ge 0$, akkor $a^i \equiv a^j \pmod m \iff i \equiv j \pmod d$.</li>
+    <li>Az $a^1, a^2, \ldots, a^d$ számok páronként inkongruensek modulo $m$, és a hatványok maradékainak sorozata pontosan $d$ hosszú szakaszokban ismétlődik.</li>
+    <li>Ha $a^k \equiv 1$ és $a^\ell \equiv 1$, akkor $a^{\lnko(k;\,\ell)} \equiv 1$.</li>
+  </ol>
+</div>
+<div class="box proof">
+  <p>1. Az Euler–Fermat-tétel szerint $a^{\varphi(m)} \equiv 1$, és alkalmazzuk a tételt $k = \varphi(m)$-re; prímre $\varphi(p) = p - 1$.</p>
+  <p>2. Legyen $i \ge j$. Ekkor $a^i - a^j = a^j(a^{i-j} - 1)$. Mivel $\lnko(a^j;\,m) = 1$, az $m \mid a^j(a^{i-j} - 1)$ oszthatóság ekvivalens azzal, hogy $m \mid a^{i-j} - 1$, ez pedig a tétel szerint azzal, hogy $d \mid i - j$.</p>
+  <p>3. Az $1, 2, \ldots, d$ kitevők közül semelyik kettő nem kongruens modulo $d$, így a 2. pont szerint a hatványok különbözők; a 2. pont szerint $a^{k+d} \equiv a^k$, és $d$-nél rövidebb szakasz nem lehet, mert $a^{0+t} \equiv a^0 = 1$ csak $d \mid t$ esetén teljesül.</p>
+  <p>4. A tétel szerint $d \mid k$ és $d \mid \ell$, tehát $d \mid \lnko(k;\,\ell)$, és ismét a tétel szerint $a^{\lnko(k;\,\ell)} \equiv 1$.</p>
+</div>
+
+<p>Az első következmény magyarázza a bevezető táblázatok első megfigyelését. A gyakorlatban a következmény azt is jelenti, hogy <strong>a rend meghatározásához csak $\varphi(m)$ osztóit kell kipróbálni</strong>. Modulo $17$ a $2$ rendje osztója $16$-nak, tehát $1, 2, 4, 8$ vagy $16$; mivel $2^4 = 16 \not\equiv 1$ és $2^8 = 256 = 15 \cdot 17 + 1$, a rend $8$. A nem osztó kitevőket ($3, 5, 6, 7$) valóban nem kellett megnézni.</p>
+
+<div class="box method" data-title="rend kiszámítása">
+  <p>Ha $d$ osztója $\varphi(m)$-nek, és $a^d \equiv 1$, akkor a rend $d$ osztója. A rend <em>pontosan</em> $d$, ha $a^d \equiv 1$, de $d$ minden $q$ prímosztójára $a^{d/q} \not\equiv 1$. (Ha ugyanis a rend $e$ valódi osztója volna $d$-nek, akkor $d/e \gt 1$ egy $q$ prímosztójára $e \mid d/q$, így $a^{d/q} \equiv 1$ lenne.) Például $\operatorname{ord}_{41}(10) = 5$ igazolásához elég $10^5 \equiv 1$ és $10^1 \not\equiv 1$.</p>
+</div>
+
+<p>A következő segédtétel azt mondja meg, mi a rendje egy hatványnak. A primitív gyök létezésének bizonyításában és a feladatokban is szükség lesz rá.</p>
+
+<div class="box lemma" data-title="hatvány rendje">
+  <p>Ha $\operatorname{ord}_m(a) = d$ és $k \ge 1$, akkor
+  $$\operatorname{ord}_m(a^k) = \frac{d}{\lnko(d;\,k)}.$$
+  Speciálisan $a^k$ rendje pontosan akkor $d$, ha $\lnko(k;\,d) = 1$.</p>
+</div>
+<div class="box proof">
+  <p>Legyen $g = \lnko(d;\,k)$, $d = g d'$, $k = g k'$, ahol $\lnko(d';\,k') = 1$. Egy $t \ge 1$ kitevőre a tétel szerint
+  $$\begin{aligned}(a^k)^t \equiv 1 &\iff d \mid kt \iff g d' \mid g k' t\\ &\iff d' \mid k' t \iff d' \mid t,\end{aligned}$$
+  az utolsó lépésben azért, mert $\lnko(d';\,k') = 1$ (a <a href="../4/4-szamelmelet-01.html">Bézout-következmény</a>). A legkisebb ilyen pozitív $t$ tehát $d' = d/g$.</p>
+</div>
+<p>Például modulo $13$ a $2$ rendje $12$, így $2^3 = 8$ rendje $12/\lnko(12;\,3) = 4$, $2^4 = 3$ rendje $12/4 = 3$, $2^5 = 6$ rendje pedig $12$ – egyezésben a fenti táblázattal.</p>
+
+<div class="box warn" data-title="a leggyakoribb tévedések a renddel">
+  <ul>
+    <li><strong>$a^k \equiv 1$-ből nem következik, hogy a rend $k$</strong>, csak az, hogy a rend <em>osztója</em> $k$-nak. A „rend $= k$” állításhoz a kisebb (pontosabban: $k/q$ alakú) kitevőket is ki kell zárni.</li>
+    <li><strong>A rend nem mindig $\varphi(m)$.</strong> A tétel csak $d \mid \varphi(m)$-et állítja; $\operatorname{ord}_7(2) = 3 \ne 6$.</li>
+    <li><strong>A rend csak relatív prím alapra értelmes.</strong> Egy megoldásban mindig írjuk le, miért $p \nmid a$, mielőtt $\operatorname{ord}_p(a)$-ról beszélünk.</li>
+    <li><strong>A $d = 1$ eset is lehetséges.</strong> Ha egy érvelésben „a rend $1$ vagy $q$” adódik, a $d = 1$ esetet ($a \equiv 1$) külön ki kell zárni vagy kezelni – ez a pontvesztések egyik leggyakoribb forrása.</li>
+  </ul>
+</div>
+
+<h2>Az $a^n - 1$ szám prímosztói</h2>
+<p>A rend igazi ereje az, hogy két oszthatóságot kapcsol össze. Ha $p \mid a^n - 1$, akkor $d = \operatorname{ord}_p(a)$ osztja $n$-et <em>és</em> $p - 1$-et is. Ha $n$-ről sokat tudunk, ez erős megszorítás $p$-re.</p>
+
+<div class="box thm" data-title="$a^n - 1$ prímosztóinak alakja">
+  <p>Legyen $p$ prím, $a$ egész, $n \ge 1$, és tegyük fel, hogy $p \mid a^n - 1$. Ekkor $p \nmid a$, és $d = \operatorname{ord}_p(a)$ osztója $n$-nek és $p-1$-nek is. Ha ráadásul $n$ egyetlen $q$ prímosztójára sem teljesül $p \mid a^{n/q} - 1$, akkor $d = n$, és így
+  $$p \equiv 1 \pmod n.$$</p>
+</div>
+<div class="box proof">
+  <p>Ha $p \mid a$ volna, akkor $p \mid a^n$ és $p \mid a^n - 1$ miatt $p \mid 1$ lenne. A $d \mid n$ az alaptulajdonságból, a $d \mid p - 1$ a következményből jön. Ha $d \lt n$, akkor $n/d \gt 1$-nek van egy $q$ prímosztója; ekkor $d \mid n/q$, tehát $a^{n/q} \equiv 1 \pmod p$, ami a feltevés szerint nem lehet. Így $d = n$, és $n = d \mid p - 1$.</p>
+</div>
+
+<p>Szavakban: az $a^n - 1$ minden prímosztója vagy már egy $a^{n/q} - 1$ számnak is osztója („régi” prímosztó), vagy $1$-et ad maradékul $n$-nel osztva („új” prímosztó). A legfontosabb speciális esetek:</p>
+<ul>
+  <li><strong>$n = q$ prím.</strong> Ha $p \mid a^q - 1$, akkor $p \mid a - 1$ vagy $p \equiv 1 \pmod q$.</li>
+  <li><strong>A „hányados” prímosztói.</strong> Ha $q$ prím és $p \mid 1 + a + a^2 + \cdots + a^{q-1} = \frac{a^q - 1}{a - 1}$ (ahol $a \ne 1$), akkor $p = q$ vagy $p \equiv 1 \pmod q$. Ha ugyanis $p \mid a - 1$, akkor $a \equiv 1$, és az összeg $\equiv q \pmod p$, így $p \mid q$.</li>
+  <li><strong>$a^{2^k} + 1$ prímosztói.</strong> Ha $p$ páratlan prím és $p \mid a^{2^k} + 1$, akkor $\operatorname{ord}_p(a) = 2^{k+1}$, és így $p \equiv 1 \pmod{2^{k+1}}$.</li>
+</ul>
+<p>Az utolsót érdemes külön is végiggondolni, mert ez a „$+1$-es” feladatok mintája.</p>
+
+<div class="box thm" data-title="a Fermat-számok prímosztói">
+  <p>Ha $p$ prím és $p \mid F_n = 2^{2^n} + 1$, akkor $p \equiv 1 \pmod{2^{n+1}}$.</p>
+</div>
+<div class="box proof">
+  <p>$F_n$ páratlan, így $p$ páratlan, és $p \nmid 2$. A feltétel szerint $2^{2^n} \equiv -1 \pmod p$, négyzetre emelve $2^{2^{n+1}} \equiv 1$. Legyen $d = \operatorname{ord}_p(2)$. Az alaptulajdonság szerint $d \mid 2^{n+1}$, tehát $d = 2^j$ valamilyen $0 \le j \le n + 1$ kitevővel. Ha $j \le n$ volna, akkor $d \mid 2^n$, és így $2^{2^n} \equiv 1$; de $2^{2^n} \equiv -1$, ezért $1 \equiv -1$, azaz $p \mid 2$ – ellentmondás. Tehát $d = 2^{n+1}$, és mivel $d \mid p - 1$, kész vagyunk.</p>
+</div>
+
+<p>A gondolatmenet lényege: <em>a $-1$ nem $1$</em>. Ha $x^{N} \equiv -1$, akkor $x^{2N} \equiv 1$, így a rend osztója $2N$-nek, de nem osztója $N$-nek. Ez páratlan modulusnál mindig így van.</p>
+
+<div class="box example" data-title="Euler felfedezése: $641 \mid 2^{32} + 1$">
+  <p><strong>Feladat.</strong> Keressünk prímosztót a $2^{32} + 1 = 4\,294\,967\,297$ számhoz!</p>
+  <p><strong>Hogyan jöhetünk rá?</strong> Vakon próbálgatva $\sqrt{F_5} \approx 65\,536$-ig kellene mennünk. A tétel szerint azonban ($n = 5$) minden prímosztó $64k + 1$ alakú. Ilyen prímek sorban: $193$, $257$, $449$, $577$, $641$, … (a $65$, $129$, $321$, $385$, $513$ összetett). Az ötödik jelölt már beválik.</p>
+  <p><strong>Ellenőrzés kézzel, szép trükkel.</strong> Vegyük észre, hogy $641 = 5 \cdot 2^7 + 1 = 5^4 + 2^4$. Modulo $641$ tehát
+  $$5 \cdot 2^7 \equiv -1 \quad\text{és}\quad 5^4 \equiv -2^4.$$
+  Az elsőt negyedik hatványra emelve $5^4 \cdot 2^{28} \equiv 1$, ide a másodikat beírva $-2^4 \cdot 2^{28} \equiv 1$, azaz $2^{32} \equiv -1 \pmod{641}$. Tehát $641 \mid 2^{32} + 1$; a másik tényező $6\,700\,417$.</p>
+  <p><strong>Tanulság.</strong> A rend nem mondja meg, <em>melyik</em> prím osztó, de drasztikusan leszűkíti a jelölteket. (A következő leckében tanult kvadratikus maradékokkal még erősebb állítás bizonyítható: $n \ge 2$ esetén $p \equiv 1 \pmod{2^{n+2}}$, és így a $641$ már a második jelölt.)</p>
+</div>
+
+<div class="box example" data-title="végtelen sok $p \equiv 1 \pmod q$ prím">
+  <p><strong>Feladat.</strong> Legyen $q$ rögzített prím. Bizonyítsuk be, hogy végtelen sok $p$ prím van, amelyre $p \equiv 1 \pmod q$.</p>
+  <p><strong>Hogyan jöhetünk rá?</strong> Az „új” prímosztók $\equiv 1 \pmod q$, és ilyenek az $\frac{a^q - 1}{a - 1}$ alakú számokban vannak – a $q$-tól eltekintve. Euklidész ötletét követve olyan $a$-t választunk, amely miatt a talált prímosztó sem $q$, sem egy már ismert prím nem lehet.</p>
+  <p><strong>Megoldás.</strong> Tegyük fel indirekt, hogy csak véges sok ilyen prím van: $p_1, \ldots, p_k$ (lehet $k = 0$ is). Legyen
+  $$\begin{aligned}a &= q\,p_1 p_2 \cdots p_k,\\ N &= 1 + a + a^2 + \cdots + a^{q-1}.\end{aligned}$$
+  Itt $a \ge 2$, így $N \gt 1$, tehát $N$-nek van egy $p$ prímosztója. Mivel $N \equiv 1 \pmod a$, a $p$ nem osztója $a$-nak: $p \ne q$ és $p \ne p_i$. Másrészt $p \mid N \mid a^q - 1$. A fenti speciális eset szerint $p = q$ vagy $p \equiv 1 \pmod q$; az első kizárt, tehát $p \equiv 1 \pmod q$ – és $p$ nem szerepel a listán. Ellentmondás.</p>
+  <p><strong>Mire figyeljünk?</strong> A $p \ne q$ feltétel itt nem magától értetődő: $\frac{a^q - 1}{a - 1}$-nek a $q$ is lehet osztója (például $a = 4$, $q = 3$: $1 + 4 + 16 = 21$). Azért tettük a $q$-t is $a$ tényezői közé, hogy ezt az esetet kizárjuk.</p>
+</div>
+
+<div class="box method" data-title="a legkisebb prímosztó trükkje">
+  <p>Ha $p$ az $n$ <strong>legkisebb</strong> prímosztója, akkor $\lnko(n;\,p - 1) = 1$, hiszen $p - 1$ minden prímosztója kisebb $p$-nél, $n$-é pedig legalább $p$. Ezért ha $p \mid a^n - 1$, akkor $\operatorname{ord}_p(a)$ osztja $\lnko(n;\,p-1) = 1$-et, vagyis $a \equiv 1 \pmod p$.</p>
+  <p><strong>Mintapélda:</strong> ha $n \gt 1$, akkor $n \nmid 2^n - 1$. Ha ugyanis $n \mid 2^n - 1$, akkor $n$ páratlan; legyen $p$ a legkisebb prímosztója. Ekkor $p \mid 2^n - 1$, így $2 \equiv 1 \pmod p$ – lehetetlen.</p>
+  <p>Ha a feltétel $a^n \equiv -1$, akkor $a^{2n} \equiv 1$, és a rend $\lnko(2n;\,p - 1)$-nek osztója. Ha $n$ páratlan és $p$ a legkisebb prímosztója, akkor $\lnko(n;\,p-1) = 1$ és $p - 1$ páros, így ez az lnko éppen $2$, vagyis a rend $1$ vagy $2$. Az IMO 1990/3 megoldása is így indul.</p>
+</div>
+
+<h2>Lagrange polinomtétele</h2>
+<p>A primitív gyök létezéséhez szükségünk lesz egy tételre, amely önmagában is fontos. Valós (vagy komplex) együtthatós polinomokról <a href="../5/5-algebra-06.html">tudjuk</a>, hogy egy $n$-edfokú polinomnak legfeljebb $n$ gyöke van. Igaz-e ez a kongruenciákra is?</p>
+
+<div class="box def" data-title="kongruencia gyöke">
+  <p>Legyen $f(x) = c_n x^n + c_{n-1}x^{n-1} + \cdots + c_0$ egész együtthatós polinom. Az $x_0$ egész szám a <strong>gyöke</strong> az $f(x) \equiv 0 \pmod m$ kongruenciának, ha $m \mid f(x_0)$. Mivel $x_0 \equiv x_1$ esetén $f(x_0) \equiv f(x_1)$, a gyökök maradékosztályokat alkotnak; a <em>gyökök számán</em> a modulo $m$ inkongruens gyökök számát értjük.</p>
+</div>
+
+<div class="box thm" data-title="Lagrange tétele">
+  <p>Legyen $p$ prím, és $f(x) = c_n x^n + \cdots + c_1 x + c_0$ egész együtthatós polinom, amelyre $p \nmid c_n$. Ekkor az
+  $$f(x) \equiv 0 \pmod p$$
+  kongruenciának legfeljebb $n$ (modulo $p$ inkongruens) gyöke van.</p>
+</div>
+<div class="box proof">
+  <p>Teljes indukció $n$ szerint. Ha $n = 0$, akkor $f = c_0$ és $p \nmid c_0$, tehát nincs gyök.</p>
+  <p>Legyen $n \ge 1$, és tegyük fel, hogy az állítás $(n-1)$-edfokú polinomokra igaz. Ha $f$-nek nincs gyöke, kész vagyunk; különben legyen $r$ egy gyök. Az $x^k - r^k = (x - r)(x^{k-1} + x^{k-2}r + \cdots + r^{k-1})$ azonosságot (<a href="../4/4-algebra-01.html">Polinomok és szorzattá alakítás</a>) minden tagra alkalmazva
+  $$\begin{aligned}f(x) - f(r) &= \sum_{k=1}^{n} c_k\,(x^k - r^k)\\ &= (x - r)\,g(x),\end{aligned}$$
+  ahol $g$ egész együtthatós, $(n-1)$-edfokú polinom, és a főegyütthatója $c_n$ (ez csak a $k = n$ tagból jön). Legyen most $s$ egy $r$-től különböző (azaz $s \not\equiv r$) gyök. Ekkor
+  $$0 \equiv f(s) - f(r) = (s - r)\,g(s) \pmod p.$$
+  Mivel $p$ prím és $p \nmid s - r$, a prímtulajdonság szerint $p \mid g(s)$. Az $r$-től különböző gyökök tehát mind gyökei $g$-nek, amelynek az indukciós feltevés szerint ($p \nmid c_n$) legfeljebb $n - 1$ gyöke van. Az $r$-rel együtt legfeljebb $n$ gyök adódik.</p>
+</div>
+
+<div class="box warn" data-title="a tétel feltételei">
+  <ul>
+    <li><strong>Prím modulus kell.</strong> Az $x^2 \equiv 1 \pmod 8$ kongruenciának négy gyöke van: $1, 3, 5, 7$. A bizonyítás ott romlik el, hogy $(s - r)g(s) \equiv 0$-ból összetett modulusnál nem következik $g(s) \equiv 0$ (például $8 \mid 2 \cdot 4$).</li>
+    <li><strong>A főegyüttható nem lehet osztható $p$-vel.</strong> Modulo $p$ a $px^2 + x$ valójában elsőfokú. Ha minden együttható osztható $p$-vel, akkor minden szám gyök.</li>
+    <li><strong>A korlát éles lehet.</strong> Az $x^p - x$ polinomnak a kis Fermat-tétel szerint mind a $p$ maradék gyöke – ez nem mond ellent a tételnek, hiszen a fokszám $p$.</li>
+  </ul>
+</div>
+
+<div class="box cor" data-title="Lagrange tételének két következménye">
+  <ol>
+    <li><strong>Ha egy legfeljebb $n$-edfokú egész együtthatós polinomnak $n$-nél több gyöke van modulo $p$, akkor minden együtthatója osztható $p$-vel.</strong></li>
+    <li><strong>Ha $d \mid p - 1$, akkor az $x^d \equiv 1 \pmod p$ kongruenciának pontosan $d$ gyöke van.</strong></li>
+  </ol>
+</div>
+<div class="box proof">
+  <p>1. Ha nem minden együttható osztható $p$-vel, legyen $c_k$ a legnagyobb indexű, amely nem az. A $c_k x^k + \cdots + c_0$ polinom minden helyen kongruens az eredetivel (a többi tag osztható $p$-vel), tehát ugyanazok a gyökei; Lagrange tétele szerint legfeljebb $k \le n$ darab. Ellentmondás.</p>
+  <p>2. Legyen $p - 1 = de$. Az $a^n - b^n$ azonosság szerint
+  $$\begin{aligned}x^{p-1} - 1 &= (x^d)^e - 1 = (x^d - 1)\,h(x),\\ h(x) &= x^{d(e-1)} + x^{d(e-2)} + \cdots + x^d + 1.\end{aligned}$$
+  A kis Fermat-tétel szerint az $1, 2, \ldots, p-1$ maradékok mind gyökei a bal oldalnak. Ha $p \mid (x^d - 1)h(x)$, akkor $p$ osztja valamelyik tényezőt, tehát mind a $p - 1$ szám vagy $x^d - 1$-nek, vagy $h$-nak gyöke. A $h$ főegyütthatója $1$ és foka $p - 1 - d$, így Lagrange szerint legfeljebb $p - 1 - d$ gyöke van; tehát $x^d - 1$-nek legalább $d$ gyöke van. Lagrange szerint legfeljebb $d$, így pontosan $d$.</p>
+</div>
+
+<p>Az első következmény egy újabb bizonyítást ad a Wilson-tételre (8. feladat), a második pedig – meglepő módon – a primitív gyök létezésének kulcsa. Figyeljük meg: a második következmény összetett modulusra hamis. Modulo $8$ a $d = 2 \mid \varphi(8) = 4$ esetben négy gyök van, nem kettő.</p>
+
+<h2>Primitív gyök</h2>
+
+<div class="box def" data-title="primitív gyök">
+  <p>A $g$ egész <strong>primitív gyök modulo $m$</strong>, ha $\lnko(g;\,m) = 1$ és $\operatorname{ord}_m(g) = \varphi(m)$. Prím modulusra: $g$ primitív gyök modulo $p$, ha $\operatorname{ord}_p(g) = p - 1$.</p>
+</div>
+<p>Ha $g$ primitív gyök modulo $m$, akkor a következmény 3. pontja szerint a $g^1, g^2, \ldots, g^{\varphi(m)}$ hatványok páronként inkongruensek és $m$-hez relatív prímek; $\varphi(m)$ darab van belőlük, tehát <strong>redukált maradékrendszert alkotnak</strong>. Prím modulusnál: a $g$ hatványai az összes nem nulla maradékot végigjárják. Modulo $7$ a $3$ ilyen ($3, 2, 6, 4, 5, 1$), modulo $13$ a $2$ ($2, 4, 8, 3, 6, 12, 11, 9, 5, 10, 7, 1$).</p>
+
+<div class="box thm" data-title="a primitív gyök létezése">
+  <p>Minden $p$ prímhez létezik primitív gyök modulo $p$. Sőt: minden $d \mid p - 1$ osztóra az $1, 2, \ldots, p - 1$ maradékok közül pontosan $\varphi(d)$ darab rendje $d$. Speciálisan modulo $p$ pontosan $\varphi(p-1)$ primitív gyök van.</p>
+</div>
+<div class="box proof">
+  <p>Minden $d \mid p - 1$ osztóra jelölje $\psi(d)$ azoknak az $a \in \{1, 2, \ldots, p - 1\}$ maradékoknak a számát, amelyeknek a rendje $d$.</p>
+  <p><strong>1. lépés: összeszámlálás.</strong> Mind a $p - 1$ maradéknak van rendje, és az osztója $p - 1$-nek. A maradékokat a rendjük szerint csoportosítva
+  $$\sum_{d \mid p-1} \psi(d) = p - 1.$$</p>
+  <p><strong>2. lépés: $\psi(d) \le \varphi(d)$.</strong> Ha $\psi(d) = 0$, ez igaz. Ha $\psi(d) \ge 1$, legyen $a$ egy $d$-rendű elem. Ekkor $a^1, a^2, \ldots, a^d$ páronként inkongruensek, és mind gyökei az $x^d \equiv 1$ kongruenciának, hiszen $(a^k)^d = (a^d)^k \equiv 1$. Lagrange tétele szerint ennek a kongruenciának legfeljebb $d$ gyöke van – tehát ezek az összes gyökei. Egy tetszőleges $d$-rendű $b$ elem is gyök ($b^d \equiv 1$), így $b \equiv a^k$ valamilyen $1 \le k \le d$ kitevővel. A hatvány rendjéről szóló segédtétel szerint $a^k$ rendje $d/\lnko(d;\,k)$, ami pontosan akkor $d$, ha $\lnko(k;\,d) = 1$. Ilyen $k$ az $1, \ldots, d$ között $\varphi(d)$ darab van. Tehát ilyenkor $\psi(d) = \varphi(d)$.</p>
+  <p><strong>3. lépés: összevetés a Gauss-azonossággal.</strong> Az <a href="../6/6-szamelmelet-04.html">előző szint</a> $\sum_{d \mid n}\varphi(d) = n$ azonossága szerint
+  $$p - 1 = \sum_{d \mid p-1} \psi(d) \le \sum_{d \mid p-1} \varphi(d) = p - 1.$$
+  Az egyenlőség csak úgy állhat fenn, ha minden tagban $\psi(d) = \varphi(d)$. Speciálisan $\psi(p-1) = \varphi(p-1) \ge 1$: van $p - 1$ rendű elem.</p>
+</div>
+
+<table class="compact">
+  <tr><th>$d$</th><td>$1$</td><td>$2$</td><td>$3$</td><td>$4$</td><td>$6$</td><td>$12$</td></tr>
+  <tr><th>$d$-rendű elemek mod $13$</th><td>$1$</td><td>$12$</td><td>$3, 9$</td><td>$5, 8$</td><td>$4, 10$</td><td>$2, 6, 7, 11$</td></tr>
+  <tr><th>$\psi(d) = \varphi(d)$</th><td>$1$</td><td>$1$</td><td>$2$</td><td>$2$</td><td>$2$</td><td>$4$</td></tr>
+</table>
+
+<div class="box note" data-title="a bizonyítás szerkezete">
+  <p>A bizonyítás nem mutat konkrét primitív gyököt; azt mutatja meg, hogy „nem lehet mindegyik elem rendje kicsi”. A kulcs a 2. lépés: ha <em>van</em> $d$-rendű elem, akkor a $d$-rendű elemek <em>mind</em> az ő hatványai. Ez Lagrange tételén múlik – ezért nem működik a gondolatmenet összetett modulusra (modulo $8$ például $3$ darab $2$-rendű elem van, $3, 5, 7$, pedig $\varphi(2) = 1$).</p>
+</div>
+
+<div class="box thm" data-title="primitívgyök-teszt">
+  <p>Legyen $p$ prím és $p \nmid g$. A $g$ pontosan akkor primitív gyök modulo $p$, ha $p - 1$ minden $q$ prímosztójára
+  $$g^{(p-1)/q} \not\equiv 1 \pmod p.$$</p>
+</div>
+<div class="box proof">
+  <p>Ha $g$ primitív gyök, akkor a $p-1$-nél kisebb pozitív kitevőkre $g^k \not\equiv 1$. Megfordítva, ha a rend $d \lt p - 1$, akkor $(p-1)/d$-nek van egy $q$ prímosztója, és $d \mid (p-1)/q$, így $g^{(p-1)/q} \equiv 1$. (Ez a „rend kiszámítása” módszer, $d = p - 1$-re.)</p>
+</div>
+
+<div class="box example" data-title="primitív gyök keresése modulo $23$">
+  <p><strong>Feladat.</strong> Keressük meg a legkisebb pozitív primitív gyököt modulo $23$, és adjuk meg az összes primitív gyököt!</p>
+  <p><strong>Megoldás.</strong> $p - 1 = 22 = 2 \cdot 11$, tehát a $g^{11}$ és a $g^2$ maradékát kell vizsgálni.</p>
+  <ul>
+    <li>$g = 2$: $2^{11} = 2048 = 89 \cdot 23 + 1$, tehát $2^{11} \equiv 1$. Nem primitív gyök (a rendje $11$).</li>
+    <li>$g = 3$: $3^3 = 27 \equiv 4$, $3^9 \equiv 4^3 = 64 \equiv 18$, $3^{11} \equiv 18 \cdot 9 = 162 = 7 \cdot 23 + 1 \equiv 1$. Nem.</li>
+    <li>$g = 4 = 2^2$: $4^{11} = (2^{11})^2 \equiv 1$. Nem.</li>
+    <li>$g = 5$: $5^2 = 25 \equiv 2$, tehát $5^2 \not\equiv 1$, és $5^{11} = 5 \cdot (5^2)^5 \equiv 5 \cdot 2^5 = 160 = 7 \cdot 23 - 1 \equiv -1$. Mindkét feltétel teljesül: az $5$ primitív gyök.</li>
+  </ul>
+  <p>A segédtétel szerint az összes primitív gyök az $5^k$ alakú maradék, ahol $1 \le k \le 22$ és $\lnko(k;\,22) = 1$, azaz $k$ páratlan és $k \ne 11$. Ez $\varphi(22) = 10$ darab: $k = 1, 3, 5, 7, 9, 13, 15, 17, 19, 21$, és a maradékok $5, 10, 20, 17, 11, 21, 19, 15, 7, 14$.</p>
+  <p><strong>Mire figyeljünk?</strong> A teszthez nem kell kiszámolni mind a $22$ hatványt, csak kettőt. És vegyük észre: ha $a^{11} \equiv 1$, akkor az $a$ négyzete, köbe stb. sem lehet primitív gyök; ezért esett ki rögtön a $4$.</p>
+</div>
+
+<div class="box history">
+  <p>Lagrange 1768-ban bizonyította a róla elnevezett polinomtételt. A primitív gyök létezését Euler sejtette és próbálta bizonyítani, az első teljes bizonyítást Gauss közölte 1801-ben (<em>Disquisitiones Arithmeticae</em>); a „primitív gyök” elnevezés is Eulertől származik, a mi bizonyításunk lényegében Gaussé. Máig nyitott kérdés viszont <strong>Artin sejtése</strong> (1927): a $2$ végtelen sok $p$ prímre primitív gyök modulo $p$. Ezt egyetlen rögzített egész számra sem tudja ma senki bebizonyítani; Heath-Brown 1986-os tételéből csak annyi következik, hogy a $2$, $3$, $5$ közül legalább egyre igaz – de nem tudjuk, melyikre.</p>
+</div>
+
+<h2>Mely modulusoknak van primitív gyöke?</h2>
+<p>Összetett modulusnál nem mindig van primitív gyök. Modulo $8$ például $\varphi(8) = 4$, de minden páratlan szám négyzete $1$-et ad maradékul $8$-cal osztva, így minden rend legfeljebb $2$. Modulo $12$ ugyanez a helyzet ($1, 5, 7, 11$ négyzete mind $\equiv 1$). A teljes választ a következő tétel adja.</p>
+
+<div class="box thm" data-title="a primitív gyökkel rendelkező modulusok">
+  <p>Egy $m \ge 2$ modulus szerint pontosan akkor létezik primitív gyök, ha
+  $$m \in \{2,\ 4,\ p^k,\ 2p^k\},$$
+  ahol $p$ páratlan prím és $k \ge 1$.</p>
+</div>
+<p>A tételnek a „csak akkor” részét bebizonyítjuk, mert ez a gondolatmenet a feladatokban is gyakran előkerül; a létezést a többi esetre csak vázoljuk.</p>
+<div class="box proof">
+  <p><strong>Két relatív prím, $2$-nél nagyobb tényező.</strong> Legyen $m = m_1 m_2$, $\lnko(m_1;\,m_2) = 1$, $m_1, m_2 \ge 3$. Ekkor $\varphi(m_1)$ és $\varphi(m_2)$ is páros (ha $n \ge 3$-nak van egy $p$ páratlan prímosztója, akkor a páros $p - 1$ osztja $\varphi(n)$-et; ha pedig $n = 2^k$, $k \ge 2$, akkor $\varphi(n) = 2^{k-1}$), tehát
+  $$L = \frac{\varphi(m_1)\,\varphi(m_2)}{2} = \varphi(m_1) \cdot \frac{\varphi(m_2)}{2}$$
+  közös többszöröse $\varphi(m_1)$-nek és $\varphi(m_2)$-nek. Ha $\lnko(a;\,m) = 1$, akkor az Euler–Fermat-tétel szerint $a^L \equiv 1 \pmod{m_1}$ és $a^L \equiv 1 \pmod{m_2}$, így $a^L \equiv 1 \pmod m$. Minden rend tehát legfeljebb $L = \varphi(m)/2$ (a $\varphi$ multiplikatív), primitív gyök nincs.</p>
+  <p><strong>A $2^j$ modulus, $j \ge 3$.</strong> Indukcióval belátjuk, hogy minden páratlan $a$-ra $a^{2^{j-2}} \equiv 1 \pmod{2^j}$. Ha $j = 3$: $a^2 \equiv 1 \pmod 8$ (páratlan szám négyzete). Ha $a^{2^{j-2}} = 1 + t\,2^j$, akkor négyzetre emelve
+  $$a^{2^{j-1}} = 1 + t\,2^{j+1} + t^2\,2^{2j} \equiv 1 \pmod{2^{j+1}}.$$
+  Minden rend tehát legfeljebb $2^{j-2} \lt 2^{j-1} = \varphi(2^j)$.</p>
+  <p><strong>Ami marad.</strong> Ha $m$-nek két különböző páratlan prímosztója van, vagy $4 \mid m$ és $m$-nek van páratlan prímosztója, akkor $m$ felbontható két relatív prím, legalább $3$-as tényezőre. A maradék esetek: $m = 2^j$ (ebből csak $j \le 2$ jó), $m = p^k$ és $m = 2p^k$. Modulo $2$ az $1$, modulo $4$ a $3$ primitív gyök.</p>
+</div>
+
+<details class="more"><summary>Kitekintés: primitív gyök modulo $p^k$ és $2p^k$</summary>
+  <p>Legyen $g$ primitív gyök modulo $p$. Ha $g^{p-1} \equiv 1 \pmod{p^2}$ volna, cseréljük $g$-t $g + p$-re (ez is primitív gyök modulo $p$): a binomiális tétel szerint modulo $p^2$
+  $$(g + p)^{p-1} \equiv g^{p-1} + (p-1)\,g^{p-2}\,p,$$
+  és itt $p \nmid (p-1)g^{p-2}$, így $(g+p)^{p-1} \not\equiv 1 \pmod{p^2}$. Belátható, hogy egy olyan primitív gyök, amelyre $g^{p-1} \not\equiv 1 \pmod{p^2}$, modulo $p^k$ is primitív gyök minden $k$-ra; ennek bizonyítása a <em>kitevőemelési lemma</em> (LTE) leckéjében lesz kényelmes. Végül ha $g$ primitív gyök modulo $p^k$, akkor $g$ és $g + p^k$ közül a páratlan primitív gyök modulo $2p^k$, mert $\varphi(2p^k) = \varphi(p^k)$, és egy páratlan szám hatványai modulo $2$ mind $1$-gyel kongruensek.</p>
+</details>
+
+<h2>Index (diszkrét logaritmus)</h2>
+<p>Ha $g$ primitív gyök modulo $p$, akkor minden $p$-vel nem osztható $a$ felírható $a \equiv g^k$ alakban, és a $k$ kitevő modulo $p - 1$ egyértelmű (következmény, 2. pont). Ez a kitevő úgy viselkedik, mint a logaritmus: a szorzást összeadássá alakítja.</p>
+
+<div class="box def" data-title="index">
+  <p>Legyen $g$ primitív gyök modulo $p$, és $p \nmid a$. Az $a$ <strong>indexe</strong> (a $g$ alapra) az az egyértelmű $k \in \{0, 1, \ldots, p-2\}$, amelyre $g^k \equiv a \pmod p$. Jele: $\operatorname{ind}_g a$. Más néven: <strong>diszkrét logaritmus</strong>.</p>
+</div>
+
+<div class="box thm" data-title="az index számolási szabályai">
+  <p>Ha $p \nmid a$, $p \nmid b$ és $n \ge 0$, akkor
+  $$\begin{aligned}
+  \operatorname{ind}_g(ab) &\equiv \operatorname{ind}_g a + \operatorname{ind}_g b \pmod{p-1},\\
+  \operatorname{ind}_g(a^n) &\equiv n \cdot \operatorname{ind}_g a \pmod{p-1},
+  \end{aligned}$$
+  továbbá $\operatorname{ind}_g 1 = 0$, és páratlan $p$ esetén $\operatorname{ind}_g(-1) = \frac{p-1}{2}$.</p>
+</div>
+<div class="box proof">
+  <p>$g^{\operatorname{ind} a + \operatorname{ind} b} = g^{\operatorname{ind} a}\,g^{\operatorname{ind} b} \equiv ab \equiv g^{\operatorname{ind}(ab)}$, és a következmény 2. pontja szerint két $g$-hatvány pontosan akkor kongruens, ha a kitevők kongruensek modulo $\operatorname{ord}_p(g) = p - 1$. A második szabály az elsőből indukcióval jön. Végül $h = g^{(p-1)/2}$-re $h^2 = g^{p-1} \equiv 1$, így $p \mid (h - 1)(h+1)$, azaz $h \equiv \pm 1$; de $h \not\equiv 1$, mert $\frac{p-1}{2} \lt p - 1$ kisebb a rendnél. Tehát $g^{(p-1)/2} \equiv -1$.</p>
+</div>
+
+<figure class="svg small">
+  <svg viewBox="0 0 340 300" role="img" aria-label="A 2 hatványai modulo 13 egy körön: belül a kitevő, kívül a maradék">
+    <circle cx="170" cy="150" r="100" fill="none" stroke="var(--def)" stroke-width="1.5"/>
+    <g fill="none" stroke="var(--def)" stroke-width="1.8">
+      <path d="M -5 -4 L 2 0 L -5 4" transform="translate(195.9 53.4) rotate(15)"/>
+      <path d="M -5 -4 L 2 0 L -5 4" transform="translate(240.7 79.3) rotate(45)"/>
+      <path d="M -5 -4 L 2 0 L -5 4" transform="translate(266.6 124.1) rotate(75)"/>
+      <path d="M -5 -4 L 2 0 L -5 4" transform="translate(266.6 175.9) rotate(105)"/>
+      <path d="M -5 -4 L 2 0 L -5 4" transform="translate(240.7 220.7) rotate(135)"/>
+      <path d="M -5 -4 L 2 0 L -5 4" transform="translate(195.9 246.6) rotate(165)"/>
+      <path d="M -5 -4 L 2 0 L -5 4" transform="translate(144.1 246.6) rotate(195)"/>
+      <path d="M -5 -4 L 2 0 L -5 4" transform="translate(99.3 220.7) rotate(225)"/>
+      <path d="M -5 -4 L 2 0 L -5 4" transform="translate(73.4 175.9) rotate(255)"/>
+      <path d="M -5 -4 L 2 0 L -5 4" transform="translate(73.4 124.1) rotate(285)"/>
+      <path d="M -5 -4 L 2 0 L -5 4" transform="translate(99.3 79.3) rotate(315)"/>
+      <path d="M -5 -4 L 2 0 L -5 4" transform="translate(144.1 53.4) rotate(345)"/>
+    </g>
+    <circle cx="170.0" cy="50.0" r="5" fill="var(--warn)"/>
+    <circle cx="220.0" cy="63.4" r="5" fill="var(--def)"/>
+    <circle cx="256.6" cy="100.0" r="5" fill="var(--def)"/>
+    <circle cx="270.0" cy="150.0" r="5" fill="var(--def)"/>
+    <circle cx="256.6" cy="200.0" r="5" fill="var(--def)"/>
+    <circle cx="220.0" cy="236.6" r="5" fill="var(--def)"/>
+    <circle cx="170.0" cy="250.0" r="5" fill="var(--def)"/>
+    <circle cx="120.0" cy="236.6" r="5" fill="var(--def)"/>
+    <circle cx="83.4" cy="200.0" r="5" fill="var(--def)"/>
+    <circle cx="70.0" cy="150.0" r="5" fill="var(--def)"/>
+    <circle cx="83.4" cy="100.0" r="5" fill="var(--def)"/>
+    <circle cx="120.0" cy="63.4" r="5" fill="var(--def)"/>
+    <g font-size="13" fill="var(--fg-muted)" text-anchor="middle">
+      <text x="170.0" y="79.0">0</text>
+      <text x="208.0" y="89.2">1</text>
+      <text x="235.8" y="117.0">2</text>
+      <text x="246.0" y="155.0">3</text>
+      <text x="235.8" y="193.0">4</text>
+      <text x="208.0" y="220.8">5</text>
+      <text x="170.0" y="231.0">6</text>
+      <text x="132.0" y="220.8">7</text>
+      <text x="104.2" y="193.0">8</text>
+      <text x="94.0" y="155.0">9</text>
+      <text x="104.2" y="117.0">10</text>
+      <text x="132.0" y="89.2">11</text>
+    </g>
+    <g font-size="17" font-weight="bold" fill="currentColor" text-anchor="middle">
+      <text x="170.0" y="34.0">1</text>
+      <text x="231.0" y="50.3">2</text>
+      <text x="275.7" y="95.0">4</text>
+      <text x="292.0" y="156.0">8</text>
+      <text x="275.7" y="217.0">3</text>
+      <text x="231.0" y="261.7">6</text>
+      <text x="170.0" y="278.0">12</text>
+      <text x="109.0" y="261.7">11</text>
+      <text x="64.3" y="217.0">9</text>
+      <text x="48.0" y="156.0">5</text>
+      <text x="64.3" y="95.0">10</text>
+      <text x="109.0" y="50.3">7</text>
+    </g>
+  </svg>
+  <figcaption>A $2$ hatványai modulo $13$. Belül (szürkén) a $k$ kitevő, kívül a $2^k$ maradéka: a kívül álló $a$ számhoz tartozó belső szám éppen $\operatorname{ind}_2 a$. Egy lépés a körön: szorzás $2$-vel; a $6$ lépésnyire levő pont a $-1 \equiv 12$.</figcaption>
+</figure>
+
+<p>Az indextáblázat modulo $13$, $g = 2$ alappal (a fenti ábráról leolvasva):</p>
+<table class="compact">
+  <tr><th>$a$</th><td>$1$</td><td>$2$</td><td>$3$</td><td>$4$</td><td>$5$</td><td>$6$</td><td>$7$</td><td>$8$</td><td>$9$</td><td>$10$</td><td>$11$</td><td>$12$</td></tr>
+  <tr><th>$\operatorname{ind}_2 a$</th><td>$0$</td><td>$1$</td><td>$4$</td><td>$2$</td><td>$9$</td><td>$5$</td><td>$11$</td><td>$3$</td><td>$8$</td><td>$10$</td><td>$7$</td><td>$6$</td></tr>
+</table>
+<p>Ellenőrizzük a szorzási szabályt: $3 \cdot 5 = 15 \equiv 2$, és valóban $\operatorname{ind} 3 + \operatorname{ind} 5 = 4 + 9 = 13 \equiv 1 = \operatorname{ind} 2 \pmod{12}$.</p>
+
+<h3>Az $x^k \equiv a \pmod p$ kongruencia</h3>
+<p>Az index legfontosabb haszna, hogy a „hatványkongruenciát” lineáris kongruenciává alakítja, amelyet <a href="../6/6-szamelmelet-01.html">már meg tudunk oldani</a>.</p>
+
+<div class="box thm" data-title="$k$-adik hatványmaradékok">
+  <p>Legyen $p$ prím, $p \nmid a$, $k \ge 1$, $g$ primitív gyök modulo $p$, és $d = \lnko(k;\,p - 1)$. Az
+  $$x^k \equiv a \pmod p$$
+  kongruencia pontosan akkor oldható meg, ha $d \mid \operatorname{ind}_g a$, és ekkor pontosan $d$ megoldása van modulo $p$. Index nélkül megfogalmazva: a feltétel ekvivalens azzal, hogy $a^{(p-1)/d} \equiv 1 \pmod p$.</p>
+</div>
+<div class="box proof">
+  <p>Mivel $p \nmid a$, egy megoldás sem osztható $p$-vel, így minden megoldás $x \equiv g^y$ alakú, ahol $y$ modulo $p - 1$ egyértelmű, és különböző $y$ maradékokhoz (modulo $p-1$) különböző $x$ maradékok tartoznak. Az index szabályai szerint
+  $$\begin{aligned}g^{ky} \equiv g^{\operatorname{ind} a} \pmod p &\iff\\ ky \equiv \operatorname{ind}_g a &\pmod{p-1}.\end{aligned}$$
+  Ez egy lineáris kongruencia $y$-ban: pontosan akkor oldható meg, ha $d = \lnko(k;\,p-1)$ osztja $\operatorname{ind}_g a$-t, és ekkor $d$ megoldása van modulo $p - 1$. Ezek $d$ különböző $x$-et adnak modulo $p$.</p>
+  <p>Az index nélküli alakhoz: $a^{(p-1)/d} \equiv g^{\operatorname{ind} a\cdot (p-1)/d}$, ami pontosan akkor $1$, ha $p - 1 \mid \operatorname{ind} a \cdot \frac{p-1}{d}$, azaz ha $d \mid \operatorname{ind} a$.</p>
+</div>
+
+<div class="box cor" data-title="hány $k$-adik hatvány van?">
+  <ul>
+    <li>Az $x^k \equiv 1 \pmod p$ kongruenciának pontosan $\lnko(k;\,p-1)$ megoldása van.</li>
+    <li>A nem nulla maradékok közül pontosan $\frac{p-1}{d}$ darab $k$-adik hatvány ($d = \lnko(k;\,p-1)$): azok, amelyeknek az indexe osztható $d$-vel.</li>
+    <li>Ha $\lnko(k;\,p - 1) = 1$, akkor az $x \mapsto x^k$ hozzárendelés a maradékok permutációja: minden maradék pontosan egy $k$-adik hatvány.</li>
+  </ul>
+</div>
+<p>A $k = 2$ eset – mely számok négyzetek modulo $p$ – annyira fontos, hogy a következő lecke, a <em>Kvadratikus maradékok</em>, teljes egészében erről szól; az index nélküli feltétel ott <em>Euler-kritérium</em> néven szerepel majd.</p>
+
+<div class="box example" data-title="hatványkongruenciák modulo $13$">
+  <p><strong>Feladat.</strong> Oldjuk meg modulo $13$: (a) $x^3 \equiv 5$; (b) $x^4 \equiv 5$; (c) $x^5 \equiv 6$.</p>
+  <p><strong>Megoldás.</strong> A táblázatból $\operatorname{ind}_2 5 = 9$ és $\operatorname{ind}_2 6 = 5$. Az $x \equiv 2^y$ helyettesítéssel:</p>
+  <ul>
+    <li>(a) $3y \equiv 9 \pmod{12}$. Itt $d = \lnko(3;\,12) = 3 \mid 9$, három megoldás: $y \equiv 3 \pmod 4$, azaz $y \in \{3, 7, 11\}$, és $x \equiv 2^3 = 8$, $2^7 \equiv 11$, $2^{11} \equiv 7$. Ellenőrzés: $8^3 = 512 = 39 \cdot 13 + 5$.</li>
+    <li>(b) $4y \equiv 9 \pmod{12}$. Itt $d = 4 \nmid 9$, nincs megoldás. (Ellenőrzés index nélkül: $5^{12/4} = 125 = 9 \cdot 13 + 8 \not\equiv 1$.)</li>
+    <li>(c) $5y \equiv 5 \pmod{12}$, és $\lnko(5;\,12) = 1$, így egyetlen megoldás: $y \equiv 1$, $x \equiv 2$. Valóban $2^5 = 32 \equiv 6$.</li>
+  </ul>
+  <p><strong>Mire figyeljünk?</strong> Az index kongruenciáit modulo $p - 1$ kell érteni, nem modulo $p$! A (a) részben a $3y \equiv 9$ kongruenciát modulo $12$ oldjuk meg, ezért kapunk három megoldást.</p>
+</div>
+
+<div class="box warn" data-title="index: tipikus hibák">
+  <ul>
+    <li><strong>Modulo $p - 1$, nem modulo $p$.</strong> Az indexek a kitevőben élnek, tehát a kitevők rendje, $p - 1$ szerint redukálódnak.</li>
+    <li><strong>A $0$ maradéknak nincs indexe.</strong> Az $x^k \equiv 0 \pmod p$ egyetlen megoldása $x \equiv 0$, ezt külön kell kezelni.</li>
+    <li><strong>Az index függ a primitív gyöktől.</strong> Más $g$ választásnál más számok jönnek ki, de a „$d \mid \operatorname{ind}_g a$” feltétel nem függ $g$-től (az index nélküli alak mutatja).</li>
+  </ul>
+</div>
+
+<h2>Kidolgozott versenyfeladatok</h2>
+
+<div class="box example" data-title="hatványösszegek modulo $p$">
+  <p><strong>Feladat.</strong> Legyen $p$ prím és $k \ge 1$ egész. Határozzuk meg az $S_k = 1^k + 2^k + \cdots + (p-1)^k$ összeg maradékát modulo $p$!</p>
+  <p><strong>Hogyan jöhetünk rá?</strong> Kis esetek: $1 + 2 + \cdots + 12 = 78 \equiv 0 \pmod{13}$, és $1^{12} + \cdots + 12^{12} \equiv 12 \equiv -1$ (kis Fermat). A sejtés: $S_k \equiv -1$, ha $p - 1 \mid k$, egyébként $0$. A primitív gyökkel a maradékok egy mértani sorozatot alkotnak – ezt kell összegezni.</p>
+  <p><strong>Megoldás.</strong> Ha $p - 1 \mid k$, akkor a kis Fermat-tétel szerint minden tag $\equiv 1$, és $S_k \equiv p - 1 \equiv -1$.</p>
+  <p>Ha $p - 1 \nmid k$, legyen $g$ primitív gyök. Az $1, \ldots, p - 1$ maradékok sorrendtől eltekintve a $g^0, g^1, \ldots, g^{p-2}$ maradékok, ezért
+  $$S_k \equiv \sum_{j=0}^{p-2} g^{jk} = \sum_{j=0}^{p-2} (g^k)^j \pmod p.$$
+  Szorozzuk meg $(g^k - 1)$-gyel: a teleszkopikus összeg miatt $(g^k - 1)\,S_k \equiv g^{k(p-1)} - 1 \equiv 0$. Mivel $p - 1 \nmid k$, a rend alaptulajdonsága szerint $g^k \not\equiv 1$, tehát $p \nmid g^k - 1$, és így $p \mid S_k$.</p>
+  <p><strong>Második út, primitív gyök nélkül.</strong> Elég egy olyan $c \not\equiv 0$ maradék, amelyre $c^k \not\equiv 1$. Ilyen van: ha $k \equiv k' \pmod{p-1}$, $0 \lt k' \lt p - 1$, akkor $x^k \equiv x^{k'}$ minden $p$-vel nem osztható $x$-re, és Lagrange tétele szerint $x^{k'} \equiv 1$-nek legfeljebb $k' \lt p - 1$ gyöke van. Mivel $c\cdot 1, c \cdot 2, \ldots, c(p-1)$ is redukált maradékrendszer, $c^k S_k \equiv S_k$, azaz $(c^k - 1)S_k \equiv 0$, és így $S_k \equiv 0$.</p>
+  <p><strong>Tanulság.</strong> A „szorozzuk végig a maradékrendszert” trükk ugyanaz, mint a kis Fermat-tétel bizonyításában; a primitív gyök abban segít, hogy a trükkhöz szükséges $c$-t rögtön meg is adja ($c = g$).</p>
+</div>
+
+<div class="box example" data-title="IMO 1990/3">
+  <p><strong>Feladat.</strong> Határozzuk meg az összes olyan $n \gt 1$ egészet, amelyre
+  $$\frac{2^n + 1}{n^2}$$
+  egész szám.</p>
+  <p><strong>Hogyan jöhetünk rá?</strong> Kis esetek: $n = 3$-ra $\frac{9}{9} = 1$ jó; $n = 9$-re $2^9 + 1 = 513 = 6 \cdot 81 + 27$ nem jó; $n = 5, 7, 11, 15, 21$ sem jó. Sejtés: csak $n = 3$. Két kérdés van: (1) milyen prímek oszthatják $n$-et – erre a legkisebb prímosztó trükkje felel; (2) milyen hatványon szerepelhet a $3$ – ehhez azt kell megérteni, hányszor osztható $2^n + 1$ hárommal.</p>
+  <p><strong>1. lépés: $n$ páratlan, és a legkisebb prímosztója $3$.</strong> $2^n + 1$ páratlan, így $n$ is az. Legyen $p$ az $n$ legkisebb prímosztója ($p \ge 3$). Ekkor $2^n \equiv -1 \pmod p$, így $2^{2n} \equiv 1$, és $d = \operatorname{ord}_p(2)$ osztja $2n$-et és $p - 1$-et is. Mivel $n$ minden prímosztója legalább $p$, $p - 1$-é pedig kisebb $p$-nél, $\lnko(n;\,p-1) = 1$, és így $\lnko(2n;\,p-1) = 2$. Tehát $d \mid 2$. A $d = 1$ lehetetlen ($2 \not\equiv 1$), így $d = 2$: $p \mid 2^2 - 1 = 3$, azaz $p = 3$.</p>
+  <p><strong>2. lépés: a $3$ kitevője.</strong> Segédtétel: <em>ha $N$ páratlan, és $3^s$ a legnagyobb $3$-hatvány, amely osztja $N$-et, akkor $3^{s+1}$ a legnagyobb $3$-hatvány, amely osztja $2^N + 1$-et.</em></p>
+  <ul>
+    <li>Ha $3 \nmid N$ (azaz $s = 0$): páratlan $N$-re $2^N + 1 = 3 \cdot (2^{N-1} - 2^{N-2} + \cdots - 2 + 1)$. A zárójelben $N$ tag áll, és $2 \equiv -1$ miatt mindegyik $\equiv 1 \pmod 3$ (a $(-1)^j\,2^{N-1-j}$ tag $\equiv (-1)^j(-1)^{N-1-j} = (-1)^{N-1} = 1$). A zárójel tehát $\equiv N \not\equiv 0 \pmod 3$: a $2^N + 1$ pontosan egyszer osztható $3$-mal.</li>
+    <li>Az „egy lépés”: ha $x \equiv -1 \pmod 3$, és $3^e$ a legnagyobb $3$-hatvány, amely osztja $x + 1$-et, akkor $x^3 + 1$-et $3^{e+1}$ osztja, $3^{e+2}$ már nem. Valóban, $x^3 + 1 = (x + 1)(x^2 - x + 1)$, és
+    $$x^2 - x + 1 = (x + 1)^2 - 3x.$$
+    Itt $9 \mid (x+1)^2$, és $x \equiv -1 \pmod 3$ miatt $3x \equiv -3 \pmod 9$; tehát $x^2 - x + 1 \equiv 3 \pmod 9$: pontosan egyszer osztható $3$-mal.</li>
+  </ul>
+  <p>Ha $N = 3^s t$, $3 \nmid t$, akkor $x = 2^t$-ből indulva, és a lépést $s$-szer alkalmazva ($2^{3t}, 2^{9t}, \ldots, 2^{3^s t}$) a segédtételt kapjuk.</p>
+  <p>Most legyen $n = 3^s m$, $3 \nmid m$, $s \ge 1$. A segédtétel szerint $2^n + 1$-et $3^{s+1}$ osztja, $3^{s+2}$ nem; $n^2$-et viszont $3^{2s}$ osztja. Így $2s \le s + 1$, azaz $s = 1$, és $n = 3m$.</p>
+  <p><strong>3. lépés: $m = 1$.</strong> Tegyük fel, hogy $m \gt 1$, és legyen $q$ az $m$ legkisebb prímosztója; $q \ge 5$, mert $m$ páratlan és $3 \nmid m$. A feltétel szerint $q \mid 2^{3m} + 1 = 8^m + 1$, tehát $8^{2m} \equiv 1 \pmod q$. Mivel $m$ minden prímosztója legalább $q$, $\lnko(m;\,q - 1) = 1$, így $\operatorname{ord}_q(8)$ osztja $\lnko(2m;\,q-1) = 2$-t. Tehát $8^2 \equiv 1$, azaz $q \mid 63 = 3^2 \cdot 7$, és $q \ge 5$ miatt $q = 7$. De $8 \equiv 1 \pmod 7$, így $8^m + 1 \equiv 2 \pmod 7$ – ellentmondás. Tehát $m = 1$.</p>
+  <p><strong>Válasz:</strong> $n = 3$ (és valóban $2^3 + 1 = 9 = 3^2$).</p>
+  <p><strong>Mire figyeljünk?</strong> A 3. lépésben nem lehet egyszerűen „ugyanúgy, mint az 1. lépésben” érvelni: ott a legkisebb prímosztó az egész $n$-é volt, itt az $m$-é, és a $2$ helyett a $8$ hatványairól van szó. A $q = 7$ lehetőség valóban adódik ($7 \mid 8^2 - 1$), ezt külön kell kizárni. A 2. lépés segédtétele a <em>kitevőemelési lemma</em> (LTE) speciális esete; ott majd általánosan is bebizonyítjuk.</p>
+</div>
+
+<h2>Hogyan írjuk le?</h2>
+<div class="box method" data-title="rendes érvelés teljes pontért">
+  <ol>
+    <li><strong>Mondjuk ki, miért létezik a rend.</strong> „Mivel $p \mid 2^n + 1$, a $p$ nem osztja $2$-t, így értelmes $d = \operatorname{ord}_p(2)$.” Ez egy mondat, de hiánya pontlevonást ér.</li>
+    <li><strong>Gyűjtsük össze az oszthatóságokat a rendre.</strong> Minden $a^k \equiv 1$ információ egy „$d \mid k$”, a kis Fermat-tétel $d \mid p - 1$-et ad, az $a^k \not\equiv 1$ információk pedig „$d \nmid k$”-t. Írjuk le őket egymás alá, és csak ezután következtessünk.</li>
+    <li><strong>A legkisebb prímosztó választását indokoljuk</strong> ($\lnko(n;\,p-1) = 1$), és ne felejtsük el, hogy ez csak $n$ prímosztóiról mond valamit, $p - 1$ prímosztóiról nem.</li>
+    <li><strong>Zárjuk ki a $d = 1$ (és ha kell, $d = 2$) esetet külön mondatban.</strong></li>
+    <li><strong>Lagrange tételénél írjuk ki a feltételeket:</strong> prím modulus, a főegyüttható nem osztható $p$-vel.</li>
+    <li><strong>Primitív gyöknél nevezzük meg a modulust,</strong> és csak olyan modulusra hivatkozzunk primitív gyökre, amelyre létezik ($2, 4, p^k, 2p^k$). A „legyen $g$ primitív gyök modulo $n$” általános $n$-re hiba.</li>
+    <li><strong>A végén ellenőrizzük a megtalált megoldásokat,</strong> és írjuk le, hogy valóban megoldások. A „szükséges feltétel” levezetése önmagában nem teljes megoldás.</li>
+  </ol>
+</div>
+
+<h2>Feladatok</h2>
+
+<div class="exercise" data-difficulty="1">
+  <p>Határozd meg $\operatorname{ord}_{73}(10)$ értékét, és magyarázd meg vele, milyen hosszú az $\frac{1}{73}$ tizedes tört alakjának szakasza!</p>
+  <div class="check" data-answer="8" data-label="$\operatorname{ord}_{73}(10)=$"></div>
+  <details class="hint"><p>A rend osztója $\varphi(73) = 72$-nek. Számold ki $10^2$, majd $10^4$ maradékát!</p></details>
+  <details class="solution"><p>$10^2 = 100 \equiv 27$, $10^4 \equiv 27^2 = 729 = 9 \cdot 73 + 72 \equiv -1 \pmod{73}$, így $10^8 \equiv 1$. A rend osztója $8$-nak; a $8$ egyetlen prímosztója a $2$, és $10^{8/2} = 10^4 \equiv -1 \not\equiv 1$, tehát a „rend kiszámítása” módszer szerint $\operatorname{ord}_{73}(10) = 8$.</p>
+  <p>A tizedes tört: a hosszú osztás minden lépésében a maradékot $10$-zel szorozzuk, és a $73$-mal vett maradékot vesszük; az $\frac{1}{73}$ esetében a $k$-adik lépés után a maradék $10^k \bmod 73$. A jegyek akkor kezdenek ismétlődni, amikor először visszatér az $1$-es maradék, vagyis a szakasz hossza a rend: $8$. Valóban $73 \cdot 1\,369\,863 = 99\,999\,999 = 10^8 - 1$, így $\frac{1}{73} = \frac{1\,369\,863}{10^8 - 1} = 0{,}\overline{01369863}$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="1">
+  <p>Melyek primitív gyökök modulo $11$ az alábbiak közül? (Több helyes válasz is lehet.)</p>
+  <ul class="mc">
+    <li data-correct>$2$</li>
+    <li>$3$</li>
+    <li>$4$</li>
+    <li>$5$</li>
+    <li data-correct>$6$</li>
+    <li data-correct>$7$</li>
+  </ul>
+  <details class="hint"><p>$p - 1 = 10 = 2 \cdot 5$. Elég $g^2$ és $g^5$ maradékát kiszámolni.</p></details>
+  <details class="solution"><p>A teszt szerint $g$ pontosan akkor primitív gyök, ha $g^2 \not\equiv 1$ és $g^5 \not\equiv 1 \pmod{11}$. A $g^2 \equiv 1$ csak $g \equiv \pm 1$-re teljesül, így csak $g^5$-öt kell nézni.</p>
+  <ul>
+    <li>$2^5 = 32 \equiv -1$: primitív gyök.</li>
+    <li>$3^5 = 243 = 22 \cdot 11 + 1 \equiv 1$: nem (a rendje $5$).</li>
+    <li>$4^5 = (2^5)^2 \equiv 1$: nem.</li>
+    <li>$5^5$: $5^2 = 25 \equiv 3$, $5^4 \equiv 9$, $5^5 \equiv 45 \equiv 1$: nem.</li>
+    <li>$6^5$: $6^2 = 36 \equiv 3$, $6^4 \equiv 9$, $6^5 \equiv 54 \equiv -1$: primitív gyök.</li>
+    <li>$7^5$: $7^2 = 49 \equiv 5$, $7^4 \equiv 25 \equiv 3$, $7^5 \equiv 21 \equiv -1$: primitív gyök.</li>
+  </ul>
+  <p>Modulo $11$ összesen $\varphi(10) = 4$ primitív gyök van: $2, 6, 7, 8$ (a $8 = 2^3$, és $\lnko(3;\,10) = 1$).</p></details>
+</div>
+
+<div class="exercise" data-difficulty="1">
+  <p>Hány megoldása van az $x^{30} \equiv 1 \pmod{37}$ kongruenciának (modulo $37$ inkongruens megoldásokat számolva)?</p>
+  <div class="check" data-answer="6"></div>
+  <details class="hint"><p>A $37$ prím; használd a $k$-adik hatványmaradékokról szóló tétel következményét.</p></details>
+  <details class="solution"><p>$37$ prím, $p - 1 = 36$. Az $x \equiv 0$ nem megoldás. Egy $g$ primitív gyökkel $x \equiv g^y$, és a kongruencia $30y \equiv 0 \pmod{36}$ alakú. Ennek $d = \lnko(30;\,36) = 6$ megoldása van modulo $36$ ($y = 0, 6, 12, 18, 24, 30$), tehát az eredetinek $6$ megoldása van modulo $37$. (Más szóval: $x^{30} \equiv 1 \iff \operatorname{ord}(x) \mid 30$; és mivel $\operatorname{ord}(x) \mid 36$, ez azzal ekvivalens, hogy $\operatorname{ord}(x) \mid 6$, azaz $x^6 \equiv 1$, aminek Lagrange következménye szerint pontosan $6$ gyöke van.)</p></details>
+</div>
+
+<div class="exercise" data-difficulty="1" data-tag="bizonyítás">
+  <p>Legyen $q$ páratlan prím. Bizonyítsd be, hogy a $2^q - 1$ minden prímosztója $2kq + 1$ alakú! Ellenőrizd az állítást a $2^{11} - 1 = 2047$ számon!</p>
+  <details class="hint"><p>Mi lehet $2$ rendje modulo $p$, ha $p \mid 2^q - 1$? És $p$ páros lehet-e?</p></details>
+  <details class="solution"><p>Legyen $p \mid 2^q - 1$. Mivel $2^q - 1$ páratlan, $p$ páratlan, így $p \nmid 2$, és $d = \operatorname{ord}_p(2)$ értelmes. A $2^q \equiv 1$ miatt $d \mid q$, tehát $d = 1$ vagy $d = q$. A $d = 1$ azt jelentené, hogy $2 \equiv 1 \pmod p$, ez lehetetlen. Tehát $d = q$, és $d \mid p - 1$ miatt $q \mid p - 1$. Mivel $p - 1$ páros és $q$ páratlan, $2q \mid p - 1$, vagyis $p = 2kq + 1$.</p>
+  <p>Ellenőrzés: $2047 = 23 \cdot 89$, és $23 = 2 \cdot 11 + 1$, $89 = 2 \cdot 4 \cdot 11 + 1$. (Ez a példa mutatja, hogy a $2^q - 1$ Mersenne-szám prím $q$-ra sem mindig prím.)</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="bizonyítás">
+  <p>Határozd meg az összes olyan $n$ pozitív egészet, amelyre $n \mid 3^n - 2^n$!</p>
+  <details class="hint"><p>Tegyük fel, hogy $n \gt 1$, és legyen $p$ a legkisebb prímosztója. Lehet-e $p = 2$ vagy $p = 3$? Ha nem, akkor $2$-nek van inverze modulo $p$: vizsgáld a $3 \cdot 2^{-1}$ rendjét!</p></details>
+  <details class="solution"><p>$n = 1$ megoldás. Tegyük fel, hogy $n \gt 1$, és legyen $p$ az $n$ legkisebb prímosztója; ekkor $p \mid 3^n - 2^n$.</p>
+  <ul>
+    <li>$p = 2$ nem lehet, mert $3^n - 2^n$ páratlan.</li>
+    <li>$p = 3$ nem lehet, mert $3^n - 2^n \equiv -2^n \not\equiv 0 \pmod 3$.</li>
+  </ul>
+  <p>Tehát $p \ge 5$, és $2$-nek van $u$ inverze modulo $p$ ($2u \equiv 1$). Legyen $c = 3u$. A $3^n \equiv 2^n$ kongruenciát $u^n$-nel szorozva $c^n \equiv 1 \pmod p$. Mivel $p \nmid c$, a $d = \operatorname{ord}_p(c)$ értelmes, $d \mid n$ és $d \mid p - 1$. A legkisebb prímosztó választása miatt $\lnko(n;\,p - 1) = 1$, így $d = 1$, azaz $3u \equiv 1$, és $2$-vel szorozva $3 \equiv 2 \pmod p$. Ez $p \mid 1$-et jelentené – ellentmondás.</p>
+  <p>Válasz: csak $n = 1$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="bizonyítás">
+  <p>Legyenek $a \ge 2$ és $n \ge 1$ egészek. Bizonyítsd be, hogy $n \mid \varphi(a^n - 1)$.</p>
+  <details class="hint"><p>Mi az $a$ rendje modulo $a^n - 1$?</p></details>
+  <details class="solution"><p>Legyen $m = a^n - 1 \ge 1$. Mivel $a^n - m = 1$, a $\lnko(a;\,m) = 1$, tehát $\operatorname{ord}_m(a)$ értelmes. Nyilván $a^n \equiv 1 \pmod m$. Ha $1 \le k \lt n$, akkor $1 \le a^k - 1 \lt a^n - 1 = m$, tehát $m \nmid a^k - 1$, azaz $a^k \not\equiv 1$. (Az $m = 1$ eset, azaz $a = 2$, $n = 1$ triviális: $1 \mid \varphi(1)$.) Így $\operatorname{ord}_m(a) = n$, és a rend osztója $\varphi(m)$-nek: $n \mid \varphi(a^n - 1)$.</p>
+  <p>Például $a = 2$, $n = 10$: $\varphi(1023) = \varphi(3 \cdot 11 \cdot 31) = 2 \cdot 10 \cdot 30 = 600$, ami valóban osztható $10$-zel.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="bizonyítás">
+  <p>(a) Bizonyítsd be, hogy ha $p$ prím és $p \not\equiv 1 \pmod 3$, akkor minden egész szám kongruens egy köbszámmal modulo $p$.<br>
+  (b) Ha $p \equiv 1 \pmod 3$, hány nem nulla maradék köbszám modulo $p$? Add meg $p = 31$ esetén!</p>
+  <div class="check" data-answer="10" data-label="$p = 31$:"></div>
+  <details class="hint"><p>Használd a $k$-adik hatványmaradékokról szóló tételt $k = 3$-mal: mi $\lnko(3;\,p-1)$?</p></details>
+  <details class="solution"><p>(a) Ha $p \not\equiv 1 \pmod 3$, akkor $3 \nmid p - 1$ (a $p = 3$ esetben $p - 1 = 2$), tehát $\lnko(3;\,p-1) = 1$. A tétel szerint minden $p$-vel nem osztható $a$-ra az $x^3 \equiv a$ kongruenciának pontosan egy megoldása van; a $0$ pedig a $0^3$. Index nélkül is látható: ha $3u \equiv 1 \pmod{p-1}$, akkor $x = a^u$ jó, mert $x^3 = a^{3u} = a \cdot a^{3u - 1} \equiv a$ (a kis Fermat-tétel szerint, mert $p - 1 \mid 3u - 1$; a $p \mid a$ eset triviális).</p>
+  <p>(b) Ha $p \equiv 1 \pmod 3$, akkor $d = \lnko(3;\,p - 1) = 3$, és a nem nulla köbök száma $\frac{p-1}{3}$: azok a maradékok, amelyeknek az indexe osztható $3$-mal. (Másképp: az $x \mapsto x^3$ hozzárendelés a $p - 1$ nem nulla maradékon pontosan „$3$ az $1$-hez”, mert $x^3 \equiv y^3 \iff (x y^{-1})^3 \equiv 1$, aminek Lagrange következménye szerint pontosan $3$ megoldása van.) $p = 31$-re: $30 : 3 = 10$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="bizonyítás">
+  <p>Bizonyítsd be a Wilson-tételt Lagrange tételének segítségével: tekintsd az
+  $$f(x) = x^{p-1} - 1 - \prod_{k=1}^{p-1} (x - k)$$
+  polinomot! Mit állítanak $f$ többi együtthatói az $1, 2, \ldots, p-1$ számokról?</p>
+  <details class="hint"><p>Mennyi $f$ foka? Hány gyöke van modulo $p$? Alkalmazd Lagrange tételének első következményét, és nézd meg a konstans tagot!</p></details>
+  <details class="solution"><p>A $p = 2$ esetben $(p-1)! = 1 \equiv -1 \pmod 2$, nincs mit bizonyítani; legyen $p$ páratlan. Az $x^{p-1}$ és a $\prod (x-k)$ szorzat is $(p-1)$-edfokú, $1$ főegyütthatóval, ezért a különbségükben az $x^{p-1}$ kiesik, és $f$ foka legfeljebb $p - 2$. Minden $k \in \{1, \ldots, p-1\}$ gyöke $f$-nek modulo $p$: a kis Fermat-tétel szerint $k^{p-1} - 1 \equiv 0$, a szorzatban pedig szerepel a $k - k = 0$ tényező. Ez $p - 1 \gt p - 2$ gyök, így Lagrange tételének első következménye szerint $f$ minden együtthatója osztható $p$-vel.</p>
+  <p>A konstans tag: $-1 - (-1)(-2)\cdots(-(p-1)) = -1 - (-1)^{p-1}(p-1)! = -1 - (p-1)!$, mert $p - 1$ páros. Tehát $p \mid (p-1)! + 1$, ez a Wilson-tétel.</p>
+  <p>A többi együttható: jelölje $\sigma_j$ az $1, 2, \ldots, p-1$ számok $j$-edik elemi szimmetrikus polinomját (a $j$-tényezős szorzatok összegét). A Viète-formulák szerint a szorzatban $x^{p-1-j}$ együtthatója $(-1)^j\sigma_j$, így $1 \le j \le p - 2$ esetén $f$-ben $x^{p-1-j}$ együtthatója $-(-1)^j\sigma_j$. Tehát $p \mid \sigma_j$ minden $1 \le j \le p - 2$ esetén. Például $p = 5$-re $\sigma_1 = 10$, $\sigma_2 = 35$, $\sigma_3 = 50$, és $\sigma_4 = 24 \equiv -1$ (ez a Wilson-tétel).</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="bizonyítás">
+  <p>Legyen $p \ge 5$ prím. Bizonyítsd be, hogy a modulo $p$ primitív gyökök ($1$ és $p - 1$ közötti) szorzata $\equiv 1 \pmod p$! Mi a helyzet $p = 3$ esetén?</p>
+  <details class="hint"><p>Ha $g$ primitív gyök, mi a helyzet az inverzével? Vagy: írd fel a primitív gyököket $g^k$ alakban, és add össze a kitevőket!</p></details>
+  <details class="solution"><p><strong>1. megoldás (párosítás).</strong> Legyen $g$ primitív gyök és $h$ az inverze ($gh \equiv 1$). Ekkor $h \equiv g^{p-2}$, és $\lnko(p-2;\,p-1) = 1$, így a hatvány rendjéről szóló segédtétel szerint $h$ is primitív gyök. Továbbá $h \not\equiv g$, mert különben $g^2 \equiv 1$, azaz a rend legfeljebb $2$ volna, pedig $p - 1 \ge 4$. A primitív gyökök tehát $\{g, g^{-1}\}$ párokra bomlanak, és minden pár szorzata $1$.</p>
+  <p><strong>2. megoldás (indexszel).</strong> A primitív gyökök a $g^k$ maradékok, ahol $1 \le k \le p-1$, $\lnko(k;\,p-1) = 1$. A szorzatuk $g^{K}$, ahol $K$ az ilyen $k$-k összege. Ha $k$ ilyen, $p - 1 - k$ is az, és a $k \leftrightarrow p-1-k$ párok összege $p - 1$; $k = \frac{p-1}{2}$ nem fordul elő, mert ez $p \ge 5$-re $1$-nél nagyobb közös osztója $p - 1$-nek. Tehát $K = \frac{\varphi(p-1)}{2}\,(p-1)$ osztható $p - 1$-gyel, és $g^K \equiv 1$.</p>
+  <p>$p = 3$ esetén az egyetlen primitív gyök a $2$, a szorzat $2 \equiv -1$: az állítás ott nem igaz (a $g = g^{-1}$ eset éppen itt áll elő).</p></details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="bizonyítás">
+  <p>(a) Bizonyítsd be a rend segítségével, hogy a Fermat-számok ($F_n = 2^{2^n} + 1$) páronként relatív prímek.<br>
+  (b) Mutasd meg, hogy minden $k \ge 1$ egészre végtelen sok $p \equiv 1 \pmod{2^k}$ prím van.</p>
+  <details class="hint"><p>(a) Ha egy $p$ prím $F_m$-et és $F_n$-et is osztja, mennyi $\operatorname{ord}_p(2)$? (b) Minden $F_n$-nek van prímosztója.</p></details>
+  <details class="solution"><p>(a) Legyen $m \lt n$, és tegyük fel, hogy egy $p$ prím osztja $F_m$-et és $F_n$-et is. A Fermat-számok prímosztóiról szóló tétel bizonyítása szerint $p \mid F_m$-ből $\operatorname{ord}_p(2) = 2^{m+1}$, $p \mid F_n$-ből pedig $\operatorname{ord}_p(2) = 2^{n+1}$ következik. Ez a két szám különböző – ellentmondás. Tehát $\lnko(F_m;\,F_n) = 1$.</p>
+  <p>(b) Minden $n \ge k - 1$ esetén legyen $p_n$ az $F_n \ge 3$ szám egy prímosztója. A tétel szerint $p_n \equiv 1 \pmod{2^{n+1}}$, és mivel $2^k \mid 2^{n+1}$, $p_n \equiv 1 \pmod{2^k}$. Az (a) rész szerint a $p_n$ prímek páronként különbözők (egy közös prím két Fermat-számot is osztana). Így végtelen sok ilyen prímet kaptunk.</p>
+  <p>Megjegyzés: az (a) részből „melléktermékként” Euklidész tétele is következik – végtelen sok, páronként relatív prím, $1$-nél nagyobb szám végtelen sok különböző prímosztót ad (ez Goldbach érve, amelyet 1730-ban Eulernek írt levelében közölt; Pólya és Szegő feladatgyűjteménye tette közismertté). Az (a) elemi úton is látható: $F_0 F_1 \cdots F_{n-1} = F_n - 2$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="verseny">
+  <p>Határozd meg az összes olyan $(p;\,q)$ prímpárt, amelyre $pq \mid 2^p + 2^q$!</p>
+  <details class="hint"><p>Kezeld külön azt az esetet, amikor valamelyik prím $2$. Ha mindkettő páratlan, a kis Fermat-tétellel mutasd meg, hogy $p \mid 2^{q-1} + 1$. Mit mond ez $\operatorname{ord}_p(2)$-ben a $2$ kitevőjéről?</p></details>
+  <details class="solution"><p><strong>Ha valamelyik prím $2$</strong>, mondjuk $p = 2$. Ha $q = 2$: $4 \mid 8$, jó. Ha $q$ páratlan: $2q \mid 4 + 2^q$, azaz (mivel $2 \mid 4 + 2^q$ és $\lnko(2;\,q) = 1$) $q \mid 4 + 2^q$. A kis Fermat-tétel szerint $2^q \equiv 2$, így $q \mid 6$, azaz $q = 3$: valóban $6 \mid 4 + 8 = 12$. A szimmetria miatt $(3;\,2)$ is megoldás.</p>
+  <p><strong>Ha $p = q$ páratlan</strong>, akkor $p^2 \mid 2^{p+1}$, lehetetlen.</p>
+  <p><strong>Ha $p \ne q$, mindkettő páratlan.</strong> $p \mid 2^p + 2^q$ és $2^p \equiv 2 \pmod p$ miatt $p \mid 2 + 2^q = 2(1 + 2^{q-1})$, és $p$ páratlan, tehát $2^{q-1} \equiv -1 \pmod p$. Legyen $d = \operatorname{ord}_p(2)$. Ekkor $2^{2(q-1)} \equiv 1$ miatt $d \mid 2(q-1)$, de $d \nmid q - 1$ (különben $2^{q-1} \equiv 1 \not\equiv -1$).</p>
+  <p>Legyen $2^s$ a legnagyobb $2$-hatvány, amely osztja $q - 1$-et, és $d = 2^u d'$, $d'$ páratlan. A $d \mid 2(q - 1)$ miatt $u \le s + 1$ és $d'$ osztja $q - 1$ páratlan részét. Ha $u \le s$ volna, akkor $d \mid q - 1$ lenne. Tehát $u = s + 1$, és $d \mid p - 1$ miatt $2^{s+1} \mid p - 1$.</p>
+  <p>Vagyis $p - 1$-ben a $2$ magasabb hatványon szerepel, mint $q - 1$-ben. A szerepeket felcserélve ($q \mid 2^{p-1} + 1$) ugyanígy $q - 1$-ben szerepel magasabb hatványon, mint $p - 1$-ben. Ellentmondás.</p>
+  <p><strong>Válasz:</strong> $(2;\,2)$, $(2;\,3)$, $(3;\,2)$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="ISL 2006 N5">
+  <p>Határozd meg az összes olyan $x$, $y$ egész számpárt, amelyre
+  $$\frac{x^7 - 1}{x - 1} = y^5 - 1.$$</p>
+  <details class="hint"><p>Milyen prímek oszthatják a bal oldalt? Mutasd meg, hogy a bal oldal minden pozitív osztója $0$-t vagy $1$-et ad maradékul $7$-tel osztva, és alkalmazd ezt az $y^5 - 1$ két tényezőjére!</p></details>
+  <details class="solution"><p>Legyen $N = \frac{x^7 - 1}{x - 1} = 1 + x + x^2 + \cdots + x^6$ (itt $x \ne 1$).</p>
+  <p><strong>1. lépés: $N$ prímosztói.</strong> Legyen $p \mid N$. Ekkor $p \mid x^7 - 1$, így $p \nmid x$, és $\operatorname{ord}_p(x) \mid 7$, tehát a rend $1$ vagy $7$. Ha $1$, akkor $x \equiv 1$, és $N \equiv 7 \pmod p$, így $p = 7$. Ha $7$, akkor $7 \mid p - 1$. Tehát $N$ minden prímosztója $7$ vagy $\equiv 1 \pmod 7$, és így (szorzatként) $N$ minden pozitív osztója $\equiv 0$ vagy $\equiv 1 \pmod 7$.</p>
+  <p><strong>2. lépés: előjelek.</strong> $N \gt 0$, mert $x \ne 1$ esetén $x^7 - 1$ és $x - 1$ azonos előjelű. Tehát $y^5 = N + 1 \gt 1$, azaz $y \ge 2$. Ekkor $y^5 - 1 = (y - 1)(y^4 + y^3 + y^2 + y + 1)$, és mindkét tényező pozitív osztója $N$-nek.</p>
+  <p><strong>3. lépés: ellentmondás.</strong> Az $y - 1 \equiv 0$ vagy $1 \pmod 7$, vagyis $y \equiv 1$ vagy $y \equiv 2 \pmod 7$.</p>
+  <ul>
+    <li>$y \equiv 1$: $y^4 + y^3 + y^2 + y + 1 \equiv 5 \pmod 7$.</li>
+    <li>$y \equiv 2$: $y^4 + y^3 + y^2 + y + 1 \equiv 16 + 8 + 4 + 2 + 1 = 31 \equiv 3 \pmod 7$.</li>
+  </ul>
+  <p>Egyik sem $0$ vagy $1$ – ellentmondás. <strong>Válasz:</strong> az egyenletnek nincs egész megoldása.</p>
+  <p><strong>Mire figyeljünk?</strong> A „minden osztó $0$ vagy $1$ modulo $7$” állításhoz pozitív osztók kellenek (egy negatív osztó $-1$ maradékú is lehet); ezért kellett a 2. lépés.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="IMO 1999/4">
+  <p>Határozd meg az összes olyan $(n;\,p)$ párt, ahol $p$ prím, $n$ pozitív egész, $n \le 2p$, és
+  $$n^{p-1} \mid (p - 1)^n + 1.$$</p>
+  <details class="hint"><p>$n = 1$ mindig jó. Egyébként vizsgáld $n$ legkisebb $q$ prímosztóját, és a $p - 1$ rendjét modulo $q$! A végén a binomiális tétel segít.</p></details>
+  <details class="solution"><p><strong>$n = 1$</strong> minden $p$-re megoldás. Legyen a továbbiakban $n \ge 2$.</p>
+  <p><strong>$p = 2$:</strong> $n \le 4$ és $n \mid 1^n + 1 = 2$, így $n = 2$, és valóban $2^1 \mid 2$. Ez a $(2;\,2)$ megoldás.</p>
+  <p><strong>$p$ páratlan.</strong> Ekkor $(p-1)^n + 1$ páratlan, így $n$ páratlan. Legyen $q$ az $n$ legkisebb prímosztója ($q \ge 3$). Ekkor $q \mid (p-1)^n + 1$, tehát $q \nmid p - 1$, és $(p - 1)^{2n} \equiv 1 \pmod q$. A $d = \operatorname{ord}_q(p - 1)$ osztja $2n$-et és $q - 1$-et. Mivel $\lnko(n;\,q - 1) = 1$ (legkisebb prímosztó), $d \mid 2$. Ha $d = 1$, akkor $p - 1 \equiv 1$, és $(p-1)^n + 1 \equiv 2 \pmod q$, ami $q \ge 3$ miatt nem lehet $0$. Tehát $d = 2$, és $(p-1)^2 \equiv 1$, $p - 1 \not\equiv 1$, így $p - 1 \equiv -1 \pmod q$, vagyis $q \mid p$, $q = p$.</p>
+  <p>Tehát $p \mid n$, $n$ páratlan és $n \le 2p$: csak $n = p$ lehet. A feltétel: $p^{p-1} \mid (p-1)^p + 1$. A binomiális tétellel
+  $$(p - 1)^p + 1 = \sum_{k=0}^{p} \binom{p}{k} p^k (-1)^{p-k} + 1.$$
+  A $k = 0$ tag $(-1)^p = -1$, ez kiejti a $+1$-et. A $k = 1$ tag $p \cdot p = p^2$. A $k = 2$ tag $\binom p2 p^2$, és $\binom p2 = \frac{p(p-1)}{2}$ osztható $p$-vel (páratlan $p$), így ez a tag osztható $p^3$-nal; a $k \ge 3$ tagok is. Tehát $(p-1)^p + 1 = p^2 + (p^3 \text{ többszöröse})$: osztható $p^2$-tel, de $p^3$-nal nem. Így $p - 1 \le 2$, $p = 3$, $n = 3$, és valóban $3^2 = 9 \mid 2^3 + 1 = 9$.</p>
+  <p><strong>Válasz:</strong> $(1;\,p)$ tetszőleges $p$ prímmel, továbbá $(2;\,2)$ és $(3;\,3)$.</p></details>
+</div>
+
+<div class="box summary">
+  <ul>
+    <li><strong>Rend:</strong> $\lnko(a;\,m) = 1$ esetén $\operatorname{ord}_m(a)$ a legkisebb $d \ge 1$, amelyre $a^d \equiv 1 \pmod m$.</li>
+    <li><strong>Alaptulajdonság:</strong> $a^k \equiv 1 \iff \operatorname{ord}_m(a) \mid k$. Ezért a rend osztója $\varphi(m)$-nek (prímre $p - 1$-nek), és $a^i \equiv a^j \iff i \equiv j \pmod{\operatorname{ord}_m(a)}$.</li>
+    <li><strong>Hatvány rendje:</strong> $\operatorname{ord}(a^k) = \operatorname{ord}(a)/\lnko(\operatorname{ord}(a);\,k)$.</li>
+    <li><strong>Prímosztók:</strong> ha $p \mid a^n - 1$, akkor $\operatorname{ord}_p(a) \mid \lnko(n;\,p-1)$; ha $p$ egyetlen $a^{n/q} - 1$-et sem oszt, akkor $p \equiv 1 \pmod n$. A Fermat-számok prímosztói $\equiv 1 \pmod{2^{n+1}}$.</li>
+    <li><strong>Legkisebb prímosztó trükkje:</strong> ha $p$ az $n$ legkisebb prímosztója, akkor $\lnko(n;\,p-1) = 1$.</li>
+    <li><strong>Lagrange:</strong> modulo $p$ egy $n$-edfokú, $p$-vel nem osztható főegyütthatójú polinomnak legfeljebb $n$ gyöke van; összetett modulusra ez hamis.</li>
+    <li><strong>Primitív gyök:</strong> modulo $p$ mindig van, pontosan $\varphi(p-1)$ darab; minden $d \mid p - 1$-re $\varphi(d)$ darab $d$-rendű elem van. Teszt: $g^{(p-1)/q} \not\equiv 1$ minden $q \mid p - 1$ prímre. Primitív gyök pontosan a $2, 4, p^k, 2p^k$ modulusokra létezik.</li>
+    <li><strong>Index:</strong> $\operatorname{ind}_g$ a szorzást összeadássá alakítja modulo $p - 1$. Az $x^k \equiv a$ pontosan akkor oldható meg, ha $\lnko(k;\,p-1) \mid \operatorname{ind}_g a$, és ekkor $\lnko(k;\,p-1)$ megoldása van.</li>
+  </ul>
+</div>
+
+</main>
+</body>
+</html>

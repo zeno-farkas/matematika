@@ -1,0 +1,604 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A p-adikus értékelés</title>
+<link rel="stylesheet" href="../../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../vendor/jsxgraph/jsxgraph.css">
+<link rel="stylesheet" href="../../assets/css/main.css">
+<script defer src="../../vendor/katex/katex.min.js"></script>
+<script defer src="../../vendor/katex/contrib/auto-render.min.js"></script>
+<script defer src="../../vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../../curriculum/curriculum.js"></script>
+<script defer src="../../assets/js/app.js"></script>
+</head>
+<body data-lesson="7-szamelmelet-03">
+<main class="lesson">
+
+<h1>A p-adikus értékelés</h1>
+<p class="lead">Ha egy $p$ prím kitevőjét egy szám prímtényezős felbontásában $v_p(n)$-nel jelöljük, akkor ez a szám számolási eszközzé válik. Ebben a leckében bebizonyítjuk a $v_p$ szorzási szabályát és az „ultrametrikus” egyenlőtlenséget, a jelölést kiterjesztjük a racionális számokra, és megmutatjuk, hogy $1 + \frac12 + \cdots + \frac1n$ soha nem egész. Utána a Legendre-formulát számjegyösszeggel írjuk fel, és ebből levezetjük Kummer tételét: egy binomiális együttható prímkitevője a $p$-alapú összeadás átviteleinek száma.</p>
+
+<h2>Miért érdekes?</h2>
+<p>Írjuk fel tovább nem egyszerűsíthető tört alakban a $H_n = 1 + \frac12 + \cdots + \frac1n$ összegeket:
+$$\begin{gathered} H_2 = \frac32,\quad H_3 = \frac{11}{6},\quad H_4 = \frac{25}{12},\quad H_5 = \frac{137}{60}, \\ H_6 = \frac{49}{20},\quad H_7 = \frac{363}{140},\quad H_8 = \frac{761}{280}. \end{gathered}$$
+A számláló mindig páratlan, a nevező mindig páros. Sőt a nevezőben a $2$ kitevője $1, 1, 2, 2, 2, 2, 3$: pontosan a $2$ hatványainál ($n = 4$ és $n = 8$) ugrik egyet. Miért? A válaszhoz semmi mást nem kell tudnunk az összegről, csak azt, hogy a tagjai nevezőiben hányszor szerepel a $2$. Ha ezt a „kitevőkönyvelést” rendszerezzük, a bizonyítás három sor lesz.</p>
+<p>Egy másik példa. Az IMO 2019 4. feladata: keressük meg az összes olyan $(k;\,n)$ pozitív egész számpárt, amelyre
+$$\begin{aligned} k! = {} &(2^n - 1)(2^n - 2)(2^n - 4) \\ &\cdots (2^n - 2^{n-1}). \end{aligned}$$
+A jobb oldalon a $2$ kitevője azonnal leolvasható, a bal oldalon pedig a Legendre-formula adja meg. Ha a formulát a $k$ szám kettes számrendszerbeli alakjával írjuk fel, a feladat néhány esetre szűkül.</p>
+<p>Végül: a $\binom{100}{40}$ binomiális együttható osztható $9$-cel, de $27$-tel nem. Ezt kiszámolás nélkül is megtudhatjuk: a hármas számrendszerben $40 = 1111_3$ és $60 = 2020_3$, és ezek összeadásakor pontosan két átvitel keletkezik. Ez Kummer tétele, a lecke csúcspontja.</p>
+
+<h2>A p-adikus értékelés és alaptulajdonságai</h2>
+<p>A <a href="../6/6-szamelmelet-06.html">Legendre-formula leckéjében</a> $e_p(m)$-mel jelöltük, hányadik hatványon szerepel a $p$ prím az $m$ pozitív egész prímtényezős felbontásában. Most ezt a jelölést rendszerezzük és kiterjesztjük.</p>
+
+<div class="box def" data-title="p-adikus értékelés">
+  <p>Legyen $p$ prím és $n \ne 0$ egész. Az $n$ szám <strong>$p$-adikus értékelése</strong> $v_p(n)$: a legnagyobb olyan $k \ge 0$ egész, amelyre $p^k \mid n$.</p>
+  <p>Megállapodás szerint $v_p(0) = +\infty$, hiszen $p^k \mid 0$ minden $k$-ra. A $+\infty$ minden egész számnál nagyobbnak számít, és $+\infty + k = +\infty$.</p>
+</div>
+
+<p>A legnagyobb ilyen $k$ létezik: ha $p^k \mid n$ és $n \ne 0$, akkor $p^k \le |n|$, így a szóba jövő $k$-k véges sokan vannak, és $k = 0$ mindig jó. Pozitív $n$-re $v_p(n) = e_p(n)$, és mivel $n$ és $-n$ osztói ugyanazok, $v_p(-n) = v_p(n)$.</p>
+
+<div class="box example" data-title="értékelések kiszámítása">
+  <p>$2024 = 2^3 \cdot 11 \cdot 23$, így $v_2(2024) = 3$, $v_{11}(2024) = v_{23}(2024) = 1$ és $v_3(2024) = 0$. Továbbá $v_2(-96) = 5$, mert $96 = 2^5 \cdot 3$. Minden $p$ prímre $v_p(1) = 0$ és $v_p(p^k) = k$. Ha $p \nmid n$, akkor $v_p(n) = 0$.</p>
+</div>
+
+<div class="box lemma" data-title="a $v_p$ alaptulajdonságai">
+  <p>Legyen $p$ prím, és legyenek $a$, $b$, $n$ nullától különböző egészek.</p>
+  <ol>
+    <li>$p^k \mid n$ pontosan akkor, ha $k \le v_p(n)$ (ahol $k \ge 0$ egész).</li>
+    <li>$n = p^{v_p(n)} \cdot n'$, ahol $p \nmid n'$. Megfordítva: ha $n = p^k \cdot n''$ és $p \nmid n''$, akkor $k = v_p(n)$.</li>
+    <li><strong>Szorzási szabály:</strong> $v_p(ab) = v_p(a) + v_p(b)$. Speciálisan $v_p(a^k) = k\,v_p(a)$ és $v_p(n!) = v_p(1) + v_p(2) + \cdots + v_p(n)$.</li>
+    <li>$a \mid b$ pontosan akkor, ha minden $p$ prímre $v_p(a) \le v_p(b)$.</li>
+    <li>$v_p\big(\lnko(a;\,b)\big) = \min\big(v_p(a), v_p(b)\big)$ és $v_p\big(\lkkt(a;\,b)\big) = \max\big(v_p(a), v_p(b)\big)$, és ugyanígy több számra.</li>
+    <li>Ha $n \gt 0$, akkor $n$ a prímek $p^{v_p(n)}$ hatványainak szorzata, és $n$ pontosan akkor $k$-adik hatvány, ha minden $p$ prímre $k \mid v_p(n)$.</li>
+  </ol>
+</div>
+<div class="box proof">
+  <p><em>1.</em> Legyen $v = v_p(n)$. Ha $k \le v$, akkor $p^k \mid p^v \mid n$. Ha pedig $p^k \mid n$, akkor a definíció (a maximum) szerint $k \le v$.</p>
+  <p><em>2.</em> Mivel $p^v \mid n$, írhatjuk: $n = p^v n'$. Ha $p \mid n'$ volna, akkor $p^{v+1} \mid n$, ami ellentmond $v$ maximalitásának. A megfordításhoz: $p^k \mid n$, ezért $k \le v$. Ha $k \lt v$ volna, akkor $p^{k+1} \mid p^k n''$, és $p^k$-val egyszerűsítve $p \mid n''$, ellentmondás. Tehát $k = v$.</p>
+  <p><em>3.</em> A 2. pont szerint $a = p^\alpha a'$ és $b = p^\beta b'$, ahol $\alpha = v_p(a)$, $\beta = v_p(b)$, $p \nmid a'$, $p \nmid b'$. Ekkor $ab = p^{\alpha + \beta} a'b'$. A prímtulajdonság szerint $p \mid a'b'$ esetén $p \mid a'$ vagy $p \mid b'$ teljesülne, tehát $p \nmid a'b'$. A 2. pont megfordítása szerint $v_p(ab) = \alpha + \beta$. A hatványra és a többtényezős szorzatra (így $n!$-ra) teljes indukcióval kapjuk az állítást.</p>
+  <p><em>4–6.</em> Pozitív $n$-re $v_p(n)$ éppen a $p$ kitevője $n$ prímtényezős felbontásában, és az előjel egyik állításon sem változtat. Így a 4–6. pont a <a href="../4/4-szamelmelet-02.html">számelmélet alaptételének</a> ismert következményei: az osztók alakja, az lnko és az lkkt kiszámítása a felbontásból, valamint a négyzetszámok jellemzésének $k$-adik hatványokra vonatkozó változata. (Ha $n = m^k$, akkor a 3. pont szerint $v_p(n) = k\,v_p(m)$. Megfordítva, ha minden kitevő osztható $k$-val, akkor $m = \prod p^{v_p(n)/k}$ megfelelő; itt $\prod$ a szorzat jele, ahogy $\sum$ az összegé, és a szorzat az $n$ prímosztóin fut végig.)</p>
+</div>
+
+<div class="box warn" data-title="csak prímre">
+  <p>A szorzási szabály a prímtulajdonságon múlik, ezért összetett számra nem igaz. Ha „$v_4(n)$” a legnagyobb olyan kitevőt jelölné, amelyre $4^k \mid n$, akkor $v_4(2) + v_4(2) = 0$, de $v_4(2 \cdot 2) = 1$. Hasonlóan $v_6(2) + v_6(3) = 0 \ne 1 = v_6(6)$. A $10$ legnagyobb $N$-et osztó hatványát (a végződő nullák számát) ezért $\min\big(v_2(N), v_5(N)\big)$ adja, nem egy „$v_{10}$”.</p>
+</div>
+
+<h2>Az „ultrametrikus” egyenlőtlenség</h2>
+<p>A szorzatról mindent tudunk. Az összegről kevesebbet, de meglepően sokat: ha két szám közül az egyik „sokkal jobban” osztható $p$-vel, akkor az összeg pontosan annyira osztható, mint a gyengébbik.</p>
+
+<div class="box thm" data-title="ultrametrikus egyenlőtlenség">
+  <p>Legyen $p$ prím, $a$ és $b$ egészek. Ekkor
+  $$v_p(a + b) \ge \min\big(v_p(a), v_p(b)\big),$$
+  és ha $v_p(a) \ne v_p(b)$, akkor egyenlőség áll. Ugyanez igaz $a - b$-re is.</p>
+</div>
+<div class="box proof">
+  <p>Ha $a = 0$ vagy $b = 0$, az állítás nyilvánvaló (például $a = 0$ esetén mindkét oldal $v_p(b)$), ha pedig $a + b = 0$, a bal oldal $+\infty$. Feltehetjük tehát, hogy $a$, $b$, $a + b$ egyike sem $0$, és a szimmetria miatt $\alpha = v_p(a) \le \beta = v_p(b)$. Az alaptulajdonságok 2. pontja szerint $a = p^\alpha a'$, $b = p^\beta b'$, ahol $p \nmid a'$, $p \nmid b'$. Ekkor
+  $$a + b = p^\alpha\big(a' + p^{\beta - \alpha} b'\big),$$
+  így $p^\alpha \mid a + b$, azaz $v_p(a + b) \ge \alpha$.</p>
+  <p>Ha $\alpha \lt \beta$, akkor $p \mid p^{\beta - \alpha} b'$. Ha a zárójelben álló $c = a' + p^{\beta-\alpha}b'$ is osztható volna $p$-vel, akkor a különbségük, $a'$ is az volna, ellentmondás. Tehát $a + b = p^\alpha c$, ahol $p \nmid c$, és a 2. pont megfordítása szerint $v_p(a + b) = \alpha$. Végül $a - b = a + (-b)$ és $v_p(-b) = v_p(b)$.</p>
+</div>
+
+<div class="box cor" data-title="több tag, egyértelmű minimum">
+  <p>Legyen $p$ prím és $a_1, \ldots, a_k$ egészek. Ekkor $v_p(a_1 + \cdots + a_k) \ge \min_i v_p(a_i)$. Ha a minimumot <strong>pontosan egy</strong> tag veszi fel, akkor egyenlőség áll.</p>
+</div>
+<div class="box proof">
+  <p>Az első állítás $k$ szerinti teljes indukcióval adódik a tételből. A másodikhoz legyen (a sorrend átírásával) $a_1$ az egyetlen tag, amelyre $v_p(a_1) = \mu$ a minimum. A maradék $R = a_2 + \cdots + a_k$ összegre az első állítás szerint $v_p(R) \ge \min_{i \ge 2} v_p(a_i) \gt \mu$ (ez akkor is igaz, ha $R = 0$). A tétel egyenlőségi esete szerint $v_p(a_1 + R) = \mu$.</p>
+</div>
+
+<div class="box note" data-title="ha a két érték egyenlő">
+  <p>Ha $v_p(a) = v_p(b)$, akkor az összegről a becslésen túl semmit sem mondhatunk: $v_3(1 + 1) = 0$, $v_3(1 + 2) = 1$, $v_3(1 + 8) = 2$. Egy hasznos kivétel a $p = 2$: ha $v_2(a) = v_2(b) = \alpha$, akkor $a = 2^\alpha a'$, $b = 2^\alpha b'$, ahol $a'$ és $b'$ páratlan, tehát $a' + b'$ páros, és $v_2(a + b) \gt \alpha$.</p>
+</div>
+
+<div class="box note" data-title="honnan a név?">
+  <p>Az $|x|_p = p^{-v_p(x)}$ szám (ahol $|0|_p = 0$) annál kisebb, minél jobban osztható $x$ a $p$-vel. A tétel ebben a nyelvben: $|a + b|_p \le \max\big(|a|_p, |b|_p\big)$. Ez erősebb a szokásos $|a + b| \le |a| + |b|$ háromszög-egyenlőtlenségnél, ezért nevezik az ilyen „távolságot” ultrametrikának. Furcsa következménye, hogy ebben a távolságban minden háromszög egyenlő szárú. Bármely $x$, $y$, $z$ egészre a $v_p(x - y)$, $v_p(y - z)$, $v_p(x - z)$ számok közül a két legkisebb egyenlő. Ha ugyanis az $(x - y) + (y - z) = x - z$ összeg két tagjának értékelése különböző, akkor a tétel szerint a harmadik a kisebbikkel egyezik meg. Ha pedig egyenlők, akkor a harmadik legalább ekkora.</p>
+</div>
+
+<h2>Racionális számok p-adikus értéke</h2>
+<p>A harmonikus összeg tört, ezért a $v_p$-t törtekre is értelmeznünk kell. A természetes ötlet: a számláló kitevőjéből vonjuk le a nevezőét.</p>
+
+<div class="box def" data-title="racionális szám p-adikus értéke">
+  <p>Legyen $x \ne 0$ racionális szám, $x = \frac ab$, ahol $a$, $b$ nullától különböző egészek. Ekkor
+  $$v_p(x) = v_p(a) - v_p(b).$$
+  Továbbá $v_p(0) = +\infty$.</p>
+</div>
+
+<p>Ez <strong>jól definiált</strong>, vagyis nem függ attól, hogy $x$-et milyen törtalakban írtuk fel. Ha $\frac ab = \frac cd$, akkor $ad = bc$, és a szorzási szabály szerint $v_p(a) + v_p(d) = v_p(b) + v_p(c)$, azaz $v_p(a) - v_p(b) = v_p(c) - v_p(d)$. Az értékelés tehát negatív is lehet. Az $a = p^\alpha a'$, $b = p^\beta b'$ felbontásból az is látszik, hogy minden nullától különböző racionális szám felírható
+$$x = p^{k} \cdot \frac{u}{w}, \qquad p \nmid u,\ \ p \nmid w$$
+alakban, és itt szükségképpen $k = v_p(x)$.</p>
+
+<div class="box example" data-title="törtek értékelése">
+  <p>$v_5\big(\frac{3}{250}\big) = 0 - 3 = -3$, mert $250 = 2 \cdot 5^3$. Az $x = \frac{7}{12}$ számra $v_2(x) = -2$, $v_3(x) = -1$, $v_7(x) = 1$, minden más prímre $0$. A $\frac{18}{35}$ törtre $v_2 = 1$, $v_3 = 2$, $v_5 = v_7 = -1$, minden más prímre $0$.</p>
+</div>
+
+<div class="box thm" data-title="a $v_p$ a racionális számokon">
+  <p>Legyen $p$ prím és $x$, $y$ nullától különböző racionális számok.</p>
+  <ol>
+    <li>$v_p(xy) = v_p(x) + v_p(y)$, $v_p\big(\frac xy\big) = v_p(x) - v_p(y)$, és minden $k$ egészre $v_p(x^k) = k\,v_p(x)$.</li>
+    <li>$v_p(x + y) \ge \min\big(v_p(x), v_p(y)\big)$, és $v_p(x) \ne v_p(y)$ esetén egyenlőség áll. A több tagra vonatkozó következmény (egyértelmű minimum esetén egyenlőség) is érvényes.</li>
+    <li>Legyen $x = \frac ab$ tovább nem egyszerűsíthető tört, $b \gt 0$. Ha $p \mid b$, akkor $v_p(x) = -v_p(b) \lt 0$. Ha $p \nmid b$, akkor $v_p(x) = v_p(a) \ge 0$. Következésképpen <strong>$x$ pontosan akkor egész, ha minden $p$ prímre $v_p(x) \ge 0$.</strong></li>
+  </ol>
+</div>
+<div class="box proof">
+  <p><em>1.</em> Ha $x = \frac ab$, $y = \frac cd$, akkor $xy = \frac{ac}{bd}$, és a definíció meg az egészekre vonatkozó szorzási szabály szerint $v_p(xy) = v_p(a) + v_p(c) - v_p(b) - v_p(d) = v_p(x) + v_p(y)$. A hányadosra ugyanígy. Pozitív $k$-ra a hatványszabály indukcióval jön, $k = 0$-ra $v_p(1) = 0$, negatív $k$-ra pedig $x^k = \frac{1}{x^{-k}}$.</p>
+  <p><em>2.</em> Hozzuk közös nevezőre: $x = \frac ae$, $y = \frac ce$, ahol $a$, $c$, $e$ egészek ($e$ lehet a két nevező szorzata). Ekkor $x + y = \frac{a + c}{e}$, és az egészekre vonatkozó tétel szerint
+  $$\begin{aligned} v_p(x + y) &= v_p(a + c) - v_p(e) \\ &\ge \min\big(v_p(a), v_p(c)\big) - v_p(e) \\ &= \min\big(v_p(x), v_p(y)\big). \end{aligned}$$
+  Ha $v_p(x) \ne v_p(y)$, akkor $v_p(a) \ne v_p(c)$, és az egyenlőtlenség egyenlőség. A több tagra vonatkozó állítás bizonyítása szóról szóra ugyanaz, mint az egészeknél.</p>
+  <p><em>3.</em> Mivel $\lnko(a;\,b) = 1$, a $p$ nem osztja egyszerre $a$-t és $b$-t. Ha $p \mid b$, akkor $v_p(a) = 0$, és $v_p(x) = -v_p(b) \lt 0$. Ha $p \nmid b$, akkor $v_p(b) = 0$, és $v_p(x) = v_p(a) \ge 0$. Az $x$ pontosan akkor egész, ha $b = 1$, vagyis ha $b$-nek nincs prímosztója, és ez az előzőek szerint azt jelenti, hogy minden $p$-re $v_p(x) \ge 0$.</p>
+</div>
+
+<div class="box method" data-title="hogyan látjuk be, hogy egy tört nem egész?">
+  <p>Keressünk egy $p$ prímet, amelyre $v_p(x) \lt 0$. Összegnél a recept: válasszuk a $p$-t és a tagokat úgy, hogy <strong>egyetlen</strong> tag értékelése legyen a legkisebb, és ez negatív legyen. A több tagra vonatkozó következmény szerint ekkor az összeg értékelése is ennyi, tehát negatív. A munka nehezebb része mindig az egyértelműség bizonyítása.</p>
+</div>
+
+<h2>Alkalmazás: a harmonikus összeg nem egész</h2>
+
+<figure class="svg">
+  <svg viewBox="0 0 440 200" role="img" aria-label="A v2(k) értékek oszlopdiagramja k = 1-től 12-ig: 0, 1, 0, 2, 0, 1, 0, 3, 0, 1, 0, 2. A legmagasabb oszlop egyedül a k = 8-nál áll.">
+    <g stroke="var(--fg-muted)" stroke-width="1" stroke-dasharray="3 4">
+      <line x1="44" y1="122" x2="430" y2="122"/>
+      <line x1="44" y1="90" x2="430" y2="90"/>
+      <line x1="44" y1="58" x2="430" y2="58"/>
+    </g>
+    <line x1="44" y1="154" x2="430" y2="154" stroke="currentColor" stroke-width="1.5"/>
+    <g font-size="14" fill="var(--fg-muted)" text-anchor="end">
+      <text x="38" y="159">0</text><text x="38" y="127">1</text><text x="38" y="95">2</text><text x="38" y="63">3</text>
+    </g>
+    <text x="22" y="30" font-size="15" fill="currentColor"><tspan font-style="italic">v</tspan><tspan font-size="11" dy="4">2</tspan><tspan dy="-4">(</tspan><tspan font-style="italic">k</tspan>)</text>
+    <g fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.5">
+      <rect x="83" y="122" width="20" height="32"/>
+      <rect x="143" y="90" width="20" height="64"/>
+      <rect x="203" y="122" width="20" height="32"/>
+      <rect x="323" y="122" width="20" height="32"/>
+      <rect x="383" y="90" width="20" height="64"/>
+    </g>
+    <rect x="263" y="58" width="20" height="96" fill="var(--red)" fill-opacity="0.35" stroke="var(--red)" stroke-width="2"/>
+    <text x="273" y="46" font-size="14" fill="var(--red)" text-anchor="middle">2³</text>
+    <g font-size="14" fill="currentColor" text-anchor="middle">
+      <text x="63" y="174">1</text><text x="93" y="174">2</text><text x="123" y="174">3</text><text x="153" y="174">4</text>
+      <text x="183" y="174">5</text><text x="213" y="174">6</text><text x="243" y="174">7</text><text x="273" y="174">8</text>
+      <text x="303" y="174">9</text><text x="333" y="174">10</text><text x="363" y="174">11</text><text x="393" y="174">12</text>
+    </g>
+    <text x="236" y="196" font-size="14" fill="var(--fg-muted)" text-anchor="middle" font-style="italic">k</text>
+  </svg>
+  <figcaption>A $v_2(k)$ értékek $k = 1, \ldots, 12$ esetén. A legnagyobb érték, $K = 3$, egyetlen helyen, $k = 8$-nál fordul elő: a $8$ következő többszöröse, a $16$ már nagyobb $12$-nél. Így $\frac18$ az egyetlen tag, amelynek $2$-es értékelése $-3$.</figcaption>
+</figure>
+
+<div class="box thm" data-title="a harmonikus összeg">
+  <p>Legyen $n \ge 2$, és legyen $K$ az az egész, amelyre $2^K \le n \lt 2^{K+1}$. Ekkor
+  $$v_2\Big(1 + \frac12 + \frac13 + \cdots + \frac1n\Big) = -K.$$
+  Speciálisan $H_n$ nem egész: tovább nem egyszerűsíthető tört alakjában a számláló páratlan, a nevező osztható $2^K$-nal, de $2^{K+1}$-nel nem.</p>
+</div>
+<div class="box proof">
+  <p>Az $\frac1k$ tag értékelése $v_2\big(\frac1k\big) = -v_2(k)$. Ha $1 \le k \le n$, akkor $2^{v_2(k)} \le k \le n \lt 2^{K+1}$, így $v_2(k) \le K$, és $v_2\big(\frac1k\big) \ge -K$.</p>
+  <p>Melyik $k$-ra áll egyenlőség? Ha $v_2(k) = K$, akkor $k = 2^K u$, ahol $u$ páratlan pozitív egész. Az $u \ge 3$ lehetetlen, mert akkor $k \ge 3 \cdot 2^K \gt 2^{K+1} \gt n$ volna. Tehát $u = 1$, és $k = 2^K$ az egyetlen tag, amelynek értékelése a legkisebb, $-K$. Az egyértelmű minimumról szóló következmény (racionális számokra) szerint $v_2(H_n) = -K$.</p>
+  <p>Mivel $n \ge 2$, $K \ge 1$, tehát $v_2(H_n) \lt 0$, és $H_n$ nem egész. Ha $H_n = \frac ab$ tovább nem egyszerűsíthető tört, akkor a racionális értékelésről szóló tétel 3. pontja szerint $2 \mid b$, $v_2(b) = K$ és $2 \nmid a$.</p>
+</div>
+
+<div class="box note" data-title="ugyanez $v_2$ nélkül">
+  <p>A klasszikus, jelölés nélküli bizonyítás ugyanezt csinálja. Szorozzuk meg $H_n$-et $2^{K-1} M$-mel, ahol $M$ az $1, 2, \ldots, n$ számok páratlan részeinek szorzata. Az $\frac{2^{K-1}M}{k}$ szorzatok mind egészek, kivéve $k = 2^K$-t, ahol a szorzat egy páratlan szám fele. Egész számok összege meg egy „fél” nem egész. A $v_2$ nyelve ezt a könyvelést végzi el helyettünk, és sokkal bonyolultabb helyzetekben is áttekinthető marad.</p>
+</div>
+
+<div class="box example" data-title="egymást követő számok reciprokai (Kürschák József, 1918)">
+  <p><strong>Feladat.</strong> Bizonyítsuk be, hogy ha $m \lt n$ pozitív egészek, akkor
+  $$S = \frac1m + \frac1{m+1} + \cdots + \frac1n$$
+  nem egész szám.</p>
+  <p><strong>Hogyan jöhetünk rá?</strong> Ugyanaz a recept: kell egy tag, amelynek a nevezője a többinél <em>egyértelműen</em> több $2$-est tartalmaz. Az előbb ez a $2^K$ volt. Most $m$ és $n$ közé nem feltétlenül esik $2$-hatvány (például $5$ és $7$ között), de a gondolat általánosítható: a legnagyobb $2$-es kitevő akkor is csak egyszer fordulhat elő.</p>
+  <p><strong>Megoldás.</strong> Legyen $K$ a $v_2(k)$ értékek maximuma, ahol $m \le k \le n$. A tartományban legalább két szomszédos egész van, így páros is, tehát $K \ge 1$. Megmutatjuk, hogy csak egy $k$-ra teljesül $v_2(k) = K$. Tegyük fel, hogy két ilyen szám is van: $k_1 = 2^K a \lt k_2 = 2^K b$, ahol $a \lt b$ páratlanok. Ekkor $a + 1 \le b$ miatt a $2^K(a + 1)$ szám is a tartományba esik, hiszen $k_1 \lt 2^K(a+1) \le k_2$. Mivel $a + 1$ páros, $v_2\big(2^K(a+1)\big) \ge K + 1$, ami ellentmond $K$ maximalitásának.</p>
+  <p>Tehát pontosan egy tag értékelése $-K$, az összes többié nagyobb. Az egyértelmű minimumról szóló következmény szerint $v_2(S) = -K \lt 0$, így $S$ nem egész.</p>
+  <p><strong>Mire figyeljünk?</strong> Az $m = n$ esetet ki kell zárni ($\frac11 = 1$ egész), és a bizonyításban ki is használtuk: a $K \ge 1$-hez kellett a két szomszédos szám. Az egyértelműség bizonyítása a megoldás lényege. Aki csak annyit ír, hogy „a legnagyobb $2$-hatványú tag dominál”, a pontok nagy részét elveszíti.</p>
+</div>
+
+<h2>Faktoriálisok: a Legendre-formula két alakja</h2>
+<p>A szorzási szabály szerint $v_p(n!) = v_p(1) + v_p(2) + \cdots + v_p(n)$. Ezt az összeget a <a href="../6/6-szamelmelet-06.html">6. szinten</a> kétféle összeszámlálással számoltuk ki. Most $v_p$-vel írjuk fel, és új alakba hozzuk.</p>
+
+<div class="box thm" data-title="Legendre-formula">
+  <p>Ha $p$ prím és $n$ pozitív egész, akkor
+  $$v_p(n!) = \sum_{k \ge 1} \left[\frac{n}{p^k}\right] = \left[\frac np\right] + \left[\frac n{p^2}\right] + \cdots,$$
+  ahol a $p^k \gt n$ indexű tagok már $0$-k.</p>
+</div>
+<div class="box proof">
+  <p>Az alaptulajdonságok 1. pontja szerint $v_p(m)$ azoknak a $k \ge 1$ egészeknek a száma, amelyekre $p^k \mid m$. Így $v_p(n!) = \sum_{m=1}^{n} v_p(m)$ az olyan $(m, k)$ párok száma, amelyekre $1 \le m \le n$, $k \ge 1$ és $p^k \mid m$. Rögzített $k$ mellett ezek az $m$-ek a $p^k$ többszörösei $1$ és $n$ között, ezekből $\left[\frac{n}{p^k}\right]$ darab van. A $k$ szerint összegezve kapjuk a formulát.</p>
+</div>
+
+<p>A formula tagjai szép kapcsolatban vannak a $p$-alapú számrendszerrel. Ha $n$ a $p$-es számrendszerben $a_r a_{r-1} \ldots a_1 a_0$, akkor $p$-vel maradékosan osztva a hányados $a_r \ldots a_1$ (levágjuk az utolsó jegyet), $p^2$-tel osztva $a_r \ldots a_2$, és így tovább. Az egészrészek összege így a számjegyekkel kifejezhető.</p>
+
+<div class="box def" data-title="$p$-alapú számjegyösszeg">
+  <p>Ha $n \ge 0$ egész $p$-es számrendszerbeli alakja
+  $$n = a_r p^r + a_{r-1}p^{r-1} + \cdots + a_1 p + a_0,$$
+  ahol $0 \le a_i \le p - 1$, akkor az $n$ szám $p$-alapú <strong>számjegyösszege</strong> $s_p(n) = a_r + \cdots + a_1 + a_0$.</p>
+</div>
+
+<p>Például $100 = 1100100_2$, így $s_2(100) = 3$, és $2025 = 31100_5$, így $s_5(2025) = 5$.</p>
+
+<div class="box thm" data-title="Legendre-formula számjegyösszeggel">
+  <p>Ha $p$ prím és $n$ pozitív egész, akkor
+  $$v_p(n!) = \frac{n - s_p(n)}{p - 1}.$$</p>
+</div>
+<div class="box proof">
+  <p>Legyen $n = a_r p^r + \cdots + a_1 p + a_0$ a $p$-es alak, és legyen $1 \le k \le r$. Ekkor
+  $$\begin{aligned} n = {} &p^k\big(a_r p^{r-k} + \cdots + a_{k+1}p + a_k\big) \\ &+ \big(a_{k-1}p^{k-1} + \cdots + a_0\big), \end{aligned}$$
+  és a második zárójelben álló szám $0$ és $(p-1)(p^{k-1} + \cdots + p + 1) = p^k - 1$ közé esik. Ez tehát egy maradékos osztás, így
+  $$\left[\frac{n}{p^k}\right] = a_r p^{r-k} + \cdots + a_{k+1}p + a_k.$$
+  Ha $k \gt r$, akkor $p^k \gt n$, és a tag $0$. Adjuk össze ezeket $k = 1, \ldots, r$-re, és gyűjtsük össze az $a_i$ együtthatóit! Az $a_i$ szám ($i \ge 1$) a $k = 1, 2, \ldots, i$ tagokban szerepel, rendre $p^{i-1}, p^{i-2}, \ldots, 1$ szorzóval. Így
+  $$\begin{aligned} v_p(n!) &= \sum_{i=1}^{r} a_i \big(p^{i-1} + \cdots + p + 1\big) \\ &= \sum_{i=0}^{r} a_i\cdot\frac{p^i - 1}{p - 1} \\ &= \frac{n - s_p(n)}{p - 1}. \end{aligned}$$
+  A második lépésben az $a^i - b^i$ szorzattá alakítását használtuk, és azt, hogy az $i = 0$ tag $0$. A harmadikban $\sum a_i p^i = n$ és $\sum a_i = s_p(n)$.</p>
+</div>
+
+<details class="more"><summary>Második bizonyítás: mi történik, amikor $1$-et adunk hozzá?</summary>
+  <p>Legyen $m \ge 1$ és $v = v_p(m)$. Az $m - 1$ szám $p$-es alakja $v$ darab $(p-1)$-es jegyre végződik, előttük egy $d - 1$ jegy áll, ahol $d \ge 1$ az $m$ $v$-edik helyiértéken álló jegye. Az $m$ alakjában ugyanitt $d$ áll, utána $v$ darab nulla, a többi jegy közös. Ezért
+  $$s_p(m) = s_p(m - 1) + 1 - (p - 1)\,v_p(m).$$
+  Ezt $m = 1, \ldots, n$-re összeadva a bal oldalon a szomszédos tagok kiejtik egymást (teleszkopikus összeg), és $s_p(0) = 0$:
+  $$\begin{aligned} s_p(n) &= n - (p-1)\sum_{m=1}^{n} v_p(m) \\ &= n - (p-1)\,v_p(n!). \end{aligned}$$
+  Ez a bizonyítás a Legendre-formulát sem használja, csak a szorzási szabályt.</p>
+</details>
+
+<div class="box cor" data-title="következmények">
+  <ol>
+    <li>$v_2(n!) = n - s_2(n)$, ahol $s_2(n)$ az $n$ kettes számrendszerbeli alakjában álló egyesek száma.</li>
+    <li>$v_p(n!) \le \frac{n - 1}{p - 1}$, és egyenlőség pontosan akkor áll, ha $n$ a $p$ hatványa. Speciálisan $2^n \nmid n!$, és $2^{n-1} \mid n!$ pontosan akkor, ha $n$ a $2$ hatványa.</li>
+    <li>$v_p\big((pn)!\big) = n + v_p(n!)$, mert $s_p(pn) = s_p(n)$ (a $p$-vel szorzás egy $0$-t ír a szám végére).</li>
+  </ol>
+</div>
+<div class="box proof">
+  <p>Az 1. pont a $p = 2$ eset. A 2. ponthoz: $s_p(n) \ge 1$, mert $n$ legelső jegye nem $0$. Egyenlőség pontosan akkor áll, ha egyetlen nem nulla jegy van, és az $1$, vagyis $n = p^r$. A 3. pont: $\frac{pn - s_p(n)}{p-1} - \frac{n - s_p(n)}{p-1} = n$.</p>
+</div>
+
+<p>A 6. szinten a $2^{n-1} \mid n!$ feltételt hosszabb becsléssel kellett jellemezni, most egyetlen sor lett belőle. A számjegyes alak gyors számolásra is jó: $v_2(100!) = 100 - 3 = 97$, $v_5(2025!) = \frac{2025 - 5}{4} = 505$. Az igazi erejét azonban ott mutatja, ahol egy faktoriális kitevőjéből kell <em>visszakeresni</em> a számot.</p>
+
+<div class="box example" data-title="IMO 2019/4">
+  <p><strong>Feladat.</strong> Határozzuk meg az összes olyan $(k;\,n)$ pozitív egész számpárt, amelyre
+  $$\begin{aligned} k! = {} &(2^n - 1)(2^n - 2)(2^n - 4) \\ &\cdots (2^n - 2^{n-1}). \end{aligned}$$</p>
+  <p><strong>Hogyan jöhetünk rá?</strong> A jobb oldal $R_n$ szorzata könnyen bontható: $2^n - 2^i = 2^i(2^{n-i} - 1)$, és a második tényező páratlan. A $2$ kitevője tehát ismert, és a Legendre-formula ezt a $k! $-ra is megadja. Ez $k$-t nagyjából meghatározza. A két oldal nagyságrendje viszont nagyon különböző ütemben nő ($k!$ sokkal gyorsabban), ezért csak kis $n$ jöhet szóba.</p>
+  <p><strong>Megoldás.</strong> Legyen $T = 0 + 1 + \cdots + (n - 1) = \frac{n(n-1)}{2}$. Mivel
+  $$R_n = \prod_{i=0}^{n-1} 2^i\big(2^{n-i} - 1\big) = 2^T \prod_{j=1}^{n}\big(2^j - 1\big),$$
+  és a $2^j - 1$ számok páratlanok, a szorzási szabály szerint $v_2(R_n) = T$. Ha $k! = R_n$, akkor a Legendre-formula számjegyes alakja szerint
+  $$k - s_2(k) = T, \quad\text{így}\quad k \ge T + 1.$$</p>
+  <p><em>Nagy $n$ kizárása.</em> Minden tényező kisebb $2^n$-nél, ezért $R_n \lt 2^{n^2}$. Megmutatjuk, hogy $n \ge 6$ esetén $(T + 1)! \gt 2^{n^2}$, ahol $T = T_n$ az $n$-hez tartozó érték. Ekkor $k! \ge (T + 1)! \gt R_n$, így nincs megoldás. Teljes indukcióval: $n = 6$-ra $T + 1 = 16$, és $16! \approx 2{,}09 \cdot 10^{13}$, $2^{36} \approx 6{,}87 \cdot 10^{10}$. Ha $n \ge 6$-ra igaz, akkor $T_{n+1} = T_n + n$, és
+  $$\begin{aligned} &(T_{n+1} + 1)! \\ &\quad= (T_n + 1)! \cdot (T_n + 2) \cdots (T_n + n + 1) \\ &\quad\gt 2^{n^2} \cdot 16^n = 2^{n^2 + 4n} \\ &\quad\ge 2^{n^2 + 2n + 1} = 2^{(n+1)^2}, \end{aligned}$$
+  mert az $n$ darab új tényező mindegyike legalább $T_n + 2 \ge 17$.</p>
+  <p><em>A kis esetek.</em> A $k \mapsto v_2(k!) = k - s_2(k)$ függvény nem csökken (hiszen $k! \mid (k+1)!$), értékei $k = 1, 2, \ldots, 14$-re:
+  $$0, 1, 1, 3, 3, 4, 4, 7, 7, 8, 8, 10, 10, 11.$$</p>
+  <ul>
+    <li>$n = 1$: $T = 0$, így $k = 1$, és valóban $1! = 1 = R_1$. Megoldás.</li>
+    <li>$n = 2$: $T = 1$, így $k \in \{2;\,3\}$. Mivel $R_2 = 3 \cdot 2 = 6 = 3!$, a $k = 3$ megoldás.</li>
+    <li>$n = 3$: $T = 3$, így $k \in \{4;\,5\}$, de $R_3 = 7 \cdot 6 \cdot 4 = 168$, és $4! = 24$, $5! = 120$. Nincs megoldás.</li>
+    <li>$n = 4$: $T = 6$, de a $v_2(k!)$ értéke a $4$-ről a $7$-re ugrik. Nincs megoldás.</li>
+    <li>$n = 5$: $T = 10$, így $k \in \{12;\,13\}$. De a $31 = 2^5 - 1$ prím osztja $R_5$-öt, és nem osztja sem $12!$-t, sem $13!$-t. Nincs megoldás.</li>
+  </ul>
+  <p>A megoldások tehát: $(k;\,n) = (1;\,1)$ és $(3;\,2)$.</p>
+  <p><strong>Mire figyeljünk?</strong> A $k - s_2(k) = T$ egyenlet csak <em>szükséges</em> feltétel: a jelölteket vissza kell helyettesíteni. A teljes pontszámhoz az indukció kezdőlépését számszerűen is meg kell mutatni, és minden kis esetet le kell zárni. Egy kihagyott $n = 4$ is pontlevonás.</p>
+</div>
+
+<h2>Kummer tétele: átvitelek p-alapú összeadásban</h2>
+<p>A binomiális együttható faktoriálisok hányadosa: $\binom{m+n}{m} = \frac{(m+n)!}{m!\,n!}$. A szorzási szabály és a számjegyes Legendre-formula szerint
+$$\begin{aligned} v_p\binom{m+n}{m} &= v_p\big((m+n)!\big) - v_p(m!) - v_p(n!) \\ &= \frac{s_p(m) + s_p(n) - s_p(m+n)}{p - 1}. \end{aligned}$$
+Mikor kisebb az összeg számjegyösszege, mint a számjegyösszegek összege? Pontosan akkor, ha az összeadásnál átvitel keletkezik. Ilyenkor egy helyiértéken $p$-t „elveszítünk”, a következőn $1$-et „nyerünk”, a számjegyösszeg tehát $p - 1$-gyel csökken. Ezt teszi pontossá a következő lemma.</p>
+
+<div class="box def" data-title="átvitel">
+  <p>Legyen $m = \sum a_i p^i$ és $n = \sum b_i p^i$ a $p$-es alak ($0 \le a_i, b_i \le p - 1$). Az írásbeli összeadás során legyen $c_{-1} = 0$, és minden $i \ge 0$ helyiértéken
+  $$\begin{gathered} a_i + b_i + c_{i-1} = d_i + p\,c_i, \\ 0 \le d_i \le p - 1. \end{gathered}$$
+  A $c_i$ az $i$-edik helyiértékről továbbvitt <strong>átvitel</strong>. Mivel $a_i + b_i + c_{i-1} \le 2(p - 1) + 1 \lt 2p$, minden $c_i$ értéke $0$ vagy $1$. Az <strong>átvitelek száma</strong> $\sum_i c_i$.</p>
+</div>
+
+<div class="box lemma" data-title="számjegyösszeg és átvitelek">
+  <p>Ha az $m$ és az $n$ számot $p$-alapú számrendszerben összeadva $C$ átvitel keletkezik, akkor
+  $$s_p(m) + s_p(n) - s_p(m + n) = (p - 1)\,C.$$</p>
+</div>
+<div class="box proof">
+  <p>Válasszunk olyan $r$-et, hogy $m + n \lt p^r$. Ekkor $i \ge r$ esetén $a_i = b_i = 0$. Az átvitelek összegét $0$-tól $r$-ig vesszük, és $c_r = 0$, mert az $r$-edik helyiértéken $0 + 0 + c_{r-1} \le 1 \lt p$. Szorozzuk meg az $i$-edik egyenletet $p^i$-nel, és adjuk össze $i = 0, \ldots, r$-re:
+  $$m + n + \sum_{i=0}^{r} c_{i-1}p^i = \sum_{i=0}^{r} d_i p^i + \sum_{i=0}^{r} c_i p^{i+1}.$$
+  A két átviteles összeg egyenlő: mindkettő $c_0 p + c_1 p^2 + \cdots + c_{r-1}p^r$, mert $c_{-1} = c_r = 0$. Így $m + n = \sum d_i p^i$, és mivel $0 \le d_i \le p - 1$, a számrendszerbeli alak egyértelműsége miatt a $d_i$-k éppen $m + n$ jegyei. Most adjuk össze az egyenleteket szorzás nélkül:
+  $$\begin{aligned} &s_p(m) + s_p(n) + \sum_{i=0}^{r} c_{i-1} \\ &\quad= s_p(m + n) + p\sum_{i=0}^{r} c_i. \end{aligned}$$
+  Itt mindkét átviteles összeg $C$, átrendezve $s_p(m) + s_p(n) - s_p(m+n) = (p - 1)C$.</p>
+</div>
+
+<div class="box thm" data-title="Kummer-tétel">
+  <p>Legyen $p$ prím, $m$ és $n$ nemnegatív egészek. Ekkor $v_p\binom{m+n}{m}$ annyi, ahány átvitel keletkezik, amikor az $m$ és az $n$ számot $p$-alapú számrendszerben összeadjuk.</p>
+  <p>Másképp: ha $0 \le k \le N$, akkor $v_p\binom{N}{k}$ annyi, ahány átvitel keletkezik, amikor a $k$ és az $N-k$ számot $p$-alapú számrendszerben összeadjuk.</p>
+</div>
+<div class="box proof">
+  <p>A fenti számolás szerint $$v_p\binom{m+n}{m} = \frac{s_p(m) + s_p(n) - s_p(m+n)}{p-1},$$ a lemma szerint pedig ez éppen $C$. (Ha $m = 0$ vagy $n = 0$, mindkét oldal $0$.)</p>
+</div>
+
+<figure class="geo wide" data-bbox="-3,5.5,10.6,-2.7" data-keepaspect="false" data-ratio="1.6" data-hint="Húzd az m és az n csúszkát (vagy léptesd a +/− gombokkal), és válts alapot.">
+  <script type="text/geo">
+    const fx = {fixed: true, highlight: false};
+    const fig = b.containerObj.closest('figure');
+    let ctrl = fig.querySelector('.km-ctrl');
+    if (!ctrl) { ctrl = document.createElement('div'); ctrl.className = 'km-ctrl'; (fig.querySelector('.geo-hint') || b.containerObj).after(ctrl); }
+    ctrl.style.cssText = 'display:flex;flex-wrap:wrap;gap:.4rem;align-items:center;justify-content:center;margin:.5rem auto .2rem;';
+    let panel = fig.querySelector('.km-panel');
+    if (!panel) { panel = document.createElement('div'); panel.className = 'km-panel'; panel.setAttribute('aria-live', 'polite'); ctrl.after(panel); }
+    panel.style.cssText = 'margin:.4rem auto .2rem;max-width:36rem;text-align:left;line-height:1.55;font-variant-numeric:tabular-nums;';
+    if (!fig._kmP) fig._kmP = 3;
+    const ms = b.create('slider', [[0, -1.1], [6, -1.1], [0, 40, 120]], {name: 'm', snapWidth: 1, precision: 0});
+    const ns = b.create('slider', [[0, -2.1], [6, -2.1], [0, 60, 120]], {name: 'n', snapWidth: 1, precision: 0});
+    const M = () => Math.round(ms.Value()), N = () => Math.round(ns.Value());
+    const NC = 8;
+    const dig = (x, p) => { const d = []; for (let i = 0; i < NC; i++) { d.push(x % p); x = Math.floor(x / p); } return d; };
+    let key = '', S = null;
+    const G = () => {
+      const k = fig._kmP + ',' + M() + ',' + N();
+      if (k !== key) {
+        key = k;
+        const p = fig._kmP, m = M(), n = N();
+        const a = dig(m, p), c = dig(n, p), s = dig(m + n, p);
+        const cin = [0], cout = [];
+        for (let i = 0; i < NC; i++) { const t = a[i] + c[i] + cin[i]; cout.push(t >= p ? 1 : 0); cin.push(cout[i]); }
+        let L = 1;
+        for (let i = 0; i < NC; i++) if (s[i] || a[i] || c[i]) L = i + 1;
+        S = {p, m, n, a, c, s, cin, cout, L};
+      }
+      return S;
+    };
+    const X = (i) => 7 - i;
+    const sup = (e) => String(e).split('').map((ch) => '⁰¹²³⁴⁵⁶⁷⁸⁹'[Number(ch)]).join('');
+    for (let i = 0; i < NC; i++) {
+      b.create('polygon', [[X(i) - 0.42, 0.05], [X(i) + 0.42, 0.05], [X(i) + 0.42, 3.05], [X(i) - 0.42, 3.05]],
+        {...fx, fillColor: C.red, fillOpacity: 0.18, borders: {visible: false}, vertices: {visible: false}, visible: () => i < G().L && G().cout[i] === 1});
+      b.create('text', [X(i), 4.75, () => G().p + sup(i)], {...fx, fontSize: 12, strokeColor: C.muted, anchorX: 'middle', anchorY: 'middle', visible: () => i < G().L});
+      b.create('text', [X(i), 3.65, '1'], {...fx, fontSize: 14, strokeColor: C.red, anchorX: 'middle', anchorY: 'middle', visible: () => i < G().L && G().cin[i] === 1});
+      b.create('text', [X(i), 2.55, () => String(G().a[i])], {...fx, fontSize: 18, strokeColor: C.fg, anchorX: 'middle', anchorY: 'middle', visible: () => i < G().L});
+      b.create('text', [X(i), 1.55, () => String(G().c[i])], {...fx, fontSize: 18, strokeColor: C.fg, anchorX: 'middle', anchorY: 'middle', visible: () => i < G().L});
+      b.create('text', [X(i), 0.5, () => String(G().s[i])], {...fx, fontSize: 18, strokeColor: C.blue, anchorX: 'middle', anchorY: 'middle', visible: () => i < G().L});
+    }
+    b.create('segment', [[() => X(G().L - 1) - 0.55, 1.0], [7.55, 1.0]], {...fx, strokeColor: C.fg, strokeWidth: 1.5});
+    b.create('text', [-0.7, 3.65, 'átvitel'], {...fx, fontSize: 12, strokeColor: C.red, anchorX: 'right', anchorY: 'middle'});
+    b.create('text', [-0.7, 2.55, 'm'], {...fx, fontSize: 15, strokeColor: C.fg, anchorX: 'right', anchorY: 'middle', cssStyle: 'font-style:italic'});
+    b.create('text', [-0.7, 1.55, '+ n'], {...fx, fontSize: 15, strokeColor: C.fg, anchorX: 'right', anchorY: 'middle', cssStyle: 'font-style:italic'});
+    b.create('text', [-0.7, 0.5, 'm + n'], {...fx, fontSize: 15, strokeColor: C.blue, anchorX: 'right', anchorY: 'middle', cssStyle: 'font-style:italic'});
+    b.create('text', [8.1, 2.55, () => '= ' + G().m], {...fx, fontSize: 14, strokeColor: C.muted, anchorX: 'left', anchorY: 'middle'});
+    b.create('text', [8.1, 1.55, () => '= ' + G().n], {...fx, fontSize: 14, strokeColor: C.muted, anchorX: 'left', anchorY: 'middle'});
+    b.create('text', [8.1, 0.5, () => '= ' + (G().m + G().n)], {...fx, fontSize: 14, strokeColor: C.muted, anchorX: 'left', anchorY: 'middle'});
+    const spf = (x, p) => { let t = 0; while (x > 0) { t += x % p; x = Math.floor(x / p); } return t; };
+    const leg = (x, p) => { let t = 0; for (let q = p; q <= x; q *= p) t += Math.floor(x / q); return t; };
+    const render = () => {
+      const {p, m, n, cout, L} = G();
+      const cc = cout.slice(0, L).reduce((u, w) => u + w, 0);
+      const sm = spf(m, p), sn = spf(n, p), ss = spf(m + n, p);
+      const lm = leg(m, p), ln = leg(n, p), ls = leg(m + n, p);
+      let h = 'Alap: p = ' + p + '. &nbsp;' + m + ' = ' + m.toString(p) + '<sub>' + p + '</sub>, &nbsp;' + n + ' = ' + n.toString(p) + '<sub>' + p + '</sub>, &nbsp;' + (m + n) + ' = ' + (m + n).toString(p) + '<sub>' + p + '</sub>.<br>';
+      h += 'Átvitelek száma: <b>' + cc + '</b>.<br>';
+      h += 'Számjegyösszegekkel: (' + sm + ' + ' + sn + ' − ' + ss + ') / ' + (p - 1) + ' = ' + ((sm + sn - ss) / (p - 1)) + '.<br>';
+      h += 'Legendre-formulával: v<sub>' + p + '</sub>(' + (m + n) + '!) − v<sub>' + p + '</sub>(' + m + '!) − v<sub>' + p + '</sub>(' + n + '!) = ' + ls + ' − ' + lm + ' − ' + ln + ' = ' + (ls - lm - ln) + '.<br>';
+      h += 'Tehát a (' + (m + n) + ' alatt a ' + m + ') binomiális együtthatót a ' + p + '<sup>' + cc + '</sup> osztja, a ' + p + '<sup>' + (cc + 1) + '</sup> már nem.';
+      panel.innerHTML = h;
+    };
+    const stepBtn = (w, d) => '<button type="button" class="btn" data-w="' + w + '" data-d="' + d + '" aria-label="' + w + (d > 0 ? ' növelése' : ' csökkentése') + '">' + (d > 0 ? '+' : '−') + '</button>';
+    ctrl.innerHTML = '<span>Alap:</span>' + [2, 3, 5, 7].map((p) => '<button type="button" class="btn" data-p="' + p + '">p = ' + p + '</button>').join('')
+      + '<span style="flex-basis:100%;height:0"></span>'
+      + '<span><i>m</i>:</span>' + stepBtn('m', -1) + stepBtn('m', 1) + '<span style="width:.8rem"></span><span><i>n</i>:</span>' + stepBtn('n', -1) + stepBtn('n', 1);
+    for (const bt of ctrl.querySelectorAll('button[data-w]')) bt.addEventListener('click', () => {
+      const sl = bt.dataset.w === 'm' ? ms : ns;
+      sl.setValue(Math.min(120, Math.max(0, Math.round(sl.Value()) + Number(bt.dataset.d))));
+      b.update();
+    });
+    const setBtns = () => { for (const bt of ctrl.querySelectorAll('button[data-p]')) { const on = Number(bt.dataset.p) === fig._kmP; bt.style.opacity = on ? '1' : '0.55'; bt.setAttribute('aria-pressed', on ? 'true' : 'false'); } };
+    for (const bt of ctrl.querySelectorAll('button[data-p]')) bt.addEventListener('click', () => { fig._kmP = Number(bt.dataset.p); setBtns(); b.fullUpdate(); render(); });
+    setBtns();
+    render();
+    b.on('update', render);
+  </script>
+  <figcaption>Írásbeli összeadás $p$-alapú számrendszerben. A piros sávval jelölt helyiértékekről átvitel indul, ennek $1$-ese a következő oszlop fölött látszik. Az átvitelek száma mindig egyenlő a $\binom{m+n}{m}$ együtthatóban a $p$ kitevőjével, ezt a táblázat alatt két másik módon is kiszámoljuk. Próbáld ki: $p = 2$ mellett $m = n$ esetén az átvitelek száma $m$ kettes számrendszerbeli alakjában az egyesek száma.</figcaption>
+</figure>
+
+<div class="box note" data-title="Kummer és a Legendre-formula tagjai">
+  <p>A <a href="../6/6-szamelmelet-06.html">6. szinten</a> beláttuk, hogy
+  $$c_k' = \left[\frac{m+n}{p^k}\right] - \left[\frac{m}{p^k}\right] - \left[\frac{n}{p^k}\right]$$
+  értéke $0$ vagy $1$, és $v_p\binom{m+n}{m} = \sum_k c_k'$. A Kummer-tétel ezt az összeget értelmezi: $c_k' = 1$ pontosan akkor, ha a $(k-1)$-edik helyiértékről átvitel indul. Ha ugyanis $\bar m$ és $\bar n$ az $m$, illetve $n$ utolsó $k$ jegye által alkotott szám ($p^k$-val vett maradéka), akkor $c_k' = \left[\frac{\bar m + \bar n}{p^k}\right]$. Ez pedig $1$, ha az utolsó $k$ jegy összeadása „túlcsordul”, azaz $\bar m + \bar n \ge p^k$, egyébként $0$.</p>
+</div>
+
+<div class="box cor" data-title="két gyakran használt eset">
+  <ol>
+    <li>$v_2\binom{2n}{n} = s_2(n)$. Speciálisan $\binom{2n}{n}$ mindig páros ($n \ge 1$), és pontosan akkor nem osztható $4$-gyel, ha $n$ a $2$ hatványa.</li>
+    <li>Ha $p$ prím, $a \ge 1$ és $1 \le k \le p^a$, akkor $v_p\binom{p^a}{k} = a - v_p(k)$. Speciálisan $0 \lt k \lt p^a$ esetén $p \mid \binom{p^a}{k}$.</li>
+  </ol>
+</div>
+<div class="box proof">
+  <p><em>1.</em> A lemma szerint az $n + n$ összeadás átviteleinek száma $2s_2(n) - s_2(2n)$. A $2n$ kettes alakja az $n$-é egy $0$-val a végén, így $s_2(2n) = s_2(n)$, és az átvitelek száma $s_2(n)$. Ez $n \ge 1$ esetén legalább $1$, és pontosan akkor $1$, ha $n$ kettes alakjában egyetlen egyes áll.</p>
+  <p><em>2.</em> Ha $k = p^a$, mindkét oldal $0$. Legyen $k \lt p^a$ és $v = v_p(k) \lt a$. Az ultrametrikus egyenlőtlenség egyenlőségi esete szerint $v_p(p^a - k) = \min(a, v) = v$. A $k$ és a $p^a - k$ számot adjuk össze $p$-alapon; az összeg $p^a = 10\ldots0_p$, ennek $0$-tól $a - 1$-ig minden jegye $0$. A $v$-nél kisebb helyiértékeken mindkét szám jegye $0$, ott nincs átvitel. A $v$-edik helyiértéken mindkét jegy legalább $1$, az összegük $2$ és $2p - 2$ közé esik, az eredményjegy viszont $0$. Ez csak úgy lehet, hogy az összeg $p$, tehát átvitel keletkezik. A $v + 1, \ldots, a - 1$ helyiértékeken a beérkező átvitel miatt az oszlop összege legalább $1$, az eredményjegy $0$, így az oszlop összege $p$, és ismét átvitel keletkezik. Az $a$-adik helyiértéktől kezdve mindkét szám jegye $0$, ott nincs több átvitel. Az átvitelek száma tehát $a - v$.</p>
+</div>
+
+<div class="box example" data-title="mikor páratlan a Pascal-háromszög egy teljes sora?">
+  <p><strong>Feladat.</strong> Mely $n$ nemnegatív egészekre lesz a $\binom n0, \binom n1, \ldots, \binom nn$ számok mindegyike páratlan?</p>
+  <p><strong>Hogyan jöhetünk rá?</strong> Kis esetekben: az $1$; $1, 1$; $1, 3, 3, 1$; $1, 7, 21, 35, 35, 21, 7, 1$ sorok ($n = 0, 1, 3, 7$) csupa páratlan számból állnak. Ezekben $n$ kettes alakja csupa egyes. A Kummer-tétel szerint $\binom nk$ pontosan akkor páratlan, ha a $k + (n - k)$ kettes összeadásban nincs átvitel.</p>
+  <p><strong>Megoldás.</strong> Ha nincs átvitel, akkor minden helyiértéken $n$ jegye a két összeadandó jegyének összege (ez a lemma bizonyításában szereplő egyenlet $c_i = c_{i-1} = 0$ esetén). Megmutatjuk, hogy a válasz: $n = 2^r - 1$ ($r \ge 0$).</p>
+  <p>Ha $n = 2^r - 1 = 11\ldots1_2$ ($r$ darab egyes), és $0 \le k \le n$, akkor legyen $j$ az a szám, amelyet $k$ $r$ jegyű kettes alakjából (elöl nullákkal kiegészítve) a jegyek felcserélésével ($0 \leftrightarrow 1$) kapunk. Ekkor a $k + j$ összeadásban minden oszlopban pontosan egy $1$-es áll, nincs átvitel, és az összeg $11\ldots1_2 = n$. Tehát $j = n - k$, és $\binom nk$ páratlan.</p>
+  <p>Ha $n$ kettes alakjában a vezető jegy alatt van egy $0$, mondjuk az $i$-edik helyiértéken, akkor legyen $k = 2^i \lt n$. Ha a $k + (n-k)$ összeadásban nem volna átvitel, akkor az $i$-edik helyen $n$ jegye legalább $k$ ott álló $1$-ese volna, ellentmondás. Tehát van átvitel, és $\binom{n}{2^i}$ páros.</p>
+</div>
+
+<div class="box example" data-title="a sor belső elemeinek legnagyobb közös osztója (klasszikus)">
+  <p><strong>Feladat.</strong> Legyen $n \ge 2$, és jelölje $g$ a $\binom n1, \binom n2, \ldots, \binom n{n-1}$ számok legnagyobb közös osztóját. Bizonyítsuk be, hogy ha $n = p^a$ egy $p$ prím hatványa ($a \ge 1$), akkor $g = p$, egyébként $g = 1$.</p>
+  <p><strong>Hogyan jöhetünk rá?</strong> A $g$ osztója $\binom n1 = n$-nek, ezért csak az $n$ prímosztói jöhetnek szóba. Egy ilyen $p$ prímre kell egy olyan $k$, amelyre $\binom nk$-ban kevés a $p$-tényező, vagyis a $k + (n - k)$ összeadásban kevés az átvitel. A legjobb jelölt: $k = p^{v_p(n)}$, amelynek egyetlen nem nulla jegye ott áll, ahol $n$ legalsó nem nulla jegye.</p>
+  <p><strong>Megoldás.</strong> Mivel $g \mid n$, $g$ minden prímosztója $n$-nek is osztója. Legyen $p \mid n$ prím és $a = v_p(n)$.</p>
+  <p><em>Ha $n$ nem prímhatvány</em>, akkor $n = p^a u$, ahol $u \ge 2$ és $p \nmid u$, tehát $1 \le p^a \lt n$. Az $n$ $p$-es alakjában az $a$-nál kisebb helyiértékeken $0$ áll, az $a$-adikon egy $d \ge 1$ jegy ($d$ az $u$ maradéka $p$-vel osztva, és $p \nmid u$). Az $n - p^a$ alakja ugyanez, csak az $a$-adik helyen $d - 1$ áll. Adjuk össze $p^a$-val: a $p^a$-nak csak az $a$-adik jegye nem nulla, ott $(d - 1) + 1 = d \le p - 1$, tehát egyetlen átvitel sincs. A Kummer-tétel szerint $p \nmid \binom{n}{p^a}$, így $p \nmid g$. Ez $n$ minden prímosztójára igaz, ezért $g = 1$.</p>
+  <p><em>Ha $n = p^a$</em>, akkor $0 \lt k \lt p^a$ esetén $v_p(k) \le a - 1$, és az előző következmény szerint $v_p\binom nk = a - v_p(k) \ge 1$. Tehát $p \mid g$. Másrészt $v_p\binom{n}{p^{a-1}} = a - (a - 1) = 1$, így $p^2 \nmid g$. Más prím nem osztja $n$-et, így $g$-t sem. Tehát $g = p$.</p>
+  <p><strong>Mire figyeljünk?</strong> Az $n = p^a$ esetben a „$p \mid g$” rész nem elég, a $p^2 \nmid g$-t is igazolni kell egy konkrét $k$-val. Például $n = 27$-re $g = 3$, $n = 12$-re $g = 1$.</p>
+</div>
+
+<div class="box history">
+  <p>Adrien-Marie Legendre $1808$-ban közölte a faktoriálisok prímkitevőjének képletét. Ernst Eduard Kummer $1852$-ben, a reciprocitási törvényekről szóló munkájában bizonyította be az átvitelekről szóló tételt. A $H_n$ nem egész voltát L. Theisinger $1915$-ben igazolta, az egymást követő egészek reciprokösszegére vonatkozó általánosítást Kürschák József $1918$-ban. Kurt Hensel $1897$-ben a $v_p$ és az $|x|_p$ segítségével vezette be a $p$-adikus számokat, amelyek ma a számelmélet egyik fő eszközei.</p>
+</div>
+
+<h2>Gyakori hibák</h2>
+<div class="box warn">
+  <ul>
+    <li><strong>„Az összeg értékelése a minimum.”</strong> Csak akkor, ha a két érték különböző, illetve több tagnál a minimum egyértelmű. $v_2(2 + 6) = 3$, nem $1$.</li>
+    <li><strong>Összetett „$p$”.</strong> A $v_p$ szabályai csak prímre érvényesek. A $10$-es vagy a $6$-os „kitevőt” mindig prímenként számoljuk.</li>
+    <li><strong>A nulla.</strong> Az $a + b = 0$ esetben $v_p(a + b) = +\infty$. Egy ultrametrikus érvelésben ezt külön meg kell említeni, vagy ki kell zárni.</li>
+    <li><strong>Rossz alapú számjegyösszeg.</strong> A $\frac{n - s_p(n)}{p - 1}$ képletben $s_p(n)$ a $p$-es számrendszerbeli jegyek összege, nem a tízes számrendszerbelieké. Hasznos ellenőrzés: a tört mindig egész.</li>
+    <li><strong>Mit adunk össze?</strong> A $\binom Nk$-nál a $k$-t és az $N - k$-t kell összeadni $p$-alapon (nem az $N$-et és a $k$-t), és a $p$-alapú átviteleket kell számolni, nem a tízes alapúakat.</li>
+    <li><strong>Egy prím nem elég.</strong> Egy tört pontosan akkor egész, ha <em>minden</em> prímre $v_p \ge 0$. Ha csak $v_2 \ge 0$-t mutattuk meg, a tört még lehet nem egész.</li>
+    <li><strong>Bizonyítatlan egyértelműség.</strong> A „legnagyobb $2$-hatvány csak egyszer fordul elő” állítást minden alkalommal be kell bizonyítani. Nem mindig igaz: a $\frac1{15} + \frac1{17} + \frac1{19} + \frac1{21}$ összegben a $3$-as értékelés minimuma ($-1$) két tagnál is előfordul.</li>
+  </ul>
+</div>
+
+<h2>Hogyan írjuk le teljes pontért?</h2>
+<div class="box method" data-title="a $v_p$-érvelés leírása">
+  <ol>
+    <li><strong>Jelölés rögzítése.</strong> Az első sorban: „Legyen $p$ prím, $v_p(x)$ a $p$ kitevője $x$-ben.” Ha racionális számokra vagy a $0$-ra is használjuk, ezt is mondjuk ki.</li>
+    <li><strong>A prím kiválasztása.</strong> Indokoljuk, miért éppen ez a prím: a tartomány legnagyobb $2$-hatványa, a tartomány legnagyobb $3$-hatványa (páratlan nevezőknél), egy szorzat páratlan és páros része és így tovább.</li>
+    <li><strong>Pontos hivatkozás.</strong> „A szorzási szabály szerint …”, „az ultrametrikus egyenlőtlenség egyenlőségi esete szerint, mert a minimum csak a … tagnál áll fenn …”, „a Legendre-formula szerint …”, „a Kummer-tétel szerint (átvitelek a $p$-alapú összeadásban) …”.</li>
+    <li><strong>Számjegyek kiírása.</strong> A Kummer- vagy a számjegyes Legendre-érvelésnél írjuk fel explicit módon a $p$-es alakot ($n = \sum a_i p^i$, $0 \le a_i \le p - 1$), és helyiértékenként érveljünk.</li>
+    <li><strong>A szükséges feltételek után ellenőrzés.</strong> Egy $v_p$-egyenlőség csak szükséges feltétel. A jelölteket helyettesítsük vissza, a kis eseteket táblázatban zárjuk le.</li>
+  </ol>
+</div>
+
+<h2>Feladatok</h2>
+
+<div class="exercise" data-difficulty="1">
+  <p>Számítsd ki $v_3(1000!)$ értékét a számjegyes Legendre-formulával! (Az $1000$ hármas számrendszerbeli alakjával dolgozz.)</p>
+  <div class="check" data-answer="498" data-label="$v_3(1000!) =$"></div>
+  <details class="solution"><p>Ismételt maradékos osztással $1000 = 1101001_3$ (valóban $729 + 243 + 27 + 1 = 1000$), így $s_3(1000) = 4$, és
+  $$v_3(1000!) = \frac{1000 - 4}{2} = 498.$$
+  Ellenőrzés az eredeti formulával: $333 + 111 + 37 + 12 + 4 + 1 = 498$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="1">
+  <p>Legyen $p$ prím, $a$ és $b$ nullától különböző egészek, és $a + b \ne 0$. Melyik állítás igaz minden ilyen $p$, $a$, $b$ esetén? (Több helyes válasz is lehet.)</p>
+  <ul class="mc">
+    <li data-correct>$v_p(a + b) \ge \min\big(v_p(a), v_p(b)\big)$</li>
+    <li>$v_p(a + b) = \min\big(v_p(a), v_p(b)\big)$</li>
+    <li data-correct>$v_p(a^5) = 5\,v_p(a)$</li>
+    <li>Ha $6^{\alpha}$ a legnagyobb $a$-t osztó $6$-hatvány, $6^{\beta}$ a legnagyobb $b$-t osztó, akkor $6^{\alpha + \beta}$ a legnagyobb $ab$-t osztó $6$-hatvány.</li>
+    <li data-correct>$v_p\big(\lnko(a;\,b)\big) = \min\big(v_p(a), v_p(b)\big)$</li>
+    <li data-correct>Ha $v_2(a) = v_2(b)$, akkor $v_2(a + b) \gt v_2(a)$.</li>
+  </ul>
+  <details class="solution"><p>Az 1. állítás az ultrametrikus egyenlőtlenség, a 3. a szorzási szabály, az 5. az alaptulajdonságok 5. pontja. A 6. igaz: $a = 2^\alpha a'$, $b = 2^\alpha b'$ páratlan $a'$, $b'$-vel, így $a + b = 2^\alpha(a' + b')$, ahol $a' + b'$ páros. Hamis a 2.: $v_3(1 + 2) = 1 \ne 0$. Hamis a 4.: $a = 2$, $b = 3$ esetén $\alpha = \beta = 0$, de $6 \mid ab$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="1">
+  <p>Az $1 + \frac12 + \cdots + \frac1{100}$ összeget tovább nem egyszerűsíthető tört alakba írjuk. Mi a legnagyobb $t$, amelyre $2^t$ osztja a nevezőt?</p>
+  <div class="check" data-answer="6" data-label="$t =$"></div>
+  <details class="solution"><p>A harmonikus összegről szóló tétel szerint $v_2(H_{100}) = -K$, ahol $2^K \le 100 \lt 2^{K+1}$. Mivel $64 \le 100 \lt 128$, $K = 6$. A racionális értékelés 3. pontja szerint a nevezőben a $2$ kitevője $6$ (és a számláló páratlan).</p></details>
+</div>
+
+<div class="exercise" data-difficulty="1">
+  <p>A Kummer-tétel segítségével határozd meg $v_3\binom{100}{40}$ értékét!</p>
+  <div class="check" data-answer="2"></div>
+  <details class="hint"><p>Írd fel a $40$-et és a $60$-at hármas számrendszerben, és add össze őket írásban!</p></details>
+  <details class="solution"><p>$40 = 1111_3$ és $60 = 2020_3$. Az összeadás jobbról: $1 + 0 = 1$; $1 + 2 = 3 = 10_3$, a jegy $0$, átvitel; $1 + 0 + 1 = 2$; $1 + 2 = 3$, a jegy $0$, átvitel; végül a legfelső helyen a beérkező $1$. Az összeg $10201_3 = 100$, és két átvitel volt, tehát $v_3\binom{100}{40} = 2$: a $9$ osztja, a $27$ nem. Ellenőrzés számjegyösszegekkel: $\frac{4 + 4 - 4}{2} = 2$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Mely $n$ pozitív egészekre teljesül $v_2(n!) = 2025$? Írd be az összeset pontosvesszővel elválasztva! Van-e olyan $n$, amelyre $v_2(n!) = 2024$?</p>
+  <div class="check" data-type="set" data-answer="2032;2033" data-label="$n \in$"></div>
+  <details class="hint"><p>$v_2(n!) = n - s_2(n)$, és $s_2(n)$ kicsi. Hol kell keresni? Mi történik a $2$-hatványoknál?</p></details>
+  <details class="solution"><p>A $v_2(n!) = n - s_2(n)$ függvény nem csökken (hiszen $n! \mid (n+1)!$), és $s_2(n) \ge 1$ miatt az $n - s_2(n) = 2025$ egyenletből $n \ge 2026$. A $2032 = 11111110000_2$ számra $s_2 = 7$, így $2032 - 7 = 2025$. A $2033$-ra $s_2 = 8$, $2033 - 8 = 2025$. A $2034$-re $s_2 = 8$, $2034 - 8 = 2026$, efölött az érték már nagyobb. Lefelé: $2031 = 11111101111_2$, $s_2 = 10$, így $v_2(2031!) = 2021$. Mivel a függvény monoton, $n \le 2031$-re az érték legfeljebb $2021$. A megoldások tehát $n = 2032$ és $n = 2033$.</p>
+  <p>Ugyanebből az is látszik, hogy a $2024$ értéket a függvény nem veszi fel: $2031$-nél $2021$, $2032$-nél már $2025$. Az ugrás oka $v_2(2032) = 4$, a $2032 = 2^4 \cdot 127$ ugyanis négy kettest hoz.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="bizonyítás">
+  <p>Bizonyítsd be, hogy minden $n$ pozitív egészre az $(n+1)(n+2)\cdots(2n)$ szorzat osztható $2^n$-nel, de $2^{n+1}$-nel nem!</p>
+  <details class="solution"><p>A szorzat $\frac{(2n)!}{n!}$. A szorzási szabály és a számjegyes Legendre-formula szerint
+  $$\begin{aligned} v_2\Big(\frac{(2n)!}{n!}\Big) &= \big(2n - s_2(2n)\big) \\ &\quad - \big(n - s_2(n)\big) = n, \end{aligned}$$
+  mert a $2n$ kettes alakja az $n$-é egy $0$-val a végén, tehát $s_2(2n) = s_2(n)$. A $2$ kitevője tehát pontosan $n$. (Másképp: a szorzat $2^n \cdot 1 \cdot 3 \cdot 5 \cdots (2n-1)$.)</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="bizonyítás">
+  <p>a) Bizonyítsd be, hogy ha egy $x$ racionális számra $x^3 + x$ egész, akkor $x$ is egész!</p>
+  <p>b) Általánosabban: ha $c_0, \ldots, c_{d-1}$ egészek és az $x$ racionális szám gyöke az $x^d + c_{d-1}x^{d-1} + \cdots + c_1 x + c_0$ polinomnak, akkor $x$ egész. Miért következik ebből, hogy $\sqrt[3]{5}$ irracionális?</p>
+  <details class="hint"><p>Ha $x$ nem egész, akkor van olyan $p$, amelyre $v_p(x) = -t \lt 0$. Melyik tag értékelése a legkisebb?</p></details>
+  <details class="solution"><p>a) Az $x = 0$ egész. Indirekt tegyük fel, hogy $x \ne 0$ nem egész. A racionális értékelés 3. pontja szerint van olyan $p$ prím, amelyre $v_p(x) = -t$, $t \ge 1$. Ekkor $v_p(x^3) = -3t \lt -t = v_p(x)$, a két érték különböző, így
+  $$v_p(x^3 + x) = \min(-3t, -t) = -3t \lt 0.$$
+  Tehát $x^3 + x$ nem egész, ellentmondás.</p>
+  <p>b) Ha $x = 0$, kész. Különben tegyük fel indirekt, hogy $v_p(x) = -t \lt 0$. Ekkor $v_p(x^d) = -dt$, és minden $i \lt d$ esetén $v_p(c_i x^i) = v_p(c_i) - it \ge -it \gt -dt$ (ha $c_i = 0$, a tag értékelése $+\infty$). A minimumot egyedül az $x^d$ tag veszi fel, így a polinom értékének értékelése $-dt$, véges szám. Ez lehetetlen, hiszen a polinom értéke $0$, és $v_p(0) = +\infty$. A $\sqrt[3]{5}$ az $x^3 - 5$ gyöke. Ha racionális volna, egész volna, de $1^3 \lt 5 \lt 2^3$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="bizonyítás">
+  <p>Bizonyítsd be, hogy minden $n \ge 1$ egészre
+  $$1 + \frac13 + \frac15 + \cdots + \frac1{2n+1}$$
+  nem egész szám!</p>
+  <details class="hint"><p>A nevezők páratlanok, így a $2$ nem segít. Melyik prím igen?</p></details>
+  <details class="solution"><p>Használjuk a $3$-as értékelést. Legyen $K$ az az egész, amelyre $3^K \le 2n + 1 \lt 3^{K+1}$. Mivel $2n + 1 \ge 3$, $K \ge 1$, és a $3^K$ páratlan szám, így szerepel a nevezők között. Minden $1 \le j \le 2n + 1$ nevezőre $3^{v_3(j)} \le j \lt 3^{K+1}$, tehát $v_3(j) \le K$. Ha $v_3(j) = K$, akkor $j = 3^K u$, ahol $u$ páratlan, és $u \cdot 3^K \lt 3^{K+1}$ miatt $u \lt 3$, tehát $u = 1$. Így $\frac{1}{3^K}$ az egyetlen tag, amelynek $3$-as értékelése a legkisebb, $-K$. Az egyértelmű minimumról szóló következmény szerint az összeg $3$-as értékelése $-K \lt 0$, így az összeg nem egész.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="bizonyítás">
+  <p>Legyen $p$ prím és $0 \le k \le n$.</p>
+  <p>a) Bizonyítsd be, hogy $p^{v_p\binom nk} \le n$ (ha $n \ge 1$).</p>
+  <p>b) Következtesd ki, hogy $\binom nk$ osztója az $\lkkt(1;\,2;\,\ldots;\,n)$ számnak!</p>
+  <details class="hint"><p>a) Ha $n$ a $p$-es számrendszerben $r + 1$ jegyű, legfeljebb hány átvitel lehet a $k + (n-k)$ összeadásban?</p></details>
+  <details class="solution"><p>a) Legyen $p^r \le n \lt p^{r+1}$, vagyis $n$ a $p$-es számrendszerben $r + 1$ jegyű. A $k$ és az $n - k$ is legfeljebb $n$, így $r$-nél nagyobb helyiértéken egyiknek sincs nem nulla jegye. Ha az $r$-edik helyiértékről átvitel indulna, akkor az összeg $(r + 1)$-edik jegye $1$ lenne, azaz $n \ge p^{r+1}$, ellentmondás. Átvitel tehát csak a $0, 1, \ldots, r - 1$ helyiértékekről indulhat, így legfeljebb $r$ van. A Kummer-tétel szerint $v_p\binom nk \le r$, tehát $p^{v_p\binom nk} \le p^r \le n$.</p>
+  <p>b) Legyen $L = \lkkt(1;\,\ldots;\,n)$. Az alaptulajdonságok 5. pontja szerint $v_p(L) = \max_{j \le n} v_p(j)$. Ez $r$, ahol $p^r \le n \lt p^{r+1}$: a $j = p^r$ szám ennyit ad, és bármely $j \le n$-re $p^{v_p(j)} \le j \le n \lt p^{r+1}$. Az a) szerint $v_p\binom nk \le r = v_p(L)$ minden $p$ prímre, így a 4. pont szerint $\binom nk \mid L$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Hány olyan $n$ egész van az $1 \le n \le 1000$ tartományban, amelyre $\binom{2n}{n}$ nem osztható $4$-gyel?</p>
+  <div class="check" data-answer="10"></div>
+  <details class="solution"><p>A Kummer-tétel következménye szerint $v_2\binom{2n}{n} = s_2(n)$. Ez pontosan akkor kisebb $2$-nél, ha $s_2(n) = 1$ (az $n \ge 1$ miatt $s_2(n) \ge 1$), azaz $n$ a $2$ hatványa. Az $1, 2, 4, \ldots, 512$ számok száma $10$. Például $\binom{8}{4} = 70 = 2 \cdot 35$, de $\binom{6}{3} = 20 = 4 \cdot 5$, és valóban $s_2(3) = 2$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="Fine-tétel (1947), klasszikus">
+  <p>Legyen $p$ prím, és az $n$ szám $p$-es alakja $n = a_r p^r + \cdots + a_1 p + a_0$.</p>
+  <p>a) Bizonyítsd be, hogy a $\binom n0, \binom n1, \ldots, \binom nn$ számok közül pontosan $(a_0 + 1)(a_1 + 1)\cdots(a_r + 1)$ nem osztható $p$-vel!</p>
+  <p>b) A Pascal-háromszög $2025$-ödik sorában ($\binom{2025}{k}$, $0 \le k \le 2025$) hány szám nem osztható $3$-mal?</p>
+  <div class="check" data-answer="18"></div>
+  <details class="hint"><p>Mikor nincs átvitel a $k + (n - k)$ összeadásban? Mutasd meg, hogy pontosan akkor, ha $k$ minden jegye legfeljebb akkora, mint $n$ megfelelő jegye.</p></details>
+  <details class="solution"><p>a) A Kummer-tétel szerint $p \nmid \binom nk$ pontosan akkor, ha a $k + (n - k)$ összeadásban nincs átvitel. Belátjuk, hogy ez pontosan akkor teljesül, ha $k$ minden $k_i$ jegyére $k_i \le a_i$.</p>
+  <p>Ha nincs átvitel, akkor (a lemma egyenletében $c_i = c_{i-1} = 0$) minden helyiértéken $a_i = k_i + j_i$, ahol $j_i$ az $n - k$ jegye, így $k_i \le a_i$. Megfordítva, ha minden $i$-re $k_i \le a_i$, akkor a $j_i = a_i - k_i$ számok $0$ és $p - 1$ közé esnek. A $j = \sum j_i p^i$ számra $k + j = \sum (k_i + j_i)p^i = n$, tehát $j = n - k$. A $k + j$ összeadásban minden oszlop összege $a_i \le p - 1$, átvitel nincs.</p>
+  <p>Az ilyen $k$-k száma: a $k_i$ jegyet egymástól függetlenül választhatjuk a $0, 1, \ldots, a_i$ értékek közül ($a_i + 1$ lehetőség). A $0 \le k_i \le a_i$ jegyekből álló szám automatikusan legfeljebb $n$. A szorzási szabály szerint a darabszám $\prod (a_i + 1)$.</p>
+  <p>b) $2025 = 2 \cdot 729 + 2 \cdot 243 + 81 = 2210000_3$, így a darabszám $(2 + 1)(2 + 1)(1 + 1) \cdot 1^4 = 18$.</p>
+  <p>Megjegyzés. A $p = 2$ eset szerint az $n$-edik sorban a páratlan számok száma $2^{s_2(n)}$, a $2025$-ödik sorban például $2^8 = 256$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="bizonyítás">
+  <p>Legyen $n \ge 2$, és legyen mindegyik $\varepsilon_1, \ldots, \varepsilon_n$ értéke $1$ vagy $-1$. Bizonyítsd be, hogy
+  $$\frac{\varepsilon_1}{1} + \frac{\varepsilon_2}{2} + \cdots + \frac{\varepsilon_n}{n}$$
+  nem egész szám (speciálisan nem is $0$, tehát az előjelek semmilyen választásával sem ejtik ki egymást a tagok)!</p>
+  <details class="solution"><p>Az előjel nem változtat az értékelésen: $v_2\big(\frac{\varepsilon_k}{k}\big) = v_2\big(\frac1k\big) = -v_2(k)$. A harmonikus összegről szóló tétel bizonyítása szóról szóra érvényes. Ha $2^K \le n \lt 2^{K+1}$, akkor egyedül a $k = 2^K$ indexű tag értékelése $-K$, a többié nagyobb. Az egyértelmű minimumról szóló következmény szerint az összeg $2$-es értékelése $-K$, ahol $K \ge 1$. Ez véges és negatív. Ezért az összeg nem $0$ (különben az értékelése $+\infty$ volna), és nem is egész.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="USAMO 1972/1">
+  <p>Legyenek $a$, $b$, $c$ pozitív egészek. Bizonyítsd be, hogy
+  $$\begin{aligned} &\frac{\lkkt(a;\,b;\,c)^2}{\lkkt(a;\,b)\,\lkkt(b;\,c)\,\lkkt(c;\,a)} \\ &\quad= \frac{\lnko(a;\,b;\,c)^2}{\lnko(a;\,b)\,\lnko(b;\,c)\,\lnko(c;\,a)}. \end{aligned}$$</p>
+  <details class="hint"><p>Két pozitív racionális szám pontosan akkor egyenlő, ha minden $p$ prímre ugyanaz az értékelésük. Rögzített $p$ mellett jelöld $x$, $y$, $z$-vel az $a$, $b$, $c$ értékelését, és számold ki mindkét oldal értékelését $x \le y \le z$ esetén!</p></details>
+  <details class="solution"><p>Jelölje $Q$ a bal, $R$ a jobb oldalt. Mindkettő pozitív racionális szám. Legyen $p$ prím, és $x = v_p(a)$, $y = v_p(b)$, $z = v_p(c)$. Az alaptulajdonságok 5. pontja (három számra is) és a racionális számokra vonatkozó szorzási szabály szerint
+  $$\begin{aligned} v_p(Q) &= 2\max(x, y, z) - \max(x, y) \\ &\quad - \max(y, z) - \max(z, x), \\ v_p(R) &= 2\min(x, y, z) - \min(x, y) \\ &\quad - \min(y, z) - \min(z, x). \end{aligned}$$
+  Mindkét kifejezés szimmetrikus: ha $x$, $y$, $z$ szerepét felcseréljük, a három kivonandó tag csak sorrendet cserél. Ezért kiszámolhatjuk őket úgy, hogy az értékeket nagyság szerint rendezzük. (A sorrend prímenként más lehet, de minden prímet külön vizsgálunk.) Ha $x \le y \le z$, akkor
+  $$\begin{aligned} v_p(Q) &= 2z - y - z - z = -y, \\ v_p(R) &= 2x - x - y - x = -y. \end{aligned}$$
+  Mindkét oldal értékelése tehát a három kitevő középsőjének ellentettje. Így minden $p$ prímre $v_p\big(\frac QR\big) = v_p(Q) - v_p(R) = 0$.</p>
+  <p>A racionális értékelés 3. pontja szerint ekkor $\frac QR$ egész, és ugyanígy $\frac RQ$ is egész. Két pozitív egész, amelyek szorzata $1$, csak $1$ és $1$ lehet, tehát $Q = R$.</p>
+  <p>Megjegyzés. A számolásból a közös érték is kiolvasható: $Q = R = \frac{1}{D}$, ahol $D$ minden $p$ prímet a három kitevő középsőjének megfelelő hatványon tartalmaz. Például $a = 2$, $b = 4$, $c = 8$ esetén mindkét oldal $\frac{64}{4 \cdot 8 \cdot 8} = \frac{4}{2 \cdot 4 \cdot 2} = \frac14$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="Putnam 2000, B2">
+  <p>Bizonyítsd be, hogy ha $1 \le m \le n$ egészek, akkor
+  $$\frac{\lnko(m;\,n)}{n}\binom nm$$
+  egész szám!</p>
+  <details class="hint"><p>Prímenként: azt kell belátni, hogy $v_p\binom nm \ge v_p(n) - \min\big(v_p(m), v_p(n)\big)$. Ha $v_p(m) \lt v_p(n)$, számold meg az átviteleket az $m + (n - m)$ összeadásban, úgy, mint a $\binom{p^a}{k}$-ra vonatkozó következmény bizonyításában!</p></details>
+  <details class="solution"><p>Legyen $p$ prím, $v = v_p(m)$ és $w = v_p(n)$. A tört $p$-es értékelése a szorzási szabály és az alaptulajdonságok 5. pontja szerint
+  $$\min(v, w) - w + v_p\binom nm.$$
+  Azt kell belátnunk, hogy ez nemnegatív, mert akkor a racionális értékelés 3. pontja szerint a szám egész. Ha $v \ge w$, akkor $\min(v, w) - w = 0$, és kész. Legyen $v \lt w$. Ekkor $m \lt n$, és az ultrametrikus egyenlőtlenség egyenlőségi esete szerint $v_p(n - m) = \min(w, v) = v$.</p>
+  <p>Adjuk össze $p$-alapon $m$-et és $n - m$-et. A $v$-nél kisebb helyiértékeken mindkettő jegye $0$, átvitel nincs. A $v$-edik helyen mindkét jegy legalább $1$, az oszlop összege $2$ és $2p - 2$ közé esik. Az eredmény, $n$ jegye itt $0$, mert $v \lt w$. Ez csak úgy lehet, hogy az oszlop összege $p$, és átvitel keletkezik. A $v + 1, \ldots, w - 1$ helyeken $n$ jegye szintén $0$, az oszlop összege a beérkező átvitel miatt legalább $1$, így ismét pontosan $p$, és ismét átvitel keletkezik. Legalább $w - v$ átvitel van, így a Kummer-tétel szerint $v_p\binom nm \ge w - v$, és az értékelés $v - w + v_p\binom nm \ge 0$.</p>
+  <p>Megjegyzés. Van egy rövid, $v_p$ nélküli megoldás is: az $\lnko(m;\,n) = am + bn$ előállításból ($a$, $b$ egészek)
+  $$\begin{aligned} &\frac{\lnko(m;\,n)}{n}\binom nm \\ &\quad= a\binom{n-1}{m-1} + b\binom nm, \end{aligned}$$
+  mert $\frac mn\binom nm = \binom{n-1}{m-1}$. A $v_p$-s megoldás azonban azt is megmutatja, honnan „jön” a $p$-tényező.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="klasszikus">
+  <p>A $C_n = \frac{1}{n+1}\binom{2n}{n}$ számok (Catalan-számok) egészek, mert $C_n = \binom{2n}{n} - \binom{2n}{n+1}$. Bizonyítsd be, hogy $C_n$ pontosan akkor páratlan, ha $n = 2^t - 1$ valamely $t \ge 0$ egészre! Hány olyan $n$ van az $1 \le n \le 1000$ tartományban, amelyre $C_n$ páratlan?</p>
+  <div class="check" data-answer="9"></div>
+  <details class="hint"><p>$v_2(C_n) = s_2(n) - v_2(n + 1)$. Hogyan néz ki $n$ kettes alakjának vége, ha $v_2(n+1) = t$?</p></details>
+  <details class="solution"><p>A racionális értékelés szorzási szabálya és a Kummer-tétel következménye szerint
+  $$\begin{aligned} v_2(C_n) &= v_2\binom{2n}{n} - v_2(n + 1) \\ &= s_2(n) - v_2(n+1). \end{aligned}$$
+  Legyen $t = v_2(n + 1)$. Az $n + 1$ kettes alakja $t$ darab $0$-ra végződik, előttük $1$ áll. Ebből $1$-et levonva (a $(t+1)$-edik jegytől visszafelé „kölcsönkérve") az $n$ alakja $t$ darab $1$-esre végződik, előttük $0$ áll, a többi jegy változatlan. Tehát $s_2(n) \ge t$, és egyenlőség pontosan akkor áll, ha a záró $t$ egyesen kívül nincs több egyes, vagyis $n = 2^t - 1$. Így $v_2(C_n) = 0$ pontosan akkor, ha $n = 2^t - 1$.</p>
+  <p>Az $1 \le n \le 1000$ tartományban ezek az $1, 3, 7, 15, 31, 63, 127, 255, 511$ számok ($t = 1, \ldots, 9$), összesen $9$ darab. Ellenőrzés: $C_3 = 5$, $C_7 = 429$ páratlan, $C_2 = 2$, $C_4 = 14$ páros.</p></details>
+</div>
+
+<div class="box summary">
+  <ul>
+    <li><strong>Definíció:</strong> $v_p(n)$ a legnagyobb $k$, amelyre $p^k \mid n$; $v_p(0) = +\infty$. Racionális számra $v_p\big(\frac ab\big) = v_p(a) - v_p(b)$, ez jól definiált.</li>
+    <li><strong>Szorzási szabály:</strong> $v_p(xy) = v_p(x) + v_p(y)$, $v_p(x^k) = k\,v_p(x)$. Csak prímre!</li>
+    <li><strong>Ultrametrikus egyenlőtlenség:</strong> $v_p(x + y) \ge \min\big(v_p(x), v_p(y)\big)$, különböző értékek esetén egyenlőséggel. Több tagnál az egyértelmű minimum adja az összeg értékelését.</li>
+    <li><strong>Mikor egész egy tört?</strong> egy racionális szám pontosan akkor egész, ha minden $p$-re $v_p \ge 0$. Egy tört nem egész voltához elég egy $p$, amelyre $v_p \lt 0$.</li>
+    <li><strong>Harmonikus összeg:</strong> $v_2(H_n) = -K$, ahol $2^K \le n \lt 2^{K+1}$, mert az $\frac{1}{2^K}$ tag egyedül dominál. Hasonlóan nem egész bármely $\frac1m + \cdots + \frac1n$ ($m \lt n$).</li>
+    <li><strong>Legendre:</strong> $v_p(n!) = \sum_k \left[\frac{n}{p^k}\right] = \frac{n - s_p(n)}{p - 1}$, speciálisan $v_2(n!) = n - s_2(n)$.</li>
+    <li><strong>Kummer:</strong> $v_p\binom{m+n}{m}$ annyi, ahány átvitel keletkezik az $m$ és az $n$ $p$-alapú összeadásakor. Például $v_2\binom{2n}{n} = s_2(n)$ és $v_p\binom{p^a}{k} = a - v_p(k)$.</li>
+    <li><strong>Módszer:</strong> válasszuk ki a megfelelő prímet, számoljuk ki mindkét oldal értékelését, bizonyítsuk az egyértelműséget, és ellenőrizzük a jelölteket.</li>
+  </ul>
+</div>
+
+</main>
+</body>
+</html>

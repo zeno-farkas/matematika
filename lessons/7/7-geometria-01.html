@@ -1,0 +1,843 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Forgatva nyújtás és a Miquel-pont</title>
+<link rel="stylesheet" href="../../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../vendor/jsxgraph/jsxgraph.css">
+<link rel="stylesheet" href="../../assets/css/main.css">
+<script defer src="../../vendor/katex/katex.min.js"></script>
+<script defer src="../../vendor/katex/contrib/auto-render.min.js"></script>
+<script defer src="../../vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../../curriculum/curriculum.js"></script>
+<script defer src="../../assets/js/app.js"></script>
+</head>
+<body data-lesson="7-geometria-01">
+<main class="lesson">
+
+<h1>Forgatva nyújtás és a Miquel-pont</h1>
+<p class="lead">Ha két kör két pontban metszi egymást, a második metszéspont szinte mindig egy rejtett forgatva nyújtás középpontja. Ebben a leckében felépítjük a forgatva nyújtás (spirál-hasonlóság) elméletét komplex számokkal és irányított szögekkel, megtanuljuk a középpontját szerkeszteni, bebizonyítjuk Miquel tételét háromszögre és teljes négyoldalra, végül olimpiai feladatokon gyakoroljuk, hogyan ismerjük fel és hogyan írjuk le ezt a szerkezetet.</p>
+
+<h2>Miért érdekes?</h2>
+<p>Két kör, $\omega_1$ és $\omega_2$, a $P$ és a $Q$ pontban metszi egymást. Húzzunk a $P$ ponton át egy egyenest. Ez $\omega_1$-et még egy $A$, $\omega_2$-t még egy $B$ pontban metszi. Forgassuk az egyenest $P$ körül! Az $A$ és a $B$ pont körbejár, az $AB$ szakasz hossza és iránya is változik, a $QAB$ háromszög szögei azonban <em>egyáltalán nem változnak</em>. Próbáld ki!</p>
+
+<figure class="geo" data-bbox="-3.4,3.9,5.6,-2.8" data-hint="Húzd az A pontot az ω₁ körön! A felső két sor a QAB és a QO₁O₂ háromszög szögeit mutatja.">
+  <script type="text/geo">
+    const nofix = {fixed: true, highlight: false};
+    const f1 = (v) => v.toFixed(1).replace('.', ',');
+    const o1 = [0, 0], r1 = 2.3, o2 = [3.3, 0.5], r2 = 1.8;
+    const dd = Math.hypot(o2[0], o2[1]), aa = (r1 * r1 - r2 * r2 + dd * dd) / (2 * dd), hh = Math.sqrt(r1 * r1 - aa * aa);
+    const mx = aa * o2[0] / dd, my = aa * o2[1] / dd;
+    const qx = mx - hh * o2[1] / dd, qy = my + hh * o2[0] / dd, px = mx + hh * o2[1] / dd, py = my - hh * o2[0] / dd;
+    const w1 = b.create('circle', [o1, r1], {strokeColor: C.blue, strokeWidth: 2, ...nofix});
+    const w2 = b.create('circle', [o2, r2], {strokeColor: C.green, strokeWidth: 2, ...nofix});
+    b.create('text', [-2.25, -2.15, 'ω₁'], {color: C.blue, fontSize: 16, ...nofix});
+    b.create('text', [4.75, -1.25, 'ω₂'], {color: C.green, fontSize: 16, ...nofix});
+    const O1 = b.create('point', o1, {name: 'O₁', size: 2, color: C.orange, ...nofix, label: {offset: [-22, -10]}});
+    const O2 = b.create('point', o2, {name: 'O₂', size: 2, color: C.orange, ...nofix, label: {offset: [6, -12]}});
+    const P = b.create('point', [px, py], {name: 'P', size: 2.5, color: C.fg, ...nofix, label: {offset: [6, -12]}});
+    const Q = b.create('point', [qx, qy], {name: 'Q', size: 3, color: C.red, ...nofix, label: {offset: [-6, 14]}});
+    const A = b.create('glider', [-1.9, 1.3, w1], {name: 'A', size: 4});
+    const Bxy = () => {
+      const ux = A.X() - px, uy = A.Y() - py, n = Math.hypot(ux, uy) || 1;
+      const t = 2 * ((o2[0] - px) * ux + (o2[1] - py) * uy) / n;
+      return [px + t * ux / n, py + t * uy / n];
+    };
+    const B = b.create('point', [() => Bxy()[0], () => Bxy()[1]], {name: 'B', size: 3, color: C.green, ...nofix});
+    b.create('line', [A, P], {strokeColor: C.muted, strokeWidth: 1, ...nofix});
+    b.create('polygon', [Q, O1, O2], {fillColor: C.orange, fillOpacity: 0.25, ...nofix, borders: {strokeColor: C.orange, strokeWidth: 1.5, ...nofix}});
+    b.create('polygon', [Q, A, B], {fillColor: C.blue, fillOpacity: 0.2, ...nofix, borders: {strokeColor: C.blue, strokeWidth: 2, ...nofix}});
+    const xy = (p) => [p.X(), p.Y()];
+    const ang = (V, U, W) => {
+      const ux = U[0] - V[0], uy = U[1] - V[1], wx = W[0] - V[0], wy = W[1] - V[1];
+      const c = (ux * wx + uy * wy) / (Math.hypot(ux, uy) * Math.hypot(wx, wy));
+      return Math.acos(Math.max(-1, Math.min(1, c))) * 180 / Math.PI;
+    };
+    b.create('text', [-3.25, 3.55, () => '∠A, ∠B, ∠Q:  ' + f1(ang(xy(A), xy(Q), xy(B))) + '°,  ' + f1(ang(xy(B), xy(Q), xy(A))) + '°,  ' + f1(ang(xy(Q), xy(A), xy(B))) + '°'], {fontSize: 14, color: C.blue, ...nofix});
+    b.create('text', [-3.25, 3.0, () => '∠O₁, ∠O₂, ∠Q:  ' + f1(ang(o1, [qx, qy], o2)) + '°,  ' + f1(ang(o2, [qx, qy], o1)) + '°,  ' + f1(ang([qx, qy], o1, o2)) + '°'], {fontSize: 14, color: C.orange, ...nofix});
+  </script>
+  <figcaption>A $P$-n átmenő egyenes forgatásakor a $QAB$ háromszög (kék) szögei nem változnak, és rendre megegyeznek a $QO_1O_2$ háromszög (narancs) szögeivel: az $A$-nál lévő szög az $O_1$-nél lévővel, a $B$-nél lévő az $O_2$-nél lévővel.</figcaption>
+</figure>
+
+<p>A háromszög tehát mindig ugyanolyan alakú. Ez azt jelenti, hogy létezik egy $Q$ középpontú transzformáció – egy forgatás és egy nagyítás együtt –, amely minden $A$ pontot a hozzá tartozó $B$ pontba visz. Az ilyen transzformáció neve <strong>forgatva nyújtás</strong> (a nemzetközi irodalomban <em>spiral similarity</em>, spirál-hasonlóság).</p>
+<p>Ez a versenygeometria egyik leggyakoribb rejtett szerkezete. Ha egy feladatban két kör második metszéspontja szerepel, vagy két hasonló háromszög közös csúccsal, vagy négy egyenes, amelyek négy háromszöget alkotnak, akkor jó eséllyel egy forgatva nyújtás áll a háttérben. A középpontja sokszor egy <em>Miquel-pont</em>: egyetlen pont, amely négy körön is rajta van, és amelyből a feladat minden hasonlósága egyszerre látszik.</p>
+
+<h2>Amire építünk</h2>
+<ul>
+  <li>$\varrho(O,\,\alpha)$ az $O$ körüli $\alpha$ szögű forgatás, $H(O;\,\lambda)$ az $O$ középpontú, $\lambda$ arányú középpontos hasonlóság. A $g\circ f$ jelölés azt jelenti, hogy előbb $f$-et, utána $g$-t alkalmazzuk (lásd a <a href="../6/6-geometria-07.html">transzformációkról</a> és a <a href="../6/6-geometria-08.html">középpontos hasonlóságról</a> szóló versenyleckét).</li>
+  <li>A $w = \lambda(\cos\alpha + i\sin\alpha)$ számmal való szorzás a Gauss-számsíkon az origó körüli, $\alpha$ szögű, $\lambda$ arányú forgatva nyújtás (<a href="../5/5-szam-03.html">trigonometrikus alak</a>). A pontokat nagybetűvel, a komplex koordinátájukat a megfelelő kisbetűvel jelöljük: az $A$ pont koordinátája $a$.</li>
+  <li>A kerületi szögek tétele, a húrnégyszögek, valamint a pont körre vonatkozó előjeles hatványa: ha a $P$-n átmenő egyenes a $k$ kört $A$-ban és $B$-ben metszi, akkor $\vek{PA}\cdot\vek{PB} = p_k(P) = PO^2 - r^2$.</li>
+  <li>Az $X$, $Y$, $Z$ ponton átmenő kört $(XYZ)$ jelöli. A pozitív körüljárás az óramutató járásával ellentétes.</li>
+</ul>
+
+<h2>Eszköz: irányított szögek</h2>
+<p>A Miquel-pont gyakran a háromszögön kívül esik, a négy egyenes pedig sokféle sorrendben metszheti egymást. Közönséges szögekkel minden elrendezést külön kellene végiggondolni: ugyanaz a lépés egyszer „egyenlő szögeket”, máskor „kiegészítő szögeket” ad. Ezt kerüljük el az irányított szögekkel. (Itt minden szükséges állítást kimondunk és megindoklunk, más leckére nincs szükség. Ha már találkoztál velük a <a href="../6/6-geometria-06.html">Ptolemaiosz-tételről szóló leckében</a>, ez a rész ismétlés.)</p>
+
+<div class="box def" data-title="irányított szög">
+  <p>Az $e$ és $f$ egyenes <strong>irányított szöge</strong>, $\measuredangle(e,f)$, az a szög, amellyel $e$-t pozitív irányba el kell forgatni, hogy $f$-fel párhuzamos legyen. Egy egyenes $180^\circ$-os forgatás után önmagával párhuzamos, ezért az irányított szögeket <strong>mod $180^\circ$</strong> értjük: $-30^\circ$ és $150^\circ$ ugyanaz. Pontokra $\measuredangle ABC = \measuredangle(BA,\,BC)$, ahol $BA$ és $BC$ a pontokon átmenő <em>egyenest</em> jelöli.</p>
+</div>
+
+<div class="box lemma" data-title="számolási szabályok">
+  <ol>
+    <li>$\measuredangle(e,f) + \measuredangle(f,g) = \measuredangle(e,g)$ és $\measuredangle(f,e) = -\measuredangle(e,f)$.</li>
+    <li>$e\parallel f \iff \measuredangle(e,f) = 0^\circ$; $\ e\perp f \iff \measuredangle(e,f) = 90^\circ$.</li>
+    <li>$A$, $B$, $C$ pontosan akkor van egy egyenesen, ha $\measuredangle ABC = 0^\circ$. Egy egyenest bármely két pontjával megadhatunk: ha $X\ne B$ a $BC$ egyenesen van, akkor $\measuredangle ABX = \measuredangle ABC$.</li>
+    <li>Minden $ABC$ háromszögben $\measuredangle ABC + \measuredangle BCA + \measuredangle CAB = 0^\circ$.</li>
+    <li><strong>Komplex alakban:</strong> $\measuredangle(AB,\,CD) \equiv \arg\dfrac{d-c}{b-a} \pmod{180^\circ}$.</li>
+  </ol>
+</div>
+<div class="box proof">
+  <p>Az 1–3. szabály a definícióból következik. A 4. szabály: $\measuredangle(AB,BC) + \measuredangle(BC,CA) + \measuredangle(CA,AB) = \measuredangle(AB,AB) = 0^\circ$ az 1. szabály szerint. Az 5. szabály: az $AB$ egyenes irányát a $b-a$ szám adja meg. Ha $AB$-t $\varphi$ szöggel elforgatjuk, az iránya $(\cos\varphi + i\sin\varphi)(b-a)$ lesz. Ez pontosan akkor párhuzamos $CD$-vel, ha $d-c$ ennek valós számszorosa, vagyis ha $\arg\frac{d-c}{b-a}$ és $\varphi$ különbsége $180^\circ$ többszöröse.</p>
+</div>
+
+<p>A legfontosabb szabály a húrnégyszögekről szól: irányított szögekkel a kerületi szögek tétele és a húrnégyszög-tétel ugyanaz az állítás.</p>
+
+<div class="box thm" data-title="húrnégyszög irányított szögekkel">
+  <p>Ha $A$, $B$, $C$, $D$ négy különböző pont, és semelyik három nincs egy egyenesen, akkor
+  $$\begin{gathered}A, B, C, D \text{ egy körön van}\\ \iff \measuredangle ACB = \measuredangle ADB.\end{gathered}$$</p>
+</div>
+<div class="box proof">
+  <p>Legyen $\theta_1 = \angle ACB$ és $\theta_2 = \angle ADB$ a közönséges szög. Az $\measuredangle ACB$ irányított szög $+\theta_1$ vagy $-\theta_1$ aszerint, hogy a $C\to A\to B$ körüljárás pozitív vagy negatív. Ez azon múlik, hogy $C$ az $AB$ egyenes melyik oldalán van.</p>
+  <p><em>Ha $C$ és $D$ az $AB$ azonos oldalán van,</em> az előjelek azonosak, így az irányított szögek egyenlősége $\theta_1 = \theta_2$-t jelenti. A látókörív tétele szerint ez azzal ekvivalens, hogy $D$ az $(ABC)$ körnek a $C$ felőli ívén van. <em>Ha a két oldalon vannak,</em> az előjelek ellentétesek, így az egyenlőség $\theta_1 + \theta_2 = 180^\circ$-ot jelent. A húrnégyszög-tétel és megfordítása szerint ez azzal ekvivalens, hogy $D$ a kör másik ívén van.</p>
+</div>
+<p><strong>Határeset.</strong> Ha a $D$ pont „belecsúszik” az $A$ pontba, akkor a $DA$ egyenes helyére a kör $A$-beli érintője lép. Az érintő–húr szög tétele szerint ekkor is $\measuredangle(t_A,\,AB) = \measuredangle ACB$, ahol $t_A$ az érintő.</p>
+
+<p>A hasonlóságnál meg kell különböztetnünk, hogy a két háromszög azonos vagy ellentétes körüljárású. A forgatva nyújtás csak az előbbit hozza létre.</p>
+
+<div class="box def" data-title="egyenlő körüljárású hasonlóság">
+  <p>Az $ABC$ és az $A'B'C'$ háromszög <strong>egyenlő körüljárásúan hasonló</strong>, jelben $\triangle ABC\overset{+}{\sim}\triangle A'B'C'$, ha hasonlók az $A\leftrightarrow A'$, $B\leftrightarrow B'$, $C\leftrightarrow C'$ megfeleltetéssel, és a körüljárásuk is azonos.</p>
+</div>
+
+<div class="box lemma" data-title="három egyenértékű feltétel">
+  <p>A következő állítások ekvivalensek:</p>
+  <ol>
+    <li>$\triangle ABC\overset{+}{\sim}\triangle A'B'C'$;</li>
+    <li>$\dfrac{c-a}{b-a} = \dfrac{c'-a'}{b'-a'}$;</li>
+    <li>$\measuredangle BAC = \measuredangle B'A'C'$ és $\measuredangle ABC = \measuredangle A'B'C'$ (két csúcsnál egyenlők az irányított szögek).</li>
+  </ol>
+</div>
+<div class="box proof">
+  <p>A $\frac{c-a}{b-a}$ szám abszolút értéke $\frac{AC}{AB}$, argumentuma az a forgásszög, amellyel az $AB$ félegyenest az $AC$ félegyenesbe forgatjuk. Ennek abszolút értéke ($-180^\circ$ és $180^\circ$ között választva) a közönséges $\angle BAC$, előjele pedig a körüljárás.</p>
+  <p>(1)$\Rightarrow$(2): a két szám abszolút értéke ($AC/AB = A'C'/A'B'$) és argumentuma (azonos szög, azonos körüljárás) is megegyezik. (2)$\Rightarrow$(1): az $A$-nál és $A'$-nél lévő szög egyenlő, és a közrefogó oldalak aránya is ($AC : AB = A'C' : A'B'$). A hasonlóság alapesete szerint a háromszögek hasonlók, és az argumentum előjele szerint azonos körüljárásúak.</p>
+  <p>(1)$\Rightarrow$(3): egyenlő közönséges szögek azonos előjellel. (3)$\Rightarrow$(1): ha a körüljárások azonosak, akkor $\angle A = \angle A'$ és $\angle B = \angle B'$, tehát a háromszögek hasonlók. Ha ellentétesek volnának, akkor $\angle A \equiv -\angle A'$ (mod $180^\circ$), tehát $\angle A + \angle A' = 180^\circ$, és ugyanígy $\angle B + \angle B' = 180^\circ$. Összeadva $360^\circ$ jönne ki, pedig $\angle A + \angle B \lt 180^\circ$ és $\angle A' + \angle B' \lt 180^\circ$. Ez ellentmondás.</p>
+</div>
+
+<h2>A forgatva nyújtás</h2>
+
+<div class="box def" data-title="forgatva nyújtás">
+  <p>Legyen $O$ egy pont, $\lambda \gt 0$ valós szám és $\alpha$ egy forgásszög. Az $O$ <strong>középpontú, $\lambda$ arányú, $\alpha$ szögű forgatva nyújtás</strong>, $S(O;\,\lambda,\,\alpha)$, az $O$-t helyben hagyja, minden más $P$ ponthoz pedig azt a $P'$ pontot rendeli, amelyre
+  $$OP' = \lambda\cdot OP,$$
+  és az $OP'$ félegyenes az $OP$ félegyenesből $\alpha$ szögű elforgatással keletkezik. Másképp: $S(O;\,\lambda,\,\alpha) = H(O;\,\lambda)\circ\varrho(O,\,\alpha) = \varrho(O,\,\alpha)\circ H(O;\,\lambda)$.</p>
+  <p>Komplex számokkal: ha $w = \lambda(\cos\alpha + i\sin\alpha)$, akkor
+  $$p' - o = w\,(p - o).$$</p>
+</div>
+
+<p>Az origó középpontú esetet már ismerjük (a $w$-vel való szorzás). Az általános eset ebből eltolással adódik: a $p - o$ szám a $P$ pont koordinátája abban a koordináta-rendszerben, amelynek $O$ a kezdőpontja. Speciális esetek:</p>
+<ul>
+  <li>$\lambda = 1$: forgatás, $\varrho(O,\,\alpha)$;</li>
+  <li>$\alpha = 0^\circ$: középpontos hasonlóság, $H(O;\,\lambda)$; $\ \alpha = 180^\circ$: negatív arányú középpontos hasonlóság, $H(O;\,-\lambda)$ ($w = -\lambda$);</li>
+  <li>$\lambda = 1$, $\alpha = 0^\circ$: az identitás (ezt a továbbiakban kizárjuk).</li>
+</ul>
+<p>Minden forgatás és minden (pozitív vagy negatív arányú) középpontos hasonlóság tehát forgatva nyújtás.</p>
+
+<figure class="svg small">
+  <svg viewBox="0 -8 300 300" role="img" aria-label="Az O középpontú forgatva nyújtás az ABC háromszöget az A'B'C' háromszögbe viszi; az AOA' szög alfa, OA' = lambda-szor OA">
+    <polygon points="30,275 190,267 170.2,89.8" fill="var(--note-soft)" stroke="none"/>
+    <line x1="30" y1="275" x2="190" y2="267" stroke="var(--fg-muted)" stroke-width="1.3" stroke-dasharray="5 4"/>
+    <line x1="30" y1="275" x2="170.2" y2="89.8" stroke="var(--fg-muted)" stroke-width="1.3" stroke-dasharray="5 4"/>
+    <line x1="30" y1="275" x2="254" y2="255" stroke="var(--fg-muted)" stroke-width="1" stroke-dasharray="2 4"/>
+    <line x1="30" y1="275" x2="216.6" y2="7.5" stroke="var(--fg-muted)" stroke-width="1" stroke-dasharray="2 4"/>
+    <polygon points="190,267 254,255 206,215" fill="var(--def-soft)" stroke="var(--def)" stroke-width="2"/>
+    <polygon points="170.2,89.8 216.6,7.5 127.4,23.6" fill="var(--thm-soft)" stroke="var(--thm)" stroke-width="2"/>
+    <path d="M 84.9 272.3 A 55 55 0 0 0 63.2 231.2" fill="none" stroke="var(--warn)" stroke-width="2"/>
+    <g fill="currentColor">
+      <circle cx="30" cy="275" r="3.5"/><circle cx="190" cy="267" r="3"/><circle cx="254" cy="255" r="3"/><circle cx="206" cy="215" r="3"/>
+      <circle cx="170.2" cy="89.8" r="3"/><circle cx="216.6" cy="7.5" r="3"/><circle cx="127.4" cy="23.6" r="3"/>
+    </g>
+    <g font-size="16" fill="currentColor" font-style="italic">
+      <text x="12" y="282">O</text>
+      <text x="184" y="287">A</text><text x="260" y="268">B</text><text x="196" y="208">C</text>
+      <text x="178" y="98">A′</text><text x="224" y="16">B′</text><text x="106" y="24">C′</text>
+    </g>
+    <text x="90" y="246" font-size="17" fill="var(--warn)" font-style="italic">α</text>
+  </svg>
+  <figcaption>Az $S(O;\,\lambda,\,\alpha)$ forgatva nyújtás: $OA' = \lambda\cdot OA$, és az $OA$ félegyenest $\alpha$-val kell elforgatni, hogy $OA'$-be jusson. Ugyanez igaz $B$-re és $C$-re. A képháromszög egyenlő körüljárásúan hasonló az eredetihez, és az $OAA'$, $OBB'$, $OCC'$ háromszögek is mind egyenlő körüljárásúan hasonlók egymáshoz.</figcaption>
+</figure>
+
+<div class="box thm" data-title="a forgatva nyújtás alaptulajdonságai">
+  <p>Legyen $S = S(O;\,\lambda,\,\alpha)$ nem az identitás, és jelölje $X'$ az $X$ pont képét.</p>
+  <ol>
+    <li>Minden $P$, $Q$ pontra $P'Q' = \lambda\cdot PQ$, és minden háromszögre $\triangle ABC\overset{+}{\sim}\triangle A'B'C'$: $S$ körüljárástartó hasonlósági transzformáció.</li>
+    <li>Egyenes képe egyenes, kör képe kör, és minden $e$ egyenesre $\measuredangle(e,\,e') = \alpha$.</li>
+    <li>Minden $P\ne O$ pontra $\dfrac{p'-o}{p-o} = w$, vagyis az $OPP'$ háromszögek mind ugyanolyan alakúak: $O$-nál $\alpha$ szögük van, és $OP' : OP = \lambda$. Ha $\alpha \ne 0^\circ, 180^\circ$, akkor bármely $P, Q \ne O$ esetén $\triangle OPP'\overset{+}{\sim}\triangle OQQ'$.</li>
+    <li>$S$-nek egyetlen fixpontja van, az $O$.</li>
+  </ol>
+</div>
+<div class="box proof">
+  <p>A $p' - o = w(p-o)$ képletből $p' - q' = w(p - q)$, így $\abs{p'-q'} = \lambda\abs{p-q}$. Ugyanebből
+  $$\frac{c'-a'}{b'-a'} = \frac{w(c-a)}{w(b-a)} = \frac{c-a}{b-a},$$
+  tehát a lemma szerint $\triangle ABC\overset{+}{\sim}\triangle A'B'C'$. Ha $e$ a $P$-n átmenő, $u$ irányú egyenes, akkor pontjai $p + tu$ ($t$ valós), ezek képei $p' + t\,wu$: ez a $P'$-n átmenő, $wu$ irányú egyenes. Az 5. szabály szerint $\measuredangle(e,e') = \arg\frac{wu}{u} = \arg w = \alpha$. Egy $K$ középpontú, $r$ sugarú kör képe a $K'$ középpontú, $\lambda r$ sugarú kör, mert a távolságok $\lambda$-szorosukra változnak. A 3. pont a definíció átírása, a „$\overset{+}{\sim}$” a lemmából jön. Végül $p' = p$ azt jelenti, hogy $(w-1)(p-o) = 0$, és $w\ne 1$ miatt $p = o$.</p>
+</div>
+
+<p>A 3. tulajdonság a leggyakrabban használt: <strong>egy forgatva nyújtás minden pontot „ugyanolyan háromszöggel” visz át a képébe.</strong> Ha tehát két egyenlő körüljárásúan hasonló háromszögnek közös csúcsa van ($\triangle OPP'\overset{+}{\sim}\triangle OQQ'$), akkor az $O$ középpontú, $P\mapsto P'$ forgatva nyújtás $Q$-t $Q'$-be viszi.</p>
+
+<h2>Komplex alak: $z\mapsto az+b$</h2>
+
+<div class="box thm" data-title="a $z\mapsto az+b$ leképezések">
+  <p>Legyen $a\ne 0$ és $b$ komplex szám, $f(z) = az + b$.</p>
+  <ul>
+    <li>Ha $a = 1$, akkor $f$ a $b$ vektorral való eltolás.</li>
+    <li>Ha $a \ne 1$, akkor $f$ forgatva nyújtás: középpontja $z_0 = \dfrac{b}{1-a}$, aránya $\abs{a}$, szöge $\arg a$.</li>
+  </ul>
+  <p>Megfordítva, $S(O;\,\lambda,\,\alpha)$ képlete $z\mapsto wz + (1-w)\,o$, tehát minden forgatva nyújtás ilyen alakú.</p>
+</div>
+<div class="box proof">
+  <p>Ha $a\ne1$, akkor $z_0 = \frac{b}{1-a}$ kielégíti a $z_0 = az_0 + b$ egyenletet. Kivonva: $f(z) - z_0 = a(z - z_0)$, és ez éppen a $z_0$ középpontú, $a$ együtthatójú forgatva nyújtás. A megfordítás: $p' = o + w(p-o) = wp + (1-w)o$.</p>
+</div>
+
+<p>Két ilyen leképezés egymásutánja is ilyen: $a_2(a_1z + b_1) + b_2 = a_1a_2\,z + (a_2b_1 + b_2)$. Ebből azonnal kapjuk:</p>
+<div class="box cor" data-title="forgatva nyújtások kompozíciója">
+  <p>Az $S(O_1;\,\lambda_1,\,\alpha_1)$ és az $S(O_2;\,\lambda_2,\,\alpha_2)$ egymásutánja $\lambda_1\lambda_2$ arányú, $\alpha_1 + \alpha_2$ szögű forgatva nyújtás – kivéve, ha $\lambda_1\lambda_2 = 1$ és $\alpha_1 + \alpha_2$ a $360^\circ$ többszöröse, mert akkor eltolás. Ha tehát forgatásokat, eltolásokat és középpontos hasonlóságokat tetszőleges sorrendben egymás után végzünk, az eredmény mindig eltolás vagy forgatva nyújtás.</p>
+</div>
+<p>Ez egyszerre általánosítja a két forgatás és a két középpontos hasonlóság kompozíciójáról tanult tételt. A legfontosabb következmény azonban az, hogy egy forgatva nyújtást <em>két pontpár</em> egyértelműen meghatároz.</p>
+
+<div class="box thm" data-title="két szakasz, egy forgatva nyújtás">
+  <p>Legyen $A\ne B$ és $C\ne D$. Pontosan egy $z\mapsto pz+q$ alakú leképezés van, amely $A$-t $C$-be és $B$-t $D$-be viszi:
+  $$p = \frac{d-c}{b-a},\qquad q = c - pa.$$
+  Ez eltolás, ha $\vek{AB} = \vek{CD}$. Minden más esetben forgatva nyújtás: aránya $\frac{CD}{AB}$, szöge az $\vek{AB}$ és a $\vek{CD}$ vektor szöge, középpontja pedig
+  $$o = \frac{ad - bc}{a + d - b - c}.$$</p>
+</div>
+<div class="box proof">
+  <p>A $pa + q = c$, $pb + q = d$ feltételekből kivonással $p(b-a) = d - c$, tehát $p$ és utána $q$ egyértelmű, és ezek valóban megfelelnek. $p = 1$ pontosan akkor, ha $d - c = b - a$. Egyébként a középpont
+  $$\begin{aligned} o = \frac{q}{1-p} &= \frac{c(b-a) - (d-c)a}{(b-a)-(d-c)}\\ &= \frac{bc - ad}{b + c - a - d}, \end{aligned}$$
+  ami a számlálót és a nevezőt $-1$-gyel szorozva az állított alak.</p>
+</div>
+<p>Mivel minden forgatva nyújtás $z\mapsto pz+q$ alakú, a tétel azt is mondja, hogy <strong>két szakaszhoz (ha nem egyenlő vektorok) pontosan egy forgatva nyújtás tartozik, amely az elsőt a másodikba viszi, a végpontok adott megfeleltetésével.</strong> Ezt a pontot a továbbiakban röviden „az $AB\to CD$ forgatva nyújtás középpontjának” mondjuk. A sorrend számít: az $AB\to DC$ leképezés ($A\mapsto D$, $B\mapsto C$) egy másik forgatva nyújtás.</p>
+
+<div class="box note" data-title="a forgatva nyújtás őrzi az arányokat">
+  <p>A $z\mapsto pz+q$ leképezés felcserélhető a súlyozott átlagolással: ha $e = (1-t)a + td$ valós $t$-vel, akkor
+  $$pe + q = (1-t)(pa+q) + t(pd+q).$$
+  Tehát ha $S$ az $A$-t $B$-be és a $D$-t $C$-be viszi, akkor az $AD$ szakaszt $t : (1-t)$ arányban osztó pontot a $BC$ szakaszt ugyanilyen arányban osztó pontba viszi. Versenyfeladatokban az „$AE : ED = BF : FC$” típusú feltétel szinte mindig erre utal.</p>
+</div>
+
+<div class="box example" data-title="középpont számolással">
+  <p><strong>Feladat.</strong> Melyik forgatva nyújtás viszi az $A(0;\,0)$, $B(4;\,0)$ pontokat rendre az $A'(1;\,-1)$, $B'(5;\,3)$ pontokba?</p>
+  <p><strong>Megoldás.</strong> Itt $a = 0$, $b = 4$, $a' = 1-i$, $b' = 5+3i$. Az együttható
+  $$\begin{aligned}p = \frac{b'-a'}{b-a} &= \frac{4+4i}{4} = 1+i\\ &= \sqrt2\,(\cos 45^\circ + i\sin45^\circ),\end{aligned}$$
+  tehát az arány $\sqrt2$, a szög $45^\circ$. Ekkor $q = a' - p\,a = 1-i$, és a középpont
+  $$z_0 = \frac{q}{1-p} = \frac{1-i}{-i} = \frac{(1-i)\,i}{1} = 1+i.$$
+  A keresett leképezés tehát $S\big(O;\,\sqrt2,\,45^\circ\big)$, ahol $O(1;\,1)$.</p>
+  <p><strong>Ellenőrzés.</strong> $(1+i) + (1+i)\big(0 - (1+i)\big) = 1 + i - 2i = 1 - i$ valóban $a'$, és $(1+i) + (1+i)(3-i) = 1 + i + 4 + 2i = 5 + 3i$ valóban $b'$.</p>
+  <p><strong>Figyeljük meg:</strong> az $A\mapsto B$, $A'\mapsto B'$ forgatva nyújtás középpontja ugyanez az $O$ pont! Valóban, $\frac{b-o}{a-o} = \frac{3-i}{-1-i} = -1+2i$ és $\frac{b'-o}{a'-o} = \frac{4+2i}{-2i} = -1+2i$. Ennek aránya azonban $\abs{-1+2i} = \sqrt5$, a szöge kb. $116{,}6^\circ$: ez egy másik forgatva nyújtás, közös középponttal. Ezt a jelenséget hamarosan tételként is kimondjuk.</p>
+</div>
+
+<h2>A középpont szerkesztése</h2>
+<p>Versenyfeladatban ritkán számolunk koordinátákkal. A középpontot két körrel kapjuk meg, és ez a módszer egyben a szögszámolásos felismerés kulcsa is.</p>
+
+<div class="box thm" data-title="a középpont két kör metszéspontja">
+  <p>Az $S$ forgatva nyújtás vigye $A$-t $A'$-be és $B$-t $B'$-be, középpontja legyen $O$. Tegyük fel, hogy az $AB$ és az $A'B'$ egyenes különböző, egy $X$ pontban metszik egymást, és $X$ különbözik a négy ponttól. Ekkor
+  $$O \in (XAA') \quad\text{és}\quad O \in (XBB').$$
+  A két kör különböző. Ha két pontban metszik egymást, akkor $O$ a második (az $X$-től különböző) metszéspontjuk. Ha érintik egymást, akkor $O = X$.</p>
+</div>
+<div class="box proof">
+  <p>Az $AB$ és az $A'B'$ egyenes nem párhuzamos, ezért az alaptulajdonságok 2. pontja szerint $\alpha\ne 0^\circ, 180^\circ$, mert $\measuredangle(AB,\,A'B') = \alpha$.</p>
+  <p>Ha $O = X$, akkor $O$ nyilván mindkét körön rajta van. Legyen most $O\ne X$. Mivel $X$ mindkét egyenesen rajta van,
+  $$\measuredangle AXA' = \measuredangle(AB,\,A'B') = \alpha.$$
+  Másrészt az $OA$ félegyenest $\alpha$-val forgatva $OA'$-t kapjuk, így az egyeneseik irányított szöge is $\alpha$: $\measuredangle AOA' = \alpha$. A két irányított szög egyenlő. A húrnégyszög-tételhez ellenőrizzük, hogy a négy pont közül semelyik három nincs egy egyenesen. $O, A, A'$ nem kollineáris, mert $\alpha \ne 0^\circ, 180^\circ$. Ha $X, A, A'$ kollineáris volna, akkor $A'$ az $AB$ egyenesen is rajta volna, tehát $A' = X$, amit kizártunk. Ha $O$ az $AB$ egyenesen volna, akkor a képe, $O$, az $A'B'$ egyenesen is rajta volna, vagyis $O = X$; ugyanígy $O$ az $A'B'$-n sincs rajta. Tehát $O\in (XAA')$, és ugyanígy $O\in(XBB')$.</p>
+  <p>Ha a két kör egybeesne, akkor az $X$, $A$, $B$ egy egyenesen lévő, különböző pontok egy körön volnának, ez lehetetlen. Két különböző körnek legfeljebb két közös pontja van. Ha tehát a körök $X$-en kívül egy $Y$ pontban is metszik egymást, akkor $O\in\{X, Y\}$. Végül megmutatjuk, hogy $O = X$ esetén a körök érintik egymást. Ekkor $B$ az $OA$ egyenesen van, vagyis $b - o = t(a-o)$ valós $t$-vel. Így $b' - o = w(b-o) = t\,w(a-o) = t(a'-o)$. A $H(O;\,t)$ középpontos hasonlóság tehát az $OAA'$ háromszöget az $OBB'$-be viszi, és vele a két kört is egymásba. Egy olyan középpontos hasonlóság, amelynek középpontja mindkét körön rajta van, érintkező köröket köt össze. Így ha a körök metszik egymást, akkor $O\ne X$, tehát $O = Y$.</p>
+</div>
+
+<div class="box method" data-title="a középpont szerkesztése">
+  <ol>
+    <li>Metsszük el az $AB$ és az $A'B'$ egyenest: $X$.</li>
+    <li>Rajzoljuk meg az $(XAA')$ és az $(XBB')$ kört.</li>
+    <li>A második metszéspontjuk a középpont (érintkezés esetén maga $X$).</li>
+  </ol>
+  <p>Ha $AB\parallel A'B'$, akkor a leképezés középpontos hasonlóság (vagy eltolás), és a középpont az $AA'$ és a $BB'$ egyenes metszéspontja. Ha $X$ egybeesik a négy pont valamelyikével, használjuk a következő tétel „párosított” változatát: ugyanez a középpont az $AA'$ és a $BB'$ egyenes metszéspontjából is megszerkeszthető.</p>
+</div>
+
+<p>Ellenőrizzük az előző példán: $AB$ az $x$ tengely, $A'B'$ az $y = x - 2$ egyenes, így $X(2;\,0)$. Az $(XAA')$ kör középpontja $(1;\,0)$, sugara $1$. Az $(XBB')$ kör középpontja $(3;\,2)$, sugara $\sqrt5$. A két kör egyenletét kivonva $x + y = 2$ adódik, a metszéspontok $(2;\,0) = X$ és $(1;\,1) = O$. Egyezik a számolással.</p>
+
+<h2>A párosítási tulajdonság</h2>
+
+<div class="box thm" data-title="párosítási tulajdonság">
+  <p>Legyenek $A, B, C, D$ különböző pontok. Ha $O$ az $A\mapsto C$, $B\mapsto D$ forgatva nyújtás középpontja, akkor $O$ az $A\mapsto B$, $C\mapsto D$ forgatva nyújtás középpontja is. Röviden:
+  $$\begin{gathered}\triangle OAB\overset{+}{\sim}\triangle OCD\\ \iff \triangle OAC\overset{+}{\sim}\triangle OBD.\end{gathered}$$</p>
+</div>
+<div class="box proof">
+  <p>$O \ne A$, mert különben $C = S(A) = S(O) = O = A$ volna. Ugyanígy $O\ne B$. A feltétel szerint $c - o = w(a-o)$ és $d - o = w(b-o)$, tehát
+  $$\frac{c-o}{a-o} = \frac{d-o}{b-o}\ \iff\ \frac{b-o}{a-o} = \frac{d-o}{c-o}.$$
+  A jobb oldali egyenlőség közös értékét $w'$-vel jelölve az $O$ középpontú, $w'$ együtthatójú forgatva nyújtás $A$-t $B$-be, $C$-t $D$-be viszi. A háromszögekre vonatkozó alak a lemma (2) pontjából következik.</p>
+  <p><em>Szintetikusan:</em> $\triangle OAB\overset{+}{\sim}\triangle OCD$-ből $OA : OC = OB : OD$ és $\angle AOC = \angle BOD$ (mindkettő a forgatás szöge), ugyanazzal a körüljárással. A két oldal aránya és a közbezárt szög tehát az $OAC$ és az $OBD$ háromszögben megegyezik.</p>
+</div>
+
+<div class="box warn" data-title="közös középpont, de más arány és szög">
+  <p>A két forgatva nyújtás <em>nem ugyanaz</em>. Az elsőnek az aránya $\frac{OC}{OA} = \frac{CD}{AB}$, a másodiké $\frac{OB}{OA} = \frac{BD}{AC}$. A szögük is általában különböző. Csak a középpontjuk közös.</p>
+</div>
+
+<p>A két tételt együtt alkalmazva négy kör adódik. Az $AB\to CD$ forgatva nyújtás középpontja rajta van az $(XAC)$ és az $(XBD)$ körön, ahol $X = AB\cap CD$. A párosított $AC\to BD$ forgatva nyújtásé – ugyanez a pont – rajta van az $(YAB)$ és az $(YCD)$ körön, ahol $Y = AC\cap BD$. Ez a négy kör tehát egy ponton megy át!</p>
+
+<figure class="geo" data-bbox="-3.6,4.7,5.8,-4.5" data-hint="Húzd az A, B, C, D pontot! A négy kör mindig az O ponton megy át.">
+  <script type="text/geo">
+    const nofix = {fixed: true, highlight: false};
+    const f2 = (v) => v.toFixed(2).replace('.', ',');
+    const f1 = (v) => v.toFixed(1).replace('.', ',').replace('-', '−');
+    const A = b.create('point', [2.5, -3.2], {name: 'A', size: 4});
+    const B = b.create('point', [3.5, 2.8], {name: 'B', size: 4});
+    const Cc = b.create('point', [-2.5, -1.6], {name: 'C', size: 4, label: {offset: [-14, -10]}});
+    const D = b.create('point', [1, -0.4], {name: 'D', size: 4, label: {offset: [4, 12]}});
+    const ln = {strokeColor: C.muted, strokeWidth: 1, dash: 2, ...nofix};
+    const lAB = b.create('line', [A, B], ln), lCD = b.create('line', [Cc, D], ln);
+    const lAC = b.create('line', [A, Cc], ln), lBD = b.create('line', [B, D], ln);
+    b.create('segment', [A, B], {strokeColor: C.blue, strokeWidth: 3, ...nofix});
+    b.create('segment', [Cc, D], {strokeColor: C.red, strokeWidth: 3, ...nofix});
+    const X = b.create('intersection', [lAB, lCD, 0], {name: 'X', size: 2, color: C.teal, ...nofix, label: {offset: [6, 8]}});
+    const Y = b.create('intersection', [lAC, lBD, 0], {name: 'Y', size: 2, color: C.purple, ...nofix, label: {offset: [-6, -14]}});
+    const cz = (P) => [P.X(), P.Y()];
+    const ctr = () => {
+      const [a1, a2] = cz(A), [b1, b2] = cz(B), [c1, c2] = cz(Cc), [d1, d2] = cz(D);
+      const n1 = (a1 * d1 - a2 * d2) - (b1 * c1 - b2 * c2), n2 = (a1 * d2 + a2 * d1) - (b1 * c2 + b2 * c1);
+      const m1 = a1 + d1 - b1 - c1, m2 = a2 + d2 - b2 - c2, mm = m1 * m1 + m2 * m2;
+      return [(n1 * m1 + n2 * m2) / mm, (n2 * m1 - n1 * m2) / mm];
+    };
+    const O = b.create('point', [() => ctr()[0], () => ctr()[1]], {name: 'O', size: 4, color: C.green, ...nofix, label: {offset: [-16, 10]}});
+    const cc = (P, Q, R, col) => b.create('circumcircle', [P, Q, R], {strokeColor: col, strokeWidth: 1.3, ...nofix, center: {visible: false}});
+    cc(X, A, Cc, C.teal); cc(X, B, D, C.teal); cc(Y, A, B, C.purple); cc(Y, Cc, D, C.purple);
+    b.create('polygon', [O, A, B], {fillColor: C.blue, fillOpacity: 0.15, ...nofix, borders: {visible: false}});
+    b.create('polygon', [O, Cc, D], {fillColor: C.red, fillOpacity: 0.15, ...nofix, borders: {visible: false}});
+    const sp = (P, Q) => { // az O középpontú, P -> Q forgatva nyújtás aránya és szöge
+      const o = ctr(), u1 = P.X() - o[0], u2 = P.Y() - o[1], v1 = Q.X() - o[0], v2 = Q.Y() - o[1];
+      return [Math.hypot(v1, v2) / Math.hypot(u1, u2), Math.atan2(u1 * v2 - u2 * v1, u1 * v1 + u2 * v2) * 180 / Math.PI];
+    };
+    b.create('text', [-3.45, 4.3, () => { const s = sp(A, Cc); return 'A→C, B→D:  λ = ' + f2(s[0]) + ',  α = ' + f1(s[1]) + '°'; }], {fontSize: 14, color: C.teal, ...nofix});
+    b.create('text', [-3.45, 3.75, () => { const s = sp(A, B); return 'A→B, C→D:  λ = ' + f2(s[0]) + ',  α = ' + f1(s[1]) + '°'; }], {fontSize: 14, color: C.purple, ...nofix});
+  </script>
+  <figcaption>Az $O$ pont az $A\mapsto C$, $B\mapsto D$ forgatva nyújtás középpontja (a kék és a piros háromszög egyenlő körüljárásúan hasonló). A türkiz körök az $X = AB\cap CD$ ponton, a lila körök az $Y = AC\cap BD$ ponton mennek át. Mind a négy kör átmegy $O$-n. A két forgatva nyújtás aránya és szöge különbözik, a középpontjuk közös.</figcaption>
+</figure>
+
+<h2>Két metsző kör: a rejtett forgatva nyújtás</h2>
+<p>Most már megmagyarázhatjuk a bevezető jelenséget. A középpont-szerkesztés tételét „visszafelé olvasva” kapjuk a forgatva nyújtások leggyakoribb megjelenési formáját.</p>
+
+<div class="box thm" data-title="két metsző kör">
+  <p>Az $O_1$ középpontú $\omega_1$ és az $O_2$ középpontú $\omega_2$ kör a különböző $P$ és $Q$ pontban metszi egymást. Legyen $S$ az a $Q$ középpontú forgatva nyújtás, amely $O_1$-et $O_2$-be viszi. Ekkor</p>
+  <ol>
+    <li>$S(\omega_1) = \omega_2$;</li>
+    <li>ha egy $P$-n átmenő, $PQ$-tól különböző egyenes $\omega_1$-et még $A$-ban, $\omega_2$-t még $B$-ben metszi, akkor $S(A) = B$, vagyis $\triangle QAB\overset{+}{\sim}\triangle QO_1O_2$.</li>
+  </ol>
+  <p>(Ha az egyenes $\omega_1$-et $P$-ben érinti, akkor $A = P$.)</p>
+</div>
+<div class="box proof">
+  <p>1. $S$ aránya $\frac{QO_2}{QO_1} = \frac{r_2}{r_1}$, így $\omega_1$ képe az $O_2$ középpontú, $r_1\cdot\frac{r_2}{r_1} = r_2$ sugarú kör, azaz $\omega_2$.</p>
+  <p>2. Vegyünk két ilyen egyenest: az egyik $\omega_1$-et $A_1$-ben, $\omega_2$-t $B_1$-ben, a másik $A_2$-ben és $B_2$-ben metszi. Az $A_1, A_2 \ne P, Q$ pontok $\omega_1$-en vannak, és $A_1, P, B_1$ egy egyenesen van, ezért a húrnégyszög-tétel szerint
+  $$\measuredangle QA_1B_1 = \measuredangle QA_1P = \measuredangle QA_2P = \measuredangle QA_2B_2.$$
+  Ugyanígy $\omega_2$-n $\measuredangle QB_1A_1 = \measuredangle QB_2A_2$. A $QA_iB_i$ háromszögek valódi háromszögek, mert ha $Q$ az $A_iB_i$ egyenesen volna, az egyenes a $PQ$ volna. A lemma (3) pontja szerint $\triangle QA_1B_1\overset{+}{\sim}\triangle QA_2B_2$, azaz a $w = \frac{b-q}{a-q}$ hányados minden ilyen egyenesre ugyanaz.</p>
+  <p>Legyen $T$ a $z \mapsto q + w(z-q)$ forgatva nyújtás. Az előzőek szerint $T$ az $\omega_1$ végtelen sok pontját $\omega_2$-be viszi. $T(\omega_1)$ egy kör, amelynek végtelen sok közös pontja van $\omega_2$-vel, ezért $T(\omega_1) = \omega_2$, és így $T(O_1) = O_2$. A $Q$ középpontú, $O_1\mapsto O_2$ forgatva nyújtás egyértelmű, tehát $T = S$. Az érintő esetében az érintő–húr szög tétele ugyanezt a szögegyenlőséget adja.</p>
+</div>
+
+<p>Ezzel a bevezető ábra rejtélye megoldódott: $\triangle QAB\overset{+}{\sim}\triangle QO_1O_2$ minden $P$-n átmenő egyenesre. Egy szép következmény: $AB = \frac{QA}{QO_1}\cdot O_1O_2 = \frac{QA}{r_1}\cdot O_1O_2$. Ez akkor a legnagyobb, ha $QA$ az $\omega_1$ átmérője, és ekkor $AB = 2\,O_1O_2$. Ez egy klasszikus szélsőérték-feladat megoldása.</p>
+
+<div class="box method" data-title="a tétel három olvasata">
+  <p>Ha $\omega_1$ és $\omega_2$ a $P$-ben és $Q$-ban metszi egymást, és $A, A^*\in\omega_1$, $B, B^*\in\omega_2$ úgy, hogy $A, P, B$ és $A^*, P, B^*$ egy-egy egyenesen van, akkor a $Q$ pont egyszerre</p>
+  <ul>
+    <li>az $\omega_1\to\omega_2$ forgatva nyújtás középpontja ($A\mapsto B$, $A^*\mapsto B^*$, $O_1\mapsto O_2$);</li>
+    <li>a párosítás miatt az $AA^*\to BB^*$ forgatva nyújtásé is ($A\mapsto A^*$, $B\mapsto B^*$);</li>
+    <li>és a középpont-szerkesztés tétele szerint az $(PAA^*) = \omega_1$ és $(PBB^*) = \omega_2$ körök második metszéspontja.</li>
+  </ul>
+  <p>Ha tehát egy feladatban két kör második metszéspontja és egy-egy rajtuk átmenő egyenes szerepel, kérdezzük meg: melyik szakaszt melyikbe viszi ez a forgatva nyújtás?</p>
+</div>
+
+<h2>Miquel tétele háromszögre</h2>
+
+<div class="box thm" data-title="Miquel-tétel">
+  <p>Legyenek a $D$, $E$, $F$ pontok az $ABC$ háromszög $BC$, $CA$, $AB$ oldalegyenesein, a csúcsoktól különbözők. Ekkor az $(AEF)$, $(BFD)$ és $(CDE)$ kör egy közös ponton megy át. Ez a $D$, $E$, $F$ pontok <strong>Miquel-pontja</strong>.</p>
+</div>
+<div class="box proof">
+  <p>Legyen $M$ az $(AEF)$ és a $(BFD)$ kör második metszéspontja (érintés esetén $M = F$). $M$ egyik csúcs sem lehet: például $B\in(AEF)$ esetén az $AB$ egyenes a kört három különböző pontban ($A$, $F$, $B$) metszené. Ugyanígy $A\notin(BFD)$ és $C\notin(AEF)$. Ha $M = D$ vagy $M = E$, akkor $M$ nyilván rajta van a $(CDE)$ körön. Tegyük fel tehát, hogy $M \ne D, E$, és egyelőre azt is, hogy $M\ne F$. (Ha $M = F$, a két kör $F$-ben érinti egymást, és a (b)–(d) lépésben az $MF$ egyenes helyére a közös érintő lép, az érintő–húr szög tétele szerint.) Irányított szögekkel, a 3. szabályt (az egyenesek pontjai felcserélhetők) és a húrnégyszög-tételt váltakozva alkalmazva:
+  $$\begin{aligned}
+  \measuredangle MDC &= \measuredangle MDB &&\text{(a)}\\
+  &= \measuredangle MFB &&\text{(b)}\\
+  &= \measuredangle MFA &&\text{(c)}\\
+  &= \measuredangle MEA &&\text{(d)}\\
+  &= \measuredangle MEC &&\text{(e)}
+  \end{aligned}$$
+  Indoklás: (a) $B$, $D$, $C$ egy egyenesen van; (b) $M$, $B$, $D$, $F$ egy körön van; (c) $A$, $F$, $B$ egy egyenesen van; (d) $M$, $A$, $F$, $E$ egy körön van; (e) $A$, $E$, $C$ egy egyenesen van. Tehát $\measuredangle MDC = \measuredangle MEC$.</p>
+  <p>A húrnégyszög-tételhez még ellenőrizzük, hogy az $M$, $D$, $E$, $C$ pontok közül semelyik három nincs egy egyenesen. $D$, $E$, $C$ nem kollineáris, mert $E$ nincs a $BC$ egyenesen. Ha $M$ a $BC$ egyenesen volna, akkor $\measuredangle MDC = 0^\circ$, így $\measuredangle MEC = 0^\circ$, tehát $M$ a $CA$ egyenesen is rajta volna, azaz $M = C$, amit kizártunk; ugyanígy $M$ a $CA$ egyenesen sincs. Végül ha $M$, $D$, $E$ egy $\ell$ egyenesen volna, akkor a lánc $\measuredangle(\ell,\,BC) = \measuredangle(\ell,\,CA)$-t adná, vagyis $BC\parallel CA$ volna, ellentmondás. A húrnégyszög-tétel szerint tehát $M$, $D$, $E$, $C$ egy körön van.</p>
+</div>
+
+<p>A bizonyítás egyetlen ábrát sem használt. Akkor is érvényes, ha a pontok az oldalak meghosszabbításán vannak, vagy ha $M$ a háromszögön kívül esik. Közönséges szögekkel legalább három esetet kellene megkülönböztetni. A bizonyítás láncából egy fontos következmény is kiolvasható:</p>
+
+<div class="box cor" data-title="egyenlő Miquel-szögek">
+  <p>Az $M$ Miquel-pontra $\measuredangle(MD,\,BC) = \measuredangle(ME,\,CA) = \measuredangle(MF,\,AB)$. Az $M$-et a $D$, $E$, $F$ pontokkal összekötő egyenesek tehát ugyanakkora szöget zárnak be a megfelelő oldalegyenessel.</p>
+</div>
+
+<figure class="geo" data-bbox="-4,4.75,5,-3.4" data-hint="Húzd a D, E, F pontot az oldalegyeneseken (akár a háromszögön kívülre is), vagy a csúcsokat!">
+  <script type="text/geo">
+    const nofix = {fixed: true, highlight: false};
+    const f1 = (v) => v.toFixed(1).replace('.', ',');
+    const A = b.create('point', [-0.5, 3], {name: 'A', size: 4, label: {offset: [-6, 12]}});
+    const B = b.create('point', [-3, -1.5], {name: 'B', size: 4, label: {offset: [-14, -8]}});
+    const Cc = b.create('point', [3.5, -1.5], {name: 'C', size: 4, label: {offset: [6, -8]}});
+    const ln = {strokeColor: C.muted, strokeWidth: 1, ...nofix};
+    const lBC = b.create('line', [B, Cc], ln), lCA = b.create('line', [Cc, A], ln), lAB = b.create('line', [A, B], ln);
+    b.create('polygon', [A, B, Cc], {fillColor: C.gray, fillOpacity: 0.12, ...nofix, borders: {strokeColor: C.fg, strokeWidth: 2, ...nofix}});
+    const g = {size: 3.5, color: C.purple, label: {strokeColor: C.purple}};
+    const D = b.create('glider', [0.58, -1.5, lBC], {name: 'D', ...g, label: {offset: [2, -14], strokeColor: C.purple}});
+    const E = b.create('glider', [1.7, 0.52, lCA], {name: 'E', ...g, label: {offset: [8, 4], strokeColor: C.purple}});
+    const F = b.create('glider', [-1.5, 1.2, lAB], {name: 'F', ...g, label: {offset: [-16, 6], strokeColor: C.purple}});
+    const k1 = b.create('circumcircle', [A, E, F], {strokeColor: C.blue, strokeWidth: 1.5, ...nofix, center: {visible: false}});
+    const k2 = b.create('circumcircle', [B, F, D], {strokeColor: C.green, strokeWidth: 1.5, ...nofix, center: {visible: false}});
+    b.create('circumcircle', [Cc, D, E], {strokeColor: C.orange, strokeWidth: 1.5, ...nofix, center: {visible: false}});
+    b.create('circumcircle', [A, B, Cc], {strokeColor: C.gray, strokeWidth: 1, dash: 3, ...nofix, center: {visible: false}});
+    const mxy = () => { // F tükörképe a két középpont egyenesére
+      const ux = k1.center.X(), uy = k1.center.Y(), dx = k2.center.X() - ux, dy = k2.center.Y() - uy;
+      const t = ((F.X() - ux) * dx + (F.Y() - uy) * dy) / (dx * dx + dy * dy);
+      return [2 * (ux + t * dx) - F.X(), 2 * (uy + t * dy) - F.Y()];
+    };
+    const M = b.create('point', [() => mxy()[0], () => mxy()[1]], {name: 'M', size: 4, color: C.red, ...nofix, label: {offset: [6, 8], strokeColor: C.red}});
+    const sg = {strokeColor: C.red, strokeWidth: 1.2, dash: 1, ...nofix};
+    b.create('segment', [M, D], sg); b.create('segment', [M, E], sg); b.create('segment', [M, F], sg);
+    const la = (P, Q, R, S) => { // a PQ és az RS egyenes hajlásszöge (0 és 90 fok között)
+      const ux = Q.X() - P.X(), uy = Q.Y() - P.Y(), vx = S.X() - R.X(), vy = S.Y() - R.Y();
+      return Math.acos(Math.min(1, Math.abs(ux * vx + uy * vy) / (Math.hypot(ux, uy) * Math.hypot(vx, vy)))) * 180 / Math.PI;
+    };
+    b.create('text', [-3.85, 4.4, () => 'hajlásszögek: ' + f1(la(M, D, B, Cc)) + '°, ' + f1(la(M, E, Cc, A)) + '°, ' + f1(la(M, F, A, B)) + '°'], {fontSize: 14, color: C.red, cssStyle: 'background: var(--bg-elev); padding: 0 4px; border-radius: 3px;', ...nofix});
+  </script>
+  <figcaption>Miquel tétele: a kék, a zöld és a narancs kör mindig egy ponton, $M$-en megy át. A felső sor az $MD$, $ME$, $MF$ egyenesnek a $BC$, $CA$, $AB$ oldalegyenessel bezárt hajlásszögét mutatja: a három szög egyenlő. Próbáld meg a $D$, $E$, $F$ pontot egy egyenesbe állítani: ekkor $M$ a szaggatott körülírt körre kerül (lásd a következő tételt).</figcaption>
+</figure>
+
+<h2>A teljes négyoldal és Miquel-pontja</h2>
+
+<div class="box def" data-title="teljes négyoldal">
+  <p>Négy egyenes <strong>általános helyzetű</strong>, ha semelyik kettő nem párhuzamos, és semelyik három nem megy át egy ponton. Négy ilyen egyenes alkotja a <strong>teljes négyoldalt</strong>. Ennek $6$ csúcsa van (a páronkénti metszéspontok). Bármely három egyenese egy háromszöget határoz meg, így a teljes négyoldalban $4$ háromszög van.</p>
+</div>
+
+<div class="box thm" data-title="Miquel-tétel teljes négyoldalra">
+  <p>Egy teljes négyoldal négy háromszögének körülírt köre egy közös ponton megy át. Ez a teljes négyoldal <strong>Miquel-pontja</strong>.</p>
+</div>
+<div class="box proof">
+  <p>Legyenek az egyenesek $\ell_1, \ell_2, \ell_3, \ell_4$. Az első három az $ABC$ háromszöget alkotja: $A = \ell_2\cap\ell_3$, $B = \ell_3\cap\ell_1$, $C = \ell_1\cap\ell_2$. A negyedik egyenes az oldalegyeneseket a $D = \ell_4\cap\ell_1$, $E = \ell_4\cap\ell_2$, $F = \ell_4\cap\ell_3$ pontban metszi. Ezek különböznek a csúcsoktól, mert semelyik három egyenes nem megy át egy ponton. Miquel tétele szerint az $(AEF)$, $(BFD)$ és $(CDE)$ kör egy $M$ ponton megy át. Ezek éppen a $\{\ell_2, \ell_3, \ell_4\}$, $\{\ell_3, \ell_1, \ell_4\}$ és $\{\ell_1, \ell_2, \ell_4\}$ egyenesek háromszögeinek körülírt körei.</p>
+  <p>Hátravan a negyedik, az $(ABC)$ kör. Most használjuk ki, hogy $D$, $E$, $F$ egy egyenesen van:
+  $$\begin{aligned}
+  \measuredangle MBC &= \measuredangle MBD &&\text{(a)}\\
+  &= \measuredangle MFD &&\text{(b)}\\
+  &= \measuredangle MFE &&\text{(c)}\\
+  &= \measuredangle MAE &&\text{(d)}\\
+  &= \measuredangle MAC &&\text{(e)}
+  \end{aligned}$$
+  Indoklás: (a) $B$, $D$, $C$ egy egyenesen van; (b) $M$, $B$, $D$, $F$ egy körön van; (c) $D$, $E$, $F$ egy egyenesen van; (d) $M$, $A$, $F$, $E$ egy körön van; (e) $A$, $E$, $C$ egy egyenesen van. Tehát $\measuredangle MBC = \measuredangle MAC$, így $M$, $A$, $B$, $C$ egy körön van.</p>
+</div>
+<p>Közben azt is beláttuk, hogy ha $D$, $E$, $F$ egy egyenesen van, akkor Miquel-pontjuk a körülírt körön van. (A gondolatmenet meg is fordítható, ezt mutatja az előző ábra szaggatott köre.)</p>
+
+<p>A legfontosabb azonban az, hogy a Miquel-pont egyben egy forgatva nyújtás középpontja is. A következő tételben a teljes négyoldalt egy $ABCD$ négyszög oldalegyenesei alkotják.</p>
+
+<div class="box thm" data-title="a Miquel-pont mint a forgatva nyújtás középpontja">
+  <p>Legyen $ABCD$ négy pont, amelyek közül semelyik három nincs egy egyenesen. Az $AB$ és a $CD$ egyenes az $E$, az $AD$ és a $BC$ egyenes az $F$ pontban messe egymást. Legyen $M$ az $AB$, $BC$, $CD$, $DA$ egyenesek teljes négyoldalának Miquel-pontja, amely rajta van az
+  $$(EAD),\quad (EBC),\quad (FAB),\quad (FCD)$$
+  körökön. Ekkor $M$ az $A\mapsto B$, $D\mapsto C$ forgatva nyújtás középpontja, és a párosítás miatt az $A\mapsto D$, $B\mapsto C$ forgatva nyújtásé is. Megfordítva: az $AB\to DC$ forgatva nyújtás középpontja mindig a Miquel-pont.</p>
+</div>
+<div class="box proof">
+  <p>$M\ne E$, mert $E$ nincs rajta az $(FAB)$ körön: az $AB$ egyenes ezt a kört csak $A$-ban és $B$-ben metszi, $E$ pedig mindkettőtől különbözik (például $E = A$ esetén $A$, $C$, $D$ egy egyenesen volna). Tehát az $(EAD)$ és az $(EBC)$ kör két különböző pontban, $E$-ben és $M$-ben metszi egymást. Az $E$-n átmenő $AB$ egyenes az első kört $A$-ban, a másodikat $B$-ben metszi, az $E$-n átmenő $DC$ egyenes pedig $D$-ben, illetve $C$-ben. A két metsző kör tétele szerint az $M$ középpontú, $(EAD)\to(EBC)$ forgatva nyújtás $A$-t $B$-be és $D$-t $C$-be viszi. A párosítás adja a másik állítást, az egyértelműség pedig a megfordítást.</p>
+</div>
+
+<h2>A teljes négyszög Miquel-pontjai</h2>
+<p>Most induljunk ki négy <em>pontból</em>. Négy pont, amelyek közül semelyik három nincs egy egyenesen, <strong>teljes négyszöget</strong> alkot. Ennek $6$ oldalegyenese van, amelyek három szemközti párba rendeződnek:
+$$\{AB,\,CD\},\qquad \{AC,\,BD\},\qquad \{AD,\,BC\}.$$
+Két párt megtartva (és a harmadikat elhagyva) egy teljes négyoldalt kapunk, ha a négy egyenes általános helyzetű. A teljes négyszöghöz tehát legfeljebb <em>három</em> Miquel-pont tartozik. Az előző két tétel szerint ezek éppen a négy pont közötti „szakaszt szakaszba” forgatva nyújtások középpontjai:</p>
+
+<table class="compact">
+  <thead><tr><th>megtartott egyenesek</th><th>a Miquel-pont középpontja ezeknek</th></tr></thead>
+  <tbody>
+    <tr><td>$AB,\ CD,\ AD,\ BC$</td><td>$A\mapsto B,\ D\mapsto C$ és $A\mapsto D,\ B\mapsto C$</td></tr>
+    <tr><td>$AB,\ CD,\ AC,\ BD$</td><td>$A\mapsto C,\ B\mapsto D$ és $A\mapsto B,\ C\mapsto D$</td></tr>
+    <tr><td>$AC,\ BD,\ AD,\ BC$</td><td>$A\mapsto C,\ D\mapsto B$ és $A\mapsto D,\ C\mapsto B$</td></tr>
+  </tbody>
+</table>
+<p>Ha $A$ képét rögzítjük ($B$, $C$ vagy $D$), és eldöntjük, hogy a maradék két pont közül melyik melyikbe megy, $3\cdot 2 = 6$ forgatva nyújtást kapunk. A párosítás ezeket párokba rendezi, és a három pár három középpontja a három Miquel-pont. (A párosítási tulajdonságnál látott ábra a második sor esete.)</p>
+
+<p>Különösen szép a helyzet, ha a négy pont egy körön van. Ezt a tételt sokszor használjuk.</p>
+
+<div class="box thm" data-title="húrnégyszög Miquel-pontja">
+  <p>Az $A$, $B$, $C$, $D$ különböző pontok egy $O$ középpontú, $r$ sugarú $\Gamma$ körön vannak. Az $AB$ és $CD$ egyenes az $E$, az $AD$ és $BC$ egyenes az $F$ pontban metszi egymást. $M$ az $AB$, $BC$, $CD$, $DA$ egyenesek Miquel-pontja. A $\Gamma$-ra vonatkozó hatványt $p_\Gamma$ jelöli. Ekkor</p>
+  <ol>
+    <li>$E$, $M$, $F$ egy egyenesen van;</li>
+    <li>$\vek{EM}\cdot\vek{EF} = p_\Gamma(E)$ és $\vek{FM}\cdot\vek{FE} = p_\Gamma(F)$, következésképpen
+    $$EF^2 = p_\Gamma(E) + p_\Gamma(F);$$</li>
+    <li>ha $M\ne O$, akkor $OM\perp EF$. Ha $ABCD$ konvex négyszög, akkor $M$ az $EF$ szakasz belső pontja, és $M\ne O$.</li>
+  </ol>
+</div>
+<div class="box proof">
+  <p><strong>1.</strong> Az előző bizonyításhoz hasonlóan $M \notin\{A, B, C, D, E, F\}$. Az $(EBCM)$ és az $(FABM)$ körön:
+  $$\begin{aligned}
+  \measuredangle EMB &= \measuredangle ECB = \measuredangle DCB,\\
+  \measuredangle BMF &= \measuredangle BAF = \measuredangle BAD.
+  \end{aligned}$$
+  A $\Gamma$ körön $\measuredangle DCB = \measuredangle DAB = -\measuredangle BAD$ (a $DB$ húrt $C$-ből és $A$-ból nézzük). Összeadva $\measuredangle EMF = \measuredangle EMB + \measuredangle BMF = 0^\circ$, tehát $E$, $M$, $F$ egy egyenesen van.</p>
+  <p><strong>2.</strong> Az $E$ pont rajta van a $CD$ egyenesen és az $FM$ egyenesen. Írjuk fel a hatványát az $(FCDM)$ körre mindkét szelő mentén: $\vek{EC}\cdot\vek{ED} = \vek{EM}\cdot\vek{EF}$. A bal oldal $E$ hatványa $\Gamma$-ra is, hiszen $C, D\in\Gamma$. Tehát $\vek{EM}\cdot\vek{EF} = p_\Gamma(E)$. Ugyanígy $F$ hatványa az $(EBCM)$ körre: $\vek{FB}\cdot\vek{FC} = \vek{FM}\cdot\vek{FE} = p_\Gamma(F)$. Összeadva:
+  $$\begin{aligned}
+  &p_\Gamma(E) + p_\Gamma(F)\\
+  &= \vek{EF}\cdot\left(\vek{EM} - \vek{FM}\right)\\
+  &= \vek{EF}\cdot\left(\vek{EM} + \vek{MF}\right) = EF^2.
+  \end{aligned}$$</p>
+  <p><strong>3.</strong> Kivonva a két egyenlőséget:
+  $$\begin{aligned}
+  OE^2 - OF^2 &= p_\Gamma(E) - p_\Gamma(F)\\
+  &= \vek{EF}\cdot\left(\vek{EM} + \vek{FM}\right).
+  \end{aligned}$$
+  Másrészt $ME^2 - MF^2 = \left(\vek{ME} - \vek{MF}\right)\cdot\left(\vek{ME} + \vek{MF}\right) = \vek{FE}\cdot\left(\vek{ME} + \vek{MF}\right)$, ami ugyanez. Tehát $OE^2 - OF^2 = ME^2 - MF^2$. Az $O$-ból mért $\mathbf e$, $\mathbf f$, $\mathbf m$ helyvektorokkal
+  $$\begin{aligned}
+  &OE^2 - OF^2 - ME^2 + MF^2\\
+  &= \mathbf e^2 - \mathbf f^2 - (\mathbf e - \mathbf m)^2 + (\mathbf f - \mathbf m)^2\\
+  &= 2\,\mathbf m\cdot(\mathbf e - \mathbf f) = 2\,\vek{OM}\cdot\vek{FE},
+  \end{aligned}$$
+  ami tehát $0$: ha $M\ne O$, akkor $OM\perp EF$.</p>
+  <p><em>A konvex eset.</em> Konvex húrnégyszögben az $AB$ és a $CD$ oldal nem metszi egymást, ezért az egyeneseik metszéspontja a körön kívül van. (Egy egyenesnek a körlapba eső része éppen a húr, így egy belső közös pont mindkét oldalon rajta volna.) Tehát $p_\Gamma(E)\gt0$, és ugyanígy $p_\Gamma(F)\gt 0$. Így $\vek{EM}\cdot\vek{EF}\gt0$ és $\vek{FM}\cdot\vek{FE}\gt 0$: $M$ az $E$-ből nézve $F$ felé, az $F$-ből nézve $E$ felé esik, vagyis az $EF$ szakasz belsejében van. Ha $M = O$ volna, akkor $p_\Gamma(E) = OE\cdot EF$, azaz $OE^2 - r^2 = OE\,(OE + OF)$, amiből $-r^2 = OE\cdot OF$, ellentmondás.</p>
+</div>
+
+<figure class="geo" data-bbox="-4.6,4.4,3.8,-4.3" data-hint="Húzd az A, B, C, D pontot a körön! Az EF² és az E, F pont Γ-ra vonatkozó hatványának összege mindig egyenlő, OM merőleges EF-re.">
+  <script type="text/geo">
+    const nofix = {fixed: true, highlight: false};
+    const f2 = (v) => v.toFixed(2).replace('.', ',');
+    const deg = Math.PI / 180, r = 2;
+    const G = b.create('circle', [[0, 0], r], {strokeColor: C.fg, strokeWidth: 2, ...nofix});
+    const O = b.create('point', [0, 0], {name: 'O', size: 2.5, color: C.fg, ...nofix, label: {offset: [6, -10]}});
+    const gp = (t, s, off) => b.create('glider', [r * Math.cos(t * deg), r * Math.sin(t * deg), G], {name: s, size: 4, label: {offset: off}});
+    const A = gp(105, 'A', [-2, 12]), B = gp(140, 'B', [-14, 8]), Cc = gp(200, 'C', [-14, -10]), D = gp(305, 'D', [6, -10]);
+    const ln = {strokeColor: C.muted, strokeWidth: 1, ...nofix};
+    const lAB = b.create('line', [A, B], ln), lCD = b.create('line', [Cc, D], ln), lAD = b.create('line', [A, D], ln), lBC = b.create('line', [B, Cc], ln);
+    b.create('polygon', [A, B, Cc, D], {fillColor: C.blue, fillOpacity: 0.12, ...nofix, borders: {strokeColor: C.blue, strokeWidth: 1.5, ...nofix}});
+    const E = b.create('intersection', [lAB, lCD, 0], {name: 'E', size: 3, color: C.purple, ...nofix, label: {offset: [-16, -6]}});
+    const F = b.create('intersection', [lAD, lBC, 0], {name: 'F', size: 3, color: C.purple, ...nofix, label: {offset: [-16, 4]}});
+    const cs = {strokeWidth: 1, ...nofix, center: {visible: false}};
+    const k1 = b.create('circumcircle', [E, B, Cc], {strokeColor: C.teal, ...cs});
+    const k2 = b.create('circumcircle', [F, A, B], {strokeColor: C.orange, ...cs});
+    b.create('circumcircle', [E, A, D], {strokeColor: C.teal, dash: 2, ...cs});
+    b.create('circumcircle', [F, Cc, D], {strokeColor: C.orange, dash: 2, ...cs});
+    const mxy = () => {
+      const ux = k1.center.X(), uy = k1.center.Y(), dx = k2.center.X() - ux, dy = k2.center.Y() - uy;
+      const t = ((B.X() - ux) * dx + (B.Y() - uy) * dy) / (dx * dx + dy * dy);
+      return [2 * (ux + t * dx) - B.X(), 2 * (uy + t * dy) - B.Y()];
+    };
+    const M = b.create('point', [() => mxy()[0], () => mxy()[1]], {name: 'M', size: 4, color: C.red, ...nofix, label: {offset: [-22, 6], strokeColor: C.red}});
+    b.create('line', [E, F], {strokeColor: C.red, strokeWidth: 2, ...nofix});
+    b.create('segment', [O, M], {strokeColor: C.green, strokeWidth: 2, ...nofix});
+    b.create('nonreflexangle', [O, M, E], {type: 'square', radius: 0.25, name: '', fillColor: C.green, strokeColor: C.green, fillOpacity: 0.3, ...nofix});
+    const pw = (P) => P.X() * P.X() + P.Y() * P.Y() - r * r;
+    b.create('text', [-1.0, -3.55, () => 'EF² = ' + f2((E.X() - F.X()) ** 2 + (E.Y() - F.Y()) ** 2)], {fontSize: 14, ...nofix});
+    b.create('text', [-1.0, -4.0, () => 'p<sub>Γ</sub>(E) + p<sub>Γ</sub>(F) = ' + f2(pw(E) + pw(F))], {fontSize: 14, ...nofix});
+  </script>
+  <figcaption>Húrnégyszög Miquel-pontja. A négy vékony kör (türkiz: $(EBC)$, $(EAD)$; narancs: $(FAB)$, $(FCD)$) az $M$ pontban metszi egymást. $M$ az $EF$ egyenesen van, és $OM\perp EF$.</figcaption>
+</figure>
+
+<div class="box note">
+  <p>Később látni fogjuk, hogy az $EF$ egyenes az $AC$ és $BD$ átlók $P$ metszéspontjának úgynevezett polárisa, $M$ pedig $P$ inverze a $\Gamma$ körre. Ezekre a fogalmakra itt nincs szükség: a tétel és a 11. feladat (az $O$, $P$, $M$ pont egy egyenesen van) a fenti, elemi eszközökkel bizonyítható.</p>
+</div>
+
+<h2>Hogyan ismerjük fel?</h2>
+<div class="box method" data-title="mikor gyanakodjunk forgatva nyújtásra?">
+  <ul>
+    <li><strong>Két kör két pontban metszi egymást</strong>, és az egyik metszésponton át egyenesek mennek: a másik metszéspont egy forgatva nyújtás középpontja (a két metsző kör tétele).</li>
+    <li><strong>Két egyenlő körüljárásúan hasonló háromszögnek közös csúcsa van</strong> ($\triangle OAB\overset{+}{\sim}\triangle OCD$): azonnal írjuk fel a párosított hasonlóságot is ($\triangle OAC\overset{+}{\sim}\triangle OBD$).</li>
+    <li><strong>Arányos osztópontok</strong> ($E\in AD$, $F\in BC$, $AE : ED = BF : FC$): az $AD\to BC$ ($A\mapsto B$, $D\mapsto C$) forgatva nyújtás $E$-t $F$-be viszi. <strong>Egyenlő szakaszok egyenlő szakaszokon</strong> ($BC = DA$, $E\in BC$, $F\in DA$, $BE = DF$): a $BC\to DA$ ($B\mapsto D$, $C\mapsto A$) forgatás $E$-t $F$-be viszi.</li>
+    <li><strong>Mozgó alakzat, rögzített pont:</strong> „bizonyítsuk be, hogy a körök egy rögzített ponton mennek át”. A rögzített pont szinte mindig egy olyan forgatva nyújtás középpontja, amely a mozgó elemektől nem függ.</li>
+    <li><strong>Négy egyenes, négy háromszög</strong>, vagy egy négyszög és a szemközti oldalak metszéspontjai: Miquel-pont.</li>
+    <li><strong>Komplex számokkal:</strong> ha egy pont egy másiknak $z\mapsto az+b$ alakú függvénye, a pont egy forgatva nyújtás képe. Például egy kör képe kör.</li>
+  </ul>
+</div>
+
+<h2>Kidolgozott versenyfeladatok</h2>
+
+<div class="box example" data-title="USAMO 2006/6">
+  <p><strong>Feladat.</strong> Az $ABCD$ négyszög $AD$ oldalán az $E$, $BC$ oldalán az $F$ pont úgy helyezkedik el, hogy $AE : ED = BF : FC$. Az $FE$ félegyenes a $BA$ félegyenest $S$-ben, a $CD$ félegyenest $T$-ben metszi. Bizonyítsuk be, hogy az $SAE$, $SBF$, $TCF$, $TDE$ háromszögek körülírt köre egy közös ponton megy át.</p>
+  <p><strong>Hogyan jöhetünk rá?</strong> Négy kör és egy közös pont, ráadásul arányos osztópontok. Az $AD\to BC$ forgatva nyújtás $E$-t $F$-be viszi. A körök $S$-en, illetve $T$-n mennek át, ahol a szakaszok egyenesei metszik egymást, vagyis éppen a középpont-szerkesztés köreiről van szó, csak megfelelően párosítva.</p>
+  <p><strong>Megoldás.</strong> Ha $\vek{AD} = \vek{BC}$ volna, $ABCD$ paralelogramma lenne, és $EF \parallel AB$ miatt az $S$ pont nem létezne. Így van egy $M$ középpontú forgatva nyújtás, amely $A$-t $B$-be, $D$-t $C$-be viszi. Legyen $t = \frac{AE}{AD} = \frac{BF}{BC}$. Ekkor $e = (1-t)a + td$ és $f = (1-t)b + tc$, és mivel a $z\mapsto pz + q$ leképezés felcserélhető a súlyozott átlagolással, $E$ képe $F$.</p>
+  <p>Az $M$ középpontú leképezés tehát $A\mapsto B$ és $E\mapsto F$. A párosítás szerint az $M$ középpontú $A\mapsto E$, $B\mapsto F$ forgatva nyújtás is létezik. Ennek a szakasza ($AB$) és a képe ($EF$) az $S$ pontban metszi egymást, így a középpont-szerkesztés tétele szerint $M\in (SAE)$ és $M \in (SBF)$. Ugyanígy $D\mapsto C$, $E\mapsto F$-ből a párosítással $D\mapsto E$, $C\mapsto F$ következik. A $DC$ és az $EF$ egyenes $T$-ben metszi egymást, ezért $M\in(TDE)$ és $M\in(TCF)$. (Az $S$ és a $T$ különbözik a szóban forgó négy-négy ponttól, mert $E$ és $F$ az oldalak belső pontjai.)</p>
+  <p><strong>Megjegyzés.</strong> Az $M$ pont csak az $A$, $B$, $C$, $D$ ponttól függ, a $t$ aránytól nem. Ha tehát $E$ és $F$ együtt mozog, mind a négy kör végig egy rögzített ponton megy át. A feladat valójában egy „rögzített pont” feladat.</p>
+</div>
+
+<figure class="svg">
+  <svg viewBox="0 20 410 320" role="img" aria-label="Az ABCD négyszög, az E és F osztópont, az S és T pont, valamint a négy kör, amelyek az M ponton mennek át">
+    <polygon points="150.0,212.0 90.0,300.0 330.0,300.0 282.0,164.0" fill="var(--def-soft)" stroke="currentColor" stroke-width="2"/>
+    <circle cx="149.1" cy="147.9" r="64.1" fill="none" stroke="var(--blue)" stroke-width="1.4"/>
+    <circle cx="126.0" cy="196.6" r="109.5" fill="none" stroke="var(--blue)" stroke-width="1.4" stroke-dasharray="6 4"/>
+    <circle cx="246.0" cy="177.9" r="148.2" fill="none" stroke="var(--orange)" stroke-width="1.4"/>
+    <circle cx="211.4" cy="113.6" r="86.7" fill="none" stroke="var(--orange)" stroke-width="1.4" stroke-dasharray="6 4"/>
+    <line x1="150.0" y1="212.0" x2="209.1" y2="125.4" stroke="var(--fg-muted)" stroke-width="1.2"/>
+    <line x1="282.0" y1="164.0" x2="234.7" y2="30.1" stroke="var(--fg-muted)" stroke-width="1.2"/>
+    <line x1="162.0" y1="300.0" x2="234.7" y2="30.1" stroke="var(--fg-muted)" stroke-width="1.2"/>
+    <g fill="currentColor"><circle cx="150.0" cy="212.0" r="3"/><circle cx="90.0" cy="300.0" r="3"/><circle cx="330.0" cy="300.0" r="3"/><circle cx="282.0" cy="164.0" r="3"/><circle cx="189.6" cy="197.6" r="3"/><circle cx="162.0" cy="300.0" r="3"/><circle cx="209.1" cy="125.4" r="3"/><circle cx="234.7" cy="30.1" r="3"/></g>
+    <circle cx="128.8" cy="87.2" r="4.5" fill="var(--red)"/>
+    <g font-size="16" fill="currentColor" font-style="italic" paint-order="stroke" stroke="var(--bg-elev)" stroke-width="3" stroke-linejoin="round">
+      <text x="132" y="216">A</text><text x="74" y="318">B</text><text x="334" y="318">C</text><text x="289" y="166">D</text>
+      <text x="195" y="214">E</text><text x="160" y="320">F</text><text x="190" y="124">S</text><text x="242" y="36">T</text>
+    </g>
+    <text x="108" y="80" font-size="16" fill="var(--red)" font-style="italic" font-weight="700" paint-order="stroke" stroke="var(--bg-elev)" stroke-width="3">M</text>
+  </svg>
+  <figcaption>USAMO 2006/6. A kék körök az $(SAE)$ (folytonos) és az $(SBF)$ (szaggatott), a narancs körök a $(TDE)$ (szaggatott) és a $(TCF)$ (folytonos). Mind átmennek az $AD\to BC$ forgatva nyújtás $M$ középpontján.</figcaption>
+</figure>
+
+<div class="box example" data-title="IMO 2005/5">
+  <p><strong>Feladat.</strong> Az $ABCD$ konvex négyszögben $BC = DA$, és $BC$ nem párhuzamos $AD$-vel. Az $E$ és az $F$ pont a $BC$, illetve a $DA$ oldal belső pontja, és $BE = DF$. Az $AC$ és $BD$ egyenes $P$-ben, a $BD$ és $EF$ egyenes $Q$-ban, az $EF$ és $AC$ egyenes $R$-ben metszi egymást. Bizonyítsuk be, hogy ha $E$ és $F$ változik, a $PQR$ háromszögek körülírt köreinek van egy $P$-től különböző közös pontja.</p>
+  <p><strong>Hogyan jöhetünk rá?</strong> Egyenlő szakaszok egyenlő szakaszokon: a $BC\to DA$ leképezés forgatás, és $E$-t $F$-be viszi. A forgatás középpontja nem függ $E$-től, ez lesz a közös pont. Hogy rajta van a $(PQR)$ körön, azt a Miquel-tételből kapjuk.</p>
+  <p><strong>Megoldás.</strong> $\vek{BC}\ne\vek{DA}$, mert a két szakasz nem párhuzamos. Ezért van egy forgatva nyújtás, amely $B$-t $D$-be, $C$-t $A$-ba viszi. Az aránya $\frac{DA}{BC} = 1$, tehát ez egy $\varrho$ forgatás, legyen a középpontja $O$. Ha $t = \frac{BE}{BC} = \frac{DF}{DA}$, akkor $e = (1-t)b + tc$ és $f = (1-t)d + ta$, így $\varrho(E) = F$. Az $O$ pont nem függ $E$-től és $F$-től.</p>
+  <p>Három párosítást írunk fel, és mindegyikhez a középpont-szerkesztés tételét alkalmazzuk:</p>
+  <ul>
+    <li>$B\mapsto D$, $C\mapsto A$ $\Rightarrow$ $B\mapsto C$, $D\mapsto A$; a $BD$ és a $CA$ egyenes metszéspontja $P$, tehát $O\in(PBC)$;</li>
+    <li>$B\mapsto D$, $E\mapsto F$ $\Rightarrow$ $B\mapsto E$, $D\mapsto F$; a $BD$ és az $EF$ egyenes metszéspontja $Q$, tehát $O\in(QBE)$;</li>
+    <li>$C\mapsto A$, $E\mapsto F$ $\Rightarrow$ $C\mapsto E$, $A\mapsto F$; a $CA$ és az $EF$ egyenes metszéspontja $R$, tehát $O\in(RCE)$.</li>
+  </ul>
+  <p>Most tekintsük a $BC$, $BD$, $AC$, $EF$ egyenesek teljes négyoldalát (a feladat feltételezi, hogy $P$, $Q$, $R$ létezik és a $PQR$ háromszög nem elfajuló). A csúcsai $B$, $C$, $E$, $P$, $Q$, $R$, a négy háromszöge $PBC$, $QBE$, $RCE$ és $PQR$. Miquel-pontja, $M$, mind a négy körön rajta van. A $(PBC)$ és a $(QBE)$ kör közös pontjai $B$ és $M$ (a két kör különböző, mert különben $B$, $C$, $E$ egy egyenesen lévő pontok egy körön volnának). Az $O$ pont mindkét körön rajta van, és $O\ne B$, mert a forgatás $B$-t $D\ne B$-be viszi. Így $O = M$, tehát $O\in(PQR)$.</p>
+  <p>Végül $O\ne P$: ha $P$ volna a forgatás középpontja, akkor $PB = PD$ és $PC = PA$ teljesülne, és mivel $P$ a $BD$ és $AC$ átló belső pontja, $P$ mindkét átló felezőpontja volna. Ekkor $ABCD$ paralelogramma, $BC\parallel AD$, ellentmondás.</p>
+</div>
+
+<div class="box example" data-title="IMO 2013/4 (ISL 2013 G1)">
+  <p><strong>Feladat.</strong> Az $ABC$ hegyesszögű háromszög magasságpontja $H$. A $W$ pont a $BC$ oldal belső pontja. $M$ és $N$ a $B$-ből, illetve $C$-ből induló magasság talppontja. Az $\omega_1$ a $BWN$ háromszög körülírt köre, $X$ az a pontja, amelyre $WX$ átmérő. Hasonlóan $\omega_2$ a $CWM$ háromszög körülírt köre, és $WY$ az átmérője. Bizonyítsuk be, hogy $X$, $Y$, $H$ egy egyenesen van.</p>
+  <p><strong>Hogyan jöhetünk rá?</strong> A $W\in BC$, $M\in CA$, $N\in AB$ pontokhoz tartozó két Miquel-kör adott. Rajzoljuk meg a harmadikat is, az $(AMN)$ kört! Ennek átmérője $AH$, mert $\angle ANH = \angle AMH = 90^\circ$. Három átmérő, három derékszög a közös $Z$ pontban.</p>
+  <p><strong>Megoldás.</strong> Legyen $Z$ a $W$, $M$, $N$ pontok Miquel-pontja. Ez rajta van $\omega_1$-en, $\omega_2$-n és az $(AMN)$ körön. Thalész tétele szerint az $(AMN)$ kör átmérője $AH$. Legyen $L$ az $A$-ból induló magasság talppontja. Hegyesszögű háromszögben $H$ az $AL$ szakasz belső pontja, ezért a kör középpontja ($AH$ felezőpontja) a $BC$ egyenestől $AL - \frac{AH}{2} \gt \frac{AH}{2}$ távolságra van. A kör tehát nem éri el a $BC$ egyenest, így $W$ nincs rajta, tehát $Z\ne W$, és $Z$ az $\omega_1$, $\omega_2$ kör második metszéspontja.</p>
+  <p>A $B$, $C$, $M$, $N$ pont a $BC$ átmérőjű körön van (Thalész), ezért $A$ hatványa erre a körre $AN\cdot AB = AM\cdot AC$. Itt $AN\cdot AB$ az $A$ hatványa $\omega_1$-re, $AM\cdot AC$ pedig $\omega_2$-re. Így $A$ rajta van a két kör hatványvonalán, a $WZ$ egyenesen. $Z\ne A$, mert az $AB$ egyenes $\omega_1$-et csak $B$-ben és $N$-ben metszi. Tehát:</p>
+  <ul>
+    <li>$\angle AZH = 90^\circ$ (ha $Z\ne H$), mert $AH$ az $(AMN)$ kör átmérője;</li>
+    <li>$\angle WZX = 90^\circ$ (ha $Z\ne X$), mert $WX$ az $\omega_1$ átmérője;</li>
+    <li>$\angle WZY = 90^\circ$ (ha $Z\ne Y$), mert $WY$ az $\omega_2$ átmérője.</li>
+  </ul>
+  <p>Mivel $A$, $Z$, $W$ egy egyenesen van, a $ZH$, $ZX$, $ZY$ egyenes mind merőleges erre az egyenesre $Z$-ben. Tehát $X$, $Y$, $H$ mind a $Z$-ben az $AW$ egyenesre állított merőlegesen van. (Ha valamelyik pont egybeesik $Z$-vel, az is ezen az egyenesen van.)</p>
+</div>
+
+<figure class="svg">
+  <svg viewBox="10 30 325 275" role="img" aria-label="IMO 2013/4: az ABC háromszög, az omega1 és omega2 kör, az AH átmérőjű kör; X, Z, H, Y egy egyenesen">
+    <polygon points="116.8,48.4 40,250 299.2,250" fill="var(--def-soft)" stroke="currentColor" stroke-width="2"/>
+    <circle cx="95.2" cy="221.7" r="62.1" fill="none" stroke="var(--blue)" stroke-width="1.5"/>
+    <circle cx="224.8" cy="200.1" r="89.6" fill="none" stroke="var(--orange)" stroke-width="1.5"/>
+    <circle cx="116.8" cy="114.5" r="66.1" fill="none" stroke="var(--green)" stroke-width="1.3" stroke-dasharray="5 4"/>
+    <g stroke="var(--fg-muted)" stroke-width="1">
+      <line x1="40" y1="250" x2="182.5" y2="121.0"/><line x1="299.2" y1="250" x2="72.8" y2="163.8"/>
+      <line x1="116.8" y1="48.4" x2="150.4" y2="250" stroke-dasharray="4 3"/>
+      <line x1="150.4" y1="250" x2="40" y2="193.3" stroke-dasharray="2 3"/><line x1="150.4" y1="250" x2="299.2" y2="150.1" stroke-dasharray="2 3"/>
+    </g>
+    <line x1="40" y1="193.3" x2="299.2" y2="150.1" stroke="var(--red)" stroke-width="2"/>
+    <g fill="currentColor"><circle cx="116.8" cy="48.4" r="3"/><circle cx="40" cy="250" r="3"/><circle cx="299.2" cy="250" r="3"/><circle cx="150.4" cy="250" r="3"/><circle cx="182.5" cy="121.0" r="3"/><circle cx="72.8" cy="163.8" r="3"/></g>
+    <g fill="var(--red)"><circle cx="116.8" cy="180.5" r="3.5"/><circle cx="40" cy="193.3" r="3.5"/><circle cx="299.2" cy="150.1" r="3.5"/><circle cx="138.2" cy="176.9" r="3.5"/></g>
+    <g font-size="15" fill="currentColor" font-style="italic" paint-order="stroke" stroke="var(--bg-elev)" stroke-width="3" stroke-linejoin="round">
+      <text x="111" y="42">A</text><text x="24" y="266">B</text><text x="303" y="266">C</text><text x="145" y="268">W</text>
+      <text x="188" y="118">M</text><text x="57" y="160">N</text>
+      <text x="121" y="201">H</text><text x="22" y="194">X</text><text x="305" y="148">Y</text><text x="141" y="166">Z</text>
+    </g>
+    <g font-size="15" font-style="italic"><text x="54" y="294" fill="var(--blue)">ω₁</text><text x="296" y="212" fill="var(--orange)">ω₂</text></g>
+  </svg>
+  <figcaption>IMO 2013/4. Az $\omega_1$ (kék), az $\omega_2$ (narancs) és az $AH$ átmérőjű kör (zöld, szaggatott) a $Z$ Miquel-ponton megy át. $Z$ az $AW$ egyenesen van, és az $X$, $Z$, $H$, $Y$ pont a $Z$-ben $AW$-re állított merőlegesen (piros).</figcaption>
+</figure>
+
+<h2>Gyakori hibák</h2>
+<div class="box warn" data-title="a két párosított leképezés összekeverése">
+  <p>Az $A\mapsto C$, $B\mapsto D$ és az $A\mapsto B$, $C\mapsto D$ forgatva nyújtásnak közös a középpontja, de az aránya és a szöge más. Ha egy bizonyításban hosszarányt vagy szöget olvasunk le, mindig írjuk ki, melyik leképezésről van szó.</p>
+</div>
+<div class="box warn" data-title="ellentétes körüljárás">
+  <p>Két hasonló háromszög között csak akkor van forgatva nyújtás, ha a körüljárásuk azonos. Ellentétes körüljárás esetén a hasonlóságban tükrözés is van, és a „közös középpont” érvek összeomlanak. Ellenőrizzük a körüljárást, például a komplex hányadossal vagy irányított szögekkel.</p>
+</div>
+<div class="box warn" data-title="az $X$ pont nem a középpont">
+  <p>Az $AB$ és $A'B'$ egyenes $X$ metszéspontja csak a szerkesztés segédpontja. A középpont az $(XAA')$ és $(XBB')$ kör <em>második</em> metszéspontja. A középpont egybeeshet $X$-szel, de csak akkor, ha a két kör érinti egymást.</p>
+</div>
+<div class="box warn" data-title="elfajuló esetek">
+  <p>Ha $\vek{AB} = \vek{CD}$, a leképezés eltolás, és nincs középpont. Ha $AB\parallel CD$, a leképezés középpontos hasonlóság, a köröket nem lehet megrajzolni. A két metsző kör tételében a $PQ$ egyenest ki kell zárni. Egy teljes pontszámú megoldás ezeket az eseteket legalább egy mondatban kezeli.</p>
+</div>
+<div class="box warn" data-title="közönséges szögek egy „szép” ábráról">
+  <p>Miquel tételének bizonyítása közönséges szögekkel csak az adott ábrára érvényes (például akkor, ha $M$ a háromszög belsejében van). Irányított szögekkel egyszerre minden elrendezésre érvényes. Ha mégis közönséges szögekkel dolgozunk, nevezzük meg, milyen elrendezést feltételezünk, és miért általános.</p>
+</div>
+
+<h2>A megoldás leírása teljes pontszámért</h2>
+<div class="box method" data-title="hogyan írjuk le?">
+  <ol>
+    <li><strong>A leképezés pontos megadása:</strong> „Legyen $S$ az a forgatva nyújtás, amely $A$-t $C$-be és $B$-t $D$-be viszi. Létezik, mert $\vek{AB}\ne\vek{CD}$, és egyértelmű.” Ha a középpont ismert pontra esik, azt be kell bizonyítani, nem elég az ábráról leolvasni.</li>
+    <li><strong>A felhasznált tétel megnevezése:</strong> párosítás, a két metsző kör tétele, középpont-szerkesztés, Miquel-tétel. A feltételeket (különböző pontok, nem párhuzamos egyenesek) ellenőrizzük.</li>
+    <li><strong>Irányított szögek:</strong> a megoldás elején jelezzük: „$\measuredangle$ az egyenesek irányított szögét jelöli, mod $180^\circ$.” Ezután minden lépésnél írjuk ki az indokot (melyik négy pont van egy körön, melyik három egy egyenesen), ahogy a Miquel-tétel bizonyításában.</li>
+    <li><strong>Az egybeesések kizárása:</strong> „$M\ne E$, mert…”, „a két kör különböző, mert…”. Ezek egy-egy sorba elférnek, de hiányuk pontlevonást ér.</li>
+    <li><strong>Rögzített pont feladatnál</strong> mondjuk ki, hogy a talált pont a változó elemektől független (például csak $A$, $B$, $C$, $D$ határozza meg).</li>
+    <li><strong>Komplex számolásnál</strong> adjuk meg a koordináta-rendszert, és a leképezést $z\mapsto pz+q$ alakban. Ez rövid és teljesen ellenőrizhető.</li>
+  </ol>
+</div>
+
+<div class="box history">
+  <p>A háromszögre vonatkozó tételt Auguste Miquel francia matematikus publikálta 1838-ban. A teljes négyoldalra vonatkozó változatot (a négy körülírt kör közös pontját) már Jakob Steiner is ismerte. Steiner azt is észrevette, hogy a négy kör középpontja és a Miquel-pont is egy körön van. A „spiral similarity” elnevezés onnan ered, hogy ha egy pontra újra és újra alkalmazunk egy forgatva nyújtást, a képek egy spirálon (logaritmikus spirálon) helyezkednek el.</p>
+</div>
+
+<details class="more"><summary>Kitekintés: Steiner köre és Miquel ötszög-tétele</summary>
+  <p><strong>Steiner tétele.</strong> A teljes négyoldal négy háromszögének körülírt kör-középpontjai és a Miquel-pont egy körön vannak. A bizonyításvázlat egy olyan tételt használ, amely ennek a leckének az előfeltételei között nem szerepel: a <a href="../6/6-geometria-06.html">Simson-egyenes</a> tételének megfordítását (ha egy pontból egy háromszög oldalegyeneseire bocsátott merőlegesek talppontjai egy egyenesen vannak, akkor a pont a körülírt körön van).</p>
+  <p>Legyenek az egyenesek $\ell_1, \ell_2, \ell_3, \ell_4$, és $O_i$ annak a háromszögnek a körülírt kör-középpontja, amelyet az $\ell_i$-t elhagyva kapunk. Két ilyen kör közös pontja a két háromszög $V$ közös csúcsa és $M$. A középpontjaikat összekötő egyenes a közös húr, $MV$ felezőmerőlegese, ezért $M$ vetülete erre az egyenesre az $MV$ szakasz felezőpontja. Az $O_1O_2O_3$ háromszögben a szóban forgó közös csúcsok ($\ell_1$, $\ell_2$, $\ell_3$ metszéspontja $\ell_4$-gyel) mind az $\ell_4$ egyenesen vannak. Így az $M$-ből az $O_1O_2O_3$ háromszög oldalegyeneseire bocsátott merőlegesek talppontjai az $\ell_4$ egyenes $H\big(M;\,\tfrac12\big)$ képén, egy egyenesen vannak, és a Simson-egyenes megfordítása szerint $M\in(O_1O_2O_3)$. Ugyanígy $M\in(O_1O_2O_4)$, és ez a két kör három közös ponton ($O_1$, $O_2$, $M$) megy át, tehát egybeesik.</p>
+  <p><strong>Miquel ötszög-tétele.</strong> Egy ötágú csillag (konvex ötszög meghosszabbított oldalai) öt „csúcsháromszöget” határoz meg. Ezek körülírt körei közül a szomszédosak a közös csúcsukon (a belső ötszög egy csúcsán) kívül még egy pontban metszik egymást; az így kapott öt pont egy körön van. A bizonyítás a teljes négyoldal Miquel-tételének többszöri alkalmazása.</p>
+</details>
+
+<h2>Feladatok</h2>
+
+<div class="exercise" data-difficulty="1">
+  <p>Az $f(z) = (1 + i\sqrt3)\,z - 2\sqrt3\,i$ leképezésről melyik állítás igaz? (Több helyes válasz is lehet.)</p>
+  <ul class="mc">
+    <li data-correct>Forgatva nyújtás, és a középpontja a $2$ szám.</li>
+    <li data-correct>Az aránya $2$.</li>
+    <li data-correct>A szöge $60^\circ$.</li>
+    <li>Az aránya $4$.</li>
+    <li>Eltolás, mert van benne konstans tag.</li>
+    <li>A középpontja a $-2\sqrt3\,i$ szám.</li>
+  </ul>
+  <details class="solution"><p>$a = 1 + i\sqrt3 = 2(\cos 60^\circ + i\sin60^\circ)$, így az arány $\abs{a} = 2$, a szög $60^\circ$. Mivel $a\ne1$, a leképezés forgatva nyújtás, a középpontja
+  $$z_0 = \frac{b}{1-a} = \frac{-2\sqrt3\,i}{-i\sqrt3} = 2.$$
+  Ellenőrzés: $f(2) = 2 + 2\sqrt3\,i - 2\sqrt3\,i = 2$. A $b$ konstans tag a középpontot határozza meg, nem a középpont maga. Eltolás csak $a = 1$ esetén lenne.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="1">
+  <p>Egy forgatva nyújtás az $A(0;\,0)$ pontot az $A'(5;\,-5)$, a $B(2;\,0)$ pontot a $B'(5;\,-1)$ pontba viszi. Hol van a középpontja, és mekkora az aránya? Mekkora annak a forgatva nyújtásnak az aránya, amely $A$-t $B$-be és $A'$-t $B'$-be viszi? (Gyökös alakban <code>sqrt(…)</code> írható.)</p>
+  <div class="check" data-answer="3" data-label="a középpont $x$ koordinátája:"></div>
+  <div class="check" data-answer="1" data-label="a középpont $y$ koordinátája:"></div>
+  <div class="check" data-answer="2" data-label="az arány:"></div>
+  <div class="check" data-answer="1/sqrt(5)" data-tol="1e-3" data-label="a párosított arány:"></div>
+  <details class="hint"><p>Számold ki a $p = \frac{b'-a'}{b-a}$ együtthatót, majd a középpontot!</p></details>
+  <details class="solution"><p>$p = \frac{(5 - i) - (5 - 5i)}{2 - 0} = \frac{4i}{2} = 2i$: az arány $2$, a szög $90^\circ$. $q = a' - pa = 5 - 5i$, így
+  $$\begin{aligned}z_0 = \frac{5-5i}{1-2i} &= \frac{(5-5i)(1+2i)}{5}\\ &= \frac{15 + 5i}{5} = 3 + i.\end{aligned}$$
+  A középpont tehát $O(3;\,1)$. Szerkesztéssel is ellenőrizhető: $AB$ az $x$ tengely, $A'B'$ az $x = 5$ egyenes, így $X(5;\,0)$. Az $XA$ és $XA'$ merőleges, ezért az $(XAA')$ kör átmérője $AA'$, középpontja $(2{,}5;\,-2{,}5)$, és $O$ távolsága tőle $\sqrt{0{,}25 + 12{,}25} = \sqrt{12{,}5}$, ami éppen a sugár.</p>
+  <p>A párosított leképezés együtthatója $\frac{b - o}{a - o} = \frac{-1 - i}{-3 - i} = \frac{(1+i)(3-i)}{10} = \frac{4 + 2i}{10}$, az aránya $\frac{\sqrt{20}}{10} = \frac{1}{\sqrt5}\approx 0{,}447$. (Ellenőrzés: $\frac{b'-o}{a'-o} = \frac{2-2i}{2-6i}$ ugyanez.) A középpont közös, az arány nem.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="1">
+  <p>A komplex számsíkon $O_1 = 0$ és $O_2 = 2$. Először az $S(O_1;\,2,\,90^\circ)$, majd az $S\big(O_2;\,\tfrac12,\,90^\circ\big)$ forgatva nyújtást hajtjuk végre. Milyen transzformáció az eredmény, és hol van a középpontja?</p>
+  <div class="check" data-answer="1" data-label="a középpont valós része:"></div>
+  <div class="check" data-answer="-0.5|-1/2" data-label="a középpont képzetes része:"></div>
+  <details class="solution"><p>$S_1(z) = 2i\,z$ és $S_2(z) = 2 + \tfrac{i}{2}(z - 2)$. Az egymásutánjuk
+  $$\begin{aligned}S_2\big(S_1(z)\big) &= 2 + \tfrac{i}{2}(2iz - 2)\\ &= -z + 2 - i.\end{aligned}$$
+  Az együttható $-1$: az arány $2\cdot\frac12 = 1$, a szög $90^\circ + 90^\circ = 180^\circ$. Ez egy középpontos tükrözés, a középpontja $z_0 = \frac{2-i}{1-(-1)} = 1 - \frac{i}{2}$, vagyis az $(1;\,-0{,}5)$ pont.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="1">
+  <p>Melyik állítás igaz? (Több helyes válasz is lehet.)</p>
+  <ul class="mc">
+    <li data-correct>Ha $S$ egy $O$ középpontú forgatva nyújtás, akkor az $OPS(P)$ háromszögek ($P\ne O$) mind ugyanolyan alakúak.</li>
+    <li>Az $A\mapsto C$, $B\mapsto D$ és az $A\mapsto B$, $C\mapsto D$ forgatva nyújtás aránya mindig egyenlő.</li>
+    <li data-correct>Ha $AB \parallel CD$, de $\vek{AB}\ne\vek{CD}$, akkor az $A\mapsto C$, $B\mapsto D$ leképezés középpontos hasonlóság.</li>
+    <li data-correct>Ha $\vek{AB} = \vek{CD}$, akkor nincs olyan forgatva nyújtás, amely $A$-t $C$-be és $B$-t $D$-be viszi.</li>
+    <li>Ha $\omega_1$ és $\omega_2$ a $P$-ben és a $Q$-ban metszi egymást, akkor a $Q$ középpontú, $\omega_1\to\omega_2$ forgatva nyújtás minden $A\in\omega_1$ pontot az $AQ$ egyenes és $\omega_2$ második metszéspontjába visz.</li>
+    <li data-correct>Egy teljes négyoldal négy háromszögének körülírt köre egy ponton megy át.</li>
+  </ul>
+  <details class="solution"><p>1. Igaz: $\frac{s(p) - o}{p - o} = w$ állandó (alaptulajdonságok, 3. pont).</p>
+  <p>2. Hamis: az arányok $\frac{CD}{AB}$ és $\frac{BD}{AC}$, ezek általában különböznek (lásd a 2. feladatot).</p>
+  <p>3. Igaz: ekkor $\frac{d-c}{b-a}$ valós (a párhuzamosság miatt) és $\ne 1$ (mert $\vek{AB}\ne\vek{CD}$), ez pedig egy (esetleg negatív arányú) középpontos hasonlóság együtthatója.</p>
+  <p>4. Igaz: az egyetlen $z\mapsto pz+q$ alakú, $A\mapsto C$, $B\mapsto D$ leképezés ekkor az eltolás, és egy forgatva nyújtás ilyen alakú volna.</p>
+  <p>5. Hamis: az $AP$ egyenesről van szó, nem az $AQ$-ról (az $AQ$ egyenes $\omega_2$-t általában nem a képpontban metszi).</p>
+  <p>6. Igaz: Miquel tétele a teljes négyoldalra.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="klasszikus">
+  <p>Az $ABC$ háromszög $AB$ oldalán a $D$, $AC$ oldalán az $E$ belső pont úgy helyezkedik el, hogy $BD = CE$. Az $(ADE)$ és az $(ABC)$ kör második metszéspontja $K$. Bizonyítsd be, hogy $KB = KC$, sőt $K$ a körülírt kör $A$-t tartalmazó $BC$ ívének felezőpontja!</p>
+  <details class="hint"><p>A két kör az $A$-ban és a $K$-ban metszi egymást. Az $A$-n átmenő két egyenes: $AB$ és $AC$. Melyik szakaszt melyikbe viszi a $K$ középpontú forgatva nyújtás? Ezután alkalmazd a párosítást!</p></details>
+  <details class="solution"><p>Ha a két kör érinti egymást $A$-ban, akkor $K = A$. Ekkor $DE\parallel BC$, és $BD = CE$ miatt $AB = AC$, az állítás igaz. Egyébként alkalmazzuk a két metsző kör tételét az $(ADE)$ és $(ABC)$ körre, amelyek $A$-ban és $K$-ban metszik egymást. Az $A$-n átmenő $AB$ egyenes az első kört $D$-ben, a másodikat $B$-ben metszi, az $AC$ egyenes $E$-ben, illetve $C$-ben. Így a $K$ középpontú forgatva nyújtás $D\mapsto B$, $E\mapsto C$. A párosítás szerint a $K$ középpontú $D\mapsto E$, $B\mapsto C$ forgatva nyújtás is létezik. Ez a $DB$ szakaszt az $EC$ szakaszba viszi, tehát az aránya $\frac{EC}{DB} = 1$: forgatás. Ezért $KB = KC$.</p>
+  <p>A forgatás szöge a $\vek{DB}$ és az $\vek{EC}$ vektor szöge. Mivel $D$ az $AB$, $E$ az $AC$ oldal belső pontja, ezek az $\vek{AB}$, illetve az $\vek{AC}$ irányába mutatnak. A szög tehát az a $\theta$ forgásszög, amellyel az $AB$ félegyenes az $AC$-be forgatható, $\abs{\theta} = \angle BAC$. A $KB$ félegyenest ugyanezzel a $\theta$-val forgatva kapjuk $KC$-t. A $\theta$ előjele azt mutatja meg, hogy a pont a $BC$ egyenes melyik oldalán van. Így $K$ és $A$ a $BC$ egyenes ugyanazon oldalán van, $K$ tehát az $A$-t tartalmazó ív pontja, és $KB = KC$ miatt az ív felezőpontja.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="bizonyítás">
+  <p>Az $O_1$, $O_2$ középpontú $\omega_1$ és $\omega_2$ kör a $P$ és a $Q$ pontban metszi egymást. Egy $P$-n átmenő $\ell$ egyenes $\omega_1$-et még $A$-ban, $\omega_2$-t még $B$-ben metszi, az $AB$ szakasz felezőpontja $N$. Bizonyítsd be, hogy</p>
+  <ol>
+    <li>$N$ rajta van az $O_1O_2$ szakasz $K$ felezőpontja körüli, $P$-n és $Q$-n átmenő körön;</li>
+    <li>az $AB$ szakasz felezőmerőlegese $\ell$-től függetlenül egy rögzített ponton megy át.</li>
+  </ol>
+  <details class="hint"><p>Legyen $Q$ az origó. A két metsző kör tétele szerint $b = wa$. Mi $n$?</p></details>
+  <details class="solution"><p>1. Legyen $Q$ a komplex sík origója, és $w = \frac{o_2}{o_1}$. A tétel szerint $b = wa$ minden $\ell$-re, így $n = \frac{1+w}{2}\,a$. Itt $w\ne-1$: különben $Q$ az $O_1O_2$ szakasz belső pontja volna, és $O_1O_2 = QO_1 + QO_2 = r_1 + r_2$ miatt a körök érintenék egymást. A $T(z) = \frac{1+w}{2}\,z$ leképezés tehát egy $Q$ középpontú forgatva nyújtás (vagy középpontos hasonlóság), és $N = T(A)$. Így $N$ a $T(\omega_1)$ körön van. Ennek középpontja $T(O_1)$, azaz $\frac{o_1 + o_2}{2}$, a $K$ pont, és átmegy $T(Q) = Q$-n. $K$ rajta van $PQ$ felezőmerőlegesén, az $O_1O_2$ egyenesen, ezért $KP = KQ$: a kör $P$-n is átmegy.</p>
+  <p>2. Legyen $P^*$ a $P$ pont $K$-ra vonatkozó tükörképe. Ez a $k = T(\omega_1)$ körön $P$ átellenes pontja. Az $AB$ felezőmerőlegese az $N$-en átmenő, $\ell$-re merőleges egyenes. Ha $N\ne P$, akkor $N\in k$ és Thalész tétele miatt $NP^*\perp NP = \ell$, tehát $P^*$ rajta van a felezőmerőlegesen. Ha $N = P$, akkor $PA = PB$, és $P$ két oldalán van $A$ és $B$. Ekkor $O_1$ és $O_2$ vetülete $\ell$-re a $PA$, illetve a $PB$ felezőpontja, ezek $P$-re szimmetrikusak. $K$ vetülete tehát $P$, vagyis $KP\perp\ell$, és $P^*$ a $KP$ egyenesen van. A rögzített pont tehát mindig $P^*$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="bizonyítás">
+  <p>Az $ABC$ és az $A'B'C'$ háromszög egyenlő körüljárásúan hasonló. Az $AA'$, $BB'$, $CC'$ szakaszok felezőpontja $A_0$, $B_0$, $C_0$. Bizonyítsd be, hogy az $A_0B_0C_0$ háromszög is egyenlő körüljárásúan hasonló az $ABC$ háromszöghöz, vagy a három felezőpont egybeesik! Mikor következik be az utóbbi eset?</p>
+  <details class="solution"><p>Legyen $z\mapsto pz+q$ az a leképezés, amely $A$-t $A'$-be és $B$-t $B'$-be viszi. A lemma (2) pontja szerint $\frac{c'-a'}{b'-a'} = \frac{c-a}{b-a}$, ezért $c' = a' + p(c-a) = pc + q$: a leképezés $C$-t $C'$-be viszi. A felezőpontok:
+  $$m(z) = \frac{z + pz + q}{2} = \frac{1+p}{2}\,z + \frac q2,$$
+  vagyis $a_0 = m(a)$, $b_0 = m(b)$, $c_0 = m(c)$. Ha $p\ne-1$, akkor $m$ eltolás vagy forgatva nyújtás, mindkét esetben körüljárástartó hasonlóság, így $\triangle A_0B_0C_0\overset{+}{\sim}\triangle ABC$. Ha $p = -1$, akkor $m$ konstans, a három felezőpont egybeesik a $\frac q2$ pontban. Ez pontosan akkor történik, ha $A'B'C'$ az $ABC$ képe egy középpontos tükrözésnél.</p>
+  <p><em>Általánosítás:</em> ugyanígy, az $AA'$, $BB'$, $CC'$ szakaszokat azonos $t : (1-t)$ arányban osztó pontok is egyenlő körüljárásúan hasonló háromszöget alkotnak (vagy egybeesnek).</p></details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="bizonyítás">
+  <p>Az $ABC$ háromszög $BC$, $CA$, $AB$ oldalegyenesén a csúcsoktól különböző $D$, $E$, $F$ pontok Miquel-pontja $M$, amely egyik oldalegyenesen sincs rajta. Az $M$-ből az oldalegyenesekre bocsátott merőlegesek talppontja $D_0$, $E_0$, $F_0$ (ez az $M$ <em>talpponti háromszöge</em>). Bizonyítsd be, hogy van egy $M$ középpontú forgatva nyújtás (vagy ha $D = D_0$, $E = E_0$, $F = F_0$, akkor az identitás), amely $D_0$-t $D$-be, $E_0$-t $E$-be és $F_0$-t $F$-be viszi! Következmény: rögzített $M$ mellett az összes ilyen $DEF$ háromszög egyenlő körüljárásúan hasonló.</p>
+  <details class="hint"><p>Használd az egyenlő Miquel-szögekről szóló következményt, majd legyen $M$ az origó. Milyen alakú a $\frac{d}{d_0}$ hányados?</p></details>
+  <details class="solution"><p>Az egyenlő Miquel-szögek szerint $\measuredangle(MD,\,BC) = \measuredangle(ME,\,CA) = \measuredangle(MF,\,AB) =: \varphi$. Itt $\varphi\ne 0^\circ$, mert különben $M$ az $MD$-vel párhuzamos $BC$ egyenesen volna. Ha $\varphi = 90^\circ$, akkor $D = D_0$, $E = E_0$, $F = F_0$; ez lesz a lenti számolás $w = 1$ esete, az identitás, amelyet a feladat szövege itt kivételesen megenged.</p>
+  <p>Legyen $M$ az origó. A $D_0$ talppontra $d_0\ne0$, és a $BC$ egyenes iránya $i\,d_0$ (merőleges $MD_0$-ra). $D$ ezen az egyenesen van, így $d = d_0 + s\,i\,d_0$ valamilyen valós $s$-sel, azaz $\frac{d}{d_0} = 1 + si$. A szögfeltétel az 5. szabály szerint:
+  $$\varphi \equiv \arg\frac{i\,d_0}{d} = \arg\frac{i}{1+si}\pmod{180^\circ}.$$
+  Az $\frac{i}{1+si}$ szám reciproka $\frac{1+si}{i} = s - i$, tehát az $(s;\,-1)$ vektor iránya mod $180^\circ$ éppen $-\varphi$. Ez a vektor tehát párhuzamos a $(\cos\varphi;\,-\sin\varphi)$ vektorral, amiből $s = \ctg\varphi$. Ez csak $\varphi$-től függ. Ugyanez a számolás $E$-re és $F$-re ugyanezt az $s$-et adja, ezért
+  $$\frac{d}{d_0} = \frac{e}{e_0} = \frac{f}{f_0} = 1 + i\ctg\varphi =: w.$$
+  A $z\mapsto wz$ leképezés tehát a keresett $M$ középpontú forgatva nyújtás (aránya $\abs w = \frac{1}{\abs{\sin\varphi}}$). Mivel a forgatva nyújtás körüljárástartó hasonlóság, $\triangle DEF\overset{+}{\sim}\triangle D_0E_0F_0$, és a jobb oldal csak $M$-től függ.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="USAMO 2013/1">
+  <p>Az $ABC$ háromszög $BC$, $CA$, $AB$ oldalán a $P$, $Q$, $R$ pont helyezkedik el. Az $AQR$, $BRP$, $CPQ$ háromszög körülírt köre $\omega_A$, $\omega_B$, $\omega_C$. Az $AP$ szakasz $\omega_A$-t, $\omega_B$-t és $\omega_C$-t (másodszor) az $X$, $Y$, $Z$ pontban metszi. Bizonyítsd be, hogy $\dfrac{YX}{XZ} = \dfrac{BP}{PC}$!</p>
+  <details class="hint"><p>Legyen $M$ a $P$, $Q$, $R$ pontok Miquel-pontja. Az $\omega_B$ és $\omega_C$ kör a $P$-ben és az $M$-ben metszi egymást, a $P$-n átmenő két egyenes a $BC$ és az $AP$. Melyik forgatva nyújtás viszi a $BC$ egyenest az $AP$ egyenesbe, és hová viszi $P$-t?</p></details>
+  <details class="solution"><p>Legyen $M$ a Miquel-pont, ez mind a három körön rajta van. Először két határesetet intézünk el. Ha $M = P$, akkor $P\in\omega_A$, így $X = P$. Ekkor $\omega_B$ és $\omega_C$ a $P$-ben érinti egymást, és a $P$ középpontú, $\omega_B$-t $\omega_C$-be vivő középpontos hasonlóság a $P$-n átmenő egyeneseken $B$-t $C$-be, $Y$-t $Z$-be viszi. Ebből $\frac{YX}{XZ} = \frac{YP}{PZ} = \frac{BP}{PC}$. Ha pedig $M\ne P$ az $AP$ egyenesen volna, akkor (mivel $M$ mindhárom körön rajta van, és $M\ne A$) $X = Y = Z = M$ lenne, és a $\frac{YX}{XZ}$ arány értelmetlen; ezt a feladat hallgatólagosan kizárja. A továbbiakban tehát $M\ne P$ és $M\notin AP$.</p>
+  <p><em>1. lépés.</em> Az $\omega_B$ és $\omega_C$ kör a $P$-ben és az $M$-ben metszi egymást. A $P$-n átmenő $BC$ egyenes $\omega_B$-t $B$-ben, $\omega_C$-t $C$-ben metszi, az $AP$ egyenes pedig $Y$-ban, illetve $Z$-ben. A két metsző kör tétele szerint az $M$ középpontú $\omega_B\to\omega_C$ forgatva nyújtás $B\mapsto C$, $Y\mapsto Z$. A párosítás szerint van egy $M$ középpontú $\tau$ forgatva nyújtás, amelyre $\tau(B) = Y$, $\tau(C) = Z$. Ez a $BC$ egyenest az $YZ$, azaz az $AP$ egyenesbe viszi. Legyen $P' = \tau(P)$. A $\tau$ megtartja az egy egyenesen lévő pontok távolságainak arányát, így $\frac{YP'}{P'Z} = \frac{BP}{PC}$. Elég tehát belátni, hogy $P' = X$.</p>
+  <p><em>2. lépés.</em> Az alaptulajdonságok 3. pontja szerint $\triangle MPB\overset{+}{\sim}\triangle MP'Y$. Ebből $\measuredangle MP'Y = \measuredangle MPB$, vagyis $\measuredangle(P'M,\,AP) = \measuredangle(PM,\,BC)$.</p>
+  <p><em>3. lépés.</em> Most az $X$ pontra számolunk, irányított szögekkel:
+  $$\begin{aligned}
+  \measuredangle MXA &= \measuredangle MQA &&\text{(a)}\\
+  &= \measuredangle MQC &&\text{(b)}\\
+  &= \measuredangle MPC &&\text{(c)}\\
+  &= \measuredangle MPB &&\text{(d)}
+  \end{aligned}$$
+  Indoklás: (a) $M, X, Q, A\in\omega_A$; (b) $A$, $Q$, $C$ egy egyenesen van; (c) $M, Q, P, C\in\omega_C$; (d) $B$, $P$, $C$ egy egyenesen van. Tehát $\measuredangle(XM,\,AP) = \measuredangle(PM,\,BC) = \measuredangle(P'M,\,AP)$. Az $MX$ és az $MP'$ egyenes ugyanakkora irányított szöget zár be $AP$-vel, tehát párhuzamos, és mivel mindkettő átmegy $M$-en, egybeesik. Ez az egyenes az $AP$-t egyetlen pontban metszi (mert $M\notin AP$), így $X = P'$. Ezzel $\frac{YX}{XZ} = \frac{BP}{PC}$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="IMO 1985/5">
+  <p>Egy $O$ középpontú kör átmegy az $ABC$ háromszög $A$ és $C$ csúcsán, és az $AB$, $BC$ szakaszt (másodszor) a különböző $K$, illetve $N$ pontban metszi. Az $ABC$ és a $KBN$ háromszög körülírt köre pontosan két pontban, $B$-ben és $M$-ben metszi egymást. Bizonyítsd be, hogy $\angle OMB = 90^\circ$!</p>
+  <details class="hint"><p>Az $A$, $K$, $N$, $C$ pontok egy körön vannak. Melyik négyszög Miquel-pontja $M$, és mi lesz ennek az „$E$” és „$F$” pontja?</p></details>
+  <details class="solution"><p>Az $A$, $K$, $N$, $C$ pont az $O$ középpontú $\Gamma$ körön van, és $AKNC$ konvex négyszög: az $ABC$ háromszögből a $KN$ egyenes vágja le a $B$ csúcsot. Alkalmazzuk a húrnégyszög Miquel-pontjáról szóló tételt az $A$, $K$, $N$, $C$ sorrendű négyszögre. Az $AK$ és $NC$ oldalegyenes metszéspontja $E = B$. Az $AC$ és $KN$ egyenes metszéspontja legyen $F$. Ez létezik: ha $KN\parallel AC$ volna, a $B$ középpontú középpontos hasonlóság a $KBN$ háromszöget az $ABC$-be vinné, és a két körülírt kör $B$-ben érintené egymást, ellentétben a feltétellel.</p>
+  <p>A négy egyenes ($AK$, $KN$, $NC$, $CA$) Miquel-pontja rajta van a $B$-t tartalmazó két háromszög, a $BKN$ és a $BAC$ körülírt körén. Ezek közös pontjai csak $B$ és $M$, a Miquel-pont pedig különbözik $E = B$-től (ezt a tétel bizonyításában láttuk). Tehát a Miquel-pont éppen $M$. A tétel szerint $M$ az $EF = BF$ egyenesen van, és mivel a négyszög konvex, $M\ne O$ és $OM\perp EF$. Mivel $M\ne B$, az $MB$ egyenes éppen az $EF$ egyenes, így $OM\perp MB$, azaz $\angle OMB = 90^\circ$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="bizonyítás">
+  <p>Az $ABCD$ konvex húrnégyszög köré írt kör $\Gamma$, középpontja $O$. A szemközti oldalak nem párhuzamosak. $E = AB\cap CD$, $F = AD\cap BC$, $P = AC\cap BD$, és $M$ az $AB$, $BC$, $CD$, $DA$ egyenesek Miquel-pontja. A $\Gamma$-ra vonatkozó hatványt $p_\Gamma$ jelöli. Bizonyítsd be, hogy</p>
+  <ol>
+    <li>$EP^2 = p_\Gamma(E) + p_\Gamma(P)$ és $FP^2 = p_\Gamma(F) + p_\Gamma(P)$;</li>
+    <li>$OP\perp EF$ (ha $P\ne O$);</li>
+    <li>$O$, $P$, $M$ egy egyenesen van.</li>
+  </ol>
+  <details class="hint"><p>A húrnégyszög Miquel-pontjáról szóló tétel 1. és 2. pontjának bizonyítása nem használta, hogy a négyszög konvex. Alkalmazd az $A, B, D, C$ és az $A, C, B, D$ sorrendű (hurkolt) négyszögre!</p></details>
+  <details class="solution"><p>1. A tétel 1–2. pontjának bizonyítása irányított szögekkel és előjeles hatvánnyal történt. Csak azt használta, hogy a négy pont egy körön van, és a szóban forgó egyenesek metszik egymást. Az $A, B, D, C$ sorrendben az „oldalegyenesek” $AB$, $BD$, $DC$, $CA$. A két metszéspont: $AB\cap DC = E$ és $AC\cap BD = P$. Ez a négy egyenes általános helyzetű ($AB\nparallel CD$, az átlók metszik egymást, és három egyenes nem mehet át egy ponton, mert akkor három csúcs egy egyenesen volna). A tétel 2. pontja tehát $EP^2 = p_\Gamma(E) + p_\Gamma(P)$-t adja. Az $A, C, B, D$ sorrendben az egyenesek $AC$, $CB$, $BD$, $DA$, a metszéspontok $AC\cap BD = P$ és $AD\cap CB = F$, így $PF^2 = p_\Gamma(P) + p_\Gamma(F)$.</p>
+  <p>2. Kivonva: $PE^2 - PF^2 = p_\Gamma(E) - p_\Gamma(F) = OE^2 - OF^2$. A tétel 3. pontjának bizonyításában látott azonosság szerint ($M$ helyett $P$-vel)
+  $$\begin{aligned}&OE^2 - OF^2 - PE^2 + PF^2\\ &= 2\,\vek{OP}\cdot\vek{FE},\end{aligned}$$
+  tehát $\vek{OP}\cdot\vek{FE} = 0$, és $P\ne O$ esetén $OP\perp EF$.</p>
+  <p>3. A konvex esetben a tétel szerint $M\ne O$ és $OM\perp EF$. Ha $P = O$, az állítás nyilvánvaló. Egyébként az $OP$ és az $OM$ egyenes is az $O$-n átmenő, $EF$-re merőleges egyenes, tehát egybeesnek: $O$, $P$, $M$ egy egyenesen van.</p>
+  <p><em>Megjegyzés.</em> A 2. pont Brocard tételének egyik alakja. Az eredmény úgy is megfogalmazható, hogy az $E$, $F$, $P$ pontok mindegyike a másik kettő által meghatározott egyenesre merőleges, $O$-n átmenő egyenesen van, vagyis $O$ az $EFP$ háromszög magasságpontja.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="ISL 2006 G9">
+  <p>Az $ABC$ háromszög $BC$, $CA$, $AB$ oldalán a csúcsoktól különböző $A_1$, $B_1$, $C_1$ pontot vesszük fel. Az $AB_1C_1$, $BC_1A_1$, $CA_1B_1$ háromszög körülírt köre az $ABC$ háromszög körülírt körét másodszor az $A_2$, $B_2$, $C_2$ pontban metszi ($A_2\ne A$, $B_2\ne B$, $C_2\ne C$). Az $A_3$, $B_3$, $C_3$ pont az $A_1$, $B_1$, $C_1$ pont tükörképe a $BC$, $CA$, $AB$ oldal felezőpontjára. Bizonyítsd be, hogy az $A_2B_2C_2$ és az $A_3B_3C_3$ háromszög hasonló!</p>
+  <details class="hint"><p>Az $(AB_1C_1)$ és az $(ABC)$ kör az $A$-ban és az $A_2$-ben metszi egymást, az $A$-n átmenő két egyenes az $AB$ és az $AC$. Mit csinál a $C_1$ és a $B_1$ ponttal az $A_2$ középpontú forgatva nyújtás? Alkalmazd utána a párosítást!</p></details>
+  <details class="hint"><p>Mutasd meg, hogy $\triangle A_2BC\overset{+}{\sim}\triangle AC_3B_3$. A tükrözés komplex alakja: $c_3 = a + b - c_1$. Végül hasonlítsd össze a két háromszög szögeit irányított szögekkel, a $\measuredangle B_2A_2C_2 = \measuredangle B_2A_2C + \measuredangle CA_2C_2$ felbontással.</p></details>
+  <details class="solution"><p><em>1. lépés: egybeesések kizárása.</em> $A_2\ne B$, mert ha $B$ rajta volna az $(AB_1C_1)$ körön, akkor az $AB$ egyenes ezt a kört három különböző pontban ($A$, $C_1$, $B$) metszené. Ugyanígy $A_2\ne C$, és hasonlóan $B_2\ne C, A$ és $C_2\ne A, B$. A feladat az $A_2B_2C_2$ háromszögről beszél, tehát $A_2$, $B_2$, $C_2$ különböző pontok; mivel egy körön vannak, nem esnek egy egyenesbe. Az $A_3$, $B_3$, $C_3$ pont a megfelelő oldal belső pontja, ezért ezek sincsenek egy egyenesen: egy oldalt nem tartalmazó egyenes a háromszög határát legfeljebb két pontban metszi.</p>
+  <p><em>2. lépés: egy hasonlóság $A_2$ körül.</em> Az $(AB_1C_1)$ és az $(ABC)$ kör a különböző $A$ és $A_2$ pontban metszi egymást. Az $A$-n átmenő $AB$ egyenes az első kört $C_1$-ben, a másodikat $B$-ben metszi, az $AC$ egyenes pedig $B_1$-ben, illetve $C$-ben. (Egyik sem az $AA_2$ egyenes, mert $A_2\ne B, C$.) A két metsző kör tétele szerint az $A_2$ középpontú forgatva nyújtás $C_1$-et $B$-be, $B_1$-et $C$-be viszi. A párosítás szerint van egy $A_2$ középpontú, $w$ együtthatójú forgatva nyújtás, amely $B$-t $C$-be, $C_1$-et $B_1$-be viszi:
+  $$\begin{gathered}c - a_2 = w\,(b - a_2),\\ b_1 - a_2 = w\,(c_1 - a_2).\end{gathered}$$
+  Kivonva: $c - b_1 = w\,(b - c_1)$. A pontra vonatkozó tükrözés komplex alakja szerint $b_3 = a + c - b_1$ és $c_3 = a + b - c_1$, vagyis $c - b_1 = b_3 - a$ és $b - c_1 = c_3 - a$. Így
+  $$\frac{c - a_2}{b - a_2} = w = \frac{b_3 - a}{c_3 - a},$$
+  és a „három egyenértékű feltétel” lemma (2) pontja szerint $\triangle A_2BC\overset{+}{\sim}\triangle AC_3B_3$. A betűk ciklikus cseréjével ($A\to B\to C\to A$) ugyanígy
+  $$\begin{gathered}\triangle B_2CA\overset{+}{\sim}\triangle BA_3C_3,\\ \triangle C_2AB\overset{+}{\sim}\triangle CB_3A_3.\end{gathered}$$</p>
+  <p><em>3. lépés: szögek.</em> Egyenlő körüljárásúan hasonló háromszögek megfelelő irányított szögei egyenlők, ezért
+  $$\begin{gathered}\measuredangle B_2AC = \measuredangle BC_3A_3,\\ \measuredangle C_2BA = \measuredangle CA_3B_3.\end{gathered}$$
+  Az $A_2$, $B_2$, $C_2$, $A$, $B$, $C$ pont a körülírt körön van, és az 1. lépés szerint az alább szereplő négyesek különböző pontokból állnak. A húrnégyszög-tétel szerint tehát $\measuredangle B_2A_2C = \measuredangle B_2AC$ (a $B_2C$ húr) és $\measuredangle CA_2C_2 = \measuredangle CBC_2$ (a $CC_2$ húr). Az 1. szabállyal, majd a $BC_3A_3$ háromszögre a 4. szabállyal ($BA_3$ és $A_3C$ is a $BC$ egyenes):
+  $$\begin{aligned}
+  &\measuredangle B_2A_2C_2\\
+  &= \measuredangle B_2A_2C + \measuredangle CA_2C_2\\
+  &= \measuredangle B_2AC + \measuredangle CBA + \measuredangle ABC_2\\
+  &= \measuredangle BC_3A_3 + \measuredangle A_3BC_3 - \measuredangle CA_3B_3\\
+  &= -\measuredangle C_3A_3B - \measuredangle CA_3B_3\\
+  &= \measuredangle BA_3C_3 + \measuredangle B_3A_3C\\
+  &= \measuredangle B_3A_3C_3.
+  \end{aligned}$$
+  Az utolsó lépésben $\measuredangle(BC,\,A_3C_3) + \measuredangle(A_3B_3,\,BC) = \measuredangle(A_3B_3,\,A_3C_3)$-t használtuk. Ciklikus cserével $\measuredangle C_2B_2A_2 = \measuredangle C_3B_3A_3$, azaz $\measuredangle A_2B_2C_2 = \measuredangle A_3B_3C_3$. A lemma (3) pontja szerint $\triangle A_2B_2C_2\overset{+}{\sim}\triangle A_3B_3C_3$: a két háromszög hasonló, sőt a körüljárásuk is azonos.</p>
+  <p><em>Megjegyzés.</em> A három kis kör közös pontjára, a Miquel-pontra itt nem is volt szükség. A kulcs az volt, hogy $A_2$-t az $(AB_1C_1)\to(ABC)$ forgatva nyújtás középpontjaként értettük meg, és a párosítással olyan hasonlóságot kerestünk, amelyben a tükrözött pontok megjelennek.</p></details>
+</div>
+
+<div class="box summary">
+  <ul>
+    <li>A <strong>forgatva nyújtás</strong> $S(O;\,\lambda,\,\alpha)$ egy forgatás és egy középpontos hasonlóság közös középponttal. Komplex alakja $z' - o = w(z-o)$, $w = \lambda(\cos\alpha + i\sin\alpha)$. Minden $z\mapsto az+b$, $a\ne1$ leképezés ilyen, középpontja $\frac{b}{1-a}$.</li>
+    <li>Két szakaszhoz (ha $\vek{AB}\ne\vek{CD}$) pontosan egy $AB\to CD$ forgatva nyújtás tartozik. Középpontja $\frac{ad-bc}{a+d-b-c}$. Szerkesztéssel: $X = AB\cap CD$, a középpont az $(XAC)$ és az $(XBD)$ kör második metszéspontja.</li>
+    <li><strong>Párosítás:</strong> $\triangle OAB\overset{+}{\sim}\triangle OCD \iff \triangle OAC\overset{+}{\sim}\triangle OBD$. A két leképezés középpontja közös, aránya és szöge nem.</li>
+    <li><strong>Két metsző kör</strong> ($P$, $Q$): a $Q$ középpontú forgatva nyújtás $\omega_1$-et $\omega_2$-be viszi, és minden $A\in\omega_1$ pontot az $AP$ egyenes és $\omega_2$ második metszéspontjába.</li>
+    <li><strong>Miquel-tétel:</strong> az $(AEF)$, $(BFD)$, $(CDE)$ körök egy ponton mennek át. Teljes négyoldalban a négy háromszög körülírt köre egy ponton, a Miquel-ponton megy át. Ez az $AB\to DC$ és az $AD\to BC$ forgatva nyújtás középpontja. Egy teljes négyszöghöz három Miquel-pont tartozik.</li>
+    <li><strong>Húrnégyszög:</strong> $M$ az $EF$ egyenesen van, $EF^2 = p_\Gamma(E) + p_\Gamma(F)$, és $OM\perp EF$.</li>
+    <li>A konfigurációfüggést <strong>irányított szögekkel</strong> kerüljük el. A leírásban nevezzük meg a leképezést és a felhasznált tételt, és zárjuk ki az elfajuló eseteket.</li>
+  </ul>
+</div>
+
+</main>
+</body>
+</html>

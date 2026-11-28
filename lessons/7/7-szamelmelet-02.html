@@ -1,0 +1,757 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kvadratikus maradékok</title>
+<link rel="stylesheet" href="../../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../vendor/jsxgraph/jsxgraph.css">
+<link rel="stylesheet" href="../../assets/css/main.css">
+<script defer src="../../vendor/katex/katex.min.js"></script>
+<script defer src="../../vendor/katex/contrib/auto-render.min.js"></script>
+<script defer src="../../vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../../curriculum/curriculum.js"></script>
+<script defer src="../../assets/js/app.js"></script>
+</head>
+<body data-lesson="7-szamelmelet-02">
+<main class="lesson">
+
+<h1>Kvadratikus maradékok</h1>
+<p class="lead">Mikor van egy $a$ számnak „négyzetgyöke” modulo $p$, vagyis mikor oldható meg az $x^2\equiv a \pmod p$ kongruencia? Ebben a leckében felépítjük a válasz teljes eszköztárát: a Legendre-szimbólumot, az Euler-kritériumot, a Gauss-lemmát és a kvadratikus reciprocitási tételt. Utána a Thue-lemmával és a skatulya-elvvel bebizonyítjuk Fermat két négyzet tételét, és több olimpiai feladatot is megoldunk.</p>
+
+<h2>Miért érdekes?</h2>
+<p>Írjuk fel az első néhány prímet, és nézzük meg, melyik áll elő két négyzetszám összegeként:
+$$\begin{gathered}2=1^2+1^2,\quad 5=1^2+2^2,\quad 13=2^2+3^2,\\ 17=1^2+4^2,\quad 29=2^2+5^2,\quad 37=1^2+6^2,\\ 41=4^2+5^2.\end{gathered}$$
+A $3, 7, 11, 19, 23, 31, 43, 47$ prímekkel viszont ez nem sikerül. A szabály szembeötlő: a páratlan prímek közül éppen a $4k+1$ alakúak a jók. Az egyik irány egyszerű: egy négyzetszám $4$-es maradéka $0$ vagy $1$, ezért két négyzetszám összegének $4$-es maradéka nem lehet $3$. A másik irány – hogy <em>minden</em> $4k+1$ alakú prím előáll – mély tétel. Fermat 1640-ben kimondta, de az első ismert bizonyítást Euler adta, több mint száz évvel később.</p>
+<p>Ha $p=x^2+y^2$, akkor $p\nmid x$, és $\bigl(y\cdot x^{-1}\bigr)^2\equiv -1 \pmod p$, ahol $x^{-1}$ az $x$ inverze modulo $p$. A $-1$-nek tehát „négyzetgyöke” van modulo $p$. A lecke egyik célja, hogy ezt a kérdést – <em>négyzetszám-e $a$ modulo $p$?</em> – minden $a$-ra gyorsan el tudjuk dönteni. Például: van-e olyan $x$ egész, hogy $101 \mid x^2-79$? Ötven próbálkozás helyett négy sorban kiderül, hogy van (lásd a kidolgozott példát). A másik cél, hogy a válaszból valódi számelméleti következményeket vonjunk le: prímosztók alakját, diofantoszi egyenletek megoldhatatlanságát, végtelen sok adott alakú prím létezését.</p>
+
+<div class="box note" data-title="megállapodás">
+  <p>Az egész leckében $p$ <strong>páratlan prím</strong>, és $h=\frac{p-1}{2}$. (Modulo $2$ minden szám négyzetszám: $0\equiv 0^2$, $1\equiv 1^2$, így ott nincs mit vizsgálni.) A kongruenciák mindig modulo $p$ értendők, ha mást nem mondunk. Ha $p\nmid x$, akkor $x^{-1}$ az $x$ moduláris inverzét jelöli.</p>
+</div>
+
+<h2>Négyzetek modulo $p$</h2>
+
+<div class="box def" data-title="kvadratikus maradék és nem maradék">
+  <p>Legyen $a$ egész szám, $p\nmid a$. Az $a$ <strong>kvadratikus maradék</strong> modulo $p$, ha az $x^2\equiv a \pmod p$ kongruenciának van megoldása; ellenkező esetben $a$ <strong>kvadratikus nem maradék</strong> modulo $p$.</p>
+  <p>A $p$-vel osztható számokat egyik csoportba sem soroljuk (ezek a $0$ „négyzetei”).</p>
+</div>
+
+<p>Nézzük meg modulo $11$. Elég az $1, 2, \dots, 10$ számokat négyzetre emelni:</p>
+<table class="compact">
+  <tr><th>$x$</th><td>$1$</td><td>$2$</td><td>$3$</td><td>$4$</td><td>$5$</td><td>$6$</td><td>$7$</td><td>$8$</td><td>$9$</td><td>$10$</td></tr>
+  <tr><th>$x^2 \bmod 11$</th><td>$1$</td><td>$4$</td><td>$9$</td><td>$5$</td><td>$3$</td><td>$3$</td><td>$5$</td><td>$9$</td><td>$4$</td><td>$1$</td></tr>
+</table>
+<p>A kvadratikus maradékok tehát $1, 3, 4, 5, 9$, a nem maradékok $2, 6, 7, 8, 10$: öt-öt darab. A második sor tükrös, mert $(11-x)^2\equiv(-x)^2=x^2$. Ez általában is így van.</p>
+
+<div class="box lemma" data-title="két gyök vagy egy sem">
+  <p>Ha $p\nmid a$, akkor az $x^2\equiv a \pmod p$ kongruenciának modulo $p$ vagy pontosan két megoldása van, vagy egy sincs. Ha $x_0$ megoldás, akkor a megoldások pontosan $x_0$ és $-x_0$.</p>
+</div>
+<div class="box proof">
+  <p>Ha $x_0^2\equiv a$, akkor $x^2\equiv a$ azzal ekvivalens, hogy $p\mid x^2-x_0^2=(x-x_0)(x+x_0)$. A prímtulajdonság szerint ez pontosan akkor áll, ha $x\equiv x_0$ vagy $x\equiv -x_0$. A kettő különböző maradékosztály: $x_0\equiv -x_0$ esetén $p\mid 2x_0$ volna, de $p$ páratlan és $p\nmid x_0$ (hiszen $x_0^2\equiv a\not\equiv 0$).</p>
+</div>
+
+<div class="box thm" data-title="$h$ maradék és $h$ nem maradék">
+  <p>Modulo $p$ az $1, 2, \dots, p-1$ maradékok közül pontosan $h=\frac{p-1}{2}$ kvadratikus maradék és $h$ nem maradék. A kvadratikus maradékok éppen az
+  $$1^2,\ 2^2,\ \dots,\ h^2$$
+  számok maradékai, és ezek páronként különbözők.</p>
+</div>
+<div class="box proof">
+  <p>Minden $p\nmid x$ szám kongruens a $\pm1, \pm2, \dots, \pm h$ számok valamelyikével, és $(-x)^2=x^2$. Így minden kvadratikus maradék előáll $k^2$ alakban valamely $1\le k\le h$ számmal. Ha $1\le i\lt j\le h$ és $i^2\equiv j^2$, akkor az előző segédtétel szerint $i\equiv\pm j$, vagyis $p\mid j-i$ vagy $p\mid i+j$. Ez lehetetlen, mert $0\lt j-i\lt p$ és $0\lt i+j\le p-2$. Tehát a $h$ darab négyzet különböző maradékot ad. A maradék $p-1-h=h$ szám nem maradék.</p>
+</div>
+
+<p>Az alábbi ábrán a maradékok egy „órán” helyezkednek el. Válassz prímet és egy $a$ maradékot! Ha $a$ kvadratikus maradék, a két kék nyíl a két négyzetgyökéből indul. A felső sor az Euler-kritériumot mutatja, amelyet hamarosan bebizonyítunk.</p>
+
+<figure class="geo" data-bbox="-10,11.2,10,-11.6" data-hint="Húzd a két csúszkát! A felső a prímet, az alsó az a maradékot választja (1 és p − 1 között).">
+  <script type="text/geo">
+    const fx = {fixed: true, highlight: false};
+    const narrow = b.canvasWidth < 420, fs = narrow ? 12 : 15, ls = narrow ? 10 : 13;
+    const PR = [3, 5, 7, 11, 13, 17, 19, 23, 29, 31];
+    const sp = b.create('slider', [[-9.4, 10.3], [-5, 10.3], [0, 3, 9]], {name: '', snapWidth: 1, withLabel: false, withTicks: false});
+    const sa = b.create('slider', [[-9.4, 9.0], [-5, 9.0], [0, 2 / 9, 1]], {name: '', withLabel: false, withTicks: false});
+    const P = () => PR[Math.round(sp.Value())];
+    const A = () => 1 + Math.round(sa.Value() * (P() - 2));
+    const pw = (a, e, m) => { let r = 1; a %= m; while (e > 0) { if (e & 1) r = r * a % m; a = a * a % m; e >>= 1; } return r; };
+    const root = (j) => { const p = P(); for (let x = 1; x <= (p - 1) / 2; x++) if (x * x % p === j) return x; return 0; };
+    const R = 6.0;
+    const ang = (j) => Math.PI / 2 - 2 * Math.PI * j / P();
+    const col = (j) => j === 0 ? C.gray : (root(j) ? C.green : C.red);
+    b.create('circle', [[0, 0], R], {...fx, strokeColor: C.muted, strokeWidth: 1});
+    for (let j = 0; j < 31; j++) {
+      b.create('point', [() => R * Math.cos(ang(j)), () => R * Math.sin(ang(j))], {...fx, name: '',
+        size: () => j === A() ? 7 : 4, strokeColor: () => col(j), fillColor: () => col(j), visible: () => j < P()});
+      b.create('text', [() => (R + 0.95) * Math.cos(ang(j)), () => (R + 0.95) * Math.sin(ang(j)), () => j < P() ? String(j) : ''],
+        {...fx, fontSize: ls, strokeColor: () => j === A() ? C.fg : C.muted, anchorX: 'middle', anchorY: 'middle'});
+    }
+    const ends = [() => root(A()), () => P() - root(A())];
+    for (const e of ends) {
+      const st = b.create('point', [() => R * Math.cos(ang(e())), () => R * Math.sin(ang(e()))], {visible: false, fixed: true});
+      const en = b.create('point', [() => (R - 0.55) * Math.cos(ang(A())), () => (R - 0.55) * Math.sin(ang(A()))], {visible: false, fixed: true});
+      b.create('arrow', [st, en], {...fx, strokeColor: C.blue, strokeWidth: 2, visible: () => root(A()) > 0 && e() !== A()});
+    }
+    b.create('text', [-4.5, 10.3, () => 'p = ' + P()], {...fx, fontSize: fs, anchorY: 'middle'});
+    b.create('text', [-4.5, 9.0, () => 'a = ' + A()], {...fx, fontSize: fs, anchorY: 'middle'});
+    const eu = () => pw(A(), (P() - 1) / 2, P());
+    b.create('text', [-0.6, 10.3, () => A() + '^{' + (P() - 1) / 2 + '}\\equiv ' + (eu() === 1 ? '1' : '-1') + '\\pmod{' + P() + '}'],
+      {...fx, useKatex: true, fontSize: fs, anchorY: 'middle', strokeColor: () => eu() === 1 ? C.green : C.red});
+    b.create('text', [-0.6, 9.0, () => root(A()) ? '\\text{kvadratikus maradék}' : '\\text{nem maradék}'],
+      {...fx, useKatex: true, fontSize: fs, anchorY: 'middle', strokeColor: () => root(A()) ? C.green : C.red});
+    b.create('text', [-9.6, -8.4, () => 'zöld: maradék (' + (P() - 1) / 2 + ' db), piros: nem maradék (' + (P() - 1) / 2 + ' db)'],
+      {...fx, fontSize: ls, anchorY: 'middle', strokeColor: C.muted});
+    b.create('text', [-9.6, -9.6, () => { const r = root(A()); const p = P(); return r ? 'x² ≡ ' + A() + ' (mod ' + p + ') megoldásai: ' + r + ' és ' + (p - r) : 'x² ≡ ' + A() + ' (mod ' + p + ') megoldhatatlan'; }],
+      {...fx, fontSize: fs, anchorY: 'middle', strokeColor: C.blue});
+    b.create('text', [-9.6, -10.8, () => { const r = root(A()), p = P(), q = Math.floor(r * r / p); return r ? 'ellenőrzés: ' + r + '² = ' + (q ? r * r + ' = ' + q + '·' + p + ' + ' + A() : A()) : ''; }],
+      {...fx, fontSize: fs, anchorY: 'middle', strokeColor: C.blue});
+  </script>
+  <figcaption>A maradékok modulo $p$ körben ($0$ felül, szürkén). Zöld: kvadratikus maradék, piros: nem maradék. Mindig ugyanannyi zöld van, mint piros, és a zöld pontok elrendezése a $0$-n átmenő függőleges tengelyre szimmetrikus pontosan akkor, ha $-1$ is zöld. Figyeld meg, mely $p$-kre van ez így!</figcaption>
+</figure>
+
+<h3>Szorzás: a primitív gyök megmutatja a szerkezetet</h3>
+<p>A táblázatból azt is leolvashatjuk, hogy modulo $11$ két maradék szorzata maradék ($3\cdot 4=12\equiv 1$), maradék és nem maradék szorzata nem maradék ($3\cdot 2=6$), és – meglepő módon – két nem maradék szorzata <em>maradék</em> ($2\cdot 6=12\equiv 1$, $7\cdot 8=56\equiv 1$). A magyarázat a primitív gyök.</p>
+
+<div class="box thm" data-title="a maradékok a páros indexű elemek">
+  <p>Legyen $g$ primitív gyök modulo $p$, és $p\nmid a$, $a\equiv g^k$. Az $a$ pontosan akkor kvadratikus maradék, ha $k$ páros.</p>
+</div>
+<div class="box proof">
+  <p>Ha $k=2j$, akkor $a\equiv (g^j)^2$. Megfordítva, ha $a\equiv x^2$, akkor $p\nmid x$, így $x\equiv g^j$ valamely $j$-re, és $g^k\equiv g^{2j}$. Mivel $g$ rendje $p-1$, ebből $p-1\mid k-2j$. A $p-1$ páros, tehát $k-2j$ is, vagyis $k$ páros. (Ugyanez az index nyelvén: $\operatorname{ind}_g a$ paritása dönt.)</p>
+</div>
+<div class="box cor" data-title="szorzási szabály">
+  <p>Ha $p\nmid a, b$, akkor modulo $p$:
+  maradék $\cdot$ maradék $=$ maradék; maradék $\cdot$ nem maradék $=$ nem maradék; nem maradék $\cdot$ nem maradék $=$ maradék.</p>
+</div>
+<p>Ez egyszerűen a „páros $+$ páros $=$ páros, páros $+$ páratlan $=$ páratlan, páratlan $+$ páratlan $=$ páros” szabály az indexekre. Ugyanebből újra látszik, hogy a $g^0, g^1, \dots, g^{p-2}$ között ugyanannyi páros és páratlan kitevőjű van.</p>
+
+<details class="more"><summary>Kitekintés: a szorzási szabály primitív gyök nélkül</summary>
+  <p>Ha $a\equiv u^2$ maradék, $b$ nem maradék, és $ab\equiv c^2$ volna, akkor $b\equiv c^2u^{-2}=(cu^{-1})^2$ maradék lenne. Tehát maradék $\cdot$ nem maradék $=$ nem maradék. A harmadik szabályhoz rögzítsünk egy $b$ nem maradékot. Az $x\mapsto bx$ leképezés a nem nulla maradékok permutációja (hiszen $b$ invertálható). A $h$ darab maradékot az előbb látottak szerint nem maradékokba viszi, és ezekből is pontosan $h$ van, tehát a maradékokat a nem maradékokra képezi kölcsönösen egyértelműen. A nem maradékoknak így csak a maradékok jutnak: nem maradék $\cdot$ nem maradék $=$ maradék.</p>
+</details>
+
+<h2>A Legendre-szimbólum</h2>
+<p>A szorzási szabály olyan, mint az előjelek szorzása: maradék $\leftrightarrow +1$, nem maradék $\leftrightarrow -1$. Ezt egy jelöléssel tesszük kényelmessé.</p>
+
+<div class="box def" data-title="Legendre-szimbólum">
+  <p>Az $a$ egész és a $p$ páratlan prím <strong>Legendre-szimbóluma</strong>:
+  $$\left(\frac{a}{p}\right)=\begin{cases}\phantom{-}1, &\text{ha } a \text{ maradék},\\ -1, &\text{ha } a \text{ nem maradék},\\ \phantom{-}0, &\text{ha } p\mid a.\end{cases}$$
+  (Itt a „maradék” és a „nem maradék” kvadratikus maradékot, illetve nem maradékot jelent modulo $p$; mindkettőnél $p\nmid a$.)
+  Olvasd: „$a$ per $p$” vagy „$a$ Legendre-szimbóluma $p$ szerint”. (Ez nem tört!)</p>
+</div>
+
+<div class="box lemma" data-title="a Legendre-szimbólum tulajdonságai">
+  <ol>
+    <li><strong>Periodicitás:</strong> ha $a\equiv b \pmod p$, akkor $\left(\frac{a}{p}\right)=\left(\frac{b}{p}\right)$.</li>
+    <li><strong>Teljes multiplikativitás:</strong> $\left(\frac{ab}{p}\right)=\left(\frac{a}{p}\right)\left(\frac{b}{p}\right)$ minden $a, b$ egészre.</li>
+    <li><strong>Négyzetek:</strong> ha $p\nmid a$, akkor $\left(\frac{a^2}{p}\right)=1$, és $\left(\frac{a^2b}{p}\right)=\left(\frac{b}{p}\right)$.</li>
+    <li><strong>Megoldásszám:</strong> az $x^2\equiv a \pmod p$ kongruencia megoldásainak száma modulo $p$ pontosan $1+\left(\frac{a}{p}\right)$.</li>
+    <li><strong>Összeg:</strong> $\displaystyle\sum_{a=0}^{p-1}\left(\frac{a}{p}\right)=0$.</li>
+  </ol>
+</div>
+<div class="box proof">
+  <p>Az 1. a definícióból következik. A 2. a szorzási szabály, kiegészítve azzal, hogy ha $p\mid a$ vagy $p\mid b$, akkor $p\mid ab$, és mindkét oldal $0$. A 3. a 2. következménye. A 4.: ha $p\mid a$, egyetlen megoldás van ($x\equiv 0$), egyébként $2$ vagy $0$, a fenti segédtétel szerint. Az 5.: a $p-1$ nem nulla tagból $h$ darab $+1$ és $h$ darab $-1$.</p>
+</div>
+
+<div class="box method" data-title="másodfokú kongruencia">
+  <p>Ha $p\nmid A$, az $Ax^2+Bx+C\equiv 0 \pmod p$ kongruenciát $4A$-val (ez invertálható) szorozva teljes négyzetté alakítjuk:
+  $$(2Ax+B)^2\equiv B^2-4AC=:D \pmod p.$$
+  Az $x\mapsto 2Ax+B$ kölcsönösen egyértelmű a maradékosztályokon, ezért a megoldások száma $1+\left(\frac{D}{p}\right)$, és ha $D\equiv d^2$, akkor a megoldások a $2Ax+B\equiv\pm d$ lineáris kongruenciákból jönnek. Ez a „megoldóképlet modulo $p$”.</p>
+  <p>Példa: $x^2+x+1\equiv 0 \pmod 7$. Itt $D=1-4=-3\equiv 4=2^2$, így $2x+1\equiv\pm 2$. A $2x\equiv 1$ megoldása $x\equiv 4$, a $2x\equiv -3\equiv 4$ megoldása $x\equiv 2$. Ellenőrzés: $16+4+1=21$ és $4+2+1=7$ is osztható $7$-tel.</p>
+</div>
+
+<h2>Az Euler-kritérium</h2>
+<p><strong>Hogyan jöhetünk rá?</strong> Ha $p\nmid a$, a kis Fermat-tétel szerint $\bigl(a^h\bigr)^2=a^{p-1}\equiv 1$, azaz $p\mid (a^h-1)(a^h+1)$. Tehát $a^h\equiv 1$ vagy $a^h\equiv -1$ – egy harmadik lehetőség nincs. Ha $a\equiv x^2$ maradék, akkor $a^h\equiv x^{p-1}\equiv 1$. Kézenfekvő a sejtés, hogy a nem maradékokra pedig $-1$ jön ki. Az $a^h$ maradéka tehát éppen a Legendre-szimbólum „kódja”.</p>
+
+<div class="box thm" data-title="Euler-kritérium">
+  <p>Minden $a$ egészre
+  $$a^{\frac{p-1}{2}}\equiv\left(\frac{a}{p}\right) \pmod p.$$</p>
+</div>
+
+<div class="box proof" data-title="első út: primitív gyökkel">
+  <p>Ha $p\mid a$, mindkét oldal $\equiv 0$. Legyen $p\nmid a$, $g$ primitív gyök, $a\equiv g^k$. Először: $u=g^h$-ra $u^2=g^{p-1}\equiv 1$, így $u\equiv\pm 1$. De $u\not\equiv 1$, mert $g$ rendje $p-1\gt h$. Tehát $g^h\equiv -1$. Ebből
+  $$a^h\equiv g^{kh}=\bigl(g^h\bigr)^k\equiv (-1)^k,$$
+  és az előző tétel szerint $(-1)^k=1$ pontosan akkor, ha $a$ maradék. Tehát $a^h\equiv\left(\frac{a}{p}\right)$.</p>
+</div>
+
+<div class="box proof" data-title="második út: Wilson-tétellel">
+  <p>Legyen $p\nmid a$. Párosítsuk az $1, 2, \dots, p-1$ maradékokat úgy, hogy $x$ párja az az egyértelmű $y$ legyen, amelyre $xy\equiv a$, azaz $y\equiv ax^{-1}$. (Ez valóban párosítás: $y$ párja újra $x$.) Az $x$ pontosan akkor a saját párja, ha $x^2\equiv a$.</p>
+  <p><em>Ha $a$ nem maradék,</em> nincs önmagával párosított elem: a $p-1$ szám $h$ párra bomlik, mindegyik pár szorzata $a$. A <a href="../6/6-szamelmelet-02.html">Wilson-tétel</a> szerint
+  $$-1\equiv (p-1)!\equiv a^h.$$</p>
+  <p><em>Ha $a$ maradék,</em> $x_0^2\equiv a$, akkor pontosan $x_0$ és $-x_0$ a saját párja. A többi $p-3$ szám $\frac{p-3}{2}$ párt alkot, így
+  $$\begin{aligned}-1\equiv (p-1)!&\equiv x_0\cdot(-x_0)\cdot a^{\frac{p-3}{2}}\\ &\equiv -a\cdot a^{\frac{p-3}{2}}=-a^h,\end{aligned}$$
+  vagyis $a^h\equiv 1$.</p>
+</div>
+
+<div class="box note" data-title="mire jó a kritérium?">
+  <p><strong>Elmélet:</strong> a multiplikativitás azonnal következik belőle: $(ab)^h=a^hb^h$, és a két oldal $\pm1$ értékei modulo $p$ különbözők ($p\gt 2$), tehát a kongruenciából egyenlőség lesz. Ez a típusú lépés („két $\pm 1$ kongruens modulo $p$, tehát egyenlők”) a lecke során még sokszor előkerül.</p>
+  <p><strong>Számolás:</strong> $a^h$ ismételt négyzetre emeléssel gyorsan kiszámolható. Például $3^{15}$ modulo $31$: $3^5=243=7\cdot 31+26\equiv -5$, így $3^{15}\equiv(-5)^3=-125=-4\cdot 31-1\equiv -1$. A $3$ tehát nem maradék modulo $31$ – anélkül, hogy egyetlen négyzetet kiszámoltunk volna.</p>
+</div>
+
+<h2>A $-1$ kvadratikus karaktere</h2>
+<p>Egy rögzített $a$ szám <strong>kvadratikus karakterén</strong> azt értjük, hogyan függ az $\left(\frac{a}{p}\right)$ érték a $p$ prímtől. A cél mindig egy egyszerű szabály megtalálása, például hogy $\left(\frac{a}{p}\right)$ csak a $p$ $4$-es vagy $8$-as maradékától függ.</p>
+
+<div class="box thm" data-title="a $-1$ karaktere">
+  <p>$$\left(\frac{-1}{p}\right)=(-1)^{\frac{p-1}{2}},$$
+  vagyis a $-1$ pontosan akkor kvadratikus maradék modulo $p$, ha $p\equiv 1 \pmod 4$, és nem maradék, ha $p\equiv 3 \pmod 4$.</p>
+</div>
+<div class="box proof">
+  <p>Az Euler-kritérium szerint $\left(\frac{-1}{p}\right)\equiv(-1)^h$. Mindkét oldal $\pm 1$, és $p\gt 2$, tehát egyenlők. Végül $h=\frac{p-1}{2}$ pontosan akkor páros, ha $4\mid p-1$.</p>
+</div>
+<p>A Wilson-tétel leckéjében konkrét gyököt is találtunk: ha $p\equiv 1 \pmod 4$, akkor $\bigl(h!\bigr)^2\equiv -1$. (Például $p=13$: $6!=720\equiv 5$, és $5^2=25\equiv -1$.) Ezt a gyököt nagy $p$-re nehéz kiszámolni, de a bizonyításokban gyakran elég a létezése.</p>
+
+<div class="box cor" data-title="$x^2+y^2$ prímosztói">
+  <ol>
+    <li>Az $n^2+1$ szám minden páratlan prímosztója $4k+1$ alakú.</li>
+    <li>Ha $p\equiv 3 \pmod 4$ és $p\mid x^2+y^2$, akkor $p\mid x$ és $p\mid y$.</li>
+  </ol>
+</div>
+<div class="box proof">
+  <p>2.: ha $p\nmid x$ volna, akkor $y^2\equiv -x^2$-ből $\bigl(yx^{-1}\bigr)^2\equiv -1$, ellentmondásban a tétellel. Tehát $p\mid x$, és ekkor $p\mid y^2$, azaz $p\mid y$. Az 1. a 2. esete $x=n$, $y=1$ választással ($p\nmid 1$).</p>
+</div>
+
+<div class="box example" data-title="végtelen sok $4k+1$ alakú prím">
+  <p><strong>Feladat.</strong> Bizonyítsuk be, hogy végtelen sok $4k+1$ alakú prím van.</p>
+  <p><strong>Megoldás.</strong> Tegyük fel, hogy csak véges sok van: $p_1, \dots, p_r$. Legyen $N=(2p_1p_2\cdots p_r)^2+1$. Ez páratlan és nagyobb $1$-nél, tehát van egy $q$ páratlan prímosztója. A következmény szerint $q\equiv 1 \pmod 4$, így $q$ valamelyik $p_i$. De $p_i\mid N-1$, tehát $p_i\mid 1$ volna. Ellentmondás.</p>
+  <p><em>Miért jó ez az ötlet?</em> Euklidész bizonyításában a $p_1\cdots p_r+1$ szám új prímosztót ad, de semmit sem tudunk az alakjáról. Ha a szorzatot egy alkalmas <em>polinomba</em> helyettesítjük (itt $x^2+1$-be), akkor a prímosztók alakját a kvadratikus maradékok irányítják.</p>
+</div>
+
+<div class="box example" data-title="Euler egy feladata: $4xy-x-y=z^2$">
+  <p><strong>Feladat.</strong> Bizonyítsuk be, hogy a $4xy-x-y=z^2$ egyenletnek nincs olyan megoldása, amelyben $x$ és $y$ pozitív egész, $z$ pedig egész.</p>
+  <p><strong>Hogyan jöhetünk rá?</strong> A bal oldal „majdnem szorzat”: $16xy-4x-4y+1=(4x-1)(4y-1)$. Szorozzuk meg az egyenletet $4$-gyel, és adjunk hozzá $1$-et!</p>
+  <p><strong>Megoldás.</strong> Az átalakítás után
+  $$(4x-1)(4y-1)=4z^2+1=(2z)^2+1.$$
+  A $4x-1\ge 3$ szám $4$-es maradéka $3$. Ha minden prímosztója $4k+1$ alakú volna, akkor a szorzatuk is $1$ maradékot adna $4$-gyel osztva. Tehát a $4x-1$-nek van egy $q\equiv 3 \pmod 4$ prímosztója. Ekkor $q\mid (2z)^2+1$, ami a következmény szerint lehetetlen.</p>
+</div>
+
+<h2>A Gauss-lemma és a $2$ karaktere</h2>
+<p>A $-1$ esete az Euler-kritériumból azonnal adódott, mert $(-1)^h$ értékét ismerjük. A $2^h$ maradékát viszont nem látjuk ránézésre. Gauss ötlete: írjuk fel a $2^h$ hatványt úgy, hogy a $h!$-sal együtt egy „összekevert” szorzatot kapjunk, mint a kis Fermat-tétel maradékrendszeres bizonyításában.</p>
+
+<div class="box def" data-title="legkisebb abszolút értékű maradék">
+  <p>Minden $p$-vel nem osztható egész szám pontosan egy olyan $r$ számmal kongruens modulo $p$, amelyre $r\in\{\pm1, \pm2, \dots, \pm h\}$. Ezt az $r$-et a szám <strong>legkisebb abszolút értékű maradékának</strong> nevezzük. Például modulo $13$ a $10$ legkisebb abszolút értékű maradéka $-3$, a $20$-é $-6$.</p>
+</div>
+
+<div class="box thm" data-title="Gauss-lemma">
+  <p>Legyen $p\nmid a$, és tekintsük az
+  $$a,\ 2a,\ 3a,\ \dots,\ ha$$
+  számok legkisebb abszolút értékű maradékait. Ha ezek közül $\mu$ darab negatív, akkor
+  $$\left(\frac{a}{p}\right)=(-1)^{\mu}.$$</p>
+</div>
+<div class="box proof">
+  <p>Minden $k=1, \dots, h$ esetén $ka\equiv\varepsilon_k m_k$, ahol $\varepsilon_k\in\{+1, -1\}$ és $m_k\in\{1, \dots, h\}$. Pontosan $\mu$ darab $\varepsilon_k$ egyenlő $-1$-gyel.</p>
+  <p><em>Az $m_k$ számok különbözők.</em> Ha $m_i=m_j$, akkor $ia\equiv\pm ja$, és $a$-val egyszerűsítve ($p\nmid a$) $i\equiv\pm j$. Mivel $1\le i, j\le h$, a $|i-j|\lt p$ és $2\le i+j\le p-1$ becslések miatt ez csak $i=j$ esetén lehet. Tehát az $m_1, \dots, m_h$ az $1, 2, \dots, h$ számok egy permutációja.</p>
+  <p><em>Összeszorzás.</em> A $h$ kongruenciát összeszorozva
+  $$\begin{aligned}a^h\cdot h!&\equiv\Bigl(\prod_{k=1}^h\varepsilon_k\Bigr)\cdot m_1m_2\cdots m_h\\ &=(-1)^\mu\cdot h!.\end{aligned}$$
+  A $h!$ relatív prím $p$-hez, tehát egyszerűsíthetünk: $a^h\equiv(-1)^\mu$. Az Euler-kritérium szerint $\left(\frac{a}{p}\right)\equiv(-1)^\mu$, és mivel mindkét oldal $\pm 1$, egyenlők.</p>
+</div>
+
+<div class="box example" data-title="$\left(\frac{5}{13}\right)$ a Gauss-lemmával">
+  <p>Itt $h=6$. A $5, 10, 15, 20, 25, 30$ számok legkisebb abszolút értékű maradékai modulo $13$:
+  $$5,\ -3,\ 2,\ -6,\ -1,\ 4.$$
+  Három negatív van, így $\left(\frac{5}{13}\right)=(-1)^3=-1$. Valóban, modulo $13$ a négyzetek $1, 4, 9, 3, 12, 10$, és ezek között nincs $5$. Az abszolút értékek $5, 3, 2, 6, 1, 4$: az $1, \dots, 6$ egy permutációja, ahogy a bizonyítás ígérte.</p>
+</div>
+
+<figure class="geo wide" data-bbox="-17,9.2,17,-7.6" data-hint="Húzd a csúszkákat, és számold meg a piros pontokat!">
+  <script type="text/geo">
+    const fx = {fixed: true, highlight: false};
+    const narrow = b.canvasWidth < 560, fs = narrow ? 12 : 15, ls = narrow ? 10 : 13;
+    const PR = [3, 5, 7, 11, 13, 17, 19, 23];
+    const sp = b.create('slider', [[-16, 8.2], [-9.5, 8.2], [0, 4, 7]], {name: '', snapWidth: 1, withLabel: false, withTicks: false});
+    const sa = b.create('slider', [[-16, 6.7], [-9.5, 6.7], [0, 4 / 11, 1]], {name: '', withLabel: false, withTicks: false});
+    const P = () => PR[Math.round(sp.Value())], H = () => (P() - 1) / 2;
+    const A = () => 1 + Math.round(sa.Value() * (P() - 2));
+    const S = () => 14 / H();
+    const r = (k) => { const v = k * A() % P(); return v > H() ? v - P() : v; };
+    const mu = () => { let m = 0; for (let k = 1; k <= H(); k++) if (r(k) < 0) m++; return m; };
+    b.create('text', [-9, 8.2, () => 'p = ' + P() + ',  h = ' + H()], {...fx, fontSize: fs, anchorY: 'middle'});
+    b.create('text', [-9, 6.7, () => 'a = ' + A()], {...fx, fontSize: fs, anchorY: 'middle'});
+    b.create('text', [1.5, 8.2, () => '\\mu = ' + mu() + ',\\quad (-1)^{\\mu} = ' + (mu() % 2 ? '-1' : '1')],
+      {...fx, useKatex: true, fontSize: fs, anchorY: 'middle', strokeColor: () => mu() % 2 ? C.red : C.green});
+    b.create('text', [1.5, 6.7, () => '\\left(\\tfrac{' + A() + '}{' + P() + '}\\right) = ' + (mu() % 2 ? '-1' : '1') + (mu() % 2 ? '\\ \\text{(nem maradék)}' : '\\ \\text{(maradék)}')],
+      {...fx, useKatex: true, fontSize: fs, anchorY: 'middle', strokeColor: () => mu() % 2 ? C.red : C.green});
+    // számegyenes
+    b.create('segment', [[-14.6, 2], [14.6, 2]], {...fx, strokeColor: C.muted, strokeWidth: 1.5});
+    b.create('segment', [[0, -2.5], [15, -2.5]], {...fx, strokeColor: C.muted, strokeWidth: 1.5});
+    for (let t = -11; t <= 11; t++) {
+      b.create('segment', [[() => t * S(), 1.7], [() => t * S(), 2.3]], {...fx, strokeColor: C.muted, strokeWidth: 1, visible: () => Math.abs(t) <= H()});
+      b.create('text', [() => t * S(), 0.9, String(t).replace('-', '\u2212')], {...fx, fontSize: ls, strokeColor: C.muted, anchorX: 'middle', anchorY: 'middle',
+        visible: () => Math.abs(t) <= H() && (H() <= 7 || t % 2 === 0 || Math.abs(t) === H())});
+      if (t >= 1) b.create('segment', [[() => t * S(), -2.8], [() => t * S(), -2.2]], {...fx, strokeColor: C.muted, strokeWidth: 1, visible: () => t <= H()});
+      if (t >= 1) b.create('text', [() => t * S(), -3.6, String(t)], {...fx, fontSize: ls, strokeColor: C.muted, anchorX: 'middle', anchorY: 'middle',
+        visible: () => t <= H() && (H() <= 7 || t % 2 === 0 || t === H())});
+    }
+    for (let k = 1; k <= 11; k++) {
+      const c = () => r(k) < 0 ? C.red : C.green;
+      b.create('point', [() => r(k) * S(), 2], {...fx, name: '', size: 5, strokeColor: c, fillColor: c, visible: () => k <= H()});
+      b.create('text', [() => r(k) * S(), 3.4, () => k <= H() ? String(k) : ''], {...fx, fontSize: ls, strokeColor: c, anchorX: 'middle', anchorY: 'middle'});
+      b.create('point', [() => Math.abs(r(k)) * S(), -2.5], {...fx, name: '', size: 4, strokeColor: c, fillColor: C.bg, strokeWidth: 2, visible: () => k <= H()});
+    }
+    b.create('text', [-16.7, 3.4, 'k:'], {...fx, fontSize: ls, strokeColor: C.muted, anchorY: 'middle'});
+    b.create('text', [-16.7, 2, 'ka:'], {...fx, fontSize: ls, strokeColor: C.muted, anchorY: 'middle'});
+    b.create('text', [-2.2, -2.5, '|ka|:'], {...fx, fontSize: ls, strokeColor: C.muted, anchorY: 'middle', anchorX: 'right'});
+    b.create('text', [-15.8, -5.6, () => { let s = []; for (let k = 1; k <= H(); k++) s.push(r(k)); return 'maradékok: ' + s.join(', ').replace(/-/g, '\u2212'); }],
+      {...fx, fontSize: fs, anchorY: 'middle'});
+  </script>
+  <figcaption>Felső sor: a $ka$ szorzatok ($k=1, \dots, h$) legkisebb abszolút értékű maradékai a $-h$ és $h$ közötti számegyenesen; a pont fölötti szám a $k$. Piros a negatív, zöld a pozitív maradék. Alsó sor: az abszolút értékek – mindig pontosan egyszer fedik le az $1, \dots, h$ számokat. A piros pontok száma $\mu$, és $(-1)^\mu$ a Legendre-szimbólum.</figcaption>
+</figure>
+
+<h3>A $2$ karaktere</h3>
+<div class="box thm" data-title="a $2$ karaktere">
+  <p>$$\left(\frac{2}{p}\right)=\begin{cases}\phantom{-}1, &\text{ha } p\equiv \pm1 \pmod 8,\\ -1, &\text{ha } p\equiv \pm3 \pmod 8.\end{cases}$$
+  Tömören: $\left(\frac{2}{p}\right)=(-1)^{\frac{p^2-1}{8}}$.</p>
+</div>
+<div class="box proof">
+  <p>A Gauss-lemmát $a=2$-re alkalmazzuk. A $2, 4, \dots, 2h=p-1$ számok mind $1$ és $p-1$ között vannak, így a legkisebb abszolút értékű maradékuk pontosan akkor negatív, ha $2k\gt h$, azaz $2k\gt\frac{p-1}{2}$. Ez ekvivalens a $4k\gt p-1$, azaz – mivel $4k\ne p$ – a $k\gt\frac p4$ feltétellel. A $k\le\frac p4$ értékek száma $\lfloor\frac p4\rfloor$, tehát
+  $$\mu=h-\Bigl\lfloor\frac p4\Bigr\rfloor.$$
+  A négy esetet $p=8m+s$ alakban nézzük:</p>
+  <table class="compact">
+    <tr><th>$p$</th><th>$h$</th><th>$\lfloor p/4\rfloor$</th><th>$\mu$</th><th>$\left(\frac{2}{p}\right)$</th></tr>
+    <tr><td>$8m+1$</td><td>$4m$</td><td>$2m$</td><td>$2m$</td><td>$+1$</td></tr>
+    <tr><td>$8m+3$</td><td>$4m+1$</td><td>$2m$</td><td>$2m+1$</td><td>$-1$</td></tr>
+    <tr><td>$8m+5$</td><td>$4m+2$</td><td>$2m+1$</td><td>$2m+1$</td><td>$-1$</td></tr>
+    <tr><td>$8m+7$</td><td>$4m+3$</td><td>$2m+1$</td><td>$2m+2$</td><td>$+1$</td></tr>
+  </table>
+  <p>A tömör alakhoz: ha $p=8m\pm1$, akkor $\frac{p^2-1}{8}=8m^2\pm2m$ páros; ha $p=8m\pm3$, akkor $\frac{p^2-1}{8}=8m^2\pm6m+1$ páratlan.</p>
+</div>
+
+<div class="box cor" data-title="a $-2$ karaktere">
+  <p>A multiplikativitás szerint $\left(\frac{-2}{p}\right)=\left(\frac{-1}{p}\right)\left(\frac{2}{p}\right)$, ami pontosan akkor $1$, ha $p\equiv 1$ vagy $p\equiv 3 \pmod 8$.</p>
+</div>
+
+<div class="box example" data-title="Euler: Mersenne-számok osztói">
+  <p><strong>Feladat.</strong> Legyen $p\equiv 3 \pmod 4$ prím, és tegyük fel, hogy $q=2p+1$ is prím. Bizonyítsuk be, hogy $q\mid 2^p-1$. Következtessük ki, hogy $2^{11}-1$, $2^{23}-1$, $2^{83}-1$ összetett.</p>
+  <p><strong>Megoldás.</strong> $p=4k+3$-ból $q=8k+7\equiv 7 \pmod 8$, így $\left(\frac{2}{q}\right)=1$. Az Euler-kritérium szerint
+  $$2^{\frac{q-1}{2}}=2^p\equiv 1 \pmod q.$$
+  A $p=11$, $23$, $83$ prímekre $q=23$, $47$, $167$ prím, és $q\lt 2^p-1$, tehát $2^p-1$ valódi osztója $q$. Például $2^{11}-1=2047=23\cdot 89$ és $2^{23}-1=8\,388\,607=47\cdot 178\,481$.</p>
+  <p><em>Miért jó ez?</em> Az Euler-kritérium a „$2$ maradék-e” kérdést kitevős oszthatósággá fordítja. Ugyanez visszafelé is működik: ha $2^n\equiv\pm1$ információnk van, az a $\left(\frac{2}{q}\right)$-ról mond valamit.</p>
+</div>
+
+<div class="box example" data-title="Lucas: a Fermat-számok prímosztói">
+  <p><strong>Feladat.</strong> Legyen $n\ge 2$ és $F_n=2^{2^n}+1$. Bizonyítsuk be, hogy $F_n$ minden $p$ prímosztójára $p\equiv 1 \pmod{2^{n+2}}$.</p>
+  <p><strong>Megoldás.</strong> A <em>Rend és primitív gyök</em> leckében láttuk: $2^{2^n}\equiv -1$, így $2^{2^{n+1}}\equiv 1$, tehát $\operatorname{ord}_p 2$ osztója $2^{n+1}$-nek, de nem osztója $2^n$-nek. Ezért $\operatorname{ord}_p2=2^{n+1}$, és $2^{n+1}\mid p-1$.</p>
+  <p>Most jön az új lépés. Mivel $n\ge 2$, $8\mid 2^{n+1}\mid p-1$, azaz $p\equiv 1 \pmod 8$, így $\left(\frac{2}{p}\right)=1$. Az Euler-kritérium szerint $2^{\frac{p-1}{2}}\equiv 1$, tehát a rend osztja a $\frac{p-1}{2}$-t: $2^{n+1}\mid\frac{p-1}{2}$, vagyis $2^{n+2}\mid p-1$.</p>
+  <p><em>Alkalmazás.</em> Az $F_5=2^{32}+1$ prímosztóit a $128k+1$ alakú prímek között kell keresni: $257$ (nem osztó), majd $641=5\cdot 128+1$. És valóban $F_5=641\cdot 6\,700\,417$. A rendből adódó $2^{n+1}$ helyett a kvadratikus karakter kétszer akkora lépésközt ad, felezve a keresést.</p>
+</div>
+
+<h2>A kvadratikus reciprocitási tétel</h2>
+<p>Eddig $\left(\frac{-1}{p}\right)$-t és $\left(\frac{2}{p}\right)$-t ismerjük, és ezek csak $p$ $4$-es, illetve $8$-as maradékától függenek. Ez egyáltalán nem nyilvánvaló: a „$2$ négyzetszám-e modulo $p$” kérdés $p$-től bonyolultan függhetne. Mi a helyzet $\left(\frac{3}{p}\right)$-vel? Számoljunk (például az első ábrával vagy az Euler-kritériummal)! A $3$ kvadratikus maradék modulo $11, 13, 23, 37, 47, 59, 61, 71, 73$, és nem maradék modulo $5, 7, 17, 19, 29, 31, 41, 43, 53$. A $4$-es maradék nem dönt ($13$ és $37$ jó, $5$ és $17$ nem), a $8$-as sem ($11$ jó, $19$ nem). A $12$-es maradékok szerint rendezve viszont feltűnik a szabály: a jók mind $\pm1$ maradékot adnak $12$-vel osztva, a rosszak $\pm5$-öt. A $3$ tehát pontosan a $p\equiv\pm1 \pmod{12}$ prímek esetén maradék. Euler sejtette, Legendre részben bizonyította, Gauss 1796-ban teljesen bebizonyította a mögötte álló tételt, amelyet ő maga „aranytételnek” (<em>theorema aureum</em>) nevezett.</p>
+
+<div class="box thm" data-title="kvadratikus reciprocitási tétel">
+  <p>Ha $p$ és $q$ különböző páratlan prímek, akkor
+  $$\left(\frac{p}{q}\right)\left(\frac{q}{p}\right)=(-1)^{\frac{p-1}{2}\cdot\frac{q-1}{2}}.$$
+  Szavakban: $\left(\frac{p}{q}\right)=\left(\frac{q}{p}\right)$, kivéve ha $p\equiv q\equiv 3 \pmod 4$; ebben az esetben $\left(\frac{p}{q}\right)=-\left(\frac{q}{p}\right)$.</p>
+</div>
+<p>A tétel két, látszólag független kérdést kapcsol össze: „$p$ négyzetszám-e modulo $q$?” és „$q$ négyzetszám-e modulo $p$?”. A versenyen bizonyítás nélkül hivatkozhatunk rá. Egy teljes bizonyítást – a Gauss-lemmából és egy rácspont-számlálásból – az alábbi kitekintés tartalmaz. A lényeg most az alkalmazás: a szimbólum „megfordításával” a nagy számokat kicsikre redukálhatjuk.</p>
+
+<details class="more"><summary>Kitekintés: a reciprocitási tétel bizonyítása rácspontokkal (Eisenstein)</summary>
+  <p><strong>1. lépés: a $\mu$ paritása egészrészekkel.</strong> Legyen $a$ <em>páratlan</em>, $p\nmid a$. Írjuk fel $ka=p\bigl\lfloor\frac{ka}{p}\bigr\rfloor+r_k$ alakban, $0\lt r_k\lt p$, ahol $k=1, \dots, h$. A $\mu$ éppen azon $r_k$-k száma, amelyek nagyobbak $h$-nál. Jelölje $s_1, \dots, s_\lambda$ a $h$-nál nem nagyobb, $t_1, \dots, t_\mu$ a $h$-nál nagyobb $r_k$-kat. A Gauss-lemma bizonyítása szerint az $s_i$ és a $p-t_j$ számok együtt éppen az $1, \dots, h$ számok. Összegezve:
+  $$\begin{aligned}a\sum_{k=1}^h k&=p\sum_{k=1}^{h}\Bigl\lfloor\frac{ka}{p}\Bigr\rfloor+\sum s_i+\sum t_j,\\ \sum_{k=1}^h k&=\sum s_i+\mu p-\sum t_j.\end{aligned}$$
+  A kettő különbsége:
+  $$(a-1)\sum_{k=1}^h k=p\sum_{k=1}^{h}\Bigl\lfloor\frac{ka}{p}\Bigr\rfloor-\mu p+2\sum t_j.$$
+  Modulo $2$ nézve: $a-1$ páros, $p$ páratlan, így $\mu\equiv\sum_{k=1}^{h}\lfloor\frac{ka}{p}\rfloor \pmod 2$. Tehát
+  $$\left(\frac{a}{p}\right)=(-1)^{\sum_{k=1}^{h}\lfloor ka/p\rfloor}.$$</p>
+  <p><strong>2. lépés: rácspontok.</strong> Legyen $h=\frac{p-1}{2}$ és $\ell=\frac{q-1}{2}$. Tekintsük az $1\le x\le h$, $1\le y\le\ell$ rácspontokat; ezek száma $h\ell$. Az $y=\frac qp x$ egyenesen egyik sincs rajta (abból $p\mid qx$, azaz $p\mid x$ következne). Egy rögzített $x$ oszlopban az egyenes alatti pontok száma $\lfloor\frac{qx}{p}\rfloor$ (ez legfeljebb $\ell$, mert $\frac{qx}{p}\lt\frac q2$). Egy rögzített $y$ sorban az egyenes fölötti (balra eső) pontok száma ugyanígy $\lfloor\frac{py}{q}\rfloor\le h$. Tehát
+  $$\sum_{x=1}^{h}\Bigl\lfloor\frac{qx}{p}\Bigr\rfloor+\sum_{y=1}^{\ell}\Bigl\lfloor\frac{py}{q}\Bigr\rfloor=h\ell.$$
+  Az 1. lépés szerint (mindkét prím páratlan) a bal oldali két összeg paritása rendre $\left(\frac{q}{p}\right)$-t és $\left(\frac{p}{q}\right)$-t adja, így a szorzatuk $(-1)^{h\ell}$. ∎</p>
+  <figure class="svg small">
+    <svg viewBox="0 0 300 220" role="img" aria-label="Rácspontok egy 5-ször 3-as téglalapban, az y = 7x/11 egyenes alatt 7, fölötte 8 pont">
+      <rect x="40" y="40" width="220" height="140" fill="none" stroke="var(--fg-muted)" stroke-width="1" stroke-dasharray="4 3"/>
+      <line x1="40" y1="180" x2="270" y2="180" stroke="currentColor" stroke-width="1.5"/>
+      <line x1="40" y1="180" x2="40" y2="30" stroke="currentColor" stroke-width="1.5"/>
+      <line x1="40" y1="180" x2="260" y2="40" stroke="var(--accent)" stroke-width="1.5"/>
+      <g fill="var(--green)">
+        <circle cx="120" cy="140" r="4"/><circle cx="160" cy="140" r="4"/>
+        <circle cx="200" cy="140" r="4"/><circle cx="200" cy="100" r="4"/>
+        <circle cx="240" cy="140" r="4"/><circle cx="240" cy="100" r="4"/><circle cx="240" cy="60" r="4"/>
+      </g>
+      <g fill="var(--blue)">
+        <circle cx="80" cy="140" r="4"/><circle cx="80" cy="100" r="4"/><circle cx="80" cy="60" r="4"/>
+        <circle cx="120" cy="100" r="4"/><circle cx="120" cy="60" r="4"/>
+        <circle cx="160" cy="100" r="4"/><circle cx="160" cy="60" r="4"/>
+        <circle cx="200" cy="60" r="4"/>
+      </g>
+      <g font-size="13" fill="var(--fg-muted)" text-anchor="middle">
+        <text x="80" y="197">1</text><text x="120" y="197">2</text><text x="160" y="197">3</text><text x="200" y="197">4</text><text x="240" y="197">5</text>
+        <text x="28" y="144">1</text><text x="28" y="104">2</text><text x="28" y="64">3</text>
+      </g>
+      <text x="276" y="190" font-size="14" font-style="italic" fill="currentColor">x</text>
+      <text x="46" y="26" font-size="14" font-style="italic" fill="currentColor">y</text>
+      <text x="262" y="32" font-size="14" fill="var(--accent)" text-anchor="end">y = 7x/11</text>
+      <text x="150" y="214" font-size="13" fill="currentColor" text-anchor="middle">alatta 7, fölötte 8 pont: 7 + 8 = 5 · 3</text>
+    </svg>
+    <figcaption>A $p=11$, $q=7$ eset: $h=5$, $\ell=3$. Az egyenes alatt (zöld) $0+1+1+2+3=7$, fölötte (kék) $1+3+4=8$ pont van. Így $\left(\frac{7}{11}\right)=(-1)^7=-1$, $\left(\frac{11}{7}\right)=(-1)^8=1$, a szorzatuk $-1=(-1)^{5\cdot 3}$. A $(3;\,2)$ pont csak kicsivel van az egyenes fölött: $\frac{7\cdot 3}{11}\approx 1{,}91\lt 2$.</figcaption>
+  </figure>
+</details>
+
+<h3>Alkalmazás: a $3$ és az $5$ karaktere</h3>
+
+<div class="box thm" data-title="a $3$ karaktere">
+  <p>Ha $p\gt 3$ prím, akkor
+  $$\left(\frac{3}{p}\right)=1\iff p\equiv\pm 1 \pmod{12}.$$</p>
+</div>
+<div class="box proof">
+  <p>A reciprocitási tétel $q=3$-mal: $\frac{q-1}{2}=1$, így $\left(\frac{3}{p}\right)=(-1)^{h}\left(\frac{p}{3}\right)$. Itt $\left(\frac{p}{3}\right)=\left(\frac{p \bmod 3}{3}\right)$, és modulo $3$ csak az $1$ maradék, tehát $\left(\frac{p}{3}\right)=1$ pontosan akkor, ha $p\equiv 1 \pmod 3$. A $(-1)^h=1$ pontosan akkor, ha $p\equiv 1 \pmod 4$. A szorzat tehát $1$, ha
+  $$\begin{aligned}&p\equiv 1 \ (\mathrm{mod}\ 4)\ \text{és}\ p\equiv 1 \ (\mathrm{mod}\ 3),\ \text{vagy}\\ &p\equiv 3 \ (\mathrm{mod}\ 4)\ \text{és}\ p\equiv 2 \ (\mathrm{mod}\ 3).\end{aligned}$$
+  A kínai maradéktétel szerint az első $p\equiv 1$, a második $p\equiv 11\equiv -1 \pmod{12}$.</p>
+</div>
+
+<div class="box thm" data-title="az $5$ karaktere">
+  <p>Ha $p\ne 5$ páratlan prím, akkor
+  $$\left(\frac{5}{p}\right)=\left(\frac{p}{5}\right)=1\iff p\equiv\pm1 \pmod 5.$$</p>
+</div>
+<div class="box proof">
+  <p>Mivel $5\equiv 1 \pmod 4$, a kitevő $\frac{p-1}{2}\cdot 2$ páros, így $\left(\frac{5}{p}\right)=\left(\frac{p}{5}\right)$. Modulo $5$ a négyzetek $1^2=1$ és $2^2=4$, tehát $\left(\frac{p}{5}\right)=1$ pontosan akkor, ha $p\equiv 1$ vagy $p\equiv 4\equiv -1 \pmod 5$.</p>
+</div>
+
+<div class="box cor" data-title="a $-3$ karaktere">
+  <p>Ha $p\gt 3$, akkor $\left(\frac{-3}{p}\right)=\left(\frac{p}{3}\right)$, vagyis a $-3$ pontosan akkor maradék modulo $p$, ha $p\equiv 1 \pmod 3$.</p>
+</div>
+<div class="box proof">
+  <p>$\left(\frac{-3}{p}\right)=\left(\frac{-1}{p}\right)\left(\frac{3}{p}\right)=(-1)^h\cdot(-1)^h\left(\frac{p}{3}\right)=\left(\frac{p}{3}\right)$.</p>
+</div>
+
+<p>Az eddigi eredmények egy táblázatban ($p$ a szóba jövő páratlan prím):</p>
+<table class="compact">
+  <tr><th>$a$</th><th>$a$ pontosan akkor maradék mod $p$, ha</th></tr>
+  <tr><td>$-1$</td><td>$p\equiv 1 \pmod 4$</td></tr>
+  <tr><td>$2$</td><td>$p\equiv\pm1 \pmod 8$</td></tr>
+  <tr><td>$-2$</td><td>$p\equiv 1, 3 \pmod 8$</td></tr>
+  <tr><td>$3$</td><td>$p\equiv\pm1 \pmod{12}$</td></tr>
+  <tr><td>$-3$</td><td>$p\equiv 1 \pmod 3$</td></tr>
+  <tr><td>$5$</td><td>$p\equiv\pm1 \pmod 5$</td></tr>
+</table>
+
+<div class="box method" data-title="a Legendre-szimbólum kiszámítása">
+  <ol>
+    <li><strong>Redukálj:</strong> cseréld $a$-t a $p$-vel vett maradékára (vagy egy kis abszolút értékű kongruens számra).</li>
+    <li><strong>Bonts prímtényezőkre:</strong> a multiplikativitással szedd szét; a négyzetes tényezőket hagyd el; a $-1$ és a $2$ tényezőt a kiegészítő tételekkel intézd el.</li>
+    <li><strong>Fordíts meg:</strong> minden páratlan $q$ prímtényezőre $\left(\frac{q}{p}\right)=\pm\left(\frac{p}{q}\right)$, az előjelet a $4$-es maradékok döntik el.</li>
+    <li><strong>Ismételd</strong>, amíg ismert értékekhez nem jutsz. A számok minden körben kisebbek lesznek, mint az euklideszi algoritmusban.</li>
+  </ol>
+</div>
+
+<div class="box example" data-title="négyzetszám-e a $79$ modulo $101$?">
+  <p>Mindkét szám prím, és $101\equiv 1 \pmod 4$, tehát megfordíthatunk előjelváltás nélkül:
+  $$\begin{aligned}\left(\frac{79}{101}\right)&=\left(\frac{101}{79}\right)=\left(\frac{22}{79}\right)\\ &=\left(\frac{2}{79}\right)\left(\frac{11}{79}\right).\end{aligned}$$
+  Mivel $79=8\cdot 9+7\equiv 7 \pmod 8$, $\left(\frac{2}{79}\right)=1$. A $11$ és a $79$ is $3$ maradékot ad $4$-gyel osztva, tehát most előjelet váltunk:
+  $$\begin{aligned}\left(\frac{11}{79}\right)&=-\left(\frac{79}{11}\right)=-\left(\frac{2}{11}\right)\\ &=-(-1)=1,\end{aligned}$$
+  hiszen $79=7\cdot 11+2$ és $11\equiv 3 \pmod 8$. Összesen $\left(\frac{79}{101}\right)=1$: van megoldás. (A tétel nem adja meg a gyököt, de utólag ellenőrizhető: $33^2=1089=10\cdot 101+79$.)</p>
+</div>
+
+<h2>Melyik prím két négyzetszám összege?</h2>
+
+<div class="box thm" data-title="Fermat két négyzet tétele">
+  <p>Egy $p$ prím pontosan akkor írható fel $p=x^2+y^2$ alakban ($x, y$ egészek), ha $p=2$ vagy $p\equiv 1 \pmod 4$.</p>
+</div>
+
+<p><strong>Hogyan jöhetünk rá?</strong> Ha $p\equiv 1 \pmod 4$, akkor van $a$, hogy $a^2\equiv -1$. Ha találunk olyan $x, y$ számokat, amelyekre $y\equiv ax$, akkor $y^2\equiv a^2x^2\equiv -x^2$, azaz $p\mid x^2+y^2$. A $p$-nek tehát könnyű egy <em>többszörösét</em> két négyzet összegeként előállítani (pl. $x=1$, $y=a$). A trükk az, hogy $x$ és $y$ legyen <em>kicsi</em>: ha $x^2+y^2\lt 2p$, akkor az csak maga $p$ lehet. Kis $x$ és $y$ megtalálására a skatulya-elv való.</p>
+
+<div class="box lemma" data-title="Thue-lemma">
+  <p>Legyen $p$ prím és $p\nmid a$. Ekkor léteznek olyan $x, y$ egészek, hogy
+  $$\begin{gathered}0\lt|x|\lt\sqrt p,\qquad 0\lt|y|\lt\sqrt p,\\ ax\equiv y \pmod p.\end{gathered}$$</p>
+</div>
+<div class="box proof">
+  <p>Legyen $m=\lfloor\sqrt p\rfloor$. Mivel $p$ prím, nem négyzetszám, így $m\lt\sqrt p\lt m+1$, és $(m+1)^2\gt p$. Tekintsük az $au-v$ számokat, ahol $u, v\in\{0, 1, \dots, m\}$. Ez $(m+1)^2\gt p$ darab számpár, de csak $p$ maradékosztály van. A <a href="../6/6-kombinatorika-03.html">skatulya-elv</a> szerint van két különböző pár, $(u_1, v_1)\ne(u_2, v_2)$, amelyre
+  $$au_1-v_1\equiv au_2-v_2 \pmod p.$$
+  Legyen $x=u_1-u_2$, $y=v_1-v_2$. Ekkor $ax\equiv y$, és $|x|, |y|\le m\lt\sqrt p$.</p>
+  <p>Egyik sem $0$. Ha $x=0$ volna, akkor $y\equiv 0$, és $|y|\lt p$ miatt $y=0$, vagyis a két pár azonos lenne. Ha $y=0$ volna, akkor $ax\equiv 0$, és $p\nmid a$ miatt $p\mid x$, ahonnan $|x|\lt p$ miatt $x=0$ – ezt már kizártuk.</p>
+</div>
+
+<div class="box proof" data-title="Fermat tételének bizonyítása">
+  <p><em>Szükségesség.</em> $2=1^2+1^2$. Ha $p$ páratlan és $p=x^2+y^2$, akkor, mivel a négyzetszámok $4$-es maradéka $0$ vagy $1$, és a két négyzet közül pontosan az egyik páratlan, $p\equiv 0+1=1 \pmod 4$.</p>
+  <p><em>Elégségesség.</em> Legyen $p\equiv 1 \pmod 4$. A $-1$ karaktere szerint van olyan $a$, hogy $a^2\equiv -1$; nyilván $p\nmid a$. A Thue-lemma ad $x, y$ számokat, amelyekre $ax\equiv y$ és $0\lt|x|, |y|\lt\sqrt p$. Ekkor
+  $$y^2\equiv a^2x^2\equiv -x^2,\quad\text{azaz}\quad p\mid x^2+y^2.$$
+  Másrészt $0\lt x^2+y^2\lt p+p=2p$. A $p$-nek egyetlen többszöröse esik $0$ és $2p$ közé (a végpontokat kizárva): maga $p$. Tehát $x^2+y^2=p$.</p>
+</div>
+
+<p>A bizonyítás konstruktív: ha ismerünk egy $a$ gyököt, véges sok próbálgatással megtaláljuk az előállítást. Az alábbi ábrán az $(x;\,y)$ rácspontok azok, amelyekre $y\equiv ax \pmod p$. A szaggatott négyzet a Thue-lemma $|x|, |y|\lt\sqrt p$ tartománya, a kör az $x^2+y^2=p$ kör. A négyzetbe eső, origótól különböző (piros) pontok mindig a körön vannak.</p>
+
+<figure class="geo" data-bbox="-14,17.2,14,-15.2" data-hint="Húzd a csúszkát: a 4k + 1 alakú prímek között válogathatsz.">
+  <script type="text/geo">
+    const fx = {fixed: true, highlight: false};
+    const narrow = b.canvasWidth < 420, fs = narrow ? 12 : 15;
+    const PR = [5, 13, 17, 29, 37, 41, 53, 61, 73, 89, 97, 101, 109, 113];
+    const sp = b.create('slider', [[-13, 15.8], [-6, 15.8], [0, 10, 13]], {name: '', snapWidth: 1, withLabel: false, withTicks: false});
+    let cache = {p: 0};
+    const D = () => {
+      const p = PR[Math.round(sp.Value())];
+      if (cache.p === p) return cache;
+      let a = 1; while ((a * a + 1) % p !== 0) a++;
+      const sq = Math.sqrt(p), W = 2.5 * sq, pts = [];
+      let sol = null;
+      for (let x = -Math.floor(W); x <= Math.floor(W); x++) {
+        let r0 = ((a * x) % p + p) % p;
+        for (let y = r0 - 4 * p; y <= r0 + 4 * p; y += p) {
+          if (Math.abs(y) <= W) {
+            const ins = x !== 0 && Math.abs(x) < sq && Math.abs(y) < sq;
+            pts.push([x, y, ins]);
+            if (ins && x > 0 && !sol) sol = [x, y];
+          }
+        }
+      }
+      cache = {p, a, s: 5 / sq, pts, sol};
+      return cache;
+    };
+    b.create('segment', [[-13.5, 0], [13.5, 0]], {...fx, strokeColor: C.muted, strokeWidth: 1});
+    b.create('segment', [[0, -13.5], [0, 13.5]], {...fx, strokeColor: C.muted, strokeWidth: 1});
+    b.create('polygon', [[-5, -5], [5, -5], [5, 5], [-5, 5]], {...fx, fillColor: C.orange, fillOpacity: C.fill * 0.6,
+      borders: {strokeColor: C.orange, dash: 2, strokeWidth: 1.5, fixed: true, highlight: false}, vertices: {visible: false}});
+    b.create('circle', [[0, 0], 5], {...fx, strokeColor: C.purple, strokeWidth: 2});
+    for (let i = 0; i < 120; i++) {
+      const g = () => D().pts[i];
+      const c = () => g() && g()[2] ? C.red : C.blue;
+      b.create('point', [() => g() ? g()[0] * D().s : 0, () => g() ? g()[1] * D().s : 0], {...fx, name: '',
+        size: () => g() && g()[2] ? 5 : 3, strokeColor: c, fillColor: c, visible: () => !!g()});
+    }
+    b.create('text', [-5.4, 15.8, () => 'p = ' + D().p + ',  a = ' + D().a + '  (' + D().a + '² + 1 = ' + (D().a * D().a + 1) + ')'],
+      {...fx, fontSize: fs, anchorY: 'middle'});
+    b.create('text', [-13.6, -14.3, () => { const s = D().sol; return s ? ('x = ' + s[0] + ', y = ' + s[1] + ':   ' + s[0] + '² + ' + (s[1] < 0 ? '(' + s[1] + ')' : s[1]) + '² = ' + (s[0] * s[0] + s[1] * s[1])).replace(/-/g, '\u2212') : ''; }],
+      {...fx, fontSize: fs, anchorY: 'middle', strokeColor: C.red});
+  </script>
+  <figcaption>A kék pontok az $y\equiv ax \pmod p$ feltételnek eleget tevő $(x;\,y)$ rácspontok, ahol $a^2\equiv -1$ (a nagyítás minden $p$-re ugyanakkorára állítja a négyzetet). A narancssárga négyzet a $|x|, |y|\lt\sqrt p$ tartomány, a lila kör az $x^2+y^2=p$ kör. A négyzet belsejébe eső nem nulla rácspontok (piros) mind a körön vannak: ezek adják a $p=x^2+y^2$ előállítást. Figyeld meg azt is, hogy a kék pontok egy elforgatott négyzetrácsot alkotnak, amelynek egy cellája $p$ területű: a rács „sűrűsége” $1/p$, ezért várható, hogy a $4p$ területű négyzetbe a $0$-n kívül is essen rácspont – a Thue-lemma ezt a skatulya-elvvel be is bizonyítja.</figcaption>
+</figure>
+
+<div class="box example" data-title="a $97$ felbontása a bizonyítás szerint">
+  <p>Modulo $97$ a $-1$ gyöke $a=22$, mert $22^2+1=485=5\cdot 97$. Itt $m=\lfloor\sqrt{97}\rfloor=9$. Keressünk $1\le x\le 9$ számot, amelyre $22x$ legkisebb abszolút értékű maradéka $9$-nél nem nagyobb abszolút értékű:
+  $$\begin{gathered}22\cdot 1=22,\quad 22\cdot 2=44,\\ 22\cdot 3\equiv -31,\quad 22\cdot 4=88\equiv -9.\end{gathered}$$
+  Tehát $x=4$, $y=-9$, és $4^2+9^2=16+81=97$. ✓</p>
+</div>
+
+<details class="more"><summary>Kitekintés: mely egészek két négyzet összegei?</summary>
+  <p>A Brahmagupta–Fibonacci-azonosság (kifejtéssel ellenőrizhető)
+  $$(a^2+b^2)(c^2+d^2)=(ac-bd)^2+(ad+bc)^2$$
+  szerint két négyzetösszeg szorzata is négyzetösszeg. Ebből és Fermat tételéből, valamint a $p\equiv 3 \pmod 4$, $p\mid x^2+y^2\Rightarrow p\mid x, y$ következményből adódik: egy $n\ge 1$ egész pontosan akkor írható fel két négyzetszám összegeként, ha prímtényezős felbontásában minden $4k+3$ alakú prím <em>páros</em> kitevőn szerepel. Például $45=3^2\cdot 5=3^2+6^2$, de $21=3\cdot 7$ nem áll elő.</p>
+  <p>A Thue-lemma más alakokra is működik. A $-2$ és a $-3$ karakterével ugyanígy bizonyítható, hogy $p=x^2+2y^2\iff p=2$ vagy $p\equiv 1, 3 \pmod 8$, és $p=x^2+3y^2\iff p=3$ vagy $p\equiv 1 \pmod 3$ (az első a feladatok között szerepel). A második esetben a Thue-lemmából $p\mid x^2+3y^2\lt 4p$ adódik, így az összeg $p$, $2p$ vagy $3p$. A $2p$ eset modulo $4$ kizárható: ha $x$ és $y$ paritása egyezik, $x^2+3y^2$ osztható $4$-gyel, különben páratlan. A $3p$ esetben $3\mid x$, és $x=3z$ helyettesítéssel $y^2+3z^2=p$.</p>
+</details>
+
+<div class="box history">
+  <p>Fermat 1640 karácsonyán Mersenne-nek írt levelében mondta ki a két négyzet tételét, bizonyítás nélkül; az első bizonyítást Euler közölte 1749 körül, végtelen leszállással. Az Euler-kritérium is tőle származik, a $\left(\frac{a}{p}\right)$ jelölést Adrien-Marie Legendre vezette be 1798-ban. Carl Friedrich Gauss 1796-ban, tizennyolc évesen bizonyította be a reciprocitási tételt, és élete során nyolc különböző bizonyítást adott rá; ma több mint kétszáz ismert. A rácspontos bizonyítás a fiatalon elhunyt Gotthold Eisensteintől származik (1844), akinek munkáit Gauss nagyra becsülte. A Thue-lemmát Axel Thue norvég matematikus közölte 1902-ben, Don Zagier pedig 1990-ben „egymondatos” bizonyítást adott a két négyzet tételére.</p>
+</div>
+
+<h2>Olimpiai feladatok</h2>
+
+<div class="box example" data-title="IMO 2008/3">
+  <p><strong>Feladat.</strong> Bizonyítsuk be, hogy végtelen sok olyan $n$ pozitív egész van, amelyre $n^2+1$-nek van $2n+\sqrt{2n}$-nél nagyobb prímosztója.</p>
+  <p><strong>Hogyan jöhetünk rá?</strong> Fordítsuk meg a nézőpontot: ne $n$-ből induljunk, hanem egy $p\equiv 1 \pmod 4$ prímből, és keressünk hozzá $n$-et! Az $n^2\equiv -1$ kongruenciának két megoldása van, $n$ és $p-n$; a kisebbik legfeljebb $\frac{p-1}{2}$. Tehát $p\gt 2n$ ingyen teljesül. A $\sqrt{2n}$-es „ráhagyáshoz” azt kell megmutatni, hogy $p$ nem lehet <em>túl közel</em> $2n$-hez.</p>
+  <p><strong>Megoldás.</strong> Legyen $p\gt 20$ tetszőleges $4k+1$ alakú prím (ilyenből végtelen sok van). A $-1$ karaktere szerint van $x$, hogy $x^2\equiv -1 \pmod p$. Az $x$ és a $p-x$ maradékok egyike az $\{1, \dots, \frac{p-1}{2}\}$ halmazba esik; legyen ez $n$. Ekkor $p\mid n^2+1$ és $2n\le p-1$. Legyen $k=p-2n\ge 1$. Ekkor
+  $$4n^2+4=(p-k)^2+4\equiv k^2+4 \pmod p,$$
+  és a bal oldal osztható $p$-vel, tehát $p\mid k^2+4$. Mivel $k^2+4\gt 0$, ebből $k^2+4\ge p$, azaz $k\ge\sqrt{p-4}$.</p>
+  <p>Ha $k\le 4$ volna, akkor $p\le k^2+4\le 20$ lenne; tehát $k\ge 5$, és így $p-4=2n+k-4\gt 2n$. Összefoglalva:
+  $$p=2n+k\ge 2n+\sqrt{p-4}\gt 2n+\sqrt{2n}.$$
+  Végül a kapott $n$ értékek között végtelen sok különböző van: $p\mid n^2+1$ miatt $n^2+1\ge p$, tehát $p\to\infty$ esetén $n\to\infty$.</p>
+  <p><em>Próba:</em> $p=29$, $x=12$ ($144+1=5\cdot 29$), $n=12$, $k=5$, $k^2+4=29$. Valóban $29\gt 24+\sqrt{24}\approx 28{,}9$.</p>
+  <p><em>Pontozási megjegyzés.</em> Gyakori hiba, hogy a megoldás csak egy $n$-et ad, vagy nem indokolja, miért kapunk végtelen sok <em>különböző</em> $n$-et. Ugyanígy pontot ér a $k\gt 4$ eset gondos kezelése: a $\sqrt{p-4}\gt\sqrt{2n}$ egyenlőtlenség nem magától értetődő.</p>
+</div>
+
+<div class="box example" data-title="ISL 1998 N5">
+  <p><strong>Feladat.</strong> Határozzuk meg azokat az $n$ pozitív egészeket, amelyekhez létezik olyan $m$ egész, hogy $2^n-1\mid m^2+9$.</p>
+  <p><strong>Hogyan jöhetünk rá?</strong> Próbáljuk ki a kis eseteket! $n=1$: az $1$ mindennek osztója. $n=2$: $3\mid 3^2+9$. $n=3$: $7\mid m^2+9$ azt jelentené, hogy $m^2\equiv -2 \pmod 7$, de $7\equiv 7 \pmod 8$, így $\left(\frac{-2}{7}\right)=-1$. $n=4$: $15\mid 6^2+9=45$. $n=5$: $31\mid m^2+9$ esetén $31\equiv 3 \pmod 4$ miatt $31\mid 3$ volna. $n=6$: $7\mid 63$, ez az $n=3$ miatt rossz. A sejtés: pontosan a $2$-hatványok jók. A kulcs a felírás: $m^2+9=m^2+3^2$ <em>két négyzet összege</em>, így a $4k+3$ alakú prímosztóit erősen korlátozza a $-1$ karaktere.</p>
+  <p><strong>Megoldás.</strong> A válasz: $n=2^k$ ($k\ge 0$).</p>
+  <p><em>Szükségesség.</em> Tegyük fel, hogy $n$-nek van egy $d\ge 3$ páratlan osztója, $n=de$. Ekkor $x=2^d$ jelöléssel $2^n-1=x^e-1$, és ez osztható $x-1=2^d-1$-gyel. Mivel $d\ge 2$, a $2^d-1$ szám $4$-es maradéka $3$, tehát (a $4k+1$ alakú számok szorzata $4k+1$ alakú) van egy $q\equiv 3 \pmod 4$ prímosztója. Ez a $q$ nem a $3$: $d$ páratlan, így $2^d\equiv(-1)^d=-1 \pmod 3$, és $2^d-1\equiv -2\equiv 1 \pmod 3$. Most $q\mid 2^n-1\mid m^2+3^2$, és az <em>$x^2+y^2$ prímosztói</em> következmény 2. pontja szerint $q\mid 3$. Ez ellentmondás, tehát $n$-nek nincs $1$-nél nagyobb páratlan osztója, vagyis $n$ kettőhatvány.</p>
+  <p><em>Elégségesség.</em> Az $n=1$ eset triviális. Legyen $n=2^k$, $k\ge 1$, és $F_i=2^{2^i}+1$. Az $a^2-1=(a-1)(a+1)$ azonosságot ismételten alkalmazva
+  $$2^{2^k}-1=F_0F_1\cdots F_{k-1}.$$
+  A Fermat-számok páronként relatív prímek: ugyanez az azonosság szerint $F_0F_1\cdots F_{j-1}=F_j-2$, így $F_i$ és $F_j$ ($i\lt j$) közös osztója osztja a $2$-t, de mindkettő páratlan. Modulónként keresünk megfelelő maradékot:</p>
+  <ul>
+    <li>$F_0=3$: az $m\equiv 0 \pmod 3$ jó, hiszen $3\mid 9$.</li>
+    <li>$F_i$, $i\ge 1$: legyen $c=2^{2^{i-1}}$. Ekkor $c^2=2^{2^i}\equiv -1 \pmod{F_i}$, így $m\equiv 3c$ esetén $m^2+9\equiv 9(c^2+1)\equiv 0 \pmod{F_i}$.</li>
+  </ul>
+  <p>A modulusok páronként relatív prímek, ezért a <a href="../6/6-szamelmelet-03.html">kínai maradéktétel</a> szerint van olyan $m$, amely mindegyik feltételt egyszerre teljesíti. Ekkor minden $F_i$ osztja $m^2+9$-et, és mivel páronként relatív prímek, a szorzatuk, $2^n-1$ is osztja.</p>
+  <p><em>Próba:</em> $n=4$, $15=3\cdot 5$. Itt $m\equiv 0 \pmod 3$ és $m\equiv 3\cdot 2=6\equiv 1 \pmod 5$, tehát $m=6$, és valóban $15\mid 45$.</p>
+  <p><em>Pontozási megjegyzés.</em> Teljes pontszámhoz mindkét irány kell. A szükségességnél a döntő lépés annak indoklása, hogy a talált $q\equiv 3 \pmod 4$ prím nem a $3$; enélkül az érvelés hibás, hiszen a $3$ valóban osztója lehet $m^2+9$-nek. Az elégségességnél ki kell mondani, hogy a Fermat-számok páronként relatív prímek – a kínai maradéktétel és a szorzat oszthatósága is ezen múlik.</p>
+</div>
+
+<h2>Gyakori hibák</h2>
+<div class="box warn" data-title="a $p\mid a$ és a $p=2$ eset">
+  <p>A $0$ nem maradék és nem is nem maradék: $\left(\frac{0}{p}\right)=0$. Az Euler-kritériumban, a Gauss-lemmában és a Thue-lemmában kikötés a $p\nmid a$. A $p=2$ esetet minden bizonyításban külön kell kezelni (a $(-1)^h$, $h!$ stb. ott értelmetlen vagy hamis).</p>
+</div>
+<div class="box warn" data-title="összetett számot nem fordítunk meg">
+  <p>A reciprocitási tétel két különböző páratlan <em>prímről</em> szól. A $\left(\frac{22}{79}\right)=\left(\frac{79}{22}\right)$ „lépés” értelmetlen: a $22$ nem prím, a Legendre-szimbólumot csak prím „nevezővel” definiáltuk. Előbb bontsunk prímtényezőkre ($22=2\cdot 11$), és tényezőnként fordítsunk.</p>
+</div>
+<div class="box warn" data-title="összetett modulus">
+  <p>Összetett $n$ esetén a „négyzetszám-e modulo $n$” kérdést nem dönti el a prímtényezőkre vett szimbólumok szorzata. Például $\left(\frac{2}{3}\right)\left(\frac{2}{5}\right)=(-1)(-1)=1$, de a $2$ nem négyzetszám modulo $15$ (hiszen már modulo $3$ sem az). Helyesen: $a$ pontosan akkor négyzetszám modulo $pq$ (két különböző, $a$-hoz relatív prím prím esetén), ha modulo $p$ és modulo $q$ is az – ez a kínai maradéktétel.</p>
+</div>
+<div class="box warn" data-title="rossz maradékrendszer a Gauss-lemmában">
+  <p>A Gauss-lemmában a <em>legkisebb abszolút értékű</em> maradékok közül számoljuk a negatívakat, és csak a $k=1, \dots, h$ többszörösöket nézzük, nem mind a $p-1$-et. Ha a $0, \dots, p-1$ maradékokkal dolgozunk, a „negatív” helyett a „$h$-nál nagyobb” maradékokat kell számolni.</p>
+</div>
+<div class="box warn" data-title="nem maradék szorzata">
+  <p>Két nem maradék szorzata <strong>maradék</strong> (mint két negatív szám szorzata pozitív), nem nem maradék. Ezt gyakran tévesztik el, amikor egy tényezőről azt kell eldönteni, hogy „nem maradékot” szorozva mi jön ki.</p>
+</div>
+<div class="box warn" data-title="a Thue-lemma szigorú egyenlőtlenségei">
+  <p>A Thue-lemmában $x$ és $y$ előjeles: lehet negatív is (a $97$-es példában $y=-9$). A bizonyításban lényeges, hogy $p$ nem négyzetszám, így $m\lt\sqrt p$, és ezért $x^2+y^2\lt 2p$ szigorúan. Ha $p$ helyett összetett $n$ a modulus, akkor sem az $a^2\equiv -1$ gyök létezése, sem az $x^2+y^2\lt 2n\Rightarrow x^2+y^2=n$ következtetés nem automatikus.</p>
+</div>
+
+<h2>A megoldás leírása teljes pontszámért</h2>
+<div class="box method" data-title="hogyan írjuk le a kvadratikus maradékos érvelést?">
+  <ol>
+    <li><strong>Rögzítsük a feltételeket.</strong> Írjuk le, hogy $p$ páratlan prím, és $p\nmid a$ (vagy kezeljük külön a $p=2$ és a $p\mid a$ esetet). A javító ezek hiányáért pontot von le, akkor is, ha az eset triviális.</li>
+    <li><strong>Nevezzük meg a tételt.</strong> Az Euler-kritérium, a $-1$ és a $2$ karaktere, a reciprocitási tétel és Fermat két négyzet tétele közismert; bizonyítás nélkül hivatkozhatunk rájuk, de pontosan, névvel. A $\left(\frac{3}{p}\right)$, $\left(\frac{-3}{p}\right)$, $\left(\frac{5}{p}\right)$ képletét érdemes két sorban levezetni a reciprocitásból.</li>
+    <li><strong>A „$\pm 1$ kongruens, tehát egyenlő” lépést mondjuk ki.</strong> Például: „$a^h\equiv -1$ és $a^h\equiv 1$ nem lehet egyszerre, mert $p\gt 2$”.</li>
+    <li><strong>A prímosztó létezését indokoljuk.</strong> „A $4x-1$ szám $3$ maradékot ad $4$-gyel osztva, ezért van $4k+3$ alakú prímosztója” – ehhez egy mondat kell: a $4k+1$ alakú számok szorzata is $4k+1$ alakú.</li>
+    <li><strong>A becsléseknél a szigorúság számít.</strong> Thue-típusú érvelésben írjuk ki: $0\lt x^2+y^2\lt 2p$, tehát $x^2+y^2=p$.</li>
+  </ol>
+</div>
+
+<h2>Feladatok</h2>
+
+<div class="exercise" data-difficulty="1">
+  <p>Sorold fel a kvadratikus maradékokat modulo $13$ (az $1, \dots, 12$ számok közül)! A számokat pontosvesszővel válaszd el.</p>
+  <div class="check" data-type="set" data-answer="1;3;4;9;10;12"></div>
+  <details class="solution"><p>Elég az $1^2, \dots, 6^2$ négyzeteket kiszámolni: $1, 4, 9, 16\equiv 3, 25\equiv 12, 36\equiv 10$. A kvadratikus maradékok tehát $1, 3, 4, 9, 10, 12$ – hat darab, ahogy a tétel ígéri ($h=6$). Mivel $13\equiv 1 \pmod 4$, a $-1\equiv 12$ közöttük van, és a halmaz zárt az $a\mapsto 13-a$ tükrözésre.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="1">
+  <p>Az alábbi prímek közül melyek lehetnek valamely $n^2+1$ szám osztói? (Több helyes válasz is van.)</p>
+  <ul class="mc">
+    <li data-correct>$2$</li>
+    <li>$3$</li>
+    <li data-correct>$5$</li>
+    <li>$7$</li>
+    <li data-correct>$13$</li>
+    <li>$19$</li>
+    <li data-correct>$29$</li>
+  </ul>
+  <details class="solution"><p>Egy $p$ páratlan prím pontosan akkor osztója valamely $n^2+1$-nek, ha $-1$ kvadratikus maradék modulo $p$, azaz $p\equiv 1 \pmod 4$: ilyen az $5, 13, 29$ (például $2^2+1=5$, $5^2+1=26$, $12^2+1=145=5\cdot 29$). A $2$ is jó: $1^2+1=2$. A $3, 7, 19$ mind $4k+3$ alakú, ezek soha nem osztói $n^2+1$-nek.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="1">
+  <p>Számold meg a Gauss-lemmában szereplő $\mu$ értéket $p=17$ és $a=3$ esetén! Mennyi $\left(\frac{3}{17}\right)$? (A $\mu$ értékét írd be.)</p>
+  <div class="check" data-answer="3" data-label="$\mu=$"></div>
+  <details class="solution"><p>Itt $h=8$. A $3, 6, 9, 12, 15, 18, 21, 24$ számok legkisebb abszolút értékű maradékai modulo $17$:
+  $$3,\ 6,\ -8,\ -5,\ -2,\ 1,\ 4,\ 7.$$
+  Három negatív van, $\mu=3$, így $\left(\frac{3}{17}\right)=-1$. Ellenőrzés a reciprocitással: $17\equiv 5 \pmod{12}$, tehát valóban nem maradék. (Abszolút értékben $3, 6, 8, 5, 2, 1, 4, 7$: az $1, \dots, 8$ egy permutációja.)</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>A $199$ prím. Számítsd ki $\left(\frac{105}{199}\right)$ értékét!</p>
+  <div class="check" data-answer="-1"></div>
+  <details class="hint"><p>$105=3\cdot 5\cdot 7$. Használd a $3$ és az $5$ karakterét, a $7$-hez a reciprocitást!</p></details>
+  <details class="solution"><p>A multiplikativitás szerint $\left(\frac{105}{199}\right)=\left(\frac{3}{199}\right)\left(\frac{5}{199}\right)\left(\frac{7}{199}\right)$.</p>
+  <ul>
+    <li>$199=16\cdot 12+7$, tehát $199\equiv 7 \pmod{12}$, nem $\pm1$: $\left(\frac{3}{199}\right)=-1$.</li>
+    <li>$199\equiv 4\equiv -1 \pmod 5$: $\left(\frac{5}{199}\right)=1$.</li>
+    <li>$7\equiv 199\equiv 3 \pmod 4$, így $\left(\frac{7}{199}\right)=-\left(\frac{199}{7}\right)=-\left(\frac{3}{7}\right)$, mert $199=28\cdot 7+3$. Mivel $7\equiv 7 \pmod{12}$, $\left(\frac{3}{7}\right)=-1$ (valóban, modulo $7$ a négyzetek $1, 2, 4$). Így $\left(\frac{7}{199}\right)=1$.</li>
+  </ul>
+  <p>A szorzat $(-1)\cdot 1\cdot 1=-1$: a $105$ nem kvadratikus maradék modulo $199$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Oldd meg az $x^2+x+3\equiv 0 \pmod{37}$ kongruenciát! Add meg a megoldásokat a $0, 1, \dots, 36$ számok közül, pontosvesszővel elválasztva.</p>
+  <div class="check" data-type="set" data-answer="13;23"></div>
+  <details class="hint"><p>Szorozz $4$-gyel: $(2x+1)^2\equiv D$. A $D$ helyett keress vele kongruens teljes négyzetet a $D+37k$ számok között!</p></details>
+  <details class="solution"><p>$4$-gyel szorozva $(2x+1)^2\equiv 1-12=-11\equiv 26 \pmod{37}$. A $26, 63, 100$ számok közül a $100=10^2$ teljes négyzet, tehát $(2x+1)^2\equiv 10^2$, és $2x+1\equiv\pm 10$.</p>
+  <ul>
+    <li>$2x\equiv 9$: a $2$ inverze $19$ ($2\cdot 19=38\equiv 1$), így $x\equiv 9\cdot 19=171=4\cdot 37+23\equiv 23$.</li>
+    <li>$2x\equiv -11\equiv 26$: $x\equiv 13$.</li>
+  </ul>
+  <p>Ellenőrzés: $13^2+13+3=185=5\cdot 37$, $23^2+23+3=555=15\cdot 37$. A megoldások $x\equiv 13$ és $x\equiv 23$. (A megoldások száma $1+\left(\frac{26}{37}\right)=2$, ahogy vártuk.)</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="bizonyítás">
+  <p>Legyen $p\gt 3$ prím. Bizonyítsd be, hogy az $1, 2, \dots, p-1$ számok közül a kvadratikus maradékok összege osztható $p$-vel! Igaz-e ugyanez a nem maradékok összegére?</p>
+  <details class="hint"><p>A maradékok éppen az $1^2, \dots, h^2$ maradékai. Mennyi $1^2+\dots+h^2$?</p></details>
+  <details class="solution"><p>A kvadratikus maradékok az $1^2, 2^2, \dots, h^2$ számok (különböző) maradékai, így összegük
+  $$\sum_{k=1}^h k^2=\frac{h(h+1)(2h+1)}{6}=\frac{h(h+1)\,p}{6}$$
+  maradékával egyezik meg modulo $p$ (hiszen $2h+1=p$). Ez egész szám, tehát $6\mid h(h+1)p$; mivel $p\gt 3$ prím, $\lnko(6;\,p)=1$, így $6\mid h(h+1)$, és az összeg $p\cdot\frac{h(h+1)}{6}$, ami $p$-vel osztható.</p>
+  <p>A nem maradékok összege $\bigl(1+2+\dots+(p-1)\bigr)$ mínusz a maradékok összege; az első $\frac{(p-1)p}{2}$, ez is osztható $p$-vel. Tehát igen, a nem maradékok összege is osztható $p$-vel. ($p=3$-ra nem igaz: a maradék $1$, a nem maradék $2$.)</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="bizonyítás">
+  <p>Bizonyítsd be, hogy az $n^2+n+1$ szám ($n$ egész) minden prímosztója vagy $3$, vagy $3k+1$ alakú! Ebből bizonyítsd be, hogy végtelen sok $3k+1$ alakú prím van.</p>
+  <details class="hint"><p>$4(n^2+n+1)=(2n+1)^2+3$. Használd a $-3$ karakterét!</p></details>
+  <details class="solution"><p>Legyen $p\mid n^2+n+1$ prím. Mivel $n^2+n=n(n+1)$ páros, $n^2+n+1$ páratlan, így $p\ne 2$. Ha $p=3$, kész. Ha $p\gt 3$, akkor $p\mid 4(n^2+n+1)=(2n+1)^2+3$, azaz $(2n+1)^2\equiv -3$. Itt $p\nmid 2n+1$ (különben $p\mid 3$), tehát $-3$ kvadratikus maradék modulo $p$, és a $-3$ karaktere szerint $p\equiv 1 \pmod 3$.</p>
+  <p>Ha csak véges sok $3k+1$ alakú prím volna, $p_1, \dots, p_r$, legyen $n=3p_1\cdots p_r$. Az $N=n^2+n+1\gt 1$ sem $3$-mal, sem egyik $p_i$-vel nem osztható (mert $N\equiv 1$ modulo mindegyik). Egy prímosztója tehát $3k+1$ alakú, de nem szerepel a listán – ellentmondás.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="verseny">
+  <p>Bizonyítsd be, hogy az $y^2=x^3+7$ egyenletnek nincs egész megoldása! (V.-A. Lebesgue, 1869 nyomán)</p>
+  <details class="hint"><p>Először mutasd meg, hogy $x$ páratlan. Utána írd fel: $y^2+1=x^3+8$, és bontsd szorzattá a jobb oldalt!</p></details>
+  <details class="solution"><p>Ha $x$ páros, akkor $x^3\equiv 0 \pmod 8$, így $y^2\equiv 7 \pmod 8$, pedig a négyzetszámok maradéka modulo $8$ csak $0, 1, 4$ lehet. Tehát $x$ páratlan (és ekkor $y$ páros).</p>
+  <p>Írjuk át: $y^2+1=x^3+8=(x+2)(x^2-2x+4)$. Itt $x^2-2x+4=(x-1)^2+3$, és $x$ páratlan, így $(x-1)^2\equiv 0 \pmod 4$, tehát $x^2-2x+4\equiv 3 \pmod 4$. Ez a szám pozitív, és mivel $4k+1$ alakú számok szorzata $4k+1$ alakú, van egy $q\equiv 3 \pmod 4$ prímosztója. Ekkor $q\mid y^2+1$, ami lehetetlen, mert $-1$ nem kvadratikus maradék modulo $q$. Ellentmondás, tehát nincs megoldás.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="bizonyítás">
+  <p>Bizonyítsd be, hogy $2^n+1$-nek ($n\ge 1$) nincs $8k+7$ alakú prímosztója!</p>
+  <details class="hint"><p>Válaszd szét a páros és a páratlan $n$ esetét! Páratlan $n$-re $2\cdot 2^n$ teljes négyzet.</p></details>
+  <details class="solution"><p>Legyen $p\mid 2^n+1$; $p$ páratlan. Ha $n=2m$ páros, akkor $(2^m)^2\equiv -1 \pmod p$, így $\left(\frac{-1}{p}\right)=1$ és $p\equiv 1 \pmod 4$. Ha $n=2m+1$ páratlan, akkor $2^{n+1}=(2^{m+1})^2$, és $2^{n+1}=2\cdot 2^n\equiv -2 \pmod p$, így $\left(\frac{-2}{p}\right)=1$, azaz $p\equiv 1$ vagy $3 \pmod 8$. Egyik esetben sem lehet $p\equiv 7 \pmod 8$ (a $8k+7$ alakú szám $4$-gyel osztva $3$-at ad).</p></details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="verseny">
+  <p>Bizonyítsd be, hogy minden $p$ prímhez léteznek olyan $x, y$ egészek, hogy $p\mid x^2+y^2+1$! (Ez Lagrange négynégyzet-tételének egyik kulcslemmája.)</p>
+  <details class="hint"><p>Hány különböző maradékot vesznek fel az $x^2$, illetve a $-1-y^2$ számok, ha $x, y\in\{0, 1, \dots, h\}$?</p></details>
+  <details class="solution"><p>$p=2$ esetén $x=1$, $y=0$ jó. Legyen $p$ páratlan. Az $x^2$ számok $x=0, 1, \dots, h$ esetén $h+1$ különböző maradékot adnak (a $0$-t és a $h$ darab kvadratikus maradékot). Ugyanígy a $-1-y^2$ számok $y=0, \dots, h$ esetén $h+1$ különböző maradékot adnak (egy rögzített szám mínusz különböző maradékok). Összesen $2(h+1)=p+1\gt p$ maradékot kaptunk, így a skatulya-elv szerint a két halmaz nem lehet diszjunkt: van $x$ és $y$, hogy $x^2\equiv -1-y^2$, azaz $p\mid x^2+y^2+1$.</p>
+  <p><em>Megjegyzés:</em> ha $p\equiv 1 \pmod 4$, $y=0$ is választható; az érdekes eset a $p\equiv 3 \pmod 4$, amikor $-1$ nem maradék, mégis felírható két négyzet összegének ellentettjeként.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="bizonyítás">
+  <p>Bizonyítsd be, hogy a $p\equiv 1 \pmod 4$ prím két négyzetszám összegeként való felírása lényegében egyértelmű: ha $p=a^2+b^2=c^2+d^2$, ahol $a, b, c, d$ pozitív egészek, akkor $\{a, b\}=\{c, d\}$.</p>
+  <details class="hint"><p>Mutasd meg, hogy $p\mid (ac-bd)(ac+bd)$, és használd az $(ac+bd)^2+(ad-bc)^2=p^2$, $(ac-bd)^2+(ad+bc)^2=p^2$ azonosságokat!</p></details>
+  <details class="solution"><p>Először: $\lnko(a;\,b)=1$, mert egy közös $t$ osztóra $t^2\mid p$, így $t=1$. Ugyanígy $\lnko(c;\,d)=1$. Továbbá
+  $$\begin{aligned}a^2c^2-b^2d^2&=c^2(a^2+b^2)-b^2(c^2+d^2)\\ &=p(c^2-b^2),\end{aligned}$$
+  így $p\mid(ac-bd)(ac+bd)$, és $p$ valamelyik tényezőt osztja. Kifejtéssel ellenőrizhető, hogy mindkét alábbi bal oldal $(a^2+b^2)(c^2+d^2)$-vel egyenlő:
+  $$\begin{aligned}(ac+bd)^2+(ad-bc)^2&=p^2,\\ (ac-bd)^2+(ad+bc)^2&=p^2.\end{aligned}$$</p>
+  <p><em>1. eset: $p\mid ac+bd$.</em> Mivel $0\lt ac+bd$ és $(ac+bd)^2\le p^2$, csak $ac+bd=p$ lehet. Ekkor $(ad-bc)^2=0$, azaz $ad=bc$. Mivel $\lnko(a;\,b)=1$ és $a\mid bc$, $a\mid c$; ugyanígy $c\mid a$ (mert $c\mid ad$ és $\lnko(c;\,d)=1$). Így $a=c$, és $b=d$.</p>
+  <p><em>2. eset: $p\mid ac-bd$.</em> Itt $0\lt ac\lt p$ és $0\lt bd\lt p$ (pl. $a^2\lt p$ és $c^2\lt p$ miatt $ac\lt p$), így $|ac-bd|\lt p$, tehát $ac=bd$. Ekkor $a\mid bd$, $\lnko(a;\,b)=1$, így $a\mid d$; és $d\mid ac$, $\lnko(d;\,c)=1$, így $d\mid a$. Tehát $a=d$ és $b=c$.</p>
+  <p>Mindkét esetben $\{a, b\}=\{c, d\}$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="bizonyítás">
+  <p>Bizonyítsd be, hogy egy $p$ prím pontosan akkor írható fel $p=x^2+2y^2$ alakban ($x, y$ egészek), ha $p=2$ vagy $p\equiv 1, 3 \pmod 8$!</p>
+  <details class="hint"><p>Az egyik irány modulo $8$ számolás. A másikhoz kövesd Fermat tételének bizonyítását a $-2$ karakterével; vigyázz, most $x^2+2y^2\lt 3p$!</p></details>
+  <details class="solution"><p><em>Szükségesség.</em> $2=0^2+2\cdot 1^2$. Ha $p$ páratlan, $p=x^2+2y^2$, akkor $x$ páratlan, $x^2\equiv 1 \pmod 8$, és $2y^2\equiv 0$ (ha $y$ páros) vagy $2y^2\equiv 2 \pmod 8$ (ha $y$ páratlan). Így $p\equiv 1$ vagy $3 \pmod 8$.</p>
+  <p><em>Elégségesség.</em> Ha $p\equiv 1, 3 \pmod 8$, akkor $\left(\frac{-2}{p}\right)=1$, van $a$, hogy $a^2\equiv -2$. A Thue-lemma ad $0\lt|x|, |y|\lt\sqrt p$ számokat, amelyekre $ax\equiv y$. Ekkor $y^2\equiv a^2x^2\equiv -2x^2$, azaz $p\mid y^2+2x^2$, és
+  $$0\lt y^2+2x^2\lt p+2p=3p.$$
+  Tehát $y^2+2x^2=p$ vagy $y^2+2x^2=2p$. Az első esetben kész. A másodikban $y$ páros, $y=2z$, és $4z^2+2x^2=2p$-ből $x^2+2z^2=p$. Mindkét esetben megkaptuk a kívánt felírást.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="IMO 1996/4">
+  <p>Az $a$ és $b$ pozitív egészekre a $15a+16b$ és a $16a-15b$ szám is egy-egy pozitív egész négyzete. Legalább mekkora lehet a két négyzetszám közül a kisebbik?</p>
+  <div class="check" data-answer="231361"></div>
+  <details class="hint"><p>Legyen $15a+16b=r^2$ és $16a-15b=s^2$. Számold ki $r^4+s^4$-t, és bontsd prímtényezőkre a kapott együtthatót!</p></details>
+  <details class="hint"><p>Ha $p\nmid s$ és $p\mid r^4+s^4$, akkor $u=(rs^{-1})^2$ olyan kvadratikus maradék, amelyre $u^2\equiv -1 \pmod p$. Mit mond erről az Euler-kritérium, ha $p=13$ vagy $p=37$?</p></details>
+  <details class="solution"><p>Legyen $15a+16b=r^2$, $16a-15b=s^2$ ($r, s$ pozitív egészek). Ekkor a vegyes tagok kiesnek:
+  $$\begin{aligned}r^4+s^4&=(15a+16b)^2+(16a-15b)^2\\ &=481\,(a^2+b^2),\end{aligned}$$
+  és $481=13\cdot 37$.</p>
+  <p><em>Állítás:</em> ha $p\in\{13, 37\}$ és $p\mid r^4+s^4$, akkor $p\mid r$ és $p\mid s$. Ha $p\mid s$, akkor $p\mid r^4$, így $p\mid r$. Tegyük fel, hogy $p\nmid s$, és legyen $u\equiv(rs^{-1})^2$. Ekkor $u^2\equiv r^4s^{-4}\equiv -1$, és $u$ kvadratikus maradék (hiszen négyzet, és $p\nmid u$). Az Euler-kritérium szerint
+  $$1\equiv u^{\frac{p-1}{2}}=\bigl(u^2\bigr)^{\frac{p-1}{4}}\equiv(-1)^{\frac{p-1}{4}} \pmod p.$$
+  De $\frac{13-1}{4}=3$ és $\frac{37-1}{4}=9$ páratlan, így a jobb oldal $-1$, és $1\equiv -1$ ellentmondás ($p\gt 2$).</p>
+  <p>Tehát $13\mid r, s$ és $37\mid r, s$, azaz $481\mid r$ és $481\mid s$. Mivel $r, s\gt 0$, mindkét négyzet legalább $481^2=231\,361$.</p>
+  <p>Ez el is érhető: $r=s=481$ esetén $15a+16b=16a-15b$, azaz $a=31b$, és $15\cdot 31b+16b=481b=481^2$, tehát $b=481$, $a=31\cdot 481=14\,911$. Ellenőrzés: $16a-15b=(496-15)\cdot 481=481^2$. A keresett minimum $481^2=231\,361$.</p>
+  <p><em>Megjegyzés:</em> a $13$ és a $37$ is $8k+5$ alakú. Ugyanez az érvelés azt mutatja, hogy $p\equiv 5 \pmod 8$ esetén a $-1$ maradék, de nem negyedik hatvány modulo $p$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="verseny">
+  <p>Bizonyítsd be, hogy végtelen sok $8k+7$ alakú prím van!</p>
+  <details class="hint"><p>Vizsgáld az $N=(4p_1\cdots p_r)^2-2$ számot! Milyen prímosztói lehetnek $\frac N2$-nek?</p></details>
+  <details class="solution"><p>Tegyük fel, hogy csak véges sok van: $p_1, \dots, p_r$ (ilyen van: pl. $7$). Legyen $P=p_1\cdots p_r$ és $M=8P^2-1$, ekkor $(4P)^2-2=2M$. Az $M$ páratlan, $M\equiv 7 \pmod 8$.</p>
+  <p>Ha $q$ az $M$ egy prímosztója, akkor $q$ páratlan, és $(4P)^2\equiv 2 \pmod q$; $q\nmid 4P$ (különben $q\mid 2$). Tehát $\left(\frac{2}{q}\right)=1$, azaz $q\equiv\pm1 \pmod 8$. Ha $M$ minden prímosztója $\equiv 1 \pmod 8$ volna, akkor $M\equiv 1 \pmod 8$ lenne. Tehát van egy $q\equiv 7 \pmod 8$ prímosztója. Ez nem lehet egyik $p_i$ sem, mert $p_i\mid P$ miatt $M\equiv -1 \pmod{p_i}$. Ellentmondás.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="verseny">
+  <p>Legyen $p\gt 3$ prím. Hány olyan $a\in\{1, 2, \dots, p-2\}$ van, hogy $a$ és $a+1$ is kvadratikus maradék modulo $p$? Bizonyítsd be, hogy a válasz
+  $$N=\frac{1}{4}\left(p-4-\left(\frac{-1}{p}\right)\right).$$
+  Mennyi $N$, ha $p=101$?</p>
+  <div class="check" data-answer="24" data-label="$N=$"></div>
+  <details class="hint"><p>Az $\frac{1}{4}\bigl(1+\left(\frac{a}{p}\right)\bigr)\bigl(1+\left(\frac{a+1}{p}\right)\bigr)$ kifejezés $1$, ha mindkettő maradék, egyébként $0$. Az $\left(\frac{a(a+1)}{p}\right)$ összegéhez írd $a\ne 0$ esetén $a(a+1)=a^2(1+a^{-1})$ alakba!</p></details>
+  <details class="solution"><p>Ha $1\le a\le p-2$, akkor $p\nmid a$ és $p\nmid a+1$, így
+  $$\frac{1}{4}\Bigl(1+\left(\tfrac{a}{p}\right)\Bigr)\Bigl(1+\left(\tfrac{a+1}{p}\right)\Bigr)$$
+  pontosan akkor $1$, ha mindkét szám maradék, egyébként $0$. Összegezve $4N=S_0+S_1+S_2+S_3$, ahol</p>
+  <ul>
+    <li>$S_0=\sum_{a=1}^{p-2}1=p-2$;</li>
+    <li>$S_1=\sum_{a=1}^{p-2}\left(\frac{a}{p}\right)=0-\left(\frac{p-1}{p}\right)=-\left(\frac{-1}{p}\right)$ (a teljes összeg $0$, és csak az $a=p-1$ tag hiányzik);</li>
+    <li>$S_2=\sum_{a=1}^{p-2}\left(\frac{a+1}{p}\right)=\sum_{b=2}^{p-1}\left(\frac{b}{p}\right)=0-\left(\frac{1}{p}\right)=-1$;</li>
+    <li>$S_3=\sum_{a=1}^{p-2}\left(\frac{a(a+1)}{p}\right)$. Az $a=0$ és az $a=p-1$ tagok $0$-k, így ez az összeg $a=1, \dots, p-1$-re is ugyanannyi. Ha $p\nmid a$, akkor $a(a+1)=a^2\,(1+a^{-1})$, tehát $\left(\frac{a(a+1)}{p}\right)=\left(\frac{1+a^{-1}}{p}\right)$. Amint $a$ befutja a nem nulla maradékokat, $a^{-1}$ is, és $1+a^{-1}$ befut minden maradékot, kivéve az $1$-et. Így $S_3=0-\left(\frac{1}{p}\right)=-1$.</li>
+  </ul>
+  <p>Tehát $4N=p-2-\left(\frac{-1}{p}\right)-1-1=p-4-\left(\frac{-1}{p}\right)$. A $p=101\equiv 1 \pmod 4$ esetén $N=\frac{101-4-1}{4}=24$.</p>
+  <p><em>Ellenőrzés kicsiben:</em> $p=13$-ra $N=\frac{13-4-1}{4}=2$, és valóban a maradékok $1, 3, 4, 9, 10, 12$ között a $(3, 4)$ és a $(9, 10)$ a két szomszédos pár.</p></details>
+</div>
+
+<div class="box summary">
+  <ul>
+    <li>Modulo $p$ (páratlan prím) a nem nulla maradékok fele kvadratikus maradék: éppen $1^2, \dots, h^2$, ahol $h=\frac{p-1}{2}$. Primitív gyökkel: a páros indexű elemek. Az $x^2\equiv a$ megoldásainak száma $1+\left(\frac{a}{p}\right)$.</li>
+    <li>A Legendre-szimbólum teljesen multiplikatív: két nem maradék szorzata maradék.</li>
+    <li><strong>Euler-kritérium:</strong> $a^{\frac{p-1}{2}}\equiv\left(\frac{a}{p}\right) \pmod p$ (primitív gyökkel vagy Wilson-tétellel bizonyítható).</li>
+    <li>$\left(\frac{-1}{p}\right)=(-1)^{\frac{p-1}{2}}$: a $-1$ pontosan $p\equiv 1 \pmod 4$ esetén maradék; ezért $n^2+1$ páratlan prímosztói $4k+1$ alakúak.</li>
+    <li><strong>Gauss-lemma:</strong> $\left(\frac{a}{p}\right)=(-1)^\mu$, ahol $\mu$ az $a, 2a, \dots, ha$ negatív legkisebb abszolút értékű maradékainak száma. Ebből $\left(\frac{2}{p}\right)=1\iff p\equiv\pm1 \pmod 8$.</li>
+    <li><strong>Reciprocitás:</strong> $\left(\frac{p}{q}\right)\left(\frac{q}{p}\right)=(-1)^{\frac{p-1}{2}\cdot\frac{q-1}{2}}$. Következmények: $\left(\frac{3}{p}\right)=1\iff p\equiv\pm1 \pmod{12}$, $\left(\frac{5}{p}\right)=1\iff p\equiv\pm1 \pmod 5$, $\left(\frac{-3}{p}\right)=1\iff p\equiv 1 \pmod 3$.</li>
+    <li><strong>Fermat két négyzet tétele:</strong> $p=x^2+y^2\iff p=2$ vagy $p\equiv 1 \pmod 4$. Bizonyítás: $a^2\equiv -1$, a Thue-lemma (skatulya-elv) kicsi $x, y$-t ad $ax\equiv y$-ra, és $0\lt x^2+y^2\lt 2p$.</li>
+    <li>Versenytechnika: a prímosztók alakját egy alkalmas polinom ($n^2+1$, $n^2+n+1$, $n^2-2$) és a kvadratikus karakter határozza meg; ebből megoldhatatlanság és „végtelen sok prím” típusú állítások következnek.</li>
+  </ul>
+</div>
+
+</main>
+</body>
+</html>

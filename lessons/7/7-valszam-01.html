@@ -1,0 +1,729 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A valószínűségi módszer</title>
+<link rel="stylesheet" href="../../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../vendor/jsxgraph/jsxgraph.css">
+<link rel="stylesheet" href="../../assets/css/main.css">
+<script defer src="../../vendor/katex/katex.min.js"></script>
+<script defer src="../../vendor/katex/contrib/auto-render.min.js"></script>
+<script defer src="../../vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../../curriculum/curriculum.js"></script>
+<script defer src="../../assets/js/app.js"></script>
+</head>
+<body data-lesson="7-valszam-01">
+<main class="lesson">
+
+<h1>A valószínűségi módszer</h1>
+<p class="lead">Hogyan bizonyítsuk be, hogy létezik egy jó színezés, felosztás vagy részhalmaz, ha egyet sem tudunk felmutatni? Úgy, hogy véletlenszerűen választunk, és megmutatjuk: pozitív a valószínűsége, hogy jót kapunk. Megtanuljuk Erdős Pál módszerének három alapeszközét (unióbecslés, várható értékes érv, törléses módszer), és ezekkel bizonyítjuk az $R(k,k) \gt 2^{k/2}$ becslést, Turán-típusú becsléseket, valamint olimpiai feladatokat oldunk meg.</p>
+
+<h2>Miért érdekes?</h2>
+<p>A <a href="7-kombinatorika-02.html">Ramsey-tételről szóló leckében</a> beláttuk, hogy $R(k,k) \le \binom{2k-2}{k-1} \lt 4^{k-1}$. A $K_n$ teljes gráf éleinek bármely piros–kék színezésében tehát már $n = 4^{k-1}$ csúcs esetén is van egyszínű $K_k$. Alulról viszont csak egy szerény konstrukciót ismerünk. Ha a csúcsokat $k - 1$ csoportra osztjuk, mindegyikben $k - 1$ csúccsal, a csoporton belüli éleket pirosra, a csoportok közöttieket kékre festjük, akkor nincs egyszínű $K_k$. Ebből csak $R(k,k) \gt (k-1)^2$ következik.</p>
+<p>A felső becslés exponenciális, az alsó csak négyzetes. Melyik áll közelebb az igazsághoz? Ügyesebb, „rendezetlenebb” színezéseket keresve sokan próbálkoztak, de a konkrét konstrukciók mind messze elmaradnak az exponenciálistól. Erdős Pál 1947-ben egészen más úton indult el. Nem konstruált semmit. Azt mutatta meg, hogy ha az éleket <em>pénzfeldobással</em> színezzük, akkor $n = 2^{k/2}$ csúcs esetén annak valószínűsége, hogy egyszínű $K_k$ keletkezik, kisebb $1$-nél. Akkor viszont kell lennie olyan színezésnek, amelyben nincs egyszínű $K_k$. Sőt, a számolásból az is kiderül, hogy nagy $k$-ra a színezések elsöprő többsége ilyen.</p>
+<p>A helyzet paradox. Tudjuk, hogy szinte minden színezés jó, mégsem tudunk egyet sem felírni. A mai napig nem ismert olyan konkrét konstrukció, amely valamely $c \gt 1$ számmal $c^k$ nagyságrendű alsó becslést adna. Az angol szakirodalom ezt tréfásan „szénát keresni a szénakazalban” (<em>finding hay in a haystack</em>) néven emlegeti, a „tűt keresni a szénakazalban” kifordításaként: a jó objektumok mindenütt ott vannak, csak nem tudunk rámutatni egyre sem.</p>
+<p>Ez a <strong>valószínűségi módszer</strong>. Egy objektum létezését úgy bizonyítjuk, hogy véletlen kísérletet tervezünk, amelynek kimenetelei a szóba jöhető objektumok, és megmutatjuk, hogy pozitív valószínűséggel jó objektumot kapunk. A lecke <a href="../6/6-valszam-01.html">A várható érték linearitása</a> leckére épül (indikátorok, „van legalább átlagos eset”), valamint a <a href="7-kombinatorika-02.html">Ramsey-tétel</a> és a <a href="7-kombinatorika-03.html">Turán-tétel</a> leckékre.</p>
+
+<h2>Az alapelv: pozitív valószínűség, tehát létezik</h2>
+<p>Mindvégig véges eseménytereken dolgozunk. Egy $\Omega$ véges halmaz minden $\omega$ eleméhez (kimeneteléhez) egy $\P(\{\omega\}) \ge 0$ számot rendelünk úgy, hogy ezek összege $1$ legyen. Egy $A \subseteq \Omega$ esemény valószínűsége ekkor
+$$\P(A) = \sum_{\omega \in A} \P(\{\omega\}).$$
+A klasszikus modellben minden kimenetel egyformán valószínű, ott $\P(A) = \frac{|A|}{|\Omega|}$.</p>
+
+<div class="box thm" data-title="létezési elv">
+  <p>Ha az $A$ esemény valószínűsége pozitív, akkor $A$ nem üres: van olyan $\omega \in A$ kimenetel (sőt pozitív valószínűségű is van).</p>
+</div>
+<div class="box proof">
+  <p>Ha $A$ üres volna, akkor $\P(A)$ egy üres összeg, azaz $0$ lenne. Ha pedig $A$ minden eleme $0$ valószínűségű volna, az összeg szintén $0$ lenne.</p>
+</div>
+
+<p>Az elv triviális, az erő abban rejlik, ahogyan alkalmazzuk. A recept a következő.</p>
+<ol>
+  <li>Az eseménytér elemei legyenek <em>maguk a szóba jöhető objektumok</em> (színezések, felosztások, részhalmazok, sorrendek). Megadjuk, hogyan választunk közülük véletlenszerűen.</li>
+  <li>Megmutatjuk, hogy a „jó” objektumok halmazának valószínűsége pozitív. Gyakran inkább azt látjuk be, hogy a „rossz” objektumoké kisebb $1$-nél.</li>
+  <li>A létezési elv szerint van jó objektum.</li>
+</ol>
+<p>A klasszikus modellben $\P(\text{jó}) \gt 0$ egyszerűen azt jelenti, hogy a jó objektumok száma legalább $1$. A módszerben tehát nincs semmi titokzatos: összeszámlálás. Az ereje abban áll, hogy a <em>rossz</em> esetek valószínűségét gyakran könnyű felülről becsülni, akkor is, amikor a jó esetek közvetlen megszámlálása (vagy egy jó eset megkonstruálása) reménytelen.</p>
+
+<h2>Az unióbecslés</h2>
+<p>A „rossz” esemény általában sok kis rossz esemény egyesítése. Egy színezés akkor rossz, ha <em>valamelyik</em> $k$ csúcsú részgráf egyszínű. Az egyesítés valószínűségét pontosan kiszámolni nehéz, mert az események átfedik egymást. Felülről becsülni viszont nagyon könnyű.</p>
+
+<div class="box thm" data-title="unióbecslés">
+  <p>Bármely $A_1, A_2, \dots, A_m$ eseményekre
+  $$\begin{aligned}&\P(A_1 \cup A_2 \cup \dots \cup A_m) \\ &\quad\le \P(A_1) + \P(A_2) + \dots + \P(A_m).\end{aligned}$$
+  Egyenlőség pontosan akkor áll, ha bármely két esemény metszete $0$ valószínűségű (például ha az események páronként kizárják egymást).</p>
+</div>
+<div class="box proof">
+  <p>$m$ szerinti teljes indukcióval. Az $m = 1$ eset nyilvánvaló. Két eseményre a klasszikus modellből ismert, és bármely véges eseménytéren ugyanúgy igazolható $\P(A \cup B) = \P(A) + \P(B) - \P(A \cap B)$ összefüggésből
+  $$\P(A \cup B) \le \P(A) + \P(B),$$
+  mert $\P(A \cap B) \ge 0$. Ha az állítás $m$ eseményre igaz, akkor az $A = A_1 \cup \dots \cup A_m$ és a $B = A_{m+1}$ eseményre alkalmazva
+  $$\begin{aligned}&\P(A_1 \cup \dots \cup A_{m+1}) \\ &\quad\le \P(A_1 \cup \dots \cup A_m) + \P(A_{m+1}) \\ &\quad\le \P(A_1) + \dots + \P(A_{m+1}).\end{aligned}$$
+  Az egyenlőség esetéhez figyeljük meg, hogy a jobb oldali összegben minden $\omega$ kimenetel valószínűsége annyiszor szerepel, ahány $A_i$-ben benne van, a bal oldalon pedig egyszer (ha valamelyikben benne van). Egyenlőség tehát pontosan akkor áll, ha minden pozitív valószínűségű kimenetel legfeljebb egy $A_i$-ben van, azaz ha $\P(A_i \cap A_j) = 0$ minden $i \ne j$ esetén.</p>
+</div>
+
+<div class="box cor" data-title="a módszer alakja">
+  <p>Ha $\P(A_1) + \dots + \P(A_m) \lt 1$, akkor pozitív valószínűséggel <em>egyik</em> $A_i$ sem következik be, hiszen
+  $$\begin{aligned}\P(\text{egyik sem}) &= 1 - \P(A_1 \cup \dots \cup A_m) \\ &\ge 1 - \sum_{i=1}^m \P(A_i) \gt 0.\end{aligned}$$
+  Tehát van olyan kimenetel, amely mindegyik „rossz” eseményt elkerüli.</p>
+</div>
+
+<p>Az unióbecslés azért olyan hasznos, mert <em>semmit</em> nem kell tudnunk az események kapcsolatáról. Az átfedések csak javítanak a helyzeten: minél jobban átfedik egymást a rossz események, annál kisebb az egyesítésük a becslésnél. Ha a rossz események egyenként kicsik, és nincs belőlük túl sok, akkor az unióbecslés már elég.</p>
+
+<div class="box example" data-title="kétszínezhető halmazrendszer (Erdős, 1963)">
+  <p><strong>Feladat.</strong> Legyen $X$ egy véges halmaz, és $\mathcal F$ az $X$ néhány $k$ elemű részhalmazából álló rendszer ($k \ge 1$), amely $m$ halmazt tartalmaz. Bizonyítsuk be, hogy ha $m \lt 2^{k-1}$, akkor $X$ elemei kiszínezhetők pirosra és kékre úgy, hogy $\mathcal F$ egyik halmaza se legyen egyszínű!</p>
+  <p><strong>Hogyan jöhetünk rá?</strong> A halmazok tetszőlegesen átfedhetik egymást, ezért egy ügyes színezést megkonstruálni reménytelen. Egy véletlen színezésben viszont egy rögzített $k$ elemű halmaz csak kis eséllyel egyszínű: mind a $k$ elemnek ugyanazt a színt kell kapnia. Ha ez az esély kisebb $\frac1m$-nél, az unióbecslés elég.</p>
+  <p><strong>Megoldás.</strong> Legyen $|X| = N$, és színezzük $X$ minden elemét egymástól függetlenül, $\frac12$–$\frac12$ valószínűséggel pirosra vagy kékre. Ez ugyanaz, mintha a $2^N$ színezés közül egyet egyenletes eséllyel választanánk. Egy $F \in \mathcal F$ halmazra legyen $A_F$ az az esemény, hogy $F$ egyszínű. Az $F$ elemeinek színezésére $2^k$ egyformán valószínű lehetőség van (mindegyikhez a többi $N - k$ elem $2^{N-k}$-féle színezése tartozik), és ezek közül kettő egyszínű. Így
+  $$\P(A_F) = \frac{2}{2^k} = 2^{1-k}.$$
+  Az unióbecslés szerint
+  $$\begin{aligned}\P(\text{van egyszínű halmaz}) &\le \sum_{F \in \mathcal F} \P(A_F) \\ &= m \cdot 2^{1-k} \lt 1.\end{aligned}$$
+  Tehát pozitív valószínűséggel egyik halmaz sem egyszínű, vagyis van ilyen színezés.</p>
+  <p><strong>Mire figyeljünk?</strong> Az $A_F$ események nem függetlenek, ha a halmazok átfedik egymást, de ez nem számít: az unióbecsléshez nem kell függetlenség. A korlát nem éles: $k = 3$ esetén a tétel csak $m \le 3$ halmazra garantál jó színezést, valójában bármely $6$ darab háromelemű halmaz kétszínezhető, de van $7$ olyan háromelemű halmaz, amelyre ez már nem igaz (a Fano-sík, lásd a 7. feladatot).</p>
+</div>
+
+<p>Az unióbecslés olimpiai feladatokban is gyakran elég. A következő feladatban a „rossz” események a számtani sorozatok, és az egész munka azok pontos megszámlálása.</p>
+
+<div class="box example" data-title="ISL 1987">
+  <p><strong>Feladat.</strong> Bizonyítsuk be, hogy az $\{1, 2, \dots, 1987\}$ halmaz elemei kiszínezhetők négy színnel úgy, hogy a halmaz egyetlen $10$ tagú számtani sorozata se legyen egyszínű! (Egy $10$ tagú számtani sorozat $a,\ a + d,\ \dots,\ a + 9d$ alakú, ahol $a$ és $d$ pozitív egész.)</p>
+  <p><strong>Hogyan jöhetünk rá?</strong> A számtani sorozatok sűrűn átfedik egymást, egy szabályos (például periodikus) színezésben pedig könnyen lesz egyszínű sorozat. Egy véletlen színezésben viszont egy rögzített $10$ tagú sorozat csak nagyon kis eséllyel egyszínű: $4 \cdot \left(\frac14\right)^{10} = 4^{-9}$. Ha a sorozatok száma kisebb $4^9 = 262\,144$-nél, az unióbecslés elég. Számoljunk!</p>
+  <p><strong>Megoldás.</strong> Színezzük az $1, \dots, 1987$ számok mindegyikét egymástól függetlenül, egyenletes eséllyel a négy szín valamelyikére (a $4^{1987}$ színezés egyformán valószínű). Egy rögzített $S$ számtani sorozatra legyen $A_S$ az az esemény, hogy $S$ egyszínű. Ehhez a színt $4$-féleképpen választhatjuk, a többi $1977$ szám színe tetszőleges, így
+  $$\P(A_S) = \frac{4 \cdot 4^{1977}}{4^{1987}} = 4^{-9}.$$</p>
+  <p><em>A sorozatok száma.</em> Egy sorozatot az $a$ kezdőtag és a $d$ különbség határoz meg, a feltétel $a \ge 1$ és $a + 9d \le 1987$. Rögzített $d$ mellett $a$ értéke $1987 - 9d$ féle lehet, ha ez pozitív, azaz ha $d \le 220$. A sorozatok száma tehát
+  $$\begin{aligned}&\sum_{d=1}^{220} (1987 - 9d) \\ &\quad= 220 \cdot 1987 - 9 \cdot \frac{220 \cdot 221}{2} \\ &\quad= 437\,140 - 218\,790 \\ &\quad= 218\,350.\end{aligned}$$</p>
+  <p><em>Unióbecslés.</em>
+  $$\begin{aligned}&\P(\text{van egyszínű sorozat}) \\ &\quad\le \sum_S \P(A_S) = \frac{218\,350}{262\,144} \lt 1.\end{aligned}$$
+  Tehát pozitív valószínűséggel egyik sorozat sem egyszínű, vagyis van megfelelő színezés.</p>
+  <p><strong>Mire figyeljünk?</strong> A durva becslés („legfeljebb $220$ különbség, mindegyikhez legfeljebb $1987$ kezdőtag”) $437\,140$ sorozatot ad, és ez már több $4^9$-nél: a módszer csak a pontos számolással működik. A sorozatok száma $N$ elem esetén kb. $\frac{N^2}{18}$, ezért ugyanez az érv egészen $N = 2176$-ig működik. Az $1987$ tehát kényelmesen a határ alatt van. Azt viszont a bizonyítás nem árulja el, hogyan néz ki egy jó színezés.</p>
+</div>
+
+<h2>Erdős tétele: $R(k,k) \gt 2^{k/2}$</h2>
+<p>Emlékeztetőül: $R(k,k)$ a legkisebb olyan $n$, amelyre a $K_n$ éleinek <em>minden</em> piros–kék színezésében van egyszínű $K_k$. Az $R(k,k) \gt n$ állítás tehát azt jelenti, hogy a $K_n$ éleinek <em>van</em> olyan színezése, amelyben nincs egyszínű $K_k$. Ezt fogjuk egy véletlen színezéssel igazolni.</p>
+
+<div class="box lemma" data-title="Erdős feltétele">
+  <p>Legyen $k \ge 2$ és $n \ge 1$. Ha
+  $$\binom{n}{k} \cdot 2^{1 - \binom{k}{2}} \lt 1,$$
+  akkor $R(k,k) \gt n$.</p>
+</div>
+<div class="box proof">
+  <p>Színezzük a $K_n$ minden élét egymástól függetlenül, $\frac12$–$\frac12$ valószínűséggel pirosra vagy kékre, azaz a $2^{\binom n2}$ színezés közül válasszunk egyet egyenletes eséllyel.</p>
+  <p>A csúcsok egy rögzített, $k$ elemű $S$ halmazára legyen $A_S$ az az esemény, hogy $S$ egyszínű $K_k$, vagyis az $S$-beli csúcsok közötti mind a $\binom k2$ él azonos színű. Az $S$ éleinek színezésére $2^{\binom k2}$ lehetőség van, és mindegyikhez a többi él ugyanannyi, $2^{\binom n2 - \binom k2}$-féle színezése tartozik, tehát ezek egyformán valószínűek. Közülük kettő egyszínű (a csupa piros és a csupa kék), így
+  $$\P(A_S) = \frac{2}{2^{\binom k2}} = 2^{1 - \binom k2}.$$
+  A $k$ elemű $S$ halmazok száma $\binom nk$, ezért az unióbecslés szerint
+  $$\P(\text{van egyszínű } K_k) \le \binom nk\, 2^{1-\binom k2} \lt 1.$$
+  Tehát pozitív valószínűséggel nincs egyszínű $K_k$: van ilyen színezés, és így $R(k,k) \gt n$.</p>
+</div>
+
+<p>Most már csak számolni kell: mekkora $n$ teljesíti a feltételt?</p>
+
+<div class="box thm" data-title="Erdős Pál, 1947">
+  <p>Minden $k \ge 3$ egészre $R(k,k) \gt 2^{k/2}$.</p>
+</div>
+<div class="box proof">
+  <p>Legyen $n = \floor{2^{k/2}}$. Ha $n \lt k$, akkor a $K_n$-ben egyáltalán nincs $K_k$, így $R(k,k) \gt n$ nyilvánvaló. Ha $n \ge k$, az előző segédtétel feltételét ellenőrizzük. Mivel $n(n-1)\cdots(n-k+1) \le n^k$, ezért
+  $$\begin{aligned}\binom nk &= \frac{n(n-1)\cdots(n-k+1)}{k!} \\ &\le \frac{n^k}{k!} \le \frac{2^{k^2/2}}{k!},\end{aligned}$$
+  hiszen $n \le 2^{k/2}$. Másrészt $1 - \binom k2 = 1 - \frac{k^2}{2} + \frac k2$, így
+  $$\begin{aligned}\binom nk\, 2^{1 - \binom k2} &\le \frac{2^{k^2/2}\cdot 2^{1 - k^2/2 + k/2}}{k!} \\ &= \frac{2^{1 + k/2}}{k!}.\end{aligned}$$
+  Elég tehát belátni, hogy $2^{1+k/2} \lt k!$ minden $k \ge 3$ esetén. Ez $k = 3$-ra igaz, mert $2^{5/2} = \sqrt{32} \lt \sqrt{36} = 6 = 3!$. Ha pedig $k$-ra igaz, akkor $k + 1$-re is: a bal oldal $\sqrt2 \lt 2$-szeresére, a jobb oldal $(k+1) \ge 4$-szeresére nő. A segédtétel szerint tehát $R(k,k) \gt n$.</p>
+  <p>Végül $R(k,k)$ egész szám, és nagyobb az $n = \floor{2^{k/2}}$ egésznél, ezért $R(k,k) \ge \floor{2^{k/2}} + 1 \gt 2^{k/2}$.</p>
+</div>
+
+<div class="box note" data-title="szinte minden színezés jó">
+  <p>A bizonyításból több is kiolvasható. Az $n = \floor{2^{k/2}}$ esetén annak valószínűsége, hogy egy véletlen színezés rossz, legfeljebb $\frac{2^{1+k/2}}{k!}$. Ez $k = 10$-re kb. $0{,}00002$, $k = 20$-ra kb. $8 \cdot 10^{-16}$. A színezéseknek tehát nem csak <em>van</em> jó eleme, hanem szinte mind jó. Mégsem tudunk felírni egyet sem: ha valaki konkrét színezést javasol, az ellenőrzéséhez az összes $\binom nk$ csúcshalmazt végig kellene nézni, és a „természetes”, szabályos konstrukciók rendre túl sok egyszínű klikket tartalmaznak.</p>
+</div>
+
+<p>A tétel aszimptotikus jellegű: kis $k$-ra a becslés gyenge ($R(3,3) = 6 \gt 2^{3/2} \approx 2{,}83$), és $k \le 15$ esetén még a blokkos konstrukció $(k-1)^2$-e is jobb nála. Ha azonban a segédtétel feltételét pontosan kihasználjuk, azaz a legnagyobb olyan $n$-et keressük, amelyre $\binom nk 2^{1-\binom k2} \lt 1$, akkor már $k = 9$-től a véletlen színezés győz. Az exponenciális függvény előbb-utóbb minden polinomot lehagy. Az alábbi ábrán ezt láthatod.</p>
+
+<figure class="geo" data-bbox="0,37.5,21,-19.5" data-keepaspect="false" data-ratio="1" data-hint="Húzd a csúszkát: k = 3, …, 20. A függőleges tengely beosztása logaritmikus.">
+  <script type="text/geo">
+    const narrow = b.canvasWidth < 480, fs = narrow ? 11 : 14;
+    const T = {fixed: true, highlight: false};
+    const binom = (n, k) => { let r = 1; for (let i = 0; i < k; i++) r = r * (n - i) / (i + 1); return r; };
+    const bigC = (n, k) => { let r = 1n; for (let i = 0n; i < BigInt(k); i++) r = r * (BigInt(n) - i) / (i + 1n); return r; };
+    const D = {};
+    for (let k = 3; k <= 20; k++) {
+      const e = k * (k - 1) / 2;
+      let n = k;
+      while (bigC(n + 1, k) * 2n < 2n ** BigInt(e)) n++;
+      D[k] = {cons: (k - 1) * (k - 1), erd: Math.floor(Math.pow(2, k / 2)), uni: n, up: Math.round(binom(2 * k - 2, k - 1))};
+    }
+    const fmt = (x) => x.toLocaleString('hu-HU');
+    for (const j of [0, 10, 20, 30]) {
+      b.create('segment', [[2.6, j], [20.6, j]], {strokeColor: C.grid, strokeWidth: 1, layer: 0, ...T});
+      b.create('text', [2.4, j, j === 0 ? '1' : '2' + ({10: '¹⁰', 20: '²⁰', 30: '³⁰'})[j]], {anchorX: 'right', anchorY: 'middle', fontSize: fs, strokeColor: C.muted, ...T});
+    }
+    b.create('segment', [[2.6, 0], [20.6, 0]], {strokeColor: C.muted, strokeWidth: 1.5, ...T});
+    for (const k of [3, 5, 10, 15, 20]) {
+      b.create('segment', [[k, -0.5], [k, 0]], {strokeColor: C.muted, strokeWidth: 1.5, ...T});
+      b.create('text', [k, -1.8, String(k)], {anchorX: 'middle', anchorY: 'middle', fontSize: fs, strokeColor: C.muted, ...T});
+    }
+    b.create('text', [20.6, 1.6, 'k'], {anchorX: 'right', anchorY: 'middle', fontSize: fs, strokeColor: C.muted, cssStyle: 'font-style:italic', ...T});
+    const series = [
+      {key: 'up', col: C.red, dash: 0},
+      {key: 'uni', col: C.blue, dash: 0},
+      {key: 'erd', col: C.green, dash: 2},
+      {key: 'cons', col: C.orange, dash: 0}
+    ];
+    const ks = [];
+    for (let k = 3; k <= 20; k++) ks.push(k);
+    for (const s of series) {
+      b.create('curve', [ks, ks.map((k) => Math.log2(D[k][s.key]))], {strokeColor: s.col, strokeWidth: 2.5, dash: s.dash, ...T});
+    }
+    for (const [k, v] of [[3, 6], [4, 18], [5, 43], [5, 46]]) {
+      b.create('point', [k, Math.log2(v)], {name: '', size: 3, strokeColor: C.purple, fillColor: C.purple, showInfobox: false, ...T});
+    }
+    const sk = b.create('slider', [[3, -16.8], [20, -16.8], [3, 10, 20]], {name: 'k', snapWidth: 1, precision: 0, withLabel: false});
+    const K = () => Math.round(sk.Value());
+    b.create('segment', [[() => K(), 0], [() => K(), 36]], {strokeColor: C.muted, strokeWidth: 1, dash: 2, ...T});
+    for (const s of series) {
+      b.create('point', [() => K(), () => Math.log2(D[K()][s.key])], {name: '', size: 4, strokeColor: s.col, fillColor: s.col, showInfobox: false, ...T});
+    }
+    const lines = [
+      [C.red, () => 'k = ' + K() + ':  R(k,k) ≤ ' + fmt(D[K()].up) + (narrow ? '' : '  (binomiális felső becslés)')],
+      [C.blue, () => 'R(k,k) > ' + fmt(D[K()].uni) + '  (optimalizált unióbecslés)'],
+      [C.green, () => 'R(k,k) > ' + fmt(D[K()].erd) + '  (⌊√2ᵏ⌋, Erdős tétele)'],
+      [C.orange, () => 'R(k,k) > ' + fmt(D[K()].cons) + '  (blokkos konstrukció)']
+    ];
+    lines.forEach(([col, f], i) => b.create('text', [0.4, -4.4 - 2.9 * i, f], {anchorY: 'middle', fontSize: fs, strokeColor: col, cssStyle: 'font-weight:600', ...T}));
+  </script>
+  <figcaption>Becslések $R(k,k)$-ra $k = 3, \dots, 20$ esetén, logaritmikus függőleges skálán (egy osztás $2^{10} \approx 1000$-szeres). Felül piros a $\binom{2k-2}{k-1}$ felső becslés, alatta kék a legnagyobb olyan $n$, amelyre Erdős feltétele teljesül, zölden (szaggatva) a $2^{k/2}$, narancssárgán a blokkos konstrukció $(k-1)^2$-e. A kis lila pontok az ismert értékek: $R(3,3) = 6$, $R(4,4) = 18$, $43 \le R(5,5) \le 46$. A narancs görbe egyre laposabb (meredeksége nullához tart), a zöld egyenes, a kék és a piros pedig közel egyenes (meredekségük nem csökken nullához): ez a különbség a polinomiális és az exponenciális növekedés között.</figcaption>
+</figure>
+
+<div class="box history">
+  <p>Erdős Pál 1947-es, mindössze háromoldalas cikke („Some remarks on the theory of graphs”) a valószínűségi módszer születésének számít, bár Erdős a bizonyítást ott még valószínűségek nélkül, összeszámlálással írta le. Az első ilyen jellegű érvelést Szele Tibor közölte 1943-ban: megmutatta, hogy van olyan $n$ csapatos körmérkőzés, amelyben legalább $\frac{n!}{2^{n-1}}$ Hamilton-út van (ez a várható érték linearitásáról szóló lecke egyik feladata volt). Erdős a következő évtizedekben a módszert a kombinatorika egyik legerősebb eszközévé fejlesztette, Rényi Alfréddal közösen pedig megalapozta a véletlen gráfok elméletét. Meglepő, hogy a $2^{k/2} = \sqrt2^{\,k}$ alsó becslés $\sqrt2$ alapját 1947 óta senkinek sem sikerült megjavítania. Csak a konstans szorzón javítottak (lásd a kitekintést), a felső becslés $4$-es alapján pedig 2023-ban.</p>
+</div>
+
+<h2>Várható érték: van legalább átlagos objektum</h2>
+<p>A második alapeszközt a <a href="../6/6-valszam-01.html">várható érték linearitásáról szóló leckében</a> már megismertük.</p>
+
+<div class="box thm" data-title="az átlagos eset elve">
+  <p>Ha $X$ egy véges eseménytéren értelmezett valószínűségi változó, akkor van olyan pozitív valószínűségű $\omega$ kimenetel, amelyre $X(\omega) \ge \E(X)$, és van olyan is, amelyre $X(\omega) \le \E(X)$. Ha $X$ a pozitív valószínűségű kimeneteleken nem állandó, akkor van olyan is, amelyre $X(\omega) \gt \E(X)$.</p>
+</div>
+<div class="box proof">
+  <p>Az első két állítást <a href="../6/6-valszam-01.html">A várható érték linearitása</a> leckében beláttuk. A harmadikhoz tegyük fel indirekt módon, hogy minden pozitív valószínűségű kimenetelre $X(\omega) \le \E(X)$. Ezek nem lehetnek mind egyenlők $\E(X)$-szel, mert $X$ a pozitív valószínűségű kimeneteleken nem állandó. Van tehát olyan pozitív valószínűségű $\omega_0$, amelyre $X(\omega_0) \lt \E(X)$. Az $\E(X) = \sum_\omega X(\omega)\P(\{\omega\})$ összegben minden tag legfeljebb $\E(X)\P(\{\omega\})$ (a $0$ valószínűségű kimenetelek tagja $0$), az $\omega_0$-hoz tartozó pedig szigorúan kisebb, mert $\P(\{\omega_0\}) \gt 0$. Összeadva $\E(X) \lt \E(X) \cdot 1$, ellentmondás.</p>
+</div>
+
+<p>Az elv ereje a linearitásból jön. Egy bonyolult mennyiség (átvágott élek, lefedett elemek száma) várható értékét indikátorokra bontva egyszerűen kiszámolhatjuk, az eloszlását pedig nem kell ismernünk. A klasszikus példa a következő.</p>
+
+<div class="box thm" data-title="páros részgráf">
+  <p>Minden $e$ élű gráfnak van legalább $\frac e2$ élű páros részgráfja. Másként: a csúcsok két osztályba sorolhatók úgy, hogy az éleknek legalább a fele két különböző osztályba tartozó csúcsot köt össze.</p>
+</div>
+<div class="box proof">
+  <p>Legyen a gráf csúcshalmaza $V$, $|V| = n$. Minden csúcs egymástól függetlenül, $\frac12$–$\frac12$ valószínűséggel kerüljön az $A$ vagy a $B$ osztályba (a $2^n$ felosztás egyformán valószínű). Egy $uv$ élt <em>átvágottnak</em> nevezünk, ha $u$ és $v$ különböző osztályba kerül. Az $u$ és $v$ helyzetére négy egyformán valószínű lehetőség van ($AA$, $AB$, $BA$, $BB$), ebből kettőben átvágott az él, tehát
+  $$\P(uv \text{ átvágott}) = \frac12.$$
+  Az átvágott élek $X$ száma az élekhez tartozó indikátorok összege, így a linearitás szerint $\E(X) = e \cdot \frac12$. Az átlagos eset elve szerint van olyan felosztás, amelyben $X \ge \frac e2$. Az átvágott élek az $A$, $B$ osztályokkal páros gráfot alkotnak.</p>
+</div>
+
+<p>Ha $e \ge 1$, akkor $X$ nem állandó: ha minden csúcs az $A$-ba kerül, akkor $X = 0$. Az elv harmadik része szerint tehát van <em>$\frac e2$-nél több</em> élű páros részgráf is. Egyenletesen kiegyensúlyozott véletlen felosztással még ennél is jobb becslés kapható (lásd az 5. feladatot).</p>
+
+<figure class="geo small" data-bbox="-2.7,2.45,2.7,-4.05" data-hint="Kattints (koppints) egy csúcsra: átkerül a másik osztályba. A gombokkal véletlen felosztásokat sorsolhatsz.">
+  <script type="text/geo">
+    const narrow = b.canvasWidth < 330, fs = narrow ? 11 : 13;
+    const T = {fixed: true, highlight: false};
+    const V = [];
+    for (let i = 0; i < 5; i++) { const a = Math.PI / 2 + 2 * Math.PI * i / 5; V.push([1.95 * Math.cos(a), 1.95 * Math.sin(a)]); }
+    for (let i = 0; i < 5; i++) { const a = Math.PI / 2 + 2 * Math.PI * i / 5; V.push([0.95 * Math.cos(a), 0.95 * Math.sin(a)]); }
+    const E = [];
+    for (let i = 0; i < 5; i++) E.push([i, (i + 1) % 5], [i, i + 5], [5 + i, 5 + (i + 2) % 5]);
+    const side = [0, 1, 0, 1, 1, 1, 0, 1, 0, 0];
+    let trials = 0, total = 0, best = 0;
+    const cut = () => E.reduce((s, [u, v]) => s + (side[u] !== side[v] ? 1 : 0), 0);
+    const segs = E.map(([u, v]) => b.create('segment', [V[u], V[v]], {strokeWidth: 2, ...T}));
+    const pts = V.map((p) => b.create('point', p, {name: '', withLabel: false, size: 8, strokeWidth: 2, showInfobox: false, layer: 9, ...T}));
+    const paint = () => {
+      E.forEach(([u, v], i) => {
+        const c = side[u] !== side[v];
+        segs[i].setAttribute({strokeColor: c ? C.green : C.muted, strokeWidth: c ? 4 : 1.5, dash: c ? 0 : 2});
+      });
+      pts.forEach((p, i) => p.setAttribute({fillColor: side[i] ? C.blue : C.red, strokeColor: side[i] ? C.blue : C.red}));
+      best = Math.max(best, cut());
+      b.update();
+    };
+    const fmt = (x) => x.toFixed(2).replace('.', ',');
+    b.create('text', [-2.55, -2.3, () => 'átvágott élek: ' + cut() + ' / 15   (eddigi legjobb: ' + best + ')'], {anchorY: 'middle', fontSize: fs, strokeColor: C.green, cssStyle: 'font-weight:600', ...T});
+    b.create('text', [-2.55, -2.75, () => trials ? 'véletlen felosztás: ' + trials + ' db, átlag: ' + fmt(total / trials) : 'még nincs véletlen felosztás'], {anchorY: 'middle', fontSize: fs, strokeColor: C.fg, ...T});
+    b.create('text', [-2.55, -3.2, 'várható érték: e/2 = 7,5'], {anchorY: 'middle', fontSize: fs, strokeColor: C.muted, ...T});
+    const rnd = () => { for (let i = 0; i < 10; i++) side[i] = Math.random() < 0.5 ? 0 : 1; trials++; total += cut(); };
+    const btn = (x, label, fn) => {
+      const e = b.create('button', [x, -3.75, label, fn], {fixed: true, fontSize: fs, anchorX: 'middle', anchorY: 'middle'});
+      e.rendNodeButton.className = 'btn';
+      return e;
+    };
+    btn(-1.2, 'Véletlen', () => { rnd(); paint(); });
+    btn(1.2, '+100 véletlen', () => { for (let j = 0; j < 100; j++) rnd(); paint(); });
+    b.on('down', (evt) => {
+      const c = b.getUsrCoordsOfMouse(evt);
+      if (c[1] < -2.05) return;
+      for (let i = 0; i < 10; i++) {
+        if (Math.hypot(c[0] - V[i][0], c[1] - V[i][1]) < 0.32) { side[i] = 1 - side[i]; paint(); return; }
+      }
+    });
+    paint();
+  </script>
+  <figcaption>A Petersen-gráf ($10$ csúcs, $15$ él) egy felosztása: piros és kék a két osztály, zöld vastag vonal az átvágott él. A véletlen felosztások átlaga $7{,}5$ körül van, tehát van legalább $8$ átvágott élt adó felosztás. Kattintással próbálj minél többet elérni! A maximum $12$.</figcaption>
+</figure>
+
+<div class="box note" data-title="determinisztikus bizonyítás is van">
+  <p>A tételre van konstruktív bizonyítás is. Induljunk ki bármely felosztásból, és amíg van olyan csúcs, amelynek éleinél a saját osztályába vezető élek vannak többségben, tegyük át a másik osztályba. Minden lépésben nő az átvágott élek száma, ezért a folyamat véget ér. A végén minden csúcs éleinek legalább fele átvágott, és összeadva (minden élt kétszer számolva) $2X \ge e$. A valószínűségi bizonyítás azonban rövidebb, és a gondolata (egy él $\frac12$ eséllyel vágódik át) általánosabban is használható.</p>
+</div>
+
+<p>Most egy olimpiai feladat következik, amelyben a véletlen választás nem pénzfeldobás, hanem véletlen eltolás.</p>
+
+<div class="box example" data-title="ISL 1999, C4">
+  <p><strong>Feladat.</strong> Legyen $N$ pozitív egész, és $A$ az $N^2$-tel vett maradékok közül $N$ különböző. Bizonyítsuk be, hogy van olyan, $N$ különböző maradékból álló $B$ halmaz, hogy az
+  $$A + B = \{a + b : a \in A,\ b \in B\}$$
+  halmaz (a maradékokat $N^2$-tel számolva) az összes $N^2$ maradéknak legalább a felét tartalmazza!</p>
+  <p><strong>Hogyan jöhetünk rá?</strong> Egy rögzített $b$-re az $A + b$ eltolt halmaz $N$ elemű. $N$ eltolás akkor fedné le az összes $N^2$ maradékot, ha egymástól diszjunktak volnának. Ilyen $B$ általában nincs, de véletlen eltolások sem fednek át túlságosan. Egy rögzített $x$ maradékot egyetlen véletlen eltolás $1 - \frac1N$ eséllyel hagy ki, $N$ független eltolás pedig $\left(1 - \frac1N\right)^N$ eséllyel. Ez kb. $\frac1e \approx 0{,}37$, tehát az elemeknek átlagosan csak kb. $37\%$-a marad ki.</p>
+  <p><strong>Megoldás.</strong> Jelölje $Z = \{0, 1, \dots, N^2 - 1\}$ a maradékok halmazát. Válasszuk a $b_1, b_2, \dots, b_N \in Z$ számokat egymástól függetlenül és egyenletes eséllyel (az eseménytér a $Z$-beli rendezett $N$-esek halmaza, mind a $(N^2)^N$ egyformán valószínű), és legyen $B_0 = \{b_1, \dots, b_N\}$.</p>
+  <p><em>Egy maradék kimaradásának valószínűsége.</em> Rögzítsünk egy $x \in Z$ maradékot. Az $x \in A + b_i$ feltétel azt jelenti, hogy $x - b_i \equiv a$ valamely $a \in A$-ra, azaz $b_i$ az $\{x - a : a \in A\}$ halmazba esik (maradékként). Ez a halmaz $N$ elemű, mert az $a \mapsto x - a$ hozzárendelés különböző maradékokhoz különböző maradékokat rendel. Tehát
+  $$\P(x \notin A + b_i) = 1 - \frac{N}{N^2} = 1 - \frac1N.$$
+  A $b_1, \dots, b_N$ választások függetlenek, és mindegyik esemény csak a saját $b_i$-jétől függ, így
+  $$\P(x \notin A + B_0) = \left(1 - \frac1N\right)^N.$$
+  (Összeszámlálással: a rossz $N$-esekben minden koordináta $N^2 - N$ értéket vehet fel, így ilyen $N$-esből $(N^2 - N)^N$ van.)</p>
+  <p><em>Egy becslés $e$ nélkül.</em> A Bernoulli-egyenlőtlenség szerint $\left(1 + \frac1N\right)^N \ge 1 + N\cdot\frac1N = 2$, és
+  $$\begin{aligned}&\left(1 - \frac1N\right)^N\left(1 + \frac1N\right)^N \\ &\quad= \left(1 - \frac1{N^2}\right)^N \le 1.\end{aligned}$$
+  Ezért $\left(1 - \frac1N\right)^N \le \frac{1}{(1 + 1/N)^N} \le \frac12$.</p>
+  <p><em>Várható érték.</em> Legyen $Y$ a nem lefedett maradékok száma, ez az $x \in Z$ maradékokhoz tartozó „$x \notin A + B_0$” indikátorok összege. A linearitás szerint
+  $$\E(Y) = N^2\left(1 - \frac1N\right)^N \le \frac{N^2}{2}.$$
+  Van tehát olyan választás, amelyre $Y \le \frac{N^2}2$, vagyis $A + B_0$ legalább $\frac{N^2}{2}$ maradékot tartalmaz.</p>
+  <p><em>Befejezés.</em> A $B_0$-ban lehetnek ismétlődések, ekkor $N$-nél kevesebb eleme van. Egészítsük ki tetszőleges további maradékokkal egy $N$ elemű $B \supseteq B_0$ halmazzá. Ettől $A + B$ csak bővülhet, tehát $B$ megfelel.</p>
+  <p><strong>Mire figyeljünk?</strong> A véletlen objektumnak a feladat feltételeit is teljesítenie kell. Itt $B$-nek pontosan $N$ különböző elemből kell állnia, ezért kellett a kiegészítés. A javítók az ilyen apróságot is számon kérik. Vegyük észre azt is, hogy a valószínűségi érvelés több, mint amit kérdeztek: a lefedett rész várhatóan kb. $63\%$ ($1 - \frac1e$).</p>
+</div>
+
+<h2>A törléses módszer</h2>
+<p>Előfordul, hogy a véletlen objektum <em>majdnem</em> jó: van benne néhány hiba, de várhatóan kevés. Ilyenkor nem az a célunk, hogy hibátlan objektumot kapjunk véletlenül, hanem az, hogy a hibákat utólag, egyenként kijavítsuk, például egy-egy elem törlésével. Ha a véletlen objektum mérete $X$, a hibák száma $Y$, és egy hiba egy törléssel megszüntethető, akkor
+$$\E(X - Y) = \E(X) - \E(Y),$$
+és van olyan kimenetel, ahol a javítás után legalább $\E(X) - \E(Y)$ méretű, hibátlan objektum marad. Ez a <strong>törléses módszer</strong> (más néven alteráció). Gyakran egy $p$ paraméterrel választunk véletlenszerűen, és a végén $p$-t optimalizáljuk.</p>
+
+<div class="box def" data-title="független halmaz, függetlenségi szám">
+  <p>Egy $G$ gráf csúcsainak egy $I$ halmaza <strong>független</strong>, ha $I$ semelyik két csúcsa nem szomszédos. A legnagyobb független halmaz elemszáma a gráf <strong>függetlenségi száma</strong>, jele $\alpha(G)$.</p>
+</div>
+
+<p>A $G$ független halmazai éppen a $\overline G$ komplementer gráf klikkjei, tehát $\alpha(G) = \omega(\overline G)$. (Itt $\omega(G)$ a <a href="7-kombinatorika-03.html">Turán-tétel</a> leckéből ismert klikkszám, a legnagyobb klikk elemszáma, nem kimenetel.) A Turán-tétel a klikkszámról szól: ha nincs nagy klikk, akkor kevés az él, vagyis sok él mellett <em>van</em> nagy klikk. „Komplementer” alakban ez azt mondja, hogy kevés él mellett van nagy független halmaz. Ilyen, úgynevezett Turán-típusú becslést bizonyítunk most a törléses módszerrel. A gráf $n$ csúcsú, $e$ élű, átlagos fokszáma $d = \frac{2e}{n}$.</p>
+
+<div class="box thm" data-title="független halmaz törléssel">
+  <p>Ha egy $n$ csúcsú gráf átlagos fokszáma $d \ge 1$, akkor
+  $$\alpha(G) \ge \frac{n}{2d}.$$</p>
+</div>
+<div class="box proof">
+  <p>Legyen $0 \le p \le 1$ egy később megválasztandó szám. Minden csúcs egymástól függetlenül, $p$ valószínűséggel kerüljön be egy $S$ halmazba. (Az eseménytér a csúcshalmaz részhalmazaiból áll, egy $s$ elemű részhalmaz valószínűsége $p^s(1-p)^{n-s}$. Ez a binomiális eloszlás modellje.)</p>
+  <p>Legyen $X = |S|$, és $Y$ azoknak az éleknek a száma, amelyeknek mindkét végpontja $S$-ben van. Egy csúcs $p$ valószínűséggel van $S$-ben, így $\E(X) = np$. Egy $uv$ él mindkét végpontja a függetlenség miatt $p^2$ valószínűséggel van $S$-ben, így $\E(Y) = ep^2 = \frac{nd}{2}p^2$. A linearitás szerint
+  $$\E(X - Y) = np - \frac{nd}{2}\,p^2.$$
+  Van tehát olyan $S$, amelyre $X - Y \ge np - \frac{nd}{2}p^2$.</p>
+  <p><em>Törlés.</em> Az $S$-en belüli $Y$ él mindegyikéből töröljük az egyik végpontot $S$-ből. Legfeljebb $Y$ csúcsot törlünk, és a megmaradó $S'$ halmaz független: egy $S'$-n belüli él $S$-en belüli is volna, de azoknak egyik végpontját töröltük. Így
+  $$\alpha(G) \ge |S'| \ge X - Y \ge np - \frac{nd}{2}\,p^2.$$</p>
+  <p><em>A paraméter.</em> A jobb oldal $p$-nek másodfokú függvénye, amelynek maximuma a $p = \frac1d$ helyen van. Mivel $d \ge 1$, ez valóban $0$ és $1$ közé esik, és ekkor
+  $$np - \frac{nd}{2}p^2 = \frac nd - \frac{n}{2d} = \frac{n}{2d}.$$</p>
+</div>
+
+<figure class="svg">
+  <svg viewBox="0 0 520 215" role="img" aria-label="A törléses módszer: balra egy gráf, a véletlen S halmaz kék csúcsaival, köztük két piros él; jobbra a közös végpont törlése után három zöld, páronként nem szomszédos csúcs">
+    <g stroke="var(--fg-muted)" stroke-width="1.6" fill="none">
+      <line x1="40" y1="60" x2="120" y2="40"/><line x1="120" y1="40" x2="200" y2="65"/><line x1="40" y1="60" x2="55" y2="140"/>
+      <line x1="120" y1="40" x2="135" y2="110"/><line x1="55" y1="140" x2="135" y2="110"/><line x1="135" y1="110" x2="215" y2="150"/>
+      <line x1="200" y1="65" x2="215" y2="150"/><line x1="55" y1="140" x2="100" y2="172"/><line x1="215" y1="150" x2="100" y2="172"/>
+    </g>
+    <g stroke="var(--red)" stroke-width="4" fill="none">
+      <line x1="200" y1="65" x2="135" y2="110"/><line x1="135" y1="110" x2="100" y2="172"/>
+    </g>
+    <g stroke="currentColor" stroke-width="1.6">
+      <circle cx="40" cy="60" r="9" fill="var(--blue)"/><circle cx="120" cy="40" r="9" fill="var(--bg-elev)"/>
+      <circle cx="200" cy="65" r="9" fill="var(--blue)"/><circle cx="55" cy="140" r="9" fill="var(--bg-elev)"/>
+      <circle cx="135" cy="110" r="9" fill="var(--blue)"/><circle cx="215" cy="150" r="9" fill="var(--bg-elev)"/>
+      <circle cx="100" cy="172" r="9" fill="var(--blue)"/>
+    </g>
+    <text x="128" y="205" text-anchor="middle" font-size="16" fill="currentColor">1. véletlen <tspan font-style="italic">S</tspan></text>
+    <g transform="translate(270,0)">
+      <g stroke="var(--fg-muted)" stroke-width="1.6" fill="none">
+        <line x1="40" y1="60" x2="120" y2="40"/><line x1="120" y1="40" x2="200" y2="65"/><line x1="40" y1="60" x2="55" y2="140"/>
+        <line x1="120" y1="40" x2="135" y2="110"/><line x1="55" y1="140" x2="135" y2="110"/><line x1="135" y1="110" x2="215" y2="150"/>
+        <line x1="200" y1="65" x2="215" y2="150"/><line x1="55" y1="140" x2="100" y2="172"/><line x1="215" y1="150" x2="100" y2="172"/>
+        <line x1="200" y1="65" x2="135" y2="110"/><line x1="135" y1="110" x2="100" y2="172"/>
+      </g>
+      <g stroke="currentColor" stroke-width="1.6">
+        <circle cx="40" cy="60" r="9" fill="var(--green)"/><circle cx="120" cy="40" r="9" fill="var(--bg-elev)"/>
+        <circle cx="200" cy="65" r="9" fill="var(--green)"/><circle cx="55" cy="140" r="9" fill="var(--bg-elev)"/>
+        <circle cx="135" cy="110" r="9" fill="var(--bg-elev)" stroke-dasharray="3 2"/><circle cx="215" cy="150" r="9" fill="var(--bg-elev)"/>
+        <circle cx="100" cy="172" r="9" fill="var(--green)"/>
+      </g>
+      <g stroke="var(--red)" stroke-width="2.5">
+        <line x1="128" y1="103" x2="142" y2="117"/><line x1="142" y1="103" x2="128" y2="117"/>
+      </g>
+      <text x="128" y="205" text-anchor="middle" font-size="16" fill="currentColor">2. törlés után</text>
+    </g>
+  </svg>
+  <figcaption>A törléses módszer egy kimenetele. Balra: a véletlen $S$ négy csúcsa (kék), köztük $Y = 2$ belső él (piros). Jobbra: a belső élek közös végpontját töröltük (áthúzva). A megmaradt három zöld csúcs független halmaz. Általában legfeljebb $Y$ csúcsot kell törölni, így legalább $X - Y$ csúcs marad.</figcaption>
+</figure>
+
+<div class="box note" data-title="miért nem elég egyszerűen véletlen halmazt venni?">
+  <p>Egy $p$ valószínűséggel választott $S$ halmaz csak nagyon kis eséllyel független, hiszen minden élnek el kell kerülnie. A törléses módszer nem ezt várja el a véletlentől. Megelégszik azzal, hogy a hibák várható száma ($\frac{nd}{2}p^2$) lényegesen kisebb legyen a várható méretnél ($np$). A $p$ csökkentésével a hibák négyzetesen, a méret csak lineárisan csökken. Ezért éri meg kis $p$-t választani.</p>
+</div>
+
+<p>Ugyanez az ötlet Erdős Ramsey-becslésén is javít. Ott a „hibák” az egyszínű $K_k$-k: nem kell, hogy egy sem legyen, elég, ha kevés van, mert mindegyikből elhagyhatunk egy csúcsot.</p>
+
+<div class="box example" data-title="Ramsey-becslés törléssel">
+  <p><strong>Állítás.</strong> Minden $n \ge k \ge 2$ esetén
+  $$R(k,k) \gt n - \binom nk 2^{1 - \binom k2}.$$</p>
+  <p><strong>Bizonyítás.</strong> Színezzük a $K_n$ éleit véletlenszerűen, mint Erdős tételében, és legyen $X$ az egyszínű $K_k$-k száma. Ez az $A_S$ események indikátorainak összege, így
+  $$\E(X) = \binom nk 2^{1-\binom k2}.$$
+  Van olyan színezés, amelyben $X \le \E(X)$. Ebben minden egyszínű $K_k$-ból hagyjuk el egy csúcsot (ugyanaz a csúcs több $K_k$-t is „elronthat”). Legalább $n - X$ csúcs marad, és ezeken az eredeti színezés megszorításában nincs egyszínű $K_k$. Ha ugyanis volna, az már az eredeti színezésben is egyszínű $K_k$ lett volna, és akkor valamelyik csúcsát elhagytuk volna. Tehát $R(k,k) \gt n - X \ge n - \E(X)$.</p>
+  <p><strong>Mennyit nyertünk?</strong> Mivel $X$ egész, még $X \le \floor{\E(X)}$ is igaz. Például $k = 10$, $n = 126$ esetén $\E(X) \approx 10{,}95$, így van olyan színezés, amelyben legfeljebb $10$ egyszínű $K_{10}$ van, és $R(10,10) \gt 126 - 10 = 116$. Az unióbecslés legjobb esetben is csak $R(10,10) \gt 100$-at ad. A különbség $k$ növelésével egyre nő:</p>
+  <table class="compact">
+    <thead><tr><th>$k$</th><th>$\floor{2^{k/2}}$</th><th>unióbecslés</th><th>törlés</th><th>felső becslés</th></tr></thead>
+    <tbody>
+      <tr><td>$6$</td><td>$8$</td><td>$17$</td><td>$18$</td><td>$252$</td></tr>
+      <tr><td>$8$</td><td>$16$</td><td>$42$</td><td>$47$</td><td>$3432$</td></tr>
+      <tr><td>$10$</td><td>$32$</td><td>$100$</td><td>$116$</td><td>$48\,620$</td></tr>
+      <tr><td>$12$</td><td>$64$</td><td>$231$</td><td>$276$</td><td>$705\,432$</td></tr>
+      <tr><td>$15$</td><td>$181$</td><td>$792$</td><td>$980$</td><td>$40\,116\,600$</td></tr>
+    </tbody>
+  </table>
+  <p>(A táblázatban az $R(k,k) \gt \ldots$ alsó becslések, illetve az $R(k,k) \le \binom{2k-2}{k-1}$ felső becslés értékei állnak. Az alsó becslésekhez $n$-et a lehető legjobban választottuk meg.)</p>
+</div>
+
+<div class="box warn" data-title="a törlés ne rontson el semmit">
+  <p>A törléses módszer csak akkor működik, ha (1) egy-egy hibát egyetlen lépés megszüntet, és (2) a javító lépés nem hoz létre új hibát, és nem rontja el a már jó tulajdonságokat. A független halmaznál és a Ramsey-becslésnél csúcsot törlünk, és egy részhalmazban nem keletkezhet új él vagy új egyszínű klikk. Ha a feladat például azt kívánja, hogy a halmaz <em>pontosan</em> adott méretű legyen, vagy a színezésnek minden csúcsra ki kell terjednie, akkor a törlés után még egy lépés kell. A megoldásban ezt a két ellenőrzést mindig írd le!</p>
+</div>
+
+<h2>Véletlen sorrend: a Caro–Wei-tétel</h2>
+<p>A törléssel kapott $\frac{n}{2d}$ becslés nagyjából kétszer gyengébb az élesnél. Egy másik véletlen modellel, a csúcsok véletlen sorrendjével, éles becslést kapunk. Ehhez egy egyszerű szimmetria-tény kell.</p>
+
+<div class="box lemma" data-title="ki áll legelöl?">
+  <p>Válasszuk egy $n$ elemű $V$ halmaz elemeinek egy sorrendjét véletlenszerűen (mind az $n!$ sorrend egyformán valószínű). Ekkor egy rögzített, $s$ elemű $T \subseteq V$ halmaz bármely eleme $\frac1s$ valószínűséggel áll a $T$-beli elemek közül legelöl.</p>
+</div>
+<div class="box proof">
+  <p>Legyen $t, t' \in T$. Ha egy sorrendben $t$ és $t'$ helyét felcseréljük, újra egy sorrendet kapunk, és ezt még egyszer elvégezve visszakapjuk az eredetit. Ez tehát a sorrendek halmazának önmagára vett bijekciója. Azokat a sorrendeket, amelyekben $t$ áll a $T$-beliek közül legelöl, éppen azokba viszi, amelyekben $t'$ áll legelöl. A két halmaz tehát egyforma méretű. A $T$ mind az $s$ elemére ugyanannyi sorrend jut, és minden sorrendben pontosan egy elem áll legelöl, ezért mindegyik valószínűség $\frac1s$.</p>
+</div>
+
+<div class="box thm" data-title="Caro–Wei-tétel">
+  <p>Ha a $G$ gráf $v$ csúcsának fokszáma $d(v)$, akkor
+  $$\alpha(G) \ge \sum_{v \in V} \frac{1}{d(v) + 1}.$$</p>
+</div>
+<div class="box proof">
+  <p>Vegyük a csúcsok egy véletlen sorrendjét, és legyen $I$ azoknak a $v$ csúcsoknak a halmaza, amelyek a sorrendben minden szomszédjukat megelőzik.</p>
+  <p><em>$I$ független.</em> Ha $u, v \in I$ szomszédos volna, akkor $u$ megelőzné $v$-t (mert $u \in I$), és $v$ is megelőzné $u$-t (mert $v \in I$). Ez lehetetlen.</p>
+  <p><em>Egy csúcs esélye.</em> A $v$ csúcs pontosan akkor van $I$-ben, ha a $v$-ből és a szomszédaiból álló, $d(v) + 1$ elemű halmazban $v$ áll legelöl. A segédtétel szerint ennek valószínűsége $\frac{1}{d(v)+1}$.</p>
+  <p><em>Várható érték.</em> A linearitás szerint $\E(|I|) = \sum_v \frac1{d(v)+1}$. Van tehát olyan sorrend, amelyben $|I|$ legalább ekkora, és mivel $I$ mindig független, $\alpha(G)$ is legalább ekkora.</p>
+</div>
+
+<div class="box cor" data-title="Turán-típusú becslés">
+  <p>Ha az $n$ csúcsú $G$ gráf átlagos fokszáma $d$, akkor
+  $$\alpha(G) \ge \frac{n}{d+1}.$$
+  A becslés éles: ha $d + 1$ osztója $n$-nek, akkor $\frac{n}{d+1}$ darab diszjunkt $K_{d+1}$ egyesítésében $\alpha = \frac{n}{d+1}$.</p>
+</div>
+<div class="box proof">
+  <p>A harmonikus és a számtani közép közötti egyenlőtlenség szerint pozitív $x_1, \dots, x_n$ számokra $\sum \frac1{x_i} \ge \frac{n^2}{\sum x_i}$. Az $x_v = d(v) + 1$ választással $\sum_v x_v = 2e + n = n(d + 1)$, ezért
+  $$\sum_{v} \frac1{d(v)+1} \ge \frac{n^2}{n(d+1)} = \frac{n}{d+1}.$$
+  A példában minden klikkből legfeljebb egy csúcs lehet egy független halmazban, és egy-egy csúcs választható is.</p>
+</div>
+
+<figure class="geo small" data-bbox="-2.7,2.65,2.7,-4.45" data-hint="A gombokkal új véletlen sorrendet sorsolhatsz, vagy egyszerre ezret.">
+  <script type="text/geo">
+    const narrow = b.canvasWidth < 330, fs = narrow ? 11 : 13;
+    const T = {fixed: true, highlight: false};
+    const P = [[0, 0]];
+    for (let i = 0; i < 5; i++) { const a = Math.PI / 2 + 2 * Math.PI * i / 5; P.push([1.15 * Math.cos(a), 1.15 * Math.sin(a)]); }
+    for (let i = 0; i < 4; i++) { const a = Math.PI / 2 + 2 * Math.PI * i / 5; P.push([2.15 * Math.cos(a), 2.15 * Math.sin(a)]); }
+    const E = [[0, 1], [0, 2], [0, 3], [0, 4], [0, 5], [1, 2], [2, 3], [3, 4], [4, 5], [5, 1], [1, 6], [2, 7], [3, 8], [4, 9]];
+    const n = P.length;
+    const nb = P.map(() => []);
+    for (const [u, v] of E) { nb[u].push(v); nb[v].push(u); b.create('segment', [P[u], P[v]], {strokeColor: C.muted, strokeWidth: 2, ...T}); }
+    const rank = [3, 7, 1, 9, 5, 10, 2, 6, 8, 4];
+    let trials = 0, total = 0;
+    const inI = (v) => nb[v].every((u) => rank[v] < rank[u]);
+    const size = () => { let s = 0; for (let v = 0; v < n; v++) if (inI(v)) s++; return s; };
+    const rad = narrow ? 11 : 13;
+    const pts = P.map((p) => b.create('point', p, {name: '', withLabel: false, size: rad, strokeWidth: 2, showInfobox: false, layer: 9, ...T}));
+    P.forEach((p, v) => b.create('text', [p[0], p[1], () => String(rank[v])], {anchorX: 'middle', anchorY: 'middle', fontSize: fs, strokeColor: C.fg, layer: 10, cssStyle: 'font-weight:700', ...T}));
+    const paint = () => {
+      pts.forEach((pt, v) => pt.setAttribute(inI(v) ? {fillColor: C.green, strokeColor: C.green, fillOpacity: 0.55} : {fillColor: C.bg, strokeColor: C.fg, fillOpacity: 1}));
+      b.update();
+    };
+    const fmt = (x, d) => x.toFixed(d).replace('.', ',');
+    const shuffle = () => {
+      const a = [];
+      for (let i = 1; i <= n; i++) a.push(i);
+      for (let i = n - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+      for (let v = 0; v < n; v++) rank[v] = a[v];
+      trials++; total += size();
+    };
+    b.create('text', [-2.6, -2.6, () => 'zöld (független) csúcsok: ' + size()], {anchorY: 'middle', fontSize: fs, strokeColor: C.green, cssStyle: 'font-weight:600', ...T});
+    b.create('text', [-2.6, -3.05, () => trials ? 'átlag ' + trials + ' sorrendből: ' + fmt(total / trials, 2) : 'még nincs véletlen sorrend'], {anchorY: 'middle', fontSize: fs, strokeColor: C.fg, ...T});
+    b.create('text', [-2.6, -3.5, 'Σ 1/(d(v)+1) ≈ 3,217;   α(G) = 5'], {anchorY: 'middle', fontSize: fs, strokeColor: C.muted, ...T});
+    const btn = (x, label, fn) => {
+      const e = b.create('button', [x, -4.1, label, fn], {fixed: true, fontSize: fs, anchorX: 'middle', anchorY: 'middle'});
+      e.rendNodeButton.className = 'btn';
+      return e;
+    };
+    btn(-1.2, 'Új sorrend', () => { shuffle(); paint(); });
+    btn(1.2, '+1000 sorrend', () => { for (let j = 0; j < 1000; j++) shuffle(); paint(); });
+    paint();
+  </script>
+  <figcaption>A Caro–Wei-tétel bizonyítása működés közben. A csúcsokba írt szám a csúcs helye a véletlen sorrendben. Zöld az a csúcs, amely minden szomszédjánál előbb jön: ezek mindig független halmazt alkotnak. A középső, ötödfokú csúcs csak $\frac16$, egy elsőfokú „levél” $\frac12$ eséllyel zöld. A zöldek számának átlaga $\sum \frac{1}{d(v)+1} = \frac16 + 4\cdot\frac15 + \frac14 + 4\cdot\frac12 \approx 3{,}22$ körül van.</figcaption>
+</figure>
+
+<div class="box note" data-title="a két becslés összevetése">
+  <p>A Caro–Wei-tétel $\frac{n}{d+1}$-et ad, a törléses módszer $\frac{n}{2d}$-t. Az előbbi éles, és a fokszámok egyenlőtlenségét is kihasználja: az ábrán $\frac{n}{d+1} \approx 2{,}63$, a $\sum\frac1{d(v)+1}$ összeg viszont $3{,}22$. A törléses módszer előnye, hogy jóval általánosabb. Hármasokra, egyenesekre, klikkekre is ugyanúgy működik (lásd a 8. és a 9. feladatot), míg a véletlen sorrendes érv a gráfok speciális szerkezetén múlik. Ha a Caro–Wei-tételt a $\overline G$ komplementer gráfra alkalmazzuk, a <a href="7-kombinatorika-03.html">Turán-tételt</a> kapjuk vissza (10. feladat).</p>
+</div>
+
+<h2>Valószínűség nélkül: átlagolás és kettős leszámlálás</h2>
+<p>Minden eddigi bizonyítás átírható úgy, hogy a „valószínűség” szó elő se forduljon. Ez nem csak elvi érdekesség: segít megérteni, mi történik valójában, és ha a feladat szövege vagy a javító ezt kívánja, így is leírhatjuk a megoldást.</p>
+<ul>
+  <li><strong>Az unióbecslés</strong> a klasszikus modellben egyszerűen $|A_1 \cup \dots \cup A_m| \le |A_1| + \dots + |A_m|$. Erdős tételében ez így hangzik: a rossz színezések száma legfeljebb $\binom nk \cdot 2 \cdot 2^{\binom n2 - \binom k2}$, és ez kevesebb az összes színezés $2^{\binom n2}$ számánál (4. feladat).</li>
+  <li><strong>A várható érték</strong> a klasszikus modellben átlag: $\E(X) = \frac{1}{|\Omega|}\sum_{\omega} X(\omega)$. Az átlagos eset elve tehát azt mondja, hogy egy számsor legnagyobb eleme legalább akkora, mint az átlaguk.</li>
+  <li><strong>A linearitás</strong> kettős leszámlálás. A páros részgráfos tételben a $(\text{felosztás},\ \text{átvágott él})$ párokat számoljuk meg kétféleképpen. Minden élt a $2^n$ felosztás közül $2^{n-1}$ vág át, így a párok száma $e \cdot 2^{n-1}$, és a felosztásonkénti átlag $\frac{e}{2}$. A Caro–Wei-tételben a $(\text{sorrend},\ v)$ párokat számoljuk, ahol $v$ megelőzi a szomszédait: ilyen pár $\sum_v \frac{n!}{d(v)+1}$ van.</li>
+  <li><strong>A $p$ paraméter.</strong> Nem egyenletes modellben a várható érték <em>súlyozott</em> átlag. Ha $p = \frac ab$ racionális (mint $p = \frac1d$), akkor a modell egyenletessé is tehető: minden csúcs húz egy számot $1$ és $b$ között, és akkor kerül $S$-be, ha legfeljebb $a$-t húzott. Így $b^n$ egyformán valószínű kimenetelt kapunk.</li>
+</ul>
+<p>Miért használjuk mégis a valószínűség nyelvét? Mert a függetlenség miatt szorozhatunk, a linearitás miatt összeadhatunk, és mert a „véletlen objektum” szemlélete segít megtalálni a jó modellt. Mi az esélye, hogy egy rögzített rész rossz? Mekkora $p$ mellett van egyensúly a méret és a hibák száma között? Ezeket a kérdéseket összeszámlálás nyelvén is fel lehet tenni, csak sokkal nehézkesebb.</p>
+
+<div class="box method" data-title="hogyan jöhetünk rá?">
+  <ul>
+    <li><strong>A jelek.</strong> Létezést kell bizonyítani, a konstrukció reménytelenül szabálytalan, és a kért korlát „átlagosnak” tűnik ($\frac e2$, $\frac{N^2}{2}$, $\frac{n}{d+1}$), vagy exponenciális. Az is jel, ha a feladat csak „elég nagy $n$”-re kér bizonyítást, vagy a konstans nyilvánvalóan nem éles.</li>
+    <li><strong>A modell.</strong> A leggyakoribbak: független pénzfeldobások (színezés, felosztás), minden elem $p$ valószínűséggel kerül be (részhalmaz), véletlen sorrend, véletlen eltolás. A kimenetelek legyenek <em>megengedett</em> objektumok.</li>
+    <li><strong>Rossz események vagy számláló változó.</strong> Ha „semmi rossz ne legyen”: rossz események és unióbecslés. Ha „legalább ennyi jó legyen”: a jók számát indikátorokra bontjuk, és a várható értékét számoljuk.</li>
+    <li><strong>Ha nem elég.</strong> Törlés: elég, ha a hibák <em>várható száma</em> kicsi. A végén optimalizáljuk a paramétert (sokszor egy másodfokú vagy köbös kifejezés legnagyobb értékét keressük).</li>
+  </ul>
+</div>
+
+<div class="box method" data-title="hogyan írd le teljes pontszámért?">
+  <ul>
+    <li><strong>Az eseménytér legyen pontosan megadva.</strong> „Minden élt egymástól függetlenül $\frac12$ valószínűséggel színezünk pirosra” vagy „mind a $2^{\binom n2}$ színezést egyformán valószínűnek tekintjük”. A „véletlenszerűen választunk” önmagában kevés.</li>
+    <li><strong>Minden valószínűséget indokolj</strong> összeszámlálással vagy a függetlenség pontos megnevezésével. A függetlenséget csak olyan eseményekre használd, amelyek különböző, egymástól függetlenül sorsolt adatoktól függenek.</li>
+    <li><strong>A következtetést mondd ki.</strong> „Mivel $\P(\ldots) \gt 0$, van olyan színezés, amelyben…” vagy „Mivel $\E(X) \ge c$, van olyan kimenetel, amelyben $X \ge c$.” A szigorú egyenlőtlenségre (a $\lt 1$ feltételre) ügyelj.</li>
+    <li><strong>Egészrész.</strong> Ha a mennyiség egész, $X \ge \E(X)$-ből $X \ge \ceil{\E(X)}$ is következik, $X \le \E(X)$-ből $X \le \floor{\E(X)}$. Ez gyakran éppen a hiányzó egyet adja.</li>
+    <li><strong>Törlésnél</strong> írd le, hogy a javítás minden hibát megszüntet, és nem hoz létre újat (lásd a fenti figyelmeztetést). Ellenőrizd, hogy a választott $p$ valóban $0$ és $1$ közé esik.</li>
+    <li><strong>Ha bizonytalan vagy,</strong> írd át a gondolatmenetet összeszámlálásra. Véges eseménytéren a kettő egyenértékű, és mindkettő teljes értékű bizonyítás.</li>
+  </ul>
+</div>
+
+<h2>Gyakori hibák</h2>
+<div class="box warn" data-title="a valószínűségek összege nem valószínűség">
+  <p>A $\sum \P(A_i)$ összeg csak <em>felső</em> becslés az egyesítés valószínűségére. Ha ez az összeg legalább $1$, abból semmi nem következik: lehet, hogy mégis pozitív az esélye, hogy egyik $A_i$ sem következik be (ilyenkor jöhet a törléses módszer), és az is lehet, hogy nulla. Ugyanígy az sem igaz, hogy „$\sum \P(A_i) \ge 1$, tehát biztosan bekövetkezik valamelyik”.</p>
+</div>
+<div class="box warn" data-title="jogtalan függetlenség">
+  <p>Erdős bizonyításában csábító azt írni, hogy $\P(\text{nincs egyszínű } K_k) = \bigl(1 - 2^{1-\binom k2}\bigr)^{\binom nk}$. Ez <em>hibás</em>: két közös élt tartalmazó $K_k$ egyszínűsége nem független esemény. Az unióbecslés éppen azért jó, mert függetlenség nélkül is igaz. Függetlenséget csak ott használj, ahol az események különböző, egymástól függetlenül sorsolt adatoktól függenek (mint a 6. feladatban a különböző csapatok mérkőzései).</p>
+</div>
+<div class="box warn" data-title="„legalább átlagos”, nem „átlagosnál jobb”">
+  <p>Az $\E(X) \ge c$ feltételből csak $X \ge c$ következik egy alkalmas kimenetelre, $X \gt c$ nem (ehhez kell, hogy $X$ ne legyen állandó). Azt sem állítottuk, hogy a kimenetelek <em>többségében</em> $X \ge c$. A várható érték létezést ad, nem tipikus viselkedést.</p>
+</div>
+<div class="box warn" data-title="a véletlen objektum legyen szabályos">
+  <p>Ha a feladat $N$ <em>különböző</em> elemet kér, a független választásban lehetnek ismétlődések. Ha a feladat egy felosztás két osztályát egyenlő méretűnek kéri, a pénzfeldobásos felosztás nem jó modell. Vagy válassz olyan modellt, amelynek minden kimenetele megengedett (5. feladat), vagy javítsd ki utólag a kimenetelt (ISL 1999, C4).</p>
+</div>
+
+<details class="more"><summary>Kitekintés: a lokális lemma és a konstansok</summary>
+  <p>Erdős tételében a rossz események „majdnem függetlenek”: egy $K_k$ egyszínűsége csak azokkal az $A_T$ eseményekkel függ össze, amelyeknek $T$ halmaza legalább két csúcsban metszi $S$-et. Az Erdős Pál és Lovász László által 1975-ben bizonyított <strong>lokális lemma</strong> szerint ha minden rossz esemény csak kevés másiktól függ, és mindegyik elég kis valószínűségű, akkor pozitív az esélye, hogy egyik sem következik be, akkor is, ha a valószínűségek összege $1$-nél jóval nagyobb.</p>
+  <p>Aszimptotikusan a három módszer a következőket adja: az unióbecslés kb. $\frac{1}{e\sqrt2}\,k\,2^{k/2}$, a törléses módszer kb. $\frac1e\,k\,2^{k/2}$, a lokális lemma kb. $\frac{\sqrt2}{e}\,k\,2^{k/2}$ alsó becslést $R(k,k)$-ra. Mindhárom ugyanazzal a $\sqrt2$ alappal nő, csak a konstans szorzó javul. A módszer részletes tárgyalása Noga Alon és Joel Spencer <em>The Probabilistic Method</em> című könyvében található.</p>
+</details>
+
+<h2>Feladatok</h2>
+
+<div class="exercise" data-difficulty="1">
+  <p>Legyenek $A_1, \dots, A_m$ ugyanannak a véges eseménytérnek az eseményei, $X$ pedig egy egész értékű valószínűségi változó. Melyik állítás igaz <em>mindig</em>?</p>
+  <ul class="mc">
+    <li data-correct>$\P(A_1 \cup \dots \cup A_m) \le \P(A_1) + \dots + \P(A_m)$</li>
+    <li>$\P(A_1 \cup \dots \cup A_m) = \P(A_1) + \dots + \P(A_m)$</li>
+    <li data-correct>Ha $\P(A_1) + \dots + \P(A_m) \lt 1$, akkor van olyan kimenetel, amelyben egyik $A_i$ sem következik be.</li>
+    <li>Ha $\P(A_1) + \dots + \P(A_m) \ge 1$, akkor minden kimenetelben bekövetkezik legalább egy $A_i$.</li>
+    <li data-correct>Ha $\E(X) = 7{,}5$, akkor van olyan kimenetel, amelyben $X \ge 8$.</li>
+    <li>Ha $\E(X) = 7{,}5$, akkor $\P(X \ge 8) \ge \frac12$.</li>
+  </ul>
+  <details class="solution">
+    <p>Az első az unióbecslés, a harmadik a következménye. A második csak páronként kizáró eseményekre igaz. A negyedik hamis: ha $A_1 = A_2$ egy $\frac12$ valószínűségű esemény, akkor az összeg $1$, mégis $\frac12$ eséllyel egyik sem következik be. Az ötödik igaz: van olyan kimenetel, amelyben $X \ge 7{,}5$, és mivel $X$ egész, ott $X \ge 8$. A hatodik hamis: ha $X$ értéke $\frac34$ valószínűséggel $6$ és $\frac14$ valószínűséggel $12$, akkor $\E(X) = 4{,}5 + 3 = 7{,}5$, de $\P(X \ge 8) = \frac14$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="1">
+  <p>Mi a legkisebb $N$, amelyre a várható értékes érv garantálja, hogy a $K_{10}$ élei kiszínezhetők pirosra és kékre úgy, hogy legfeljebb $N$ egyszínű $K_4$ legyen? Bizonyítsd is be!</p>
+  <div class="check" data-answer="6" data-label="$N =$"></div>
+  <details class="hint"><p>Mennyi egy rögzített négy csúcs egyszínűségének valószínűsége egy véletlen színezésben? Hány négyes csúcshalmaz van?</p></details>
+  <details class="solution">
+    <p>Színezzünk véletlenszerűen, minden élt egymástól függetlenül $\frac12$ eséllyel pirosra. Egy rögzített négyes $6$ élének $2^6$ egyformán valószínű színezése közül $2$ egyszínű, így a négyes $2^{-5} = \frac1{32}$ eséllyel egyszínű $K_4$. Négyesből $\binom{10}{4} = 210$ van, ezért az egyszínű $K_4$-ek $X$ számára
+    $$\E(X) = \frac{210}{32} = 6{,}5625.$$
+    Van olyan színezés, amelyben $X \le 6{,}5625$, és mivel $X$ egész, ebben legfeljebb $6$ egyszínű $K_4$ van.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="1">
+  <p>Erdős feltétele szerint ha $\binom nk 2^{1-\binom k2} \lt 1$, akkor $R(k,k) \gt n$. Mi a legnagyobb $n$, amelyre ez a feltétel $k = 5$ esetén teljesül? Hasonlítsd össze a $2^{5/2}$ értékkel!</p>
+  <div class="check" data-answer="11" data-label="$n =$"></div>
+  <details class="solution">
+    <p>$k = 5$ esetén $\binom 52 = 10$, így a feltétel $\binom n5 \cdot 2^{-9} \lt 1$, azaz $\binom n5 \lt 512$. Mivel $\binom{10}{5} = 252$, $\binom{11}{5} = 462$ és $\binom{12}{5} = 792$, és $\binom n5$ $n$-nel nő, a legnagyobb ilyen $n$ a $11$. Tehát $R(5,5) \gt 11$, azaz $R(5,5) \ge 12$. Ez jóval több, mint amit a tétel kerekített alakja ad ($2^{5/2} \approx 5{,}66$), de a blokkos konstrukció ennél is jobb ($R(5,5) \gt 16$). A valódi érték $43$ és $46$ között van.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="valószínűség nélkül">
+  <p>(a) Írd le Erdős feltételének bizonyítását (ha $\binom nk 2^{1-\binom k2} \lt 1$, akkor $R(k,k) \gt n$) a „valószínűség” szó használata nélkül, a színezések megszámlálásával!<br>(b) Ugyanígy bizonyítsd be kettős leszámlálással, hogy minden $e$ élű gráfnak van legalább $\frac e2$ élű páros részgráfja!</p>
+  <details class="solution">
+    <p><strong>(a)</strong> A $K_n$ éleinek összesen $2^{\binom n2}$ színezése van. Rögzítsünk egy $k$ elemű $S$ csúcshalmazt. Azok a színezések, amelyekben $S$ egyszínű, a következőképpen kaphatók meg: kiválasztjuk $S$ színét ($2$ lehetőség), a többi $\binom n2 - \binom k2$ élt pedig tetszőlegesen színezzük. Ilyen színezésből tehát $2 \cdot 2^{\binom n2 - \binom k2}$ van. Egy színezés akkor rossz, ha <em>valamelyik</em> $S$ egyszínű benne. A rossz színezések halmaza az $S$-enként kapott halmazok egyesítése, és egy egyesítés elemszáma legfeljebb a tagok elemszámának összege:
+    $$\begin{aligned}\#\text{rossz} &\le \binom nk \cdot 2 \cdot 2^{\binom n2 - \binom k2} \\ &= 2^{\binom n2}\cdot \binom nk 2^{1-\binom k2} \lt 2^{\binom n2}.\end{aligned}$$
+    A rossz színezések tehát kevesebben vannak, mint az összes színezés, így van jó színezés is, azaz $R(k,k) \gt n$.</p>
+    <p><strong>(b)</strong> Tekintsük a csúcshalmaz összes $(A, B)$ felosztását, ahol $B = V \setminus A$ és $A$ tetszőleges (akár üres) részhalmaz: ez $2^n$ felosztás. Számoljuk meg azokat a $\bigl((A,B),\ uv\bigr)$ párokat, amelyekben az $uv$ él az $(A, B)$ felosztásban átvágott. Rögzített $uv$ élhez $u$ helye kétféle lehet, $v$-é ezután egyértelmű (a másik osztály), a többi $n - 2$ csúcs helye tetszőleges. Így $2 \cdot 2^{n-2} = 2^{n-1}$ felosztás vágja át, és a párok száma $e \cdot 2^{n-1}$. Ha minden felosztásban $\frac e2$-nél kevesebb átvágott él volna, a párok száma kevesebb volna, mint $2^n \cdot \frac e2 = e\cdot 2^{n-1}$. Ez ellentmondás. Tehát van olyan felosztás, amelyben legalább $\frac e2$ él átvágott.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Legyen $G$ egy $2m$ csúcsú, $e$ élű gráf. Bizonyítsd be, hogy a csúcsok két $m$ elemű osztályba sorolhatók úgy, hogy legalább $\frac{em}{2m-1}$ él két különböző osztályba tartozó csúcsot kössön össze! Mennyi ez a $K_{10}$ esetén? Mutasd meg, hogy a $K_{10}$-nek ennél több élű páros részgráfja nincs!</p>
+  <div class="check" data-answer="25" data-label="$K_{10}$:"></div>
+  <details class="hint"><p>Most a $\binom{2m}{m}$ darab $m$ elemű $A$ halmaz közül válassz egyenletes eséllyel. Hány ilyen $A$ tartalmazza $u$-t, de $v$-t nem?</p></details>
+  <details class="solution">
+    <p>Válasszunk egyenletes eséllyel egy $m$ elemű $A$ halmazt a $\binom{2m}{m}$ közül, és legyen $B$ a komplementere. Egy $uv$ élre azok az $A$ halmazok, amelyek $u$-t tartalmazzák, $v$-t nem, a maradék $2m - 2$ csúcsból még $m - 1$-et tartalmaznak: ilyen $A$-ból $\binom{2m-2}{m-1}$ van. Ugyanennyi tartalmazza $v$-t, de $u$-t nem. Tehát
+    $$\begin{aligned}&\P(uv \text{ átvágott}) = \frac{2\binom{2m-2}{m-1}}{\binom{2m}{m}} \\ &\quad= \frac{2\, m \cdot m}{2m(2m-1)} = \frac{m}{2m-1}.\end{aligned}$$
+    (A számolásban $\binom{2m}{m} = \frac{2m(2m-1)}{m\cdot m}\binom{2m-2}{m-1}$.) Az átvágott élek számának várható értéke a linearitás szerint $\frac{em}{2m-1}$, így van olyan felosztás, amelyben legalább ennyi él átvágott. Ez az $\frac e2$-nél valamivel több.</p>
+    <p>A $K_{10}$ esetén $m = 5$, $e = 45$, és $\frac{45 \cdot 5}{9} = 25$. Ennél több nem lehet: egy páros részgráf két osztályát kiegészíthetjük a teljes csúcshalmaz egy $a$ és $10 - a$ elemű felosztásává, és ekkor legfeljebb $a(10 - a) \le 25$ éle van, a számtani és mértani közép közötti egyenlőtlenség szerint. Általában is $K_{2m}$-re $\frac{m(2m-1)\cdot m}{2m-1} = m^2$ adódik, és ez éles.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="Erdős, 1963">
+  <p>Egy $n$ csapatos körmérkőzésen minden csapat minden másikkal egyszer játszik, döntetlen nincs. Bizonyítsd be, hogy ha $\binom n2\left(\frac34\right)^{n-2} \lt 1$, akkor a mérkőzések kimenetele lehet olyan, hogy bármely két csapathoz van egy harmadik, amely mindkettőt legyőzte! Melyik a legkisebb $n \ge 3$, amelyre ez a feltétel teljesül?</p>
+  <div class="check" data-answer="21" data-label="$n =$"></div>
+  <details class="hint"><p>Döntsd el minden mérkőzés kimenetelét pénzfeldobással. Mikor rossz egy $\{u, v\}$ pár? Miért függetlenek a különböző $w$ csapatokra vonatkozó események?</p></details>
+  <details class="solution">
+    <p>Minden mérkőzés kimenetelét egymástól függetlenül pénzfeldobással döntjük el (a $2^{\binom n2}$ lehetséges eredménysor egyformán valószínű). Egy $\{u, v\}$ pár legyen <em>rossz</em>, ha egyetlen harmadik csapat sem győzte le mindkettőt. Egy rögzített $w \ne u, v$ csapatra annak az esélye, hogy $w$ mindkettőt legyőzte, $\frac14$, hiszen ez a $wu$ és a $wv$ mérkőzésen múlik. A különböző $w$-kre vonatkozó események különböző mérkőzésektől függenek, ezért függetlenek, és
+    $$\P(\{u,v\} \text{ rossz}) = \left(\frac34\right)^{n-2}.$$
+    Az unióbecslés szerint $\P(\text{van rossz pár}) \le \binom n2\left(\frac34\right)^{n-2} \lt 1$, tehát pozitív valószínűséggel nincs rossz pár, és van megfelelő eredménysor.</p>
+    <p>A számolás. Legyen $f(n) = \binom n2 0{,}75^{n-2}$. Ekkor $n \ge 2$ esetén
+    $$\frac{f(n+1)}{f(n)} = \frac{n+1}{n-1}\cdot\frac34,$$
+    és ez pontosan akkor nagyobb $1$-nél, ha $3(n+1) \gt 4(n-1)$, azaz $n \lt 7$; $n = 7$-re pontosan $1$, $n \gt 7$-re kisebb $1$-nél. Tehát $f$ a $2 \le n \le 8$ szakaszon nem csökken, utána szigorúan csökken. Mivel $f(3) = 3 \cdot 0{,}75 = 2{,}25$, és $n = 20$ esetén $f(20) = 190 \cdot 0{,}75^{18} \approx 1{,}07$, a $3 \le n \le 8$ szakaszon $f(n) \ge f(3) \gt 1$, a $8 \le n \le 20$ szakaszon pedig $f(n) \ge f(20) \gt 1$: itt a feltétel sosem teljesül. Viszont $f(21) = 210 \cdot 0{,}75^{19} \approx 0{,}89 \lt 1$, és innen $f$ csökken, így $n \ge 21$ esetén mindig teljesül. A legkisebb ilyen $n \ge 3$ tehát $21$. (Az $n \ge 3$ kikötés azért kell, mert $f(1) = 0 \lt 1$, ám egyetlen csapatnál nincs is két csapat, így az állítás üresen igaz; $n = 2$-re $f(2) = 1$.)</p>
+    <p>Megjegyzés: a módszer nem ad éles választ. Már $7$ csapattal is van ilyen eredménysor: számozzuk a csapatokat $0$-tól $6$-ig, és $i$ győzze le $j$-t, ha $j - i$ maradéka $7$-tel osztva $1$, $2$ vagy $4$. A $k$ csapatra vonatkozó általános kérdést (bármely $k$ csapatot legyőzi valaki) Schütte vetette fel, és Erdős 1963-ban ugyanezzel a módszerrel mutatta meg, hogy minden $k$-ra van ilyen bajnokság.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="Fano-sík">
+  <p>Az $1, 2, \dots, 7$ pontokból álló halmazon tekintsük a következő hét hármast („egyenest”):
+  $$\begin{gathered}\{1,2,4\},\ \{2,3,5\},\ \{3,4,6\},\ \{4,5,7\}, \\ \{5,6,1\},\ \{6,7,2\},\ \{7,1,3\}.\end{gathered}$$
+  Bizonyítsd be, hogy a hét pont bármely piros–kék színezésében van egyszínű hármas! Mit mutat ez a kétszínezhető halmazrendszerekről szóló példa korlátjáról?</p>
+  <details class="hint"><p>Ellenőrizd, hogy bármely két pont pontosan egy hármasban van együtt, és minden pont pontosan három hármasban szerepel. Hány pontja lehet a nagyobbik színosztálynak?</p></details>
+  <details class="solution">
+    <p><em>Két tulajdonság.</em> A listából leolvasható, hogy minden pont pontosan $3$ hármasban szerepel. A hét hármas összesen $7 \cdot 3 = 21$ pontpárt tartalmaz, és végignézve látható, hogy ezek mind különbözők. Mivel összesen $\binom72 = 21$ pontpár van, bármely két pont pontosan egy hármasban van együtt.</p>
+    <p><em>Indirekt bizonyítás.</em> Tegyük fel, hogy van egyszínű hármas nélküli színezés. Valamelyik szín, mondjuk a piros, legalább $4$ pontot kap. Egy hármasban legfeljebb $2$ piros pont van, tehát legfeljebb egy piros pontpár. Ha legalább $5$ piros pont volna, a $\binom52 = 10$ piros pár $10$ különböző hármasban volna, de csak $7$ hármas van. Tehát pontosan $4$ piros és $3$ kék pont van.</p>
+    <p>A $\binom42 = 6$ piros pár $6$ különböző hármasban van, és mindegyik ilyen hármas harmadik pontja kék (különben három piros pontja volna). Ez a $6$ hármas tehát $6$ kék „előfordulást” tartalmaz. Minden kék pont $3$ hármasban van, tehát a kék előfordulások száma összesen $3 \cdot 3 = 9$. A hetedik hármasra $9 - 6 = 3$ kék előfordulás jut: mindhárom pontja kék. Ez ellentmondás.</p>
+    <p><em>Következtetés.</em> Hármasokra ($k = 3$) a példa $m \lt 2^{2} = 4$ halmazig garantálja a jó színezést, a Fano-sík pedig mutatja, hogy $7$ halmaznál már nem mindig van jó színezés. Az igazság a kettő között van: belátható, hogy bármely $6$ hármas kétszínezhető.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="törléses módszer">
+  <p>Adott $300$ pont, és ezekből kijelöltünk $900$ darab háromelemű részhalmazt (hármast). Egy ponthalmaz <em>hármasmentes</em>, ha egyetlen kijelölt hármas sincs benne teljesen. A törléses módszerrel legalább hány elemű hármasmentes halmaz létezése bizonyítható? Általánosan: $n$ pont és $m \ge \frac n3$ hármas esetén mutasd meg, hogy van legalább $\frac{2n}{3}\sqrt{\frac{n}{3m}}$ elemű hármasmentes halmaz!</p>
+  <div class="check" data-answer="67"></div>
+  <details class="hint"><p>Minden pont $p$ valószínűséggel kerüljön be. Mennyi a teljesen bekerülő hármasok várható száma? Próbáld a $p = \sqrt{\frac{n}{3m}}$ értéket!</p></details>
+  <details class="solution">
+    <p>Minden pont egymástól függetlenül $p$ valószínűséggel kerüljön be egy $S$ halmazba, legyen $X = |S|$, és $Y$ a teljesen $S$-ben lévő kijelölt hármasok száma. Egy hármas mindhárom pontja a függetlenség miatt $p^3$ eséllyel kerül be, így
+    $$\E(X - Y) = np - mp^3.$$
+    Van olyan $S$, amelyre $X - Y \ge np - mp^3$. Minden $S$-beli hármasból töröljünk egy pontot. Legfeljebb $Y$ pontot törlünk, és pontok törlésével nem keletkezhet új, teljesen bent lévő hármas, tehát a maradék hármasmentes, és legalább $np - mp^3$ elemű.</p>
+    <p>A $p = \sqrt{\frac{n}{3m}}$ választás megengedett, mert $m \ge \frac n3$ miatt $p \le 1$. Ekkor $mp^2 = \frac n3$, és
+    $$\begin{aligned}np - mp^3 &= p\left(n - mp^2\right) = \frac{2n}{3}\,p \\ &= \frac{2n}{3}\sqrt{\frac{n}{3m}}.\end{aligned}$$
+    (Ez a $p$ a legjobb: ha $q$ is $0$ és $1$ közötti, akkor $mq^3 - 3mp^2q + 2mp^3 = m(q-p)^2(q+2p) \ge 0$, azaz $nq - mq^3 \le np - mp^3$.)</p>
+    <p>$n = 300$, $m = 900$ esetén $p = \sqrt{\frac{300}{2700}} = \frac13$, $\E(X) = 100$, $\E(Y) = \frac{900}{27} = 33{,}\overline{3}$, tehát $\E(X - Y) = 66{,}\overline{6}$. Van olyan kimenetel, amelyre $X - Y \ge 66{,}\overline{6}$, és mivel $X - Y$ egész, $X - Y \ge 67$. Így van legalább $67$ elemű hármasmentes halmaz.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="IMO 2014/6, gyengített változat">
+  <p>A síkon adott $n \ge 1$ egyenes <em>általános helyzetű</em>: semelyik kettő nem párhuzamos, és semelyik három nem megy át egy ponton. Az egyenesek a síkot tartományokra bontják, ezek közül néhány véges területű (korlátos). Bizonyítsd be, hogy az egyenesek közül legalább $\frac{\sqrt n}{2}$ kékre színezhető úgy, hogy egyetlen korlátos tartomány határa se legyen teljesen kék!</p>
+  <details class="hint"><p>Először mutasd meg, hogy legfeljebb $\binom n2$ korlátos tartomány van: forgasd el a síkot úgy, hogy egyik egyenes se legyen vízszintes, és nézd meg minden korlátos tartomány legalsó pontját. Utána: minden egyenes legyen $p = \frac1{\sqrt n}$ valószínűséggel kék, és használd a törléses módszert.</p></details>
+  <details class="hint"><p>Egy korlátos tartomány konvex sokszög, legalább $3$ oldallal, és minden oldala más egyenesen fekszik.</p></details>
+  <details class="solution">
+    <p><strong>1. A korlátos tartományok száma legfeljebb $\binom n2$.</strong> Válasszuk a koordináta-rendszert úgy, hogy egyik egyenes se legyen vízszintes (véges sok irányt kell elkerülni). Egy korlátos tartomány félsíkok metszete, tehát konvex sokszög. Mivel nincs vízszintes oldala, egyetlen legalsó pontja van, és ez egy csúcsa: két egyenes metszéspontja. Rendeljük a tartományhoz ezt a metszéspontot. Egy $P$ metszésponton pontosan két egyenes megy át (általános helyzet), és ezek a $P$ egy kis környezetét négy szögtartományra bontják. Ezek közül pontosan egy fekszik a $P$-n átmenő vízszintes egyenes fölött: az, amelyet a két egyenes $P$-ből fölfelé induló félegyenesei határolnak. Ha $P$ egy tartomány legalsó pontja, akkor a tartomány $P$ közelében ebben a szögtartományban van, így minden $P$ legfeljebb egy tartományhoz tartozik. A metszéspontok száma $\binom n2$, ezért a korlátos tartományok száma legfeljebb $\binom n2 \lt \frac{n^2}{2}$.</p>
+    <p><strong>2. Véletlen színezés.</strong> Minden egyenes egymástól függetlenül $p = \frac{1}{\sqrt n}$ valószínűséggel legyen kék. Legyen $X$ a kék egyenesek száma, és $Y$ azoknak a korlátos tartományoknak a száma, amelyek határa teljesen kék. Egy korlátos tartomány $s \ge 3$ oldala $s$ különböző egyenesen fekszik (egy konvex sokszög két oldala nem lehet ugyanazon az egyenesen), így teljesen kék határának valószínűsége $p^s \le p^3$. Ezért
+    $$\begin{aligned}\E(X - Y) &\ge np - \frac{n^2}{2}p^3 \\ &= \sqrt n - \frac{\sqrt n}{2} = \frac{\sqrt n}{2}.\end{aligned}$$
+    Van tehát olyan színezés, amelyben $X - Y \ge \frac{\sqrt n}{2}$.</p>
+    <p><strong>3. Törlés.</strong> Minden teljesen kék határú tartománynál a határ egyik egyenesét színezzük vissza (ne legyen kék). Legfeljebb $Y$ egyenest színezünk vissza, így legalább $X - Y \ge \frac{\sqrt n}{2}$ kék egyenes marad. A tartományok nem változnak (az egyenesek mind megmaradnak, csak a színük változik), és kék egyenesek visszaszínezésétől egy tartomány határa nem válhat teljesen kékké. A végén tehát egyetlen korlátos tartomány határa sem teljesen kék.</p>
+    <p><strong>Megjegyzés.</strong> Az eredeti IMO-feladat elég nagy $n$-re legalább $\sqrt n$ kék egyenest kért. Ehhez a véletlen választás helyett egy determinisztikus érvelés kell: egy <em>maximális</em> megfelelő kék halmazból indulunk ki, és kettős leszámlálással mutatjuk meg, hogy legalább $\sqrt n$ elemű. A valószínűségi módszer gyorsan ad egy jó nagyságrendű becslést, és ezért versenyen is érdemes vele kezdeni: a nagyságrend helyes, csak a konstanson kell javítani.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="Turán-tétel valószínűséggel">
+  <p>(a) Bizonyítsd be, hogy minden $n$ csúcsú $G$ gráf $\omega(G)$ klikkszámára
+  $$\omega(G) \ge \sum_{v \in V} \frac{1}{n - d(v)}.$$
+  (b) Vezesd le ebből a Turán-tétel becslését: ha $G$ nem tartalmaz $K_{r+1}$-et, akkor élszáma legfeljebb $\left(1 - \frac1r\right)\frac{n^2}{2}$.</p>
+  <details class="hint"><p>Alkalmazd a Caro–Wei-tételt a komplementer gráfra! A (b) részhez a harmonikus és a számtani közép közötti egyenlőtlenség kell.</p></details>
+  <details class="solution">
+    <p><strong>(a)</strong> A $\overline G$ komplementer gráfban $v$ foka $n - 1 - d(v)$, és $\overline G$ független halmazai éppen $G$ klikkjei. A Caro–Wei-tételt $\overline G$-re alkalmazva
+    $$\begin{aligned}\omega(G) = \alpha(\overline G) &\ge \sum_v \frac{1}{(n - 1 - d(v)) + 1} \\ &= \sum_v \frac{1}{n - d(v)}.\end{aligned}$$
+    (Közvetlenül is látható: véletlen sorrendben azok a csúcsok, amelyek minden <em>nem</em> szomszédjukat megelőzik, klikket alkotnak.)</p>
+    <p><strong>(b)</strong> Az $n - d(v) \ge 1$ számokra a harmonikus és a számtani közép közötti egyenlőtlenség szerint
+    $$\begin{aligned}\sum_v \frac{1}{n - d(v)} &\ge \frac{n^2}{\sum_v (n - d(v))} \\ &= \frac{n^2}{n^2 - 2e},\end{aligned}$$
+    hiszen a fokszámok összege $2e$. (A nevező pozitív, mert $2e \le n(n-1)$.) Ha $G$ nem tartalmaz $K_{r+1}$-et, akkor $\omega(G) \le r$, így
+    $$r \ge \frac{n^2}{n^2 - 2e}, \quad\text{azaz}\quad n^2 - 2e \ge \frac{n^2}{r},$$
+    és ebből $e \le \left(1 - \frac1r\right)\frac{n^2}{2}$.</p>
+    <p><strong>Megjegyzés.</strong> Ez a Turán-tétel egyik legrövidebb bizonyítása, de csak az $\left(1 - \frac1r\right)\frac{n^2}{2}$ becslést adja. A pontos $t_r(n)$ értékhez (ha $r$ nem osztja $n$-et) és az egyenlőség esetéhez a Turán-tételről szóló lecke módszerei kellenek.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="előjelek kiegyensúlyozása">
+  <p>Adottak a síkon a $\mathbf v_1, \dots, \mathbf v_n$ egységvektorok. Bizonyítsd be, hogy választhatók $\varepsilon_1, \dots, \varepsilon_n \in \{-1;\ 1\}$ előjelek úgy, hogy
+  $$\abs{\varepsilon_1\mathbf v_1 + \dots + \varepsilon_n\mathbf v_n} \le \sqrt n,$$
+  és úgy is, hogy ez a hossz legalább $\sqrt n$ legyen!</p>
+  <details class="hint"><p>Válaszd az előjeleket véletlenszerűen, és számold ki az összegvektor hosszának <em>négyzetét</em> skaláris szorzattal. Mennyi $\varepsilon_i\varepsilon_j$ várható értéke, ha $i \ne j$?</p></details>
+  <details class="solution">
+    <p>Az előjeleket egymástól függetlenül, $\frac12$–$\frac12$ eséllyel választjuk (a $2^n$ előjelsorozat egyformán valószínű). Legyen $\mathbf w = \sum_i \varepsilon_i\mathbf v_i$, és $Q = \abs{\mathbf w}^2 = \mathbf w \cdot \mathbf w$. A skaláris szorzat tulajdonságai szerint
+    $$Q = \sum_{i=1}^n \varepsilon_i^2\, \mathbf v_i \cdot \mathbf v_i + \sum_{i \ne j} \varepsilon_i\varepsilon_j\, \mathbf v_i\cdot\mathbf v_j.$$
+    Itt $\varepsilon_i^2 = 1$ és $\mathbf v_i\cdot\mathbf v_i = 1$, így az első összeg $n$. Ha $i \ne j$, akkor $(\varepsilon_i, \varepsilon_j)$ négy egyformán valószínű értéke $(1,1)$, $(1,-1)$, $(-1,1)$, $(-1,-1)$, a szorzatuk $1, -1, -1, 1$, tehát $\E(\varepsilon_i\varepsilon_j) = 0$. A linearitás szerint (a $\mathbf v_i\cdot\mathbf v_j$ számok állandók)
+    $$\E(Q) = n + \sum_{i\ne j}\E(\varepsilon_i\varepsilon_j)\,\mathbf v_i\cdot\mathbf v_j = n.$$
+    Az átlagos eset elve szerint van olyan előjelsorozat, amelyre $Q \le n$, és olyan is, amelyre $Q \ge n$. Gyököt vonva: $\abs{\mathbf w} \le \sqrt n$, illetve $\abs{\mathbf w} \ge \sqrt n$.</p>
+    <p><strong>Mire figyeljünk?</strong> Az $\abs{\mathbf w}$ hossz várható értékét nehéz kiszámolni, a <em>négyzetéét</em> viszont könnyű, mert az a $\varepsilon_i$-k másodfokú kifejezése. A $\sqrt n$ korlát általában nem javítható: ha $n = 2$ és $\mathbf v_1 = (1;\,0)$, $\mathbf v_2 = (0;\,1)$, akkor minden előjelválasztásra $\abs{\mathbf w} = \sqrt2$. (Térben ugyanígy három páronként merőleges egységvektorral $\abs{\mathbf w} = \sqrt3$ minden előjelre.)</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="Bollobás Béla, 1965">
+  <p>Legyenek $(A_1, B_1), \dots, (A_m, B_m)$ halmazpárok, ahol minden $i$-re $|A_i| = a$, $|B_i| = b$ és $A_i \cap B_i = \emptyset$, továbbá $i \ne j$ esetén $A_i \cap B_j \ne \emptyset$. Bizonyítsd be, hogy
+  $$m \le \binom{a+b}{a}.$$</p>
+  <details class="hint"><p>Vegyük az összes előforduló elem egy véletlen sorrendjét. Legyen $E_i$ az az esemény, hogy $A_i$ minden eleme megelőzi $B_i$ minden elemét. Mennyi $\P(E_i)$? Bekövetkezhet-e egyszerre $E_i$ és $E_j$?</p></details>
+  <details class="solution">
+    <p>Legyen $U$ az összes $A_i$ és $B_i$ egyesítése, és válasszuk $U$ elemeinek egy véletlen sorrendjét (mind az $|U|!$ sorrend egyformán valószínű). Legyen $E_i$ az az esemény, hogy $A_i$ minden eleme megelőzi $B_i$ minden elemét.</p>
+    <p><em>$\P(E_i)$.</em> Az $A_i \cup B_i$ halmaz $a + b$ elemű. Ennek az $a + b$ elemnek mind az $(a+b)!$ egymáshoz viszonyított sorrendje egyformán valószínű. Ha ugyanis $|U| = N$ és $s = a + b$, akkor egy előírt viszonyított sorrendet úgy kapunk meg, hogy kiválasztjuk az $s$ elem helyét ($\binom Ns$-féleképpen), oda az előírt sorrendben beírjuk őket, a többi helyre pedig tetszőleges sorrendben a többi elemet ($(N-s)!$-féleképpen). Ez minden viszonyított sorrendre ugyanannyi, $\frac{N!}{s!}$ sorrend. Ezek közül azokban következik be $E_i$, amelyekben előbb jön $A_i$ az $a$ eleme (valamilyen sorrendben), utána $B_i$ a $b$ eleme: ilyen sorrend $a!\,b!$ van. Így
+    $$\P(E_i) = \frac{a!\,b!}{(a+b)!} = \frac{1}{\binom{a+b}{a}}.$$</p>
+    <p><em>Az események kizárják egymást.</em> Tegyük fel, hogy $i \ne j$ és $E_i$, $E_j$ is bekövetkezik. A feltétel szerint van $x \in A_i \cap B_j$ és $y \in A_j \cap B_i$, és $x \ne y$, mert $x \in A_i$, $y \in B_i$, és ezek diszjunktak. $E_i$ miatt $x$ ($\in A_i$) megelőzi $y$-t ($\in B_i$). $E_j$ miatt $y$ ($\in A_j$) megelőzi $x$-et ($\in B_j$). Ez ellentmondás.</p>
+    <p><em>Befejezés.</em> Páronként kizáró események valószínűségeinek összege legfeljebb $1$ (az unióbecslés egyenlőség esete), így
+    $$\begin{aligned}\frac{m}{\binom{a+b}{a}} &= \sum_{i=1}^m \P(E_i) \\ &= \P(E_1 \cup \dots \cup E_m) \le 1.\end{aligned}$$
+    A becslés éles: egy $a + b$ elemű halmaz összes $a$ elemű $A_i$ részhalmaza a $B_i$ komplementerekkel megfelel ($A_i \cap B_j \ne \emptyset$, mert $A_i \ne A_j$ és egyforma méretűek, így $A_i \not\subseteq A_j$).</p>
+    <p><strong>Mire figyeljünk?</strong> Itt az unióbecslés „fordítottját” használtuk: ha az események kizárják egymást, akkor a valószínűségeik összege legfeljebb $1$, és ebből a <em>számukra</em> kapunk felső becslést. Ugyanez az ötlet adja a Sperner-tétel Lubell-féle bizonyítását is.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="Irán TST 2008">
+  <p>Egy $799$ csapatos körmérkőzésen minden csapat minden másikkal egyszer játszik, döntetlen nincs. Bizonyítsd be, hogy van két diszjunkt, $7\text{–}7$ csapatból álló $A$ és $B$ csoport úgy, hogy $A$ minden csapata legyőzte $B$ minden csapatát!</p>
+  <details class="hint"><p>Válassz egyenletes eséllyel egy véletlen $7$ elemű $B$ csapathalmazt, és számold ki, várhatóan hány csapat győzte le $B$ minden tagját. Ha ez több $6$-nál, kész vagy.</p></details>
+  <details class="hint"><p>Ha a $t$ csapat $d_t$ mérkőzést nyert, akkor $\sum_t d_t = \binom{799}{2} = 799 \cdot 399$. Az alsó becsléshez mutasd meg, hogy minden $d$ egészre $\binom d7 \ge \binom{399}{7} + (d - 399)\binom{399}{6}$.</p></details>
+  <details class="solution">
+    <p><em>A modell.</em> A $\binom{799}{7}$ darab $7$ elemű csapathalmaz közül válasszunk egyet, $B$-t, egyenletes eséllyel. Ha a $t$ csapat $d_t$ csapatot győzött le, akkor $t$ pontosan akkor győzte le $B$ minden tagját, ha $B$ a $t$ által legyőzött $d_t$ csapat közül való. (Ekkor $t \notin B$, hiszen önmagát nem győzte le.) Ennek valószínűsége $\binom{d_t}{7} \big/ \binom{799}{7}$. Ha $Z$ a $B$ minden tagját legyőző csapatok száma, akkor a linearitás szerint
+    $$\E(Z) = \frac{1}{\binom{799}{7}} \sum_t \binom{d_t}{7}.$$</p>
+    <p><em>Az összeg alsó becslése.</em> Minden mérkőzésnek egy győztese van, így $\sum_t d_t = \binom{799}{2} = 799 \cdot 399$: a $d_t$ számok átlaga $399$. Legyen $g(d) = \binom d7$. Ekkor $g(j+1) - g(j) = \binom j6$, és ez $j$-vel nem csökken. Ha $d \gt 399$, akkor
+    $$\begin{aligned}g(d) - g(399) &= \sum_{j=399}^{d-1}\binom j6 \\ &\ge (d - 399)\binom{399}{6}.\end{aligned}$$
+    Ha $d \lt 399$, akkor $g(399) - g(d) = \sum_{j=d}^{398}\binom j6 \le (399 - d)\binom{399}{6}$, ami ugyanezt adja. Tehát minden $d$-re $g(d) \ge g(399) + (d - 399)\binom{399}{6}$. Ezt az összes csapatra összeadva a második tagok összege $\binom{399}{6}\sum_t (d_t - 399) = 0$, így
+    $$\sum_t \binom{d_t}{7} \ge 799\binom{399}{7}.$$</p>
+    <p><em>A számolás.</em> Elég megmutatni, hogy $799\binom{399}{7} \gt 6\binom{799}{7}$, azaz
+    $$\prod_{i=0}^{6} \frac{799 - i}{399 - i} \lt \frac{799}{6} \approx 133{,}17.$$
+    Itt $\frac{799 - i}{399 - i} = 2\left(1 + a_i\right)$, ahol $a_i = \frac{i + 1}{2(399 - i)} \le \frac{i+1}{786}$. Mivel $(1 + a)(1 - a) \le 1$, ezért $1 + a_i \le \frac{1}{1 - a_i}$, és indukcióval könnyen látható, hogy $[0;\,1]$-beli számokra $(1 - a_0)\cdots(1 - a_6) \ge 1 - (a_0 + \dots + a_6)$. Az $a_i$-k összege legfeljebb $\frac{1 + 2 + \dots + 7}{786} = \frac{28}{786}$, így
+    $$\begin{aligned}\prod_{i=0}^{6} \frac{799 - i}{399 - i} &\le \frac{2^7}{1 - \frac{28}{786}} = \frac{128 \cdot 786}{758} \\ &\lt 132{,}8.\end{aligned}$$</p>
+    <p><em>Befejezés.</em> Tehát $\E(Z) \gt 6$, és az átlagos eset elve szerint van olyan $B$, amelyre $Z \ge 7$ (mert $Z$ egész). Legyen $A$ hét olyan csapat, amely $B$ minden tagját legyőzte. Ezek nincsenek $B$-ben, így $A$ és $B$ diszjunkt, és megfelelnek.</p>
+    <p><strong>Mire figyeljünk?</strong> A „véletlen $B$” itt nem pénzfeldobás, hanem egyenletes választás a $7$ elemű halmazok közül. A $\binom{d}{7}$ függvény „domborúsága” miatt a legrosszabb eset az, amikor minden csapat ugyanannyit nyert. Az érintő egyenessel ($g(399) + (d - 399)\binom{399}{6}$) adott becslés gyakran használható hasonló helyzetekben.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="Erdős, 1965">
+  <p>Bizonyítsd be, hogy bármely $n$ különböző pozitív egészből álló $A$ halmaznak van $\frac n3$-nál több elemű összegmentes részhalmaza! (Egy halmaz <em>összegmentes</em>, ha nincsenek benne olyan, nem feltétlenül különböző $x, y, z$ elemek, amelyekre $x + y = z$; lásd a <a href="7-kombinatorika-02.html">Ramsey-tétel</a> leckében a Schur-tételt.)</p>
+  <details class="hint"><p>Legyen $p = 3k + 2$ egy prím, amely nagyobb $A$ minden eleménél (miért van ilyen?). A $p$-vel vett maradékok „középső harmada”, $C = \{k + 1, \dots, 2k + 1\}$ maradékként is összegmentes. Szorozd meg $A$ elemeit egy véletlen $x \in \{1, \dots, p - 1\}$ számmal!</p></details>
+  <details class="solution">
+    <p><em>1. Van elég nagy $3k + 2$ alakú prím.</em> Ha csak véges sok volna, $p_1, \dots, p_r$, akkor legyen $M = 3p_1 p_2 \cdots p_r - 1$. Ez $3$-mal osztva $2$ maradékot ad, tehát nem osztható $3$-mal. Ha minden prímtényezője $3$-mal osztva $1$ maradékot adna, akkor a szorzatuk, $M$ is $1$ maradékot adna. Van tehát $3k + 2$ alakú $q$ prímtényezője, és $q$ egyik $p_i$-vel sem egyezik meg, mert $p_i$ osztja $M + 1$-et, így $M$-et nem. Ez ellentmondás. Válasszunk tehát egy $p = 3k + 2$ prímet, amely nagyobb $A$ minden eleménél.</p>
+    <p><em>2. A középső harmad.</em> Legyen $C = \{k + 1, k + 2, \dots, 2k + 1\}$, ez $k + 1$ maradék. Ha $u, v \in C$, akkor $2k + 2 \le u + v \le 4k + 2$. Ha $u + v \le 3k + 1$, akkor $u + v$ maradéka önmaga, és ez nagyobb $2k + 1$-nél. Ha $u + v \ge 3k + 2 = p$, akkor a maradéka $u + v - p$, ami $0$ és $k$ között van. Egyik esetben sincs a maradék $C$-ben: nincsenek olyan $u, v, w \in C$, amelyekre $u + v \equiv w \pmod p$.</p>
+    <p><em>3. Véletlen szorzó.</em> Válasszuk $x$-et egyenletes eséllyel az $\{1, \dots, p - 1\}$ halmazból, és jelölje $r(y)$ az $y$ szám $p$-vel vett maradékát. Rögzített $a \in A$-ra $0 \lt a \lt p$, így $p \nmid a$. Az $x \mapsto r(xa)$ hozzárendelés különböző $x$-ekhez különböző maradékokat rendel: ha $r(xa) = r(x'a)$, akkor $p \mid (x - x')a$, és mivel $p$ prím, de $a$ prímtényezős felbontásában nem szerepel, $p \mid x - x'$, ami $\abs{x - x'} \lt p$ miatt csak $x = x'$ esetén lehet. A $p - 1$ érték egyike sem $0$ (hiszen $p \nmid x$, $p \nmid a$), tehát $r(xa)$ az $\{1, \dots, p - 1\}$ minden elemét pontosan egy $x$-re veszi fel. Ezért
+    $$\P\bigl(r(xa) \in C\bigr) = \frac{k + 1}{3k + 1} \gt \frac13.$$</p>
+    <p><em>4. Várható érték.</em> Legyen $B = \{a \in A : r(xa) \in C\}$. A linearitás szerint $\E(\abs B) = n\cdot\frac{k+1}{3k+1} \gt \frac n3$, így van olyan $x$, amelyre $\abs B \gt \frac n3$.</p>
+    <p><em>5. $B$ összegmentes.</em> Ha $a + b = c$ volna valamely $a, b, c \in B$ elemekre, akkor $xa + xb = xc$, és így $r(xa) + r(xb) \equiv r(xc) \pmod p$, ahol mindhárom maradék $C$-ben van. Ez a 2. lépés szerint lehetetlen.</p>
+    <p><strong>Megjegyzés.</strong> A véletlen szorzó a <em>szerkezetet</em> megőrzi (az $x + y = z$ összefüggést), a <em>helyzetet</em> viszont összekeveri: minden elem $\frac13$-nál nagyobb eséllyel kerül a jó harmadba. Eberhard, Green és Manners 2014-ben megmutatta, hogy az $\frac13$ konstans nem javítható.</p>
+  </details>
+</div>
+
+<h2>Összefoglalás</h2>
+<div class="box summary">
+  <ul>
+    <li><strong>Létezési elv:</strong> ha egy véletlen kísérletben $\P(\text{jó}) \gt 0$, akkor van jó objektum. A kimenetelek maguk a szóba jöhető objektumok legyenek.</li>
+    <li><strong>Unióbecslés:</strong> $\P(A_1 \cup \dots \cup A_m) \le \sum \P(A_i)$, függetlenség nélkül is. Ha $\sum \P(A_i) \lt 1$, akkor pozitív eséllyel egyik rossz esemény sem következik be (kétszínezhető halmazrendszerek, ISL 1987: számtani sorozatok négyszínezése). A rossz eseményeket pontosan kell megszámolni.</li>
+    <li><strong>Erdős tétele:</strong> ha $\binom nk 2^{1-\binom k2} \lt 1$, akkor $R(k,k) \gt n$. Ebből $R(k,k) \gt 2^{k/2}$, ha $k \ge 3$. Így $\sqrt2^{\,k} \lt R(k,k) \lt 4^{k}$, és nem ismerünk ilyen nagyságrendű konkrét konstrukciót.</li>
+    <li><strong>Várható érték:</strong> van legalább (és legfeljebb) átlagos kimenetel. Ebből adódik a legalább $\frac e2$ élű páros részgráf, és ezzel oldottuk meg az ISL 1999, C4 feladatot (véletlen eltolások, Bernoulli-egyenlőtlenség).</li>
+    <li><strong>Törléses módszer:</strong> ha egy hiba egy törléssel javítható, akkor $\E(X) - \E(Y)$ méretű hibátlan objektum van. Ebből adódik az $\alpha(G) \ge \frac{n}{2d}$ becslés ($p = \frac1d$ választással) és az $R(k,k) \gt n - \binom nk 2^{1-\binom k2}$ javítás.</li>
+    <li><strong>Caro–Wei:</strong> véletlen sorrendben a szomszédaikat megelőző csúcsok független halmazt alkotnak, így $\alpha(G) \ge \sum \frac1{d(v)+1} \ge \frac{n}{d+1}$. Ez a Turán-tétel komplementer alakja.</li>
+    <li><strong>Valószínűség nélkül:</strong> véges eseménytéren minden érv összeszámlálás vagy kettős leszámlálás. A valószínűségi nyelv a függetlenség és a linearitás miatt kényelmes, de a modellt és minden valószínűséget pontosan meg kell adni.</li>
+  </ul>
+</div>
+
+</main>
+</body>
+</html>

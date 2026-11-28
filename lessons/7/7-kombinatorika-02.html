@@ -1,0 +1,781 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ramsey-tétel</title>
+<link rel="stylesheet" href="../../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../vendor/jsxgraph/jsxgraph.css">
+<link rel="stylesheet" href="../../assets/css/main.css">
+<script defer src="../../vendor/katex/katex.min.js"></script>
+<script defer src="../../vendor/katex/contrib/auto-render.min.js"></script>
+<script defer src="../../vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../../curriculum/curriculum.js"></script>
+<script defer src="../../assets/js/app.js"></script>
+</head>
+<body data-lesson="7-kombinatorika-02">
+<main class="lesson">
+
+<h1>Ramsey-tétel</h1>
+<p class="lead">Akárhogyan színezzük ki egy elég nagy teljes gráf éleit, mindig lesz benne egy nagy, egyszínű teljes részgráf: a teljes rendetlenség lehetetlen. Ebben a leckében bebizonyítjuk Ramsey tételét két és több színre, megismerjük a Ramsey-számok becsléseit és néhány pontos értékét, majd Schur tételét és az Erdős–Szekeres-tétellel való kapcsolatot – mindezt olimpiai feladatokon kipróbálva.</p>
+
+<h2>Miért érdekes?</h2>
+<p>Három kérdés, három különböző világból:</p>
+<ol>
+  <li><strong>A társaság.</strong> Hány emberből kell állnia egy társaságnak ahhoz, hogy <em>biztosan</em> legyen benne három ember, akik páronként ismerik egymást, vagy három, akik páronként nem ismerik egymást? (Az ismeretséget kölcsönösnek tekintjük.)</li>
+  <li><strong>A levelező tudósok (IMO 1964/4).</strong> Tizenhét tudós mindegyike levelez az összes többivel, és minden pár pontosan egy témáról ír egymásnak a három lehetséges közül. Igaz-e, hogy biztosan van három tudós, akik egymással mind ugyanarról a témáról leveleznek?</li>
+  <li><strong>Az országok (IMO 1978/6).</strong> Egy nemzetközi társaság $1978$ tagja hat országból jön, a tagok sorszámai $1, 2, \ldots, 1978$. Igaz-e, hogy van olyan tag, akinek a sorszáma két honfitársa sorszámának összege, vagy egyetlen honfitársa sorszámának kétszerese?</li>
+</ol>
+<p>Az első kérdésre a válasz $6$, a másik kettőre igen, és mindhárom mögött ugyanaz a jelenség áll: ha egy elég nagy rendszert néhány osztályba sorolunk, valamelyik osztály szükségképpen tartalmaz egy szabályos, „rendezett” részt. Theodore Motzkin szavaival: <em>a teljes rendetlenség lehetetlen.</em> Ezt a jelenséget vizsgálja a <strong>Ramsey-elmélet</strong>.</p>
+<p>A lecke a <a href="../6/6-kombinatorika-03.html">versenyszintű skatulya-elvre</a> (az Erdős–Szekeres-tételt is onnan használjuk), a <a href="../6/6-kombinatorika-08.html">gráfelméleti alapokra</a> és a <a href="../6/6-logika-01.html">két változó szerinti indukcióra</a> épül. A binomiális együtthatókról csak a Pascal-háromszög összegzési szabályát használjuk: $\binom{n}{k} + \binom{n}{k+1} = \binom{n+1}{k+1}$.</p>
+
+<h2>Színezett teljes gráfok</h2>
+<p>A társaság-kérdést gráffal fogalmazzuk meg. Az emberek a csúcsok, és <em>minden</em> két csúcsot összekötünk: az él piros, ha a két ember ismeri egymást, és kék, ha nem. Így a $K_n$ teljes gráf éleinek egy két színnel való színezését kapjuk.</p>
+
+<div class="box def" data-title="élszínezés, egyszínű teljes részgráf">
+  <p>A $K_n$ teljes gráf éleinek egy <strong>$k$-színezése</strong> azt jelenti, hogy minden élhez hozzárendeljük a $k$ szín valamelyikét. (Ez nem a <a href="../6/6-kombinatorika-08.html">csúcsszínezés</a>: itt bármely két él lehet azonos színű, nincs „jó színezés” feltétel.)</p>
+  <p>Ha $S$ a csúcsok egy $s$ elemű részhalmaza, és az $S$-beli csúcsok közötti összes $\binom{s}{2}$ él ugyanolyan színű, például piros, akkor azt mondjuk, hogy $S$ egy <strong>piros $K_s$</strong>. Speciálisan a piros $K_3$ egy <strong>piros háromszög</strong>; az <strong>egyszínű háromszög</strong> piros vagy kék háromszöget jelent.</p>
+</div>
+
+<div class="box def" data-title="klikk">
+  <p>Egy $G$ gráfban a csúcsok egy $S$ halmaza <strong>klikk</strong>, ha $S$ bármely két csúcsa szomszédos. A <strong>független halmaz</strong> (bármely két csúcsa nem szomszédos) ennek ellentéte.</p>
+</div>
+<p>A két nyelv között egyszerű a fordítás: egy piros–kék színezésben a piros élek egy $G$ gráfot alkotnak, a kék élek pedig a komplementerét, $\overline{G}$-t. A piros $K_s$ ugyanaz, mint $G$ egy $s$ elemű klikkje, a kék $K_t$ pedig ugyanaz, mint $G$ egy $t$ elemű független halmaza. Így a Ramsey-állítások mindig kimondhatók egyetlen gráfra is: <em>minden elég nagy gráfban van nagy klikk vagy nagy független halmaz.</em></p>
+
+<h2>Hat ember: $R(3,3) = 6$</h2>
+
+<div class="box thm" data-title="a társaság-tétel">
+  <p>A $K_6$ éleinek bármely piros–kék színezésében van egyszínű háromszög. A $K_5$ éleinek viszont van olyan színezése, amelyben nincs egyszínű háromszög.</p>
+</div>
+
+<p><strong>Hogyan jöhetünk rá?</strong> A $15$ él összes, $2^{15} = 32\,768$ színezését nem akarjuk végignézni. Az egész gráf helyett nézzünk <em>egyetlen csúcsot</em>! Belőle $5$ él indul, két színnel – a skatulya-elv szerint ezek közül legalább $3$ azonos színű. Ez a három él egy „csillagot” alkot, és a csillag szárainak végpontjai között már csak három él van: azoknak a színe dönt.</p>
+
+<figure class="svg small">
+  <svg viewBox="0 0 300 205" role="img" aria-label="A v csúcsból három piros él megy az a, b, c csúcsokhoz; az a, b, c közötti három él színe még kérdéses">
+    <line x1="50" y1="102" x2="112" y2="24" stroke="var(--fg-muted)" stroke-width="1.5"/>
+    <line x1="50" y1="102" x2="112" y2="182" stroke="var(--fg-muted)" stroke-width="1.5"/>
+    <line x1="50" y1="102" x2="220" y2="36" stroke="var(--red)" stroke-width="3"/>
+    <line x1="50" y1="102" x2="258" y2="108" stroke="var(--red)" stroke-width="3"/>
+    <line x1="50" y1="102" x2="214" y2="172" stroke="var(--red)" stroke-width="3"/>
+    <g stroke="var(--fg-muted)" stroke-width="2" stroke-dasharray="5 4">
+      <line x1="220" y1="36" x2="258" y2="108"/>
+      <line x1="258" y1="108" x2="214" y2="172"/>
+      <line x1="214" y1="172" x2="220" y2="36"/>
+    </g>
+    <g fill="currentColor">
+      <circle cx="50" cy="102" r="5"/><circle cx="220" cy="36" r="5"/><circle cx="258" cy="108" r="5"/>
+      <circle cx="214" cy="172" r="5"/><circle cx="112" cy="24" r="4"/><circle cx="112" cy="182" r="4"/>
+    </g>
+    <g font-size="16" fill="currentColor" font-style="italic" text-anchor="middle">
+      <text x="32" y="108">v</text><text x="230" y="24">a</text><text x="274" y="114">b</text><text x="224" y="194">c</text>
+    </g>
+    <g font-size="15" fill="var(--fg-muted)" text-anchor="middle">
+      <text x="252" y="70">?</text><text x="250" y="148">?</text><text x="203" y="106">?</text>
+    </g>
+  </svg>
+  <figcaption>A bizonyítás kulcsa: a $v$ csúcsból induló öt él közül legalább három azonos színű (itt piros). Ha az $a, b, c$ közötti három szaggatott él valamelyike piros, $v$-vel együtt piros háromszöget ad; ha egyik sem piros, akkor $abc$ kék háromszög.</figcaption>
+</figure>
+
+<div class="box proof">
+  <p><strong>A $K_6$ állítása.</strong> Legyen $v$ a $K_6$ egy tetszőleges csúcsa. Belőle $5$ él indul, mindegyik piros vagy kék. Ha legfeljebb $2$ piros és legfeljebb $2$ kék volna, összesen legfeljebb $4$ él volna; tehát valamelyik színből legalább $3$ él van. A színek szerepe szimmetrikus (a két színt felcserélve a tétel állítása nem változik), ezért feltehetjük, hogy a $va$, $vb$, $vc$ élek pirosak.</p>
+  <p>Ha az $ab$, $bc$, $ca$ élek közül valamelyik, mondjuk $ab$ piros, akkor $v, a, b$ piros háromszög. Ha egyik sem piros, akkor mindhárom kék, és $a, b, c$ kék háromszög. Mindkét esetben van egyszínű háromszög.</p>
+  <p><strong>A $K_5$ ellenpéldája.</strong> Helyezzük a csúcsokat egy szabályos ötszög csúcsaiba; az ötszög $5$ oldala legyen piros, az $5$ átló (a csillagötszög) kék. A piros élek gráfja az $1\text{–}2\text{–}3\text{–}4\text{–}5\text{–}1$ kör, a kékeké az $1\text{–}3\text{–}5\text{–}2\text{–}4\text{–}1$ kör: mindkettő egy-egy $5$ hosszú kör. Egy $5$ hosszú körben nincs háromszög (három csúcsa közül legfeljebb két pár lehet szomszédos a körön, hiszen három szomszédos pár már egy $3$ hosszú kört adna). Tehát nincs sem piros, sem kék háromszög.</p>
+</div>
+
+<figure class="svg small">
+  <svg viewBox="0 0 220 200" role="img" aria-label="Az ötszög oldalai pirosak, az átlói kékek: így nincs egyszínű háromszög">
+    <g stroke="var(--blue)" stroke-width="2.5" stroke-dasharray="7 4">
+      <line x1="110" y1="25" x2="157" y2="170"/><line x1="157" y1="170" x2="34" y2="80"/>
+      <line x1="34" y1="80" x2="186" y2="80"/><line x1="186" y1="80" x2="63" y2="170"/>
+      <line x1="63" y1="170" x2="110" y2="25"/>
+    </g>
+    <polygon points="110,25 186,80 157,170 63,170 34,80" fill="none" stroke="var(--red)" stroke-width="3"/>
+    <g fill="currentColor">
+      <circle cx="110" cy="25" r="5"/><circle cx="186" cy="80" r="5"/><circle cx="157" cy="170" r="5"/>
+      <circle cx="63" cy="170" r="5"/><circle cx="34" cy="80" r="5"/>
+    </g>
+    <g font-size="15" fill="currentColor" text-anchor="middle">
+      <text x="110" y="14">1</text><text x="201" y="80">2</text><text x="168" y="190">3</text>
+      <text x="52" y="190">4</text><text x="19" y="80">5</text>
+    </g>
+  </svg>
+  <figcaption>A $K_5$ egy színezése egyszínű háromszög nélkül: piros (folytonos) az ötszög, kék (szaggatott) a csillagötszög. A piros és a kék gráf is egy-egy ötszög, vagyis $5$ hosszú kör.</figcaption>
+</figure>
+
+<p>Próbáld ki magad is! Az alábbi ábrán az éleket kattintással (koppintással) átszínezheted. A kitöltött háromszögek az egyszínűek; a gombokkal $5$, $6$ és $8$ csúcsú kiinduló színezést választhatsz. A $K_6$-ban bármit teszel, mindig marad egyszínű háromszög – sőt, mindig legalább kettő (lásd az 5. feladatot).</p>
+
+<figure class="geo" data-bbox="-2.6,2.25,2.6,-3.65" data-hint="Kattints (koppints) egy élre: a színe pirosról kékre vált, vagy fordítva. A gombok új kiinduló színezést adnak.">
+  <script type="text/geo">
+    const NMAX = 8, R = 1.45;
+    const narrow = b.canvasWidth < 450, fs = narrow ? 13 : 15;
+    const T = {fixed: true, highlight: false};
+    let n = 5;
+    const ang = (i) => Math.PI / 2 - 2 * Math.PI * i / n;
+    const cdist = (i, j, m) => { const d = ((i - j) % m + m) % m; return Math.min(d, m - d); };
+    const red = [];
+    for (let i = 0; i < NMAX; i++) red.push(Array(NMAX).fill(false));
+    const P = [], L = [];
+    for (let i = 0; i < NMAX; i++) {
+      P.push(b.create('point', [() => R * Math.cos(ang(i)), () => R * Math.sin(ang(i))],
+        Object.assign({name: '', withLabel: false, size: 4, strokeColor: C.fg, fillColor: C.fg, layer: 9, showInfobox: false}, T)));
+      L.push(b.create('text', [() => 1.74 * Math.cos(ang(i)), () => 1.74 * Math.sin(ang(i)), String(i + 1)],
+        Object.assign({fontSize: fs, anchorX: 'middle', anchorY: 'middle', strokeColor: C.fg}, T)));
+    }
+    const tris = [];
+    for (let i = 0; i < NMAX; i++) for (let j = i + 1; j < NMAX; j++) for (let k = j + 1; k < NMAX; k++) {
+      const pg = b.create('polygon', [P[i], P[j], P[k]], Object.assign({fillOpacity: 0.17, fillColor: C.red, borders: {visible: false}, visible: false, hasInnerPoints: false}, T));
+      tris.push({i, j, k, pg});
+    }
+    const E = [];
+    for (let i = 0; i < NMAX; i++) for (let j = i + 1; j < NMAX; j++) {
+      E.push({i, j, seg: b.create('segment', [P[i], P[j]], Object.assign({strokeWidth: 3.5}, T))});
+    }
+    const setCol = (f) => { for (const e of E) red[e.i][e.j] = red[e.j][e.i] = f(e.i, e.j); };
+    const stats = () => {
+      let r3 = 0, b3 = 0, r4 = 0, b4 = 0;
+      for (const t of tris) {
+        if (t.k >= n) continue;
+        const a = red[t.i][t.j];
+        if (a === red[t.i][t.k] && a === red[t.j][t.k]) { if (a) r3++; else b3++; }
+      }
+      for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) for (let k = j + 1; k < n; k++) for (let l = k + 1; l < n; l++) {
+        const q = [red[i][j], red[i][k], red[i][l], red[j][k], red[j][l], red[k][l]];
+        if (q.every((x) => x)) r4++; else if (q.every((x) => !x)) b4++;
+      }
+      return {r3, b3, r4, b4};
+    };
+    let st = {r3: 0, b3: 0, r4: 0, b4: 0};
+    const paint = () => {
+      for (let i = 0; i < NMAX; i++) { P[i].setAttribute({visible: i < n}); L[i].setAttribute({visible: i < n}); }
+      for (const e of E) {
+        const on = e.j < n, r = red[e.i][e.j];
+        e.seg.setAttribute({visible: on, strokeColor: r ? C.red : C.blue, dash: r ? 0 : 2});
+      }
+      for (const t of tris) {
+        const a = red[t.i][t.j];
+        const mono = t.k < n && a === red[t.i][t.k] && a === red[t.j][t.k];
+        t.pg.setAttribute({visible: mono, fillColor: a ? C.red : C.blue});
+      }
+      st = stats();
+      b.update();
+    };
+    b.create('text', [-2.45, -2.1, () => 'egyszínű háromszög: piros ' + st.r3 + ', kék ' + st.b3],
+      Object.assign({fontSize: fs, strokeColor: C.fg, anchorY: 'middle'}, T));
+    b.create('text', [-2.45, -2.52, () => 'egyszínű K₄: piros ' + st.r4 + ', kék ' + st.b4],
+      Object.assign({fontSize: fs, strokeColor: C.muted, anchorY: 'middle'}, T));
+    const btn = (x, label, fn) => {
+      const e = b.create('button', [x, -3.2, label, fn], {fixed: true, fontSize: fs, anchorX: 'middle', anchorY: 'middle'});
+      e.rendNodeButton.className = 'btn';
+      return e;
+    };
+    const preset5 = () => { n = 5; setCol((i, j) => cdist(i, j, 5) === 1); paint(); };
+    const preset6 = () => { n = 6; setCol((i, j) => cdist(i, j, 6) === 1); paint(); };
+    const preset8 = () => { n = 8; setCol((i, j) => [1, 4].includes(cdist(i, j, 8))); paint(); };
+    btn(-1.95, 'K₅', preset5);
+    btn(-0.85, 'K₆', preset6);
+    btn(0.25, 'K₈', preset8);
+    btn(1.6, 'Véletlen', () => { setCol(() => Math.random() < 0.5); paint(); });
+    const dseg = (x, y, e) => {
+      const ax = P[e.i].X(), ay = P[e.i].Y(), bx = P[e.j].X(), by = P[e.j].Y();
+      const dx = bx - ax, dy = by - ay;
+      let t = ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy);
+      t = Math.max(0, Math.min(1, t));
+      return Math.hypot(x - ax - t * dx, y - ay - t * dy);
+    };
+    b.on('down', (evt) => {
+      const c = b.getUsrCoordsOfMouse(evt);
+      if (c[1] < -1.7) return;
+      let best = null, bd = 0.14;
+      for (const e of E) { if (e.j >= n) continue; const d = dseg(c[0], c[1], e); if (d < bd) { bd = d; best = e; } }
+      if (best) { red[best.i][best.j] = red[best.j][best.i] = !red[best.i][best.j]; paint(); }
+    });
+    preset6();
+  </script>
+  <figcaption>Egy teljes gráf éleinek piros–kék színezése (a kék élek szaggatottak). A kitöltött háromszögek egyszínűek. A kezdőállásban ($K_6$) a piros élek egy hatszöget alkotnak, és két kék háromszög marad; a $K_5$ gomb a fenti ötszöges színezést adja; a $K_8$ gomb pedig a később tárgyalt, $R(3,4) \gt 8$-at mutató színezést, amelyben nincs piros háromszög és kék $K_4$ sem.</figcaption>
+</figure>
+
+<div class="box history">
+  <p>A társaság-feladatot 1947-ben a magyar Eötvös-versenyen (a mai Kürschák-versenyen) is kitűzték, 1953-ban pedig az amerikai Putnam-versenyen. A mögötte álló általános tételt <strong>Frank Plumpton Ramsey</strong> (1903–1930) angol matematikus, filozófus és közgazdász bizonyította 1928-ban, egy logikai eldönthetőségi kérdés segédtételeként; a cikk 1930-ban, a 26 évesen elhunyt szerző halála után jelent meg. A tétel igazi jelentőségét <strong>Erdős Pál</strong> és <strong>Szekeres György</strong> 1935-ös cikke mutatta meg – erről később még lesz szó.</p>
+</div>
+
+<h2>Ramsey-számok és a rekurzív felső becslés</h2>
+
+<div class="box def" data-title="Ramsey-szám">
+  <p>Legyenek $s, t \ge 2$ egészek. Az <strong>$R(s,t)$ Ramsey-szám</strong> az a legkisebb $n$ pozitív egész, amelyre a $K_n$ éleinek <em>minden</em> piros–kék színezésében van piros $K_s$ vagy kék $K_t$.</p>
+</div>
+<p>A definíció csak akkor értelmes, ha ilyen $n$ egyáltalán létezik – ez nem magától értetődő, és éppen ez a Ramsey-tétel tartalma (lásd alább). Az előző szakasz szerint $R(3,3) = 6$.</p>
+
+<p>Néhány egyszerű tulajdonság, amelyet folyamatosan használni fogunk:</p>
+<ul>
+  <li><strong>Felfelé öröklődés.</strong> Ha $n$ csúcson minden színezés tartalmaz piros $K_s$-et vagy kék $K_t$-t, akkor $n + 1$ csúcson is: egy $K_{n+1}$ színezését elég $n$ csúcsra megszorítani. Ezért $n \ge R(s,t)$ esetén minden színezés „jó”, $n \lt R(s,t)$ esetén pedig van „rossz” színezés.</li>
+  <li><strong>Szimmetria.</strong> $R(s,t) = R(t,s)$, mert a két színt felcserélve a piros $K_s$ kék $K_s$-sé válik, és fordítva.</li>
+  <li><strong>Triviális értékek.</strong> $R(s,2) = s$: ha a $K_s$ minden éle piros, az egy piros $K_s$; ha van kék éle, az egy kék $K_2$. A $K_{s-1}$ csupa piros színezésében viszont nincs sem piros $K_s$ (kevés a csúcs), sem kék él. Hasonlóan $R(2,t) = t$.</li>
+</ul>
+
+<div class="box method" data-title="egy Ramsey-szám meghatározása két lépés">
+  <p>Az $R(s,t) = m$ egyenlőség két, logikailag teljesen különböző állításból áll:</p>
+  <ul>
+    <li><strong>felső becslés</strong>, $R(s,t) \le m$: a $K_m$ <em>minden</em> színezésében van piros $K_s$ vagy kék $K_t$ – ezt általános érveléssel bizonyítjuk;</li>
+    <li><strong>alsó becslés</strong>, $R(s,t) \gt m - 1$: a $K_{m-1}$-nek <em>van egy</em> színezése, amelyben nincs sem piros $K_s$, sem kék $K_t$ – ezt egyetlen konkrét konstrukcióval és annak teljes ellenőrzésével bizonyítjuk.</li>
+  </ul>
+</div>
+
+<div class="box thm" data-title="Ramsey-tétel két színre, Erdős–Szekeres-féle rekurzió">
+  <p>Minden $s, t \ge 2$ egészre létezik az $R(s,t)$ Ramsey-szám, és $s, t \ge 3$ esetén
+  $$R(s,t) \le R(s-1,t) + R(s,t-1).$$</p>
+</div>
+
+<p><strong>Hogyan jöhetünk rá?</strong> Ugyanazt csináljuk, mint a $K_6$-nál: kiválasztunk egy $v$ csúcsot, és szétválogatjuk a szomszédait aszerint, hogy piros vagy kék él köti őket $v$-hez. Ha a piros szomszédok között van egy piros $K_{s-1}$, akkor $v$-vel együtt ez piros $K_s$ – tehát a piros szomszédok halmazában „egy számmal kisebb” piros klikket kell csak keresnünk. Ehhez elég, ha a piros szomszédok legalább $R(s-1,t)$-en vannak. Ugyanígy a kék oldalon $R(s,t-1)$ szomszéd elég. A skatulya-elv megmondja, hány csúcs kell, hogy a kettő közül az egyik biztosan bekövetkezzen.</p>
+
+<figure class="svg">
+  <svg viewBox="0 0 360 225" role="img" aria-label="A v csúcs piros szomszédainak A halmaza és kék szomszédainak B halmaza">
+    <ellipse cx="235" cy="56" rx="105" ry="40" fill="var(--def-soft)" stroke="var(--fg-muted)" stroke-width="1.5"/>
+    <ellipse cx="235" cy="170" rx="105" ry="40" fill="var(--def-soft)" stroke="var(--fg-muted)" stroke-width="1.5"/>
+    <g stroke="var(--red)" stroke-width="2.5">
+      <line x1="40" y1="113" x2="160" y2="56"/><line x1="40" y1="113" x2="190" y2="34"/><line x1="40" y1="113" x2="180" y2="76"/>
+    </g>
+    <g stroke="var(--blue)" stroke-width="2.5" stroke-dasharray="6 4">
+      <line x1="40" y1="113" x2="160" y2="170"/><line x1="40" y1="113" x2="190" y2="148"/><line x1="40" y1="113" x2="180" y2="192"/>
+    </g>
+    <g fill="currentColor">
+      <circle cx="40" cy="113" r="5"/>
+      <circle cx="160" cy="56" r="4"/><circle cx="190" cy="34" r="4"/><circle cx="180" cy="76" r="4"/>
+      <circle cx="160" cy="170" r="4"/><circle cx="190" cy="148" r="4"/><circle cx="180" cy="192" r="4"/>
+    </g>
+    <text x="22" y="118" font-size="16" fill="currentColor" font-style="italic">v</text>
+    <text x="262" y="44" font-size="15" fill="currentColor" text-anchor="middle"><tspan font-style="italic">A</tspan>: piros</text>
+    <text x="262" y="64" font-size="15" fill="currentColor" text-anchor="middle">szomszédok</text>
+    <text x="262" y="158" font-size="15" fill="currentColor" text-anchor="middle"><tspan font-style="italic">B</tspan>: kék</text>
+    <text x="262" y="178" font-size="15" fill="currentColor" text-anchor="middle">szomszédok</text>
+  </svg>
+  <figcaption>A $v$ csúcs $n - 1$ szomszédja két részre esik: $A$ (piros éllel) és $B$ (kék éllel). Ha $|A| \ge R(s-1,t)$, akkor $A$-ban van piros $K_{s-1}$ (ez $v$-vel piros $K_s$) vagy kék $K_t$; ha $|B| \ge R(s,t-1)$, akkor $B$-ben van piros $K_s$ vagy kék $K_{t-1}$ (ez $v$-vel kék $K_t$).</figcaption>
+</figure>
+
+<div class="box proof">
+  <p>Az $s + t$ összeg szerinti indukcióval bizonyítunk; az állítás: <em>minden $s, t \ge 2$ párra létezik $R(s,t)$, és ha $s, t \ge 3$, teljesül a rekurzív egyenlőtlenség.</em> Ha $s = 2$ vagy $t = 2$, a létezést a triviális értékek adják ($R(2,t) = t$, $R(s,2) = s$). Legyen most $s, t \ge 3$, és tegyük fel, hogy kisebb összegű párokra az állítás igaz; így $a = R(s-1,t)$ és $c = R(s,t-1)$ létezik. Megmutatjuk, hogy $n = a + c$ csúcson minden színezés tartalmaz piros $K_s$-et vagy kék $K_t$-t; ebből a létezés és a becslés is következik.</p>
+  <p>Vegyünk a $K_n$-ben egy tetszőleges $v$ csúcsot, és legyen $A$ a $v$-vel piros, $B$ a $v$-vel kék éllel összekötött csúcsok halmaza. Ekkor $|A| + |B| = n - 1 = a + c - 1$. Nem lehet egyszerre $|A| \le a - 1$ és $|B| \le c - 1$, mert akkor $|A| + |B| \le a + c - 2$ volna. Tehát $|A| \ge a$ vagy $|B| \ge c$.</p>
+  <p><strong>1. eset: $|A| \ge a = R(s-1,t)$.</strong> Az $A$ csúcsai közötti élek színezésében (a felfelé öröklődés miatt) van piros $K_{s-1}$ vagy kék $K_t$. A kék $K_t$ maga a keresett részgráf. Ha pedig $Q \subseteq A$ egy piros $K_{s-1}$, akkor $Q \cup \{v\}$ piros $K_s$, mert $v$ minden $A$-beli csúccsal piros éllel van összekötve.</p>
+  <p><strong>2. eset: $|B| \ge c = R(s,t-1)$.</strong> Ugyanígy $B$-ben van piros $K_s$ – és készen vagyunk –, vagy kék $K_{t-1}$, amely $v$-vel kiegészítve kék $K_t$.</p>
+</div>
+
+<div class="box note" data-title="mire figyeljünk a bizonyításban?">
+  <p>A kulcs az „$n - 1$ szomszéd” pontos számolása: $a + c - 1$ szomszéd két osztályban azt garantálja, hogy az egyik osztály legalább $a$, illetve legalább $c$ elemű. Ha csak $a + c - 1$ csúcsunk volna, $a + c - 2$ szomszéddal ez nem következne. A szimmetrikus szerkezet – egy csúcs, két szomszédsági halmaz, és mindkettőben egy-egy „kisebb” Ramsey-feladat – a Ramsey-elmélet szinte minden bizonyításában visszatér.</p>
+</div>
+
+<div class="box cor" data-title="felső becslés binomiális együtthatóval">
+  <p>Minden $s, t \ge 2$ egészre
+  $$R(s,t) \le \binom{s+t-2}{s-1}.$$
+  Speciálisan $R(k,k) \le \binom{2k-2}{k-1} \lt 4^{k-1}$ minden $k \ge 2$ esetén.</p>
+</div>
+<div class="box proof">
+  <p>Ismét $s + t$ szerinti indukció. Ha $s = 2$, a jobb oldal $\binom{t}{1} = t = R(2,t)$; ha $t = 2$, akkor $\binom{s}{s-1} = s = R(s,2)$. Ha $s, t \ge 3$, akkor a tétel, az indukciós feltevés és a Pascal-háromszög összegzési szabálya szerint
+  $$\begin{aligned}
+  R(s,t) &\le R(s-1,t) + R(s,t-1)\\
+  &\le \binom{s+t-3}{s-2} + \binom{s+t-3}{s-1}\\
+  &= \binom{s+t-2}{s-1}.
+  \end{aligned}$$
+  A második állításhoz: $\binom{2k-2}{k-1}$ a Pascal-háromszög $(2k-2)$-edik sorának egyik tagja, a sor összege pedig $2^{2k-2} = 4^{k-1}$. Mivel $k \ge 2$ esetén a sorban más pozitív tag is van (például $\binom{2k-2}{0} = 1$), a becslés szigorú.</p>
+</div>
+
+<p>Mennyire jók ezek a becslések? Az alábbi táblázat a binomiális korlátot, a rekurziót a már ismert pontos értékekkel táplálva kapott korlátot és a ma ismert valódi értéket mutatja.</p>
+<table class="compact">
+  <tr><th>$(s, t)$</th><th>$\binom{s+t-2}{s-1}$</th><th>rekurzió</th><th>valódi érték</th></tr>
+  <tr><td>$(3, 3)$</td><td>$6$</td><td>$3 + 3 = 6$</td><td>$6$</td></tr>
+  <tr><td>$(3, 4)$</td><td>$10$</td><td>$4 + 6 = 10$</td><td>$9$</td></tr>
+  <tr><td>$(4, 4)$</td><td>$20$</td><td>$9 + 9 = 18$</td><td>$18$</td></tr>
+  <tr><td>$(3, 5)$</td><td>$15$</td><td>$5 + 9 = 14$</td><td>$14$</td></tr>
+  <tr><td>$(4, 5)$</td><td>$35$</td><td>$14 + 18 = 32$</td><td>$25$</td></tr>
+  <tr><td>$(5, 5)$</td><td>$70$</td><td>$25 + 25 = 50$</td><td>$43$ és $46$ között</td></tr>
+</table>
+<p>Az $R(3,4)$ esetében a rekurzió $10$-et ad, a valódi érték $9$. A különbséget egy egyszerű paritási érv magyarázza meg.</p>
+
+<h2>Paritási javítás és $R(3,4) = 9$</h2>
+
+<div class="box lemma" data-title="paritási javítás">
+  <p>Legyenek $s, t \ge 3$. Ha $a = R(s-1,t)$ és $c = R(s,t-1)$ mindketten párosak, akkor
+  $$R(s,t) \le a + c - 1.$$</p>
+</div>
+<div class="box proof">
+  <p>Legyen $n = a + c - 1$, és tegyük fel indirekt, hogy a $K_n$ egy színezésében nincs sem piros $K_s$, sem kék $K_t$. A tétel bizonyításának gondolatmenete szerint ekkor minden $v$ csúcsra a piros szomszédok $A$ halmazára $|A| \le a - 1$ (különben $A$-ban piros $K_{s-1}$ volna – ez $v$-vel együtt piros $K_s$ –, vagy kék $K_t$), és ugyanígy $|B| \le c - 1$. De $|A| + |B| = n - 1 = a + c - 2$, így mindkét egyenlőtlenségben egyenlőség áll: <em>minden</em> csúcs piros fokszáma pontosan $a - 1$.</p>
+  <p>Tekintsük a piros élek gráfját. Ebben mind az $n = a + c - 1$ csúcs foka $a - 1$, ami páratlan, a csúcsok száma pedig szintén páratlan (két páros szám összege mínusz $1$). Egy gráfban azonban a páratlan fokú csúcsok száma páros – ellentmondás.</p>
+</div>
+
+<div class="box thm" data-title="$R(3,4) = 9$">
+  <p>A $K_9$ éleinek minden piros–kék színezésében van piros háromszög vagy kék $K_4$; a $K_8$-nak van olyan színezése, amelyben egyik sincs.</p>
+</div>
+<div class="box proof">
+  <p><strong>Felső becslés.</strong> $R(2,4) = 4$ és $R(3,3) = 6$ mindketten párosak, így a paritási javítás szerint $R(3,4) \le 4 + 6 - 1 = 9$.</p>
+  <p>Érdemes ezt közvetlenül is végiggondolni, mert ez a gondolatmenet a versenyfeladatokban önállóan is előkerül. Ha egy $K_9$-ben nincs piros háromszög és kék $K_4$, akkor bármely $v$ csúcs piros szomszédai között nincs piros él (az $v$-vel piros háromszöget adna), tehát a piros szomszédok kék klikket alkotnak, így legfeljebb $3$-an vannak. A kék szomszédok között nincs kék háromszög (az $v$-vel kék $K_4$ volna) és piros háromszög sem, így $R(3,3) = 6$ miatt legfeljebb $5$-en vannak. Mivel $3 + 5 = 8$ éppen a $v$ fokszáma, minden csúcs piros foka pontosan $3$; a piros fokszámok összege $9 \cdot 3 = 27$ páratlan volna, holott az élek számának kétszerese.</p>
+  <p><strong>Alsó becslés.</strong> Számozzuk a $K_8$ csúcsait $0, 1, \ldots, 7$-tel, egy szabályos nyolcszög csúcsai mentén. Két csúcs <em>körbeli távolsága</em> az a $d \in \{1, 2, 3, 4\}$ szám, ahány lépésben a nyolcszög kerületén egyikből a másikba juthatunk (a rövidebb irányban). Az él legyen piros, ha $d = 1$ vagy $d = 4$, és kék, ha $d = 2$ vagy $d = 3$.</p>
+  <p><em>Nincs piros háromszög.</em> Legyen $x, y, z$ három csúcs, és tekintsük az $y - x$, $z - y$, $x - z$ különbségeket $8$-cal vett maradékként. Összegük $0$, tehát osztható $8$-cal. Ha mindhárom él piros, mindegyik különbség maradéka $1$, $7$ vagy $4$. Az összeg páros, ezért a páratlan maradékok ($1$ és $7$) száma páros: $0$ vagy $2$. Ha $0$, akkor az összeg maradéka $4 + 4 + 4 = 12$ maradéka, azaz $4$; ha $2$, akkor az összeg $4 + (\pm 1) + (\pm 1)$, vagyis $2$, $4$ vagy $6$ maradékú. Egyik sem $0$ – ellentmondás.</p>
+  <p><em>Nincs kék $K_4$.</em> Tegyük fel, hogy négy csúcs páronként kék éllel van összekötve, vagyis semelyik kettő körbeli távolsága nem $1$ és nem $4$. Járjuk körbe a nyolcszöget, és nézzük a négy csúcs közti négy „hézagot” (a szomszédos kiválasztott csúcsok közti lépések számát). Ezek összege $8$, és mindegyik legalább $2$ (a távolság nem $1$), tehát mind pontosan $2$: a négy csúcs $\{0, 2, 4, 6\}$ vagy $\{1, 3, 5, 7\}$. Ezekben azonban van két csúcs $4$ távolságra (például $0$ és $4$), amelyek között piros él fut – ellentmondás.</p>
+</div>
+<p>A színezés a fenti interaktív ábra $K_8$ kezdőállása: a piros élek a nyolcszög oldalai és a négy „hosszú” átló, a kék gráfban pedig vannak háromszögek (például $0, 2, 5$), de $K_4$ nincs.</p>
+
+<div class="box thm" data-title="$R(4,4) = 18$ és $R(3,5) = 14$ (kimondás)">
+  <p>$R(4,4) = 18$ és $R(3,5) = 14$.</p>
+</div>
+<p>A felső becslések a rekurzióból azonnal adódnak: $R(4,4) \le R(3,4) + R(4,3) = 18$ és $R(3,5) \le R(2,5) + R(3,4) = 5 + 9 = 14$. Az $R(4,4) \gt 17$ alsó becsléshez a $K_{17}$ egy szép, számelméleti színezése kell, ezt a 10. feladatban bizonyítjuk. ($R(4,4) = 18$ és $R(3,3,3) = 17$ – utóbbiról alább lesz szó – Robert Greenwood és Andrew Gleason 1955-ös eredménye.)</p>
+
+<div class="box history">
+  <p>A Ramsey-számokat elképesztően nehéz kiszámolni. A ma ismert nem triviális pontos kétszínű értékek: $R(3,3) = 6$, $R(3,4) = 9$, $R(3,5) = 14$, $R(3,6) = 18$, $R(3,7) = 23$, $R(3,8) = 28$, $R(3,9) = 36$, $R(4,4) = 18$, $R(4,5) = 25$. Már $R(5,5)$ sem ismert: csak annyit tudunk, hogy $43 \le R(5,5) \le 46$ (a felső korlátot Vigleik Angeltveit és Brendan McKay igazolta 2024-ben, nagy számítógépes munkával). Erdős Pál szerint ha egy földönkívüli hatalom megsemmisítéssel fenyegetne, hacsak meg nem mondjuk $R(5,5)$ értékét, akkor az összes számítógépet és matematikust erre kellene állítanunk; ha viszont $R(6,6)$-ot kérnék, inkább a földönkívüliek elpusztításával kellene próbálkoznunk.</p>
+  <p>Az $R(k,k) \lt 4^{k-1}$ becslésen csak 2023-ban sikerült először exponenciális mértékben javítani: Marcelo Campos, Simon Griffiths, Robert Morris és Julian Sahasrabudhe megmutatta, hogy egy $4$-nél kisebb alap is megfelel. Alulról Erdős 1947-es, híres módszere ad exponenciális becslést – ezt a <a href="7-valszam-01.html">valószínűségi módszerről szóló leckében</a> látjuk majd.</p>
+</div>
+
+<h2>Kidolgozott olimpiai példa: IMO 1992/3</h2>
+
+<div class="box example" data-title="IMO 1992/3">
+  <p><strong>Feladat.</strong> A térben adott $9$ pont, amelyek közül semelyik négy nincs egy síkban. Bármely két pontot szakasszal kötünk össze, és a $36$ szakasz közül néhányat pirosra vagy kékre festünk, a többit festetlenül hagyjuk. Határozzuk meg a legkisebb olyan $n$ értéket, amelyre igaz: ha pontosan $n$ szakaszt festünk be, akkor mindig van olyan háromszög, amelynek mindhárom oldala azonos színű.</p>
+  <p><strong>Válasz:</strong> $n = 33$.</p>
+  <p><strong>Hogyan jöhetünk rá?</strong> A térbeli helyzet csak díszlet: a feltétel arról gondoskodik, hogy minden ponthármas valódi háromszöget alkosson. Ami marad, az a $K_9$ egy <em>részleges</em> színezése. Ha kevés él festetlen, akkor kevés csúcs eltávolításával olyan teljes gráfhoz juthatunk, amelyben minden él be van festve – és ha ez legalább $6$ csúcsú, az $R(3,3) = 6$ tétel dönt. A konstrukcióhoz pedig a $K_5$ ötszöges színezéséből indulunk ki, és a csúcsait „megkettőzzük”.</p>
+  <p><strong>Az $n = 33$ elég.</strong> Ha $33$ szakasz be van festve, akkor $36 - 33 = 3$ festetlen. Minden festetlen szakasznak válasszuk ki az egyik végpontját, és hagyjuk el a kiválasztott pontokat (legfeljebb $3$ pontot). Legalább $6$ pont marad, és ezek között minden szakasz be van festve, hiszen minden festetlen szakasznak legalább egyik végpontját elhagytuk. A társaság-tétel szerint e legalább $6$ pont között van egyszínű háromszög.</p>
+  <p><strong>A $32$ nem elég.</strong> Osszuk a $9$ pontot öt csoportra: $V_1 = \{P_1\}$, $V_2 = \{P_2, P_3\}$, $V_3 = \{P_4, P_5\}$, $V_4 = \{P_6, P_7\}$, $V_5 = \{P_8, P_9\}$. A csoporton belüli $4$ szakasz legyen festetlen. Két különböző csoport közötti szakasz legyen piros, ha a csoportok sorszáma „szomszédos” az $1, 2, 3, 4, 5$ körön (azaz $V_1V_2$, $V_2V_3$, $V_3V_4$, $V_4V_5$, $V_5V_1$), és kék egyébként. Így pontosan $36 - 4 = 32$ szakaszt festettünk be.</p>
+  <p>Egy háromszög, amelynek minden oldala be van festve, három <em>különböző</em> csoportból veszi a csúcsait. Oldalainak színe megegyezik a három csoport sorszámát összekötő élek színével a $K_5$ ötszöges színezésében. Ott nincs egyszínű háromszög, tehát itt sincs.</p>
+</div>
+
+<figure class="svg small">
+  <svg viewBox="0 0 260 230" role="img" aria-label="Öt csoport egy ötszög csúcsaiban: egy egyelemű és négy kételemű csoport; a csoportok között piros és kék élek az ötszöges színezés szerint">
+    <g stroke="var(--blue)" stroke-width="7" stroke-dasharray="9 6" opacity="0.55">
+      <line x1="130" y1="35" x2="177" y2="180"/><line x1="177" y1="180" x2="54" y2="90"/>
+      <line x1="54" y1="90" x2="206" y2="90"/><line x1="206" y1="90" x2="83" y2="180"/>
+      <line x1="83" y1="180" x2="130" y2="35"/>
+    </g>
+    <polygon points="130,35 206,90 177,180 83,180 54,90" fill="none" stroke="var(--red)" stroke-width="7" opacity="0.6"/>
+    <g fill="var(--bg-elev)" stroke="var(--fg-muted)" stroke-width="1.5">
+      <circle cx="130" cy="35" r="15"/><circle cx="206" cy="90" r="24"/><circle cx="177" cy="180" r="24"/>
+      <circle cx="83" cy="180" r="24"/><circle cx="54" cy="90" r="24"/>
+    </g>
+    <g stroke="currentColor" stroke-width="1.5" stroke-dasharray="2 3">
+      <line x1="197" y1="81" x2="215" y2="99"/><line x1="168" y1="189" x2="186" y2="171"/>
+      <line x1="74" y1="171" x2="92" y2="189"/><line x1="45" y1="99" x2="63" y2="81"/>
+    </g>
+    <g fill="currentColor">
+      <circle cx="130" cy="35" r="4.5"/>
+      <circle cx="197" cy="81" r="4.5"/><circle cx="215" cy="99" r="4.5"/>
+      <circle cx="168" cy="189" r="4.5"/><circle cx="186" cy="171" r="4.5"/>
+      <circle cx="74" cy="171" r="4.5"/><circle cx="92" cy="189" r="4.5"/>
+      <circle cx="45" cy="99" r="4.5"/><circle cx="63" cy="81" r="4.5"/>
+    </g>
+    <g font-size="15" fill="currentColor" text-anchor="middle" font-style="italic">
+      <text x="130" y="14">V<tspan font-size="11" dy="3">1</tspan></text>
+      <text x="244" y="95">V<tspan font-size="11" dy="3">2</tspan></text>
+      <text x="215" y="220">V<tspan font-size="11" dy="3">3</tspan></text>
+      <text x="45" y="220">V<tspan font-size="11" dy="3">4</tspan></text>
+      <text x="16" y="95">V<tspan font-size="11" dy="3">5</tspan></text>
+    </g>
+  </svg>
+  <figcaption>Az IMO 1992/3 konstrukciója: a csoportok közötti összes szakasz a vastag sávok színét kapja (piros: szomszédos csoportok, kék szaggatott: nem szomszédosak), a csoporton belüli pontozott szakaszok festetlenek. Ez $32$ befestett szakasz egyszínű háromszög nélkül.</figcaption>
+</figure>
+
+<div class="box method" data-title="hogyan írd le teljes pontszámért?">
+  <ul>
+    <li><strong>Két rész, két címmel.</strong> A „legkisebb $n$” típusú feladatban külön bizonyítsd, hogy $n$ elég, és hogy $n - 1$ nem elég. A konstrukció nélküli megoldás a pontoknak legfeljebb a felét éri.</li>
+    <li><strong>A konstrukciót teljesen ellenőrizd.</strong> Ne csak megadd a színezést – írd le, miért nincs benne tiltott részgráf, és számold meg, valóban annyi élt festettél-e be, amennyit állítasz.</li>
+    <li><strong>A „feltehetjük” mindig indokolt legyen.</strong> „A színek szimmetriája miatt feltehetjük, hogy piros” – ez rendben van, ha a feladat állítása valóban szimmetrikus a színekben. Az $R(3,4)$-nél például <em>nem</em> az: ott a két szín szerepe különböző.</li>
+    <li><strong>A skatulya-elvnél mondd ki a számokat.</strong> „Az $5$ él közül legalább $\lceil 5/2 \rceil = 3$ azonos színű” – így a javító nem kételkedik az elemi lépésben sem.</li>
+  </ul>
+</div>
+
+<h2>Több szín</h2>
+
+<div class="box def" data-title="többszínű Ramsey-szám">
+  <p>Legyenek $s_1, \ldots, s_k \ge 2$ egészek. Az $R(s_1, s_2, \ldots, s_k)$ az a legkisebb $n$, amelyre a $K_n$ éleinek <em>minden</em> $k$-színezésében van olyan $i$, hogy az $i$-edik színben van egyszínű $K_{s_i}$. Röviden: $R_k(3) = R(3, 3, \ldots, 3)$ ($k$ darab $3$-as), azaz a legkisebb $n$, amelyre $K_n$ minden $k$-színezésében van egyszínű háromszög.</p>
+</div>
+<p>Világos, hogy $R_1(3) = 3$ (egy színnel a $K_3$ maga egyszínű háromszög, a $K_2$-ben nincs háromszög), és $R_2(3) = R(3,3) = 6$.</p>
+
+<div class="box thm" data-title="$R(3,3,3) \le 17$">
+  <p>A $K_{17}$ éleinek bármely háromszínezésében van egyszínű háromszög.</p>
+</div>
+<div class="box proof">
+  <p>Legyen $v$ egy csúcs. Belőle $16$ él indul három színben; ha mindegyik színből legfeljebb $5$ volna, összesen legfeljebb $15$ él volna. Tehát van egy szín, mondjuk a piros, amelyből legalább $6$ él indul; legyen $A$ e piros élek másik végpontjainak halmaza, $|A| \ge 6$.</p>
+  <p>Ha az $A$ két csúcsa között piros él fut, az $v$-vel piros háromszöget alkot. Ha nincs ilyen, akkor az $A$ csúcsai közötti összes él a maradék két szín valamelyikét kapja: ez egy legalább $6$ csúcsú teljes gráf kétszínezése, amelyben $R(3,3) = 6$ miatt van egyszínű háromszög.</p>
+</div>
+
+<p>Ugyanez a gondolatmenet minden $k$-ra működik: ha $v$-ből $n - 1 \ge k\bigl(R_{k-1}(3) - 1\bigr) + 1$ él indul, akkor valamelyik színből legalább $R_{k-1}(3)$ darab, és a végpontjaik között vagy van ilyen színű él (háromszög $v$-vel), vagy csak $k - 1$ szín szerepel.</p>
+
+<div class="box cor" data-title="rekurzió háromszögekre">
+  <p>Minden $k \ge 2$ esetén
+  $$R_k(3) \le k\bigl(R_{k-1}(3) - 1\bigr) + 2.$$
+  Ebből $R_3(3) \le 17$, $R_4(3) \le 66$, $R_5(3) \le 327$, $R_6(3) \le 1958$.</p>
+</div>
+
+<p>Általában az egyik szín kiemelése helyett két színt <em>összevonhatunk</em> – ezzel bármilyen paraméterekre bizonyítható a létezés.</p>
+
+<div class="box thm" data-title="többszínű Ramsey-tétel">
+  <p>Bármely $k \ge 2$ és $s_1, \ldots, s_k \ge 2$ esetén létezik $R(s_1, \ldots, s_k)$, és $k \ge 3$ esetén
+  $$\begin{aligned}&R(s_1, \ldots, s_k) \le{}\\ &\quad R\bigl(s_1, \ldots, s_{k-2},\, R(s_{k-1}, s_k)\bigr).\end{aligned}$$</p>
+</div>
+<div class="box proof">
+  <p>A színek $k$ száma szerinti indukció; $k = 2$ esetén ez a kétszínű Ramsey-tétel. Legyen $k \ge 3$, és tegyük fel, hogy $k - 1$ színre az állítás igaz. Legyen $m = R(s_{k-1}, s_k)$ és $n = R(s_1, \ldots, s_{k-2}, m)$; ez az indukciós feltevés szerint létezik.</p>
+  <p>Vegyük a $K_n$ egy tetszőleges $k$-színezését, és „ne különböztessük meg” a $(k-1)$-edik és a $k$-adik színt: mindkettőt nevezzük lilának. Ez egy $(k-1)$-színezés, így $n$ választása miatt valamelyik $i \le k - 2$ színben van egyszínű $K_{s_i}$ – és készen vagyunk –, vagy van egy lila $K_m$. Ennek élei az eredeti színezésben csak a $(k-1)$-edik és a $k$-adik színt kapják, és $m = R(s_{k-1}, s_k)$ miatt van köztük $(k-1)$-edik színű $K_{s_{k-1}}$ vagy $k$-adik színű $K_{s_k}$.</p>
+</div>
+
+<div class="box warn" data-title="az általános tétel nem mindig a legjobb eszköz">
+  <p>A színösszevonás $R(3,3,3) \le R(3, R(3,3)) = R(3,6)$ korlátot ad; ez még a pontos $R(3,6) = 18$ értékkel számolva is csak $18$ (a leckében levezethető becslésekkel – lásd a 2. feladatot – pedig még több), vagyis rosszabb, mint a csúcsból kiinduló közvetlen érvelés $17$-e. Konkrét kis esetekben mindig a csúcs szomszédságával induló számolást próbáld először. A $17$ egyébként pontos: $R(3,3,3) = 17$, a $K_{16}$-nak van egyszínű háromszög nélküli háromszínezése (ennek megadása a $16$ elemű véges test szerkezetét használja, ezért itt nem tárgyaljuk).</p>
+</div>
+
+<h2>Schur tétele: egyszínű megoldás az $x + y = z$ egyenletre</h2>
+<p>Most a pozitív egészeket színezzük. Színezzük ki az $1, 2, 3, 4$ számokat két színnel úgy, hogy egyik színosztályban se legyen három (nem feltétlenül különböző) szám, amelyekre $x + y = z$: például $\{1, 4\}$ piros, $\{2, 3\}$ kék. Ellenőrizzük: $1 + 1 = 2$ és $4$-hez csak $1 + 3$ vagy $2 + 2$ vezet, egyik sem piros pár; a kékben $2 + 2 = 4$ és $2 + 3 = 5$, egyik sem kék. Az $1, 2, 3, 4, 5$ számokkal ez már nem sikerül (6. feladat). Issai Schur 1916-ban bebizonyította, hogy ez semmilyen színszámra nem véletlen.</p>
+
+<div class="box def" data-title="összegmentes halmaz">
+  <p>A pozitív egészek egy $A$ halmaza <strong>összegmentes</strong>, ha nincsenek olyan $x, y, z \in A$ (nem feltétlenül különböző) elemek, amelyekre $x + y = z$. Egy színezésben az $x + y = z$ egyenlet <strong>egyszínű megoldása</strong> olyan $x, y, z$, amelyek ugyanolyan színűek; ez éppen azt jelenti, hogy a színosztály nem összegmentes.</p>
+</div>
+
+<div class="box thm" data-title="Schur-tétel">
+  <p>Legyen $k \ge 1$ és $N = R_k(3) - 1$. Az $\{1, 2, \ldots, N\}$ halmaz bármely $k$-színezésében van az $x + y = z$ egyenletnek egyszínű megoldása. Más szóval: $\{1, \ldots, N\}$ nem bontható fel $k$ összegmentes halmazra.</p>
+</div>
+
+<p><strong>Hogyan jöhetünk rá?</strong> Az $x + y = z$ egyenletet „háromszögként” kell látnunk. Ha $i \lt j \lt l$ egészek, akkor a három különbségük, $j - i$, $l - j$ és $l - i$ <em>automatikusan</em> megoldása az egyenletnek: $(j - i) + (l - j) = l - i$. Ha tehát egy gráf csúcsai egészek, és az $ij$ él a $|i - j|$ szám színét kapja, akkor minden egyszínű háromszög egyszínű megoldást ad.</p>
+
+<figure class="svg small">
+  <svg viewBox="0 0 320 165" role="img" aria-label="Az i, j, l pontok a számegyenesen; a köztük lévő különbségek x = j − i, y = l − j, z = l − i">
+    <line x1="40" y1="80" x2="280" y2="80" stroke="var(--fg-muted)" stroke-width="1.5"/>
+    <g fill="none" stroke="var(--green)" stroke-width="2.5">
+      <path d="M 40 80 Q 95 140 150 80"/>
+      <path d="M 150 80 Q 215 140 280 80"/>
+      <path d="M 40 80 Q 160 -20 280 80"/>
+    </g>
+    <g fill="currentColor"><circle cx="40" cy="80" r="5"/><circle cx="150" cy="80" r="5"/><circle cx="280" cy="80" r="5"/></g>
+    <g font-size="16" fill="currentColor" font-style="italic" text-anchor="middle">
+      <text x="24" y="85">i</text><text x="150" y="68">j</text><text x="296" y="85">l</text>
+    </g>
+    <g font-size="14" fill="currentColor" text-anchor="middle">
+      <text x="95" y="132"><tspan font-style="italic">x</tspan> = <tspan font-style="italic">j</tspan> − <tspan font-style="italic">i</tspan></text>
+      <text x="215" y="132"><tspan font-style="italic">y</tspan> = <tspan font-style="italic">l</tspan> − <tspan font-style="italic">j</tspan></text>
+      <text x="160" y="20"><tspan font-style="italic">z</tspan> = <tspan font-style="italic">l</tspan> − <tspan font-style="italic">i</tspan></text>
+    </g>
+  </svg>
+  <figcaption>Egy háromszög csúcsai a számegyenesen: a három él „hossza” mindig megoldása az $x + y = z$ egyenletnek.</figcaption>
+</figure>
+
+<div class="box proof">
+  <p>Vegyük az $\{1, \ldots, N\}$ egy $k$-színezését, és készítsünk egy teljes gráfot az $1, 2, \ldots, N + 1$ csúcsokon (ez $N + 1 = R_k(3)$ csúcs). Az $\{i, j\}$ él színe legyen a $|i - j|$ szám színe; ez jó definíció, mert $1 \le |i - j| \le N$.</p>
+  <p>Mivel a csúcsok száma $R_k(3)$, van egyszínű háromszög; legyenek a csúcsai $i \lt j \lt l$. Legyen $x = j - i$, $y = l - j$, $z = l - i$. Ezek az $ij$, $jl$, $il$ élek színét kapták, tehát egyszínűek, mindhárom $1$ és $N$ közé esik, és $x + y = z$.</p>
+</div>
+
+<div class="box note" data-title="Schur-számok">
+  <p>Jelölje $S(k)$ a legnagyobb $n$-et, amelyre $\{1, \ldots, n\}$ felbontható $k$ összegmentes halmazra (ez a <strong>Schur-szám</strong>). A tétel szerint $S(k) \le R_k(3) - 2$. Ez $k = 2$-re pontos: $S(2) = 4 = 6 - 2$. Három színre a becslés $15$, a valódi érték $S(3) = 13$, például
+  $$\begin{gathered}\{1, 4, 10, 13\},\quad \{2, 3, 11, 12\},\\ \{5, 6, 7, 8, 9\}.\end{gathered}$$
+  Ismert még $S(4) = 44$, és $S(5) = 160$ (ez utóbbit 2017-ben, hatalmas számítógépes bizonyítással igazolták).</p>
+</div>
+
+<p>Az alábbi ábrán te színezheted a számokat. Kattints (koppints) egy számra a színe váltásához; a csúszkákkal a számok mennyiségét ($n$) és a színek számát ($k$) állíthatod. Az ábra mindig megkeres és bekeretez egy egyszínű megoldást, ha van. Próbáld meg $n = 14$-re, $k = 3$-ra összegmentesen kiszínezni – nem fog sikerülni.</p>
+
+<figure class="geo" data-bbox="0.25,4.35,8.75,-0.8" data-hint="Kattints (koppints) egy számra a színe váltásához! A csúszkák a számok és a színek számát állítják.">
+  <script type="text/geo">
+    const narrow = b.canvasWidth < 450, fs = narrow ? 13 : 15;
+    const T = {fixed: true, highlight: false};
+    const pal = [C.red, C.blue, C.green];
+    const col = Array(17).fill(0);
+    const set13 = () => {
+      [1, 4, 10, 13].forEach((x) => { col[x] = 0; });
+      [2, 3, 11, 12].forEach((x) => { col[x] = 1; });
+      [5, 6, 7, 8, 9].forEach((x) => { col[x] = 2; });
+      col[14] = 0; col[15] = 1; col[16] = 2;
+    };
+    set13();
+    const sN = b.create('slider', [[0.9, 0.95], [5.4, 0.95], [1, 13, 16]], {name: 'n', snapWidth: 1, precision: 0, withLabel: false});
+    const sK = b.create('slider', [[0.9, 0.35], [5.4, 0.35], [1, 3, 3]], {name: 'k', snapWidth: 1, precision: 0, withLabel: false});
+    const N = () => Math.round(sN.Value()), K = () => Math.round(sK.Value());
+    b.create('text', [5.85, 0.95, () => 'n = ' + N() + ' (számok)'], Object.assign({fontSize: fs, anchorY: 'middle', strokeColor: C.fg}, T));
+    b.create('text', [5.85, 0.35, () => 'k = ' + K() + ' (színek)'], Object.assign({fontSize: fs, anchorY: 'middle', strokeColor: C.fg}, T));
+    const cx = (i) => ((i - 1) % 8) + 1, cy = (i) => (i <= 8 ? 3.65 : 2.65);
+    const cc = (i) => col[i] % K();
+    const find = () => {
+      const n = N();
+      for (let z = 2; z <= n; z++) for (let x = 1; 2 * x <= z; x++) {
+        const y = z - x;
+        if (cc(x) === cc(y) && cc(y) === cc(z)) return [x, y, z];
+      }
+      return null;
+    };
+    let sol = null;
+    const sz = narrow ? 11 : 15;
+    for (let i = 1; i <= 16; i++) {
+      b.create('point', [cx(i), cy(i)], Object.assign({name: '', withLabel: false, size: sz, face: 'o', showInfobox: false,
+        strokeWidth: 2, fillOpacity: 0.22,
+        strokeColor: () => pal[cc(i)], fillColor: () => pal[cc(i)], visible: () => i <= N()}, T));
+      b.create('text', [cx(i), cy(i), String(i)], Object.assign({fontSize: fs, anchorX: 'middle', anchorY: 'middle',
+        strokeColor: C.fg, visible: () => i <= N(), cssStyle: 'font-weight:700'}, T));
+    }
+    const rings = [0, 1, 2].map((q) => b.create('point', [() => (sol ? cx(sol[q]) : -5), () => (sol ? cy(sol[q]) : -5)],
+      Object.assign({name: '', withLabel: false, size: sz + 5, face: 'o', fillOpacity: 0, strokeColor: C.fg, strokeWidth: 2.5, showInfobox: false}, T)));
+    b.on('update', () => { sol = find(); });
+    sol = find();
+    b.create('text', [0.45, 1.65, () => (sol ? 'egyszínű megoldás: ' + sol[0] + ' + ' + sol[1] + ' = ' + sol[2]
+      : (narrow ? 'nincs egyszínű megoldás' : 'nincs egyszínű megoldás – minden színosztály összegmentes'))],
+      Object.assign({fontSize: fs, anchorY: 'middle', strokeColor: () => (sol ? pal[cc(sol[0])] : C.fg)}, T));
+    b.on('down', (evt) => {
+      const c = b.getUsrCoordsOfMouse(evt);
+      if (c[1] < 2.1) return;
+      for (let i = 1; i <= N(); i++) {
+        if (Math.hypot(c[0] - cx(i), c[1] - cy(i)) < 0.42) { col[i] = (cc(i) + 1) % K(); b.update(); return; }
+      }
+    });
+    const btn = (x, label, fn) => {
+      const e = b.create('button', [x, -0.35, label, fn], {fixed: true, fontSize: fs, anchorX: 'middle', anchorY: 'middle'});
+      e.rendNodeButton.className = 'btn';
+      return e;
+    };
+    btn(1.75, '2 szín, n = 4', () => { col[1] = 0; col[4] = 0; col[2] = 1; col[3] = 1; sN.setValue(4); sK.setValue(2); b.update(); });
+    btn(4.5, '3 szín, n = 13', () => { set13(); sN.setValue(13); sK.setValue(3); b.update(); });
+    btn(7.25, 'Véletlen', () => { for (let i = 1; i <= 16; i++) col[i] = Math.floor(Math.random() * K()); b.update(); });
+  </script>
+  <figcaption>Az $1, 2, \ldots, n$ számok színezése $k$ színnel. A kezdőállás a fenti összegmentes háromszínezés $n = 13$-ra. Ha a csúszkával $n$-et $14$-re növeled, a $14$ bármelyik színt kapja, keletkezik egyszínű megoldás – és ez nem csak ennél a színezésnél van így, hiszen $S(3) = 13$.</figcaption>
+</figure>
+
+<div class="box example" data-title="IMO 1978/6">
+  <p><strong>Feladat.</strong> Egy nemzetközi társaságnak hat ország polgáraiból álló $1978$ tagja van; a tagokat $1$-től $1978$-ig megszámozták. Bizonyítsuk be, hogy van olyan tag, akinek a sorszáma egyenlő két honfitársa sorszámának összegével, vagy egy honfitársa sorszámának kétszeresével.</p>
+  <p><strong>Megoldás.</strong> Színezzük a sorszámokat az országok szerint hat színnel; az állítás éppen az, hogy az $x + y = z$ egyenletnek van egyszínű megoldása az $\{1, \ldots, 1978\}$ halmazban (az $x = y$ eset a „kétszeres”). Schur tétele szerint ehhez elég, ha $1978 \ge R_6(3) - 1$.</p>
+  <p>A rekurzió szerint $R_1(3) = 3$-ból kiindulva
+  $$\begin{aligned}
+  R_2(3) &\le 2\cdot 2 + 2 = 6,\\
+  R_3(3) &\le 3\cdot 5 + 2 = 17,\\
+  R_4(3) &\le 4\cdot 16 + 2 = 66,\\
+  R_5(3) &\le 5\cdot 65 + 2 = 327,\\
+  R_6(3) &\le 6\cdot 326 + 2 = 1958.
+  \end{aligned}$$
+  Tehát már az $1, \ldots, 1957$ sorszámok között van egyszínű megoldás, $1978$ tag esetén pedig annál inkább.</p>
+  <p><strong>Teljes pontszámért.</strong> Ha a Ramsey-, illetve a Schur-tételt nem akarod „kész tételként” idézni, a versenydolgozatban érdemes a bizonyítást a konkrét helyzetre leírni: a $K_{1958}$ csúcsai a $0, 1, \ldots, 1957$ számok, az $\{i, j\}$ él színe a $|i - j|$ sorszámú tag országa, és a rekurziót egy csúcsból induló élek skatulya-elvével, hat lépésben levezetni. Különösen figyelj arra, hogy a számolásban $R_k(3) - 1$ (az élek száma egy csúcsnál), és nem $R_k(3)$ szerepel.</p>
+</div>
+
+<details class="more"><summary>Kitekintés: miért foglalkozott Schur ezzel? A Fermat-sejtés maradékokkal</summary>
+  <p>Schur eredeti célja egy számelméleti tétel volt: minden $m \ge 1$ esetén elég nagy $p$ prímre az
+  $$x^m + y^m \equiv z^m \pmod{p}$$
+  kongruenciának van olyan megoldása, amelyben $x, y, z$ egyike sem osztható $p$-vel. A nagy Fermat-tétel tehát nem bizonyítható pusztán egyetlen prímmel vett maradékok vizsgálatával. A bizonyításhoz az $1, \ldots, p - 1$ maradékokat aszerint színezzük, hogy az „$m$-edik hatványok” melyik osztályába esnek (legfeljebb $m$ ilyen osztály van), és az egyszínű $a + b = c$ megoldást egy alkalmas maradékkal végigosztjuk. Ehhez a prímmel vett maradékok osztásának (a multiplikatív inverznek) ismerete kell, amely egy későbbi számelméleti anyag.</p>
+</details>
+
+<h2>Erdős–Szekeres és Ramsey</h2>
+<p>A <a href="../6/6-kombinatorika-03.html">skatulya-elves leckében</a> bebizonyítottuk az Erdős–Szekeres-tételt: bármely $rs + 1$ különböző valós számból álló sorozatnak van $r + 1$ hosszú szigorúan növekvő vagy $s + 1$ hosszú szigorúan csökkenő részsorozata. Ez is „elkerülhetetlen rend” – és valóban, a Ramsey-tételből is levezethető.</p>
+
+<div class="box example" data-title="Erdős–Szekeres a Ramsey-tételből">
+  <p>Legyen $a_1, a_2, \ldots, a_n$ különböző valós számok sorozata, ahol $n = R(r+1, s+1)$. Az $\{i, j\}$ indexpárt ($i \lt j$) színezzük pirosra, ha $a_i \lt a_j$, és kékre, ha $a_i \gt a_j$. A Ramsey-tétel szerint van $r + 1$ index, $i_1 \lt i_2 \lt \ldots \lt i_{r+1}$, amelyek között minden pár piros, vagy $s + 1$ index, amelyek között minden pár kék. Az első esetben speciálisan a szomszédos indexek párjai is pirosak, azaz $a_{i_1} \lt a_{i_2} \lt \ldots \lt a_{i_{r+1}}$: ez egy $r + 1$ hosszú növekvő részsorozat. A második esetben ugyanígy $s + 1$ hosszú csökkenő részsorozatot kapunk.</p>
+  <p><strong>Mit nyertünk, és mit vesztettünk?</strong> Ez a bizonyítás $R(r+1, s+1) \le \binom{r+s}{r}$ tagot használ, az Erdős–Szekeres-tétel viszont csak $rs + 1$-et. Például $r = s = 3$ esetén a Ramsey-út $R(4,4) = 18$ tagot igényel (a binomiális becsléssel $\binom{6}{3} = 20$-at), az Erdős–Szekeres-tétel csak $10$-et. Már $r = s = 2$-nél is látszik a különbség: $5$ tag elég ($2 \cdot 2 + 1 = 5$), pedig a $K_5$-nek van egyszínű háromszög nélküli színezése. Az ötszöges színezés tehát <em>nem</em> állhat elő sorozatból!</p>
+</div>
+
+<div class="box note" data-title="a különbség oka: tranzitív színezés">
+  <p>A sorozatból kapott színezés különleges: <strong>tranzitív</strong>, azaz ha $i \lt j \lt l$, és $\{i, j\}$, $\{j, l\}$ is piros, akkor $\{i, l\}$ is piros ($a_i \lt a_j \lt a_l$), és ugyanez igaz a kékre. Az Erdős–Szekeres-tétel második, $(I_j;\,D_j)$ címkés bizonyítása szó szerint működik <em>minden</em> tranzitív színezésre: $I_j$ legyen a $j$-re végződő leghosszabb piros „lánc” hossza (egy $i_1 \lt i_2 \lt \ldots \lt i_m = j$ indexsorozat, amelyben minden $\{i_q, i_{q+1}\}$ pár piros), $D_j$ ugyanez kékkel; tranzitivitás miatt egy lánc minden párja egyszínű, vagyis a lánc egyszínű klikk. Ezért $5$ csúcson egy tranzitív színezésben mindig van egyszínű háromszög – az ötszöges színezés tehát a csúcsok <em>semmilyen</em> sorrendjében sem tranzitív. Tranzitív színezésben egy egyszínű klikk megtalálásához elég egy egyszínű, növekvő indexű <em>út</em> (az egymást követő kiválasztott indexek párjai egyszínűek) – ezt használja ki az Erdős–Szekeres-bizonyítás címkézése, és ettől lesz a korlát $rs + 1$, nem pedig exponenciális.</p>
+</div>
+
+<div class="box history">
+  <p>Erdős Pál és Szekeres György 1935-ös, egy geometriai kérdésből (Klein Eszter kérdéséből) kiinduló cikkében <em>mindkét</em> eredmény szerepel: a monoton részsorozatokról szóló tétel és a Ramsey-tétel újrafelfedezése az $R(s,t) \le \binom{s+t-2}{s-1}$ becsléssel együtt. Szekeres akkor még nem ismerte Ramsey munkáját; a rekurziót önállóan találta meg. Ez a cikk indította el a Ramsey-elméletet mint a kombinatorika önálló ágát.</p>
+</div>
+
+<details class="more"><summary>Kitekintés: a végtelen Ramsey-tétel</summary>
+  <div class="box thm" data-title="végtelen Ramsey-tétel">
+    <p>Ha a pozitív egészek összes kételemű részhalmazát (a „végtelen teljes gráf” éleit) véges sok színnel színezzük, akkor van a pozitív egészeknek egy olyan végtelen $H$ részhalmaza, amelynek bármely két eleme közötti él ugyanolyan színű.</p>
+  </div>
+  <div class="box proof">
+    <p>A <a href="../6/6-kombinatorika-03.html">végtelen skatulya-elvet</a> használjuk: ha végtelen sok tárgyat véges sok skatulyába teszünk, valamelyikbe végtelen sok kerül.</p>
+    <p>Legyen $X_0$ a pozitív egészek halmaza, $v_1$ a legkisebb eleme. A $v_1$-ből az $X_0 \setminus \{v_1\}$ elemeihez futó végtelen sok él véges sok színt kap, így van egy $c_1$ szín és egy végtelen $X_1 \subseteq X_0 \setminus \{v_1\}$ halmaz, hogy $v_1$-ből minden $X_1$-beli elemhez $c_1$ színű él fut. Legyen $v_2$ az $X_1$ legkisebb eleme, és ismételjük meg az eljárást $X_1$-ben: kapunk egy $c_2$ színt és egy végtelen $X_2 \subseteq X_1 \setminus \{v_2\}$ halmazt, és így tovább.</p>
+    <p>Az így kapott $v_1, v_2, v_3, \ldots$ sorozatra igaz: ha $i \lt j$, akkor $v_j \in X_i$, ezért a $v_iv_j$ él színe $c_i$ – csak a <em>kisebb</em> indextől függ. A $c_1, c_2, \ldots$ végtelen sorozat véges sok értéket vesz fel, így (ismét a végtelen skatulya-elvvel) valamelyik $c$ szín végtelen sok indexnél előfordul. Az ilyen indexű $v_i$ csúcsok $H$ halmaza végtelen, és bármely két elemét $c$ színű él köti össze.</p>
+  </div>
+  <p><strong>Következmény.</strong> Minden különböző tagú végtelen valós sorozatnak van végtelen szigorúan monoton részsorozata: az előző szakasz színezését (piros, ha $a_i \lt a_j$) a végtelen tételre alkalmazva egy végtelen egyszínű $H$ halmazt kapunk, amelynek indexei mentén a sorozat növekvő vagy csökkenő.</p>
+  <p>A tételnek van hipergráf-változata is (ez volt Ramsey eredeti tétele): ha a pozitív egészek összes $m$ elemű részhalmazát véges sok színnel színezzük, van végtelen $H$, amelynek összes $m$ elemű részhalmaza egyszínű; és a véges változat is igaz $m$ elemű részhalmazokra. A végtelen tételből a véges változat egy úgynevezett kompaktsági érveléssel is levezethető – ebből azonban nem kapunk számszerű becslést.</p>
+</details>
+
+<h2>Gyakori hibák</h2>
+<div class="box warn" data-title="„minden színezés” kontra „van színezés”">
+  <p>Az $R(s,t) \le n$ állítás <em>minden</em> színezésről szól, az $R(s,t) \gt n$ állítás egyetlen jó konstrukcióról. Gyakori hiba, hogy valaki néhány próbálgatott színezés alapján „belátja” a felső becslést, vagy egy konstrukciót megad, de nem ellenőrzi, hogy valóban nincs benne tiltott részgráf.</p>
+</div>
+<div class="box warn" data-title="eggyel elcsúszott skatulyák">
+  <p>A rekurzió bizonyításában $n - 1$ szomszéd van, nem $n$. Az „$a + c - 1$ tárgy két skatulyában: az egyikben legalább $a$, vagy a másikban legalább $c$” pontosan ott használható, ahol a számok stimmelnek. Ugyanígy Schur tételénél $R_k(3)$ <em>csúcs</em> kell, és ehhez csak $R_k(3) - 1$ <em>szám</em> (a különbségek $1$ és $N$ között vannak).</p>
+</div>
+<div class="box warn" data-title="jogtalan szimmetria">
+  <p>Az $R(s,s)$ típusú állításokban a két szín szerepe felcserélhető, az $R(3,4)$-ben nem. „Feltehetjük, hogy a $v$-ből induló élek közül legalább $4$ piros” – ez $R(3,4)$-nél hibás; ott mindkét esetet (sok piros szomszéd vagy sok kék szomszéd) külön kell kezelni, és más-más okból.</p>
+</div>
+<div class="box warn" data-title="a különbségek és a számok összekeverése">
+  <p>Schur tételének bizonyításában a <em>számokat</em> színezzük, a gráf éleinek színét pedig a végpontok <em>különbsége</em> adja. A csúcsoknak (az $1, \ldots, N + 1$ számoknak mint csúcsoknak) nincs színük. Ha valaki a csúcsokat színezi, a bizonyítás nem működik. Arra is figyelj, hogy Schur tétele $x = y$-t megenged; ha különböző $x \ne y$ kell, az erősebb állítás (11. feladat).</p>
+</div>
+<div class="box warn" data-title="a Ramsey-tétel nem mindig a legjobb">
+  <p>A Ramsey-tétel szinte mindenre ad <em>valamilyen</em> korlátot, de ha a feladat éles értéket kér, a színezés speciális szerkezetét ki kell használni (tranzitivitás az Erdős–Szekeres-tételnél, paritás az $R(3,4)$-nél, a csúcs szomszédsága $R(3,3,3)$-nál).</p>
+</div>
+
+<h2>Feladatok</h2>
+
+<div class="exercise" data-difficulty="1" data-tag="IMO 1964/4">
+  <p>Tizenhét tudós mindegyike levelez az összes többivel. Leveleikben összesen három témáról írnak, és bármely két tudós egymással pontosan egy témáról levelez. Bizonyítsd be, hogy van három tudós, akik egymással mind ugyanarról a témáról leveleznek!</p>
+  <p>(Ez a fenti $R(3,3,3) \le 17$ tétel, szöveges köntösben. Írd le a bizonyítást önállóan, a versenydolgozatban elvárt teljességgel: semmilyen tételre – a társaság-tételre sem – ne hivatkozz, minden lépést a tudósok nyelvén indokolj.)</p>
+  <details class="hint"><p>Rögzíts egy tudóst. Legalább hány társával levelez ugyanarról a témáról?</p></details>
+  <details class="solution">
+    <p>A tudósok legyenek egy $K_{17}$ csúcsai, és minden élt színezzünk a két tudós levelezésének témája szerint (három szín). Azt kell bizonyítanunk, hogy van egyszínű háromszög.</p>
+    <p>Legyen $T$ egy tudós. Ő $16$ társával levelez; ha mindhárom témáról legfeljebb $5$ társával írna, legfeljebb $15$ társa volna. Tehát van egy téma, mondjuk az első, amelyről legalább $6$ társával levelez; legyen ezeknek a halmaza $A$.</p>
+    <p>Ha az $A$-beli tudósok közül kettő az első témáról levelez, ők $T$-vel együtt jó hármast alkotnak. Ha nem, akkor az $A$-beli tudósok páronként a második vagy a harmadik témáról leveleznek; ez legalább $6$ tudós két „színnel”. Vegyünk közülük egy $U$ tudóst: legalább $5$ $A$-beli társa van, közülük legalább $3$-mal ugyanarról a témáról, mondjuk a másodikról levelez. Ha e három közül kettő a második témáról ír egymásnak, $U$-val együtt jó hármast kapunk; ha nem, akkor mindhárman egymás között a harmadik témáról leveleznek, és ők alkotják a jó hármast.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="1">
+  <p>A rekurzív becslés és az $R(2,6) = 6$, $R(3,5) = 14$ értékek alapján legfeljebb mennyi lehet $R(3,6)$? Javít-e ezen a paritási segédtétel?</p>
+  <div class="check" data-answer="19" data-label="$R(3,6) \le$"></div>
+  <details class="solution">
+    <p>A rekurzió szerint $R(3,6) \le R(2,6) + R(3,5) = 6 + 14 = 20$. Itt mindkét összeadandó páros, így a paritási segédtétel ($s = 3$, $t = 6$) eggyel jobb korlátot ad: $R(3,6) \le 6 + 14 - 1 = 19$.</p>
+    <p>Valójában $R(3,6) = 18$, tehát a becslés már nem pontos. (Összehasonlításképpen: a binomiális becslés $\binom{7}{2} = 21$-et ad.)</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="1" data-tag="konstrukció">
+  <p>Bizonyítsd be, hogy minden $s, t \ge 2$ esetén $R(s,t) \ge (s-1)(t-1) + 1$! Milyen alsó becslést ad ez $R(4,4)$-re?</p>
+  <div class="check" data-answer="10" data-label="$R(4,4) \ge$"></div>
+  <details class="hint"><p>Osszd a csúcsokat $t - 1$ csoportra, mindegyikben $s - 1$ csúccsal. Melyik élek legyenek pirosak?</p></details>
+  <details class="solution">
+    <p>Meg kell adnunk a $K_{(s-1)(t-1)}$ egy színezését piros $K_s$ és kék $K_t$ nélkül. Osszuk a csúcsokat $t - 1$ csoportra, mindegyikben $s - 1$ csúccsal. Egy csoporton belül minden él legyen piros, különböző csoportok között kék.</p>
+    <p><em>Nincs piros $K_s$:</em> egy piros klikk minden éle csoporton belüli, tehát a klikk egyetlen csoportban van, így legfeljebb $s - 1$ csúcsú. <em>Nincs kék $K_t$:</em> egy kék klikk bármely két csúcsa különböző csoportban van, a csoportok száma $t - 1$, így a klikk legfeljebb $t - 1$ csúcsú.</p>
+    <p>Tehát $R(s,t) \gt (s-1)(t-1)$. Speciálisan $R(4,4) \ge 3 \cdot 3 + 1 = 10$. Ez messze van a valódi $18$-tól – a jó alsó becslésekhez sokkal „rendezetlenebb” színezések kellenek, mint ez a blokkos szerkezet (lásd a 10. feladatot). Hasonlóan $R(3,3) \ge 5$, ami szintén gyengébb az ötszöges konstrukció $6$-ánál.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Bizonyítsd be, hogy ha a $K_5$ éleinek egy piros–kék színezésében nincs egyszínű háromszög, akkor a piros élek egy $5$ hosszú kört alkotnak (és így a kékek is)! Hány ilyen színezés van, ha a csúcsok meg vannak számozva?</p>
+  <div class="check" data-answer="12" data-label="színezések száma:"></div>
+  <details class="hint"><p>Lehet-e egy csúcsból $3$ piros él?</p></details>
+  <details class="solution">
+    <p><strong>Fokszámok.</strong> Ha egy $v$ csúcsból $3$ piros él indulna az $a, b, c$ csúcsokhoz, akkor – mint a társaság-tétel bizonyításában – az $ab$, $bc$, $ca$ élek valamelyike piros volna (piros háromszög $v$-vel), vagy mindhárom kék (kék háromszög). Tehát minden csúcs piros foka legfeljebb $2$, és ugyanígy kék foka is legfeljebb $2$. Mivel a kettő összege $4$, minden csúcs piros és kék foka is pontosan $2$.</p>
+    <p><strong>A piros gráf.</strong> Egy gráf, amelyben minden fokszám $2$, diszjunkt körökből áll: bármely csúcsból elindulva, mindig a másik élen továbbhaladva végül visszaérünk, és egy kört járunk be; ezt a maradék csúcsokon megismételhetjük. A körök hossza legalább $3$, és $3$ nem lehet, mert az piros háromszög volna. Az $5$ csúcs tehát nem oszlik két körre ($3 + 2$ nem jó, mert egy $2$ hosszú kör nincs egyszerű gráfban), így a piros gráf egyetlen $5$ hosszú kör. A kék gráf a komplementere, szintén minden fokszám $2$ és háromszögmentes, tehát szintén $5$ hosszú kör.</p>
+    <p><strong>Leszámlálás.</strong> Fordítva, ha a piros élek egy $5$ hosszú kört alkotnak, a kékek is (a kör komplementere a „csillagötszög”), és mint a társaság-tételnél láttuk, nincs egyszínű háromszög. Tehát a jó színezések száma a $K_5$-beli $5$ hosszú körök száma. Egy kör a csúcsok körbeli sorrendje; az $1$-es csúcsból indulva a többi négy $4! = 24$-féle sorrendben követheti, de minden kört kétszer számoltunk (két irányban bejárva). Így $24 : 2 = 12$ jó színezés van.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="kettős leszámlálás">
+  <p>Bizonyítsd be, hogy a $K_6$ éleinek bármely piros–kék színezésében legalább <em>két</em> egyszínű háromszög van, és mutasd meg, hogy kettő elő is fordulhat!</p>
+  <details class="hint"><p>Nevezzük „kétszínű szögnek” egy csúcsból induló, különböző színű élpárt. Hány kétszínű szöge van egy egyszínű és egy nem egyszínű háromszögnek? És hány kétszínű szög lehet legfeljebb egy csúcsnál?</p></details>
+  <details class="solution">
+    <p>Kétszínű szögnek nevezzük a $(v; \{e, f\})$ alakzatot, ahol $e$ és $f$ két különböző színű, $v$-ből induló él. Számoljuk meg a kétszínű szögeket kétféleképpen.</p>
+    <p><strong>Háromszögenként.</strong> Minden kétszínű szög pontosan egy háromszögben van (a $v$ és a két él másik végpontja). Egy egyszínű háromszögnek nincs kétszínű szöge. Egy nem egyszínű háromszög élei között két egyforma és egy eltérő színű van; az eltérő élnek mindkét végpontjában kétszínű szög van, a harmadik csúcsban nincs: pontosan $2$ kétszínű szög. Ha $m$ az egyszínű háromszögek száma, a kétszínű szögek száma $2\bigl(\binom{6}{3} - m\bigr) = 2(20 - m)$.</p>
+    <p><strong>Csúcsonként.</strong> Ha a $v$ csúcsból $p$ piros és $5 - p$ kék él indul, a $v$-nél lévő kétszínű szögek száma $p(5 - p)$, ami $p = 0, 1, \ldots, 5$ esetén $0, 4, 6, 6, 4, 0$, tehát legfeljebb $6$. Így a kétszínű szögek száma legfeljebb $6 \cdot 6 = 36$.</p>
+    <p>Összevetve $2(20 - m) \le 36$, azaz $m \ge 2$.</p>
+    <p><strong>Két egyszínű háromszög előfordulhat.</strong> Legyenek a csúcsok egy szabályos hatszög csúcsai, $0, 1, \ldots, 5$; a hatszög oldalai pirosak, a többi él kék (a fenti interaktív ábra $K_6$ kezdőállása). Piros háromszög nincs, mert a piros gráf egy $6$ hosszú kör. Kék háromszög csak olyan hármasban lehet, amelyben semelyik két csúcs nem szomszédos a hatszögön: a három „hézag” mindegyike legalább $2$ lépés, összegük $6$, tehát mind pontosan $2$, és a hármas $\{0, 2, 4\}$ vagy $\{1, 3, 5\}$. Ez valóban pontosan $2$ egyszínű háromszög.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Mekkora a legnagyobb $n$, amelyre az $\{1, 2, \ldots, n\}$ halmaz számai kiszínezhetők két színnel úgy, hogy az $x + y = z$ egyenletnek ne legyen egyszínű megoldása ($x = y$ is megengedett)?</p>
+  <div class="check" data-answer="4" data-label="$n =$"></div>
+  <details class="solution">
+    <p>A válasz $n = 4$. Az $\{1, 4\}$, $\{2, 3\}$ színezés jó: a pirosban $1 + 1 = 2$, $1 + 4 = 5$, $4 + 4 = 8$ egyike sem piros szám a halmazban; a kékben $2 + 2 = 4$, $2 + 3 = 5$, $3 + 3 = 6$ egyike sem kék szám.</p>
+    <p>Most megmutatjuk, hogy az $\{1, \ldots, 5\}$ minden kétszínezésében van egyszínű megoldás. Tegyük fel indirekt, hogy nincs, és a színek szimmetriája miatt legyen az $1$ piros. Ekkor $1 + 1 = 2$ miatt a $2$ kék, $2 + 2 = 4$ miatt a $4$ piros. Ha a $3$ piros volna, az $1 + 3 = 4$ egyszínű megoldás lenne, tehát a $3$ kék. Végül az $5$: az $1 + 4 = 5$ miatt nem lehet piros, a $2 + 3 = 5$ miatt nem lehet kék – ellentmondás.</p>
+    <p>(Schur tétele $k = 2$-re ugyanezt adja: $\{1, \ldots, R(3,3) - 1\} = \{1, \ldots, 5\}$ minden kétszínezésében van egyszínű megoldás. Itt a Ramsey-korlát pontos.)</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="Erdős–Szekeres">
+  <p>Adott $n^4 + 1$ számpár, $(a_1;\,b_1), (a_2;\,b_2), \ldots, (a_{n^4+1};\,b_{n^4+1})$, ebben a sorrendben; az $a_i$ számok mind különbözők, és a $b_i$ számok is. Bizonyítsd be, hogy kiválasztható közülük $n + 1$ pár (az eredeti sorrendben) úgy, hogy a kiválasztott párok első koordinátái is és második koordinátái is monoton (növekvő vagy csökkenő) sorozatot alkossanak!</p>
+  <details class="hint"><p>Alkalmazd az Erdős–Szekeres-tételt kétszer egymás után.</p></details>
+  <details class="solution">
+    <p><strong>Első lépés.</strong> Az $a_1, \ldots, a_{n^4+1}$ sorozat $(n^2)^2 + 1$ különböző számból áll, ezért az Erdős–Szekeres-tétel ($r = s = n^2$ választással) szerint van $n^2 + 1$ hosszú szigorúan monoton részsorozata: $a_{i_1}, a_{i_2}, \ldots, a_{i_{n^2+1}}$, ahol $i_1 \lt \ldots \lt i_{n^2+1}$.</p>
+    <p><strong>Második lépés.</strong> Tekintsük a megfelelő második koordinátákat: $b_{i_1}, \ldots, b_{i_{n^2+1}}$. Ez $n^2 + 1$ különböző szám, így újra az Erdős–Szekeres-tétel szerint van $n + 1$ hosszú szigorúan monoton részsorozata: $b_{i_{j_1}}, \ldots, b_{i_{j_{n+1}}}$.</p>
+    <p>A kiválasztott $n + 1$ pár második koordinátái monotonok. Az első koordinátáik az $a_{i_1}, \ldots, a_{i_{n^2+1}}$ monoton sorozat részsorozatát alkotják, tehát szintén monotonok (a monoton sorozat minden részsorozata ugyanolyan irányban monoton).</p>
+    <p><strong>Megjegyzés.</strong> A Ramsey-tétellel is mehetnénk: az $\{i, j\}$ indexpárt aszerint színezzük négy színnel, hogy $a$ és $b$ nő vagy csökken $i$-ről $j$-re. Ez $R(n+1, n+1, n+1, n+1)$ párt igényelne – $n \ge 2$ esetén sokkal többet, mint $n^4 + 1$ (például $n = 2$-re ismert, hogy $R(3,3,3,3) \ge 51$, szemben a $17$-tel). A négy szín mindegyike tranzitív, és ezt használja ki az iterált Erdős–Szekeres-érvelés.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="konstrukció">
+  <p>Bizonyítsd be, hogy minden $k \ge 1$ esetén $R_k(3) \ge 2^k + 1$, vagyis a $K_{2^k}$ élei kiszínezhetők $k$ színnel egyszínű háromszög nélkül!</p>
+  <details class="hint"><p>Legyenek a csúcsok a $k$ hosszú $0$–$1$ sorozatok. Milyen színt kapjon két sorozat közötti él, ha a színek $1, 2, \ldots, k$?</p></details>
+  <details class="solution">
+    <p>Legyenek a csúcsok a $k$ hosszú $0$–$1$ sorozatok; ezekből $2^k$ van. Két különböző sorozat, $u$ és $w$ között az él színe legyen az a legkisebb $i \in \{1, \ldots, k\}$ index, amelyen $u$ és $w$ különbözik.</p>
+    <p>Tegyük fel, hogy az $u, v, w$ háromszög egyszínű, a színe $i$. Ekkor a három sorozat bármely kettője az első $i - 1$ helyen megegyezik, az $i$-edik helyen pedig különbözik. Tehát a három sorozat $i$-edik tagja páronként különböző – de csak két lehetséges érték van ($0$ és $1$), így a skatulya-elv szerint kettő megegyezik. Ellentmondás, tehát nincs egyszínű háromszög.</p>
+    <p><strong>Megjegyzés.</strong> Például $k = 2$-re ez egy $K_4$ színezése: az első jegy szerint különböző pároké (a $00$–$10$, $00$–$11$, $01$–$10$, $01$–$11$ élek) az $1$-es szín, egy $4$ hosszú kör; a maradék két él a $2$-es szín. A felső becsléssel együtt $2^k \lt R_k(3) \le 3 \cdot k! + 1$ (12. feladat) – a pontos növekedési ütem ma is nyitott kérdés.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="Goodman-tétel">
+  <p>Bizonyítsd be, hogy a $K_n$ éleinek ($n \ge 3$) bármely piros–kék színezésében legalább
+  $$\frac{n(n-1)(n-5)}{24}$$
+  egyszínű háromszög van! Legalább hány egyszínű háromszög van a $K_{10}$ bármely színezésében, ha a becslésben azt is kihasználod, hogy egy csúcs piros foka egész szám?</p>
+  <div class="check" data-answer="20" data-label="legalább:"></div>
+  <details class="hint"><p>Kövesd az 5. feladat megoldását: számold meg a kétszínű szögeket háromszögenként és csúcsonként. Ha egy csúcsból $p$ piros és $q$ kék él indul, mekkora lehet legfeljebb $pq$, ha $p + q = n - 1$?</p></details>
+  <details class="solution">
+    <p>Ahogy az 5. feladatban: <em>kétszínű szög</em> a $(v; \{e, f\})$ alakzat, ahol $e$ és $f$ két különböző színű, $v$-ből induló él. Legyen $m$ az egyszínű háromszögek száma.</p>
+    <p><strong>Háromszögenként.</strong> Minden kétszínű szög pontosan egy háromszögben van; az egyszínű háromszögnek nincs kétszínű szöge, a többinek pontosan $2$ van. A kétszínű szögek száma tehát $2\bigl(\binom{n}{3} - m\bigr)$.</p>
+    <p><strong>Csúcsonként.</strong> Ha a $v$ csúcsból $p$ piros és $q$ kék él indul ($p + q = n - 1$), a $v$-nél lévő kétszínű szögek száma $pq$, és
+    $$4pq = (p + q)^2 - (p - q)^2 \le (n - 1)^2.$$
+    Így a kétszínű szögek száma legfeljebb $n \cdot \frac{(n-1)^2}{4}$.</p>
+    <p><strong>Összevetés.</strong> $2\bigl(\binom{n}{3} - m\bigr) \le \frac{n(n-1)^2}{4}$, azaz
+    $$\begin{aligned}
+    m &\ge \frac{n(n-1)(n-2)}{6} - \frac{n(n-1)^2}{8}\\
+    &= \frac{n(n-1)\bigl(4(n-2) - 3(n-1)\bigr)}{24}\\
+    &= \frac{n(n-1)(n-5)}{24}.
+    \end{aligned}$$
+    Például $n = 6$-ra $m \ge \frac{30}{24}$, és mivel $m$ egész, $m \ge 2$ – ez az 5. feladat állítása.</p>
+    <p><strong>$n = 10$.</strong> A képlet $\frac{10 \cdot 9 \cdot 5}{24} = 18{,}75$-öt, vagyis $m \ge 19$-et ad. Pontosabban: $p + q = 9$ és $p, q$ egészek, ezért $p - q$ páratlan, $(p - q)^2 \ge 1$, így $pq \le \frac{81 - 1}{4} = 20$. A kétszínű szögek száma legfeljebb $10 \cdot 20 = 200$, tehát $2(120 - m) \le 200$, azaz $m \ge 20$.</p>
+    <p><strong>A $20$ el is érhető.</strong> Osszuk a $10$ csúcsot két ötös csoportra; a csoportokon belüli élek legyenek pirosak, a csoportok közöttiek kékek. Piros háromszög csak egy csoporton belül lehet, ezek száma $2\binom{5}{3} = 20$. Kék háromszög nincs: három csúcs közül kettő ugyanabba a csoportba esik (skatulya-elv), és köztük piros él fut. Tehát a $K_{10}$-ben a legkisebb lehetséges szám pontosan $20$.</p>
+    <p><strong>Megjegyzés.</strong> Ez Adolph Goodman 1959-es tétele; a csúcsonkénti becslés egész részes finomításával a fenti gondolatmenet minden $n$-re a pontos minimumot adja. Páros $n$-re a két egyforma csoportra bontás éles; páratlan $n$-re más konstrukció kell (már $n = 5$-re is: ott a minimum $0$, az ötszöges színezés).</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="R(4, 4) ≥ 18">
+  <p>Számozzuk a $K_{17}$ csúcsait a $0, 1, \ldots, 16$ számokkal, és legyen
+  $$Q = \{1, 2, 4, 8, 9, 13, 15, 16\}$$
+  (ezek a $17$-tel vett négyzetes maradékok: $1^2, 2^2, \ldots, 8^2$ maradékai). Az $\{u, v\}$ él legyen piros, ha $u - v$ maradéka $17$-tel osztva $Q$-beli, és kék egyébként. Bizonyítsd be, hogy ebben a színezésben nincs sem piros, sem kék $K_4$, és így $R(4,4) \ge 18$!</p>
+  <details class="hint"><p>Három „szimmetria” segít: az $x \mapsto x + c$ eltolás, az $x \mapsto 2x$ és az $x \mapsto 3x$ szorzás (mindent $17$-tel vett maradékként értve). Melyik mit tesz a színekkel?</p></details>
+  <details class="hint"><p>Ha egy piros $K_4$ tartalmazza a $0$-t és az $1$-et, akkor a másik két csúcs $x$-re $x \in Q$ és $x - 1 \in Q$ is teljesül.</p></details>
+  <details class="solution">
+    <p>Minden számolást $17$-tel vett maradékokkal végzünk.</p>
+    <p><strong>A színezés jól definiált.</strong> A $Q$ ellentettjei: $17 - 1 = 16$, $17 - 2 = 15$, $17 - 4 = 13$, $17 - 8 = 9$, és fordítva, tehát $-Q \equiv \{16, 15, 13, 9, 8, 4, 2, 1\} = Q$. Így $u - v$ és $v - u$ egyszerre van $Q$-ban vagy nincs, az él színe nem függ a sorrendtől.</p>
+    <p><strong>Három szimmetria.</strong></p>
+    <ul>
+      <li>Az $x \mapsto x + c$ eltolás a különbségeket nem változtatja, tehát egy piros (kék) $K_4$-et piros (kék) $K_4$-be visz.</li>
+      <li>Az $x \mapsto 2x$ szorzás kölcsönösen egyértelmű (ha $2x \equiv 2y$, akkor $17 \mid 2(x - y)$, és mivel $17$ prím és nem osztója $2$-nek, $17 \mid x - y$), és $Q$-t önmagába viszi: $2 \cdot \{1, 2, 4, 8, 9, 13, 15, 16\} \equiv \{2, 4, 8, 16, 1, 9, 13, 15\} = Q$. Tehát a piros különbséget pirosba, a kéket kékbe viszi.</li>
+      <li>Az $x \mapsto 3x$ szorzás szintén kölcsönösen egyértelmű, és a $Q$-t a kiegészítőjébe viszi: $3 \cdot Q \equiv \{3, 6, 12, 7, 10, 5, 11, 14\}$, ami éppen a nem $Q$-beli nem nulla maradékok halmaza. Így $3 \cdot (\text{kiegészítő}) \equiv Q$ is teljesül, hiszen a szorzás kölcsönösen egyértelmű a $16$ nem nulla maradékon. Ez a leképezés tehát a kék éleket pirosba viszi.</li>
+    </ul>
+    <p><strong>Elég a piros $K_4$-et kizárni.</strong> Ha volna kék $K_4$, a $3$-mal szorzás egy piros $K_4$-be vinné. Tegyük fel tehát, hogy van egy piros $K_4$. Eltolással elérhetjük, hogy egyik csúcsa $0$ legyen; ekkor egy másik csúcsa $a \in Q$. A $2$ hatványainak maradékai: $1, 2, 4, 8, 16, 15, 13, 9$, és $2^8 = 256 = 15 \cdot 17 + 1 \equiv 1$; tehát $Q$ minden eleme $a \equiv 2^j$ alakú valamely $0 \le j \le 7$-re. A $2^{8-j}$-nel való szorzás (vagyis a $2$-vel szorzás $8 - j$-szer) a piros $K_4$-et piros $K_4$-be viszi, a $0$-t a $0$-ba, az $a$-t pedig $2^8 \equiv 1$-be. Feltehetjük tehát, hogy a $K_4$ csúcsai $0, 1, x, y$.</p>
+    <p><strong>Esetvizsgálat.</strong> Az $x$-re $x - 0 \in Q$ és $x - 1 \in Q$, azaz $x \in Q$ és $x - 1 \in Q$. A $Q$ elemei közül ez csak a $2$ ($2 - 1 = 1$), a $9$ ($9 - 1 = 8$) és a $16$ ($16 - 1 = 15$) esetén teljesül (a többinél $x - 1 \in \{0, 3, 7, 12, 14\}$). Tehát $x, y \in \{2, 9, 16\}$. De ezek különbségei $9 - 2 = 7$, $16 - 9 = 7$, $16 - 2 = 14$, és sem $7$, sem $14$ nincs $Q$-ban (és így $-7 \equiv 10$, $-14 \equiv 3$ sem). Tehát $xy$ kék él – ellentmondás.</p>
+    <p>Beláttuk, hogy a $K_{17}$ ezen színezésében nincs egyszínű $K_4$, vagyis $R(4,4) \gt 17$. A rekurzióval együtt $R(4,4) = 18$.</p>
+    <p><strong>Megjegyzés.</strong> Ez a színezés a <em>Paley-gráf</em> $17$ csúcson. Ugyanez az ötlet $5$ csúcson ($Q = \{1, 4\}$) éppen az ötszöges színezést adja, $13$ csúcson pedig a $13$-mal vett köbös maradékokkal ($\{1, 5, 8, 12\}$) a $K_{13}$ egy piros háromszög és kék $K_5$ nélküli színezését, ami $R(3,5) \ge 14$-et mutatja.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="Schur-tétel erősítése">
+  <p>Bizonyítsd be, hogy minden $k$-hoz van olyan $N$, hogy az $\{1, \ldots, N\}$ bármely $k$-színezésében van olyan egyszínű $x, y, z$, amelyre $x + y = z$ és $x \ne y$!</p>
+  <details class="hint"><p>Háromszög helyett keress egyszínű $K_4$-et a Schur-bizonyítás gráfjában. Egy $i \lt j \lt l \lt m$ négyes hat különbsége közül melyek adnak megoldást?</p></details>
+  <details class="solution">
+    <p>Legyen $M = R(4, 4, \ldots, 4)$ ($k$ darab $4$-es; a többszínű Ramsey-tétel szerint létezik) és $N = M - 1$. Egy $k$-színezett $\{1, \ldots, N\}$ esetén a Schur-bizonyításhoz hasonlóan színezzük a $K_M$ éleit az $1, \ldots, M$ csúcsokon: az $\{i, j\}$ él színe a $|i - j|$ szám színe. A Ramsey-tétel szerint van egyszínű $K_4$, csúcsai $i \lt j \lt l \lt m$. Legyen
+    $$a = j - i,\quad b = l - j,\quad c = m - l.$$
+    Az élek színéből: az $a$, $b$, $c$, $a + b = l - i$, $b + c = m - j$, $a + b + c = m - i$ számok mind ugyanolyan színűek.</p>
+    <ul>
+      <li>Ha $a \ne b$, akkor $x = a$, $y = b$, $z = a + b$ jó.</li>
+      <li>Ha $b \ne c$, akkor $x = b$, $y = c$, $z = b + c$ jó.</li>
+      <li>Ha $a = b = c$, akkor $x = a$, $y = b + c = 2a$, $z = a + b + c = 3a$: mindhárom egyszínű, $x + y = z$, és $x = a \ne 2a = y$, mert $a \ge 1$.</li>
+    </ul>
+    <p>Minden esetben találtunk megfelelő megoldást, és az $x, y, z$ számok mind $1$ és $N$ közé esnek, mert $K_M$ két csúcsának különbségei.</p>
+    <p><strong>Mire figyeljünk?</strong> Háromszöggel ez nem megy: az $i \lt j \lt l$ hármasnál a $j - i = l - j$ esetben csak az $x = y$ megoldást kapjuk, és nincs más különbség, amit használhatnánk. A $K_4$ hat különbsége elég „tartalékot” ad. Ez egy általános ötlet: ha egy Ramsey-érvelés elfajult esetet ad, keress nagyobb egyszínű struktúrát.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="becslés">
+  <p>Bizonyítsd be, hogy minden $k \ge 1$ esetén
+  $$R_k(3) \le k!\left(\frac{1}{0!} + \frac{1}{1!} + \frac{1}{2!} + \dots + \frac{1}{k!}\right) + 1,$$
+  és ebből $R_k(3) \lt 3 \cdot k! + 1$! Mennyi a jobb oldal (az első becslés) értéke $k = 4$ esetén?</p>
+  <div class="check" data-answer="66" data-label="$k = 4$:"></div>
+  <details class="hint"><p>Legyen $a_k = R_k(3) - 1$. A rekurzióból $a_k \le k\,a_{k-1} + 1$. Oszd el $k!$-sal!</p></details>
+  <details class="solution">
+    <p>Legyen $a_k = R_k(3) - 1$; ekkor $a_1 = 2$, és a többszínű rekurzió $R_k(3) \le k\bigl(R_{k-1}(3) - 1\bigr) + 2$ alakja $a_k \le k\,a_{k-1} + 1$. Elosztva $k!$-sal:
+    $$\frac{a_k}{k!} \le \frac{a_{k-1}}{(k-1)!} + \frac{1}{k!}.$$
+    Ezt $k$-tól $2$-ig egymás után alkalmazva (vagy indukcióval)
+    $$\begin{aligned}\frac{a_k}{k!} &\le \frac{a_1}{1!} + \frac{1}{2!} + \dots + \frac{1}{k!}\\ &= \frac{1}{0!} + \frac{1}{1!} + \frac{1}{2!} + \dots + \frac{1}{k!},\end{aligned}$$
+    hiszen $a_1 = 2 = \frac{1}{0!} + \frac{1}{1!}$. Ez $k = 1$-re is igaz ($R_1(3) = 3 = 1 \cdot 2 + 1$). Így $R_k(3) = a_k + 1 \le k!\sum_{j=0}^{k} \frac{1}{j!} + 1$.</p>
+    <p><strong>A második becslés.</strong> $j \ge 1$ esetén $j! = 1 \cdot 2 \cdots j \ge 2^{j-1}$ (minden tényező $2$-től kezdve legalább $2$), és $j \ge 3$ esetén szigorúan. Ezért $k \ge 3$-ra
+    $$\begin{aligned}\sum_{j=0}^{k} \frac{1}{j!} &\lt 1 + \left(1 + \frac12 + \frac14 + \dots + \frac{1}{2^{k-1}}\right)\\ &\lt 1 + 2 = 3,\end{aligned}$$
+    $k = 1, 2$ esetén pedig az összeg $2$, illetve $2{,}5$. Mindig $\sum_{j=0}^k \frac{1}{j!} \lt 3$, tehát $R_k(3) \lt 3 \cdot k! + 1$.</p>
+    <p><strong>$k = 4$:</strong> $24 \cdot \left(1 + 1 + \frac12 + \frac16 + \frac{1}{24}\right) + 1 = 24 + 24 + 12 + 4 + 1 + 1 = 66$, egyezésben a rekurzióval kapott $R_4(3) \le 66$ értékkel.</p>
+    <p>(Az összeg határértéke a később megismert $e \approx 2{,}718$ szám, így a becslés $R_k(3) \le \lfloor e \cdot k! \rfloor + 1$ alakban is ismert.)</p>
+  </details>
+</div>
+
+<h2>Összefoglalás</h2>
+<div class="box summary">
+  <ul>
+    <li><strong>Társaság-tétel:</strong> $R(3,3) = 6$. Bizonyítás: egy csúcs $5$ éle közül $3$ egyszínű, a végpontjaik közti élek döntenek. Éles: $K_5$-ön az ötszög piros, a csillagötszög kék.</li>
+    <li><strong>Ramsey-szám:</strong> $R(s,t)$ a legkisebb $n$, amelyre $K_n$ <em>minden</em> kétszínezésében van piros $K_s$ vagy kék $K_t$. Felső becslés: általános érv; alsó becslés: egy konstrukció.</li>
+    <li><strong>Rekurzió:</strong> $R(s,t) \le R(s-1,t) + R(s,t-1)$ (egy csúcs piros és kék szomszédsága), ebből $R(s,t) \le \binom{s+t-2}{s-1}$ és $R(k,k) \lt 4^{k-1}$. Ha mindkét tag páros, a korlát $1$-gyel javul (paritás).</li>
+    <li><strong>Pontos értékek:</strong> $R(3,4) = 9$ (paritás + nyolcszöges színezés), $R(3,5) = 14$, $R(4,4) = 18$ (Paley-gráf $17$ csúcson); $R(5,5)$ ismeretlen.</li>
+    <li><strong>Több szín:</strong> $R(3,3,3) \le 17$ (valójában egyenlő), $R_k(3) \le k(R_{k-1}(3) - 1) + 2$; az általános létezés a színek összevonásával.</li>
+    <li><strong>Schur-tétel:</strong> $\{1, \ldots, R_k(3) - 1\}$ bármely $k$-színezésében van egyszínű $x + y = z$; a gráf éle a végpontok különbségének színét kapja. Alkalmazás: IMO 1978/6.</li>
+    <li><strong>Erdős–Szekeres:</strong> a Ramsey-tételből is következik, de a sorozat színezése tranzitív, ezért elég $rs + 1$ tag. A végtelen Ramsey-tétel végtelen monoton részsorozatot ad.</li>
+    <li><strong>Teljes pontszámért:</strong> mindkét irány (becslés + konstrukció), a konstrukció teljes ellenőrzése, a szimmetria-feltevések indoklása.</li>
+  </ul>
+</div>
+
+</main>
+</body>
+</html>

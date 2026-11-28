@@ -1,0 +1,892 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Egyenlőtlenség-technikák: homogenizálás, normálás, érintő-trükk</title>
+<link rel="stylesheet" href="../../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../vendor/jsxgraph/jsxgraph.css">
+<link rel="stylesheet" href="../../assets/css/main.css">
+<script defer src="../../vendor/katex/katex.min.js"></script>
+<script defer src="../../vendor/katex/contrib/auto-render.min.js"></script>
+<script defer src="../../vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../../curriculum/curriculum.js"></script>
+<script defer src="../../assets/js/app.js"></script>
+</head>
+<body data-lesson="7-algebra-01">
+<main class="lesson">
+
+<h1>Egyenlőtlenség-technikák: homogenizálás, normálás, érintő-trükk</h1>
+<p class="lead">Az olimpiai egyenlőtlenségek többsége nem egyetlen nagy tétellel dől el, hanem néhány átalakítással, amelyek a feladatot egy jól kezelhető alakra hozzák. Ebben a leckében ezeket a mesterfogásokat gyűjtjük össze: a fokszámok kiegyenlítését (homogenizálás), a szabadon választható feltételt (normálás), az érintő-trükköt, a helyettesítéseket, az egyenlőség helyének felkutatását és a négyzetösszegre bontást (SOS).</p>
+
+<h2>Miért érdekes?</h2>
+<p>Nézzük meg az alábbi feladatot, amelyet Japánban tűztek ki 1997-ben!</p>
+<p><strong>Japán 1997.</strong> Bizonyítsuk be, hogy tetszőleges $a, b, c$ pozitív valós számokra
+  $$\begin{aligned}
+  &\frac{(b + c - a)^2}{(b + c)^2 + a^2} + \frac{(c + a - b)^2}{(c + a)^2 + b^2}\\
+  &\quad + \frac{(a + b - c)^2}{(a + b)^2 + c^2} \ge \frac35.
+  \end{aligned}$$</p>
+<p>Közös nevezőre hozni reménytelen: hatodfokú polinomok jönnének ki, több tucat taggal. A Cauchy–Schwarz-egyenlőtlenség Engel-alakja sem kínálkozik közvetlenül: nem látszik, milyen bővítés után adna éles becslést. A Jensen-egyenlőtlenség sem működik (hamarosan látjuk, miért). Mégis van egy rövid, teljesen gépies megoldás, amely három lépésből áll:</p>
+<ol>
+  <li>észrevesszük, hogy az egyenlőtlenség <strong>homogén</strong>, ezért <strong>normálhatunk</strong>: feltehetjük, hogy $a + b + c = 3$;</li>
+  <li>ekkor minden tag egyetlen változó függvénye lesz, például az első $f(a) = \frac{(3 - 2a)^2}{(3 - a)^2 + a^2}$;</li>
+  <li>az $f$ grafikonját az egyenlőség helyén, az $a = 1$ pontban húzott <strong>érintővel</strong> becsüljük alulról, és az érintők összege éppen $\frac35$.</li>
+</ol>
+<p>A lecke végére ezt a megoldást – és vele együtt egy egész eszköztárat – teljes részletességgel látni fogjuk. A cél nem az, hogy egy-egy trükköt bemagolj, hanem hogy egy ismeretlen egyenlőtlenség láttán tudd, milyen kérdéseket kell feltenni: <em>Homogén? Hol van egyenlőség? Szétválik-e egyváltozós részekre? Milyen helyettesítés tünteti el a feltételt?</em></p>
+
+<h2>Homogén és nem homogén alak</h2>
+<p>Az <a href="../6/6-algebra-04.html">A–G-egyenlőtlenségről szóló leckében</a> már definiáltuk: az $f(a, b, c)$ kifejezés <strong>$d$-edfokú homogén</strong>, ha minden $t \gt 0$ esetén $f(ta, tb, tc) = t^d f(a, b, c)$; és egy $f \ge g$ egyenlőtlenség homogén, ha két oldala ugyanolyan fokú homogén kifejezés. Néhány gyors fokszám-számolás:</p>
+<ul>
+  <li>$a^3 + abc$: harmadfokú; $\sqrt{ab} + c$: elsőfokú; $\frac{a^2}{b + c}$: elsőfokú (a számláló foka mínusz a nevezőé);</li>
+  <li>$\frac{(b + c - a)^2}{(b + c)^2 + a^2}$: nulladfokú, a Japán 1997 feladat tehát homogén;</li>
+  <li>$\frac{x^5 - x^2}{x^5 + y^2 + z^2}$: <em>nem</em> homogén, mert a számlálóban egy ötöd- és egy másodfokú tag keveredik.</li>
+</ul>
+<p>A nem homogén egyenlőtlenségek a versenyeken szinte mindig valamilyen <strong>feltétellel</strong> együtt szerepelnek: $a + b + c = 3$, $abc = 1$, $xyz \ge 1$, $x^2 + y^2 + z^2 = 1$ stb. Feltétel nélkül egy nem homogén egyenlőtlenség ritkán igaz, hiszen ha a változókat mind $t$-szeresükre változtatjuk, a különböző fokú tagok különböző sebességgel nőnek. Például $a^2 + b^2 \ge a + b$ nem igaz $a = b = \frac12$-re, de az $a + b = 2$ feltétel mellett igaz.</p>
+
+<h3>Homogenizálás a feltétel felhasználásával</h3>
+<div class="box method" data-title="homogenizálás">
+  <p>Legyen a feltétel $N(a, b, c) = k$, ahol $N$ pozitív értékű, $m$-edfokú homogén kifejezés ($m \gt 0$) és $k \gt 0$. Ekkor
+  $$1 = \left(\frac{N(a, b, c)}{k}\right)^{r/m}$$
+  egy $r$-edfokú homogén kifejezés <em>értéke</em>. Ha az egyenlőtlenségben egy $D$-edfokú tag mellett egy alacsonyabb, $d$-edfokú tag áll, azt $\left(\frac{N}{k}\right)^{(D - d)/m}$-mel megszorozva fokszámát $D$-re emeljük – a feltétel mellett az értéke nem változik. Ha minden tagot így kiegészítünk, <strong>homogén</strong> egyenlőtlenséget kapunk, amely a feltétel mellett az eredetivel <strong>egyenértékű</strong>.</p>
+  <p>Gyakori esetek: $a + b + c = 3$ mellett $1 = \frac{a + b + c}{3}$; $abc = 1$ mellett $1 = \sqrt[3]{abc}$ vagy $1 = abc$; $ab + bc + ca = 1$ mellett $1 = ab + bc + ca$.</p>
+</div>
+<p>Miért jó ez? Mert a homogén egyenlőtlenség „tisztább”: igaz minden pozitív hármasra, nem csak a feltételt teljesítőkre, ezért alkalmazhatók rá a feltétel nélküli eszközök (A–G, Cauchy–Schwarz, négyzetösszegre bontás). Ráadásul utána <em>más</em> normálást is választhatunk, ha az kényelmesebb (lásd a következő szakaszt).</p>
+
+<div class="box example" data-title="fokszám kiegyenlítése $abc = 1$ mellett">
+  <p><strong>Feladat.</strong> Az $a, b, c$ pozitív számokra $abc = 1$. Bizonyítsuk be, hogy
+  $$a^3 + b^3 + c^3 \ge a^2 + b^2 + c^2.$$</p>
+  <p><strong>Homogenizálás.</strong> A bal oldal harmad-, a jobb oldal másodfokú; a jobb oldalt egy elsőfokú „egyessel”, $\sqrt[3]{abc}$-vel szorozzuk meg. A bizonyítandó állítás tehát (a feltétel mellett) egyenértékű ezzel:
+  $$a^3 + b^3 + c^3 \ge (a^2 + b^2 + c^2)\sqrt[3]{abc}.$$
+  Ez már homogén, és mostantól feltétel nélkül, minden pozitív $a, b, c$-re bizonyítjuk.</p>
+  <p><strong>Két lépésben.</strong> Az A–G szerint $\sqrt[3]{abc} \le \frac{a + b + c}{3}$, így elég megmutatni, hogy
+  $$3(a^3 + b^3 + c^3) \ge (a^2 + b^2 + c^2)(a + b + c).$$
+  A jobb oldalt kibontva és a különbséget párokba rendezve:
+  $$\begin{aligned}
+  &3(a^3 + b^3 + c^3) - (a^2 + b^2 + c^2)(a + b + c)\\
+  &= \sum_{\mathrm{cikl}} \left(a^3 + b^3 - a^2b - ab^2\right)\\
+  &= \sum_{\mathrm{cikl}} (a + b)(a - b)^2 \ge 0.
+  \end{aligned}$$
+  (Itt $a^3 + b^3 - a^2b - ab^2 = a^2(a - b) - b^2(a - b) = (a - b)^2(a + b)$.) Egyenlőség pontosan $a = b = c = 1$ esetén.</p>
+  <p><strong>Tanulság.</strong> A homogenizálás iránya nem mindegy! Ha a bal oldalt osztottuk volna $\sqrt[3]{abc}$-vel, a $\frac{a^3 + b^3 + c^3}{\sqrt[3]{abc}} \ge a^2 + b^2 + c^2$ alakhoz jutunk, amely ugyanolyan igaz, de nehezebb vele dolgozni. Általában úgy homogenizálunk, hogy a „kényelmetlen” kifejezés (gyök, nevező) a becslendő oldalra kerüljön, ahol a közepek közötti egyenlőtlenséggel (pl. A–G-vel) eltüntethető.</p>
+</div>
+
+<div class="box warn" data-title="egyenlőtlenség-feltétel">
+  <p>Ha a feltétel egyenlőtlenség, például $xyz \ge 1$, akkor az „egyes” nem cserélhető ki tetszés szerint. Csak olyan csere szabad, amely a bizonyítandó állítást <em>erősíti</em>. Ha például egy $A - \frac1x$ alakú tagot kell alulról becsülnünk, akkor $\frac1x \le yz$ miatt $A - \frac1x \ge A - yz$ – ez jó irány. Az $A + \frac1x$ tagnál ugyanez a csere rossz irányú volna. Ezt a fogást az IMO 2005/3 feladat megoldásában fogjuk látni.</p>
+</div>
+
+<h2>Normálás: mikor szabad?</h2>
+<p>A homogenizálás fordítottja a normálás. Az alábbi tételt az <a href="../6/6-algebra-04.html">A–G-ről szóló leckében</a> bizonyítottuk; a bizonyítás lényege egyetlen sor, ezért itt is megismételjük.</p>
+<div class="box thm" data-title="normálás">
+  <p>Legyen $f \ge g$ homogén egyenlőtlenség a pozitív számhármasokon, és legyen $N(a, b, c)$ pozitív értékű, $m$-edfokú homogén kifejezés, ahol $m \gt 0$. Ha $f \ge g$ minden olyan pozitív hármasra teljesül, amelyre $N(a, b, c) = k$ (ahol $k \gt 0$ rögzített), akkor minden pozitív hármasra teljesül.</p>
+</div>
+<div class="box proof">
+  <p>Ha $f$ és $g$ foka $d$, tetszőleges $a, b, c \gt 0$ esetén legyen $t = \left(\frac{k}{N(a, b, c)}\right)^{1/m}$. Ekkor $N(ta, tb, tc) = t^m N(a, b, c) = k$, így a feltevés szerint $f(ta, tb, tc) \ge g(ta, tb, tc)$, azaz $t^d f(a, b, c) \ge t^d g(a, b, c)$. A pozitív $t^d$-vel osztva éppen $f(a, b, c) \ge g(a, b, c)$.</p>
+</div>
+<p>A normálás tehát egy szabadsági fokot „ingyen” ad: a változókat közösen nagyíthatjuk vagy kicsinyíthetjük. Néhány megjegyzés a gyakorlathoz:</p>
+<ul>
+  <li><strong>Mit válasszunk $N$-nek?</strong> Azt, ami a legtöbbet egyszerűsít. Ha a kifejezésben $b + c$ szerepel, akkor $a + b + c = 3$ mellett $b + c = 3 - a$, és a tagok egyváltozóssá válnak. Ha szorzatok vannak, $abc = 1$ lehet jó. Ha a változók nem szimmetrikusak, akár egyetlen változót is normálhatunk: $N = c$ elsőfokú, így $c = 1$ feltehető, és két változó marad.</li>
+  <li><strong>Miért éppen $3$?</strong> Szimmetrikus egyenlőtlenségben az egyenlőség tipikusan $a = b = c$-nél van. Az $a + b + c = 3$ normálással ez az $a = b = c = 1$ pont lesz, ahol a számolás a legegyszerűbb. Négy változónál $a + b + c + d = 4$, és így tovább.</li>
+  <li><strong>Csak egyszer!</strong> A tétel egyetlen feltételt enged meg. Nem tehetjük fel egyszerre, hogy $a + b + c = 3$ <em>és</em> $abc = 1$: ez már két megkötés, amely csak az $a = b = c = 1$ hármasra teljesül.</li>
+  <li><strong>Feltételes feladatnál</strong> a feltétel már elhasználta ezt a szabadságot. Ha mégis más normálást szeretnénk, előbb homogenizálni kell: akkor a feltétel „eltűnik”, és újra szabadon normálhatunk.</li>
+</ul>
+
+<h2>Az érintő-trükk</h2>
+<p>Tegyük fel, hogy egy egyenlőtlenség – esetleg normálás után – így néz ki:
+$$\begin{gathered}
+f(a_1) + f(a_2) + \dots + f(a_n) \ge n f(1),\\
+\text{ha } a_1 + \dots + a_n = n.
+\end{gathered}$$
+Ha $f$ konvex a szóba jövő tartományon, ez a <a href="../6/6-fuggveny-01.html">Jensen-egyenlőtlenség</a>. De mi van, ha nem az? A Jensen-egyenlőtlenség érintős bizonyításában láttuk, hogy a konvexitást csak arra használtuk, hogy a grafikon az átlagpontbeli érintő fölött van. Ha ez a tulajdonság megvan, a konvexitás nem is kell.</p>
+
+<div class="box thm" data-title="érintő-trükk">
+  <p>Legyen $I$ intervallum, $x_0 \in I$, és legyen $\ell(x) = f(x_0) + m(x - x_0)$ olyan lineáris függvény, amelyre
+  $$f(x) \ge \ell(x) \quad\text{minden } x \in I \text{ esetén.}$$
+  Ha $a_1, \dots, a_n \in I$ és $a_1 + \dots + a_n = n x_0$, akkor
+  $$f(a_1) + \dots + f(a_n) \ge n f(x_0).$$
+  Egyenlőség akkor van, ha minden $a_i$-re $f(a_i) = \ell(a_i)$, például ha $a_1 = \dots = a_n = x_0$.</p>
+</div>
+<div class="box proof">
+  <p>A feltevést $x = a_1, \dots, a_n$-re felírva és összeadva:
+  $$\begin{aligned}
+  \sum_{i=1}^n f(a_i) &\ge \sum_{i=1}^n \bigl(f(x_0) + m(a_i - x_0)\bigr)\\
+  &= n f(x_0) + m\Bigl(\sum_{i=1}^n a_i - n x_0\Bigr)\\
+  &= n f(x_0).
+  \end{aligned}$$
+  A lineáris tag a feltétel miatt pontosan kiesik – ezért kell egyenest választani.</p>
+</div>
+
+<h3>A meredekség nem választható szabadon</h3>
+<p>Melyik $m$ legyen? Ha az egyenlőség $a_i = x_0$-nál van, akkor az egyenesnek <em>át kell mennie</em> az $(x_0;\, f(x_0))$ ponton, és ott nem metszheti a grafikont – vagyis érintenie kell.</p>
+<div class="box lemma" data-title="az egyetlen jó meredekség">
+  <p>Legyen $x_0$ az $I$ belső pontja, $f$ differenciálható $x_0$-ban, és tegyük fel, hogy $f(x) \ge f(x_0) + m(x - x_0)$ minden $x \in I$ esetén. Ekkor $m = f'(x_0)$, vagyis $\ell$ az $x_0$-beli érintő.</p>
+</div>
+<div class="box proof">
+  <p>Ha $x \gt x_0$, akkor $x - x_0 \gt 0$-val osztva $\frac{f(x) - f(x_0)}{x - x_0} \ge m$. Itt $x \to x_0^{+}$ határátmenettel $f'(x_0) \ge m$. Ha $x \lt x_0$, a negatív $x - x_0$-lal osztva az egyenlőtlenség megfordul: $\frac{f(x) - f(x_0)}{x - x_0} \le m$, és $x \to x_0^{-}$ esetén $f'(x_0) \le m$. A kettőből $m = f'(x_0)$.</p>
+</div>
+<p>A recept tehát teljesen gépies: <strong>$m = f'(x_0)$</strong>, és csak azt kell ellenőrizni, hogy a grafikon az érintő fölött van-e a teljes $I$ tartományon. Az alábbi ábrán ki is próbálhatod, hogy más meredekséggel nem megy.</p>
+
+<figure class="geo" data-bbox="-0.35,1.35,3.35,-1.45" data-axis="true" data-hint="Húzd az m csúszkát!">
+  <script type="text/geo">
+    const f = (x) => (3 - 2 * x) ** 2 / ((3 - x) ** 2 + x * x);
+    const s = b.create('slider', [[0.25, -1.05], [1.85, -1.05], [-1.5, -0.3, 0.3]], {name: 'm', snapWidth: 0.01, precision: 2});
+    const m = () => s.Value();
+    const l = (x) => 0.2 + m() * (x - 1);
+    b.create('functiongraph', [f, 0.001, 2.999], {strokeColor: C.blue, strokeWidth: 2.5, highlight: false});
+    b.create('functiongraph', [l, -0.35, 3.35], {strokeColor: C.orange, strokeWidth: 2, highlight: false});
+    b.create('functiongraph', [(x) => (l(x) > f(x) + 1e-9 ? l(x) : NaN), 0.001, 2.999], {strokeColor: C.red, strokeWidth: 5, highlight: false});
+    b.create('point', [1, 0.2], {name: '', fixed: true, size: 3, strokeColor: C.fg, fillColor: C.fg, highlight: false});
+    const dsh = {strokeColor: C.muted, dash: 2, strokeWidth: 1, highlight: false, fixed: true};
+    b.create('segment', [[3, -1.45], [3, 1.35]], dsh);
+    b.create('text', [0.05, 1.3, () => {
+      let mn = Infinity;
+      for (let i = 1; i < 600; i++) { const x = 3 * i / 600; mn = Math.min(mn, f(x) - l(x)); }
+      const ok = mn > -1e-6;
+      return '<span style="color:' + (ok ? C.green : C.red) + '">' +
+        (ok ? 'a grafikon mindenütt az egyenes fölött van' : 'az egyenes a grafikon fölé megy (piros)') + '</span>';
+    }], {fontSize: 13, anchorY: 'top', fixed: true, cssStyle: 'white-space:nowrap;background:' + C.bg + ';padding:2px 5px;border-radius:4px'});
+  </script>
+  <figcaption>A kék görbe a Japán 1997 feladat normált tagja: $f(x) = \frac{(3 - 2x)^2}{(3 - x)^2 + x^2}$ a $\intoo{0}{3}$ intervallumon (a szaggatott függőleges vonal az $x = 3$ határ). A narancssárga egyenes átmegy az $(1;\, \frac15)$ ponton, meredekségét az $m$ csúszka állítja. Ahol az egyenes a grafikon fölé kerül, ott pirosan jelenik meg. Keresd meg, melyik meredekségnél tűnik el a piros rész! (Csak egyetlen ilyen érték van: $m = -\frac{18}{25} = -0{,}72$.) Figyeld meg azt is, hogy a görbe a két szélén konkáv, tehát a Jensen-egyenlőtlenség nem alkalmazható.</figcaption>
+</figure>
+
+<h3>Az ellenőrzés: szorzattá alakítás $(x - x_0)^2$-tel</h3>
+<p>Ha $f$ racionális törtfüggvény (a versenyeken szinte mindig ez a helyzet), az $f(x) - \ell(x) \ge 0$ egyenlőtlenség a pozitív nevezővel beszorozva egy $P(x) \ge 0$ polinom-egyenlőtlenséggé alakul. Mivel $\ell$ az $x_0$-beli érintő, $P$-nek az $x_0$ <strong>legalább kétszeres gyöke</strong>: $P(x_0) = 0$, mert az egyenes átmegy a grafikon pontján, és $P'(x_0) = 0$, mert a meredekségek egyeznek. Valóban: ha $D$ a (pozitív) nevező, akkor $P(x) = c\cdot D(x)\cdot\bigl(f(x) - \ell(x)\bigr)$ egy pozitív $c$ állandóval, így a szorzatszabállyal
+$$\begin{aligned}
+P'(x_0) &= c\,D'(x_0)\cdot 0\\
+&\quad + c\,D(x_0)\bigl(f'(x_0) - m\bigr) = 0.
+\end{aligned}$$
+A gyöktényező-tétel szerint $P(x) = (x - x_0)R(x)$ egy $R$ polinommal, ahonnan $P'(x) = R(x) + (x - x_0)R'(x)$, tehát $R(x_0) = P'(x_0) = 0$, és $R$-ből is kiemelhető $(x - x_0)$. Ezért $(x - x_0)^2$ kiemelhető (két egymás utáni Horner-osztással):
+$$P(x) = (x - x_0)^2\, Q(x),$$
+és már csak a $Q$ előjelét kell megvizsgálni az $I$ intervallumon. Ez a lépés egyben a számolás <em>ellenőrzése</em> is: ha a Horner-osztás maradéka nem $0$, elszámoltuk a meredekséget.</p>
+
+<div class="box example" data-title="Japán 1997">
+  <p><strong>Feladat.</strong> A bevezetőben kitűzött egyenlőtlenség.</p>
+  <p><strong>1. Normálás.</strong> Minden tag nulladfokú homogén, így feltehető, hogy $a + b + c = 3$. Ekkor $b + c = 3 - a$, és az első tag
+  $$f(a) = \frac{(3 - 2a)^2}{(3 - a)^2 + a^2} = \frac{4a^2 - 12a + 9}{2a^2 - 6a + 9},$$
+  a másik kettő $f(b)$ és $f(c)$. A bizonyítandó állítás: $f(a) + f(b) + f(c) \ge \frac35$, ha $a, b, c \in \intoo{0}{3}$ és $a + b + c = 3$.</p>
+  <p><strong>2. Az egyenlőség és az érintő.</strong> $a = b = c = 1$-nél $f(1) = \frac15$, és $3 \cdot \frac15 = \frac35$: itt van egyenlőség. Legyen $N(a) = 4a^2 - 12a + 9$ és $D(a) = 2a^2 - 6a + 9$. Ekkor $N(1) = 1$, $N'(1) = 8 - 12 = -4$, $D(1) = 5$, $D'(1) = 4 - 6 = -2$, így a hányadosszabállyal
+  $$\begin{aligned}
+  f'(1) &= \frac{N'(1)D(1) - N(1)D'(1)}{D(1)^2}\\
+  &= \frac{-20 + 2}{25} = -\frac{18}{25}.
+  \end{aligned}$$
+  Az érintő: $\ell(a) = \frac15 - \frac{18}{25}(a - 1) = \frac{23 - 18a}{25}$.</p>
+  <p><strong>3. Ellenőrzés.</strong> A nevező $D(a) = 2\left(a - \frac32\right)^2 + \frac92 \gt 0$, ezért $f(a) \ge \ell(a)$ egyenértékű ezzel:
+  $$\begin{aligned}
+  &25(4a^2 - 12a + 9)\\
+  &\quad - (23 - 18a)(2a^2 - 6a + 9) \ge 0.
+  \end{aligned}$$
+  Kibontva a bal oldal $36a^3 - 54a^2 + 18 = 18(2a^3 - 3a^2 + 1)$. Az $a = 1$ kétszeres gyök, a Horner-osztás kétszer elvégezve:
+  $$2a^3 - 3a^2 + 1 = (a - 1)^2(2a + 1).$$
+  Ez $a \gt 0$ esetén nemnegatív. Tehát $f(a) \ge \frac{23 - 18a}{25}$ minden $a \in \intoo{0}{3}$-ra.</p>
+  <p><strong>4. Összegzés.</strong>
+  $$\begin{aligned}
+  f(a) + f(b) + f(c) &\ge \frac{69 - 18(a + b + c)}{25}\\
+  &= \frac{69 - 54}{25} = \frac35.
+  \end{aligned}$$
+  Egyenlőség csak akkor lehet, ha mindhárom becslés éles, azaz $(a - 1)^2(2a + 1) = 0$ stb., vagyis $a = b = c = 1$. Normálás előtt: pontosan akkor, ha $a = b = c$.</p>
+</div>
+
+<div class="box example" data-title="USAMO 2003/5: felső becslés érintővel">
+  <p><strong>Feladat.</strong> Bizonyítsuk be, hogy pozitív $a, b, c$ esetén
+  $$\begin{aligned}
+  &\frac{(2a + b + c)^2}{2a^2 + (b + c)^2} + \frac{(2b + c + a)^2}{2b^2 + (c + a)^2}\\
+  &\quad + \frac{(2c + a + b)^2}{2c^2 + (a + b)^2} \le 8.
+  \end{aligned}$$</p>
+  <p><strong>Normálás.</strong> A tagok nulladfokúak; legyen $a + b + c = 3$. Ekkor $2a + b + c = a + 3$ és $b + c = 3 - a$, tehát az első tag
+  $$f(a) = \frac{(a + 3)^2}{2a^2 + (3 - a)^2} = \frac{a^2 + 6a + 9}{3a^2 - 6a + 9}.$$</p>
+  <p><strong>Érintő.</strong> $f(1) = \frac{16}{6} = \frac83$ (és $3 \cdot \frac83 = 8$). Most <em>felső</em> becslés kell, tehát azt reméljük, hogy a grafikon az érintő <em>alatt</em> van. A számláló deriváltja $2a + 6$, a nevezőé $6a - 6$; $a = 1$-ben ezek $8$ és $0$, így
+  $$\begin{gathered}
+  f'(1) = \frac{8 \cdot 6 - 16 \cdot 0}{36} = \frac43,\\
+  \ell(a) = \frac83 + \frac43(a - 1) = \frac{4a + 4}{3}.
+  \end{gathered}$$</p>
+  <p><strong>Ellenőrzés.</strong> A nevező $3(a - 1)^2 + 6 \gt 0$, így $f(a) \le \ell(a)$ egyenértékű ezzel: $(4a + 4)(3a^2 - 6a + 9) - 3(a^2 + 6a + 9) \ge 0$. A bal oldal kibontva
+  $$\begin{aligned}
+  &12a^3 - 15a^2 - 6a + 9\\
+  &= 3(a - 1)^2(4a + 3) \ge 0.
+  \end{aligned}$$</p>
+  <p><strong>Összegzés.</strong> $f(a) + f(b) + f(c) \le \frac{4(a + b + c) + 12}{3} = 8$. Egyenlőség pontosan $a = b = c$ esetén.</p>
+</div>
+
+<h3>Ha az érintő nem jó a teljes tartományon</h3>
+<p>Előfordul, hogy a $Q$ tényező nem mindenütt nemnegatív, vagyis az érintős becslés csak egy részintervallumon igaz. Ilyenkor <strong>esetszétválasztás</strong> jön: ha minden változó a „jó” részben van, az érintő-trükk működik; ha valamelyik kilóg, akkor az a változó olyan szélsőséges, hogy az egyenlőtlenség valamilyen durva becsléssel is teljesül.</p>
+<div class="box example" data-title="érintő-trükk esetszétválasztással">
+  <p><strong>Feladat.</strong> Az $a, b, c$ pozitív számokra $a + b + c = 3$. Bizonyítsuk be, hogy
+  $$\frac{1}{a^2} + \frac{1}{b^2} + \frac{1}{c^2} \ge a^2 + b^2 + c^2.$$</p>
+  <p><strong>Szétválasztás.</strong> Az állítás $\sum g(a) \ge 0$ alakú, ahol $g(x) = \frac{1}{x^2} - x^2$. Itt $g(1) = 0$, $g'(x) = -\frac{2}{x^3} - 2x$, $g'(1) = -4$, az érintő $\ell(x) = -4(x - 1)$. A különbség:
+  $$\begin{aligned}
+  g(x) - \ell(x) &= \frac{1 - x^4 + 4x^3 - 4x^2}{x^2}\\
+  &= \frac{(x - 1)^2(1 + 2x - x^2)}{x^2}.
+  \end{aligned}$$
+  A $1 + 2x - x^2$ tényező csak akkor nemnegatív, ha $x \le 1 + \sqrt2$. A becslés tehát nem érvényes a teljes $\intoo{0}{3}$ intervallumon.</p>
+  <p><strong>1. eset: $a, b, c \le 1 + \sqrt2$.</strong> Ekkor mindhárom változóra $g(x) \ge -4(x - 1)$, és összeadva $\sum g(a) \ge -4(a + b + c - 3) = 0$.</p>
+  <p><strong>2. eset: valamelyik, mondjuk $a \gt 1 + \sqrt2$.</strong> Ekkor $b + c = 3 - a \lt 2 - \sqrt2$. A két tagú A–G-t kétszer alkalmazva $\frac{1}{b^2} + \frac{1}{c^2} \ge \frac{2}{bc}$ és $bc \le \left(\frac{b + c}{2}\right)^2$, így
+  $$\begin{aligned}
+  \frac{1}{b^2} + \frac{1}{c^2} &\ge \frac{8}{(b + c)^2} \gt \frac{8}{(2 - \sqrt2)^2}\\
+  &= 12 + 8\sqrt2 \gt 9.
+  \end{aligned}$$
+  A jobb oldalon viszont $a^2 + b^2 + c^2 \lt (a + b + c)^2 = 9$. Tehát ebben az esetben az egyenlőtlenség szigorúan teljesül.</p>
+  <p>Egyenlőség csak az 1. esetben lehet, ott pedig pontosan $a = b = c = 1$-nél.</p>
+</div>
+
+<div class="box note" data-title="nem csak $x_0 = 1$">
+  <p>Az érintő-trükk bármely $x_0$ pontban működik: ha a feltétel $a_1 + \dots + a_n = s$, akkor $x_0 = \frac sn$. Például $a + b + c + d = 1$ esetén $x_0 = \frac14$-ben kell érintőt húzni. Ilyenkor $(x - x_0)^2$ helyett gyakran $(4x - 1)^2$-et érdemes kiemelni, hogy egész együtthatókkal számoljunk.</p>
+</div>
+
+<h2>Szétválasztás egyváltozós becslésekre</h2>
+<p>Az érintő-trükk egy általánosabb gondolat legfontosabb esete: <strong>bontsuk az egyenlőtlenséget egyváltozós darabokra</strong>, és mindegyiket külön becsüljük egy olyan kifejezéssel, amelynek összege a feltétel miatt ismert. Ehhez gyakran előbb át kell írni a feladatot: a feltételt arra használjuk, hogy a „kevert” tagokat (például $ab + bc + ca$) egyváltozós tagokkal fejezzük ki.</p>
+
+<div class="box example" data-title="Oroszország 2002">
+  <p><strong>Feladat.</strong> Az $a, b, c$ pozitív számokra $a + b + c = 3$. Bizonyítsuk be, hogy
+  $$\sqrt a + \sqrt b + \sqrt c \ge ab + bc + ca.$$</p>
+  <p><strong>Átírás.</strong> A jobb oldal nem bomlik egyváltozós tagokra, de a feltétel segít:
+  $$\begin{aligned}
+  9 &= (a + b + c)^2\\
+  &= a^2 + b^2 + c^2 + 2(ab + bc + ca).
+  \end{aligned}$$
+  Így $2(ab + bc + ca) = 9 - (a^2 + b^2 + c^2)$, és az állítás egyenértékű ezzel:
+  $$\sum_{\mathrm{cikl}} \bigl(a^2 + 2\sqrt a\bigr) \ge 9.$$</p>
+  <p><strong>Egyváltozós becslés.</strong> A $g(x) = x^2 + 2\sqrt x$ függvényre $g(1) = 3$ és $g'(1) = 2 + 1 = 3$, tehát az érintő $\ell(x) = 3x$. Az ellenőrzéshez itt nem is kell polinomot osztani: a háromtagú A–G szerint
+  $$x^2 + \sqrt x + \sqrt x \ge 3\sqrt[3]{x^2 \cdot \sqrt x \cdot \sqrt x} = 3x.$$
+  Összeadva: $\sum g(a) \ge 3(a + b + c) = 9$. Egyenlőség pontosan $a = b = c = 1$ esetén.</p>
+  <p><strong>Tanulság.</strong> Az eredeti alakban az érintő-trükk nem alkalmazható, mert a jobb oldal nem egyváltozós tagok összege. A feltétel „ügyes” felhasználása (az $ab + bc + ca$ kifejezése a négyzetösszeggel) tette szétválaszthatóvá.</p>
+</div>
+
+<div class="box note" data-title="szorzat alakú feltétel">
+  <p>Ha a feltétel $a_1 a_2 \cdots a_n = 1$, akkor lineáris függvény helyett a logaritmussal érdemes becsülni: $\ln a_1 + \dots + \ln a_n = 0$, így egy $f(x) \ge f(1) + k\ln x$ alakú becslésből összeadva $\sum f(a_i) \ge n f(1)$. A lemma ugyanúgy mutatja, hogy itt $k = f'(1)$ kell (hiszen $(\ln x)' = 1$ az $x = 1$-ben). Gyakran azonban egyszerűbb az alábbi helyettesítésekkel az $abc = 1$ feltételt eltüntetni.</p>
+</div>
+
+<h2>Helyettesítések</h2>
+<h3>Az $abc = 1$ feltétel eltüntetése</h3>
+<div class="box lemma" data-title="helyettesítés $abc = 1$ esetén">
+  <p>Ha $a, b, c \gt 0$ és $abc = 1$, akkor vannak olyan $x, y, z$ pozitív számok, amelyekre
+  $$\begin{gathered}
+  \text{(i)}\quad a = \frac xy,\;\; b = \frac yz,\;\; c = \frac zx,\\
+  \text{(ii)}\quad a = \frac{yz}{x^2},\;\; b = \frac{zx}{y^2},\;\; c = \frac{xy}{z^2}.
+  \end{gathered}$$
+  Megfordítva: bármely pozitív $x, y, z$ esetén az így kapott $a, b, c$ szorzata $1$.</p>
+</div>
+<div class="box proof">
+  <p>A megfordítás azonnali: $\frac xy \cdot \frac yz \cdot \frac zx = 1$, illetve $\frac{yz \cdot zx \cdot xy}{x^2y^2z^2} = 1$.</p>
+  <p>(i) Legyen $x = 1$, $y = \frac1a$, $z = \frac{1}{ab}$. Ekkor $\frac xy = a$, $\frac yz = \frac{ab}{a} = b$ és $\frac zx = \frac{1}{ab} = c$, mert $abc = 1$.</p>
+  <p>(ii) Legyen $x = \frac{1}{\sqrt[3]a}$, $y = \frac{1}{\sqrt[3]b}$, $z = \frac{1}{\sqrt[3]c}$. Ekkor $bc = \frac1a$ miatt
+  $$\frac{yz}{x^2} = \frac{(\sqrt[3]{a})^2}{\sqrt[3]{bc}} = (\sqrt[3]{a})^2 \cdot \sqrt[3]{a} = a,$$
+  és ugyanígy a másik kettőre.</p>
+</div>
+<p>A helyettesítés után a feltétel eltűnik, és a kapott egyenlőtlenség <strong>homogén</strong> (nulladfokú) lesz $x, y, z$-ben – így minden homogén eszköz bevethető. Az (i) változatot az <a href="../6/6-algebra-04.html">IMO 2000/2 feladatnál</a> már láttuk. Hogy melyik változat a jó, az a feladattól függ – és ez nem mellékes kérdés, ahogy a következő példa mutatja.</p>
+
+<div class="box example" data-title="$abc = 1$: a helyettesítés megválasztása">
+  <p><strong>Feladat.</strong> Az $a, b, c$ pozitív számokra $abc = 1$. Bizonyítsuk be, hogy
+  $$\frac{1}{a^2 + a + 1} + \frac{1}{b^2 + b + 1} + \frac{1}{c^2 + c + 1} \ge 1.$$</p>
+  <p><strong>Első próbálkozás: $a = \frac xy$.</strong> Ekkor $\frac{1}{a^2 + a + 1} = \frac{y^2}{x^2 + xy + y^2}$, és az Engel-alak (Titu-lemma) a számlálókban álló $y^2, z^2, x^2$ négyzetekkel
+  $$\begin{aligned}
+  &\sum_{\mathrm{cikl}} \frac{y^2}{x^2 + xy + y^2}\\
+  &\ge \frac{(x + y + z)^2}{2(x^2 + y^2 + z^2) + xy + yz + zx}
+  \end{aligned}$$
+  becslést ad. Ez azonban nem elég: a jobb oldal legfeljebb $1$, mert a $\ge 1$ azt jelentené, hogy $xy + yz + zx \ge x^2 + y^2 + z^2$. Zsákutca – a becslés túl erős veszteséggel járt.</p>
+  <p><strong>Második próbálkozás: $a = \frac{yz}{x^2}$.</strong> Ekkor $x^4$-nel bővítve
+  $$\frac{1}{a^2 + a + 1} = \frac{x^4}{y^2z^2 + x^2yz + x^4}.$$
+  Az Engel-alak most az $x^2, y^2, z^2$ számlálókkal:
+  $$\begin{aligned}
+  &\sum_{\mathrm{cikl}} \frac{(x^2)^2}{x^4 + x^2yz + y^2z^2}\\
+  &\ge \frac{(x^2 + y^2 + z^2)^2}{\sum x^4 + xyz(x + y + z) + \sum y^2z^2}.
+  \end{aligned}$$
+  A számláló $\sum x^4 + 2\sum y^2z^2$, tehát a jobb oldal pontosan akkor legalább $1$, ha
+  $$y^2z^2 + z^2x^2 + x^2y^2 \ge x^2yz + y^2zx + z^2xy.$$
+  Ez a $p^2 + q^2 + r^2 \ge pq + qr + rp$ egyenlőtlenség a $p = yz$, $q = zx$, $r = xy$ számokra (hiszen például $qr = x^2yz$), tehát igaz. Egyenlőség pontosan $x = y = z$, azaz $a = b = c = 1$ esetén.</p>
+  <p><strong>Tanulság.</strong> Mindkét helyettesítés „jogos”, de az Engel-alak nem mindig elég erős. A jó helyettesítés az, amely után az egyenlőség esete és a becslés „egymáshoz illik”. Ha egy út zsákutcának bizonyul, ezt érdemes a fogalmazványban is észrevenni, és nem erőltetni.</p>
+</div>
+
+<h3>Trigonometrikus helyettesítés</h3>
+<p>A <a href="../6/6-algebra-10.html">versenytrigonometriáról szóló leckében</a> láttuk: ha $x, y, z \gt 0$ és $x + y + z = xyz$, akkor $x = \tg\alpha$, $y = \tg\beta$, $z = \tg\gamma$, ahol $\alpha, \beta, \gamma$ egy hegyesszögű háromszög szögei; ha pedig $xy + yz + zx = 1$, akkor $x, y, z$ egy háromszög félszögeinek tangensei. Ilyenkor az algebrai egyenlőtlenség egy háromszögre vonatkozó, sokszor jól ismert trigonometrikus egyenlőtlenséggé válik.</p>
+
+<div class="box example" data-title="Korea 1998">
+  <p><strong>Feladat.</strong> Az $x, y, z$ pozitív számokra $x + y + z = xyz$. Bizonyítsuk be, hogy
+  $$\frac{1}{\sqrt{1 + x^2}} + \frac{1}{\sqrt{1 + y^2}} + \frac{1}{\sqrt{1 + z^2}} \le \frac32.$$</p>
+  <p><strong>Első megoldás (trigonometrikus helyettesítés).</strong> Legyen $x = \tg\alpha$, $y = \tg\beta$, $z = \tg\gamma$, ahol $\alpha, \beta, \gamma$ egy hegyesszögű háromszög szögei. Mivel $1 + \tg^2\alpha = \frac{1}{\cos^2\alpha}$ és $\cos\alpha \gt 0$, azért $\frac{1}{\sqrt{1 + x^2}} = \cos\alpha$. Az állítás így $\cos\alpha + \cos\beta + \cos\gamma \le \frac32$, ami a <a href="../6/6-fuggveny-01.html">Jensen-egyenlőtlenségről szóló leckében</a> bizonyított tétel (hegyesszögű háromszögben közvetlenül is adódik, mert a $\cos$ a $\intcc{0}{\frac\pi2}$-n konkáv). Egyenlőség a szabályos háromszögre, azaz $x = y = z = \sqrt3$ esetén.</p>
+  <p><strong>Második megoldás (homogenizálás).</strong> Legyen $p = \frac1x$, $q = \frac1y$, $r = \frac1z$. A feltételt $xyz$-vel osztva $pq + qr + rp = 1$. Ekkor
+  $$\begin{aligned}
+  \frac{1}{\sqrt{1 + x^2}} &= \frac{p}{\sqrt{p^2 + 1}}\\
+  &= \frac{p}{\sqrt{p^2 + pq + qr + rp}}\\
+  &= \frac{p}{\sqrt{(p + q)(p + r)}},
+  \end{aligned}$$
+  ahol az $1$-et a feltétel kifejezésével helyettesítettük. Most a két tagú A–G:
+  $$\begin{aligned}
+  \frac{p}{\sqrt{(p + q)(p + r)}} &= \sqrt{\frac{p}{p + q} \cdot \frac{p}{p + r}}\\
+  &\le \frac12\left(\frac{p}{p + q} + \frac{p}{p + r}\right).
+  \end{aligned}$$
+  A három ilyen becslést összeadva a jobb oldalon a tagok párba állnak: $\frac{p}{p + q} + \frac{q}{q + p} = 1$, és így tovább. Az összeg tehát legfeljebb $\frac12 \cdot 3 = \frac32$.</p>
+  <p><strong>Tanulság.</strong> A két megoldás ugyanannak a gondolatnak két arca: a feltétel „egyesét” beírtuk a kifejezésbe. A trigonometria ezt geometriai nyelven teszi, a homogenizálás algebrain.</p>
+</div>
+
+<h2>Az egyenlőség helyének keresése</h2>
+<p>Minden becslés – A–G, Cauchy–Schwarz, érintő – csak akkor használható, ha az egyenlőség helyén <em>éles</em>. Ezért az első lépés mindig az, hogy kitaláljuk, hol van (vagy hol közelíthető meg) az egyenlőség. Szimmetrikus feladatban a természetes jelölt az $a = b = c$, de nem mindig ez a helyes! A szokásos próbák:</p>
+<ol>
+  <li><strong>A középpont:</strong> $a = b = c$ (normálva: $a = b = c = 1$).</li>
+  <li><strong>Két egyenlő változó:</strong> $a = b = 1$, $c = t$, és vizsgáljuk a $t$ egyváltozós függvényét. Ha ez a $t = 1$-től eltérő helyen is $0$-t ad, ott is egyenlőség van.</li>
+  <li><strong>A tartomány széle:</strong> $c \to 0$ (vagy ha a változók nemnegatívak, $c = 0$), illetve egy változó nagyon nagy.</li>
+  <li><strong>Ciklikus feladatban</strong> az egyenlőség gyakran nem szimmetrikus pontban van, például $(2;\, 1;\, 0)$ alakú hármasban.</li>
+</ol>
+<p>Az egyenlőség helye a módszert is kijelöli. Az érintő-trükk csak akkor működik, ha az egyenlőség $a = b = c$-nél van: az érintős becslés csak az érintési pontban (és legfeljebb a $Q$ tényező gyökeinél) éles. Ha egyenlőség a tartomány szélén is fennáll, az érintő-trükk és a „vak” A–G többnyire kudarcot vall – ilyenkor jön az SOS, vagy egy esetszétválasztás.</p>
+
+<figure class="geo" data-bbox="-3,3.85,3,-1.05">
+  <script type="text/geo">
+    const h = 2 * Math.sqrt(3);
+    const V = [[-2, 0], [2, 0], [0, h]];
+    b.create('polygon', V, {fillColor: C.blue, fillOpacity: C.fill, fixed: true, highlight: false,
+      vertices: {visible: false}, borders: {strokeColor: C.fg, strokeWidth: 2, highlight: false}});
+    const bary = (X, Y) => { const z = 3 * Y / h; return [(3 - z - 1.5 * X) / 2, (3 - z + 1.5 * X) / 2, z]; };
+    const pos = (x, y, z) => [(-2 * x + 2 * y) / 3, z * h / 3];
+    const F = (x, y, z) => x * x * y + y * y * z + z * z * x;
+    const fmt = (v) => v.toFixed(2).replace('.', ',');
+    const mx = {fixed: true, size: 4, strokeColor: C.red, fillColor: C.red, highlight: false, name: ''};
+    b.create('point', pos(2, 1, 0), mx);
+    b.create('point', pos(0, 2, 1), mx);
+    b.create('point', pos(1, 0, 2), mx);
+    b.create('point', pos(1, 1, 1), {fixed: true, size: 3, strokeColor: C.gray, fillColor: C.gray, highlight: false, name: ''});
+    b.create('text', [-2.95, 0.2, 'x = 3'], {fontSize: 13, fixed: true, strokeColor: C.muted});
+    b.create('text', [2.1, 0.2, 'y = 3'], {fontSize: 13, fixed: true, strokeColor: C.muted});
+    b.create('text', [0.2, h + 0.1, 'z = 3'], {fontSize: 13, fixed: true, strokeColor: C.muted});
+    const P = b.create('point', pos(1.6, 0.9, 0.5), {name: 'P', size: 5});
+    P.on('drag', () => {
+      let [x, y, z] = bary(P.X(), P.Y());
+      if (x < 0 || y < 0 || z < 0) {
+        x = Math.max(x, 0); y = Math.max(y, 0); z = Math.max(z, 0);
+        const s = (x + y + z) / 3; x /= s; y /= s; z /= s;
+        P.setPositionDirectly(JXG.COORDS_BY_USER, pos(x, y, z));
+      }
+    });
+    const cur = () => bary(P.X(), P.Y()).map((v) => Math.max(v, 0));
+    b.create('text', [-2.9, -0.3, () => {
+      const [x, y, z] = cur();
+      return 'x = ' + fmt(x) + ', y = ' + fmt(y) + ', z = ' + fmt(z);
+    }], {fontSize: 13, anchorY: 'top', fixed: true, cssStyle: 'white-space:nowrap'});
+    b.create('text', [-2.9, -0.65, () => {
+      const v = F(...cur());
+      return '<span style="color:' + (v > 3.995 ? C.red : C.fg) + '">x²y + y²z + z²x = ' + fmt(v) + '</span>';
+    }], {fontSize: 13, anchorY: 'top', fixed: true, cssStyle: 'white-space:nowrap'});
+  </script>
+  <figcaption>Az $x + y + z = 3$, $x, y, z \ge 0$ hármasok egy háromszöget alkotnak: a $P$ pont távolsága az oldalaktól arányos $x$-szel, $y$-nal és $z$-vel (a csúcsoknál az egyik változó $3$, a másik kettő $0$). Mozgasd a $P$ pontot, és keresd meg az $x^2y + y^2z + z^2x$ kifejezés legnagyobb értékét! A szürke pont a középpont ($1;\, 1;\, 1$), itt az érték csak $3$. A piros pontok a $(2;\, 1;\, 0)$ hármas ciklikus változatai: itt $4$ az érték.</figcaption>
+</figure>
+
+<div class="box example" data-title="Kanada 1999/5">
+  <p><strong>Feladat.</strong> Az $x, y, z$ nemnegatív számokra $x + y + z = 1$. Bizonyítsuk be, hogy
+  $$x^2y + y^2z + z^2x \le \frac{4}{27}.$$</p>
+  <p><strong>Az egyenlőség keresése.</strong> Az állítás a homogén $x^2y + y^2z + z^2x \le \frac{4}{27}(x + y + z)^3$ egyenlőtlenség normált alakja, ezért kényelmesebb $x + y + z = 3$-ra normálni: ekkor a bizonyítandó $x^2y + y^2z + z^2x \le 4$. A középpontban az érték csak $3$ – tehát ott <em>nincs</em> egyenlőség, a szimmetrikus becslések (érintő, Jensen) eleve reménytelenek. A szélen, $z = 0$ esetén a kifejezés $x^2y$, ahol $x + y = 3$; ez A–G-vel
+  $$x^2y = 4 \cdot \frac x2 \cdot \frac x2 \cdot y \le 4\left(\frac{\frac x2 + \frac x2 + y}{3}\right)^3 = 4,$$
+  egyenlőséggel $x = 2$, $y = 1$ esetén. Tehát a $4$ elérhető, és a $(2;\, 1;\, 0)$ hármas (és ciklikus változatai) a jelöltek.</p>
+  <p><strong>Bizonyítás.</strong> A kifejezés ciklikus, ezért a változók körbecserélésével elérhető, hogy $y$ legyen a három szám közül a középső (a körbecserélés bármelyik változót a középső helyre viszi, a kifejezés pedig nem változik). Ekkor $(x - y)(y - z) \ge 0$. A kulcsazonosság:
+  $$\begin{aligned}
+  &y(x + z)^2 - \bigl(x^2y + y^2z + z^2x + xyz\bigr)\\
+  &= z(x - y)(y - z).
+  \end{aligned}$$
+  (Kibontva: a bal oldal $xyz + yz^2 - y^2z - z^2x$, a jobb oldal ugyanez.) A jobb oldal nemnegatív, így
+  $$\begin{aligned}
+  &x^2y + y^2z + z^2x\\
+  &\le x^2y + y^2z + z^2x + xyz\\
+  &\le y(x + z)^2.
+  \end{aligned}$$
+  Végül a háromtagú A–G:
+  $$\begin{aligned}
+  y(x + z)^2 &= 4 \cdot y \cdot \frac{x + z}{2} \cdot \frac{x + z}{2}\\
+  &\le 4\left(\frac{x + y + z}{3}\right)^3 = 4.
+  \end{aligned}$$</p>
+  <p><strong>Egyenlőség.</strong> Mindhárom lépésnek élesnek kell lennie: $xyz = 0$, $z(x - y)(y - z) = 0$ és $y = \frac{x + z}{2}$, azaz $y = 1$, $x + z = 2$. Ha $z = 0$, akkor $x = 2$; ha $x = 0$, akkor $z = 2$, de ekkor $z(x - y)(y - z) = 2 \ne 0$; ha $y = 0$, az ellentmond $y = 1$-nek. Tehát (a körbecserélés előtt) az egyenlőség pontosan a $(2;\, 1;\, 0)$ hármas ciklikus változatainál van; az eredeti normálásban $\left(\frac23;\, \frac13;\, 0\right)$ és ciklikus változatai.</p>
+</div>
+
+<h2>Az SOS-módszer: négyzetösszegre bontás</h2>
+<p>Szimmetrikus, $a = b = c$-nél egyenlőséget adó egyenlőtlenségek esetén gyakran sikerül a két oldal különbségét így felírni:
+$$S = S_a(b - c)^2 + S_b(c - a)^2 + S_c(a - b)^2,$$
+ahol $S_a, S_b, S_c$ az $a, b, c$ (egyszerűbb) kifejezései. Ezt nevezzük <strong>SOS-alaknak</strong> (az angol <em>sum of squares</em>, „négyzetek összege” rövidítése). Ha minden együttható nemnegatív, készen vagyunk; de az az érdekes, hogy gyengébb feltételek is elegendők.</p>
+
+<h3>Építőkockák</h3>
+<p>Az SOS-alakot a következő azonosságokból rakjuk össze. Mindegyik könnyen ellenőrizhető kibontással (a második a <a href="../6/6-algebra-01.html">szimmetrikus polinomokról szóló leckéből</a> ismert szorzattá alakítás).</p>
+$$\begin{aligned}
+&a^2 + b^2 + c^2 - ab - bc - ca\\
+&\quad= \tfrac12 \textstyle\sum_{\mathrm{cikl}} (a - b)^2,\\[6pt]
+&a^3 + b^3 + c^3 - 3abc\\
+&\quad= \tfrac12 (a + b + c) \textstyle\sum_{\mathrm{cikl}} (a - b)^2,\\[6pt]
+&(a + b)(b + c)(c + a) - 8abc\\
+&\quad= \textstyle\sum_{\mathrm{cikl}} c(a - b)^2,\\[6pt]
+&\frac xy + \frac yx - 2 = \frac{(x - y)^2}{xy}.
+\end{aligned}$$
+<p>A harmadik sor a „$c$ az $(a - b)^2$ mellé” szabályt mutatja: mindkét oldal $a^2b + a^2c + b^2a + b^2c + c^2a + c^2b - 6abc$. Törtek esetén pedig az a fogás, hogy minden tagból levonunk egy alkalmas állandót (pl. $\frac{a}{b+c} - \frac12$), a különbség számlálóját $(a - b)$ és $(a - c)$ többszöröseire bontjuk, és a tagokat párosítjuk.</p>
+
+<div class="box example" data-title="a Nesbitt-egyenlőtlenség SOS-alakja">
+  <p><strong>Feladat.</strong> Bizonyítsuk be SOS-módszerrel, hogy pozitív $a, b, c$ esetén $\frac{a}{b + c} + \frac{b}{c + a} + \frac{c}{a + b} \ge \frac32$.</p>
+  <p><strong>Megoldás.</strong> Minden tagból $\frac12$-et elvéve
+  $$\begin{aligned}
+  \frac{a}{b + c} - \frac12 &= \frac{2a - b - c}{2(b + c)}\\
+  &= \frac{(a - b) + (a - c)}{2(b + c)}.
+  \end{aligned}$$
+  Gyűjtsük össze az $(a - b)$-t tartalmazó részeket: az első tagból $\frac{a - b}{2(b + c)}$, a második tagból $\frac{b - a}{2(c + a)}$ jön. Ezek összege
+  $$\frac{a - b}{2}\left(\frac{1}{b + c} - \frac{1}{c + a}\right) = \frac{(a - b)^2}{2(b + c)(c + a)}.$$
+  Ugyanígy a másik két párra, tehát
+  $$\sum_{\mathrm{cikl}} \frac{a}{b + c} - \frac32 = \sum_{\mathrm{cikl}} \frac{(a - b)^2}{2(b + c)(c + a)} \ge 0.$$
+  Itt $S_c = \frac{1}{2(b + c)(c + a)} \gt 0$, és hasonlóan $S_a, S_b \gt 0$.</p>
+</div>
+
+<h3>Az SOS-feltételek</h3>
+<div class="box thm" data-title="SOS-feltételek">
+  <p>Legyen $S = S_a(b - c)^2 + S_b(c - a)^2 + S_c(a - b)^2$. Mindegyik alábbi feltétel elégséges ahhoz, hogy $S \ge 0$ legyen:</p>
+  <ol>
+    <li>$S_a, S_b, S_c \ge 0$;</li>
+    <li>$a \ge b \ge c$, és $S_b \ge 0$, $S_a + S_b \ge 0$, $S_c + S_b \ge 0$;</li>
+    <li>$a \ge b \ge c$, és $S_a \ge 0$, $S_c \ge 0$, $S_a + 2S_b \ge 0$, $S_c + 2S_b \ge 0$;</li>
+    <li>$a \ge b \ge c \ge 0$, $b \gt 0$, és $S_b \ge 0$, $S_c \ge 0$, $b^2S_a + a^2S_b \ge 0$.</li>
+  </ol>
+</div>
+<p>A 2–4. feltételek a $b - c$, $a - b$ és $a - c$ különbségek közötti kapcsolaton múlnak: a középső szám két részre vágja a legnagyobb távolságot.</p>
+
+<figure class="svg small">
+  <svg viewBox="0 0 300 110" role="img" aria-label="Számegyenes c, b, a pontokkal; b minus c és a minus b hossza u és v, a minus c ezek összege">
+    <line x1="10" y1="60" x2="290" y2="60" stroke="var(--fg-muted)" stroke-width="1.5"/>
+    <line x1="60" y1="66" x2="140" y2="66" stroke="var(--blue)" stroke-width="4"/>
+    <line x1="140" y1="66" x2="250" y2="66" stroke="var(--orange)" stroke-width="4"/>
+    <path d="M60 40 Q155 10 250 40" fill="none" stroke="var(--purple)" stroke-width="1.8"/>
+    <circle cx="60" cy="60" r="4" fill="currentColor"/>
+    <circle cx="140" cy="60" r="4" fill="currentColor"/>
+    <circle cx="250" cy="60" r="4" fill="currentColor"/>
+    <text x="60" y="94" text-anchor="middle" font-size="16" fill="currentColor" font-style="italic">c</text>
+    <text x="140" y="94" text-anchor="middle" font-size="16" fill="currentColor" font-style="italic">b</text>
+    <text x="250" y="94" text-anchor="middle" font-size="16" fill="currentColor" font-style="italic">a</text>
+    <text x="100" y="54" text-anchor="middle" font-size="14" fill="var(--blue)" font-style="italic">u</text>
+    <text x="195" y="54" text-anchor="middle" font-size="14" fill="var(--orange)" font-style="italic">v</text>
+    <text x="155" y="16" text-anchor="middle" font-size="14" fill="var(--purple)" font-style="italic">u + v</text>
+  </svg>
+  <figcaption>Ha $a \ge b \ge c$, akkor $u = b - c \ge 0$, $v = a - b \ge 0$ és $a - c = u + v$. Ezért $u^2 + v^2 \le (a - c)^2 \le 2(u^2 + v^2)$.</figcaption>
+</figure>
+
+<div class="box proof">
+  <p>Legyen $u = b - c$ és $v = a - b$; a 2–4. esetben $u, v \ge 0$ és $c - a = -(u + v)$, tehát
+  $$S = S_a u^2 + S_b (u + v)^2 + S_c v^2.$$</p>
+  <p>1. Mindhárom tag nemnegatív.</p>
+  <p>2. Mivel $u, v \ge 0$, azért $(u + v)^2 = u^2 + 2uv + v^2 \ge u^2 + v^2$, és $S_b \ge 0$ miatt $S_b(u + v)^2 \ge S_b u^2 + S_b v^2$. Így $S \ge (S_a + S_b)u^2 + (S_c + S_b)v^2 \ge 0$.</p>
+  <p>3. Ha $S_b \ge 0$, az 1. eset áll fenn. Ha $S_b \lt 0$: a $(u - v)^2 \ge 0$ egyenlőtlenségből $(u + v)^2 \le 2u^2 + 2v^2$, és a negatív $S_b$-vel szorozva $S_b(u + v)^2 \ge 2S_b u^2 + 2S_b v^2$. Így $S \ge (S_a + 2S_b)u^2 + (S_c + 2S_b)v^2 \ge 0$.</p>
+  <p>4. Ha $b = c$, akkor $S = S_b(a - b)^2 + S_c(a - b)^2 \ge 0$. Ha $b \gt c$, akkor $\frac{a - c}{b - c} \ge \frac ab$, mert a különbség $b(a - c) - a(b - c) = c(a - b) \ge 0$. Mindkét oldal nemnegatív, négyzetre emelve $(a - c)^2 \ge \frac{a^2}{b^2}(b - c)^2$. Mivel $S_b \ge 0$,
+  $$\begin{aligned}
+  S &\ge S_a(b - c)^2 + S_b \frac{a^2}{b^2}(b - c)^2\\
+  &\quad + S_c(a - b)^2\\
+  &= \frac{(b - c)^2}{b^2}\left(b^2 S_a + a^2 S_b\right)\\
+  &\quad + S_c(a - b)^2 \ge 0.
+  \end{aligned}$$</p>
+</div>
+<p>Szimmetrikus egyenlőtlenségben a változók sorrendje szabadon választható, így $a \ge b \ge c$ feltehető. A gyakorlatban tipikusan az $S_a$ lehet negatív (a legnagyobb változóhoz tartozó együttható); ezt a 2. vagy a 4. feltétel „gyógyítja” a másik kettő segítségével. A 3. feltétel arra az esetre való, amikor a középső $S_b$ negatív.</p>
+
+<div class="box example" data-title="SOS két egyenlőségi esettel">
+  <p><strong>Feladat.</strong> Bizonyítsuk be, hogy pozitív $a, b, c$ esetén
+  $$\frac{a^2 + b^2 + c^2}{ab + bc + ca} + \frac{8abc}{(a + b)(b + c)(c + a)} \ge 2.$$</p>
+  <p><strong>Az egyenlőség helye.</strong> $a = b = c$ esetén $1 + 1 = 2$. De $a = b = 1$, $c \to 0$ esetén is: $\frac21 + 0 = 2$. Két egyenlőségi hely – ez jelzi, hogy az A–G-vel vagy érintővel nem fogunk boldogulni.</p>
+  <p><strong>SOS-alak.</strong> Legyen $q = ab + bc + ca$ és $\Pi = (a + b)(b + c)(c + a)$. Az építőkockák szerint
+  $$\begin{gathered}
+  \frac{a^2 + b^2 + c^2}{q} - 1 = \sum_{\mathrm{cikl}} \frac{(a - b)^2}{2q},\\
+  1 - \frac{8abc}{\Pi} = \sum_{\mathrm{cikl}} \frac{c(a - b)^2}{\Pi}.
+  \end{gathered}$$
+  A bizonyítandó különbség tehát
+  $$\begin{gathered}
+  S = \sum_{\mathrm{cikl}} \left(\frac{1}{2q} - \frac{c}{\Pi}\right)(a - b)^2,\\
+  S_c = \frac{\Pi - 2cq}{2q\Pi}.
+  \end{gathered}$$
+  A közös pozitív nevezőtől eltekintve elég az $S'_c = \Pi - 2cq$ számlálókat vizsgálni. A jól ismert $\Pi = (a + b + c)q - abc$ azonosság szerint
+  $$S'_c = (a + b - c)q - abc,$$
+  és hasonlóan $S'_a = (b + c - a)q - abc$, $S'_b = (c + a - b)q - abc$.</p>
+  <p><strong>A feltételek.</strong> A szimmetria miatt feltehető, hogy $a \ge b \ge c$. Ekkor $S'_a$ negatív is lehet (ha $a$ nagy), de:</p>
+  <ul>
+    <li>$S'_b \ge cq - abc = c^2(a + b) \ge 0$, mert $c + a - b \ge c$;</li>
+    <li>$S'_c \ge aq - abc = a^2(b + c) \ge 0$, mert $a + b - c \ge a$;</li>
+    <li>$S'_a + S'_b = 2cq - 2abc = 2c^2(a + b) \ge 0$.</li>
+  </ul>
+  <p>Tehát $S_b \ge 0$, $S_a + S_b \ge 0$ és $S_c + S_b \ge 0$: a 2. SOS-feltétel teljesül, így $S \ge 0$. Egyenlőség (pozitív változókra) pontosan $a = b = c$ esetén: ekkor ugyanis $S_c \gt 0$ és $S_a + S_b \gt 0$, így a bizonyításban $v = a - b = 0$ és $u = b - c = 0$ kell.</p>
+</div>
+
+<div class="box method" data-title="az SOS-módszer menete">
+  <ol>
+    <li>Ellenőrizd, hogy az egyenlőség $a = b = c$-nél van (és nézd meg, van-e más egyenlőségi hely is).</li>
+    <li>Írd fel a különbséget az építőkockák segítségével $\sum S_c(a - b)^2$ alakban. Törteknél tagonként vonj le egy-egy állandót, és párosítsd a $(a - b)$-s részeket.</li>
+    <li>Vizsgáld az $S_a, S_b, S_c$ előjelét $a \ge b \ge c$ mellett. Ha valamelyik negatív lehet, keresd meg a megfelelő SOS-feltételt.</li>
+    <li>Az egyenlőség esetét a felhasznált feltételek élességéből olvasd le.</li>
+  </ol>
+  <p>Az SOS-alak nem egyértelmű: ugyanazt a különbséget többféleképpen is felírhatjuk, és nem mindegyik ad nemnegatív együtthatókat. Ha egy felírás nem működik, érdemes mást próbálni.</p>
+</div>
+
+<h2>Olimpiai feladat: IMO 2005/3</h2>
+<div class="box example" data-title="IMO 2005/3">
+  <p><strong>Feladat.</strong> Az $x, y, z$ pozitív valós számokra $xyz \ge 1$. Bizonyítsuk be, hogy
+  $$\begin{aligned}
+  &\frac{x^5 - x^2}{x^5 + y^2 + z^2} + \frac{y^5 - y^2}{y^5 + z^2 + x^2}\\
+  &\quad + \frac{z^5 - z^2}{z^5 + x^2 + y^2} \ge 0.
+  \end{aligned}$$</p>
+  <p><strong>Hogyan jöhetünk rá?</strong> A tagok nem homogének (ötöd- és másodfokú részek keverednek), és a feltétel egyenlőtlenség. Ha a három nevező egyforma volna, a számlálókat egyszerűen összeadhatnánk. Az $x^5 + y^2 + z^2$ nevező „majdnem” $x^3(x^2 + y^2 + z^2)$, csak az $y^2 + z^2$ részből hiányzik az $x^3$ szorzó. Próbáljuk meg kicserélni – és nézzük meg, milyen irányban változik közben a tört!</p>
+  <p><strong>1. lépés: közös nevező felé.</strong> Legyen $S = x^2 + y^2 + z^2$. Megmutatjuk, hogy
+  $$\frac{x^5 - x^2}{x^5 + y^2 + z^2} \ge \frac{x^5 - x^2}{x^3 S}.$$
+  A két tört különbsége
+  $$\begin{aligned}
+  &\frac{x^5 - x^2}{x^5 + y^2 + z^2} - \frac{x^5 - x^2}{x^3 S}\\
+  &= \frac{(x^5 - x^2)\bigl(x^3 S - x^5 - y^2 - z^2\bigr)}{(x^5 + y^2 + z^2)\,x^3 S}\\
+  &= \frac{x^2(x^3 - 1)^2(y^2 + z^2)}{(x^5 + y^2 + z^2)\,x^3 S},
+  \end{aligned}$$
+  mert $x^5 - x^2 = x^2(x^3 - 1)$ és $x^3 S - x^5 - y^2 - z^2 = (x^3 - 1)(y^2 + z^2)$. Ez nemnegatív. (Szemléletesen: ha $x \ge 1$, a számláló nemnegatív és a nevezőt növeltük; ha $x \lt 1$, a számláló negatív és a nevezőt csökkentettük – mindkét esetben a tört csökken.)</p>
+  <p><strong>2. lépés: a feltétel felhasználása.</strong> A jobb oldal $\frac{x^5 - x^2}{x^3 S} = \frac{x^2 - \frac1x}{S}$. Az $xyz \ge 1$ feltételből $\frac1x \le yz$, ezért (a jó irányban cserélve)
+  $$\frac{x^2 - \frac1x}{S} \ge \frac{x^2 - yz}{S}.$$</p>
+  <p><strong>3. lépés: összegzés.</strong> A három becslést összeadva
+  $$\begin{aligned}
+  &\sum_{\mathrm{cikl}} \frac{x^5 - x^2}{x^5 + y^2 + z^2}\\
+  &\ge \frac{x^2 + y^2 + z^2 - xy - yz - zx}{S} \ge 0,
+  \end{aligned}$$
+  mert a számláló $\frac12\sum_{\mathrm{cikl}}(x - y)^2$. Egyenlőség pontosan $x = y = z = 1$ esetén ($x = y = z$ és $\frac1x = yz$).</p>
+  <p><strong>Második megoldás (Cauchy–Schwarz).</strong> Mivel $\frac{x^5 - x^2}{x^5 + y^2 + z^2} = 1 - \frac{S}{x^5 + y^2 + z^2}$, elég megmutatni, hogy $\sum \frac{1}{x^5 + y^2 + z^2} \le \frac{3}{S}$. A Cauchy–Schwarz-egyenlőtlenség szerint
+  $$\begin{aligned}
+  &(x^5 + y^2 + z^2)\left(\frac1x + y^2 + z^2\right)\\
+  &\ge (x^2 + y^2 + z^2)^2 = S^2,
+  \end{aligned}$$
+  és $\frac1x \le yz$, tehát
+  $$\frac{1}{x^5 + y^2 + z^2} \le \frac{yz + y^2 + z^2}{S^2}.$$
+  Összeadva a jobb oldalak összege $\frac{2S + xy + yz + zx}{S^2} \le \frac{3S}{S^2} = \frac3S$.</p>
+  <p><strong>Tanulság.</strong> Mindkét megoldás ugyanazt csinálja: az $x^5$ és az $x^2$ fokszámát a feltétel segítségével „egyezteti” ($\frac1x \le yz$ egy másodfokú kifejezés). Ez a homogenizálás egyenlőtlenség-feltétellel.</p>
+</div>
+<div class="box history">
+  <p>Az IMO 2005-öt a mexikói Méridában rendezték. A 3. feladatra egy moldovai versenyző, Iurie Boreico olyan rövid és elegáns megoldást adott, hogy különdíjat kapott érte – ez lényegében az itt bemutatott első megoldás, amely a nevezők „egységesítésére” épül.</p>
+</div>
+
+<h2>Hogyan írd le teljes pontért?</h2>
+<div class="box method" data-title="pontozásbiztos bizonyítás">
+  <ul>
+    <li><strong>A normálást indokold.</strong> Írd le, hogy az egyenlőtlenség homogén, add meg a fokot, és mondd ki, mire normálsz („mindkét oldal nulladfokú homogén, így feltehető, hogy $a + b + c = 3$”).</li>
+    <li><strong>Az érintős becslést külön segédtételként</strong> mondd ki és bizonyítsd, a tartománnyal együtt: „Minden $x \in \intoo{0}{3}$ esetén $f(x) \ge \frac{23 - 18x}{25}$, mert … $= 18(x - 1)^2(2x + 1) \ge 0$.” A szorzattá alakítást írd ki – a „könnyen ellenőrizhető” megjegyzés pontlevonást ér.</li>
+    <li><strong>A deriválást nem kell a megoldásba írni.</strong> A meredekséget a fogalmazványban deriválással találod meg, de a végleges bizonyításban elég a polinomos ellenőrzés: az teljes értékű bizonyítás.</li>
+    <li><strong>A nevező előjelét</strong> mindig ellenőrizd, mielőtt beszorzol vele.</li>
+    <li><strong>Esetszétválasztásnál</strong> mutasd meg, hogy az esetek lefedik az összes lehetőséget (pl. „legfeljebb egy változó lehet nagyobb $1 + \sqrt2$-nél, mert …”).</li>
+    <li><strong>„Feltehető, hogy $a \ge b \ge c$”</strong> csak szimmetrikus kifejezésnél. Ciklikusnál csak annyit tehetsz fel, hogy például $a$ a legnagyobb, vagy $b$ a középső.</li>
+    <li><strong>Az egyenlőség esetét</strong> add meg, és lehetőleg indokold, hogy más esetben nincs egyenlőség (ha a feladat kérdezi, ez kötelező).</li>
+  </ul>
+</div>
+
+<h2>Gyakori hibák</h2>
+<div class="box warn" data-title="normálás feltételes feladatban">
+  <p>„A feladat feltétele $a + b + c = 3$, és mivel az egyenlőtlenség homogén, feltehető, hogy $abc = 1$.” Hibás: a feltétel mellett csak akkor normálhatsz másképp, ha előbb homogenizáltad az egyenlőtlenséget, és így a feltételre már nincs szükség.</p>
+</div>
+<div class="box warn" data-title="érintő a tartományon kívül">
+  <p>Az érintős becslést mindig a változók <em>teljes</em> lehetséges tartományán kell ellenőrizni. Az $a + b + c = 3$, $a, b, c \gt 0$ feltétel azt adja, hogy $a \in \intoo{0}{3}$ – ennél többet nem. Ha a $Q(x)$ tényező valahol negatív ezen az intervallumon, külön eset kell.</p>
+</div>
+<div class="box warn" data-title="rossz meredekség">
+  <p>Ha a Horner-osztás $x_0$-ban nem ad kétszer nulla maradékot, a meredekség hibás – ilyenkor az egyenes metszi a grafikont, és $x_0$ egyik oldalán, közvetlenül mellette a becslés biztosan hamis. Ne próbáld „becsléssel” menteni: számold újra $f'(x_0)$-t.</p>
+</div>
+<div class="box warn" data-title="érintő-trükk rossz egyenlőségi helyen">
+  <p>Az érintő-trükk mindig $a = b = c$ körül épít becslést. Ha az egyenlőség (vagy a szélsőérték) máshol van, mint a Kanada 1999/5 feladatban, az érintős becslés összege nem lehet elég éles. Mindig előbb keresd meg az egyenlőség helyét!</p>
+</div>
+<div class="box warn" data-title="egyenlőtlenség-feltétel rossz irányban">
+  <p>$xyz \ge 1$ mellett az $\frac1x$ tag $yz$-vel csak felülről becsülhető ($\frac1x \le yz$). Ha egy olyan kifejezésben cseréled ki, ahol a csere a bizonyítandó oldalt <em>növeli</em>, a bizonyítás érvénytelen.</p>
+</div>
+
+<h2>Feladatok</h2>
+
+<div class="exercise" data-difficulty="1">
+  <p>Az alábbi egyenlőtlenségek közül melyiknél szabad (a feladatban adott feltétel nélkül, pozitív $a, b, c$-re) feltenni, hogy $a + b + c = 3$? (Több helyes válasz is lehet.)</p>
+  <ul class="mc">
+    <li data-correct>$a^2 + b^2 + c^2 \ge ab + bc + ca$</li>
+    <li>$a^3 + b^3 + c^3 \ge a^2 + b^2 + c^2$</li>
+    <li data-correct>$(a + b + c)\left(\frac1a + \frac1b + \frac1c\right) \ge 9$</li>
+    <li>$a^2 + b^2 + c^2 + 3 \ge 2(a + b + c)$</li>
+    <li data-correct>$\sqrt{ab} + \sqrt{bc} + \sqrt{ca} \le a + b + c$</li>
+  </ul>
+  <details class="solution">
+    <p>A normálás pontosan a homogén egyenlőtlenségeknél jogos.</p>
+    <ul>
+      <li>$a^2 + b^2 + c^2 \ge ab + bc + ca$: mindkét oldal másodfokú, homogén – szabad.</li>
+      <li>$a^3 + b^3 + c^3 \ge a^2 + b^2 + c^2$: harmad- és másodfokú, nem homogén – nem szabad. (Feltétel nélkül nem is igaz: $a = b = c = \frac12$-re $\frac38 \lt \frac34$.)</li>
+      <li>$(a + b + c)\left(\frac1a + \frac1b + \frac1c\right) \ge 9$: a bal oldal nulladfokú, a jobb oldal állandó, azaz szintén nulladfokú – szabad.</li>
+      <li>$a^2 + b^2 + c^2 + 3 \ge 2(a + b + c)$: a tagok másod-, nullad- és elsőfokúak – nem szabad. (Ez az egyenlőtlenség egyébként igaz, mert $\sum (a - 1)^2 \ge 0$, de normálni nem lehet.)</li>
+      <li>$\sqrt{ab} + \sqrt{bc} + \sqrt{ca} \le a + b + c$: mindkét oldal elsőfokú – szabad.</li>
+    </ul>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="1">
+  <p>Az $a, b, c, d$ pozitív számokra $a + b + c + d = 1$. Bizonyítsuk be, hogy
+  $$\begin{aligned}
+  &6(a^3 + b^3 + c^3 + d^3)\\
+  &\ge a^2 + b^2 + c^2 + d^2 + \frac18.
+  \end{aligned}$$
+  Az érintő-trükkhöz a $g(x) = 6x^3 - x^2$ függvény érintőjét kell felírni egy alkalmas $x_0$ pontban. Mekkora ennek az érintőnek a meredeksége? (Törtként is beírhatod.)</p>
+  <div class="check" data-answer="5/8" data-label="$m=$"></div>
+  <details class="hint"><p>Az egyenlőség $a = b = c = d$-nél várható. Mekkora ekkor a közös érték?</p></details>
+  <details class="solution">
+    <p>Az állítás $\sum g(a) \ge \frac18$ alakú. Az egyenlőség sejthetően $a = b = c = d = \frac14$-nél van; valóban $g\left(\frac14\right) = \frac{6}{64} - \frac{1}{16} = \frac{1}{32}$, és $4 \cdot \frac{1}{32} = \frac18$. Tehát $x_0 = \frac14$, és $g'(x) = 18x^2 - 2x$ miatt
+    $$m = g'\left(\tfrac14\right) = \frac{18}{16} - \frac12 = \frac58.$$
+    Az érintő $\ell(x) = \frac{1}{32} + \frac58\left(x - \frac14\right) = \frac{5x - 1}{8}$.</p>
+    <p><strong>Ellenőrzés.</strong>
+    $$\begin{aligned}
+    &8\bigl(g(x) - \ell(x)\bigr)\\
+    &= 48x^3 - 8x^2 - 5x + 1\\
+    &= (4x - 1)^2(3x + 1),
+    \end{aligned}$$
+    ami $x \gt 0$ esetén nemnegatív. (Ellenőrzés kibontással: $(16x^2 - 8x + 1)(3x + 1) = 48x^3 - 8x^2 - 5x + 1$.)</p>
+    <p><strong>Összegzés.</strong> $\sum g(a) \ge \sum \frac{5a - 1}{8} = \frac{5 - 4}{8} = \frac18$, ami éppen az állítás. Egyenlőség pontosan $a = b = c = d = \frac14$ esetén.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="1" data-tag="bizonyítás">
+  <p>Bizonyítsuk be SOS-módszerrel, hogy pozitív $a, b, c$ esetén
+  $$\frac{a^2 + b^2}{a + b} + \frac{b^2 + c^2}{b + c} + \frac{c^2 + a^2}{c + a} \ge a + b + c.$$</p>
+  <details class="hint"><p>Vonj le minden tagból egy alkalmas, egyszerű kifejezést úgy, hogy a levont részek összege éppen $a + b + c$ legyen!</p></details>
+  <details class="solution">
+    <p>Az $a + b + c$ felírható $\frac{a + b}{2} + \frac{b + c}{2} + \frac{c + a}{2}$ alakban. Az első tagra
+    $$\begin{aligned}
+    &\frac{a^2 + b^2}{a + b} - \frac{a + b}{2}\\
+    &= \frac{2a^2 + 2b^2 - (a + b)^2}{2(a + b)}\\
+    &= \frac{(a - b)^2}{2(a + b)},
+    \end{aligned}$$
+    és hasonlóan a másik kettőre. Így
+    $$\begin{aligned}
+    &\text{bal oldal} - (a + b + c)\\
+    &= \sum_{\mathrm{cikl}} \frac{(a - b)^2}{2(a + b)} \ge 0.
+    \end{aligned}$$
+    Itt $S_c = \frac{1}{2(a + b)} \gt 0$, és hasonlóan a többi együttható is pozitív. Egyenlőség pontosan $a = b = c$ esetén.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="bizonyítás">
+  <p>Bizonyítsuk be, hogy pozitív $a, b, c$ esetén
+  $$\begin{aligned}
+  &\frac{a(b + c)}{a^2 + (b + c)^2} + \frac{b(c + a)}{b^2 + (c + a)^2}\\
+  &\quad + \frac{c(a + b)}{c^2 + (a + b)^2} \le \frac65.
+  \end{aligned}$$</p>
+  <details class="hint"><p>Nincs feltétel – de a tagok foka? Normálj, és írd fel az első tagot egyetlen változó függvényeként!</p></details>
+  <details class="solution">
+    <p><strong>Normálás.</strong> Minden tag számlálója és nevezője is másodfokú, tehát a tagok nulladfokú homogének, az egyenlőtlenség homogén. Így feltehető, hogy $a + b + c = 3$. Ekkor $b + c = 3 - a$, és az első tag
+    $$f(a) = \frac{a(3 - a)}{a^2 + (3 - a)^2} = \frac{3a - a^2}{2a^2 - 6a + 9},$$
+    ahol $a \in \intoo{0}{3}$; a másik kettő $f(b)$ és $f(c)$.</p>
+    <p><strong>Érintő.</strong> $f(1) = \frac25$, és $3 \cdot \frac25 = \frac65$: az egyenlőség $a = b = c = 1$-nél van. A számláló deriváltja $3 - 2a$, a nevezőé $4a - 6$; $a = 1$-ben ezek $1$ és $-2$, így
+    $$\begin{gathered}
+    f'(1) = \frac{1 \cdot 5 - 2 \cdot (-2)}{25} = \frac{9}{25},\\
+    \ell(a) = \frac25 + \frac{9}{25}(a - 1) = \frac{9a + 1}{25}.
+    \end{gathered}$$</p>
+    <p><strong>Ellenőrzés.</strong> A nevező $2\left(a - \frac32\right)^2 + \frac92 \gt 0$, így $f(a) \le \ell(a)$ egyenértékű ezzel: $(9a + 1)(2a^2 - 6a + 9) - 25(3a - a^2) \ge 0$. Kibontva
+    $$\begin{aligned}
+    &(18a^3 - 52a^2 + 75a + 9) - (75a - 25a^2)\\
+    &= 18a^3 - 27a^2 + 9\\
+    &= 9(a - 1)^2(2a + 1) \ge 0.
+    \end{aligned}$$</p>
+    <p><strong>Összegzés.</strong> $f(a) + f(b) + f(c) \le \frac{9(a + b + c) + 3}{25} = \frac{30}{25} = \frac65$. Egyenlőség pontosan $a = b = c = 1$, normálás előtt pontosan $a = b = c$ esetén.</p>
+    <p><strong>Megjegyzés.</strong> Mivel $(b + c - a)^2 = a^2 + (b + c)^2 - 2a(b + c)$, a Japán 1997 feladat első tagja $1 - 2\cdot\frac{a(b + c)}{a^2 + (b + c)^2}$. A két egyenlőtlenség tehát egyenértékű – nem véletlen, hogy ugyanaz a nevező és ugyanaz a $(a - 1)^2(2a + 1)$ tényező jött ki.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="bizonyítás">
+  <p>Az $a, b, c$ pozitív számokra $a + b + c = 3$. Bizonyítsuk be, hogy
+  $$\frac{1}{a^2 + b + c} + \frac{1}{b^2 + c + a} + \frac{1}{c^2 + a + b} \le 1.$$</p>
+  <details class="hint"><p>A feltétellel $a^2 + b + c = a^2 - a + 3$. Írd fel az $f(x) = \frac{1}{x^2 - x + 3}$ érintőjét az $x = 1$ pontban!</p></details>
+  <details class="solution">
+    <p><strong>Szétválasztás.</strong> A feltétel miatt $b + c = 3 - a$, így az első tag $f(a) = \frac{1}{a^2 - a + 3}$, ahol $a \in \intoo{0}{3}$. Hasonlóan a másik kettő $f(b)$ és $f(c)$.</p>
+    <p><strong>Érintő.</strong> $f(1) = \frac13$, $f'(x) = -\frac{2x - 1}{(x^2 - x + 3)^2}$, így $f'(1) = -\frac19$, és
+    $$\ell(x) = \frac13 - \frac{x - 1}{9} = \frac{4 - x}{9}.$$</p>
+    <p><strong>Ellenőrzés.</strong> Mivel $x^2 - x + 3 = \left(x - \frac12\right)^2 + \frac{11}{4} \gt 0$, és $4 - x \gt 0$ az $\intoo{0}{3}$-on, az $f(x) \le \ell(x)$ egyenlőtlenség egyenértékű ezzel: $9 \le (4 - x)(x^2 - x + 3)$. Kibontva
+    $$\begin{aligned}
+    &(4 - x)(x^2 - x + 3) - 9\\
+    &= -x^3 + 5x^2 - 7x + 3\\
+    &= (x - 1)^2(3 - x),
+    \end{aligned}$$
+    ami $x \lt 3$ esetén nemnegatív. (A becslés tehát pontosan a szükséges tartományon, a $\intoc{-\infty}{3}$ intervallumon érvényes.)</p>
+    <p><strong>Összegzés.</strong> $f(a) + f(b) + f(c) \le \frac{12 - (a + b + c)}{9} = \frac{9}{9} = 1$. Egyenlőség pontosan $a = b = c = 1$ esetén.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="bizonyítás">
+  <p>Az $a, b, c$ pozitív számokra $abc = 1$. Bizonyítsuk be, hogy
+  $$\frac{1}{a(b + 1)} + \frac{1}{b(c + 1)} + \frac{1}{c(a + 1)} \ge \frac32.$$</p>
+  <details class="hint"><p>Próbáld ki az $a = \frac yx$, $b = \frac zy$, $c = \frac xz$ helyettesítést! Mivé alakul $a(b + 1)$?</p></details>
+  <details class="solution">
+    <p><strong>Helyettesítés.</strong> A segédtétel (i) részéhez hasonlóan bármely $abc = 1$ hármas felírható $a = \frac yx$, $b = \frac zy$, $c = \frac xz$ alakban pozitív $x, y, z$-vel (például $x = 1$, $y = a$, $z = ab$; ekkor $\frac xz = \frac{1}{ab} = c$). Ekkor
+    $$a(b + 1) = \frac yx \cdot \frac{z + y}{y} = \frac{y + z}{x},$$
+    tehát $\frac{1}{a(b + 1)} = \frac{x}{y + z}$.
+    Ugyanígy $b(c + 1) = \frac zy \cdot \frac{x + z}{z} = \frac{z + x}{y}$ és $c(a + 1) = \frac xz \cdot \frac{y + x}{x} = \frac{x + y}{z}$.</p>
+    <p><strong>Befejezés.</strong> Az állítás így
+    $$\frac{x}{y + z} + \frac{y}{z + x} + \frac{z}{x + y} \ge \frac32,$$
+    ami a Nesbitt-egyenlőtlenség (bizonyítását SOS-sal is láttuk). Egyenlőség pontosan $x = y = z$, azaz $a = b = c = 1$ esetén.</p>
+    <p><strong>Megjegyzés.</strong> A helyettesítés választását az irányította, hogy $a(b + 1)$ egyetlen törtté egyszerűsödjön: a $b + 1$ közös nevezőjének ($y$) ki kellett esnie az $a$ számlálójával.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="IMO 1984/1">
+  <p>Az $x, y, z$ nemnegatív számokra $x + y + z = 1$. Bizonyítsuk be, hogy
+  $$0 \le xy + yz + zx - 2xyz \le \frac{7}{27}.$$
+  Mennyi a kifejezés legnagyobb értéke? (Törtként is beírhatod.)</p>
+  <div class="check" data-answer="7/27"></div>
+  <details class="hint"><p>Az alsó becsléshez homogenizálj! A felső becsléshez tedd fel, hogy $z$ a legkisebb, és írd a kifejezést $xy(1 - 2z) + z(1 - z)$ alakba.</p></details>
+  <details class="solution">
+    <p><strong>Alsó becslés (homogenizálással).</strong> A feltétel szerint $xy + yz + zx = (xy + yz + zx)(x + y + z)$, így a kifejezés
+    $$\begin{aligned}
+    &(xy + yz + zx)(x + y + z) - 2xyz\\
+    &= x^2y + x^2z + y^2x + y^2z\\
+    &\quad + z^2x + z^2y + xyz \ge 0,
+    \end{aligned}$$
+    hiszen minden tag nemnegatív. (Kibontva a szorzat $x^2y + \dots + z^2y + 3xyz$.) Egyenlőség például $x = 1$, $y = z = 0$ esetén.</p>
+    <p><strong>Felső becslés (egy változóra visszavezetve).</strong> A kifejezés szimmetrikus, ezért feltehető, hogy $z$ a legkisebb; ekkor $z \le \frac13$, és $1 - 2z \gt 0$. A feltétellel $x + y = 1 - z$, így
+    $$\begin{aligned}
+    E &= xy(1 - 2z) + z(x + y)\\
+    &= xy(1 - 2z) + z(1 - z).
+    \end{aligned}$$
+    Mivel $1 - 2z \gt 0$ és $xy \le \left(\frac{x + y}{2}\right)^2 = \frac{(1 - z)^2}{4}$,
+    $$\begin{aligned}
+    E &\le \frac{(1 - z)^2(1 - 2z)}{4} + z(1 - z)\\
+    &= \frac{1 + z^2 - 2z^3}{4}.
+    \end{aligned}$$
+    (A számlálót kibontva: $(1 - z)\bigl[(1 - z)(1 - 2z) + 4z\bigr] = (1 - z)(1 + z + 2z^2) = 1 + z^2 - 2z^3$.) Tehát elég megmutatni, hogy $z^2(1 - 2z) \le \frac{1}{27}$, ha $0 \le z \le \frac13$; ekkor ugyanis $E \le \frac14 + \frac{1}{108} = \frac{28}{108} = \frac{7}{27}$.</p>
+    <p>A $h(z) = z^2 - 2z^3$ függvényre $h'(z) = 2z - 6z^2 = 2z(1 - 3z) \ge 0$ a $\intcc{0}{\frac13}$ intervallumon, így $h$ itt monoton nő, és $h(z) \le h\left(\frac13\right) = \frac19 - \frac{2}{27} = \frac{1}{27}$.</p>
+    <p><strong>Egyenlőség</strong> a felső becslésben: $z = \frac13$ és $x = y$, azaz $x = y = z = \frac13$; ekkor $E = \frac13 - \frac{2}{27} = \frac{7}{27}$. A legnagyobb érték tehát $\frac{7}{27}$.</p>
+    <p><strong>Megjegyzés.</strong> A felső becslés homogenizált alakja $7(x + y + z)^3 \ge 27\bigl[(xy + yz + zx)(x + y + z) - 2xyz\bigr]$; ennek egy másik szép bizonyítását a Schur-egyenlőtlenségről szóló következő leckében látjuk.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Az $x, y, z$ pozitív számokra $xy + yz + zx = 1$. Bizonyítsuk be, hogy
+  $$\frac{1}{1 + x^2} + \frac{1}{1 + y^2} + \frac{1}{1 + z^2} \le K$$
+  egy alkalmas $K$ állandóval, és határozzuk meg a legkisebb ilyen $K$-t! (Törtként is beírhatod.)</p>
+  <div class="check" data-answer="9/4" data-label="$K=$"></div>
+  <details class="hint"><p>Homogenizálj: $1 + x^2 = x^2 + xy + yz + zx$. Ez szorzattá alakítható!</p></details>
+  <details class="solution">
+    <p><strong>Az egyenlőség helye.</strong> $x = y = z = \frac{1}{\sqrt3}$ esetén a feltétel teljesül, és minden tag $\frac{1}{1 + \frac13} = \frac34$, az összeg $\frac94$. Tehát $K \ge \frac94$; megmutatjuk, hogy $K = \frac94$ jó.</p>
+    <p><strong>Első megoldás (homogenizálás).</strong> A feltétellel $1 + x^2 = x^2 + xy + yz + zx = (x + y)(x + z)$. Legyen $p = x + y + z$, $r = xyz$ és $\Pi = (x + y)(y + z)(z + x)$. Ekkor
+    $$\sum_{\mathrm{cikl}} \frac{1}{(x + y)(x + z)} = \sum_{\mathrm{cikl}} \frac{y + z}{\Pi} = \frac{2p}{\Pi}.$$
+    A $\Pi = p(xy + yz + zx) - r = p - r$ azonosság szerint az állítás $\frac{2p}{p - r} \le \frac94$, azaz (mivel $p - r = \Pi \gt 0$) $8p \le 9p - 9r$, vagyis $p \ge 9r$. Ez pedig a feltétellel éppen $(x + y + z)(xy + yz + zx) \ge 9xyz$, ami két háromtagú A–G szorzata.</p>
+    <p><strong>Második megoldás (trigonometrikus helyettesítés).</strong> A feltétel szerint $x = \tg\frac\alpha2$, $y = \tg\frac\beta2$, $z = \tg\frac\gamma2$, ahol $\alpha, \beta, \gamma$ egy háromszög szögei. Ekkor
+    $$\frac{1}{1 + x^2} = \cos^2\frac\alpha2 = \frac{1 + \cos\alpha}{2},$$
+    így az összeg $\frac32 + \frac12(\cos\alpha + \cos\beta + \cos\gamma) \le \frac32 + \frac12 \cdot \frac32 = \frac94$.</p>
+    <p>Mindkét megoldásból: egyenlőség pontosan $x = y = z = \frac{1}{\sqrt3}$ esetén. A legkisebb jó állandó $K = \frac94$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="bizonyítás">
+  <p>Bizonyítsuk be, hogy pozitív $a, b, c$ esetén
+  $$\frac{a}{b + c} + \frac{b}{c + a} + \frac{c}{a + b} \le \frac{a^2 + b^2 + c^2}{ab + bc + ca} + \frac12.$$</p>
+  <details class="hint"><p>Mindkét oldalból vonj le $\frac32$-et, és használd a Nesbitt-egyenlőtlenség SOS-alakját!</p></details>
+  <details class="solution">
+    <p>Legyen $q = ab + bc + ca$. Az építőkockák szerint
+    $$\begin{aligned}
+    &\frac{a^2 + b^2 + c^2}{q} + \frac12 - \frac32\\
+    &= \frac{a^2 + b^2 + c^2 - q}{q}\\
+    &= \sum_{\mathrm{cikl}} \frac{(a - b)^2}{2q},
+    \end{aligned}$$
+    a kidolgozott példa szerint pedig
+    $$\sum_{\mathrm{cikl}} \frac{a}{b + c} - \frac32 = \sum_{\mathrm{cikl}} \frac{(a - b)^2}{2(b + c)(c + a)}.$$
+    A jobb oldal és a bal oldal különbsége tehát $\sum S_c(a - b)^2$, ahol
+    $$\begin{aligned}
+    S_c &= \frac{1}{2q} - \frac{1}{2(b + c)(c + a)}\\
+    &= \frac{(b + c)(c + a) - q}{2q(b + c)(c + a)}\\
+    &= \frac{c^2}{2q(b + c)(c + a)},
+    \end{aligned}$$
+    mert $(b + c)(c + a) = ab + bc + ca + c^2$. Így $S_c \gt 0$, és hasonlóan $S_a, S_b \gt 0$: az 1. SOS-feltétel teljesül. Egyenlőség pontosan $a = b = c$ esetén.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Az $x, y, z$ nemnegatív számokra $x + y + z = 3$. Mennyi az
+  $$x^2y + y^2z + z^2x + xyz$$
+  kifejezés legnagyobb értéke? Hol veszi fel?</p>
+  <div class="check" data-answer="4"></div>
+  <details class="hint"><p>Használd a Kanada 1999/5 megoldásának kulcsazonosságát!</p></details>
+  <details class="solution">
+    <p>A kifejezés ciklikus, így feltehető, hogy $y$ a középső szám. A kidolgozott példa azonossága szerint
+    $$\begin{aligned}
+    &x^2y + y^2z + z^2x + xyz\\
+    &= y(x + z)^2 - z(x - y)(y - z)\\
+    &\le y(x + z)^2,
+    \end{aligned}$$
+    és az A–G szerint $y(x + z)^2 = 4 \cdot y \cdot \frac{x + z}{2} \cdot \frac{x + z}{2} \le 4$. A legnagyobb érték tehát legfeljebb $4$.</p>
+    <p>Egyenlőséghez $y = 1$, $x + z = 2$ és $z(x - y)(y - z) = 0$ kell: ez $z = 0$, $x = 2$, vagy $x = z = 1$. Tehát a $4$-et felveszi az $(1;\, 1;\, 1)$ hármasban (itt $3 + 1 = 4$) és a $(2;\, 1;\, 0)$ ciklikus változataiban is (itt $4 + 0 = 4$).</p>
+    <p><strong>Tanulság.</strong> Az $xyz$ tag hozzáadása „feltölti” a középpontot: itt már két különböző típusú egyenlőségi hely van. Ezért itt az érintő-trükk eleve nem jöhet szóba: a kifejezés nem bomlik egyváltozós tagok összegére, és az egyenlőségi helyek között nem szimmetrikus pont is van.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="bizonyítás">
+  <p>Bizonyítsuk be, hogy pozitív $a, b, c$ esetén
+  $$\frac{a^3 + b^3 + c^3}{abc} + \frac{54abc}{(a + b + c)^3} \ge 5.$$</p>
+  <details class="hint"><p>Legyen $p = a + b + c$. Írd fel SOS-alakban külön $\frac{a^3 + b^3 + c^3}{abc} - 3$-at és $2 - \frac{54abc}{p^3}$-t! Ehhez bontsd ki $p^3$-t.</p></details>
+  <details class="solution">
+    <p><strong>SOS-alak.</strong> Legyen $p = a + b + c$. Az építőkockák szerint
+    $$\begin{aligned}
+    &\frac{a^3 + b^3 + c^3}{abc} - 3\\
+    &= \frac{a^3 + b^3 + c^3 - 3abc}{abc}\\
+    &= \frac{p}{2abc}\sum_{\mathrm{cikl}}(a - b)^2.
+    \end{aligned}$$
+    A másik részhez bontsuk ki $p^3$-t: $p^3 = a^3 + b^3 + c^3 + 3(a^2b + a^2c + b^2a + b^2c + c^2a + c^2b) + 6abc$. Ezért
+    $$\begin{aligned}
+    &p^3 - 27abc\\
+    &= (a^3 + b^3 + c^3 - 3abc)\\
+    &\quad + 3\bigl(a^2b + \dots + c^2b - 6abc\bigr)\\
+    &= \frac p2 \sum_{\mathrm{cikl}}(a - b)^2\\
+    &\quad + 3\sum_{\mathrm{cikl}} c(a - b)^2.
+    \end{aligned}$$
+    Így $2 - \frac{54abc}{p^3} = \frac{2(p^3 - 27abc)}{p^3} = \sum_{\mathrm{cikl}} \frac{p + 6c}{p^3}(a - b)^2$.</p>
+    <p>A bizonyítandó különbség tehát
+    $$\sum_{\mathrm{cikl}} S_c(a - b)^2, \qquad S_c = \frac{p}{2abc} - \frac{p + 6c}{p^3}.$$</p>
+    <p><strong>Az együtthatók előjele.</strong> $S_c \ge 0$ egyenértékű ezzel: $p^4 \ge 2abc(p + 6c)$. Mivel $c \lt p$, azért $p + 6c \lt 7p$, és az A–G szerint $abc \le \frac{p^3}{27}$, így
+    $$2abc(p + 6c) \lt 14abc \cdot p \le \frac{14}{27}p^4 \lt p^4.$$
+    Tehát $S_c \gt 0$, és ugyanígy $S_a, S_b \gt 0$: a különbség nemnegatív, egyenlőség pontosan $a = b = c$ esetén.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="IMO Shortlist 1998">
+  <p>Az $x, y, z$ pozitív számokra $xyz = 1$. Bizonyítsuk be, hogy
+  $$\begin{aligned}
+  &\frac{x^3}{(1 + y)(1 + z)} + \frac{y^3}{(1 + z)(1 + x)}\\
+  &\quad + \frac{z^3}{(1 + x)(1 + y)} \ge \frac34.
+  \end{aligned}$$</p>
+  <details class="hint"><p>Az egyenlőség $x = y = z = 1$-nél van, ekkor az első tag $\frac14$. Milyen két taggal kell kiegészíteni, hogy a háromtagú A–G után a nevező kiessen, és a tagok az egyenlőség helyén egyenlők legyenek?</p></details>
+  <details class="solution">
+    <p><strong>Hangolás az egyenlőség helyére.</strong> $x = y = z = 1$-nél a tag értéke $\frac{1}{4}$, és $1 + y = 2$. Ha a taghoz $\frac{1 + y}{8}$-at és $\frac{1 + z}{8}$-at adunk, az egyenlőség helyén mindhárom tag $\frac14$, a szorzatból pedig a nevező kiesik:
+    $$\begin{aligned}
+    &\frac{x^3}{(1 + y)(1 + z)} + \frac{1 + y}{8} + \frac{1 + z}{8}\\
+    &\ge 3\sqrt[3]{\frac{x^3}{64}} = \frac{3x}{4}.
+    \end{aligned}$$</p>
+    <p><strong>Összegzés.</strong> A három becslést összeadva, ha $T$ a bizonyítandó összeg és $p = x + y + z$:
+    $$T + \frac{2(3 + p)}{8} \ge \frac{3p}{4},$$
+    azaz
+    $$T \ge \frac{3p}{4} - \frac{3 + p}{4} = \frac{p}{2} - \frac34.$$
+    Végül a feltételt csak itt használjuk: $p \ge 3\sqrt[3]{xyz} = 3$, így $T \ge \frac32 - \frac34 = \frac34$. Egyenlőség pontosan $x = y = z = 1$ esetén.</p>
+    <p><strong>Tanulság.</strong> Ez is egyfajta szétválasztás: minden tagot egy <em>lineáris</em> kifejezéssel becsültünk alulról (mint az érintő-trükknél), csak itt több változó lineáris kifejezésével. A feltétel csak a legvégén, egy elsőfokú homogén becslésben ($p \ge 3$) szerepel.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="IMO 2005/3 jellegű">
+  <p>Az $x, y, z$ pozitív számokra $xyz \ge 1$. Bizonyítsuk be, hogy
+  $$\begin{aligned}
+  &\frac{x^4 - x}{x^4 + y^2 + z^2} + \frac{y^4 - y}{y^4 + z^2 + x^2}\\
+  &\quad + \frac{z^4 - z}{z^4 + x^2 + y^2} \ge 0.
+  \end{aligned}$$</p>
+  <details class="hint"><p>Kövesd az IMO 2005/3 első megoldását: melyik szorzóval kell az $y^2 + z^2$-et megszorozni, hogy a nevező $x^k(x^2 + y^2 + z^2)$ alakú legyen? Milyen irányban változik közben a tört?</p></details>
+  <details class="solution">
+    <p><strong>1. lépés.</strong> Legyen $S = x^2 + y^2 + z^2$. Megmutatjuk, hogy
+    $$\frac{x^4 - x}{x^4 + y^2 + z^2} \ge \frac{x^4 - x}{x^2 S}.$$
+    A különbség: $x^2S - (x^4 + y^2 + z^2) = (x^2 - 1)(y^2 + z^2)$, így
+    $$\begin{aligned}
+    &\frac{x^4 - x}{x^4 + y^2 + z^2} - \frac{x^4 - x}{x^2 S}\\
+    &= \frac{x(x^3 - 1)(x^2 - 1)(y^2 + z^2)}{(x^4 + y^2 + z^2)\,x^2 S}.
+    \end{aligned}$$
+    Itt $x^3 - 1$ és $x^2 - 1$ előjele megegyezik (mindkettő pontosan akkor pozitív, ha $x \gt 1$), így a szorzatuk nemnegatív.</p>
+    <p><strong>2. lépés.</strong> $\frac{x^4 - x}{x^2 S} = \frac{x^2 - \frac1x}{S}$, és $xyz \ge 1$ miatt $\frac1x \le yz$, tehát ez legalább $\frac{x^2 - yz}{S}$.</p>
+    <p><strong>3. lépés.</strong> Összeadva:
+    $$\begin{aligned}
+    &\sum_{\mathrm{cikl}} \frac{x^4 - x}{x^4 + y^2 + z^2}\\
+    &\ge \frac{x^2 + y^2 + z^2 - xy - yz - zx}{S} \ge 0.
+    \end{aligned}$$
+    Egyenlőség pontosan $x = y = z = 1$ esetén.</p>
+    <p><strong>Megjegyzés.</strong> A módszer lényege, hogy a nevező változásának tényezője ($x^2 - 1$) és a számláló „rossz” tényezője ($x^3 - 1$) azonos előjelű legyen. Az $x^2$ szorzót azért választottuk, mert így $x^2 S$ éppen tartalmazza az $x^4$ tagot, és a 2. lépés után a feltétellel ($\frac1x \le yz$) másodfokú, homogén számláló jön ki.</p>
+  </details>
+</div>
+
+<h2>Összefoglalás</h2>
+<div class="box summary">
+  <ul>
+    <li><strong>Homogenizálás:</strong> a feltétel $N = k$ kifejezését ($1 = (N/k)^{r/m}$) a tagok mellé írva kiegyenlítjük a fokszámokat. Egyenlőtlenség-feltételnél ($xyz \ge 1$) csak a jó irányban cserélhetünk.</li>
+    <li><strong>Normálás:</strong> homogén egyenlőtlenségnél egyetlen pozitív, homogén kifejezés értéke rögzíthető ($a + b + c = 3$, $abc = 1$, $c = 1$). Nem homogén egyenlőtlenségnél, vagy egy már adott feltétel mellett nem.</li>
+    <li><strong>Érintő-trükk:</strong> $\sum f(a_i) \ge n f(x_0)$, ha $\sum a_i = n x_0$ és $f(x) \ge f(x_0) + f'(x_0)(x - x_0)$ a teljes tartományon. A meredekség kényszerű: csak $f'(x_0)$ lehet.</li>
+    <li><strong>Ellenőrzés:</strong> a nevezővel beszorozva a polinomból $(x - x_0)^2$ kiemelhető; a maradék tényező előjelét kell vizsgálni. Ha ez nem mindenütt jó, esetszétválasztás.</li>
+    <li><strong>Szétválasztás:</strong> a feltétellel a kevert tagokat egyváltozósakra írjuk át, és tagonként becslünk.</li>
+    <li><strong>Helyettesítések:</strong> $abc = 1$ esetén $a = \frac xy$ vagy $a = \frac{yz}{x^2}$ (homogén alakot ad); $x + y + z = xyz$, illetve $xy + yz + zx = 1$ esetén tangenses helyettesítés.</li>
+    <li><strong>Egyenlőség keresése:</strong> középpont, két egyenlő változó, a tartomány széle; ciklikus feladatban nem szimmetrikus pont is lehet. Az egyenlőség helye választja ki a módszert.</li>
+    <li><strong>SOS:</strong> $S = S_a(b - c)^2 + S_b(c - a)^2 + S_c(a - b)^2 \ge 0$, ha minden együttható nemnegatív, vagy $a \ge b \ge c$ mellett $S_b \ge 0$, $S_a + S_b \ge 0$, $S_c + S_b \ge 0$ (és a további feltételek).</li>
+  </ul>
+</div>
+
+</main>
+</body>
+</html>

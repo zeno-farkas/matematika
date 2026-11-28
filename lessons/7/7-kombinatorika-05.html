@@ -1,0 +1,618 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Halmazrendszerek</title>
+<link rel="stylesheet" href="../../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../vendor/jsxgraph/jsxgraph.css">
+<link rel="stylesheet" href="../../assets/css/main.css">
+<script defer src="../../vendor/katex/katex.min.js"></script>
+<script defer src="../../vendor/katex/contrib/auto-render.min.js"></script>
+<script defer src="../../vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../../curriculum/curriculum.js"></script>
+<script defer src="../../assets/js/app.js"></script>
+</head>
+<body data-lesson="7-kombinatorika-05">
+<main class="lesson">
+
+<h1>Halmazrendszerek</h1>
+<p class="lead">Legfeljebb hány részhalmaza választható ki egy $n$ elemű halmaznak, ha egyik sem lehet része a másiknak? És ha bármely kettőnek kell, hogy legyen közös eleme? Ebben a leckében az extremális halmazelmélet alaptételeit – a LYM-egyenlőtlenséget, Sperner tételét és az Erdős–Ko–Rado-tételt – bizonyítjuk be, mindegyiket ugyanazzal a fegyverrel: jól választott „mérőeszközöket” (teljes láncokat, illetve körsorrendeket) számolunk meg kétféleképpen. Végül olimpiai feladatokon gyakoroljuk a módszert.</p>
+
+<h2>Miért érdekes?</h2>
+<p>Legyen $H = \{1, 2, 3, 4\}$. Válasszunk ki minél több részhalmazát úgy, hogy egyik kiválasztott halmaz se legyen része egy másik kiválasztottnak. A $2$ elemű részhalmazok mind jók: ez $\binom42 = 6$ halmaz. Lehet-e $7$?</p>
+<p>Próbálkozzunk vegyes méretekkel! Ha kiválasztjuk az $\{1\}$-et, akkor sem az $\emptyset$-t, sem egyetlen $1$-et tartalmazó halmazt nem választhatunk már – ez önmagával együtt $9$ részhalmaz. Ha a $\{2, 3, 4\}$-et választjuk, akkor egyik részhalmazát sem, és a $H$-t sem: ez is $9$ halmaz. Egy $2$ elemű halmaz viszont csak $4 + 4 - 1 = 7$ halmazt foglal le (önmagával együtt: $4$ részhalmazát és $4$ bővebb halmazt, amelyek között ő maga kétszer szerepel). A kis és a nagy halmazok tehát „sokat foglalnak”, a középsők keveset. Ez a sejtésünk: a legjobb a középső réteg. Ezt mondja ki Emanuel Sperner 1928-as tétele – és ma ismert bizonyítása (Lubell, 1966) mindössze néhány sor kettős leszámlálás.</p>
+<p>Egy másik kérdés: legfeljebb hány részhalmazt választhatunk, ha bármely két kiválasztottnak van közös eleme? Az $1$-et tartalmazó halmazok jók: $2^3 = 8$ darab. És ha csak $2$ elemű halmazokat választhatunk? Az $\{1, 2\}$, $\{1, 3\}$, $\{1, 4\}$ hármas jó, de az $\{1, 2\}$, $\{1, 3\}$, $\{2, 3\}$ „háromszög” is – mindkettő $3$ halmaz. Általában a $k$ elemű, páronként metsző halmazok maximális számát az Erdős–Ko–Rado-tétel adja meg; a legszebb bizonyítás Katona Gyulától származik, és egy kör köré ültetett elemekkel dolgozik.</p>
+<p>Az ilyen kérdések közös vonása: egy halmazrendszer <em>legnagyobb</em> méretét keressük, ha bizonyos helyzetek tilosak. A válasz mindig két részből áll: egy <strong>konstrukcióból</strong> (ennyi elérhető) és egy <strong>felső becslésből</strong> (ennél több nem lehet). A felső becsléshez a <a href="../6/6-kombinatorika-07.html">kettős leszámlálás</a> és az <a href="../6/6-kombinatorika-06.html">extremális elv</a> eszközeit használjuk.</p>
+
+<h2>Halmazrendszerek, láncok, antiláncok</h2>
+<div class="box def" data-title="halmazrendszer">
+  <p>Legyen $H$ egy $n$ elemű <strong>alaphalmaz</strong>, általában $H = \{1, 2, \ldots, n\}$. A $H$ részhalmazaiból álló halmazt <strong>halmazrendszernek</strong> (vagy halmazcsaládnak) nevezzük, és írott nagybetűvel jelöljük: $\mathcal F$, $\mathcal G$. A halmazrendszer elemeit a rendszer <strong>tagjainak</strong> mondjuk, hogy ne keveredjenek a $H$ elemeivel.</p>
+  <ul>
+    <li>$\mathcal P(H)$ a $H$ <em>összes</em> részhalmazának rendszere; $|\mathcal P(H)| = 2^n$.</li>
+    <li>$\binom{H}{k}$ a $H$ $k$ elemű részhalmazainak rendszere, a $k$-adik <strong>réteg</strong>; $\bigl|\binom Hk\bigr| = \binom nk$.</li>
+    <li>Az $\mathcal F$ rendszer <strong>$k$-egyenletes</strong>, ha minden tagja $k$ elemű, azaz $\mathcal F \subseteq \binom Hk$.</li>
+    <li>Az $A \subseteq H$ halmaz <strong>komplementere</strong> $\overline A = H \setminus A$.</li>
+  </ul>
+</div>
+<p>Két halmaz <strong>összehasonlítható</strong>, ha az egyik része a másiknak: $A \subseteq B$ vagy $B \subseteq A$. A valódi tartalmazást $A \subsetneq B$ jelöli.</p>
+
+<div class="box def" data-title="lánc, antilánc, teljes lánc">
+  <ul>
+    <li>Az $\mathcal F$ halmazrendszer <strong>lánc</strong>, ha bármely két tagja összehasonlítható. Egy lánc tagjai méret szerint sorba rendezhetők: $A_1 \subsetneq A_2 \subsetneq \dots \subsetneq A_m$.</li>
+    <li>Az $\mathcal F$ <strong>antilánc</strong> (más néven <em>Sperner-rendszer</em>), ha bármely két különböző tagja összehasonlíthatatlan: $A \ne B$ esetén $A \not\subseteq B$.</li>
+    <li>A $\mathcal P(H)$ egy <strong>teljes lánca</strong> (maximális lánca) egy
+    $$\emptyset = C_0 \subsetneq C_1 \subsetneq \dots \subsetneq C_n = H$$
+    sorozat, ahol $|C_i| = i$: minden lépésben pontosan egy új elem kerül be.</li>
+  </ul>
+</div>
+<p>Minden réteg antilánc: két különböző, ugyanannyi elemű halmaz közül egyik sem része a másiknak. A rendszereket a <strong>Hasse-diagramon</strong> szemléltetjük: a részhalmazokat méret szerint sorokba rendezzük, és $A$-t akkor kötjük össze $B$-vel, ha $A \subsetneq B$ és $|B| = |A| + 1$. Egy lánc a diagramon felfelé haladó útvonal mentén fekszik, egy teljes lánc alulról a tetejéig ér.</p>
+
+<figure class="svg">
+  <svg viewBox="0 0 360 250" role="img" aria-label="Az {1, 2, 3} halmaz részhalmazainak Hasse-diagramja; kiemelve egy teljes lánc és a második réteg">
+    <g stroke="var(--fg-muted)" stroke-width="1.5">
+      <line x1="180" y1="222" x2="80" y2="164"/><line x1="180" y1="222" x2="280" y2="164"/>
+      <line x1="80" y1="164" x2="80" y2="96"/><line x1="80" y1="164" x2="180" y2="96"/>
+      <line x1="180" y1="164" x2="80" y2="96"/>
+      <line x1="280" y1="164" x2="180" y2="96"/><line x1="280" y1="164" x2="280" y2="96"/>
+      <line x1="80" y1="96" x2="180" y2="28"/><line x1="180" y1="96" x2="180" y2="28"/>
+    </g>
+    <g stroke="var(--red)" stroke-width="4">
+      <line x1="180" y1="222" x2="180" y2="164"/><line x1="180" y1="164" x2="280" y2="96"/><line x1="280" y1="96" x2="180" y2="28"/>
+    </g>
+    <g stroke="currentColor" stroke-width="1.5" fill="var(--bg)">
+      <circle cx="180" cy="222" r="17"/><circle cx="80" cy="164" r="17"/><circle cx="180" cy="164" r="17"/><circle cx="280" cy="164" r="17"/><circle cx="180" cy="28" r="17"/>
+    </g>
+    <g stroke="var(--def)" stroke-width="3" fill="var(--def-soft)">
+      <circle cx="80" cy="96" r="18"/><circle cx="180" cy="96" r="18"/><circle cx="280" cy="96" r="18"/>
+    </g>
+    <g font-size="14" fill="currentColor" text-anchor="middle">
+      <text x="180" y="227">∅</text><text x="80" y="169">1</text><text x="180" y="169">2</text><text x="280" y="169">3</text>
+      <text x="80" y="101">12</text><text x="180" y="101">13</text><text x="280" y="101">23</text><text x="180" y="33">123</text>
+    </g>
+    <g font-size="13" fill="var(--fg-muted)">
+      <text x="330" y="227" text-anchor="end">0 elemű</text><text x="352" y="169" text-anchor="end">1</text><text x="352" y="101" text-anchor="end">2</text><text x="352" y="33" text-anchor="end">3</text>
+    </g>
+  </svg>
+  <figcaption>A $\mathcal P(\{1, 2, 3\})$ Hasse-diagramja ($12$ az $\{1, 2\}$ rövidítése). Piros: a $\emptyset \subsetneq \{2\} \subsetneq \{2, 3\} \subsetneq H$ teljes lánc. Kék: a $2$ elemű réteg, egy antilánc. A kettőnek egyetlen közös tagja van, a $\{2, 3\}$.</figcaption>
+</figure>
+
+<p>Az ábra két alapvető megfigyelést mutat, amelyekre minden további bizonyítás épül.</p>
+
+<div class="box lemma" data-title="lánc és antilánc">
+  <p>Egy láncnak és egy antiláncnak legfeljebb egy közös tagja van.</p>
+</div>
+<div class="box proof">
+  <p>Ha $A \ne B$ mindkettőben benne volna, akkor a lánc miatt összehasonlíthatók, az antilánc miatt nem. Ellentmondás.</p>
+</div>
+
+<div class="box lemma" data-title="teljes láncok száma">
+  <p>A $\mathcal P(H)$ teljes láncainak száma $n!$. Egy rögzített $k$ elemű $A$ halmazon $k!\,(n-k)!$ teljes lánc halad át.</p>
+</div>
+<div class="box proof">
+  <p>A $C_0 \subsetneq C_1 \subsetneq \dots \subsetneq C_n$ teljes láncnak megfeleltetjük azt az $(x_1, x_2, \ldots, x_n)$ sorrendet, amelyben az elemek bekerülnek: $\{x_i\} = C_i \setminus C_{i-1}$. Megfordítva, minden sorrendből egyetlen teljes lánc lesz: $C_i = \{x_1, \ldots, x_i\}$. Ez bijekció, így a teljes láncok száma a $H$ elemeinek sorrendjeinek száma, $n!$.</p>
+  <p>A lánc pontosan akkor halad át $A$-n, ha $C_k = A$, vagyis ha a sorrend első $k$ eleme éppen $A$ elemei (valamilyen sorrendben: $k!$ lehetőség), a többi $n - k$ hely pedig a maradék elemeké ($(n-k)!$ lehetőség). A szorzási szabály szerint $k!\,(n-k)!$ ilyen lánc van.</p>
+</div>
+<p>Ugyanígy: ha $A \subseteq B$, $|A| = a$ és $|B| = b$, akkor az $A$-n és $B$-n is átmenő teljes láncok száma $a!\,(b-a)!\,(n-b)!$ (előbb $A$ elemei, aztán $B \setminus A$ elemei, végül a többiek).</p>
+
+<p>Próbáld ki az alábbi ábrán, mekkora antiláncot tudsz összeállítani a $4$ elemű halmaz részhalmazaiból! Az ábra azt is kiírja, hogy a kiválasztott rendszer metsző-e (ezt a fogalmat később vezetjük be), és kiszámolja a <em>LYM-összeget</em>, amelynek jelentését a következő szakasz magyarázza.</p>
+
+<figure class="geo" data-bbox="-0.4,10.2,10.4,-2.2" data-hint="Kattints (koppints) a pontokra: így veszed fel vagy hagyod el a részhalmazokat. A gombok kész rendszereket töltenek be.">
+  <script type="text/geo">
+    const narrow = b.canvasWidth < 420, fs = narrow ? 13 : 15;
+    const pc = (x) => { let c = 0; while (x) { c += x & 1; x >>= 1; } return c; };
+    const name = (s) => s === 0 ? '∅' : [1, 2, 3, 4].filter((i) => (s >> (i - 1)) & 1).join('');
+    const rows = [[], [], [], [], []];
+    for (let s = 0; s < 16; s++) rows[pc(s)].push(s);
+    rows.forEach((r) => r.sort((a, c) => name(a).localeCompare(name(c))));
+    const pos = {};
+    rows.forEach((r, k) => r.forEach((s, i) => { pos[s] = [5 + (i - (r.length - 1) / 2) * 1.75, 0.5 + k * 1.6]; }));
+    const sel = new Array(16).fill(false);
+    [1, 6, 10, 12].forEach((s) => { sel[s] = true; });
+    // Hasse-élek
+    for (let s = 0; s < 16; s++) for (let x = 0; x < 4; x++) if (!((s >> x) & 1)) {
+      b.create('segment', [pos[s], pos[s | (1 << x)]], {strokeColor: C.muted, strokeWidth: 1, strokeOpacity: 0.55, fixed: true, highlight: false});
+    }
+    // összehasonlítható kiválasztott párok (piros)
+    const cmp = [];
+    for (let s = 0; s < 16; s++) for (let t = 0; t < 16; t++) if (s !== t && (s & t) === s) {
+      cmp.push([s, t, b.create('segment', [pos[s], pos[t]], {strokeColor: C.red, strokeWidth: 3.5, fixed: true, highlight: false, visible: false})]);
+    }
+    const pts = [];
+    for (let s = 0; s < 16; s++) {
+      const p = b.create('point', pos[s], {name: name(s), fixed: true, size: narrow ? 7 : 8, showInfobox: false, highlight: false,
+        label: {offset: [9, 10], fontSize: fs, strokeColor: C.fg, highlight: false}});
+      p.on('down', () => { sel[s] = !sel[s]; refresh(); });
+      pts.push(p);
+    }
+    const w = [12, 3, 2, 3, 12]; // 1 / (4 alatt k), tizenketted részekben
+    const gcd = (a, c) => c ? gcd(c, a % c) : a;
+    const t1 = b.create('text', [-0.2, 9.6, ''], {fontSize: fs, fixed: true, highlight: false, anchorY: 'middle'});
+    const t2 = b.create('text', [-0.2, 8.85, ''], {fontSize: fs, fixed: true, highlight: false, anchorY: 'middle'});
+    const t3 = b.create('text', [-0.2, 8.1, ''], {fontSize: fs, fixed: true, highlight: false, anchorY: 'middle'});
+    function refresh() {
+      let m = 0, num = 0, bad = 0, dis = null;
+      for (let s = 0; s < 16; s++) if (sel[s]) { m++; num += w[pc(s)]; }
+      for (const [s, t, seg] of cmp) { const on = sel[s] && sel[t]; seg.setAttribute({visible: on}); if (on) bad++; }
+      for (let s = 0; s < 16 && !dis; s++) for (let t = s; t < 16; t++) if (sel[s] && sel[t] && (s & t) === 0) { dis = [s, t]; break; }
+      pts.forEach((p, s) => p.setAttribute(sel[s] ? {fillColor: C.blue, strokeColor: C.blue, strokeWidth: 2} : {fillColor: C.bg, strokeColor: C.muted, strokeWidth: 2}));
+      const g = gcd(num, 12) || 1;
+      const lym = num === 0 ? '0' : (num % 12 === 0 ? String(num / 12) : (num / g) + '/' + (12 / g));
+      t1.setText('|F| = ' + m + ',  LYM-összeg = ' + lym + (num > 12 ? ' > 1' : ''));
+      t2.setText(bad === 0 ? 'antilánc: igen' : 'antilánc: nem (' + bad + ' tartalmazás, piros)');
+      t2.setAttribute({strokeColor: bad === 0 ? C.green : C.red});
+      t3.setText(m === 0 ? 'metsző: igen (üres rendszer)' : dis === null ? 'metsző: igen' :
+        (dis[0] === dis[1] ? 'metsző: nem (az ∅ tag)' : 'metsző: nem (' + name(dis[0]) + ' és ' + name(dis[1]) + ' diszjunkt)'));
+      t3.setAttribute({strokeColor: dis === null ? C.green : C.red});
+      b.update();
+    }
+    const load = (f) => () => { for (let s = 0; s < 16; s++) sel[s] = f(s); refresh(); };
+    const bo = {fixed: true, fontSize: narrow ? 12 : 14};
+    b.create('button', [0.0, -0.75, 'középső réteg', load((s) => pc(s) === 2)], bo);
+    b.create('button', [5.4, -0.75, 'az 1 csillaga', load((s) => (s & 1) === 1)], bo);
+    b.create('button', [0.0, -1.65, 'legalább 3 elemű', load((s) => pc(s) >= 3)], bo);
+    b.create('button', [5.4, -1.65, 'törlés', load(() => false)], bo);
+    refresh();
+  </script>
+  <figcaption>A $\mathcal P(\{1, 2, 3, 4\})$ Hasse-diagramja. A kiinduló rendszer $\{1\}, \{2, 3\}, \{2, 4\}, \{3, 4\}$: antilánc, de bővíthető-e? Próbálj $6$-nál nagyobb antiláncot találni – a piros vonalak a tiltott tartalmazásokat mutatják. Figyeld meg, hogy antiláncra a LYM-összeg sosem nagyobb $1$-nél.</figcaption>
+</figure>
+
+<h2>A LYM-egyenlőtlenség és Sperner tétele</h2>
+<p><strong>Az ötlet.</strong> Gondoljunk a teljes láncokra mint „mérőeszközökre”. Összesen $n!$ van belőlük, és egy antilánc minden teljes láncból legfeljebb egy tagot „foglal le” (a lánc–antilánc lemma szerint). Egy $k$ elemű tag a teljes láncok $\frac{k!\,(n-k)!}{n!} = 1\Big/\binom nk$ részét foglalja le. Mivel a lefoglalt részek nem fedik át egymást, összegük legfeljebb $1$. A középső rétegbeli halmazok foglalják a legkevesebbet – ezért fér el belőlük a legtöbb.</p>
+
+<div class="box thm" data-title="LYM-egyenlőtlenség (Lubell, Yamamoto, Meshalkin)">
+  <p>Ha $\mathcal F$ antilánc az $n$ elemű $H$ halmazon, akkor
+  $$\sum_{A \in \mathcal F} \frac{1}{\binom{n}{|A|}} \le 1.$$
+  Ha $f_k$ jelöli az $\mathcal F$ rendszer $k$ elemű tagjainak számát, akkor ez így is írható: $\displaystyle\sum_{k=0}^{n} \frac{f_k}{\binom nk} \le 1$.</p>
+</div>
+<div class="box proof">
+  <p>Számoljuk meg kétféleképpen azokat az $(A,\ \mathcal C)$ párokat, ahol $A \in \mathcal F$, $\mathcal C$ teljes lánc, és $A \in \mathcal C$.</p>
+  <p><em>Láncok szerint:</em> egy teljes lánc maga is lánc, $\mathcal F$ pedig antilánc, ezért egy teljes láncnak legfeljebb egy tagja van $\mathcal F$-ben. A párok száma tehát legfeljebb a teljes láncok száma, $n!$.</p>
+  <p><em>Tagok szerint:</em> egy $k$ elemű $A$ tagon pontosan $k!\,(n-k)!$ teljes lánc halad át. A párok száma tehát pontosan $\sum_{A \in \mathcal F} |A|!\,(n-|A|)!$.</p>
+  <p>Összevetve
+  $$\sum_{A \in \mathcal F} |A|!\,(n - |A|)! \le n!,$$
+  és $n!$-sal osztva, $\frac{k!\,(n-k)!}{n!} = 1\big/\binom nk$ miatt éppen a LYM-egyenlőtlenséget kapjuk.</p>
+</div>
+
+<p>Ahhoz, hogy a LYM-egyenlőtlenségből a tagok <em>számára</em> kapjunk korlátot, tudnunk kell, melyik binomiális együttható a legnagyobb.</p>
+
+<div class="box lemma" data-title="a binomiális együtthatók a közepén a legnagyobbak">
+  <p>Rögzített $n$ mellett $\binom n0 \lt \binom n1 \lt \dots \lt \binom{n}{\floor{n/2}}$, és $\binom nk = \binom n{n-k}$. Így minden $k$-ra $\binom nk \le \binom{n}{\floor{n/2}}$.</p>
+</div>
+<div class="box proof">
+  <p>A binomiális együttható képletéből
+  $$\frac{\binom{n}{k+1}}{\binom nk} = \frac{n-k}{k+1},$$
+  ami pontosan akkor nagyobb $1$-nél, ha $n - k \gt k + 1$, azaz $k \lt \frac{n-1}{2}$. Tehát $k = 0, 1, \ldots$ esetén az együtthatók szigorúan nőnek, amíg $k + 1 \le \floor{n/2}$. A szimmetria miatt a második felükön ugyanígy csökkennek. (Páratlan $n$-re a két középső egyenlő: $\binom{n}{(n-1)/2} = \binom{n}{(n+1)/2}$.)</p>
+</div>
+
+<div class="box thm" data-title="Sperner tétele, 1928">
+  <p>Az $n$ elemű halmaz részhalmazaiból álló antilánc legfeljebb $\binom{n}{\floor{n/2}}$ tagú. Egyenlőség pontosan akkor áll, ha az antilánc egy teljes középső réteg: páros $n$-re a $\binom{H}{n/2}$, páratlan $n$-re a $\binom{H}{(n-1)/2}$ vagy a $\binom{H}{(n+1)/2}$.</p>
+</div>
+<div class="box proof">
+  <p><strong>Becslés.</strong> Legyen $m = \floor{n/2}$. A lemma szerint minden tagra $\binom{n}{|A|} \le \binom nm$, így a LYM-egyenlőtlenségből
+  $$\frac{|\mathcal F|}{\binom nm} \le \sum_{A \in \mathcal F}\frac{1}{\binom{n}{|A|}} \le 1,$$
+  azaz $|\mathcal F| \le \binom nm$. A középső réteg antilánc, és pontosan ennyi tagja van.</p>
+  <p><strong>Egyenlőség.</strong> Tegyük fel, hogy $|\mathcal F| = \binom nm$. Ekkor a fenti láncban mindenhol egyenlőség áll. Az első egyenlőségből minden tagra $\binom{n}{|A|} = \binom nm$, tehát minden tag egy legnagyobb együtthatójú rétegben van. A második egyenlőség (a LYM-bizonyítás szerint) azt jelenti, hogy <em>minden teljes lánc pontosan egy tagon halad át</em>.</p>
+  <p>Páros $n$-re csak egy ilyen réteg van, és $\mathcal F$ annak minden tagját tartalmazza. Páratlan $n$-re legyen $k = (n-1)/2$; a tagok $k$ vagy $k+1$ eleműek. Ha $\mathcal F$-ben nincs $k$ elemű tag, akkor $\binom nm$ darab $(k+1)$ elemű tagja van, ami a teljes $(k+1)$-edik réteg. Ha van egy $k$ elemű $A \in \mathcal F$, megmutatjuk, hogy minden $k$ elemű halmaz $\mathcal F$-ben van.</p>
+  <p>Legyen $A'$ olyan $k$ elemű halmaz, amely $A$-ból egy elem cseréjével keletkezik: $|A \cap A'| = k - 1$. Ekkor $D = A \cup A'$ $(k+1)$ elemű, és $D \notin \mathcal F$, mert $A \subsetneq D$. Vegyünk egy olyan teljes láncot, amely $A'$-n és utána $D$-n halad át. Ennek pontosan egy tagja van $\mathcal F$-ben, és ez csak a $k$ vagy $k+1$ elemű tagja lehet, vagyis $A'$ vagy $D$. Mivel $D \notin \mathcal F$, azért $A' \in \mathcal F$. Elemcserék sorozatával bármely $k$ elemű halmazhoz eljuthatunk $A$-ból, így az egész $k$-adik réteg $\mathcal F$-ben van, és mivel ez már $\binom nm$ tag, más tag nincs.</p>
+</div>
+
+<div class="box note" data-title="a LYM erősebb, mint Sperner">
+  <p>A LYM-egyenlőtlenség nemcsak a tagok számát korlátozza, hanem a rétegek közötti „költségvetést” is: $n = 4$ esetén egy $1$ elemű tag $\frac14$-et, egy $2$ elemű $\frac16$-ot „fogyaszt” az $1$-es keretből. Ha például egy antiláncban két $1$ elemű tag van, akkor a $2$ eleműekre csak $\frac12$ marad, vagyis legfeljebb $3$ ilyen tag lehet. A LYM-egyenlőtlenség <em>szükséges</em> feltétel, de nem elégséges: a $(f_1, f_2) = (2, 3)$ eloszlás teljesíti, mégsem valósítható meg (ha $\{1\}, \{2\} \in \mathcal F$, akkor csak a $\{3, 4\}$ marad a párok közül).</p>
+</div>
+
+<div class="box method" data-title="a mérőeszköz-módszer">
+  <p>A LYM-bizonyítás egy általános recept, amely a lecke minden tételében visszatér.</p>
+  <ol>
+    <li><strong>Válassz mérőeszközöket:</strong> olyan, könnyen megszámolható struktúrákat (teljes láncok, körsorrendek, permutációk), amelyek mindegyike a tiltott helyzet miatt csak kevés tagot „láthat” a rendszerből.</li>
+    <li><strong>Számold meg, hány mérőeszköz lát egy tagot.</strong> Ez általában csak a tag méretétől függ – a szimmetria itt dolgozik.</li>
+    <li><strong>Kettős leszámlálás</strong> a (tag, mérőeszköz) párokra: a két számolás összevetése egy súlyozott egyenlőtlenség.</li>
+    <li><strong>Optimalizálj:</strong> a súlyokból becsüld a tagok számát.</li>
+  </ol>
+</div>
+
+<h2>Kidolgozott példák: antiláncok</h2>
+
+<div class="box example" data-title="osztók, amelyek nem osztják egymást">
+  <p><strong>Feladat.</strong> A $30\,030$ osztói közül legfeljebb hány választható ki úgy, hogy egyik kiválasztott se legyen osztója egy másiknak?</p>
+  <p><strong>Megoldás.</strong> $30\,030 = 2 \cdot 3 \cdot 5 \cdot 7 \cdot 11 \cdot 13$ hat különböző prím szorzata. Minden osztója néhány különböző prím szorzata, így az osztók kölcsönösen egyértelműen megfelelnek a $P = \{2, 3, 5, 7, 11, 13\}$ részhalmazainak. A prímtényezős felbontás egyértelműsége miatt $d \mid e$ pontosan akkor, ha $d$ prímjeinek halmaza része $e$ prímjeinek. A feltétel tehát éppen az, hogy a megfelelő részhalmazok antiláncot alkossanak. Sperner tétele szerint legfeljebb $\binom63 = 20$ osztó választható, és ennyi el is érhető: a pontosan három prímtényezős osztók.</p>
+  <p><strong>Tanulság.</strong> A Sperner-tétel gyakran „álruhában” jelenik meg: oszthatóság, tartalmazás, egy feladatsor megoldott feladatai stb. Az első lépés mindig a bijekció a részhalmazokkal.</p>
+</div>
+
+<div class="box example" data-title="előjeles összegek (Erdős, 1945)">
+  <p><strong>Feladat.</strong> Legyenek $a_1, a_2, \ldots, a_n$ valós számok, mindegyikre $\abs{a_i} \ge 1$. Tekintsük a $2^n$ darab
+  $$\varepsilon_1 a_1 + \varepsilon_2 a_2 + \dots + \varepsilon_n a_n \qquad (\varepsilon_i = \pm 1)$$
+  összeget (minden előjelválasztás külön számít). Bizonyítsuk be, hogy bármely $2$ hosszúságú nyílt intervallumba közülük legfeljebb $\binom{n}{\floor{n/2}}$ esik!</p>
+  <p><strong>Hogyan jöhetünk rá?</strong> Egy előjelválasztás egy részhalmaz: azon indexek halmaza, ahol $\varepsilon_i = +1$. Ha a felső korlát egy Sperner-szám, akkor valószínűleg az intervallumba eső összegek antiláncot alkotnak. Mi történik, ha a részhalmazt bővítjük?</p>
+  <p><strong>Megoldás.</strong> Ha valamelyik $a_i$ negatív, cseréljük $-a_i$-re, és vele együtt $\varepsilon_i$-t is $-\varepsilon_i$-re. Ez az előjelválasztások egy bijekciója, amely az összegek (többszörösséggel vett) halmazát nem változtatja meg. Feltehetjük tehát, hogy minden $a_i \ge 1$.</p>
+  <p>Egy $S \subseteq \{1, \ldots, n\}$ halmazhoz rendeljük azt az összeget, amelyben $i \in S$ esetén $\varepsilon_i = +1$, különben $-1$:
+  $$\sigma(S) = \sum_{i \in S} a_i - \sum_{i \notin S} a_i.$$
+  Ha $S \subsetneq T$, akkor a $T \setminus S$-beli indexek előjele $-$-ról $+$-ra vált, így
+  $$\sigma(T) - \sigma(S) = 2\sum_{i \in T \setminus S} a_i \ge 2,$$
+  mert $T \setminus S$ nem üres és minden tagja legalább $1$. Egy $2$ hosszúságú nyílt intervallum két pontjának különbsége viszont kisebb $2$-nél. Az intervallumba eső összegekhez tartozó halmazok közül tehát semelyik kettő nem összehasonlítható: antiláncot alkotnak, így Sperner tétele szerint legfeljebb $\binom{n}{\floor{n/2}}$ van belőlük.</p>
+  <p><strong>Élesség.</strong> Ha minden $a_i = 1$, akkor $\sigma(S) = 2|S| - n$. Páros $n$-re a $\intoo{-1}{1}$ intervallumba a $\binom{n}{n/2}$ darab $|S| = n/2$ eset esik, páratlanra a $\intoo{0}{2}$-be a $\binom{n}{(n+1)/2}$ darab.</p>
+  <p><strong>Háttér.</strong> Littlewood és Offord 1943-ban egy polinomok gyökeiről szóló munkában ennél gyengébb becslést igazolt; Erdős Pál ismerte fel, hogy a pontos válasz egyetlen sorban következik Sperner tételéből.</p>
+</div>
+
+<div class="box example" data-title="nincs hosszú lánc (Erdős, 1945)">
+  <p><strong>Feladat.</strong> Legyen $1 \le k \le n + 1$, és tegyük fel, hogy az $\mathcal F \subseteq \mathcal P(H)$ rendszerben nincs $k+1$ tagú lánc (nincs $A_1 \subsetneq A_2 \subsetneq \dots \subsetneq A_{k+1}$). Bizonyítsuk be, hogy $|\mathcal F|$ legfeljebb a $k$ legnagyobb binomiális együttható összege a $\binom n0, \binom n1, \ldots, \binom nn$ közül!</p>
+  <p><strong>Konstrukció.</strong> A $k$ középső réteg egyesítése jó: egy lánc minden rétegből legfeljebb egy tagot tartalmaz, így ebben a rendszerben a leghosszabb lánc $k$ tagú.</p>
+  <p><strong>Becslés.</strong> Egy teljes láncon fekvő $\mathcal F$-beli tagok maguk is láncot alkotnak, ezért legfeljebb $k$-an vannak. Az $(A,\ \mathcal C)$ párokat kétféleképpen megszámolva
+  $$\sum_{A \in \mathcal F} |A|!\,(n-|A|)! \le k \cdot n!,$$
+  azaz $n!$-sal osztva $\sum_{j=0}^{n} x_j \le k$, ahol $b_j = \binom nj$, $f_j$ a $j$ elemű tagok száma és $x_j = f_j / b_j$. Nyilván $0 \le x_j \le 1$.</p>
+  <p>Legyen $S$ a $k$ legnagyobb $b_j$-hez tartozó indexek halmaza, és $c$ ezek közül a legkisebb. Ekkor $j \in S$ esetén $b_j \ge c$, $j \notin S$ esetén $b_j \le c$. Írjuk fel $|\mathcal F|$-et így:
+  $$\begin{aligned} |\mathcal F| = \sum_j x_j b_j = \sum_{j \in S} b_j &- \sum_{j \in S}(1 - x_j)\,b_j\\ &+ \sum_{j \notin S} x_j b_j.\end{aligned}$$
+  A kivonandó tagokra $(1 - x_j)\,b_j \ge c\,(1 - x_j)$, a hozzáadottakra $x_j b_j \le c\,x_j$, így
+  $$\begin{aligned} |\mathcal F| &\le \sum_{j \in S} b_j - c\sum_{j \in S}(1 - x_j) + c\sum_{j \notin S} x_j\\ &= \sum_{j \in S} b_j + c\Bigl(\sum_j x_j - k\Bigr) \le \sum_{j \in S} b_j,\end{aligned}$$
+  hiszen $S$-nek $k$ eleme van és $\sum_j x_j \le k$.</p>
+  <p><strong>Mire figyeljünk?</strong> Az utolsó lépés egy „cserebere” érv: ha egy kis rétegből veszünk tagokat, akkor ugyanannyi „költségért” egy nagy rétegből többet vehetnénk. A $k = 1$ eset éppen Sperner tétele.</p>
+</div>
+
+<h2>Metsző halmazrendszerek</h2>
+<div class="box def" data-title="metsző halmazrendszer, csillag">
+  <p>Az $\mathcal F$ rendszer <strong>metsző</strong>, ha bármely két (nem feltétlenül különböző) tagjának van közös eleme: $A \cap B \ne \emptyset$ minden $A, B \in \mathcal F$-re. (Speciálisan $\emptyset \notin \mathcal F$.)</p>
+  <p>Az $x \in H$ elemhez tartozó <strong>csillag</strong> az $x$-et tartalmazó részhalmazok rendszere. Bármely két tagjában ott van $x$, tehát metsző.</p>
+</div>
+<p>Az $x$-hez tartozó csillagnak $2^{n-1}$ tagja van (a többi $n-1$ elemről szabadon döntünk). Ennél több nem lehet:</p>
+
+<div class="box thm" data-title="metsző rendszer mérete">
+  <p>Ha $\mathcal F$ metsző halmazrendszer az $n$ elemű $H$-n ($n \ge 1$), akkor $|\mathcal F| \le 2^{n-1}$.</p>
+</div>
+<div class="box proof">
+  <p>Párosítsuk össze a $H$ részhalmazait a komplementerükkel: $\{A,\ \overline A\}$. Mivel $A \ne \overline A$, ez $2^n / 2 = 2^{n-1}$ párt ad. Egy párból $\mathcal F$ legfeljebb egy halmazt tartalmazhat, mert $A \cap \overline A = \emptyset$. Tehát $|\mathcal F| \le 2^{n-1}$.</p>
+</div>
+
+<p>A csillag nem az egyetlen extremális példa. Páratlan $n$-re a $\frac n2$-nél több elemű halmazok rendszere is metsző (két ilyen halmaz elemszámának összege nagyobb $n$-nél), és minden $\{A, \overline A\}$ párból pontosan a nagyobbat tartalmazza, tehát $2^{n-1}$ tagú. Az egyenlőség esete tehát sokféle lehet; meglepő módon azonban <em>nem lehet elakadni</em>:</p>
+
+<div class="box thm" data-title="a maximális metsző rendszer egyben maximum is">
+  <p>Ha az $\mathcal F$ metsző rendszerhez egyetlen további részhalmaz sem vehető hozzá úgy, hogy metsző maradjon, akkor minden $A \subseteq H$-ra $A$ és $\overline A$ közül pontosan egy van $\mathcal F$-ben. Következésképpen $|\mathcal F| = 2^{n-1}$.</p>
+</div>
+<div class="box proof">
+  <p>Legfeljebb egy van benne, ezt már láttuk. Először: $H \in \mathcal F$, mert $H$ minden nem üres halmazt metsz, és $\emptyset \notin \mathcal F$, tehát $H$ hozzávehető volna. Ez elintézi az $A = \emptyset$ és az $A = H$ esetet.</p>
+  <p>Legyen most $\emptyset \ne A \ne H$, és tegyük fel indirekt, hogy $A \notin \mathcal F$ és $\overline A \notin \mathcal F$. Mivel $A$ nem vehető hozzá, és $A \cap A \ne \emptyset$, van olyan $B \in \mathcal F$, amelyre $A \cap B = \emptyset$, azaz $B \subseteq \overline A$. Ugyanígy $\overline A$ sem vehető hozzá, tehát van olyan $C \in \mathcal F$, amelyre $C \subseteq A$. De akkor $B \cap C \subseteq \overline A \cap A = \emptyset$, ellentmondásban azzal, hogy $\mathcal F$ metsző.</p>
+</div>
+<p>Vagyis ha egy metsző rendszert mohón, tetszőleges sorrendben bővítünk, amíg lehet, mindig $2^{n-1}$ tagnál állunk meg. (Ez a mohó viselkedés ritka kivétel – az antiláncoknál például a $\{1\}, \{2, 3, 4\}$ antilánc nem bővíthető, pedig csak $2$ tagú.)</p>
+
+<div class="box note" data-title="komplementer-dualitás">
+  <p>Az $A \mapsto \overline A$ leképezés bijekció $\mathcal P(H)$-n, és $A \cap B = \emptyset \iff \overline A \cup \overline B = H$. Ezért minden metsző rendszerre vonatkozó tételnek van „uniós” párja: ha bármely két tag uniója különbözik $H$-tól, akkor is legfeljebb $2^{n-1}$ tag lehet. A tartalmazást is megfordítja: $A \subseteq B \iff \overline B \subseteq \overline A$, így antiláncot antiláncba visz.</p>
+</div>
+
+<div class="box example" data-title="metsző antilánc, páratlan $n$">
+  <p><strong>Feladat.</strong> Legyen $n = 2m + 1$. Legfeljebb hány tagja lehet egy olyan rendszernek, amely egyszerre metsző és antilánc?</p>
+  <p><strong>Megoldás.</strong> A rendszer antilánc, ezért Sperner tétele szerint legfeljebb $\binom{2m+1}{m}$ tagú. Az $(m+1)$ elemű halmazok rendszere eléri ezt: antilánc (egy réteg), és metsző, mert két $(m+1)$ elemű halmaz elemszámainak összege $2m + 2 \gt n$, így nem lehetnek diszjunktak. A válasz $\binom{2m+1}{m}$.</p>
+  <p><strong>Mire figyeljünk?</strong> Itt a két feltétel közül az egyik „ingyen” teljesül az extremális antiláncban – de csak az egyik középső rétegben! Az $m$ elemű réteg ugyanakkora, de nem metsző. Páros $n$-re a kérdés nehezebb: a válasz $\binom{n}{n/2+1}$ (Milner, 1968), ami kevesebb a Sperner-korlátnál.</p>
+</div>
+
+<h2>Az Erdős–Ko–Rado-tétel</h2>
+<p>Most csak $k$ elemű halmazokat engedünk meg. Ha $n \lt 2k$, a kérdés érdektelen: két $k$ elemű halmaz elemszámainak összege $2k \gt n$, így <em>bármely</em> két $k$ elemű halmaz metszi egymást, és a teljes réteg, $\binom nk$ tag, metsző. Ha $n \ge 2k$, a csillag $k$ elemű tagjai, vagyis a rögzített $x$-et tartalmazó $k$ elemű halmazok $\binom{n-1}{k-1}$ tagú metsző rendszert adnak (az $x$ mellé a többi $n - 1$ elemből $k - 1$-et választunk). Ennél jobb nincs:</p>
+
+<div class="box thm" data-title="Erdős–Ko–Rado-tétel">
+  <p>Legyen $n \ge 2k$, és $\mathcal F$ a $H$ $k$ elemű részhalmazainak metsző rendszere. Ekkor
+  $$|\mathcal F| \le \binom{n-1}{k-1}.$$</p>
+</div>
+
+<p>A bizonyításban a mérőeszközök most nem láncok, hanem <strong>körsorrendek</strong>. Számozzunk meg $n$ helyet egy kör mentén $1$-től $n$-ig (az $n$-edik után ismét az $1$. következik). Egy <strong>ív</strong> $k$ egymást követő hely: $I_s = \{s, s+1, \ldots, s+k-1\}$, ahol a számolás $n$-en túl körbefordul. Mivel $k \lt n$, az $I_1, \ldots, I_n$ ívek páronként különbözők.</p>
+
+<div class="box lemma" data-title="Katona Gyula körlemmája">
+  <p>Ha $n \ge 2k$, akkor az $n$ darab $k$ hosszú ív közül legfeljebb $k$ választható ki úgy, hogy bármely kettőnek legyen közös helye.</p>
+</div>
+<div class="box proof">
+  <p>Legyen a kiválasztott ívek rendszere $\mathcal I$, és tegyük fel, hogy nem üres. Forgatással elérhetjük, hogy $I_1 = \{1, \ldots, k\} \in \mathcal I$. Minden $i = 1, 2, \ldots, k-1$-re tekintsük az $i$ és $i + 1$ közötti „rést”, és a hozzá tartozó két ívet:
+  $$\begin{aligned} B_i &= \{i - k + 1, \ldots, i\},\\ A_i &= \{i + 1, \ldots, i + k\}.\end{aligned}$$
+  $B_i$ az $i$-edik helyen végződő, $A_i$ az $(i+1)$-edik helyen kezdődő ív. (Az indexeket $n$ szerint körbe értjük, lefelé is: $0 = n$, $-1 = n - 1$, …)</p>
+  <p><em>Minden más kiválasztott ív ezek egyike.</em> Legyen $J \in \mathcal I$, $J \ne I_1$. Ha $J$ kezdőhelye $I_1$ belsejében van, azaz $s \in \{2, \ldots, k\}$, akkor $J = A_{s-1}$. Ha $J$ kezdőhelye $I_1$-en kívül esik, azaz $s \in \{k+1, \ldots, n\}$, akkor – mivel $J$ metszi $I_1$-et – a körön továbbhaladva az $1$-es helyen lép be $I_1$-be, és az utolsó helye $s + k - 1 - n \le k - 1$. Vagyis $J$ egy $i \in \{1, \ldots, k-1\}$ helyen végződik: $J = B_i$.</p>
+  <p><em>Egy résnél legfeljebb egy ív.</em> $B_i$ és $A_i$ együtt $2k$ egymást követő helyet fed le, az $i-k+1$-től az $i+k$-ig. Mivel $2k \le n$, ezek különböző helyek, tehát $A_i \cap B_i = \emptyset$, és $\mathcal I$ legfeljebb az egyiküket tartalmazza.</p>
+  <p>Így $\mathcal I$-ben $I_1$-en kívül legfeljebb $k - 1$ ív van, összesen legfeljebb $k$.</p>
+</div>
+<p>A korlát éles: az $1$-es helyet tartalmazó $k$ ív ($I_1$ és az $I_{n}, I_{n-1}, \ldots, I_{n-k+2}$) páronként metsző. Az ábrán kipróbálhatod, mi romlik el, ha $n \lt 2k$.</p>
+
+<figure class="geo" data-bbox="-5.4,5.6,5.4,-7.2" data-hint="Állítsd a csúszkákat! Az i-edik rés az i és i + 1 helyek között van, ezért i legfeljebb k − 1; k legfeljebb n − 1 lehet. Ha a csúszka ennél többet mutat, az ábra a megengedett legnagyobb értéket használja (a felirat ezt jelzi).">
+  <script type="text/geo">
+    const narrow = b.canvasWidth < 420, fs = narrow ? 13 : 15;
+    const cx = 0, cy = 0.9, R = 3.0;
+    const sn = b.create('slider', [[-4.3, -4.5], [1.4, -4.5], [3, 7, 12]], {name: 'n', snapWidth: 1, precision: 0});
+    const sk = b.create('slider', [[-4.3, -5.5], [1.4, -5.5], [2, 3, 6]], {name: 'k', snapWidth: 1, precision: 0, withLabel: false});
+    const si = b.create('slider', [[-4.3, -6.5], [1.4, -6.5], [1, 1, 5]], {name: 'i', snapWidth: 1, precision: 0, withLabel: false});
+    const n = () => Math.round(sn.Value());
+    const k = () => Math.min(Math.round(sk.Value()), n() - 1);          // a lemma k < n-et kíván
+    const ii = () => Math.max(1, Math.min(Math.round(si.Value()), k() - 1));
+    b.create('text', [1.75, -5.5, () => 'k = ' + k() + (Math.round(sk.Value()) > k() ? ' (k < n)' : '')],
+      {fontSize: fs, fixed: true, highlight: false, anchorY: 'middle'});
+    b.create('text', [1.75, -6.5, () => 'i = ' + ii() + (Math.round(si.Value()) > ii() ? ' (i < k)' : '')],
+      {fontSize: fs, fixed: true, highlight: false, anchorY: 'middle'});
+    const th = (p) => Math.PI / 2 - 2 * Math.PI * (p - 1) / n();   // a p-edik hely szöge
+    const mod = (p) => ((p - 1) % n() + n()) % n() + 1;
+    const arc = (r, first, color, w) => {
+      const pad = () => 0.32 * 2 * Math.PI / n();
+      b.create('curve', [(t) => cx + r * Math.cos(t), (t) => cy + r * Math.sin(t),
+        () => th(first() + k() - 1) - pad(), () => th(first()) + pad()], {strokeColor: color, strokeWidth: w, fixed: true, highlight: false});
+    };
+    b.create('circle', [[cx, cy], R], {strokeColor: C.muted, strokeWidth: 1, fixed: true, highlight: false, fillOpacity: 0});
+    arc(2.55, () => 1, C.blue, 6);
+    arc(2.1, () => ii() - k() + 1, C.red, 6);
+    arc(1.65, () => ii() + 1, C.green, 6);
+    const inB = (p) => { for (let q = ii() - k() + 1; q <= ii(); q++) if (mod(q) === p) return true; return false; };
+    const inA = (p) => { for (let q = ii() + 1; q <= ii() + k(); q++) if (mod(q) === p) return true; return false; };
+    for (let p = 1; p <= 12; p++) {
+      b.create('point', [() => p <= n() && inA(p) && inB(p) ? cx + R * Math.cos(th(p)) : 99, () => cy + R * Math.sin(th(p))],
+        {name: '', fixed: true, size: 11, fillColor: C.orange, strokeColor: C.orange, highlight: false, showInfobox: false});
+      b.create('point', [() => p <= n() ? cx + R * Math.cos(th(p)) : 99, () => cy + R * Math.sin(th(p))],
+        {name: '', fixed: true, size: 4, fillColor: C.fg, strokeColor: C.fg, highlight: false, showInfobox: false});
+      b.create('text', [() => p <= n() ? cx + 3.55 * Math.cos(th(p)) : 99, () => cy + 3.55 * Math.sin(th(p)), String(p)],
+        {fontSize: fs, anchorX: 'middle', anchorY: 'middle', fixed: true, highlight: false});
+    }
+    // a rés jelölése
+    b.create('segment', [[() => cx + 1.3 * Math.cos(th(ii() + 0.5)), () => cy + 1.3 * Math.sin(th(ii() + 0.5))],
+      [() => cx + 3.35 * Math.cos(th(ii() + 0.5)), () => cy + 3.35 * Math.sin(th(ii() + 0.5))]],
+      {strokeColor: C.fg, strokeWidth: 1.5, dash: 2, fixed: true, highlight: false});
+    const ok = () => 2 * k() <= n();
+    b.create('text', [-5.2, 5.15, () => 'n = ' + n() + ', k = ' + k() + ', rés: ' + ii() + ' | ' + (ii() + 1)], {fontSize: fs, fixed: true, highlight: false});
+    b.create('text', [-5.2, -3.7, () => ok() ? 'n ≥ 2k: a piros és a zöld ív diszjunkt' : 'n < 2k: a két ív átfed (narancs)'],
+      {fontSize: fs, fixed: true, highlight: false, strokeColor: () => ok() ? C.green : C.orange});
+  </script>
+  <figcaption>Katona körlemmája. Kék: az $I_1 = \{1, \ldots, k\}$ ív. Piros: a $B_i$ ív, amely a rés előtt, az $i$-edik helyen végződik. Zöld: az $A_i$ ív, amely a rés után, az $(i+1)$-edik helyen kezdődik. Mindkettő metszi a kéket, de egymást csak akkor, ha $n \lt 2k$.</figcaption>
+</figure>
+
+<div class="box proof" data-title="az Erdős–Ko–Rado-tétel bizonyítása (Katona, 1972)">
+  <p>Egy <strong>körös elrendezés</strong> a $H$ elemeinek kiosztása az $n$ helyre (minden helyre egy elem); ez lényegében a $H$ egy permutációja, tehát $n!$ elrendezés van. Egy $A$ halmaz egy elrendezésben <strong>ív</strong>, ha elemei egy $I_s$ ív helyeit foglalják el.</p>
+  <p>Számoljuk meg kétféleképpen azokat a $(\pi,\ A)$ párokat, ahol $\pi$ körös elrendezés, $A \in \mathcal F$, és $A$ ív a $\pi$-ben.</p>
+  <p><em>Elrendezések szerint:</em> rögzített $\pi$ mellett az ívként megjelenő $\mathcal F$-beli tagok páronként metszők, így a hozzájuk tartozó ívek (helyhalmazok) is páronként metszők – hiszen közös elemhez közös hely tartozik. A körlemma szerint legfeljebb $k$ ilyen tag van. A párok száma tehát legfeljebb $k \cdot n!$.</p>
+  <p><em>Tagok szerint:</em> rögzített $k$ elemű $A$ hány elrendezésben ív? Válasszuk meg az ívet ($n$ lehetőség), $A$ elemeit rakjuk az ív helyeire ($k!$), a többit a többi helyre ($(n-k)!$). Különböző választások különböző elrendezést adnak, és minden megfelelő elrendezés így áll elő, mert az $A$ helyei egyértelműen meghatározzák az ívet. Tehát pontosan $n \cdot k!\,(n-k)!$ elrendezésben ív, és a párok száma $|\mathcal F| \cdot n \cdot k!\,(n-k)!$.</p>
+  <p>Összevetve:
+  $$\begin{aligned}
+  |\mathcal F| &\le \frac{k \cdot n!}{n \cdot k!\,(n-k)!} = \frac{(n-1)!}{(k-1)!\,(n-k)!}\\
+  &= \binom{n-1}{k-1}.
+  \end{aligned}$$</p>
+</div>
+
+<div class="box note" data-title="mikor van egyenlőség?">
+  <p>Ha $n = 2k$, akkor $\binom{2k-1}{k-1} = \frac12\binom{2k}{k}$, és két $k$ elemű halmaz pontosan akkor diszjunkt, ha egymás komplementerei. Így <em>bármely</em> olyan rendszer extremális, amely minden $\{A, \overline A\}$ párból pontosan egyet tartalmaz – nagyon sok ilyen van, és a legtöbbjük nem csillag. Ha viszont $n \gt 2k$, akkor csak a csillagok extremálisak; sőt Hilton és Milner (1967) azt is meghatározta, mekkora lehet egy metsző $k$-egyenletes rendszer, ha nem csillag. Ezeket itt nem bizonyítjuk.</p>
+</div>
+
+<div class="box example" data-title="a $k = 2$ eset kézzel">
+  <p><strong>Feladat.</strong> Legfeljebb hány $2$ elemű részhalmaza választható ki az $n$ elemű $H$-nak ($n \ge 4$) úgy, hogy bármely kettőnek legyen közös eleme? Írjuk le az összes extremális rendszert!</p>
+  <p><strong>Megoldás.</strong> A $2$ elemű halmazokat egy gráf éleinek tekinthetjük; a feltétel: bármely két élnek van közös végpontja. Legyen $\{a, b\} \in \mathcal F$, és tegyük fel, hogy nem minden tag tartalmazza $a$-t, és nem is mindegyik $b$-t (különben csillagban vagyunk, ami legfeljebb $n - 1$ tagú). Van tehát egy $a$-t nem tartalmazó tag, amely metszi $\{a, b\}$-t: $\{b, c\}$; és egy $b$-t nem tartalmazó: $\{a, d\}$. Ez utóbbi metszi $\{b, c\}$-t, tehát $d = c$. Így $\{a, b\}, \{b, c\}, \{a, c\} \in \mathcal F$. Bármely további tagnak mindhárom élt metszenie kell, ehhez két elemet kell tartalmaznia az $\{a, b, c\}$-ből – vagyis nincs további tag. Ekkor $\mathcal F$ egy „háromszög”, $3$ taggal.</p>
+  <p>A maximum tehát $\max(n - 1,\ 3) = n - 1$, összhangban az EKR-tétellel ($\binom{n-1}{1} = n - 1$). Extremális rendszerek: $n \ge 5$ esetén csak a csillagok; $n = 4 = 2k$ esetén a $4$ csillag és a $4$ háromszög is – éppen ahogy a megjegyzés jósolta.</p>
+</div>
+
+<div class="box example" data-title="Osztrák–Lengyel Verseny 1997/8">
+  <p><strong>Feladat.</strong> Legyen $X$ egy $n$ elemű halmaz. Legfeljebb hány $3$ elemű részhalmaza választható ki úgy, hogy semelyik kettő ne legyen diszjunkt?</p>
+  <p><strong>Hogyan jöhetünk rá?</strong> A kiválasztott halmazok egy $3$-egyenletes metsző rendszert alkotnak – ez szó szerint az EKR-tétel helyzete, $k = 3$-mal. A tétel azonban csak $n \ge 2k = 6$ esetén mond valamit, ezért a kis $n$-eket külön kell megnézni. Próbáljuk ki $n = 5$-re: a csillag $\binom42 = 6$ tagú, de két $3$ elemű halmaz egy $5$ elemű halmazban <em>mindig</em> metszi egymást, így mind a $\binom53 = 10$ választható. A válasznak tehát két ága lesz.</p>
+  <p><strong>Megoldás.</strong> Legyen $\mathcal F$ a kiválasztott halmazok rendszere.</p>
+  <p><em>1. eset: $n \le 5$.</em> Bármely két $3$ elemű $A, B \subseteq X$ esetén $A \cup B \subseteq X$, így
+  $$\begin{aligned} |A \cap B| &= |A| + |B| - |A \cup B|\\ &\ge 3 + 3 - 5 = 1.\end{aligned}$$
+  Az összes $3$ elemű részhalmaz választható, a maximum $\binom n3$ (ez $n \le 2$ esetén $0$, $n = 3, 4, 5$ esetén $1$, $4$, $10$).</p>
+  <p><em>2. eset: $n \ge 6$.</em> <strong>Konstrukció:</strong> egy rögzített $x \in X$-et tartalmazó $3$ elemű halmazok páronként metszők (közös elemük $x$), és $\binom{n-1}{2}$-en vannak. <strong>Becslés:</strong> Katona módszerével. Egy körös elrendezésben a $3$ hosszú ívek közül a körlemma szerint ($n \ge 6 = 2 \cdot 3$) legfeljebb $3$ páronként metsző van, így legfeljebb $3$ tagja lehet ív. Itt a lemma kézzel is látszik: ha $\{1, 2, 3\}$ az egyik ív, akkor a többi metsző ív a $\{2, 3, 4\}$, $\{3, 4, 5\}$, $\{n-1, n, 1\}$, $\{n, 1, 2\}$ közül kerül ki, és ezek közül a $\{2, 3, 4\}$, $\{n-1, n, 1\}$ pár, valamint a $\{3, 4, 5\}$, $\{n, 1, 2\}$ pár diszjunkt, mert $n - 1 \ge 5$. Egy rögzített $3$ elemű halmaz $n \cdot 3!\,(n-3)!$ elrendezésben ív, ezért az (elrendezés, ívként megjelenő tag) párokat kétféleképpen megszámolva
+  $$|\mathcal F| \cdot n \cdot 3!\,(n-3)! \le 3 \cdot n!,$$
+  $$\begin{aligned} |\mathcal F| &\le \frac{3\,(n-1)!}{6\,(n-3)!} = \frac{(n-1)(n-2)}{2}\\ &= \binom{n-1}{2}.\end{aligned}$$</p>
+  <p><strong>Válasz:</strong> $n \le 5$ esetén $\binom n3$, $n \ge 6$ esetén $\binom{n-1}{2}$.</p>
+  <p><strong>Mire figyeljünk?</strong> A leggyakoribb pontlevonás az, ha valaki minden $n$-re $\binom{n-1}{2}$-t ír: $n = 5$-re ez $6$, a helyes válasz $10$, $n = 4$-re $3$ a helyes $4$ helyett. Az olimpiai leírásban az EKR-tételre hivatkozni elfogadható, de a feltételét ($n \ge 2k$) ki kell mondani – éppen ez választja szét a két esetet. Az $n = 6 = 2k$ határeset külön figyelmet érdemel: itt a csillag $\binom52 = 10$ tagja éppen a fele mind a $\binom63 = 20$ hármasnak, és (mint az egyik alábbi feladatban kiszámoljuk) $2^{10}$ extremális rendszer van – ha a feladat az extremális rendszereket is kérdezné, nem állíthatnánk, hogy csak a csillag jó.</p>
+</div>
+
+<h2>Gyakori hibák</h2>
+<div class="box warn">
+  <ul>
+    <li><strong>A középső réteg kétszer.</strong> Páratlan $n$-re a két középső réteg egyenként extremális antilánc, de az egyesítésük nem antilánc. A Sperner-korlát $\binom{n}{\floor{n/2}}$, nem ennek kétszerese.</li>
+    <li><strong>A teljes lánc legfeljebb egy tagot tartalmaz – de csak antiláncból.</strong> Ha a rendszerben megengedett a $k$ tagú lánc, a láncok szerinti számolásban $k \cdot n!$ áll (lásd Erdős példáját).</li>
+    <li><strong>A LYM nem elégséges feltétel.</strong> Abból, hogy a $\sum f_k / \binom nk \le 1$ teljesül, nem következik, hogy létezik ilyen rétegeloszlású antilánc. Konstrukciót mindig külön meg kell adni.</li>
+    <li><strong>Az $n \ge 2k$ feltétel.</strong> A körlemmában pontosan ott használjuk, hogy $A_i$ és $B_i$ diszjunkt. $n \lt 2k$ esetén minden ív metszi az összes többit, és az EKR-korlát hamis.</li>
+    <li><strong>Hány elrendezésben ív egy halmaz?</strong> $n \cdot k!\,(n-k)!$ – a kezdőhely $n$-féle. Ha a forgatásokat azonosnak vesszük (körsorrendek, $(n-1)!$ darab), akkor $k!\,(n-k)!$; a két számolás ugyanazt adja, de keverni őket nem szabad.</li>
+    <li><strong>Az üres halmaz.</strong> Metsző rendszerben nem lehet ($\emptyset \cap \emptyset = \emptyset$), antiláncban csak egymagában (minden halmaznak része).</li>
+    <li><strong>Az egyenlőség esete.</strong> A metsző rendszerek $2^{n-1}$-es korlátját nem csak a csillagok érik el; ha a feladat az összes extremális rendszert kérdezi, ezt figyelembe kell venni.</li>
+  </ul>
+</div>
+
+<h2>A megoldás leírása teljes pontszámért</h2>
+<div class="box method" data-title="így írjuk le">
+  <ol>
+    <li><strong>Fordítsd le a feladatot halmazrendszerre</strong>, és mondd ki a bijekciót (például osztók ↔ részhalmazok), indokold, miért felel meg a feltétel a tartalmazásnak vagy a metszésnek.</li>
+    <li><strong>A konstrukció és a becslés külön rész.</strong> „A válasz $N$” két állítás: van $N$ tagú jó rendszer (add meg és ellenőrizd), és nincs nagyobb.</li>
+    <li><strong>Hivatkozás vagy bizonyítás?</strong> Sperner tétele, a LYM-egyenlőtlenség és az EKR-tétel olimpián ismert eredménynek számít, de a feltételeket (antilánc; $k$-egyenletes, metsző, $n \ge 2k$) szó szerint ellenőrizd. Ha a feladat egy változatot kér (más tiltott helyzetet), a bizonyítás <em>módszerét</em> kell újra elvégezni, és ezt teljes egészében le kell írni.</li>
+    <li><strong>A kettős leszámlálásban</strong> mondd ki pontosan, milyen párokat számolsz, és mindkét számolást külön indokold: miért legfeljebb ennyi a mérőeszközönkénti szám, és miért pontosan ennyi a tagonkénti.</li>
+    <li><strong>Az egyenlőség esetét</strong> csak akkor tárgyald, ha kérdezik – de akkor alaposan, mert ez a legnehezebb rész (lásd Sperner tételének bizonyítását).</li>
+  </ol>
+</div>
+
+<details class="more"><summary>Kitekintés: szimmetrikus láncfelbontás</summary>
+  <p>Sperner tételének egy egészen más bizonyítása: bontsuk fel $\mathcal P(H)$-t pontosan $\binom{n}{\floor{n/2}}$ diszjunkt láncra. Ekkor egy antilánc minden láncból legfeljebb egy tagot tartalmaz, tehát legfeljebb ennyi tagja van. Ilyen felbontás létezik, sőt <strong>szimmetrikus</strong> is választható: minden lánc $A_j \subsetneq A_{j+1} \subsetneq \dots \subsetneq A_{n-j}$ alakú, ahol $|A_i| = i$, vagyis a középre szimmetrikusan, hézag nélkül fut (de Bruijn, van Ebbenhorst Tengbergen és Kruyswijk, 1951).</p>
+  <p><strong>Konstrukció indukcióval.</strong> $n = 1$-re: $\emptyset \subsetneq \{1\}$. Ha $\{1, \ldots, n-1\}$ részhalmazai már fel vannak bontva, akkor minden $C_1 \subsetneq \dots \subsetneq C_r$ láncból két új láncot készítünk:
+  $$\begin{gathered} C_1 \subsetneq \dots \subsetneq C_r \subsetneq C_r \cup \{n\},\\ C_1 \cup \{n\} \subsetneq \dots \subsetneq C_{r-1} \cup \{n\}\end{gathered}$$
+  (a második $r = 1$ esetén üres, ekkor elhagyjuk). Minden részhalmaz pontosan egy új láncba kerül. A szimmetria is megmarad: ha $|C_1| = j$ és $|C_r| = n - 1 - j$, akkor az első új lánc $j$-től $n - j$-ig, a második $j + 1$-től $n - 1 - j$-ig terjed. Mivel minden szimmetrikus lánc pontosan egy $\floor{n/2}$ elemű halmazon halad át, a láncok száma $\binom{n}{\floor{n/2}}$.</p>
+  <figure class="svg">
+    <svg viewBox="0 0 380 250" role="img" aria-label="Az {1,2,3,4} részhalmazainak felbontása hat szimmetrikus láncra">
+      <g font-size="13" fill="var(--fg-muted)" text-anchor="start">
+        <text x="4" y="229">0</text><text x="4" y="179">1</text><text x="4" y="129">2</text><text x="4" y="79">3</text><text x="4" y="29">4</text>
+      </g>
+      <g stroke-width="4" fill="none">
+        <line x1="190" y1="224" x2="190" y2="24" stroke="var(--red)"/>
+        <line x1="130" y1="174" x2="130" y2="74" stroke="var(--blue)"/>
+        <line x1="250" y1="174" x2="250" y2="74" stroke="var(--green)"/>
+        <line x1="310" y1="174" x2="310" y2="74" stroke="var(--purple)"/>
+      </g>
+      <g stroke="currentColor" stroke-width="1.5" fill="var(--bg)">
+        <circle cx="190" cy="224" r="17"/><circle cx="190" cy="174" r="17"/><circle cx="190" cy="124" r="17"/><circle cx="190" cy="74" r="17"/><circle cx="190" cy="24" r="19"/>
+        <circle cx="130" cy="174" r="17"/><circle cx="130" cy="124" r="17"/><circle cx="130" cy="74" r="17"/>
+        <circle cx="250" cy="174" r="17"/><circle cx="250" cy="124" r="17"/><circle cx="250" cy="74" r="17"/>
+        <circle cx="310" cy="174" r="17"/><circle cx="310" cy="124" r="17"/><circle cx="310" cy="74" r="17"/>
+        <circle cx="70" cy="124" r="17" stroke="var(--orange)" stroke-width="3"/><circle cx="360" cy="124" r="17" stroke="var(--orange)" stroke-width="3"/>
+      </g>
+      <g font-size="13" fill="currentColor" text-anchor="middle">
+        <text x="190" y="229">∅</text><text x="190" y="179">1</text><text x="190" y="129">12</text><text x="190" y="79">123</text><text x="190" y="29" font-size="12">1234</text>
+        <text x="130" y="179">4</text><text x="130" y="129">14</text><text x="130" y="79">124</text>
+        <text x="250" y="179">3</text><text x="250" y="129">13</text><text x="250" y="79">134</text>
+        <text x="310" y="179">2</text><text x="310" y="129">23</text><text x="310" y="79">234</text>
+        <text x="70" y="129">34</text><text x="360" y="129">24</text>
+      </g>
+    </svg>
+    <figcaption>A $\mathcal P(\{1, 2, 3, 4\})$ felbontása $6 = \binom42$ szimmetrikus láncra (bal oldalt az elemszám). Mindegyik lánc pontosan egy $2$ elemű halmazon halad át; a két narancs karika egytagú lánc.</figcaption>
+  </figure>
+  <p>A láncfelbontás általánosabb jelenség: Dilworth tétele szerint bármely véges részbenrendezett halmazban a legnagyobb antilánc mérete egyenlő a legkevesebb lánc számával, amelyre a halmaz felbontható. A szimmetrikus láncfelbontás ennek egy kifejezetten szép, konstruktív esete, és például az $N$ szám osztóira (nem csak négyzetmentes $N$-re) is működik.</p>
+</details>
+
+<div class="box history" data-title="a magyar extremális kombinatorikai iskola">
+  <p>Az extremális halmazelmélet nagyrészt magyar matematikusok munkájából nőtt ki. <strong>Erdős Pál</strong> (1913–1996) Chao Ko-val és Richard Radóval már 1938-ban bebizonyította a róluk elnevezett tételt, de csak 1961-ben publikálták – akkoriban kevesen érdeklődtek az ilyen kérdések iránt. Ugyanebből a körből származik <strong>Turán Pál</strong> 1941-es gráfelméleti tétele, amely az extremális gráfelmélet kiindulópontja lett.</p>
+  <p><strong>Katona Gyula</strong> (szül. 1941) 1972-ben adta meg az EKR-tétel körös bizonyítását, amely azóta tankönyvi klasszikus; nevét viseli a Kruskal–Katona-tétel is, amely azt írja le, legalább hány $(k-1)$ elemű halmazt „fed le” adott számú $k$ elemű halmaz. A következő nemzedékből <strong>Lovász László</strong> 1978-ban topológiai módszerrel bizonyította Kneser sejtését a $k$ elemű halmazok diszjunktsági gráfjáról, <strong>Frankl Péter</strong> és <strong>Füredi Zoltán</strong> pedig az EKR-típusú tételek egész elméletét építették fel. <strong>Bollobás Béla</strong> halmazpár-tétele (1965) a feladatok között szerepel. Az iskola központja ma is a budapesti Rényi Alfréd Matematikai Kutatóintézet.</p>
+</div>
+
+<h2>Feladatok</h2>
+
+<div class="exercise" data-difficulty="1">
+  <p>Legfeljebb hány tagú antilánc van az $\{1, 2, 3, 4, 5\}$ halmaz részhalmazai között? Adj meg egy ilyen antiláncot is!</p>
+  <div class="check" data-answer="10"></div>
+  <details class="solution"><p>Sperner tétele szerint legfeljebb $\binom{5}{\floor{5/2}} = \binom52 = 10$ tagú. Ennyi el is érhető: a $10$ darab $2$ elemű részhalmaz antilánc (a $10$ darab $3$ elemű is). A tétel egyenlőségi esete szerint más $10$ tagú antilánc nincs.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="1">
+  <p>Legfeljebb hány osztója választható ki az $510\,510$ számnak úgy, hogy egyik kiválasztott se ossza egy másikat?</p>
+  <div class="check" data-answer="35"></div>
+  <details class="hint"><p>Bontsd prímtényezőkre az $510\,510$-et!</p></details>
+  <details class="solution"><p>$510\,510 = 2 \cdot 3 \cdot 5 \cdot 7 \cdot 11 \cdot 13 \cdot 17$, hét különböző prím szorzata. Az osztók a $7$ prím részhalmazainak felelnek meg, az oszthatóság a tartalmazásnak (mint a kidolgozott példában). A válasz Sperner tétele szerint $\binom73 = 35$, például a pontosan három prímtényezős osztók.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="1">
+  <p>Az $\{1, 2, 3, 4\}$ részhalmazaiból álló antiláncban $f_k$ a $k$ elemű tagok száma. Az alábbi $(f_1, f_2, f_3)$ eloszlások közül melyeket zárja ki a LYM-egyenlőtlenség (több is lehet; az $\emptyset$ és $H$ nincs a rendszerben)?</p>
+  <ul class="mc">
+    <li data-correct>$(2, 4, 0)$</li>
+    <li data-correct>$(1, 4, 1)$</li>
+    <li>$(0, 6, 0)$</li>
+    <li>$(1, 3, 0)$</li>
+  </ul>
+  <details class="solution"><p>A LYM-összeg $\frac{f_1}{4} + \frac{f_2}{6} + \frac{f_3}{4}$:</p>
+  <ul>
+    <li>$(2, 4, 0)$: $\frac12 + \frac23 = \frac76 \gt 1$, kizárt;</li>
+    <li>$(1, 4, 1)$: $\frac14 + \frac23 + \frac14 = \frac76 \gt 1$, kizárt;</li>
+    <li>$(0, 6, 0)$: $1$, megengedett (és meg is valósul: a középső réteg);</li>
+    <li>$(1, 3, 0)$: $\frac14 + \frac12 = \frac34$, megengedett (meg is valósul: $\{1\}, \{2, 3\}, \{2, 4\}, \{3, 4\}$).</li>
+  </ul>
+  <p>Figyelem: a LYM-egyenlőtlenség teljesülése még nem garantálja a megvalósíthatóságot – a $(2, 3, 0)$ eloszlás LYM-összege $1$, mégsem létezik ilyen antilánc.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="1">
+  <p>Egy $10$ elemű halmaz $4$ elemű részhalmazai közül legalább hányat kell kiválasztani ahhoz, hogy a kiválasztottak között biztosan legyen két diszjunkt?</p>
+  <div class="check" data-answer="85"></div>
+  <details class="solution"><p>Ha nincs köztük két diszjunkt, akkor metsző $4$-egyenletes rendszert alkotnak; $n = 10 \ge 8 = 2k$, így az EKR-tétel szerint legfeljebb $\binom93 = 84$ tagúak. Tehát $85$ halmaz között biztosan van két diszjunkt. $84$ nem elég: egy rögzített elemet tartalmazó $84$ darab $4$ elemű halmaz között nincs két diszjunkt. A válasz $85$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Legyen $H = \{1, 2, \ldots, 8\}$, $A = \{1, 2\}$ és $B = \{1, 2, 3, 4, 5\}$. Hány teljes lánca van $\mathcal P(H)$-nak, amely $A$-n és $B$-n is áthalad? (Ráadás: hány halad át $A$ és $B$ közül legalább az egyiken?)</p>
+  <div class="check" data-answer="72"></div>
+  <details class="solution"><p>Egy teljes lánc egy elemsorrend. Mindkét halmazon akkor halad át, ha a sorrendben előbb az $1, 2$ jön (valamilyen sorrendben: $2!$), aztán a $3, 4, 5$ ($3!$), végül a $6, 7, 8$ ($3!$): $2 \cdot 6 \cdot 6 = 72$ lánc.</p>
+  <p><strong>Ráadás.</strong> Az $A$-n átmenők száma $2!\,6! = 1440$, a $B$-n átmenőké $5!\,3! = 720$. A kettő közös része az előbbi $72$ lánc, amelyet a két szám összegében kétszer számoltunk (gondolj a két halmaz Venn-diagramjára), így a legalább az egyiken átmenők száma $1440 + 720 - 72 = 2088$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Legfeljebb hány tagú lehet a $\{1, 2, 3, 4, 5, 6\}$ részhalmazaiból álló antilánc, ha az $\{1\}$ halmaz benne van?</p>
+  <div class="check" data-answer="11"></div>
+  <details class="solution"><p>Ha $\{1\}$ tag, akkor egyetlen további tag sem tartalmazhatja az $1$-et, tehát a többi tag a $\{2, 3, 4, 5, 6\}$ részhalmaza (és nem üres, hiszen az $\emptyset \subsetneq \{1\}$). Ezek egymás között is antiláncot alkotnak, így Sperner tétele szerint legfeljebb $\binom52 = 10$-en vannak. Összesen legfeljebb $11$ tag. Ennyi el is érhető: $\{1\}$ és a $\{2, \ldots, 6\}$ összes $2$ elemű részhalmaza. (Összevetésül: $\{1\}$ nélkül a maximum $\binom63 = 20$.)</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Hány olyan metsző rendszer van a $\{1, 2, 3\}$ halmazon, amelyhez már egyetlen részhalmaz sem vehető hozzá úgy, hogy metsző maradjon?</p>
+  <div class="check" data-answer="4"></div>
+  <details class="hint"><p>A tétel szerint egy ilyen rendszer minden $\{A, \overline A\}$ párból pontosan egyet tartalmaz. Hány pár van, és melyik választás metsző?</p></details>
+  <details class="solution"><p>A komplementer-párok: $\{\emptyset, 123\}$, $\{1, 23\}$, $\{2, 13\}$, $\{3, 12\}$. A tanult tétel szerint a nem bővíthető metsző rendszerek pontosan azok a metsző rendszerek, amelyek minden párból egyet tartalmaznak (ha ugyanis minden párból van benne egy, akkor $2^{n-1}$ tagú, és a korlát miatt nem bővíthető). Az első párból csak $123$ jöhet szóba. A többi három párból $2^3 = 8$-féleképpen választhatunk; két egyelemű halmaz diszjunkt volna, így legfeljebb egy egyelemű tag lehet.</p>
+  <ul>
+    <li>Nincs egyelemű tag: $\{12, 13, 23, 123\}$ – metsző (két $2$ elemű halmaz egy $3$ elemű halmazban mindig metsző).</li>
+    <li>Pontosan egy, mondjuk $\{x\}$: a másik két párból a $2$ elemű tagot választjuk, ezek tartalmazzák $x$-et (mert az $x$-et nem tartalmazó $2$ elemű halmaz éppen $\overline{\{x\}}$, amelyet nem választottunk). Ez az $x$-hez tartozó csillag – metsző. Három ilyen van.</li>
+  </ul>
+  <p>Összesen $1 + 3 = 4$. (Számítógéppel ellenőrizve: $4$ elemű alaphalmazon $12$, $5$ eleműn $81$ ilyen rendszer van.)</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="bizonyítás">
+  <p>Legyenek $a_1, \ldots, a_n \ge 1$ valós számok. Bizonyítsd be, hogy a $2^n$ darab $\sum_{i \in S} a_i$ részösszeg ($S \subseteq \{1, \ldots, n\}$, minden $S$ külön számít) közül bármely $\intco{x}{x+1}$ alakú intervallumba legfeljebb $\binom{n}{\floor{n/2}}$ esik! Mutasd meg, hogy a korlát éles.</p>
+  <details class="solution"><p>Ha $S \subsetneq T$, akkor
+  $$\sum_{i \in T} a_i - \sum_{i \in S} a_i = \sum_{i \in T\setminus S} a_i \ge 1,$$
+  mert $T \setminus S$ nem üres, és minden $a_i \ge 1$. Az $\intco{x}{x+1}$ intervallum két pontjának különbsége viszont kisebb $1$-nél. Az intervallumba eső részösszegekhez tartozó halmazok tehát páronként összehasonlíthatatlanok, antiláncot alkotnak, és Sperner tétele adja a korlátot.</p>
+  <p><strong>Élesség:</strong> ha minden $a_i = 1$, a részösszeg $|S|$, és a $\intco{\floor{n/2}}{\floor{n/2} + 1}$ intervallumba pontosan a $\binom{n}{\floor{n/2}}$ darab $\floor{n/2}$ elemű $S$ esik.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="Románia TST 2005">
+  <p>Legyen $n \ge 1$ egész, és $X$ pozitív egészek $n^2 + 1$ elemű halmaza. Tegyük fel, hogy $X$ bármely $n + 1$ elemű részhalmazában van két különböző szám, amelyek közül az egyik osztója a másiknak. Bizonyítsd be, hogy $X$-ben van $n + 1$ különböző szám, $x_1, x_2, \ldots, x_{n+1}$, amelyekre $x_1 \mid x_2 \mid \dots \mid x_{n+1}$!</p>
+  <details class="hint"><p>Fogalmazd át láncokkal és antiláncokkal (az oszthatóság szerint)! Minden $x \in X$-hez rendeld hozzá az $x$-ben végződő leghosszabb oszthatósági lánc hosszát.</p></details>
+  <details class="solution"><p><strong>Átfogalmazás.</strong> Nevezzük az $X$ néhány különböző elemét <em>láncnak</em>, ha bármely kettő közül az egyik osztja a másikat, és <em>antiláncnak</em>, ha semelyik kettő közül sem – ez a halmazrendszereknél tanult fogalom, a tartalmazás helyett oszthatósággal. A feltétel: nincs $n + 1$ elemű antilánc. Az állítás: van $n + 1$ elemű lánc (egy lánc elemei nagyság szerint rendezve egymás osztói, mert $x \mid y$, $x \ne y$ esetén $x \lt y$).</p>
+  <p><strong>Megoldás.</strong> Minden $x \in X$-re legyen $h(x)$ a leghosszabb olyan $y_1 \mid y_2 \mid \dots \mid y_m = x$ lánc tagszáma, amelynek tagjai $X$ különböző elemei és $x$-ben végződik (az extremális elv szerint ilyen leghosszabb lánc létezik, hiszen $X$ véges; $h(x) \ge 1$). Ha valamelyik $h(x) \ge n + 1$, kész vagyunk. Tegyük fel indirekt, hogy minden $h(x) \in \{1, 2, \ldots, n\}$.</p>
+  <p>Az $n^2 + 1$ elemet $n$ „skatulyába” osztjuk $h$ értéke szerint, így a skatulya-elv szerint valamelyik $t$ értéket legalább $n + 1$ elem kapja (különben legfeljebb $n \cdot n = n^2$ elem volna). Ezek antiláncot alkotnak: ha $x \mid y$, $x \ne y$ és $h(x) = h(y) = t$ volna, akkor az $x$-ben végződő $t$ tagú láncot $y$-nal folytatva egy $y$-ban végződő $t + 1$ tagú láncot kapnánk (a tagok különbözők, mert mind kisebbek $y$-nál), vagyis $h(y) \ge t + 1$ – ellentmondás. Találtunk tehát $n + 1$ elemű antiláncot, ami ellentmond a feltételnek.</p>
+  <p><strong>Megjegyzés.</strong> Ugyanez az érv általában is működik: ha egy véges rendszerben a leghosszabb lánc $m$ tagú, akkor a $h$ értékei szerint $m$ antiláncra bontható. Ez a Kitekintésben szereplő Dilworth-tétel „könnyű” párja. Az $n^2 + 1$ éles: legyenek $p_1, \ldots, p_n$ különböző prímek, és $X = \{p_i^{\,j} : 1 \le i, j \le n\}$. Ez $n^2$ elemű; két elem pontosan akkor osztója egymásnak, ha ugyanannak a prímnek a hatványai, így a leghosszabb lánc is és a legnagyobb antilánc is $n$ elemű.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Hány különböző $10$ tagú metsző rendszer van a $\{1, 2, \ldots, 6\}$ halmaz $3$ elemű részhalmazaiból? (Ez az EKR-korlát, hiszen $\binom52 = 10$.)</p>
+  <div class="check" data-answer="1024"></div>
+  <details class="solution"><p>Itt $n = 6 = 2k$. A $\binom63 = 20$ darab $3$ elemű halmaz $10$ komplementer-párra bomlik. Metsző rendszer egy párból legfeljebb egyet tartalmaz, így a $10$ tagú rendszer minden párból pontosan egyet. Megfordítva, minden ilyen választás metsző: két különböző, $3$ elemű, diszjunkt részhalmaz egy $6$ elemű halmazban csak egymás komplementere lehet, márpedig komplementer-párt nem választottunk. A rendszerek száma tehát $2^{10} = 1024$. (Ebből csak $6$ csillag!)</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Legfeljebb hány részhalmaza választható ki az $\{1, 2, 3, 4, 5\}$ halmaznak úgy, hogy ne legyen köztük három, amelyre $A \subsetneq B \subsetneq C$?</p>
+  <div class="check" data-answer="20"></div>
+  <details class="solution"><p>A feltétel szerint nincs $3$ tagú lánc, így Erdős tétele ($k = 2$) szerint a tagok száma legfeljebb a két legnagyobb binomiális együttható összege: $\binom52 + \binom53 = 20$. A $2$ és $3$ elemű részhalmazok rendszere eléri ezt, mert benne minden lánc legfeljebb $2$ tagú (rétegenként legfeljebb egy tag).</p>
+  <p>Közvetlen bizonyítás, a tételre hivatkozás nélkül: minden teljes lánc legfeljebb $2$ tagot tartalmaz, ezért $\sum_j f_j / \binom5j \le 2$. A rétegek súlyai (egy tag „ára”) $1, \frac15, \frac1{10}, \frac1{10}, \frac15, 1$; egy tag annál olcsóbb, minél középsőbb. A legolcsóbb $20$ tag a $2$ és $3$ eleműek, ezek együtt pontosan a $2$-es keretet fogyasztják el, minden más tag drágább. A kidolgozott példa cserebere-érve (itt $S = \{2, 3\}$ és $c = \binom52 = 10$, vagyis egy középső tag ára $\frac1{10}$) éppen azt mutatja, hogy így $20$-nál több tag nem fér bele a keretbe.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="Irán TST 2008/7">
+  <p>Az $\mathcal F$ rendszernek $2^{n-1}$ tagja van az $n$ elemű $H$-n, és bármely három (nem feltétlenül különböző) tagjának van közös eleme. Bizonyítsd be, hogy $\mathcal F$ összes tagjának van közös eleme!</p>
+  <details class="hint"><p>Először mutasd meg, hogy $\mathcal F$ minden $\{A, \overline A\}$ párból pontosan egyet tartalmaz. Utána: igaz-e, hogy $A, B \in \mathcal F$ esetén $A \cap B \in \mathcal F$?</p></details>
+  <details class="solution"><p><strong>1. lépés.</strong> A feltételt $A, A, B$ hármasra alkalmazva $\mathcal F$ metsző, így minden komplementer-párból legfeljebb egy tagot tartalmaz. Mivel $2^{n-1}$ pár van és $\mathcal F$-nek $2^{n-1}$ tagja, minden párból pontosan egyet.</p>
+  <p><strong>2. lépés: $\mathcal F$ zárt a metszetre.</strong> Legyen $A, B \in \mathcal F$, és tegyük fel, hogy $D = A \cap B \notin \mathcal F$. Az 1. lépés szerint ekkor $\overline D \in \mathcal F$. De
+  $$A \cap B \cap \overline D = D \cap \overline D = \emptyset,$$
+  ami ellentmond annak, hogy az $A, B, \overline D$ hármasnak van közös eleme. Tehát $A \cap B \in \mathcal F$.</p>
+  <p><strong>3. lépés.</strong> Ismételt alkalmazással (indukcióval a tagok számára) az összes tag $M$ metszete is $\mathcal F$-ben van. Mivel $\emptyset \notin \mathcal F$, azért $M \ne \emptyset$, és bármely $x \in M$ minden tagnak eleme.</p>
+  <p><strong>Megjegyzés.</strong> Ebből következik, hogy $\mathcal F$ egy csillag: az $x$-hez tartozó csillag $2^{n-1}$ tagú és tartalmazza $\mathcal F$-et. „Páronként metsző” feltétellel az állítás hamis volna: páratlan $n \ge 3$-ra a $\frac n2$-nél nagyobb halmazok rendszere ellenpélda ($n = 3$-ra: $\{12, 13, 23, 123\}$, ahol $12 \cap 13 \cap 23 = \emptyset$).</p></details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="IMO 2005/6">
+  <p>Egy matematikaversenyen $6$ feladatot tűztek ki. Bármely két feladatot a versenyzők több mint $\frac25$ része oldotta meg, és senki sem oldotta meg mind a $6$ feladatot. Bizonyítsd be, hogy legalább két versenyző pontosan $5$ feladatot oldott meg!</p>
+  <details class="hint"><p>Minden versenyzőhöz rendeld hozzá a megoldott feladatainak halmazát, és számold meg kétféleképpen a (versenyző, általa megoldott feladatpár) párokat! Tegyük fel, hogy legfeljebb egy versenyző oldott meg $5$ feladatot, és használd a $3$-mal való oszthatóságot.</p></details>
+  <details class="solution"><p>Legyen a versenyzők száma $n$, az $i$-edik versenyző által megoldott feladatok száma $s_i \le 5$. Legyen $N$ azon $(v,\ \{P, Q\})$ párok száma, ahol a $v$ versenyző a $P$ és $Q$ feladatot is megoldotta.</p>
+  <p><em>Feladatpárok szerint:</em> $\binom62 = 15$ feladatpár van, mindegyiket legalább $m$ versenyző oldotta meg, ahol $m$ a legkisebb, $\frac{2n}{5}$-nél nagyobb egész. Mivel $5m \gt 2n$ egészek, $5m \ge 2n + 1$, tehát
+  $$N \ge 15m \ge 6n + 3.$$</p>
+  <p><em>Versenyzők szerint:</em> $N = \sum_i \binom{s_i}{2}$, ahol $\binom42 = 6$, $\binom52 = 10$, és $s_i \le 3$ esetén $\binom{s_i}{2} \le 3$.</p>
+  <p>Tegyük fel indirekt, hogy legfeljebb egy versenyző oldott meg $5$ feladatot. Ha egy sem, akkor $N \le 6n \lt 6n + 3$, ellentmondás. Tehát pontosan egy ilyen van, $X$, aki a $P_0$ feladatot nem oldotta meg; a többiek legfeljebb $4$-et. Ekkor $N \le 10 + 6(n - 1) = 6n + 4$. Mivel $15m$ osztható $3$-mal, és $6n + 3 \le 15m \le 6n + 4$, azért $15m = 6n + 3$. Ha valaki ($X$-en kívül) legfeljebb $3$ feladatot oldott meg, akkor $N \le 6n + 4 - 3 \lt 15m$, ellentmondás; tehát mindenki más pontosan $4$-et oldott meg, és $N = 6n + 4 = 15m + 1$. Ez azt jelenti, hogy egy kivételével minden feladatpárt pontosan $m$-en oldottak meg, a kivételes párt $m + 1$-en.</p>
+  <p>Rögzítsünk egy $Q$ feladatot, és legyen $T_Q$ a $Q$-t tartalmazó $5$ feladatpár megoldóinak összege. Egy $Q$-t megoldó versenyző annyi ilyen párt oldott meg, ahány másik feladatot megoldott: a $4$ feladatos versenyzők $3$-at, $X$ pedig $4$-et. Tehát
+  $$T_{P_0} = 3a, \qquad T_Q = 3b + 4 \ \ (Q \ne P_0)$$
+  valamilyen $a, b$ egészekkel. Másrészt $T_Q = 5m$, ha $Q$ nincs a kivételes párban, és $5m + 1$, ha benne van. A kivételes pár csak két feladatot tartalmaz, így a $P_0$-tól különböző öt feladat közül legalább háromra $T_Q = 5m$, és ezekre $5m = 3b + 4$, azaz $5m$ hárommal osztva $1$ maradékot ad. Ekkor $T_{P_0} \in \{5m,\ 5m + 1\}$ maradéka $1$ vagy $2$, pedig $T_{P_0} = 3a$ osztható $3$-mal. Ellentmondás. Tehát legalább két versenyző oldott meg pontosan $5$ feladatot.</p>
+  <p><strong>Tanulság.</strong> A durva kettős leszámlálás itt még nem elég ($6n + 3 \le 6n + 4$ nem ellentmondás) – a hiányzó egységnyi „rést” a $3$-as maradékok zárják be. Olimpián gyakori, hogy a becslés éppen csak nem ad ellentmondást, és a finomításhoz az egyenlőség közeli helyzet szerkezetét kell kihasználni.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="Bollobás, 1965">
+  <p>Legyenek $A_1, \ldots, A_m$ $a$ elemű, $B_1, \ldots, B_m$ pedig $b$ elemű halmazok, és tegyük fel, hogy $A_i \cap B_i = \emptyset$ minden $i$-re, de $A_i \cap B_j \ne \emptyset$, ha $i \ne j$. Bizonyítsd be, hogy $m \le \binom{a+b}{a}$, és hogy ez éles!</p>
+  <details class="hint"><p>Legyen $H$ az összes szereplő elem halmaza. Nevezzük a $H$ egy sorrendjét $i$-jónak, ha benne $A_i$ minden eleme megelőzi $B_i$ minden elemét. Lehet-e egy sorrend két különböző indexre is jó?</p></details>
+  <details class="solution"><p>Legyen $H$ az összes $A_i$ és $B_i$ egyesítése, $|H| = n$, és tekintsük $H$ elemeinek mind az $n!$ sorrendjét. Egy sorrend legyen <em>$i$-jó</em>, ha $A_i$ minden eleme megelőzi $B_i$ minden elemét.</p>
+  <p><em>Hány $i$-jó sorrend van?</em> Az $A_i \cup B_i$ halmaz $a + b$ eleme (diszjunktak!) a sorrendben $\binom{n}{a+b}$-féle helyhalmazt foglalhat el; ezek első $a$ helyére $A_i$ elemei kerülnek ($a!$), a többi $b$ helyre $B_i$ elemei ($b!$), a maradék helyekre a többi elem ($(n-a-b)!$). Így
+  $$\binom{n}{a+b} a!\,b!\,(n-a-b)! = \frac{n!}{\binom{a+b}{a}}$$
+  az $i$-jó sorrendek száma.</p>
+  <p><em>Egy sorrend legfeljebb egy indexre jó.</em> Tegyük fel, hogy egy sorrend $i$-jó és $j$-jó is, $i \ne j$. Legyen $x \in A_i \cap B_j$ és $y \in A_j \cap B_i$ (ezek léteznek a feltétel szerint). Az $i$-jóság miatt $x \in A_i$ megelőzi $y \in B_i$-t, a $j$-jóság miatt $y \in A_j$ megelőzi $x \in B_j$-t. Ellentmondás.</p>
+  <p>Kettős leszámlálással $m \cdot \frac{n!}{\binom{a+b}{a}} \le n!$, azaz $m \le \binom{a+b}{a}$.</p>
+  <p><strong>Élesség:</strong> legyenek $A_i$ egy $a + b$ elemű halmaz összes $a$ elemű részhalmazai, $B_i = \overline{A_i}$. Ekkor $A_i \cap B_j = A_i \setminus A_j \ne \emptyset$, ha $i \ne j$.</p>
+  <p><strong>Megjegyzés.</strong> Ugyanez a bizonyítás különböző méretekre $\sum_i 1\big/\binom{a_i + b_i}{a_i} \le 1$-et ad. Ha $\mathcal F = \{A_1, \ldots, A_m\}$ antilánc egy $n$ elemű halmazon, és $B_i = \overline{A_i}$, akkor $A_i \cap B_j = A_i \setminus A_j \ne \emptyset$ – vagyis Bollobás tétele a LYM-egyenlőtlenség általánosítása.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="Greene–Katona–Kleitman">
+  <p>Legyen $1 \le k \le \frac n2$, és $\mathcal F$ az $n$ elemű $H$ olyan részhalmazainak rendszere, amelyek legfeljebb $k$ eleműek. Tegyük fel, hogy $\mathcal F$ metsző és antilánc. Bizonyítsd be, hogy $|\mathcal F| \le \binom{n-1}{k-1}$!</p>
+  <details class="hint"><p>Katona körös módszere: rögzített körös elrendezésben legyenek $J_1, \ldots, J_t$ az ívként megjelenő tagok helyhalmazai (most különböző hosszúak lehetnek). Mutasd meg, hogy $t$ legfeljebb a legrövidebb ív hossza, majd minden ívet $1/|J|$ súllyal számolj!</p></details>
+  <details class="solution"><p>Itt az „ív” bármilyen hosszú lehet: $\ell$ egymást követő hely, $1 \le \ell \le k$. Minden $\ell$-re $n$ darab $\ell$ hosszú ív van, és ezek különbözők, mert $\ell \le k \lt n$.</p>
+  <p><strong>1. lépés: a körlemma általánosítása.</strong> Rögzítsünk egy körös elrendezést, és legyenek $J_1, \ldots, J_t$ az ívként megjelenő $\mathcal F$-beli tagok helyhalmazai. Ezek páronként metsző ívek, és egyik sem része egy másiknak. Legyen $J$ a legrövidebb, hossza $s$, és forgassunk úgy, hogy $J = \{1, \ldots, s\}$. Legyen $J' \ne J$ egy másik ív a rendszerből. $J'$ metszi $J$-t, de nem része neki, és nem is tartalmazza. Nem tartalmazhatja $J$ mindkét végét ($1$-et és $s$-et) sem: ha tartalmazná, de a teljes $J$-t nem, akkor körbe kellene érnie a $J$-n kívüli $n - s$ helyen, így legalább $n - s + 2 \gt k$ hosszú volna (mert $s \le k \le \frac n2$). Ha pedig sem az $1$-et, sem az $s$-et nem tartalmazza, akkor – hiszen ív, és $J$-ből csak ezeken át léphet ki – része volna $J$-nek, ami tilos. Pontosan az egyik végét tartalmazza tehát, és így $J' \cap J$ vagy $\{r+1, \ldots, s\}$ alakú, és $J'$ az $r + 1$ helyen kezdődik, vagy $\{1, \ldots, r\}$ alakú, és $J'$ az $r$ helyen végződik, valamilyen $1 \le r \le s - 1$ mellett. Rendeljük $J'$-hez az $r$-edik rést.</p>
+  <p>Egy réshez legfeljebb egy ív tartozik. Két, ugyanott kezdődő (vagy ugyanott végződő) ív közül az egyik tartalmazza a másikat – ezt az antilánc tiltja. Egy $r$-nél végződő és egy $(r+1)$-nél kezdődő ív együtt legfeljebb $2k \le n$ egymást követő helyet fed le, így diszjunktak – ezt a metszőség tiltja. Tehát $t \le 1 + (s - 1) = s$.</p>
+  <p><strong>2. lépés: súlyozott kettős leszámlálás.</strong> Rögzített elrendezésben
+  $$\sum_{\text{ívként megjelenő } A \in \mathcal F} \frac{1}{|A|} \le \frac{t}{s} \le 1,$$
+  hiszen minden ív legalább $s$ hosszú. Összegezzük ezt mind az $n!$ elrendezésre! Egy $\ell$ elemű $A$ tag (mint az EKR-bizonyításban) pontosan $n \cdot \ell!\,(n - \ell)!$ elrendezésben ív, így
+  $$\sum_{A \in \mathcal F} \frac{n \cdot |A|!\,(n-|A|)!}{|A|} \le n!.$$
+  Átrendezve: $\frac{n \cdot \ell!\,(n-\ell)!}{\ell \cdot n!} = \frac{(\ell-1)!\,(n-\ell)!}{(n-1)!} = 1\Big/\binom{n-1}{\ell-1}$, tehát
+  $$\sum_{A \in \mathcal F} \frac{1}{\binom{n-1}{|A|-1}} \le 1.$$</p>
+  <p><strong>3. lépés.</strong> Mivel $|A| - 1 \le k - 1 \le \frac{n-1}{2}$, a binomiális együtthatók monotonitása miatt $\binom{n-1}{|A|-1} \le \binom{n-1}{k-1}$, így $\frac{|\mathcal F|}{\binom{n-1}{k-1}} \le 1$.</p>
+  <p><strong>Megjegyzés.</strong> Egyenletes rendszerre (minden tag $k$ elemű) az antilánc-feltétel automatikus, és visszakapjuk az EKR-tételt. A $k = 1$ eset is tanulságos: ekkor csak egyelemű tagok vannak, és a metszőség miatt legfeljebb egy.</p></details>
+</div>
+
+<div class="box summary">
+  <ul>
+    <li><strong>Halmazrendszer:</strong> egy $n$ elemű $H$ részhalmazainak halmaza. <strong>Lánc:</strong> bármely két tag összehasonlítható; <strong>antilánc:</strong> semelyik kettő sem. Teljes lánc: $\emptyset \subsetneq \dots \subsetneq H$, $n!$ darab; egy $k$ elemű halmazon $k!\,(n-k)!$ halad át.</li>
+    <li><strong>LYM-egyenlőtlenség:</strong> antiláncra $\sum_{A \in \mathcal F} 1\big/\binom{n}{|A|} \le 1$ – kettős leszámlálás a (tag, teljes lánc) párokra.</li>
+    <li><strong>Sperner tétele:</strong> antilánc legfeljebb $\binom{n}{\floor{n/2}}$ tagú; egyenlőség csak egy teljes középső rétegnél. Ha nincs $k+1$ tagú lánc: legfeljebb a $k$ legnagyobb binomiális együttható összege (Erdős).</li>
+    <li><strong>Metsző rendszer:</strong> legfeljebb $2^{n-1}$ tag (komplementer-párok); minden nem bővíthető metsző rendszer pontosan ennyi tagú.</li>
+    <li><strong>Erdős–Ko–Rado-tétel:</strong> ha $n \ge 2k$, egy $k$-egyenletes metsző rendszer legfeljebb $\binom{n-1}{k-1}$ tagú (csillag). Katona bizonyítása: egy körös elrendezésben legfeljebb $k$ páronként metsző ív van.</li>
+    <li><strong>A módszer:</strong> válassz szimmetrikus mérőeszközöket (láncok, körök, sorrendek), amelyek kevés tagot „látnak”, és számolj kettősen; a végén a súlyokból optimalizálj. Mindig add meg az extremális konstrukciót is.</li>
+  </ul>
+</div>
+
+</main>
+</body>
+</html>

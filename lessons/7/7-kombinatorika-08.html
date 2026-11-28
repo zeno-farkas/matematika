@@ -1,0 +1,878 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A Sprague–Grundy-elmélet</title>
+<link rel="stylesheet" href="../../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../vendor/jsxgraph/jsxgraph.css">
+<link rel="stylesheet" href="../../assets/css/main.css">
+<script defer src="../../vendor/katex/katex.min.js"></script>
+<script defer src="../../vendor/katex/contrib/auto-render.min.js"></script>
+<script defer src="../../vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../../curriculum/curriculum.js"></script>
+<script defer src="../../assets/js/app.js"></script>
+</head>
+<body data-lesson="7-kombinatorika-08">
+<main class="lesson">
+
+<h1>A Sprague–Grundy-elmélet</h1>
+<p class="lead">Ha egy játék több független részből áll, és minden lépés csak az egyik részt változtatja meg, akkor a részek N- vagy P-osztálya nem elég az egész játék elemzéséhez – de egyetlen szám, a Grundy-szám már elég. Megtanuljuk kiszámolni (mex), bebizonyítjuk, hogy egy összeg Grundy-száma a részek Grundy-számainak nim-összege, és ezzel minden ilyen játékot a Nimre vezetünk vissza. Végül megnézzük, miért periodikus az elvevős játékok Grundy-sorozata, és hogyan elemezhető egy olyan játék, amelyben a lépések szétvágják a kupacokat.</p>
+
+<h2>Miért érdekes?</h2>
+<p>Három kupacban $5$, $6$ és $7$ korong van. A soron következő játékos kiválaszt egy kupacot, és abból $1$, $2$ vagy $3$ korongot vesz el; aki az utolsó korongot elveszi, nyer. Egyetlen kupac esetén régóta tudjuk a választ: a soron következő pontosan akkor veszít, ha a korongok száma osztható $4$-gyel. Itt tehát mindhárom kupac külön-külön N-pozíció. Nyer-e a kezdő?</p>
+<p>A kérdés azért nem egyszerű, mert a részek osztálya nem határozza meg az egészét. A Nimben az $(1;\,1)$ és az $(1;\,2)$ állás is két N-pozícióból áll, mégis az első P-pozíció, a második N-pozíció. Az N-pozíciók tehát nem egyformák: finomabb mérőszám kell, amely azt is megmondja, „milyen” N-pozícióról van szó. Ez lesz a <strong>Grundy-szám</strong>. Kiderül, hogy a fenti három kupac Grundy-száma $1$, $2$ és $3$, és mivel $1 \oplus 2 \oplus 3 = 0$, a kezdő veszít. A lecke végére ezt az érvelést bármely független részekre bomló pártatlan játékra alkalmazni tudjuk – a Nim ugyanis, meglepő módon, minden ilyen játékot „tartalmaz”.</p>
+
+<h2>Pártatlan játékok és összegük</h2>
+<p>A <a href="../6/6-kombinatorika-09.html">Kombinatorikus játékok</a> lecke fogalmaira építünk: véges játék, végállás, normál szabály, a pozíció $h(p)$ magassága (a $p$-ből induló leghosszabb játszma lépésszáma), N- és P-pozíció, a három próba, a Nim és a nim-összeg ($\oplus$).</p>
+
+<div class="box def" data-title="pártatlan játék, követő">
+  <p>Egy kétszemélyes, teljes információjú, szerencse nélküli játék <strong>pártatlan</strong>, ha minden pozícióban ugyanazok a lépések lehetségesek, akárki következik: a lépéslehetőségek csak a pozíciótól függnek, a játékostól nem.</p>
+  <p>Ha a $p$ pozícióból egy lépéssel a $q$ pozícióba juthatunk, ezt így jelöljük: $p \to q$, és azt mondjuk, hogy $q$ a $p$ <strong>követője</strong>.</p>
+</div>
+<p>A Nim, az elvevős játékok és a csokoládéjáték pártatlan. A sakk, a dáma és a tic-tac-toe nem az: ott mindenki csak a saját bábuit mozgathatja, illetve csak a saját jelét teheti le. Pártatlan játékban a pozícióba nem kell beleírni, ki következik. <strong>Ebben a leckében minden játék véges, pártatlan és normál szabályú</strong> (aki nem tud lépni, veszít). Véges játékban egy pozíciónak csak véges sok követője van, hiszen belőle csak véges sok pozíció érhető el.</p>
+<p>Egy játékot a kezdőpozíciójával azonosítunk: ha $G$ egy pozíció, „a $G$ játék” a $G$-ből induló játékot jelenti.</p>
+
+<div class="box def" data-title="játékok összege">
+  <p>Legyen $G$ és $H$ két játék. A $G + H$ <strong>összeg</strong> pozíciói a $(p;\,q)$ párok, ahol $p$ a $G$-ből, $q$ a $H$-ból elérhető pozíció; a kezdőpozíció $(G;\,H)$. Egy lépésben a soron következő játékos <em>pontosan az egyik</em> komponensben lép, a másikat változatlanul hagyja:</p>
+  $$\begin{gathered} (p;\,q) \to (p';\,q), \text{ ha } p \to p', \\ (p;\,q) \to (p;\,q'), \text{ ha } q \to q'. \end{gathered}$$
+  <p>Végállás az, amelyben egyik komponensben sincs lépés. Ugyanígy értelmezzük több játék $G_1 + G_2 + \dots + G_k$ összegét: egy lépésben a $k$ komponens közül pontosan az egyikben lépünk.</p>
+</div>
+<p>Szemléletesen: több tábla van az asztalon, és aki következik, eldönti, melyiken lép. Néhány összeg, amelyet már ismerünk:</p>
+<ul>
+  <li>A $k$ kupacos Nim $k$ darab egykupacos Nim összege. Az egyetlen, $n$ korongos kupacból álló Nimet ${*}n$-nel jelöljük (olvasd: „csillag $n$”); így a $(3;\,5;\,7)$ Nim a ${*}3 + {*}5 + {*}7$ összeg.</li>
+  <li>A bevezető játéka három egykupacos „vegyél el $1$, $2$ vagy $3$ korongot” játék összege.</li>
+  <li>Ha egy bábu egy négyzetrácson egy lépésben balra <em>vagy</em> lefelé mozoghat tetszőleges számú mezőt (a tábla bal alsó sarka felé), akkor az $(x;\,y)$ mezőről induló játék a ${*}x + {*}y$ összeg: a két koordináta két független kupac. (A vezérjáték viszont, ahol átlósan is szabad lépni, <em>nem</em> ilyen összeg: az átlós lépés mindkét kupacot egyszerre csökkenti.)</li>
+</ul>
+<p>Az összeg is véges játék: egy lépés az egyik komponens magasságát legalább $1$-gyel csökkenti, a másikét nem változtatja, ezért egy $(p;\,q)$-ból induló játszma legfeljebb $h(p) + h(q)$ lépésből áll, és $(p;\,q)$-ból csak véges sok pár érhető el. A bizonyításokban ezért <strong>a $h(p) + h(q)$ összeg szerinti erős indukciót</strong> használhatjuk.</p>
+
+<div class="box lemma" data-title="mit árul el a komponensek osztálya?">
+  <ol>
+    <li>Ha $G$ és $H$ is P-pozíció, akkor $G + H$ is P-pozíció.</li>
+    <li>Ha $G$ P-pozíció, $H$ pedig N-pozíció, akkor $G + H$ N-pozíció.</li>
+    <li>Ha $G$ és $H$ is N-pozíció, akkor $G + H$ lehet P-pozíció is, N-pozíció is.</li>
+  </ol>
+</div>
+<div class="box proof">
+  <p>(1) A második játékos stratégiája: mindig abban a komponensben válaszol, amelyben az ellenfél éppen lépett. Ha az ellenfél egy P-pozíciójú komponensben lép, az a komponens N-pozíció lesz (P-pozícióból csak N-be lehet lépni), így ott van lépés vissza egy P-pozícióba; a második játékos ezt lépi meg. Így az ellenfél minden lépése után van válasza, és a válasz után ismét mindkét komponens P-pozíció. Mivel a játék véges, egyszer az ellenfél nem tud lépni: ő veszít.</p>
+  <p>(2) A soron következő lép a $H$ komponensben egy P-pozícióba (ilyen lépés van, mert $H$ N-pozíció). Így a „P + P” helyzet áll elő az ellenfél számára, és (1) szerint onnan az nyer, aki az előbb lépett – vagyis mi.</p>
+  <p>(3) A Nimben ${*}1 + {*}1$ P-pozíció (két egyforma kupac), ${*}1 + {*}2$ pedig N-pozíció (a $2$-es kupacból egyet elvéve két egyforma kupac marad), pedig ${*}1$ és ${*}2$ is N-pozíció.</p>
+</div>
+<p>A (3) eset miatt az N/P-osztályozás „nem összeadható”. Valami olyan mennyiség kell, amely az N-pozíciókat tovább osztályozza – és amelyből az összeg osztálya kiszámolható.</p>
+
+<h2>A mex és a Grundy-szám</h2>
+
+<div class="box def" data-title="mex">
+  <p>Nemnegatív egész számok egy véges $A$ halmazának <strong>mexe</strong> a legkisebb nemnegatív egész szám, amely <em>nincs</em> $A$-ban:</p>
+  $$\operatorname{mex} A = \min\bigl(\{0, 1, 2, \dots\} \setminus A\bigr).$$
+  <p>(A név az angol <em>minimal excludant</em>, „legkisebb kizárt” rövidítése.)</p>
+</div>
+<p>Például $\operatorname{mex}\{0, 1, 3\} = 2$, $\operatorname{mex}\{1, 2, 5\} = 0$, $\operatorname{mex}\{0, 1, 2, 3\} = 4$, és az üres halmazra $\operatorname{mex} \emptyset = 0$. Mivel $A$ véges, a mex mindig létezik, és legfeljebb $A$ elemszáma lehet: ha $\abs{A} = m$, akkor a $0, 1, \dots, m$ számok közül legalább egy hiányzik $A$-ból.</p>
+
+<div class="box def" data-title="Grundy-szám">
+  <p>Egy véges pártatlan játék $p$ pozíciójának <strong>Grundy-száma</strong> (más néven Grundy-értéke vagy nim-értéke):</p>
+  $$g(p) = \operatorname{mex}\{\, g(q) : p \to q \,\}.$$
+</div>
+<p>Ez rekurzív definíció, de jó: $g(p)$ csak a követők Grundy-számaitól függ, a követők magassága pedig kisebb, mint $p$-é. A pozíciókat tehát magasság szerint növekvő sorrendben dolgozzuk fel – ez ugyanaz a visszafelé elemzés, amellyel az N- és P-pozíciókat kerestük, csak most minden pozícióhoz egy számot írunk. A végállásoknak nincs követőjük, ezért Grundy-számuk $\operatorname{mex} \emptyset = 0$.</p>
+
+<figure class="svg">
+  <svg viewBox="0 0 360 262" role="img" aria-label="Egy kis játék pozíciói nyilakkal összekötve, a körökben a Grundy-számok: a két végállásé 0, a tetején álló pozícióé 3">
+    <defs><marker id="k08ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--fg-muted)"/></marker></defs>
+    <line x1="185.9" y1="37.4" x2="111.6" y2="86.9" stroke="var(--fg-muted)" stroke-width="1.6" marker-end="url(#k08ar)"/>
+    <line x1="214.1" y1="37.4" x2="288.4" y2="86.9" stroke="var(--fg-muted)" stroke-width="1.6" marker-end="url(#k08ar)"/>
+    <line x1="200.0" y1="45.0" x2="200.0" y2="150.0" stroke="var(--fg-muted)" stroke-width="1.6" marker-end="url(#k08ar)"/>
+    <line x1="84.7" y1="111.5" x2="52.1" y2="154.1" stroke="var(--fg-muted)" stroke-width="1.6" marker-end="url(#k08ar)"/>
+    <line x1="95.0" y1="115.0" x2="95.0" y2="220.0" stroke="var(--fg-muted)" stroke-width="1.6" marker-end="url(#k08ar)"/>
+    <line x1="50.5" y1="183.4" x2="82.6" y2="224.3" stroke="var(--fg-muted)" stroke-width="1.6" marker-end="url(#k08ar)"/>
+    <line x1="185.9" y1="179.4" x2="111.6" y2="228.9" stroke="var(--fg-muted)" stroke-width="1.6" marker-end="url(#k08ar)"/>
+    <line x1="214.1" y1="179.4" x2="288.4" y2="228.9" stroke="var(--fg-muted)" stroke-width="1.6" marker-end="url(#k08ar)"/>
+    <line x1="291.0" y1="107.6" x2="216.5" y2="158.7" stroke="var(--fg-muted)" stroke-width="1.6" marker-end="url(#k08ar)"/>
+    <circle cx="200" cy="28" r="17" fill="var(--def-soft)" stroke="currentColor" stroke-width="1.6"/>
+    <text x="200" y="34" text-anchor="middle" font-size="17" font-weight="700" fill="currentColor">3</text>
+    <text x="226" y="16" text-anchor="middle" font-size="15" font-style="italic" fill="var(--fg-muted)">r</text>
+    <circle cx="95" cy="98" r="17" fill="var(--def-soft)" stroke="currentColor" stroke-width="1.6"/>
+    <text x="95" y="104" text-anchor="middle" font-size="17" font-weight="700" fill="currentColor">2</text>
+    <text x="69" y="86" text-anchor="middle" font-size="15" font-style="italic" fill="var(--fg-muted)">e</text>
+    <circle cx="305" cy="98" r="17" fill="var(--green)" fill-opacity="0.3" stroke="currentColor" stroke-width="1.6"/>
+    <text x="305" y="104" text-anchor="middle" font-size="17" font-weight="700" fill="currentColor">0</text>
+    <text x="331" y="86" text-anchor="middle" font-size="15" font-style="italic" fill="var(--fg-muted)">f</text>
+    <circle cx="40" cy="170" r="17" fill="var(--def-soft)" stroke="currentColor" stroke-width="1.6"/>
+    <text x="40" y="176" text-anchor="middle" font-size="17" font-weight="700" fill="currentColor">1</text>
+    <text x="14" y="158" text-anchor="middle" font-size="15" font-style="italic" fill="var(--fg-muted)">c</text>
+    <circle cx="200" cy="170" r="17" fill="var(--def-soft)" stroke="currentColor" stroke-width="1.6"/>
+    <text x="200" y="176" text-anchor="middle" font-size="17" font-weight="700" fill="currentColor">1</text>
+    <text x="174" y="156" text-anchor="middle" font-size="15" font-style="italic" fill="var(--fg-muted)">d</text>
+    <circle cx="95" cy="240" r="17" fill="var(--green)" fill-opacity="0.3" stroke="currentColor" stroke-width="1.6"/>
+    <text x="95" y="246" text-anchor="middle" font-size="17" font-weight="700" fill="currentColor">0</text>
+    <text x="64" y="246" text-anchor="middle" font-size="15" font-style="italic" fill="var(--fg-muted)">a</text>
+    <circle cx="305" cy="240" r="17" fill="var(--green)" fill-opacity="0.3" stroke="currentColor" stroke-width="1.6"/>
+    <text x="305" y="246" text-anchor="middle" font-size="17" font-weight="700" fill="currentColor">0</text>
+    <text x="331" y="228" text-anchor="middle" font-size="15" font-style="italic" fill="var(--fg-muted)">b</text>
+  </svg>
+  <figcaption>Egy kis játék: a nyilak a lépések, a körökben a Grundy-számok. Alulról fölfelé: $a$ és $b$ végállás, $0$; $g(c) = \operatorname{mex}\{0\} = 1$, $g(d) = \operatorname{mex}\{0, 0\} = 1$; $g(e) = \operatorname{mex}\{1, 0\} = 2$, $g(f) = \operatorname{mex}\{1\} = 0$; végül $g(r) = \operatorname{mex}\{2, 0, 1\} = 3$. A zöld körök a P-pozíciók. Az $f$ értéke $0$, pedig van $1$ értékű követője.</figcaption>
+</figure>
+
+<p>A mex definíciójából azonnal adódik a Grundy-szám két alaptulajdonsága. Ezeket használjuk majd újra és újra.</p>
+<div class="box lemma" data-title="a mex-tulajdonság">
+  <p>Legyen $g(p) = n$. Ekkor</p>
+  <ol type="a">
+    <li>$p$-nek nincs $n$ Grundy-számú követője;</li>
+    <li>minden $m \lt n$ számhoz van $p$-nek $m$ Grundy-számú követője.</li>
+  </ol>
+  <p>Lehetnek viszont $n$-nél <em>nagyobb</em> Grundy-számú követők is (mint az ábrán az $f$ pozíciónál).</p>
+</div>
+
+<div class="box thm" data-title="a Grundy-szám és a P-pozíciók">
+  <p>Egy $p$ pozíció pontosan akkor P-pozíció, ha $g(p) = 0$.</p>
+</div>
+<div class="box proof">
+  <p>Legyen $Q = \{p : g(p) = 0\}$, és ellenőrizzük a három próbát. (1) Minden végállás Grundy-száma $\operatorname{mex} \emptyset = 0$, tehát $Q$-ban van. (2) Ha $g(p) = 0$, akkor a mex-tulajdonság (a) része szerint $p$-nek nincs $0$ értékű követője: $Q$-ból csak $Q$-n kívülre lehet lépni. (3) Ha $g(p) = n \gt 0$, akkor a (b) rész szerint (az $m = 0$ választással) van $0$ értékű követő: $Q$-n kívülről mindig be lehet lépni $Q$-ba. A három próba tétele szerint $Q$ éppen a P-pozíciók halmaza.</p>
+</div>
+
+<div class="box example" data-title="a Nim-kupac és a „vegyél el legfeljebb hármat” játék">
+  <p><strong>Egy Nim-kupac.</strong> A ${*}n$ követői ${*}0, {*}1, \dots, {*}(n-1)$. Indukcióval: ha ezek Grundy-száma rendre $0, 1, \dots, n-1$, akkor $g({*}n) = \operatorname{mex}\{0, 1, \dots, n-1\} = n$. Tehát $g({*}n) = n$: a Nim-kupac Grundy-száma a mérete.</p>
+  <p><strong>Legfeljebb három korong.</strong> Ha egy kupacból $1$, $2$ vagy $3$ korongot lehet elvenni, akkor $g(n)$ az $n$ szám $4$-es maradéka. Ez $n \le 2$-re közvetlenül látszik: $g(0) = 0$, $g(1) = \operatorname{mex}\{0\} = 1$, $g(2) = \operatorname{mex}\{1, 0\} = 2$. Ha $n \ge 3$, és $n$ maradéka $r$, a követők $n - 1$, $n - 2$, $n - 3$; az indukciós feltevés szerint ezek értéke a három, $r$-től különböző maradék. A követők értékhalmaza tehát $\{0, 1, 2, 3\} \setminus \{r\}$, és ennek mexe éppen $r$.</p>
+  <p>A bevezető kupacainak Grundy-száma így $g(5) = 1$, $g(6) = 2$, $g(7) = 3$ – egyik sem $0$, mindhárom N-pozíció, de „különböző fajta” N-pozíció.</p>
+</div>
+
+<div class="box note" data-title="a Grundy-szám mint álcázott Nim-kupac">
+  <p>A mex-tulajdonság azt mondja, hogy egy $n$ Grundy-számú pozíció <em>majdnem</em> úgy viselkedik, mint a ${*}n$ Nim-kupac: belőle minden kisebb értékre el lehet jutni, $n$-re pedig nem. Az egyetlen eltérés, hogy néha nagyobb értékre is lehet lépni. Egy ilyen „növelő” lépés azonban <strong>visszafordítható</strong>: ha az ellenfél egy $n$ értékű pozícióból egy $m \gt n$ értékűbe lép, akkor az új pozícióra alkalmazva a (b) tulajdonságot, ugyanabban a komponensben visszaléphetünk egy $n$ értékű pozícióba. A növelő lépések így semmit sem érnek – ez a következő tétel intuitív magja.</p>
+</div>
+
+<h2>A Sprague–Grundy-tétel</h2>
+<p>Először összegyűjtjük, mit használunk a nim-összegről. Az első két pont az előző leckéből ismert, a harmadik a Nim-tétel bizonyításának kulcslépése volt.</p>
+
+<div class="box lemma" data-title="a nim-összeg tulajdonságai">
+  <ol>
+    <li>A $\oplus$ művelet felcserélhető és csoportosítható (ezért zárójelek nélkül írhatjuk); $a \oplus 0 = a$ és $a \oplus a = 0$.</li>
+    <li>Ha $x \oplus b = y \oplus b$, akkor $x = y$. Speciálisan $x \oplus y = 0$ pontosan akkor, ha $x = y$.</li>
+    <li>Ha $u \ge 1$ legmagasabb $1$-es helyiértéke $2^d$, és az $a$ szám kettes számrendszerbeli alakjában a $2^d$ helyiértéken $1$-es áll, akkor $a \oplus u \lt a$.</li>
+  </ol>
+</div>
+<div class="box proof">
+  <p>(1) Az eredmény minden jegye csak attól függ, hogy az adott oszlopban páros vagy páratlan sok $1$-es áll; ez nem függ a tagok sorrendjétől és csoportosításától. (2) Mindkét oldalhoz hozzávéve $b$-t: $x = x \oplus b \oplus b = y \oplus b \oplus b = y$. (3) A $2^d$-nél magasabb helyiértékeken $u$ jegyei $0$-k, így ott $a \oplus u$ jegyei megegyeznek $a$ jegyeivel; a $2^d$ helyiértéken $a$-nak $1$-es, $a \oplus u$-nak $0$ a jegye. Az alacsonyabb helyiértékek összesen legfeljebb $2^{d-1} + \dots + 2 + 1 = 2^d - 1$ eltérést okozhatnak, ez kevesebb $2^d$-nél, tehát $a \oplus u \lt a$.</p>
+</div>
+
+<div class="box thm" data-title="Sprague–Grundy-tétel">
+  <p>Bármely két véges pártatlan játékra
+  $$g(G + H) = g(G) \oplus g(H).$$
+  Ennek következtében $g(G_1 + G_2 + \dots + G_k) = g(G_1) \oplus g(G_2) \oplus \dots \oplus g(G_k)$.</p>
+</div>
+<div class="box proof">
+  <p>A $(p;\,q)$ pozíciókra a $h(p) + h(q)$ szerinti erős indukcióval bizonyítjuk, hogy $g(p;\,q) = g(p) \oplus g(q)$. Ha $h(p) + h(q) = 0$, mindkét komponens végállás, és $g(p;\,q) = 0 = 0 \oplus 0$. Tegyük fel, hogy $h(p) + h(q) \ge 1$, és hogy az állítás a kisebb összegű párokra – így $(p;\,q)$ minden követőjére – már igaz. Legyen $a = g(p)$, $b = g(q)$, $s = a \oplus b$. A mex definíciója szerint két dolgot kell belátnunk: $(p;\,q)$-nak nincs $s$ értékű követője, de minden $t \lt s$ értékű van.</p>
+  <p><strong>Nincs $s$ értékű követő.</strong> Egy követő vagy $(p';\,q)$ alakú, ahol $p \to p'$, vagy $(p;\,q')$ alakú, ahol $q \to q'$. Az első esetben a mex-tulajdonság (a) része szerint $g(p') \ne a$, ezért az indukciós feltevés és a 2. tulajdonság szerint $g(p';\,q) = g(p') \oplus b \ne a \oplus b = s$. A második eset ugyanígy megy.</p>
+  <p><strong>Minden $t \lt s$ elérhető.</strong> Legyen $0 \le t \lt s$ és $u = s \oplus t$. Mivel $t \ne s$, $u \ge 1$; legyen $2^d$ az $u$ legmagasabb $1$-es helyiértéke, vagyis a legmagasabb helyiérték, amelyen $s$ és $t$ különbözik. Mivel $t \lt s$, ezen a helyiértéken $s$-nek $1$-es, $t$-nek $0$ a jegye. Az $s = a \oplus b$ szám $2^d$-es jegye $1$, ezért $a$ és $b$ közül pontosan az egyiknek $1$-es ez a jegye; mondjuk $a$-nak (a másik eset szimmetrikus). A 3. tulajdonság szerint $a' = a \oplus u \lt a$, így a mex-tulajdonság (b) része szerint van olyan $p \to p'$ lépés, amelyre $g(p') = a'$. Az indukciós feltevés szerint
+  $$\begin{aligned} g(p';\,q) &= a' \oplus b = a \oplus u \oplus b \\ &= s \oplus s \oplus t = t. \end{aligned}$$</p>
+  <p>Tehát a követők értékei között minden $s$-nél kisebb szám szerepel, $s$ pedig nem: $g(p;\,q) = \operatorname{mex}\{\dots\} = s$. A $k$ tagú összegre az állítás $k$ szerinti indukcióval következik, hiszen $G_1 + \dots + G_k$ ugyanaz a játék, mint $(G_1 + \dots + G_{k-1}) + G_k$, a $\oplus$ pedig csoportosítható.</p>
+</div>
+
+<div class="box cor" data-title="a nyerési feltétel">
+  <p>A $G_1 + G_2 + \dots + G_k$ összeg pontosan akkor P-pozíció, ha
+  $$g(G_1) \oplus g(G_2) \oplus \dots \oplus g(G_k) = 0.$$
+  Speciálisan (mivel $g({*}n) = n$) visszakapjuk Bouton tételét: a Nim $(a_1;\,\dots;\,a_k)$ pozíciója pontosan akkor P, ha $a_1 \oplus \dots \oplus a_k = 0$.</p>
+</div>
+<p>A bizonyítás második része a <strong>nyerő lépést</strong> is megadja. Ha $s = g_1 \oplus \dots \oplus g_k \ne 0$ (ahol $g_i = g(G_i)$), akkor keressünk egy olyan $i$ komponenst, amelyben $g_i \oplus s \lt g_i$ (ilyen van: amelyiknek az $s$ legmagasabb $1$-es helyiértékén $1$-es jegye van), és ebben lépjünk egy $g_i \oplus s$ értékű pozícióba. Az új nim-összeg $s \oplus g_i \oplus (g_i \oplus s) = 0$. A bevezető példájában ez pontosan a Nim-stratégia, csak a kupacméretek helyére a Grundy-számok kerültek.</p>
+
+<h3>A Nim mint univerzális játék</h3>
+<div class="box def" data-title="egyenértékű játékok">
+  <p>A $G$ és $H$ játék <strong>egyenértékű</strong> ($G \sim H$), ha bármely $X$ játékra $G + X$ és $H + X$ ugyanabba az osztályba tartozik (mindkettő P, vagy mindkettő N).</p>
+</div>
+<p>Az egyenértékű játékok tehát bármilyen környezetben felcserélhetők: ha egy összegben az egyik komponenst egy vele egyenértékűre cseréljük, a nyertes nem változik.</p>
+<div class="box thm" data-title="a Nim univerzalitása">
+  <p>$G \sim H$ pontosan akkor, ha $g(G) = g(H)$. Speciálisan minden $G$ véges pártatlan játék egyenértékű egyetlen Nim-kupaccal, a ${*}g(G)$-vel.</p>
+</div>
+<div class="box proof">
+  <p>Ha $g(G) = g(H)$, akkor bármely $X$-re a Sprague–Grundy-tétel szerint $g(G + X) = g(G) \oplus g(X) = g(H) \oplus g(X) = g(H + X)$, így a két összeg egyszerre $0$ értékű, azaz egyszerre P. Megfordítva, ha $a = g(G) \ne g(H) = b$, válasszuk az $X = {*}a$ játékot: $g(G + X) = a \oplus a = 0$, tehát $G + X$ P-pozíció, míg $g(H + X) = b \oplus a \ne 0$, tehát $H + X$ N-pozíció. A második állítás abból következik, hogy $g({*}g(G)) = g(G)$.</p>
+</div>
+<p>Ez a tétel az elmélet lényege: <strong>minden véges, pártatlan, normál szabályú játék pozíciója „álruhás” Nim-kupac</strong>, és független játékok összege a Grundy-számaikból mint kupacokból álló Nim. Bármilyen bonyolult játék elemzése így két lépésre esik szét: a részek Grundy-számának kiszámítására és a Nimre.</p>
+
+<p>Az alábbi táblázat két komponens összegének Grundy-számát mutatja a komponensek $a$ és $b$ értékéből. Ez egyben a négyzetrácson balra vagy lefelé lépő bábu játékának Grundy-táblázata is: az $(a;\,b)$ mező értéke $a \oplus b$. A P-pozíciók (zöld) éppen az átlón vannak.</p>
+<table class="compact">
+  <tr><th>$a \backslash b$</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th></tr>
+  <tr><th>0</th><td style="background:var(--ok-soft);font-weight:700">0</td><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><td>7</td></tr>
+  <tr><th>1</th><td>1</td><td style="background:var(--ok-soft);font-weight:700">0</td><td>3</td><td>2</td><td>5</td><td>4</td><td>7</td><td>6</td></tr>
+  <tr><th>2</th><td>2</td><td>3</td><td style="background:var(--ok-soft);font-weight:700">0</td><td>1</td><td>6</td><td>7</td><td>4</td><td>5</td></tr>
+  <tr><th>3</th><td>3</td><td>2</td><td>1</td><td style="background:var(--ok-soft);font-weight:700">0</td><td>7</td><td>6</td><td>5</td><td>4</td></tr>
+  <tr><th>4</th><td>4</td><td>5</td><td>6</td><td>7</td><td style="background:var(--ok-soft);font-weight:700">0</td><td>1</td><td>2</td><td>3</td></tr>
+  <tr><th>5</th><td>5</td><td>4</td><td>7</td><td>6</td><td>1</td><td style="background:var(--ok-soft);font-weight:700">0</td><td>3</td><td>2</td></tr>
+  <tr><th>6</th><td>6</td><td>7</td><td>4</td><td>5</td><td>2</td><td>3</td><td style="background:var(--ok-soft);font-weight:700">0</td><td>1</td></tr>
+  <tr><th>7</th><td>7</td><td>6</td><td>5</td><td>4</td><td>3</td><td>2</td><td>1</td><td style="background:var(--ok-soft);font-weight:700">0</td></tr>
+</table>
+<p>Figyeld meg, hogy minden sorban és minden oszlopban minden érték pontosan egyszer szerepel. Ismétlés azért nincs, mert $a \oplus b = a \oplus b'$-ből $b = b'$ következik (2. tulajdonság); és mivel egy sorban (oszlopban) $8$ mező van, az értékek pedig a $0, 1, \dots, 7$ számok közül kerülnek ki (három kettes számjegyük van), mindegyik pontosan egyszer fordul elő. A mex-tulajdonság pedig így látszik a táblázatban: az $(a;\,b)$ mező fölött (kisebb $a$) és tőle balra (kisebb $b$), a saját oszlopában és sorában együtt minden $a \oplus b$-nél kisebb érték megtalálható, maga $a \oplus b$ pedig nem.</p>
+
+<div class="box method" data-title="a Sprague–Grundy-módszer">
+  <ol>
+    <li><strong>Bontsd fel</strong> a játékot független komponensekre: olyan részekre, hogy minden lépés pontosan egy részt változtat meg, és egy rész lehetséges lépései nem függnek a többi rész állapotától.</li>
+    <li><strong>Számold ki</strong> a komponensek Grundy-számát: kis esetekre táblázattal (mex), majd sejtés egy képletre vagy periódusra, és bizonyítás erős indukcióval.</li>
+    <li><strong>Nim-összegezz:</strong> az egész játék P-pozíció, ha $s = g_1 \oplus \dots \oplus g_k = 0$.</li>
+    <li><strong>Nyerő lépés</strong> $s \ne 0$ esetén: egy alkalmas $i$ komponensben lépj $g_i \oplus s$ értékű pozícióba.</li>
+  </ol>
+</div>
+
+<div class="box warn" data-title="a nyerő lépés nem mindig csökkentés">
+  <p>A nyerő lépések <em>pontosan</em> azok a lépések, amelyek valamelyik $i$ komponensben $g_i \oplus s$ értékű pozícióba visznek. Ez akkor is lehet, ha $g_i \oplus s \gt g_i$, mert egy pozíciónak lehet nagyobb értékű követője! A Nimben ilyen nincs (kupacot nem lehet növelni), ezért ott elég a $g_i \oplus s \lt g_i$ komponenseket nézni – általános játékban viszont aki a nyerő lépéseket <em>számolja</em>, annak a „növelő” lépéseket is ellenőriznie kell. Példát a Kayles-nél látunk.</p>
+</div>
+
+<h2>Kidolgozott példák</h2>
+
+<div class="box example" data-title="a bevezető kérdés">
+  <p><strong>Feladat.</strong> Három kupacban $5$, $6$ és $7$ korong van; egy lépésben egy kupacból $1$, $2$ vagy $3$ korongot lehet elvenni, aki az utolsót elveszi, nyer. Ki nyer, és hogyan?</p>
+  <p><strong>Megoldás.</strong> A játék három egykupacos játék összege, és láttuk, hogy egy $n$ korongos kupac Grundy-száma $n$ maradéka $4$-gyel osztva. Itt $g = 1, 2, 3$, és $1 \oplus 2 \oplus 3 = 01_2 \oplus 10_2 \oplus 11_2 = 0$: P-pozíció, <strong>a második játékos nyer</strong>.</p>
+  <p><strong>A stratégia.</strong> A második játékos minden lépése után a kupacok $4$-es maradékainak nim-összege $0$. Ha például a kezdő a $6$-os kupacból kettőt vesz el, a maradékok $1, 0, 3$, a nim-összeg $s = 2$. A legmagasabb $1$-es helyiértéke a $2$-es; ezen a $3$ maradékú kupacnak van $1$-es jegye, és $3 \oplus 2 = 1$. A második játékos tehát a $7$-es kupacból $2$-t vesz el: $(5;\,4;\,5)$ marad, a maradékok $1, 0, 1$, a nim-összeg $0$.</p>
+  <p><strong>Mire figyeljünk?</strong> A közönséges összeg, $5 + 6 + 7 = 18$, nem osztható $4$-gyel; az sem segít, hogy minden kupac N-pozíció. Csak a Grundy-számok nim-összege dönt.</p>
+</div>
+
+<div class="box example" data-title="Putnam 1995 B5">
+  <p><strong>Feladat.</strong> Négy kupacban rendre $3$, $4$, $5$ és $6$ bab van. Két játékos felváltva lép; egy lépés a következők egyike:</p>
+  <ul>
+    <li>egy kupacból egy babot elvenni, ha a kupacban legalább két bab marad;</li>
+    <li>egy teljes, $2$ vagy $3$ babból álló kupacot elvenni.</li>
+  </ul>
+  <p>Aki az utolsó kupacot elveszi, nyer. Érdemes-e kezdeni? Adj meg nyerő stratégiát!</p>
+  <p><strong>A szabály átfogalmazása.</strong> Egy lépés mindig egyetlen kupacot érint, így a játék négy egykupacos játék összege. Egy $n$ babos kupacból a lehetséges lépések: $n \to n - 1$, ha $n - 1 \ge 2$, azaz $n \ge 3$; és $n \to 0$, ha $n \in \{2;\,3\}$. Az $1$ babos kupacból nincs lépés – de ilyen kupac nem is keletkezik, mert a kezdeti kupacok legalább $3$ babosak, és egy kupacból csak $2$-nél nem kisebb maradék vagy semmi nem maradhat. Ezért a játék akkor ér véget, amikor minden kupac elfogyott, és „aki az utolsó kupacot elveszi, nyer” ugyanaz, mint „aki nem tud lépni, veszít”: normál szabályú játékról van szó.</p>
+  <p><strong>Grundy-számok.</strong> $g(0) = 0$ és $g(1) = 0$ (végállások). $g(2) = \operatorname{mex}\{g(0)\} = 1$, $g(3) = \operatorname{mex}\{g(2), g(0)\} = \operatorname{mex}\{1, 0\} = 2$. Ha $n \ge 4$, egyetlen követő van, az $n - 1$, ezért $g(n) = \operatorname{mex}\{g(n-1)\}$, ami $1$, ha $g(n-1) = 0$, és $0$, ha $g(n-1) \ne 0$. Így $g(4) = 0$, $g(5) = 1$, $g(6) = 0$, és indukcióval: $n \ge 4$ esetén $g(n) = 0$, ha $n$ páros, és $g(n) = 1$, ha $n$ páratlan.</p>
+  <p><strong>A kezdőállás.</strong> $g(3) \oplus g(4) \oplus g(5) \oplus g(6) = 2 \oplus 0 \oplus 1 \oplus 0 = 3 \ne 0$: N-pozíció, <strong>érdemes kezdeni</strong>. A nyerő első lépés egy olyan komponensben van, ahol a $g_i \oplus 3$ érték elérhető. A $3$ babos kupacra $g_i \oplus 3 = 2 \oplus 3 = 1$, és a $3 \to 2$ lépés éppen $1$ értékű kupacot ad. (A többi kupacban nincs ilyen lépés: a $4$-esből csak $2$ értékű, az $5$-ösből csak $0$ értékű, a $6$-osból csak $1$ értékű kupac érhető el, a szükséges érték pedig rendre $3$, $2$, $3$ lenne.) A kezdő tehát <strong>a $3$ babos kupacból vesz el egy babot</strong>: $(2;\,4;\,5;\,6)$ marad, értékei $1, 0, 1, 0$, nim-összegük $0$.</p>
+  <p><strong>A további stratégia.</strong> Az értékek mindig $0$, $1$ vagy $2$ (a $2$ csak a $3$ babos kupacé). A kezdő minden ellenfél-lépés után olyan lépést tesz, amely után az értékek nim-összege $0$ – a Sprague–Grundy-tétel szerint ez mindig lehetséges, és mivel a játék véges, végül az ellenfél nem tud lépni.</p>
+</div>
+
+<div class="box method" data-title="hogyan írd le teljes pontszámért?">
+  <ul>
+    <li><strong>Igazold a felbontást.</strong> Írd le, mik a komponensek, és miért független a lépésük (itt: minden lépés egy kupacot érint, és a kupac lehetséges lépései csak a saját méretétől függenek).</li>
+    <li><strong>Ellenőrizd a végszabályt.</strong> Az elmélet normál szabályra szól. Ha a feladat másképp fogalmaz („aki az utolsó kupacot veszi el”, „aki elsőként nem tud…”), mutasd meg, hogy ez normál szabály – vagy ha nem az, ne használd vakon a tételt.</li>
+    <li><strong>A Grundy-számokat bizonyítsd.</strong> A táblázat önmagában nem bizonyítás; az általános képletet erős indukcióval kell igazolni (a követők értékhalmaza, majd a mex).</li>
+    <li><strong>Hivatkozás vagy önálló bizonyítás.</strong> A Sprague–Grundy-tétel ismert tétel, olimpián név szerint hivatkozható, ha pontosan kimondod. Biztosabb (és gyakran rövidebb), ha a sejtett P-halmazt – „a Grundy-számok nim-összege $0$” – közvetlenül a három próbával igazolod.</li>
+    <li><strong>Add meg a konkrét lépést.</strong> Ha a feladat stratégiát kér, nevezd meg az első lépést, és fogalmazd meg a válaszszabályt.</li>
+  </ul>
+</div>
+
+<div class="box example" data-title="álcázott összeg: érmék a szalagon">
+  <p><strong>Feladat.</strong> Egy $1$-től $15$-ig számozott mezőkből álló szalagon a $2.$, az $5.$, a $6.$, a $10.$ és a $15.$ mezőn egy-egy érme fekszik. Egy lépésben valamelyik érmét balra kell tolni legalább egy mezővel; közben nem ugorhat át másik érmét, nem kerülhet foglalt mezőre, és nem hagyhatja el a szalagot. Aki nem tud lépni, veszít. Ki nyer, és mi a nyerő első lépés?</p>
+  <figure class="svg">
+    <svg viewBox="0 0 360 80" role="img" aria-label="Tizenöt mezős szalag, érmék a 2., 5., 6., 10. és 15. mezőn; alattuk a hézagok: d1 = 1, d2 = 2, d3 = 0, d4 = 3, d5 = 4; a számolt hézagok (d1, d3, d5) kékek; a 12. mezőn szaggatott zöld kör jelzi a nyerő lépés célját">
+      <g font-size="12.5" fill="var(--fg-muted)" text-anchor="middle">
+        <text x="26" y="13">1</text><text x="48" y="13">2</text><text x="70" y="13">3</text><text x="92" y="13">4</text><text x="114" y="13">5</text><text x="136" y="13">6</text><text x="158" y="13">7</text><text x="180" y="13">8</text><text x="202" y="13">9</text><text x="224" y="13">10</text><text x="246" y="13">11</text><text x="268" y="13">12</text><text x="290" y="13">13</text><text x="312" y="13">14</text><text x="334" y="13">15</text>
+      </g>
+      <g fill="none" stroke="currentColor" stroke-width="1.2">
+        <rect x="15" y="18" width="330" height="24"/>
+        <path d="M37 18v24M59 18v24M81 18v24M103 18v24M125 18v24M147 18v24M169 18v24M191 18v24M213 18v24M235 18v24M257 18v24M279 18v24M301 18v24M323 18v24"/>
+      </g>
+      <g fill="var(--yellow)" fill-opacity="0.7" stroke="currentColor" stroke-width="1.5">
+        <circle cx="48" cy="30" r="8"/><circle cx="114" cy="30" r="8"/><circle cx="136" cy="30" r="8"/><circle cx="224" cy="30" r="8"/><circle cx="334" cy="30" r="8"/>
+      </g>
+      <circle cx="268" cy="30" r="8" fill="none" stroke="var(--green)" stroke-width="1.8" stroke-dasharray="3 2"/>
+      <g fill="none" stroke-width="1.6">
+        <path d="M16 47v4H36v-4" stroke="var(--blue)"/>
+        <path d="M60 47v4H102v-4" stroke="var(--fg-muted)"/>
+        <path d="M125 47v5" stroke="var(--blue)"/>
+        <path d="M148 47v4H212v-4" stroke="var(--fg-muted)"/>
+        <path d="M236 47v4H322v-4" stroke="var(--blue)"/>
+      </g>
+      <g font-size="15" text-anchor="middle">
+        <text x="26" y="71" fill="var(--blue)" font-weight="700"><tspan font-style="italic">d</tspan><tspan font-size="10.5" dy="3">1</tspan><tspan dy="-3"> = 1</tspan></text>
+        <text x="77" y="71" fill="var(--fg-muted)"><tspan font-style="italic">d</tspan><tspan font-size="10.5" dy="3">2</tspan><tspan dy="-3"> = 2</tspan></text>
+        <text x="132" y="71" fill="var(--blue)" font-weight="700"><tspan font-style="italic">d</tspan><tspan font-size="10.5" dy="3">3</tspan><tspan dy="-3"> = 0</tspan></text>
+        <text x="184" y="71" fill="var(--fg-muted)"><tspan font-style="italic">d</tspan><tspan font-size="10.5" dy="3">4</tspan><tspan dy="-3"> = 3</tspan></text>
+        <text x="279" y="71" fill="var(--blue)" font-weight="700"><tspan font-style="italic">d</tspan><tspan font-size="10.5" dy="3">5</tspan><tspan dy="-3"> = 4</tspan></text>
+      </g>
+    </svg>
+    <figcaption>A kezdőállás és a hézagok. Kék, félkövér: a jobbról számolt páratlan sorszámú hézagok ($d_5$, $d_3$, $d_1$) – ezek a rejtett Nim-kupacok. Szaggatott zöld kör: a nyerő lépés célja (a $15.$ mezőn álló érme a $12.$ mezőre kerül).</figcaption>
+  </figure>
+  <p><strong>Hogyan jöhetünk rá?</strong> Itt nincsenek kupacok, és az érmék sem független komponensek: hogy egy érme meddig tolható, a bal szomszédjától függ. Ami egy lépésben megváltozik, az az érmék közötti <em>hézagok</em> hossza. Számozzuk az érméket balról jobbra $1$-től $m$-ig (itt $m = 5$); legyen $d_1$ az első érme előtti üres mezők száma, $d_i$ ($i \ge 2$) pedig az $(i-1)$-edik és az $i$-edik érme közötti üres mezők száma. Ha az $i$-edik érmét $t$ mezővel toljuk balra ($1 \le t \le d_i$), akkor $d_i$ $t$-vel csökken, $d_{i+1}$ pedig (ha $i \lt m$) $t$-vel nő. Ez még mindig nem összeg, hiszen egy lépés két hézagot is változtathat.</p>
+  <p>Nézzük a legkisebb érdekes esetet, két érmét. Ha $d_2 = 0$, akkor a második érme nem mozdulhat; ha az ellenfél az elsőt tolja $t$-vel, mi a másodikat toljuk utána ugyanannyival, és ismét $d_2 = 0$. Ha $d_2 \gt 0$, mi toljuk a második érmét az első mellé. Két érménél tehát csak $d_2$ számít: a $d_1$ „halott” hézag, a benne tett lépés csak $d_2$-t <em>növeli</em>, és ez a növelés visszacsinálható – pontosan úgy, ahogy a növelő lépéseknél láttuk. A sejtés: jobbról számolva minden második hézag, vagyis $d_m, d_{m-2}, d_{m-4}, \dots$ egy-egy Nim-kupac, a többi hézag lényegtelen. Ezeket nevezzük <strong>számolt</strong> hézagnak.</p>
+  <p><strong>A Grundy-számok.</strong> Legyen $s = d_m \oplus d_{m-2} \oplus d_{m-4} \oplus \dots$ (a számolt hézagok nim-összege). Állítás: <strong>a pozíció Grundy-száma $s$</strong>, mintha a játék a ${*}d_m + {*}d_{m-2} + \dots$ Nim volna. Két megfigyelés kell:</p>
+  <ol>
+    <li><em>Minden lépés pontosan egy számolt hézagot változtat meg.</em> Az $m$-edik érme tolása csak $d_m$-et változtatja, az pedig számolt. Az $i$-edik érme tolása ($i \lt m$) a $d_i$ és $d_{i+1}$ hézagot változtatja; ezek jobbról számolva szomszédos sorszámúak, így pontosan az egyikük számolt. A számolt hézag hossza tényleg megváltozik (ha $d_i$ az, csökken, ha $d_{i+1}$, nő), tehát a lépés után $s$ helyett egy tőle különböző $s'$ lesz a nim-összeg (2. tulajdonság).</li>
+    <li><em>Minden $t \lt s$ értékre van olyan lépés, amely után a nim-összeg $t$.</em> Pontosan úgy, mint a Sprague–Grundy-tétel bizonyításában: van olyan $d_j$ számolt hézag, amelyre $d_j' = d_j \oplus s \oplus t \lt d_j$; ekkor a $j$-edik érmét $d_j - d_j'$ mezővel balra tolva $d_j$ helyére $d_j'$ kerül, a változó másik hézag ($d_{j+1}$) pedig nem számolt. Az új nim-összeg $s \oplus d_j \oplus d_j' = t$.</li>
+  </ol>
+  <p><strong>Teljes bizonyítás a három próbával.</strong> A játék véges, mert minden lépés csökkenti az érmék mezőszámainak összegét. Legyen $Q$ azoknak az állásoknak a halmaza, amelyekben $s = 0$. (1) A végállásban minden érme balra tömörül, minden hézag $0$, tehát $s = 0$. (2) $Q$-ból az 1. megfigyelés szerint csak $s \ne 0$ állásba lehet lépni. (3) Ha $s \ne 0$, a 2. megfigyelés ($t = 0$) szerint van lépés $Q$-ba. Tehát $Q$ a P-pozíciók halmaza. (Ugyanez a két megfigyelés a magasság szerinti indukcióval a $g = s$ állítást is igazolja: a követők értéke az indukciós feltevés szerint az ő nim-összegük, ezek között $s$ nincs, minden kisebb szám viszont igen.)</p>
+  <p><strong>A konkrét állás.</strong> A hézagok $d_1, \dots, d_5 = 1, 2, 0, 3, 4$; a számoltak $d_5 = 4$, $d_3 = 0$, $d_1 = 1$, így $s = 4 \oplus 0 \oplus 1 = 5 \ne 0$: <strong>a kezdő nyer</strong>. Az $s = 101_2$ legmagasabb helyiértékén ($4$) csak $d_5$-nek van $1$-es jegye, és $d_5 \oplus 5 = 1$: a kezdő <strong>a $15.$ mezőn álló érmét $3$ mezővel balra, a $12.$ mezőre tolja</strong>. Utána a számolt hézagok $1, 0, 1$, nim-összegük $0$.</p>
+  <p><strong>Mire figyeljünk?</strong> Ez az egyetlen nyerő lépés – de ezt is ellenőrizni kell, mert itt is lehetnek „növelő” nyerő lépések: egy nem számolt hézag csökkentése a tőle jobbra levő számolt hézagot növeli. A $d_3$ célértéke $0 \oplus 5 = 5$ lenne, de a második érme tolásával $d_3$ legfeljebb $d_2 = 2$-re nőhet; a $d_1$-et nem lehet növelni; a $d_5$ célértéke $1 \lt 4$, növeléssel nem érhető el. A hibás ötletek, amelyeket érdemes elkerülni: az érmék mezőszámait vagy <em>az összes</em> hézagot kupacnak tekinteni. Általában is ez az olimpiai feladatok legnehezebb lépése: a játék nem mondja meg, hol vannak a kupacok – a lépések hatását kell megnézni, és a visszafordítható lépéseket „kiszűrni”.</p>
+</div>
+
+<h2>Elvevős játékok: a Grundy-sorozat periodicitása</h2>
+
+<div class="box def" data-title="$S$-elvevős játék, Grundy-sorozat">
+  <p>Legyen $S$ pozitív egészek nem üres halmaza. Az <strong>$S$-elvevős játékban</strong> egy kupacból egy lépésben $s$ korongot lehet elvenni, ahol $s \in S$ és $s$ legfeljebb a kupac mérete. A játék <strong>Grundy-sorozata</strong> a $g(0), g(1), g(2), \dots$ sorozat, ahol $g(n)$ az $n$ korongos kupac Grundy-száma:</p>
+  $$g(n) = \operatorname{mex}\{\, g(n - s) : s \in S,\ s \le n \,\}.$$
+</div>
+<p>Több kupac esetén a játék egykupacos játékok összege, tehát elég ismerni a Grundy-sorozatot. Ha $S$ véges, legyen $k = \max S$. Mivel $g(n)$ legfeljebb $\abs{S}$ szám mexe, $0 \le g(n) \le \abs{S}$ minden $n$-re.</p>
+
+<div class="box lemma" data-title="periodicitási kritérium">
+  <p>Legyen $S$ véges, $k = \max S$. Ha valamely $n_0 \ge 0$ és $p \ge 1$ esetén
+  $$g(n + p) = g(n), \quad \text{ha } n_0 \le n \le n_0 + k - 1,$$
+  akkor $g(n + p) = g(n)$ minden $n \ge n_0$ esetén. Vagyis elég $k$ egymás utáni egyezést ellenőrizni.</p>
+</div>
+<div class="box proof">
+  <p>Indukció $n$ szerint; az $n_0 \le n \le n_0 + k - 1$ esetek a feltevés. Legyen $n \ge n_0 + k$, és tegyük fel, hogy az állítás minden $n_0 \le m \lt n$ számra igaz. Mivel $n \ge k$ és $n + p \ge k$, mindkét kupacból minden $s \in S$ elvehető, így
+  $$\begin{aligned} g(n) &= \operatorname{mex}\{ g(n - s) : s \in S \}, \\ g(n + p) &= \operatorname{mex}\{ g(n - s + p) : s \in S \}. \end{aligned}$$
+  Minden $s \in S$-re $n_0 \le n - k \le n - s \le n - 1$, így az indukciós feltevés szerint $g(n - s + p) = g(n - s)$. A két halmaz megegyezik, tehát a mexük is.</p>
+</div>
+<p>Fontos, hogy az egyezéseket $k$ egymás utáni helyen ellenőrizzük: ennyi előző érték határozza meg a következőt. Az, hogy „az első néhány érték megismétlődött”, csak akkor bizonyító erejű, ha legalább $k$ egymás utáni helyen igaz. A kezdőpont viszont tetszőleges lehet, akár $n_0 = 0$ is: az indukciós lépés csak $n \ge n_0 + k$ esetén kell, és ott $n \ge k$, tehát minden lépés megengedett (ezért szerepelt az $n \ge k$ a bizonyításban).</p>
+
+<div class="box thm" data-title="véges $S$-re a Grundy-sorozat periodikus">
+  <p>Ha $S$ véges, $k = \max S$, akkor a Grundy-sorozat <strong>végül periodikus</strong>: vannak olyan $n_0 \ge 0$ és $p \ge 1$ egészek, hogy $g(n + p) = g(n)$ minden $n \ge n_0$ esetén. Sőt, választható $p \le (\abs{S} + 1)^k$.</p>
+</div>
+<div class="box proof">
+  <p>Tekintsük az egymás utáni $k$ hosszú szakaszokat, az $\bigl(g(n), g(n+1), \dots, g(n+k-1)\bigr)$ $k$-asokat. Minden elemük a $0, 1, \dots, \abs{S}$ számok egyike, így legfeljebb $M = (\abs{S} + 1)^k$ különböző $k$-as lehetséges. Az $n = 0, 1, \dots, M$ kezdőpontú $M + 1$ szakasz közül a skatulya-elv szerint kettő megegyezik: van $0 \le n_0 \lt n_0 + p \le M$, hogy a két szakasz azonos, vagyis $g(n + p) = g(n)$ minden $n_0 \le n \le n_0 + k - 1$ esetén. A periodicitási kritérium szerint ekkor $g(n + p) = g(n)$ minden $n \ge n_0$-ra, és $1 \le p \le M$.</p>
+</div>
+<p>A felső becslés nagyon durva: a gyakorlatban a periódus kicsi. Az $\{1, 2, \dots, 8\}$ halmaz minden részhalmazára a periódus legfeljebb $25$, az előperiódus (az $n_0$) legfeljebb $13$. Néhány ismert eset:</p>
+<ul>
+  <li>$S = \{1, 2, \dots, m\}$: $g(n)$ az $n$ szám $(m + 1)$-es maradéka (ugyanúgy bizonyítható, mint $m = 3$-ra).</li>
+  <li>$S = \{1, 3, 4\}$: $0, 1, 0, 1, 2, 3, 2$ ismétlődik, a periódus $7$.</li>
+  <li>Végtelen $S$-re a sorozat lehet periodikus – ha $S$ a $2$-hatványok halmaza, $g(n)$ az $n$ szám $3$-as maradéka –, de nem feltétlenül az. Ha $S$ a prímeknél eggyel kisebb számok halmaza, a P-pozíciók még végtelen sokan vannak (lásd a feladatokat), de periodicitást semmi sem garantál.</li>
+</ul>
+
+<div class="box example" data-title="előperiódus: $S = \{2, 4, 7\}$">
+  <p><strong>Feladat.</strong> Határozzuk meg az $S = \{2, 4, 7\}$ elvevős játék Grundy-sorozatát!</p>
+  <p><strong>A táblázat.</strong> $g(0) = g(1) = 0$ (végállások). A további értékeket a
+  $$g(n) = \operatorname{mex}\{g(n-2), g(n-4), g(n-7)\}$$
+  szabály adja, a nem létező (negatív indexű) tagokat elhagyva:</p>
+  <table class="compact">
+    <tr><th>$n$</th><td>0</td><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><td>7</td><td>8</td></tr>
+    <tr><th>$g(n)$</th><td>0</td><td>0</td><td>1</td><td>1</td><td>2</td><td>2</td><td>0</td><td>3</td><td>1</td></tr>
+    <tr><th>$n$</th><td>9</td><td>10</td><td>11</td><td>12</td><td>13</td><td>14</td><td>15</td><td>16</td><td>17</td></tr>
+    <tr><th>$g(n)$</th><td>0</td><td>2</td><td>1</td><td>0</td><td>2</td><td>1</td><td>0</td><td>2</td><td>1</td></tr>
+  </table>
+  <p>Például:
+  $$\begin{aligned} g(6) &= \operatorname{mex}\{g(4), g(2)\} = \operatorname{mex}\{2, 1\} = 0, \\ g(7) &= \operatorname{mex}\{g(5), g(3), g(0)\} \\ &= \operatorname{mex}\{2, 1, 0\} = 3, \\ g(8) &= \operatorname{mex}\{g(6), g(4), g(1)\} \\ &= \operatorname{mex}\{0, 2, 0\} = 1, \\ g(9) &= \operatorname{mex}\{g(7), g(5), g(2)\} \\ &= \operatorname{mex}\{3, 2, 1\} = 0. \end{aligned}$$</p>
+  <p><strong>Csapda.</strong> Az eleje ($0, 0, 1, 1, 2, 2, 0, \dots$) mintázatot sugall, de a $g(7) = 3$ megtöri. A $8$-tól kezdve viszont $1, 0, 2$ ismétlődik.</p>
+  <p><strong>Bizonyítás.</strong> A periodicitási kritériumot $k = 7$, $p = 3$, $n_0 = 8$ választással alkalmazzuk: a táblázat szerint $g(n + 3) = g(n)$ minden $8 \le n \le 14$ esetén (a $g(8), \dots, g(14)$ értékek $1, 0, 2, 1, 0, 2, 1$, a $g(11), \dots, g(17)$ értékek ugyanezek). Ezért $g(n + 3) = g(n)$ minden $n \ge 8$-ra. Az $n_0 = 8$ a legkisebb jó kezdőpont, mert $g(7) = 3 \ne 2 = g(10)$.</p>
+  <p><strong>Eredmény.</strong> $n \ge 8$ esetén $g(n) = 0$, ha $3 \mid n$; $g(n) = 2$, ha $n$ hármas maradéka $1$; és $g(n) = 1$, ha a maradék $2$. A $3$-as érték egyetlenegyszer, $n = 7$-nél fordul elő.</p>
+</div>
+
+<p>Az alábbi ábrán tetszőleges $S \subseteq \{1, 2, \dots, 8\}$ halmazra kiszámolhatod a Grundy-sorozat első $60$ tagját. A program a periodicitási kritériummal keresi meg a legkisebb periódust és a hozzá tartozó legkisebb $n_0$-t.</p>
+
+<figure class="geo wide" data-bbox="-0.2,8.2,12.2,0.5" data-hint="Kattints (koppints) a felső sor számaira: így veheted fel vagy veheted ki őket az S halmazból.">
+  <script type="text/geo">
+    const narrow = b.canvasWidth < 560;
+    const fs = narrow ? 11 : 15, fv = narrow ? 12 : 17, fi = narrow ? 7 : 10;
+    const T = {fixed: true, highlight: false, tabindex: null};
+    const KM = 8, COLS = 12, NS = 60, NN = 400, TY = 7.6;
+    const S = new Set([1, 3, 4]);
+    let g = [], per = {p: 1, n0: 0};
+    const mexf = (o) => { let m = 0; while (o.has(m)) m++; return m; };
+    const recompute = () => {
+      g = [];
+      for (let n = 0; n < NN; n++) {
+        const o = new Set();
+        for (const s of S) if (s <= n) o.add(g[n - s]);
+        g.push(mexf(o));
+      }
+      const k = Math.max(1, ...S);
+      per = null;
+      for (let p = 1; p <= 150 && !per; p++) {
+        for (let n0 = 0; n0 + p + k <= NN; n0++) {
+          let ok = true;
+          for (let n = n0; n < n0 + k; n++) if (g[n] !== g[n + p]) { ok = false; break; }
+          if (ok) { per = {p: p, n0: n0}; break; }
+        }
+      }
+      if (!per) per = {p: 0, n0: 0};
+    };
+    const tx = (i) => 1.75 + i * 1.3;
+    b.create('text', [-0.05, TY, 'S:'], {...T, anchorY: 'middle', fontSize: fv, cssStyle: 'font-weight:700'});
+    for (let i = 0; i < KM; i++) {
+      const v = i + 1, x = tx(i);
+      b.create('polygon', [[x - 0.45, TY - 0.42], [x + 0.45, TY - 0.42], [x + 0.45, TY + 0.42], [x - 0.45, TY + 0.42]],
+        {...T, vertices: {visible: false}, hasInnerPoints: false,
+          fillColor: () => (S.has(v) ? C.blue : C.gray), fillOpacity: () => (S.has(v) ? 0.45 : 0.1),
+          borders: {strokeColor: () => (S.has(v) ? C.blue : C.gray), strokeWidth: 1.5, highlight: false}});
+      b.create('text', [x, TY, String(v)], {...T, anchorX: 'middle', anchorY: 'middle', fontSize: fv,
+        strokeColor: () => (S.has(v) ? C.fg : C.muted), cssStyle: 'font-weight:700'});
+    }
+    b.create('text', [-0.05, 6.75, () => 'S = {' + [...S].sort((x, y) => x - y).join(', ') + '}'],
+      {...T, anchorY: 'middle', fontSize: fs});
+    b.create('text', [12.0, 6.75, () => (per.p ? 'n₀ = ' + per.n0 + ', periódus: ' + per.p : '')],
+      {...T, anchorX: 'right', anchorY: 'middle', fontSize: fs, strokeColor: C.blue, cssStyle: 'font-weight:700'});
+    const cells = [];
+    for (let i = 0; i < NS; i++) {
+      const cx = 0.5 + (i % COLS), cy = 5.7 - Math.floor(i / COLS) * 1.1;
+      const pg = b.create('polygon', [[cx - 0.47, cy - 0.52], [cx + 0.47, cy - 0.52], [cx + 0.47, cy + 0.52], [cx - 0.47, cy + 0.52]],
+        {...T, vertices: {visible: false}, hasInnerPoints: false, fillOpacity: 0.3,
+          borders: {strokeWidth: 1, highlight: false}});
+      b.create('text', [cx - 0.42, cy + 0.32, String(i)], {...T, anchorY: 'middle', fontSize: fi, strokeColor: C.muted});
+      b.create('text', [cx, cy - 0.08, () => String(g[i])], {...T, anchorX: 'middle', anchorY: 'middle', fontSize: fv});
+      cells.push(pg);
+    }
+    const paint = () => {
+      recompute();
+      for (let i = 0; i < NS; i++) {
+        const pre = i < per.n0, first = i >= per.n0 && i < per.n0 + per.p;
+        cells[i].setAttribute({fillColor: g[i] === 0 ? C.green : (first ? C.blue : C.gray), fillOpacity: g[i] === 0 ? 0.35 : (first ? 0.2 : 0.06)});
+        for (const e of cells[i].borders) e.setAttribute({strokeColor: pre ? C.orange : C.gray, strokeWidth: pre ? 2.2 : 0.8, dash: pre ? 2 : 0});
+      }
+      b.update();
+    };
+    b.on('down', (evt) => {
+      const c = b.getUsrCoordsOfMouse(evt);
+      if (Math.abs(c[1] - TY) > 0.5) return;
+      for (let i = 0; i < KM; i++) {
+        if (Math.abs(c[0] - tx(i)) < 0.55) {
+          const v = i + 1;
+          if (S.has(v)) { if (S.size > 1) S.delete(v); } else S.add(v);
+          paint();
+          return;
+        }
+      }
+    });
+    paint();
+  </script>
+  <figcaption>Az $S$-elvevős játék Grundy-sorozata, $n = 0, 1, \dots, 59$ (a kis szám a cella sarkában $n$, a nagy szám $g(n)$). Zöld: P-pozíció ($g(n) = 0$); kék háttér: az első teljes periódus; narancs, szaggatott keret: az előperiódus ($n \lt n_0$). Próbáld ki az $S = \{2, 4, 7\}$, az $S = \{2, 3, 5, 8\}$ (előperiódus $13$, periódus $17$) és az $S = \{1, 4, 7, 8\}$ (periódus $25$) halmazt!</figcaption>
+</figure>
+
+<h2>Kupacokra bontás: amikor egy lépés szétvág</h2>
+<p>A Sprague–Grundy-tétel igazi ereje akkor látszik, amikor a játék <em>lépés közben</em> esik szét független részekre. Ha egy lépés egy komponenst több darabra vág, az eredmény a darabok összege, tehát a Grundy-száma a darabok Grundy-számainak nim-összege. Így egyetlen komponens Grundy-számát is a tétel segítségével számoljuk:</p>
+$$g(\text{pozíció}) = \operatorname{mex}\bigl\{\, g(D_1) \oplus \dots \oplus g(D_r) \,\bigr\},$$
+<p>ahol a mex a pozícióból induló összes lépésre vonatkozik, és $D_1, \dots, D_r$ az adott lépés után megmaradó darabok. Vigyázat: a mexen <em>belül</em> nim-összeg áll, nem a darabok értékeinek mexe vagy összege.</p>
+
+<div class="box def" data-title="Kayles">
+  <p>Bábuk (kuglibábuk) állnak egy vagy több egyenes sorban, szorosan egymás mellett. Egy lépésben vagy egyetlen bábut, vagy két <em>szomszédos</em> bábut lehet ledönteni. Aki az utolsó bábut ledönti, nyer.</p>
+</div>
+<p>Egy $n$ bábus sorból egy lépés után két sor marad (az egyik lehet üres): egy bábu ledöntésével $a$ és $n - 1 - a$, két bábuéval $a$ és $n - 2 - a$ bábus sor. Ha $K(n)$ jelöli az $n$ hosszú sor Grundy-számát, akkor
+$$K(n) = \operatorname{mex}\bigl\{ K(a) \oplus K(b) \bigr\},$$
+ahol $a, b \ge 0$ és $a + b \in \{n - 1,\, n - 2\}$. Például $K(4)$: egy bábut ledöntve $(0;\,3)$ vagy $(1;\,2)$ marad, értékük $3$ és $1 \oplus 2 = 3$; kettőt ledöntve $(0;\,2)$ vagy $(1;\,1)$, értékük $2$ és $0$. Tehát $K(4) = \operatorname{mex}\{3, 2, 0\} = 1$. Ugyanígy $K(5) = \operatorname{mex}\{1, 2, 0, 3\} = 4$, ahol $(2;\,2)$-ből jön a $0$, $(0;\,4)$-ből az $1$, $(1;\,3)$-ból a $2$, $(0;\,3)$-ból és $(1;\,2)$-ből a $3$.</p>
+<table class="compact">
+  <tr><th>$n$</th><td>0</td><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><td>7</td><td>8</td><td>9</td><td>10</td><td>11</td><td>12</td></tr>
+  <tr><th>$K(n)$</th><td>0</td><td>1</td><td>2</td><td>3</td><td>1</td><td>4</td><td>3</td><td>2</td><td>1</td><td>4</td><td>2</td><td>6</td><td>4</td></tr>
+</table>
+<p>Egyetlen sornál $K(n) \gt 0$ minden $n \ge 1$-re – ezt a szimmetriastratégiából is tudjuk: a kezdő a sor közepéről egy vagy két bábut dönt le, és onnan tükröz. Több sor esetén viszont már csak a Grundy-számok segítenek.</p>
+
+<div class="box example" data-title="Kayles három sorral">
+  <p><strong>Feladat.</strong> Három sorban $2$, $5$ és $9$ bábu áll. Ki nyer? Add meg az összes nyerő első lépést!</p>
+  <p><strong>Megoldás.</strong> $K(2) \oplus K(5) \oplus K(9) = 2 \oplus 4 \oplus 4 = 2 \ne 0$: N-pozíció, a kezdő nyer. Egy lépés egyetlen sort érint, és akkor nyerő, ha az a sor (a darabjai együtt) $K(n) \oplus 2$ értékű lesz.</p>
+  <ul>
+    <li><strong>A $2$-es sor</strong> ($K = 2$, a cél $2 \oplus 2 = 0$): mindkét bábut ledöntve üres sor marad, értéke $0$. ✓ (Egy bábut ledöntve $K(1) = 1$ – nem jó.)</li>
+    <li><strong>Az $5$-ös sor</strong> ($K = 4$, a cél $4 \oplus 2 = 6$): az $5$-ös sor követőinek értékei $\{0, 1, 2, 3\}$, a $6$ nincs köztük. ✗</li>
+    <li><strong>A $9$-es sor</strong> ($K = 4$, a cél $6$, ami <em>nagyobb</em> a mostani $4$-nél): ha a $3.$ és $4.$ bábut döntjük le, $2$ és $5$ hosszú darab marad, értékük $K(2) \oplus K(5) = 2 \oplus 4 = 6$. ✓ Ugyanígy a $6.$ és $7.$ bábu ledöntése ($5 + 2$). A többi lehetőség (a $9$-es sor követőinek értékhalmaza $\{0, 1, 2, 3, 6, 7\}$) nem $6$-ot ad: egy bábut ledöntve a darabok $(a;\,8-a)$, $a = 0, \dots, 4$, értékük $1, 3, 1, 7, 0$; két bábut ledöntve $(a;\,7-a)$, $a = 0, \dots, 3$, értékük $2, 2, 6, 2$.</li>
+  </ul>
+  <p>Összesen <strong>három</strong> nyerő lépés van. A $9$-es sor esetében a nyerő lépés <em>növeli</em> a sor Grundy-számát ($4 \to 6$) – ha csak a $g_i \oplus s \lt g_i$ komponenseket néztük volna, ezt elmulasztottuk volna. A $9$-es sorbeli lépés után egyébként $(2;\,5;\,2;\,5)$ marad: két egyforma pár, ahol a tükrözés is nyer.</p>
+</div>
+
+<figure class="svg small">
+  <svg viewBox="0 0 370 106" role="img" aria-label="Három sor bábu: 2, 5 és 9 bábuval; a kilencesben a 3. és 4. bábu ledöntve, így 2 és 5 bábus darab marad">
+    <text x="16" y="29" text-anchor="middle" font-size="15" fill="var(--fg-muted)">2</text>
+    <circle cx="40" cy="24" r="9" fill="var(--yellow)" fill-opacity="0.6" stroke="currentColor" stroke-width="1.5"/>
+    <circle cx="65" cy="24" r="9" fill="var(--yellow)" fill-opacity="0.6" stroke="currentColor" stroke-width="1.5"/>
+    <text x="262" y="29" font-size="15" fill="currentColor"><tspan font-style="italic">K</tspan> = 2</text>
+    <text x="16" y="67" text-anchor="middle" font-size="15" fill="var(--fg-muted)">5</text>
+    <circle cx="40" cy="62" r="9" fill="var(--yellow)" fill-opacity="0.6" stroke="currentColor" stroke-width="1.5"/>
+    <circle cx="65" cy="62" r="9" fill="var(--yellow)" fill-opacity="0.6" stroke="currentColor" stroke-width="1.5"/>
+    <circle cx="90" cy="62" r="9" fill="var(--yellow)" fill-opacity="0.6" stroke="currentColor" stroke-width="1.5"/>
+    <circle cx="115" cy="62" r="9" fill="var(--yellow)" fill-opacity="0.6" stroke="currentColor" stroke-width="1.5"/>
+    <circle cx="140" cy="62" r="9" fill="var(--yellow)" fill-opacity="0.6" stroke="currentColor" stroke-width="1.5"/>
+    <text x="262" y="67" font-size="15" fill="currentColor"><tspan font-style="italic">K</tspan> = 4</text>
+    <text x="16" y="105" text-anchor="middle" font-size="15" fill="var(--fg-muted)">9</text>
+    <circle cx="40" cy="100" r="9" fill="var(--yellow)" fill-opacity="0.6" stroke="currentColor" stroke-width="1.5"/>
+    <circle cx="65" cy="100" r="9" fill="var(--yellow)" fill-opacity="0.6" stroke="currentColor" stroke-width="1.5"/>
+    <circle cx="90" cy="100" r="9" fill="none" stroke="var(--red)" stroke-width="1.8" stroke-dasharray="3 2"/>
+    <circle cx="115" cy="100" r="9" fill="none" stroke="var(--red)" stroke-width="1.8" stroke-dasharray="3 2"/>
+    <circle cx="140" cy="100" r="9" fill="var(--yellow)" fill-opacity="0.6" stroke="currentColor" stroke-width="1.5"/>
+    <circle cx="165" cy="100" r="9" fill="var(--yellow)" fill-opacity="0.6" stroke="currentColor" stroke-width="1.5"/>
+    <circle cx="190" cy="100" r="9" fill="var(--yellow)" fill-opacity="0.6" stroke="currentColor" stroke-width="1.5"/>
+    <circle cx="215" cy="100" r="9" fill="var(--yellow)" fill-opacity="0.6" stroke="currentColor" stroke-width="1.5"/>
+    <circle cx="240" cy="100" r="9" fill="var(--yellow)" fill-opacity="0.6" stroke="currentColor" stroke-width="1.5"/>
+    <text x="262" y="105" font-size="15" fill="currentColor"><tspan font-style="italic">K</tspan> = 2 ⊕ 4 = 6</text>
+  </svg>
+  <figcaption>Egy nyerő lépés a $(2;\,5;\,9)$ Kayles-állásban: a kilences sor $3.$ és $4.$ bábuját (piros, szaggatott) döntjük le. A sor értéke $4$-ről $6$-ra <em>nő</em>, az összérték $2 \oplus 4 \oplus 6 = 0$ lesz.</figcaption>
+</figure>
+
+<p>Játssz a gép ellen! A gép a Sprague–Grundy-stratégiát követi: ha a lépésed után az összérték nem $0$, mindig visszaállítja $0$-ra. A kiinduló állás a kidolgozott példa $(2;\,5;\,9)$ állása; az „Új játék” véletlen N-pozíciót ad, amelyből helyes játékkal te nyersz.</p>
+
+<figure class="geo wide" data-bbox="-0.3,6.75,12.2,0.15" data-hint="Válaszd ki a módot (egy bábu vagy két szomszédos bábu), majd kattints (koppints) egy álló bábura. A gép válaszol; a Tipp gomb pirossal mutat egy nyerő lépést.">
+  <script type="text/geo">
+    const narrow = b.canvasWidth < 560;
+    const fs = narrow ? 11 : 15, fm = narrow ? 12 : 16, fb = narrow ? 11 : 14;
+    const T = {fixed: true, highlight: false, tabindex: null};
+    const MAXL = 10, X0 = 0.45, DX = 0.8, RR = 0.28, RY = [4.55, 3.55, 2.55];
+    const K = [0];
+    for (let n = 1; n <= MAXL; n++) {
+      const o = new Set();
+      for (const t of [1, 2]) for (let a = 0; a + t <= n; a++) o.add(K[a] ^ K[n - t - a]);
+      let m = 0; while (o.has(m)) m++;
+      K.push(m);
+    }
+    let rows = [[], [], []], over = false, busy = false, timer = null, hint = null, two = false;
+    let msg = '', msg2 = '';
+    const segs = (r) => { const out = []; let c = 0; for (const x of r) { if (x) c++; else { if (c) out.push(c); c = 0; } } if (c) out.push(c); return out; };
+    const rowG = (r) => segs(r).reduce((s, l) => s ^ K[l], 0);
+    const total = () => rows.reduce((s, r) => s ^ rowG(r), 0);
+    const left = () => rows.reduce((s, r) => s + r.filter(Boolean).length, 0);
+    const allMoves = () => {
+      const res = [];
+      rows.forEach((r, i) => {
+        for (let j = 0; j < r.length; j++) if (r[j]) {
+          res.push({i: i, js: [j]});
+          if (j + 1 < r.length && r[j + 1]) res.push({i: i, js: [j, j + 1]});
+        }
+      });
+      return res;
+    };
+    const setM = (m, v) => { for (const j of m.js) rows[m.i][j] = v; };
+    const after = (m) => { setM(m, false); const t = total(); setM(m, true); return t; };
+    const winMove = () => allMoves().find((m) => after(m) === 0) || null;
+    const art = (k) => (k === 1 || k === 5 ? 'az ' : 'a ');
+    const desc = (m) => art(m.i + 1) + (m.i + 1) + '. sorban ' +
+      (m.js.length === 1 ? art(m.js[0] + 1) + (m.js[0] + 1) + '. bábut' : art(m.js[0] + 1) + (m.js[0] + 1) + '–' + (m.js[1] + 1) + '. bábut');
+    const rowText = (i) => {
+      const v = segs(rows[i]).map((l) => K[l]);
+      if (v.length === 0) return 'K = 0';
+      if (v.length === 1) return 'K = ' + v[0];
+      return 'K = ' + v.join('⊕') + ' = ' + rowG(rows[i]);
+    };
+    const marked = (i, j) => !!(hint && hint.i === i && hint.js.includes(j));
+    const pins = [];
+    for (let i = 0; i < 3; i++) {
+      pins.push([]);
+      b.create('text', [X0 - 0.38, RY[i], (i + 1) + '.'], {...T, anchorX: 'right', anchorY: 'middle', fontSize: fb, strokeColor: C.muted});
+      for (let j = 0; j < MAXL; j++) {
+        const P = b.create('point', [X0 + j * DX, RY[i]], {visible: false, fixed: true});
+        pins[i].push(b.create('circle', [P, RR], {...T,
+          strokeColor: () => (rows[i][j] ? (marked(i, j) ? C.red : C.fg) : C.gray),
+          strokeOpacity: () => (rows[i][j] ? 1 : 0.45), strokeWidth: () => (rows[i][j] ? 1.6 : 0.8),
+          fillColor: () => (marked(i, j) ? C.red : C.yellow), fillOpacity: () => (rows[i][j] ? 0.6 : 0)}));
+      }
+      b.create('text', [8.45, RY[i], () => rowText(i)], {...T, anchorY: 'middle', fontSize: fm});
+    }
+    b.create('segment', [[8.35, 2.0], [12.0, 2.0]], {...T, strokeColor: C.fg, strokeWidth: 1.2});
+    b.create('text', [8.45, 1.55, () => '⊕ = ' + total() + (total() ? '  (N)' : '  (P)')],
+      {...T, anchorY: 'middle', fontSize: fm, strokeColor: () => (total() ? C.red : C.green), cssStyle: 'font-weight:700'});
+    b.create('text', [-0.2, 1.55, () => 'Mód: ' + (two ? 'két szomszédos bábu' : 'egy bábu')],
+      {...T, anchorY: 'middle', fontSize: fs, strokeColor: C.blue});
+    b.create('text', [-0.2, 6.3, () => msg], {...T, anchorY: 'middle', fontSize: fs, cssStyle: 'font-weight:700'});
+    b.create('text', [-0.2, 5.65, () => msg2], {...T, anchorY: 'middle', fontSize: fs, strokeColor: C.muted});
+    const paint = () => {
+      for (let i = 0; i < 3; i++) for (let j = 0; j < MAXL; j++) pins[i][j].setAttribute({visible: j < rows[i].length});
+      b.update();
+    };
+    const start = (lens) => {
+      if (timer) { clearTimeout(timer); timer = null; }
+      rows = lens.map((l) => Array(l).fill(true));
+      over = false; busy = false; hint = null;
+      paint();
+    };
+    const finish = (me) => {
+      over = true;
+      msg = me ? 'Ledöntötted az utolsó bábut: nyertél!' : 'A gép döntötte le az utolsó bábut.';
+      msg2 = me ? 'Új játékhoz nyomd meg a gombot.' : 'Ezúttal a gép nyert – próbáld újra!';
+    };
+    const machine = () => {
+      timer = null; busy = false;
+      let m = winMove();
+      if (!m) {
+        const all = allMoves().filter((x) => x.js.length === 1);
+        m = all[Math.floor(Math.random() * all.length)];
+      }
+      setM(m, false);
+      if (left() === 0) finish(false);
+      else { msg = 'A gép ' + desc(m) + ' döntötte le.'; msg2 = 'Te jössz! Az összérték most ' + total() + '.'; }
+      b.update();
+    };
+    const reset = () => {
+      let lens;
+      do { lens = [0, 1, 2].map(() => 2 + Math.floor(Math.random() * (MAXL - 1))); }
+      while ((K[lens[0]] ^ K[lens[1]] ^ K[lens[2]]) === 0);
+      start(lens);
+      msg = 'Új játék. Te jössz!'; msg2 = 'Aki az utolsó bábut ledönti, nyer.';
+      b.update();
+    };
+    const tip = () => {
+      if (over || busy) return;
+      hint = winMove();
+      msg2 = hint ? 'Tipp: ' + desc(hint) + ' döntsd le (piros).' : 'Tipp: az összérték 0, nincs nyerő lépés.';
+      b.update();
+    };
+    const bx = narrow ? [-0.2, 2.75, 4.55, 7.25] : [-0.2, 1.75, 3.05, 4.6];
+    const mk = (x, label, fn) => { const e = b.create('button', [x, 0.7, label, fn], {fixed: true, fontSize: fb}); e.rendNodeButton.className = 'btn'; return e; };
+    mk(bx[0], 'Új játék', reset);
+    mk(bx[1], 'Tipp', tip);
+    mk(bx[2], '1 bábu', () => { two = false; b.update(); });
+    mk(bx[3], '2 bábu', () => { two = true; b.update(); });
+    b.on('down', (e) => {
+      if (e.target && e.target.closest && e.target.closest('button')) return;
+      if (over || busy) return;
+      const c = b.getUsrCoordsOfMouse(e), x = c[0], y = c[1];
+      let i = -1;
+      for (let k = 0; k < 3; k++) if (Math.abs(y - RY[k]) < 0.45) i = k;
+      if (i < 0) return;
+      const j = Math.round((x - X0) / DX);
+      if (j < 0 || j >= rows[i].length || !rows[i][j] || Math.abs(x - (X0 + j * DX)) > 0.42) return;
+      let m;
+      if (!two) m = {i: i, js: [j]};
+      else if (j + 1 < rows[i].length && rows[i][j + 1]) m = {i: i, js: [j, j + 1]};
+      else if (j > 0 && rows[i][j - 1]) m = {i: i, js: [j - 1, j]};
+      else { msg2 = 'Ennek a bábunak nincs álló szomszédja – válts egybábus módra!'; b.update(); return; }
+      setM(m, false); hint = null;
+      if (left() === 0) { finish(true); b.update(); return; }
+      msg = 'Ledöntötted ' + desc(m) + '.'; msg2 = 'A gép gondolkodik…';
+      busy = true; b.update();
+      timer = setTimeout(machine, 700);
+    });
+    start([2, 5, 9]);
+    msg = 'Te jössz: ez a (2; 5; 9) állás.'; msg2 = 'Aki az utolsó bábut ledönti, nyer.';
+    b.update();
+  </script>
+  <figcaption>Kayles három sorral a gép ellen. Jobb oldalt minden sor értéke: a sor darabjainak $K$-értékei és ezek nim-összege; alul az összérték. Ha a lépésed után az összérték $0$ (P), a gép nem tud jól válaszolni.</figcaption>
+</figure>
+
+<p>Hasonló, szétvágó játékok:</p>
+<ul>
+  <li><strong>Grundy játéka:</strong> egy lépésben egy kupacot két <em>különböző</em> méretű, nem üres kupacra kell szétosztani; aki nem tud lépni, veszít. (Az $1$ és $2$ korongos kupac nem osztható így szét.)</li>
+  <li><strong>Lasker-Nim:</strong> egy lépésben egy kupacból tetszőleges számú korongot lehet elvenni, <em>vagy</em> egy kupacot két nem üres kupacra lehet osztani.</li>
+  <li><strong>Dominó a szalagon (Dawson-féle Kayles):</strong> egy $1 \times n$-es szalagra felváltva tesznek egy-egy dominót két szomszédos üres mezőre. Ez Kayles, amelyben csak két szomszédos bábut szabad ledönteni.</li>
+</ul>
+<p>Mindegyikre a feladatok között visszatérünk.</p>
+
+<div class="box history">
+  <p>A tételt egymástól függetlenül <strong>Roland Sprague</strong> (1935–36) és <strong>Patrick Michael Grundy</strong> (1939) bizonyította; a Nim teljes megoldását <strong>Charles Bouton</strong> már 1901-ben közölte. A Kayles-t <strong>Henry Dudeney</strong> és <strong>Sam Loyd</strong> rejtvényei tették ismertté a 20. század elején; a nevét egy régi angol kuglijátékról kapta. A rendszeres elmélet és a számítógépes táblázatok <strong>Richard Guy</strong> és <strong>Cedric Smith</strong> 1956-os cikkével indultak; a téma klasszikus összefoglalása Berlekamp, Conway és Guy <em>Winning Ways</em> című könyve (1982).</p>
+</div>
+
+<details class="more"><summary>Kitekintés: nyolcas játékok és a nagy periódusok</summary>
+  <p>A Kayles és társai a <em>nyolcas</em> (oktális) játékok családjába tartoznak: egy lépésben egy kupacból valahány korongot elveszünk, és a maradékot a szabály szerint $0$, $1$ vagy $2$ kupacban hagyjuk. Ezekre Guy és Smith periodicitási tétele a mi kritériumunk általánosítása: ha egy lépésben legfeljebb $t$ korong vehető el, és $g(n + p) = g(n)$ minden $n_0 \le n \lt 2n_0 + p + t$ esetén, akkor $g(n + p) = g(n)$ minden $n \ge n_0$-ra (bizonyítás nélkül). Így véges számolással igazolható, hogy a Kayles Grundy-sorozata $n \ge 71$-től $12$-es periódusú (a legnagyobb érték $8$), a dominós szalagé $n \ge 53$-tól $34$-es periódusú. Grundy játékáról viszont máig nem tudjuk, periodikus-e: több milliárd tagig kiszámolták, de periódust nem találtak.</p>
+  <p>A fordított (misère) szabályú összegekre a Sprague–Grundy-elmélet nem érvényes: a fordított Nim P-pozícióit az előző lecke feladata még leírta, de már egyszerű fordított összegek elemzése is sokkal nehezebb.</p>
+</details>
+
+<h2>Gyakori hibák</h2>
+<div class="box warn">
+  <ul>
+    <li><strong>Összeadás vagy mex a nim-összeg helyett.</strong> Az összeg Grundy-száma $g(G) \oplus g(H)$, nem $g(G) + g(H)$, és nem is $\operatorname{mex}\{g(G), g(H)\}$. Szétvágó lépésnél is a darabok értékeinek nim-összege kerül a mexbe.</li>
+    <li><strong>Hiányzó $0$ vagy üres halmaz.</strong> $\operatorname{mex}\{1, 2\} = 0$ és $\operatorname{mex} \emptyset = 0$. A végállás értéke $0$, nem „nincs értéke”.</li>
+    <li><strong>Nem független komponensek.</strong> A tétel csak akkor alkalmazható, ha minden lépés pontosan egy komponenst változtat, és egy komponens lépései nem függnek a többitől. A vezérjáték (átlós lépés) vagy egy „vegyél el ugyanannyit két kupacból” szabály <em>nem</em> összeg.</li>
+    <li><strong>Pártos vagy fordított szabályú játék.</strong> Ha a két játékos lépéslehetőségei különböznek (saját bábuk), vagy az veszít, aki utoljára lép, a Grundy-szám nem írja le az összeget.</li>
+    <li><strong>„Látszó” periódus.</strong> Néhány ismétlődés nem bizonyít periodicitást (lásd az $S = \{2, 4, 7\}$ példát). A kritérium szerint $k = \max S$ egymás utáni egyezés kell (bármely $n_0$-tól kezdve); kevesebb egyezés nem elég.</li>
+    <li><strong>A nyerő lépések hiányos számolása.</strong> Egy komponensben „növelő” lépés is lehet nyerő; a nyerő lépések azok, amelyek $g_i \oplus s$ értékű pozícióba visznek – ezeket a komponens <em>összes</em> lépése közül kell kiválogatni.</li>
+  </ul>
+</div>
+
+<h2>Feladatok</h2>
+
+<div class="exercise" data-difficulty="1">
+  <p>Az $S = \{1, 3, 4\}$ elvevős játékban (egy kupacból $1$, $3$ vagy $4$ korong vehető el) mennyi a $2026$ korongos kupac Grundy-száma? Bizonyítsd is be!</p>
+  <div class="check" data-answer="1" data-label="$g(2026) =$"></div>
+  <details class="hint"><p>Számold ki $g(0), \dots, g(10)$ értékét, és használd a periodicitási kritériumot $k = 4$-gyel!</p></details>
+  <details class="solution">
+    <p>Az $n$ korongos kupac követői $n - 1$, $n - 3$, $n - 4$ (amelyik nemnegatív), így $g(n) = \operatorname{mex}\{g(n-1), g(n-3), g(n-4)\}$:</p>
+    <table class="compact">
+      <tr><th>$n$</th><th>követők értékei</th><th>$g(n)$</th></tr>
+      <tr><td>$0$</td><td>–</td><td>$0$</td></tr>
+      <tr><td>$1$</td><td>$0$</td><td>$1$</td></tr>
+      <tr><td>$2$</td><td>$1$</td><td>$0$</td></tr>
+      <tr><td>$3$</td><td>$0, 0$</td><td>$1$</td></tr>
+      <tr><td>$4$</td><td>$1, 1, 0$</td><td>$2$</td></tr>
+      <tr><td>$5$</td><td>$2, 0, 1$</td><td>$3$</td></tr>
+      <tr><td>$6$</td><td>$3, 1, 0$</td><td>$2$</td></tr>
+      <tr><td>$7$</td><td>$2, 2, 1$</td><td>$0$</td></tr>
+      <tr><td>$8$</td><td>$0, 3, 2$</td><td>$1$</td></tr>
+      <tr><td>$9$</td><td>$1, 2, 3$</td><td>$0$</td></tr>
+      <tr><td>$10$</td><td>$0, 0, 2$</td><td>$1$</td></tr>
+    </table>
+    <p>Tehát $g(n + 7) = g(n)$ az $n = 0, 1, 2, 3$ helyeken ($0, 1, 0, 1$ és $0, 1, 0, 1$). Mivel $k = \max S = 4$, a periodicitási kritérium ($n_0 = 0$, $p = 7$) szerint $g(n + 7) = g(n)$ minden $n \ge 0$-ra; a periódus $0, 1, 0, 1, 2, 3, 2$. Mivel $2026 = 7 \cdot 289 + 3$, $g(2026) = g(3) = 1$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="1">
+  <p>Három külön $8 \times 8$-as táblán egy-egy bábu áll, a $(3;\,5)$, a $(6;\,2)$ és a $(7;\,7)$ mezőn (a bal alsó mező $(0;\,0)$). Egy lépésben valamelyik bábut balra <em>vagy</em> lefelé lehet mozgatni tetszőleges, legalább $1$ mezővel; aki nem tud lépni, veszít. Hány nyerő első lépés van?</p>
+  <div class="check" data-answer="5"></div>
+  <details class="hint"><p>Egy bábu játéka két Nim-kupac összege. Ne feledd: egy komponensben a cél érték nagyobb is lehet a mostaninál!</p></details>
+  <details class="solution">
+    <p>Az $(x;\,y)$ mezőn álló bábu játéka ${*}x + {*}y$, értéke $x \oplus y$. Az értékek: $3 \oplus 5 = 6$, $6 \oplus 2 = 4$, $7 \oplus 7 = 0$, az összérték $s = 6 \oplus 4 \oplus 0 = 2$. Egy lépés akkor nyerő, ha a mozgatott bábu új értéke $g_i \oplus 2$ lesz.</p>
+    <ul>
+      <li>Első bábu, cél $6 \oplus 2 = 4$: balra $(x';\,5)$, $x' \oplus 5 = 4 \Rightarrow x' = 1$ ✓; lefelé $(3;\,y')$, $3 \oplus y' = 4 \Rightarrow y' = 7$, de $7 \gt 5$ ✗. Egy lépés.</li>
+      <li>Második bábu, cél $4 \oplus 2 = 6$: $x' = 6 \oplus 2 = 4 \lt 6$ ✓; $y' = 6 \oplus 6 = 0 \lt 2$ ✓. Két lépés.</li>
+      <li>Harmadik bábu, cél $0 \oplus 2 = 2$ (nagyobb a mostani $0$-nál!): $x' = 2 \oplus 7 = 5 \lt 7$ ✓; $y' = 7 \oplus 2 = 5 \lt 7$ ✓. Két lépés.</li>
+    </ul>
+    <p>Összesen $5$ nyerő lépés van: $(3;\,5) \to (1;\,5)$, $(6;\,2) \to (4;\,2)$, $(6;\,2) \to (6;\,0)$, $(7;\,7) \to (5;\,7)$, $(7;\,7) \to (7;\,5)$. (A harmadik bábu P-pozícióban állt, mégis ott is van nyerő lépés: az összegben a P-komponensből is ki lehet lépni, ha ez az egész nim-összegét nullázza.)</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="1">
+  <p>Néhány kupac korong van az asztalon. Egy lépésben egy legalább $2$ korongos kupacot két nem üres kupacra kell szétosztani (tetszőleges arányban); aki nem tud lépni, veszít. Mely kezdőállások P-pozíciók? Jelöld meg az összeset!</p>
+  <ul class="mc">
+    <li data-correct>$(3;\,5;\,7)$</li>
+    <li data-correct>$(2;\,4)$</li>
+    <li>$(2;\,3;\,4;\,6)$</li>
+    <li>$(1;\,2;\,3)$</li>
+  </ul>
+  <details class="solution">
+    <p><strong>Grundy-számok.</strong> Állítás: $g(n) = 0$, ha $n$ páratlan, és $g(n) = 1$, ha $n$ páros ($n \ge 1$). Indukció: $g(1) = 0$ (végállás). Páratlan $n$-et csak egy páros és egy páratlan részre lehet bontani, a darabok értéke $1 \oplus 0 = 1$, ezért $g(n) = \operatorname{mex}\{1\} = 0$. Páros $n \ge 2$-t két páratlan ($0 \oplus 0$) vagy két páros ($1 \oplus 1$) részre lehet bontani, mindig $0$ értékkel, ezért $g(n) = \operatorname{mex}\{0\} = 1$.</p>
+    <p><strong>Következmény.</strong> Egy állás pontosan akkor P, ha páros sok páros kupac van benne: $(3;\,5;\,7)$: $0$ db – P; $(2;\,4)$: $2$ db – P; $(2;\,3;\,4;\,6)$: $3$ db – N; $(1;\,2;\,3)$: $1$ db – N.</p>
+    <p><strong>Másik út.</strong> Minden lépés eggyel növeli a kupacok számát, és a játék akkor ér véget, amikor minden kupac $1$ korongos. A lépések száma tehát mindig $\sum (a_i - 1)$, a stratégiától függetlenül – a kezdő pontosan akkor nyer, ha ez páratlan. (Ez a klasszikus csokoládétörés-feladat elve: egy $m \times n$-es tábla szétszedése mindig $mn - 1$ törésből áll.) A két módszer ugyanazt adja, mert $\sum(a_i - 1)$ paritása a páros $a_i$-k számának paritása.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="1">
+  <p>Melyik állítás igaz? Jelöld meg az összes helyeset!</p>
+  <ul class="mc">
+    <li data-correct>Ha $G$ tetszőleges véges pártatlan játék, akkor $G + G$ P-pozíció.</li>
+    <li>A vezérjáték (balra, lefelé vagy átlósan balra lefelé) az $(x;\,y)$ mezőről a ${*}x + {*}y$ összeg, tehát a P-pozíciói az $x = y$ mezők.</li>
+    <li data-correct>Ha $g(G) = 3$ és $g(H) = 5$, akkor $G + H + {*}6$ P-pozíció.</li>
+    <li>Ha $G$ és $H$ is N-pozíció, akkor $G + H$ P-pozíció.</li>
+    <li>A fordított Nimben (aki az utolsó korongot elveszi, veszít) egy állás pontosan akkor P, ha a kupacok nim-összege $0$.</li>
+  </ul>
+  <details class="solution">
+    <p>(1) Igaz: $g(G + G) = g(G) \oplus g(G) = 0$. (Közvetlenül: a második játékos a másik példányban ugyanazt lépi – tükröz.)</p>
+    <p>(2) Hamis: az átlós lépés mindkét koordinátát csökkenti, tehát nem egy komponensben történik – ez nem összeg. Valóban: az $(1;\,1)$ mezőről átlósan a sarokba lehet lépni, tehát N-pozíció, és az $(1;\,2)$ P-pozíció (az előző lecke szerint).</p>
+    <p>(3) Igaz: $3 \oplus 5 \oplus 6 = 011_2 \oplus 101_2 \oplus 110_2 = 0$.</p>
+    <p>(4) Hamis: ${*}1 + {*}2$ két N-pozíció összege, és N-pozíció.</p>
+    <p>(5) Hamis: az elmélet normál szabályra szól. A fordított Nimben például az $(1;\,1)$ állás nim-összege $0$, mégis N-pozíció (egy korongot elvéve az ellenfél kénytelen az utolsót elvenni); az $(1;\,1;\,1)$ nim-összege $1$, mégis P-pozíció.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Az $S = \{2, 4, 7\}$ elvevős játékot három kupaccal játsszák: $7$, $100$ és $2026$ koronggal. Hány nyerő első lépés van?</p>
+  <div class="check" data-answer="3"></div>
+  <details class="hint"><p>Használd a kidolgozott példa eredményét: $n \ge 8$ esetén $g(n)$ csak $n$ hármas maradékától függ. A $7$ kivétel!</p></details>
+  <details class="solution">
+    <p>A kidolgozott példa szerint $g(7) = 3$, és $n \ge 8$ esetén $g(n) = 0, 2, 1$ aszerint, hogy $n$ hármas maradéka $0$, $1$ vagy $2$. Mivel $100 = 3 \cdot 33 + 1$ és $2026 = 3 \cdot 675 + 1$, $g(100) = g(2026) = 2$. Az összérték $s = 3 \oplus 2 \oplus 2 = 3$.</p>
+    <ul>
+      <li>A $7$-es kupac, cél $3 \oplus 3 = 0$: a követők $5$, $3$, $0$, értékük $2$, $1$, $0$. Az egész kupac elvétele ($7 \to 0$) nyerő. ✓</li>
+      <li>A $100$-as kupac, cél $2 \oplus 3 = 1$: a követők $98$, $96$, $93$, értékük $1$, $0$, $0$. A $100 \to 98$ lépés nyerő. ✓</li>
+      <li>A $2026$-os kupac, cél $1$: a követők $2024$, $2022$, $2019$, értékük $1$, $0$, $0$. A $2026 \to 2024$ nyerő. ✓</li>
+    </ul>
+    <p>Összesen $3$ nyerő lépés van. (Ellenőrzés az elsőre: $0 \oplus 2 \oplus 2 = 0$.)</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="Grundy játéka">
+  <p>Grundy játékában egy lépésben egy kupacot két különböző méretű, nem üres kupacra kell szétosztani; aki nem tud lépni, veszít. (a) Számold ki a $g(1), \dots, g(10)$ értékeket! (b) Az asztalon egy $8$ és egy $10$ korongos kupac van. Hány nyerő első lépés van?</p>
+  <div class="check" data-answer="2" data-label="(b):"></div>
+  <details class="solution">
+    <p><strong>(a)</strong> $g(1) = g(2) = 0$ (az $1$ és a $2$ nem bontható két különböző részre). Az $n$ kupac követői az $(a;\,n-a)$ párok, $1 \le a \lt n/2$, értékük $g(a) \oplus g(n-a)$:</p>
+    <ul>
+      <li>$n = 3$: $(1;\,2) \mapsto 0$, így $g(3) = 1$. $n = 4$: $(1;\,3) \mapsto 1$, így $g(4) = 0$.</li>
+      <li>$n = 5$: $(1;\,4) \mapsto 0$, $(2;\,3) \mapsto 1$, így $g(5) = 2$. $n = 6$: $(1;\,5) \mapsto 2$, $(2;\,4) \mapsto 0$, így $g(6) = 1$.</li>
+      <li>$n = 7$: $(1;\,6) \mapsto 1$, $(2;\,5) \mapsto 2$, $(3;\,4) \mapsto 1$, így $g(7) = 0$.</li>
+      <li>$n = 8$: $(1;\,7) \mapsto 0$, $(2;\,6) \mapsto 1$, $(3;\,5) \mapsto 1 \oplus 2 = 3$, így $g(8) = 2$.</li>
+      <li>$n = 9$: $(1;\,8) \mapsto 2$, $(2;\,7) \mapsto 0$, $(3;\,6) \mapsto 0$, $(4;\,5) \mapsto 2$, így $g(9) = 1$.</li>
+      <li>$n = 10$: $(1;\,9) \mapsto 1$, $(2;\,8) \mapsto 2$, $(3;\,7) \mapsto 1$, $(4;\,6) \mapsto 1$, így $g(10) = 0$.</li>
+    </ul>
+    <p>Tehát $g(1), \dots, g(10)$: $0, 0, 1, 0, 2, 1, 0, 2, 1, 0$.</p>
+    <p><strong>(b)</strong> $s = g(8) \oplus g(10) = 2 \oplus 0 = 2$. A $8$-as kupacban a cél $2 \oplus 2 = 0$: a követők értékei $0, 1, 3$, a $0$-t az $1 + 7$ szétosztás adja. ✓ A $10$-es kupacban a cél $0 \oplus 2 = 2$ – nagyobb a mostaninál –, és a $2 + 8$ szétosztás éppen $2$ értékű. ✓ (Utána $(8;\,2;\,8)$ marad: $2 \oplus 0 \oplus 2 = 0$.) Más szétosztás nem ad megfelelő értéket, tehát $2$ nyerő lépés van.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="bizonyítás">
+  <p>Egy lépésben egy $n$ korongos kupacból legalább $1$, de legfeljebb $n/2$ korongot lehet elvenni (az $1$ korongos kupacból tehát semmit). (a) Bizonyítsd be, hogy $g(2m) = m$ és $g(2m+1) = g(m)$ minden $m \ge 0$-ra! (b) Mely $n$-ekre P-pozíció egyetlen $n$ korongos kupac? (c) Három kupac van: $10$, $13$ és $23$ koronggal. Hány nyerő első lépés van?</p>
+  <div class="check" data-answer="3" data-label="(c):"></div>
+  <details class="hint"><p>Az $n$ korongos kupacból a legkisebb elérhető méret $n = 2m$ esetén $m$, $n = 2m+1$ esetén $m+1$; a legnagyobb $n-1$. Bizonyítsd a következő segédállítással együtt: minden $m \ge 1$-re a $g(m), g(m+1), \dots, g(2m-1)$ értékek a $0, 1, \dots, m-1$ számok valamilyen sorrendben.</p></details>
+  <details class="solution">
+    <p><strong>(a)</strong> Az $n$ kupacból $d$ korongot elvéve ($1 \le d \le n/2$) $n - d$ marad, és $n/2 \le n - d \le n - 1$. A követők tehát $n = 2m$-re pontosan az $m \le j \le 2m - 1$ méretek, $n = 2m + 1$-re pedig az $m + 1 \le j \le 2m$ méretek (hiszen ekkor $j \ge m + \tfrac12$).</p>
+    <p>Indukcióval bizonyítjuk $m$ szerint a következő állítást: $g(2m) = m$, $g(2m+1) = g(m)$, és ($m \ge 1$-re) a $g(m), \dots, g(2m-1)$ értékek a $0, \dots, m-1$ számok egy sorrendje. $m = 0$: $g(0) = 0$ és $g(1) = 0 = g(0)$ (végállások). $m = 1$: $g(1) = 0$, vagyis $g(1)$ a $\{0\}$ halmaz egy sorrendje; $g(2) = \operatorname{mex}\{g(1)\} = 1$, $g(3) = \operatorname{mex}\{g(2)\} = 0 = g(1)$.</p>
+    <p>Legyen $m \ge 1$, és tegyük fel az állítást $m$-re. Az $m+1, \dots, 2m+1$ helyeken felvett értékek az $m, \dots, 2m-1$ helyeken felvett értékekből úgy kaphatók, hogy elhagyjuk $g(m)$-et, és hozzávesszük $g(2m) = m$-et és $g(2m+1) = g(m)$-et. Az eredmény a $0, \dots, m-1$ és az $m$, azaz a $0, \dots, m$ számok egy sorrendje: ez a segédállítás $m+1$-re. Ebből:</p>
+    <ul>
+      <li>$g(2m+2) = \operatorname{mex}\{g(j) : m+1 \le j \le 2m+1\} = \operatorname{mex}\{0, \dots, m\} = m + 1$;</li>
+      <li>$g(2m+3) = \operatorname{mex}\{g(j) : m+2 \le j \le 2m+2\}$; ez a halmaz a $0, \dots, m$ számokból $g(m+1)$ elhagyásával és $m+1$ hozzávételével áll, így a mexe $g(m+1)$.</li>
+    </ul>
+    <p>Ez éppen az állítás $m+1$-re.</p>
+    <p><strong>(b)</strong> $g(n) = 0$ pontosan akkor, ha $n = 0$, vagy $n$ páratlan és $g\bigl((n-1)/2\bigr) = 0$. Ebből indukcióval: a P-pozíciók az $n = 2^j - 1$ számok ($0, 1, 3, 7, 15, \dots$), azaz amelyek kettes számrendszerben csupa $1$-esből állnak.</p>
+    <p><strong>(c)</strong> $g(10) = 5$, $g(13) = g(6) = 3$, $g(23) = g(11) = g(5) = g(2) = 1$, az összérték $s = 5 \oplus 3 \oplus 1 = 7$. A célértékek: $5 \oplus 7 = 2$, $3 \oplus 7 = 4$, $1 \oplus 7 = 6$.</p>
+    <ul>
+      <li>$10$-ből az $5, \dots, 9$ méretek érhetők el, értékük $g(5), \dots, g(9) = 1, 3, 0, 4, 2$: a $2$ értéket a $9$ adja ($1$ korongot veszünk el). ✓</li>
+      <li>$13$-ból a $7, \dots, 12$ méretek: értékük $0, 4, 2, 5, 1, 6$; a $4$ értéket a $8$ adja ($5$ korongot veszünk el). ✓</li>
+      <li>$23$-ból a $12, \dots, 22$ méretek: a páros $2j$ értéke $j$, így a $6$ értéket a $12$ adja; a páratlanok értéke $g(6), \dots, g(10) = 3, 0, 4, 2, 5$, köztük nincs $6$. A $23 \to 12$ lépés ($11$ korong) nyerő. ✓</li>
+    </ul>
+    <p>Összesen $3$ nyerő lépés van.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="Lasker-Nim">
+  <p>A Lasker-Nimben egy lépésben egy kupacból tetszőleges (pozitív) számú korongot lehet elvenni, <em>vagy</em> egy legalább $2$ korongos kupacot két nem üres kupacra lehet szétosztani. (a) Bizonyítsd be, hogy minden $k \ge 0$-ra
+  $$\begin{aligned} g(4k+1) &= 4k+1, & g(4k+2) &= 4k+2, \\ g(4k+3) &= 4k+4, & g(4k+4) &= 4k+3. \end{aligned}$$
+  (b) Hány nyerő első lépés van a $(3;\,4;\,5)$ állásból?</p>
+  <div class="check" data-answer="1" data-label="(b):"></div>
+  <details class="hint"><p>A nim-összeg utolsó két jegye a tagok utolsó két jegyéből számolható: $(x \oplus y)$ $4$-es maradéka a két $4$-es maradék nim-összege. Nézd meg, milyen $4$-es maradékú értéket adhat egy szétosztás!</p></details>
+  <details class="solution">
+    <p><strong>(a)</strong> Erős indukció $n$ szerint; $g(0) = 0$. Az állítás szerint $g$ minden $\{4j+1, \dots, 4j+4\}$ blokkot önmagára képez (a blokk két felső elemét felcseréli), és egy $r$ maradékú szám képének $4$-es maradéka $f(r)$, ahol $f(1) = 1$, $f(2) = 2$, $f(3) = 0$, $f(0) = 3$. Mivel a nim-összeg utolsó két jegye csak a tagok utolsó két jegyétől függ, egy $a + b = n$ szétosztás értékének $4$-es maradéka $f(r_a) \oplus f(r_b)$, ahol $r_a$, illetve $r_b$ az $a$, illetve a $b$ szám $4$-es maradéka. A lehetséges maradékpárokat végignézve:</p>
+    <table class="compact">
+      <tr><th>$n$ 4-es maradéka</th><th>$(r_a;\,r_b)$</th><th>$f(r_a) \oplus f(r_b)$</th></tr>
+      <tr><td>$1$</td><td>$(0;\,1)$, $(2;\,3)$</td><td>$2$, $2$</td></tr>
+      <tr><td>$2$</td><td>$(1;\,1)$, $(0;\,2)$, $(3;\,3)$</td><td>$0$, $1$, $0$</td></tr>
+      <tr><td>$3$</td><td>$(1;\,2)$, $(0;\,3)$</td><td>$3$, $3$</td></tr>
+      <tr><td>$0$</td><td>$(1;\,3)$, $(2;\,2)$, $(0;\,0)$</td><td>$1$, $0$, $0$</td></tr>
+    </table>
+    <p>Tehát egy szétosztás értékének $4$-es maradéka: ha $n$ maradéka $1$, akkor $2$; ha $n$ maradéka $2$ vagy $0$, akkor $0$ vagy $1$; ha $n$ maradéka $3$, akkor $3$.</p>
+    <p>Legyen most $n = 4k + r$, és tegyük fel az állítást a kisebb számokra. Az elvételek a $g(0), \dots, g(n-1)$ értékeket adják.</p>
+    <ul>
+      <li>$r = 1$: az elvételek értékei $\{0, \dots, 4k\}$ (teljes blokkok). A szétosztások értékének maradéka $2$, tehát egyik sem $4k+1$. $g(n) = 4k + 1$.</li>
+      <li>$r = 2$: az elvételek $\{0, \dots, 4k+1\}$; a szétosztások maradéka $0$ vagy $1$, így egyik sem $4k + 2$. $g(n) = 4k+2$.</li>
+      <li>$r = 3$: az elvételek $\{0, \dots, 4k+2\}$; az $(1;\,4k+2)$ szétosztás értéke $1 \oplus (4k+2) = 4k+3$; a $0$ maradékú $4k+4$ értéket semmi sem adja (a szétosztások maradéka $3$). $g(n) = 4k+4$.</li>
+      <li>$r = 0$, $n = 4k+4$: az elvételek $\{0, \dots, 4k+2\} \cup \{4k+4\}$ (hiszen $g(4k+3) = 4k+4$); a $3$ maradékú $4k+3$ értéket egyik szétosztás sem adja (maradékuk $0$ vagy $1$). $g(n) = 4k+3$.</li>
+    </ul>
+    <p><strong>(b)</strong> $g(3) = 4$, $g(4) = 3$, $g(5) = 5$, $s = 4 \oplus 3 \oplus 5 = 2$. A célértékek: a $3$-as kupacra $6$, a $4$-esre $1$, az $5$-ösre $7$. A $3$-as kupac követőinek értékei: $0, 1, 2$ (elvétel) és $1 \oplus 2 = 3$ (szétosztás) – nincs $6$. A $4$-es kupacé: $0, 1, 2, 4$ és $1 \oplus 4 = 5$, $2 \oplus 2 = 0$ – az $1$ értéket a $4 \to 1$ elvétel adja. ✓ Az $5$-ösé: $0, 1, 2, 4, 3$ és $1 \oplus 3 = 2$, $2 \oplus 4 = 6$ – nincs $7$. Egyetlen nyerő lépés van: a $4$-es kupacból $3$ korongot elvenni.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="bizonyítás">
+  <p>Egy lépésben egy $n$ korongos kupacból $n$-nek egy $n$-nél kisebb pozitív osztójával egyenlő számú korongot lehet elvenni (az $1$ korongos kupacból tehát semmit). (a) Bizonyítsd be, hogy $n \ge 1$ esetén $g(n) = a$, ahol $2^a$ a $2$ legnagyobb $n$-et osztó hatványa! (b) Három kupac van: $12$, $20$ és $40$ koronggal. Hány nyerő első lépés van?</p>
+  <div class="check" data-answer="6" data-label="(b):"></div>
+  <details class="hint"><p>Írd fel $n = 2^a m$ alakban ($m$ páratlan). Ha $d \mid n$ és $d = 2^b c$ ($c$ páratlan), akkor $b \le a$. Mit mondhatsz $n - d$-ről $b \lt a$, illetve $b = a$ esetén?</p></details>
+  <details class="solution">
+    <p><strong>(a)</strong> Jelölje $\nu(n)$ azt az $a$-t, amelyre $2^a \mid n$, de $2^{a+1} \nmid n$. Erős indukcióval bizonyítunk; $g(1) = 0 = \nu(1)$, mert $1$-ből nincs lépés. Legyen $n = 2^a m \ge 2$, $m$ páratlan, és $d \lt n$ egy osztója, $d = 2^b c$, $c$ páratlan. Mivel $d \mid n$, $b \le a$ és $c \mid m$.</p>
+    <ul>
+      <li>Ha $b \lt a$: $n - d = 2^b(2^{a-b}m - c)$, és a zárójelben páros mínusz páratlan, azaz páratlan szám áll, így $\nu(n - d) = b$.</li>
+      <li>Ha $b = a$: $n - d = 2^a(m - c)$, ahol $m - c$ két páratlan szám különbsége, páros és pozitív (mert $d \lt n$), így $\nu(n - d) \gt a$.</li>
+    </ul>
+    <p>Az indukciós feltevés szerint a követők értéke $\nu(n - d)$, tehát egyik sem $a$. Másrészt minden $0 \le b \lt a$ értékre a $d = 2^b$ osztó ($2^b \lt 2^a \le n$) éppen $b$ értékű követőt ad. Így $g(n) = \operatorname{mex}\bigl(\{0, \dots, a-1\} \cup B\bigr) = a$, ahol $B$ csupa $a$-nál nagyobb számból áll.</p>
+    <p><strong>(b)</strong> $g(12) = 2$, $g(20) = 2$, $g(40) = 3$, $s = 2 \oplus 2 \oplus 3 = 3$. A célértékek: $12$-re és $20$-ra $2 \oplus 3 = 1$, $40$-re $3 \oplus 3 = 0$. Az (a) bizonyítása szerint a $d = 2^b c$ osztó elvétele $b \lt a$ esetén $b$ értékű, $b = a$ esetén $a$-nál nagyobb értékű pozíciót ad.</p>
+    <ul>
+      <li>$12 = 4 \cdot 3$, cél $1$: a $b = 1$ osztók, $d = 2$ és $d = 6$ ✓ – két lépés ($12 \to 10$, $12 \to 6$).</li>
+      <li>$20 = 4 \cdot 5$, cél $1$: $d = 2$ és $d = 10$ ✓ – két lépés.</li>
+      <li>$40 = 8 \cdot 5$, cél $0$: a páratlan osztók, $d = 1$ és $d = 5$ ✓ – két lépés ($40 \to 39$, $40 \to 35$).</li>
+    </ul>
+    <p>A $b = a$ osztók itt nem jók, mert $a$-nál nagyobb értéket adnak, a célérték pedig minden kupacnál kisebb $a$-nál. Összesen $6$ nyerő lépés van.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="Dawson-féle Kayles">
+  <p>Három papírszalag van: $1 \times 5$-ös, $1 \times 8$-as és $1 \times 12$-es. Két játékos felváltva helyez el egy-egy dominót valamelyik szalag két szomszédos üres mezőjére; aki nem tud lépni, veszít. Ki nyer, és hány nyerő első lépés van?</p>
+  <div class="check" data-answer="2" data-label="nyerő lépések:"></div>
+  <details class="hint"><p>Egy $n$ hosszú üres szakaszra tett dominó egy $a$ és egy $n - 2 - a$ hosszú szakaszt hagy. Számold ki $D(0), \dots, D(12)$ értékét!</p></details>
+  <details class="solution">
+    <p>Egy dominó egy üres szakaszt két üres szakaszra bont, a játék tehát az üres szakaszok összege. Ha $D(n)$ az $n$ hosszú szakasz értéke,
+    $$D(n) = \operatorname{mex}\{ D(a) \oplus D(n-2-a) \},$$
+    ahol $0 \le a \le n - 2$. $D(0) = D(1) = 0$. A szimmetria miatt elég az $a \le n - 2 - a$ felbontásokat nézni; a táblázatban az $a = 0, 1, 2, \dots$ sorrendben szerepelnek a $D(a) \oplus D(n-2-a)$ értékek:</p>
+    <table class="compact">
+      <tr><th>$n$</th><th>követők értékei</th><th>$D(n)$</th></tr>
+      <tr><td>$2$</td><td>$0$</td><td>$1$</td></tr>
+      <tr><td>$3$</td><td>$0$</td><td>$1$</td></tr>
+      <tr><td>$4$</td><td>$1, 0$</td><td>$2$</td></tr>
+      <tr><td>$5$</td><td>$1, 1$</td><td>$0$</td></tr>
+      <tr><td>$6$</td><td>$2, 1, 0$</td><td>$3$</td></tr>
+      <tr><td>$7$</td><td>$0, 2, 0$</td><td>$1$</td></tr>
+      <tr><td>$8$</td><td>$3, 0, 3, 0$</td><td>$1$</td></tr>
+      <tr><td>$9$</td><td>$1, 3, 1, 3$</td><td>$0$</td></tr>
+      <tr><td>$10$</td><td>$1, 1, 2, 1, 0$</td><td>$3$</td></tr>
+      <tr><td>$11$</td><td>$0, 1, 0, 2, 2$</td><td>$3$</td></tr>
+      <tr><td>$12$</td><td>$3, 0, 0, 0, 1, 0$</td><td>$2$</td></tr>
+    </table>
+    <p>Például $D(12)$-nél a $(4;\,6)$ felbontás értéke $D(4) \oplus D(6) = 2 \oplus 3 = 1$, a többié $3$ vagy $0$, így $D(12) = \operatorname{mex}\{0, 1, 3\} = 2$.</p>
+    <p>Az összérték $D(5) \oplus D(8) \oplus D(12) = 0 \oplus 1 \oplus 2 = 3 \ne 0$: <strong>a kezdő nyer</strong>. Célértékek: az $5$-ös szalagon $0 \oplus 3 = 3$ (a követők értékei $1, 1$ – nincs), a $8$-ason $1 \oplus 3 = 2$ (a követők értékei $3, 0, 3, 0$ – nincs), a $12$-esen $2 \oplus 3 = 1$: ezt csak a $(4;\,6)$ felbontás adja. A $12$-es szalagon a dominó tehát az $5.$–$6.$ vagy a $7.$–$8.$ mezőre kerülhet: <strong>két</strong> nyerő lépés van.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="Putnam 2006 A2">
+  <p>Egy kupacban $n$ kő van. Két játékos felváltva vesz el belőle köveket; egy lépésben az elvett kövek száma egy prímszámnál eggyel kisebb kell legyen (tehát $1, 2, 4, 6, 10, 12, \dots$). Aki az utolsó követ elveszi, nyer. Bizonyítsd be, hogy végtelen sok olyan $n$ van, amelyre a második játékosnak van nyerő stratégiája!</p>
+  <details class="hint"><p>Indirekt: ha csak véges sok P-pozíció volna, válassz egy olyan nagy $n$-et, amelyből egyik P-pozícióba sem lehet lépni. Mikor összetett szám $L! + j$?</p></details>
+  <details class="solution">
+    <p>Ez egy végtelen $S$-sel adott elvevős játék, $S = \{q - 1 : q \text{ prím}\}$. A második játékos pontosan a P-pozíciókban nyer; azt kell megmutatnunk, hogy végtelen sok P-pozíció van. Tegyük fel indirekt, hogy csak véges sok van: $0 = p_1 \lt p_2 \lt \dots \lt p_r$ (a $0$ végállás, tehát P).</p>
+    <p>Legyen $L = p_r + 2$ és $n = L! + p_r + 1$. Az $n$-ből a $p_i$ pozícióba akkor lehetne lépni, ha $n - p_i$ egy prímnél eggyel kisebb, vagyis ha $n - p_i + 1$ prím. De
+    $$n - p_i + 1 = L! + j, \qquad j = p_r + 2 - p_i,$$
+    ahol $2 \le j \le p_r + 2 = L$. Ekkor $j \mid L!$, így $j \mid L! + j$, és $L! + j \gt j \ge 2$: ez összetett szám. Tehát $n$-ből egyik $p_i$-be sem lehet lépni. Ugyanakkor $n \gt p_r$, így a feltevés szerint $n$ N-pozíció – de akkor kellene lépésnek lennie belőle egy P-pozícióba, azaz valamelyik $p_i$-be. Ellentmondás.</p>
+    <p>Tehát végtelen sok P-pozíció van, és ezekre az $n$-ekre a második játékos nyer. (Figyeld meg: a bizonyítás egyetlen P-pozíciót sem nevez meg – a véges $S$-re érvényes periodicitás itt nem áll rendelkezésre, helyette egy szélsőérték-típusú érv dolgozik.)</p>
+  </details>
+</div>
+
+<div class="box summary">
+  <ul>
+    <li><strong>Pártatlan játék:</strong> a lépéslehetőségek csak a pozíciótól függnek. <strong>Összeg:</strong> több játék egymás mellett, egy lépés pontosan egy komponensben. A komponensek N/P-osztálya kevés: P + P = P, P + N = N, de N + N bármi lehet.</li>
+    <li><strong>mex</strong>: a legkisebb hiányzó nemnegatív egész. <strong>Grundy-szám</strong>: $g(p) = \operatorname{mex}\{g(q) : p \to q\}$; a végállásoké $0$. Mex-tulajdonság: nincs $g(p)$ értékű követő, de minden kisebb értékű van. $p$ P-pozíció $\iff g(p) = 0$.</li>
+    <li><strong>Sprague–Grundy-tétel:</strong> $g(G_1 + \dots + G_k) = g(G_1) \oplus \dots \oplus g(G_k)$; bizonyítás a Nim-tétel mintájára, a magasságok összege szerinti indukcióval.</li>
+    <li><strong>A Nim univerzális:</strong> minden játék egyenértékű a ${*}g(G)$ kupaccal; $G \sim H \iff g(G) = g(H)$. Nyerő lépés: egy komponensben $g_i \oplus s$ értékű pozícióba lépni – ez növelő lépés is lehet.</li>
+    <li><strong>Elvevős játékok:</strong> véges $S$-re $g(n) \le \abs{S}$, és a Grundy-sorozat végül periodikus (skatulya-elv); a periodicitás igazolásához $k = \max S$ egymás utáni egyezés elég. Látszó periódus nem bizonyíték.</li>
+    <li><strong>Álcázott összeg:</strong> ha a játékban nincsenek kupacok, nézd meg, mely mennyiségeket változtat egy lépés (pl. érmék közötti hézagok); a lényegtelen részekben tett lépések visszafordítható növelések, a rejtett kupacok nim-összege dönt.</li>
+    <li><strong>Kupacokra bontás:</strong> ha egy lépés szétvág, a darabok értékeinek nim-összege kerül a mexbe (Kayles, Grundy játéka, Lasker-Nim, dominó a szalagon).</li>
+  </ul>
+</div>
+
+</main>
+</body>
+</html>

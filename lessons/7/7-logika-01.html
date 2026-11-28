@@ -1,0 +1,666 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Olimpiai feladatmegoldás: stratégia és bizonyításírás</title>
+<link rel="stylesheet" href="../../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../vendor/jsxgraph/jsxgraph.css">
+<link rel="stylesheet" href="../../assets/css/main.css">
+<script defer src="../../vendor/katex/katex.min.js"></script>
+<script defer src="../../vendor/katex/contrib/auto-render.min.js"></script>
+<script defer src="../../vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../../curriculum/curriculum.js"></script>
+<script defer src="../../assets/js/app.js"></script>
+</head>
+<body data-lesson="7-logika-01">
+<main class="lesson">
+
+<h1>Olimpiai feladatmegoldás: stratégia és bizonyításírás</h1>
+<p class="lead">Ez a záró lecke nem új tételt tanít, hanem azt, hogyan használd a meglévő eszköztáradat egy négy és fél órás olimpiai fordulón. Megnézzük, hogyan elemezz egy ismeretlen feladatot, hogyan készíts tervet, és hogyan írd le a megoldást úgy, hogy a javító minden pontot megadjon. Öt kidolgozott IMO- és olimpiai feladaton végigkövetjük a teljes folyamatot a kis esetektől a tisztázatig.</p>
+
+<h2>Miért érdekes?</h2>
+<p>A Nemzetközi Matematikai Diákolimpián (IMO) két egymást követő napon $4$ óra $30$ perc alatt három-három feladatot kell megoldani. Minden feladat $0$ és $7$ pont között ér, a dolgozatokat a pontozási útmutató alapján javítják. A pontozás kemény: a javító azt pontozza, ami <em>le van írva</em>, nem azt, amit a versenyző gondolt.</p>
+<p>Nézzünk egy jellemző esetet. Az IMO 2008/4. feladata (lásd lent) olyan függvényeket keres, amelyekre egy bizonyos egyenlet teljesül. Két jó helyettesítés után kiderül, hogy minden $t \gt 0$ számra $f(t) = t$ vagy $f(t) = \frac1t$. Sok versenyző itt megállt, és ezt írta: „tehát $f(x) = x$ vagy $f(x) = \frac1x$, és mindkettő megoldás”. A válasz helyes, a dolgozat mégsem ér teljes pontszámot. Elképzelhető ugyanis, hogy $f$ egyes helyeken az egyik, máshol a másik képlet szerint viselkedik, és ezt a lehetőséget külön ki kell zárni. Ez a lépés a feladat valódi nehézségének egy része.</p>
+<p>Az olimpiai siker tehát két dolgon múlik: meg kell találni a megoldást, és ellenőrizhető, hézagmentes formában le kell írni. Ebben a leckében mindkettőt rendszerezzük:</p>
+<ul>
+  <li>a <strong>feladatelemzést</strong> (kis esetek, sejtés, ellenpélda keresése) és a <strong>tervkészítést</strong> (visszafelé tervezés, részcélok) Pólya György kérdései mentén;</li>
+  <li>a <strong>témakör felismerését</strong> és a módszertárat, amelyet a 4–7. szint leckéi felépítettek;</li>
+  <li>a <strong>megoldás leírását</strong> (szerkezet, lemmák, esetek), az <strong>önellenőrzést</strong> és a <strong>hiánykeresést</strong>;</li>
+  <li>a versenyen alkalmazható <strong>időbeosztást</strong>, a <strong>pontozási szempontokat</strong> és egy <strong>felkészülési tervet</strong>.</li>
+</ul>
+
+<h2>Pólya kérdései olimpiai feladatokon</h2>
+<p>Pólya György (1887–1985) magyar matematikus 1945-ben megjelent <em>How to Solve It</em> című könyvében (magyarul: <em>A gondolkodás iskolája</em>) a feladatmegoldást négy szakaszra bontotta, és mindegyikhez kérdéseket adott, amelyeket a megoldó feltehet magának. A kérdések egyszerűek, mégis meglepően sokszor segítenek, mert irányt adnak a gondolkodásnak. Olimpiai feladatokra kissé kiegészítve:</p>
+
+<div class="box method" data-title="Pólya négy szakasza olimpiai szemmel">
+  <ol>
+    <li><strong>A feladat megértése.</strong> Mi a cél pontosan: bizonyítás, „határozd meg az összes…”, vagy „legfeljebb hány…”? Mik az adatok és a feltételek? Rajzolj pontos ábrát, írd fel a jelöléseket. <em>Olimpiai kiegészítés:</em> nézz meg kis eseteket, és kérdezd meg magadtól: melyik feltétel miért van ott? Ha egy feltételt elhagyunk, miért lesz hamis az állítás?</li>
+    <li><strong>Tervkészítés.</strong> Láttál már hasonló feladatot vagy ugyanilyen ismeretlenű feladatot? Tudsz-e egy speciális esetet, egy gyengébb vagy egy erősebb állítást bizonyítani? Mi lenne <em>elég</em> a célhoz? Felhasználtál-e minden adatot? <em>Olimpiai kiegészítés:</em> melyik témakör eszközei jöhetnek szóba (lásd a módszertárat)?</li>
+    <li><strong>A terv végrehajtása.</strong> Minden lépést ellenőrizz: biztosan igaz, és biztosan következik az előzőekből? <em>Olimpiai kiegészítés:</em> a kulcsállításokat külön lemmába emeld ki, az eseteket számozd.</li>
+    <li><strong>Visszatekintés.</strong> Ellenőrizhető-e az eredmény? Megkapható-e másképp is? Használtál-e minden feltételt? <em>Olimpiai kiegészítés:</em> keress hiányt a saját megoldásodban úgy, mintha egy szigorú javító olvasná.</li>
+  </ol>
+</div>
+
+<figure class="svg">
+  <svg viewBox="0 0 390 262" role="img" aria-label="Pólya négy szakasza körfolyamatként: megértés, terv, végrehajtás, visszatekintés; hiány esetén vissza a tervhez">
+    <defs>
+      <marker id="pl-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M0,0 L10,5 L0,10 z" fill="currentColor"/>
+      </marker>
+      <marker id="pl-arr2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M0,0 L10,5 L0,10 z" fill="var(--warn)"/>
+      </marker>
+    </defs>
+    <g font-size="12.5" fill="currentColor">
+      <rect x="4" y="8" width="170" height="96" rx="8" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.5"/>
+      <text x="13" y="30" font-size="15" font-weight="bold">1. Megértés</text>
+      <text x="13" y="52">cél, adatok, feltételek</text>
+      <text x="13" y="71">kis esetek, pontos ábra</text>
+      <text x="13" y="90">mire kell a feltétel?</text>
+
+      <rect x="216" y="8" width="170" height="96" rx="8" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.5"/>
+      <text x="225" y="30" font-size="15" font-weight="bold">2. Terv</text>
+      <text x="225" y="52">rokon feladat, módszer</text>
+      <text x="225" y="71">mi lenne elég?</text>
+      <text x="225" y="90">részcélok, lemmák</text>
+
+      <rect x="216" y="158" width="170" height="96" rx="8" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.5"/>
+      <text x="225" y="180" font-size="15" font-weight="bold">3. Végrehajtás</text>
+      <text x="225" y="202">lépések ellenőrzése</text>
+      <text x="225" y="221">lemmák, esetek</text>
+      <text x="225" y="240">tisztázat</text>
+
+      <rect x="4" y="158" width="170" height="96" rx="8" fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.5"/>
+      <text x="13" y="180" font-size="15" font-weight="bold">4. Visszatekintés</text>
+      <text x="13" y="202">hiánykeresés</text>
+      <text x="13" y="221">a válasz behelyettesítése</text>
+      <text x="13" y="240">kellett minden feltétel?</text>
+    </g>
+    <line x1="176" y1="56" x2="212" y2="56" stroke="currentColor" stroke-width="2" marker-end="url(#pl-arr)"/>
+    <line x1="301" y1="106" x2="301" y2="154" stroke="currentColor" stroke-width="2" marker-end="url(#pl-arr)"/>
+    <line x1="214" y1="206" x2="178" y2="206" stroke="currentColor" stroke-width="2" marker-end="url(#pl-arr)"/>
+    <path d="M120,156 C135,128 185,132 212,106" fill="none" stroke="var(--warn)" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#pl-arr2)"/>
+    <text x="8" y="133" font-size="12" fill="var(--warn)">hiány esetén:</text>
+    <text x="8" y="148" font-size="12" fill="var(--warn)">új terv</text>
+  </svg>
+  <figcaption>A négy szakasz nem egyszer fut le: ha a visszatekintés hiányt talál, új tervvel folytatjuk. Versenyen ez a kör gyakran többször ismétlődik.</figcaption>
+</figure>
+
+<h3>Feladatelemzés: kis esetek, sejtés, ellenpélda</h3>
+<p>Az első szakasz leghasznosabb eszköze a kísérletezés. Egy általános $n$-ről szóló állításnál kiszámoljuk az $n = 1, 2, 3, 4$ eseteket, egy „határozd meg az összes” feladatnál kipróbálunk néhány kis számot, egy geometriai feladatnál pontos ábrát készítünk. A cél nem a bizonyítás, hanem az, hogy <em>tudjuk, mit kell bizonyítani</em>.</p>
+
+<div class="box def" data-title="feladatelemzés: kis esetek, sejtés, ellenpélda">
+  <p><strong>Kis esetek vizsgálata:</strong> a feladat speciális, kézzel végigszámolható példányainak teljes megoldása (kis $n$, kis számok, speciális alakzat, szélső helyzet).</p>
+  <p><strong>Sejtés:</strong> a kis esetekből megfogalmazott, még nem bizonyított állítás a válaszról vagy a bizonyítás egy lépéséről.</p>
+  <p><strong>Ellenpélda keresése:</strong> tudatos kísérlet arra, hogy a saját sejtésünket (vagy egy tervezett lépést) megcáfoljuk. Ha sikerül, időt spóroltunk. Ha nem sikerül, a kudarc oka gyakran megmutatja a bizonyítás kulcsát: azt a tulajdonságot, amely megakadályozza az ellenpéldát.</p>
+</div>
+
+<p>A sejtés nem bizonyíték, akármennyi eset támasztja alá. Az $n^2 + n + 41$ kifejezés értéke $n = 0, 1, \ldots, 39$ esetén mind prím, de $n = 40$-re $1681 = 41^2$. Fermat azt sejtette, hogy minden $2^{2^n} + 1$ alakú szám prím. Ez $n = 0, 1, 2, 3, 4$-re igaz, de Euler megmutatta, hogy $2^{32} + 1$ osztható $641$-gyel. A kis esetek tehát a <em>sejtés</em> forrásai, a bizonyítás forrásai pedig azok az <em>okok</em>, amelyeket a kis esetekben megfigyelünk: egy maradék, amely mindig ugyanaz, egy mennyiség, amely mindig csökken, egy szög, amely mindig egyenlő egy másikkal.</p>
+
+<div class="box method" data-title="mit figyeljünk a kis eseteken?">
+  <ul>
+    <li><strong>Mi a válasz?</strong> Konkrét szám, képlet, a megoldások listája.</li>
+    <li><strong>Miért annyi?</strong> Melyik akadály akadályozza meg, hogy több legyen? Melyik konstrukció adja ki pontosan annyit? Ez a két kérdés a „becslés + konstrukció” két felét adja.</li>
+    <li><strong>Mi marad változatlan, és mi változik egy irányban?</strong> Ebből invariáns vagy monovariáns lesz.</li>
+    <li><strong>Hogyan épül fel az $n$-edik eset a korábbiakból?</strong> Ebből indukció vagy rekurzió lesz.</li>
+    <li><strong>Hol szűk a mozgástér?</strong> Az egyenlőség esete, a szélső konfiguráció mutatja meg, hol nem szabad veszíteni a becslésben.</li>
+  </ul>
+</div>
+
+<div class="box example" data-title="kis esetek, sejtés, bizonyítás (IMO 2011/1)">
+  <p><strong>Feladat.</strong> Egy $A = \{a_1, a_2, a_3, a_4\}$ halmaz négy különböző pozitív egészből áll. Legyen $s_A = a_1 + a_2 + a_3 + a_4$, és jelölje $n_A$ azoknak az $(i;\,j)$ pároknak a számát ($1 \le i \lt j \le 4$), amelyekre $a_i + a_j \mid s_A$. Határozzuk meg az összes olyan $A$ halmazt, amelyre $n_A$ a lehető legnagyobb!</p>
+  <p><strong>Kis esetek.</strong> Legyen mindig $a_1 \lt a_2 \lt a_3 \lt a_4$. Az $\{1, 2, 3, 4\}$ halmazra $s = 10$, a páronkénti összegek $3, 4, 5, 5, 6, 7$, ezek közül két $5$-ös osztja a $10$-et: $n_A = 2$. Az $\{1, 2, 3, 6\}$ halmazra $s = 12$, a páronkénti összegek közül $3$ és $4$ osztó: ismét $n_A = 2$. Feltűnik, hogy a két legnagyobb páronkénti összeg, $a_3 + a_4$ és $a_2 + a_4$, sosem osztó: mindkettő nagyobb a teljes összeg felénél. Ebből már látszik a <em>becslés</em>: $n_A \le 4$. Ha $4$-et akarunk elérni, mind a négy maradék párnak osztónak kell lennie. Ez erős megkötés, abból a konstrukciót is ki lehet számolni.</p>
+  <p><strong>Sejtés.</strong> $n_A$ maximuma $4$, és a megfelelő halmazok egy szűk, kiszámolható családot alkotnak.</p>
+  <p><strong>Tisztázat.</strong></p>
+  <p><em>Válasz:</em> $n_A$ legnagyobb értéke $4$, és ezt pontosan a $\{d, 5d, 7d, 11d\}$ és a $\{d, 11d, 19d, 29d\}$ halmazok érik el, ahol $d$ tetszőleges pozitív egész.</p>
+  <p><em>1. A becslés.</em> Legyen $a_1 \lt a_2 \lt a_3 \lt a_4$ és $s = s_A$. Mivel $a_4 \gt a_1$ és $a_3 \gt a_2$, ezért $a_3 + a_4 \gt a_1 + a_2$, azaz $a_3 + a_4 \gt \frac s2$. Ugyanígy $a_4 \gt a_3$ és $a_2 \gt a_1$ miatt $a_2 + a_4 \gt a_1 + a_3$, azaz $a_2 + a_4 \gt \frac s2$. Egy $\frac s2$-nél nagyobb és $s$-nél kisebb pozitív egész nem osztója $s$-nek. Így a hat pár közül legfeljebb négy jó: $n_A \le 4$.</p>
+  <p><em>2. Az egyenlőség szükséges feltételei.</em> Ha $n_A = 4$, akkor a maradék négy pár mind jó: $a_1 + a_2$, $a_1 + a_3$, $a_1 + a_4$ és $a_2 + a_3$ is osztója $s$-nek. Mivel $(a_1 + a_4) + (a_2 + a_3) = s$, az $a_1 + a_4 \mid s$ feltételből $a_1 + a_4 \mid a_2 + a_3$ következik, és fordítva. Két pozitív egész, amelyek osztják egymást, egyenlő: $a_1 + a_4 = a_2 + a_3 = x$, és $s = 2x$.</p>
+  <p>Most $a_3 \gt a_2$ és $a_2 + a_3 = x$ miatt $a_3 \gt \frac x2$, így $\frac x2 \lt a_1 + a_3 \lt a_2 + a_3 = x$. A $2x$-nek az $\intoo{\frac x2}{x}$ intervallumba eső osztói $\frac{2x}{k}$ alakúak, ahol $2 \lt k \lt 4$, vagyis csak $\frac{2x}{3}$ jöhet szóba. Tehát $a_1 + a_3 = \frac{2x}3$. Végül $a_1 + a_2 \lt a_1 + a_3 = \frac{2x}3$ és $a_1 + a_2 \mid 2x$, így $a_1 + a_2 = \frac{2x}k$ valamely $k \ge 4$ egészre. A három egyenletből:</p>
+  $$\begin{aligned} a_1 &= \frac{(a_1 + a_2) + (a_1 + a_3) - (a_2 + a_3)}{2} \\ &= \frac xk + \frac x3 - \frac x2 = \frac xk - \frac x6. \end{aligned}$$
+  <p>Mivel $a_1 \gt 0$, ezért $k \lt 6$, vagyis $k = 4$ vagy $k = 5$.</p>
+  <ul>
+    <li>$k = 4$: $a_1 = \frac{x}{12}$, $a_2 = \frac x2 - a_1 = \frac{5x}{12}$, $a_3 = \frac{2x}3 - a_1 = \frac{7x}{12}$, $a_4 = x - a_1 = \frac{11x}{12}$. Ha $d = a_1$, akkor a halmaz $\{d, 5d, 7d, 11d\}$.</li>
+    <li>$k = 5$: $a_1 = \frac{x}{30}$, $a_2 = \frac{2x}5 - a_1 = \frac{11x}{30}$, $a_3 = \frac{19x}{30}$, $a_4 = \frac{29x}{30}$. Ha $d = a_1$, akkor a halmaz $\{d, 11d, 19d, 29d\}$.</li>
+  </ul>
+  <p><em>3. Ellenőrzés.</em> Az $\{1, 5, 7, 11\}$ halmazra $s = 24$, és $1 + 5 = 6$, $1 + 7 = 8$, $1 + 11 = 12$, $5 + 7 = 12$ mind osztója $24$-nek. Az $\{1, 11, 19, 29\}$ halmazra $s = 60$, és $12$, $20$, $30$, $30$ mind osztója $60$-nak. A $d$-vel szorzás minden összeget és $s$-et is $d$-szeresére változtatja, ezért az oszthatóságokat nem rontja el. Mindkét család elemei különböző pozitív egészek, és $n_A = 4$. Így a maximum valóban $4$, és pontosan ezek a halmazok érik el.</p>
+  <p><strong>Mire figyeljünk?</strong> A „határozd meg az összes” feladat három részből áll: <em>becslés</em> (legfeljebb $4$), a <em>szükséges feltételek</em> levezetése (csak ezek a halmazok jöhetnek szóba) és az <em>ellenőrzés</em> (ezek valóban jók). Bármelyik hiánya pontlevonást jelent. Az ellenőrzés itt rövid, de nem hagyható el: a 2. lépésben csak azt láttuk be, hogy <em>ha</em> $n_A = 4$, akkor a halmaz ilyen alakú. Azt nem, hogy ezek a halmazok valóban $n_A = 4$-et adnak.</p>
+</div>
+
+<h2>Visszafelé tervezés és részcélok</h2>
+<p>A kezdő megoldó előre halad: az adatokból következtet, és reméli, hogy egyszer eljut a célig. Ez nehéz feladatnál ritkán sikerül, mert az adatokból túl sok irányba lehet elindulni. Pólya egyik legfontosabb tanácsa a fordított irány: induljunk ki a <em>célból</em>, és kérdezzük meg, mi lenne elég hozzá.</p>
+
+<div class="box method" data-title="visszafelé tervezés, részcélok">
+  <p>Írjuk fel a célt ($G$), és keressünk egy egyszerűbb $G_1$ állítást, amelyből $G$ következik. Ezután $G_1$-hez keressünk egy még egyszerűbb $G_2$-t, és így tovább, amíg egy olyan $G_k$-hoz nem jutunk, amely már az adatokból belátható:</p>
+  $$\text{adatok} \Rightarrow G_k \Rightarrow G_{k-1} \Rightarrow \cdots \Rightarrow G_1 \Rightarrow G.$$
+  <p>A $G_i$ állítások a <strong>részcélok</strong>. Tisztázatban ezekből lesznek a lemmák. A gyakorlatban két irányból haladunk: előre (mit tudunk az adatokból kiszámolni?) és hátra (mi lenne elég?), és a kettőnek valahol össze kell érnie. Néhány gyakori fordítás:</p>
+  <ul>
+    <li>„négy pont egy körön van” $\Leftarrow$ két szög egyenlő vagy kiegészítő; vagy a szelőszakaszok szorzata egyenlő;</li>
+    <li>„három egyenes egy ponton megy át” $\Leftarrow$ Ceva-tétel; vagy a három egyenes ugyanannak a három körnek a páronkénti hatványvonala (nem egy egyenesbe eső középpontokkal);</li>
+    <li>„a függvény az identitás” $\Leftarrow$ injektív és $f(f(x)) = f(x)$; vagy $f(x) \le x$ és $f(x) \ge x$;</li>
+    <li>„a folyamat véget ér” $\Leftarrow$ van szigorúan csökkenő, nemnegatív egész értékű mennyiség;</li>
+    <li>„egy összeg legalább $1$” $\Leftarrow$ minden tag alulról becsülhető egy-egy törttel, és ezeknek a törteknek az összege pontosan $1$ (lásd a 3. példát).</li>
+  </ul>
+</div>
+
+<p>A következő két példa ugyanezt a gondolatot mutatja két különböző területen: egy geometriai feladatban a rajz adja a sejtést, és visszafelé haladva jutunk el egy szögegyenlőséghez; egy egyenlőtlenségben pedig a részcélt kell ügyesen megválasztani.</p>
+
+<div class="box example" data-title="rajz, sejtés, visszafelé tervezés (IMO 2004/1)">
+  <p><strong>Feladat.</strong> Az $ABC$ hegyesszögű háromszögben $AB \ne AC$. A $BC$ átmérőjű kör az $AB$ és $AC$ oldalt az $M$, illetve $N$ pontban metszi. Legyen $O$ a $BC$ oldal felezőpontja. A $\angle BAC$ és a $\angle MON$ szögfelezője az $R$ pontban metszi egymást. Bizonyítsuk be, hogy a $BMR$ és a $CNR$ háromszög körülírt körének van közös pontja a $BC$ oldalon!</p>
+  <p><strong>Megértés és sejtés.</strong> A feladat nem mondja meg, <em>melyik</em> pont a közös pont, és ez a legfontosabb információ. Rajzoljuk meg pontosan (az alábbi ábrán az $A$ csúcs mozgatható)! A két kör a $BC$ oldalon mindig az $A$-ból induló szögfelező talppontjában, $L$-ben látszik metszeni egymást. Sejtés: <em>a közös pont $L$.</em></p>
+  <p><strong>Visszafelé.</strong> Elég belátni, hogy $B, M, R, L$ egy körön van (a $C, N, R, L$ négyesre ugyanígy). Ha $R$ az $AL$ szakaszon van, akkor $MBLR$ konvex négyszög, és elég megmutatni, hogy $\angle MRL + \angle MBL = 180^\circ$, azaz $\angle ARM = \angle ABC$. Egy $R$-nél levő szöget akkor tudunk kezelni, ha $R$ egy ismert körön van. Az $R$-et meghatározó két egyenes (az $A$-ból induló szögfelező és $MN$ felezőmerőlegese) éppen az $AMN$ háromszög körülírt körén szokott találkozni. Ez lesz a részcél.</p>
+  <p><strong>Tisztázat.</strong></p>
+  <p><em>1. lemma.</em> $R$ rajta van az $AMN$ háromszög körülírt körén, az $MN$ ívnek azon a felén, amely nem tartalmazza $A$-t.</p>
+  <p><em>Bizonyítás.</em> $OM = ON = \frac{BC}2$, mert $M$ és $N$ a $BC$ átmérőjű körön van. Az $MON$ egyenlő szárú háromszögben az $O$-ból induló szögfelező az $MN$ felezőmerőlegese. Az $A$-ból induló szögfelező másodszor az $AMN$ kör $MN$ ívének $A$-t nem tartalmazó felén, egy $R'$ pontban metszi a kört. Az $\angle MAR'$ és az $\angle R'AN$ egyenlő kerületi szögek, ezért $R'M = R'N$, vagyis $R'$ is rajta van $MN$ felezőmerőlegesén. A két egyenes különböző. Ha egybeesnének, $A$ rajta lenne $MN$ felezőmerőlegesén, azaz $AM = AN$ volna. A $BC$ átmérőjű körre felírt szelőtétel szerint viszont $AM \cdot AB = AN \cdot AC$, így $AM = AN$-ből $AB = AC$ következne, ami ellentmond a feltételnek. Két különböző egyenesnek legfeljebb egy közös pontja van, tehát $R = R'$. $\square$</p>
+  <p><em>2. lemma.</em> $R$ az $AL$ szakasz belső pontja.</p>
+  <p><em>Bizonyítás.</em> $\angle BMC = \angle BNC = 90^\circ$ (Thalész), tehát $CM$ és $BN$ a háromszög két magassága. Legyen $H$ a magasságpont, $D$ az $A$-ból induló magasság talppontja. $\angle AMH = \angle ANH = 90^\circ$, így az $AMN$ kör az $AH$ átmérőjű kör. Ennek bármely húrja legfeljebb $AH$ hosszú, ezért $AR \le AH$. Hegyesszögű háromszögben $H$ a háromszög belsejében van, így $AH \lt AD$. Végül $AD \le AL$, mert a merőleges szakasz a legrövidebb. Tehát $AR \lt AL$, és mivel $R$ az $A$-ból induló szögfelező félegyenesén van, $R$ az $AL$ szakasz belső pontja. $\square$</p>
+  <p><em>A tétel bizonyítása.</em> Az 1. lemma szerint az $AMN$ körön a pontok sorrendje $A, M, R, N$, így $R$ és $N$ az $AM$ húr ugyanazon oldalán van, és $\angle ARM = \angle ANM$. A $BCNM$ négyszög húrnégyszög ($M$ és $N$ az oldalakon van, így konvex), ezért $\angle ANM = 180^\circ - \angle MNC = \angle MBC$. Így $\angle ARM = \angle ABC$. A 2. lemma miatt $A$, $R$, $L$ ebben a sorrendben egy egyenesen van, tehát</p>
+  $$\angle MRL = 180^\circ - \angle ARM = 180^\circ - \angle MBL.$$
+  <p>Az $MBLR$ négyszög konvex (az $ABL$ háromszögből az $MR$ egyenes vág le egy sarkot), és két szemközti szögének összege $180^\circ$, ezért húrnégyszög: $L$ rajta van a $BMR$ kör kerületén. Ugyanígy, a $B$ és a $C$ (valamint az $M$ és az $N$) szerepét felcserélve, $L$ rajta van a $CNR$ körön is. Mivel $L$ a $BC$ oldalon van, készen vagyunk. $\blacksquare$</p>
+  <p><strong>Hol használtuk a feltételeket?</strong> Az $AB \ne AC$ feltétel nélkül a két szögfelező egybeesne, és $R$ nem volna meghatározva (1. lemma). A hegyesszögűség biztosítja, hogy $M$ és $N$ az oldalakon legyen, és hogy $H$ a háromszög belsejébe essen (2. lemma). Ha egy feltételt sehol sem használtunk volna, az gyanús jel lenne: vagy fölösleges, vagy hiányzik valami a bizonyításból.</p>
+</div>
+
+<figure class="geo" data-bbox="-5.2,6.6,5.2,-1.9" data-axis="false" data-grid="false">
+  <script type="text/geo">
+    const narrow = b.canvasWidth < 420, fs = narrow ? 12 : 14;
+    const nofix = {fixed: true, highlight: false};
+    const B = b.create('point', [-4, 0], {name: 'B', size: 3, color: C.gray, ...nofix, label: {offset: [-16, -10]}});
+    const Cc = b.create('point', [4, 0], {name: 'C', size: 3, color: C.gray, ...nofix, label: {offset: [8, -10]}});
+    const A = b.create('point', [-1.2, 5.2], {name: 'A', size: 4, label: {offset: [-6, 14]}});
+    const g = () => {
+      const ax = A.X(), ay = A.Y(), bx = B.X(), by = B.Y(), cx = Cc.X(), cy = Cc.Y();
+      const ft = (px, py, x0, y0, x1, y1) => {
+        const ux = x1 - x0, uy = y1 - y0, t = ((px - x0) * ux + (py - y0) * uy) / (ux * ux + uy * uy);
+        return [x0 + t * ux, y0 + t * uy];
+      };
+      const M = ft(cx, cy, ax, ay, bx, by), N = ft(bx, by, ax, ay, cx, cy);
+      const lb = Math.hypot(bx - ax, by - ay), lc = Math.hypot(cx - ax, cy - ay);
+      const ux = (bx - ax) / lb + (cx - ax) / lc, uy = (by - ay) / lb + (cy - ay) / lc;
+      const mx = (M[0] + N[0]) / 2, my = (M[1] + N[1]) / 2, dx = N[0] - M[0], dy = N[1] - M[1];
+      const den = ux * dx + uy * dy;
+      const t = Math.abs(den) < 1e-6 ? NaN : ((mx - ax) * dx + (my - ay) * dy) / den;
+      const ex = cx - bx, ey = cy - by, det = ex * uy - ux * ey;
+      const s = ((bx - ax) * (-ey) + ex * (by - ay)) / det;
+      return {M, N, R: [ax + t * ux, ay + t * uy], L: [ax + s * ux, ay + s * uy]};
+    };
+    const O = b.create('midpoint', [B, Cc], {name: 'O', size: 2, color: C.gray, withLabel: false});
+    b.create('arc', [O, Cc, B], {strokeColor: C.gray, strokeWidth: 1, dash: 2, ...nofix});
+    b.create('segment', [A, B], {strokeColor: C.fg, strokeWidth: 2, ...nofix});
+    b.create('segment', [A, Cc], {strokeColor: C.fg, strokeWidth: 2, ...nofix});
+    b.create('segment', [B, Cc], {strokeColor: C.fg, strokeWidth: 2, ...nofix});
+    const M = b.create('point', [() => g().M[0], () => g().M[1]], {name: 'M', size: 2, color: C.fg, ...nofix, label: {offset: [-18, 4]}});
+    const N = b.create('point', [() => g().N[0], () => g().N[1]], {name: 'N', size: 2, color: C.fg, ...nofix, label: {offset: [8, 6]}});
+    const R = b.create('point', [() => g().R[0], () => g().R[1]], {name: 'R', size: 3, color: C.orange, ...nofix, label: {offset: [8, 2], strokeColor: C.orange}});
+    const L = b.create('point', [() => g().L[0], () => g().L[1]], {name: 'L', size: 4, color: C.green, ...nofix, withLabel: false});
+    const lLeft = () => g().L[0] <= O.X();
+    const px = (n) => n / b.unitX, py = (n) => n / b.unitY;
+    b.create('text', [() => O.X() + px(lLeft() ? 6 : -16), () => py(-16), 'O'], {fontSize: fs, strokeColor: C.muted, fixed: true, highlight: false});
+    b.create('text', [() => L.X() + px(lLeft() ? -27 : 18), () => py(-14), 'L'], {fontSize: fs, strokeColor: C.green, fixed: true, highlight: false});
+    b.create('segment', [A, L], {strokeColor: C.orange, strokeWidth: 1.5, dash: 3, ...nofix});
+    b.create('segment', [O, M], {strokeColor: C.gray, strokeWidth: 1, ...nofix});
+    b.create('segment', [O, N], {strokeColor: C.gray, strokeWidth: 1, ...nofix});
+    b.create('circumcircle', [B, M, R], {strokeColor: C.blue, strokeWidth: 2, ...nofix, center: {visible: false}});
+    b.create('circumcircle', [Cc, N, R], {strokeColor: C.red, strokeWidth: 2, ...nofix, center: {visible: false}});
+    const bad = () => {
+      const ax = A.X(), ay = A.Y();
+      const dA = (-4 - ax) * (4 - ax) + ay * ay, dB = 8 * (ax + 4), dC = 8 * (4 - ax);
+      if (ay <= 0 || dA <= 0 || dB <= 0 || dC <= 0) return 'Nem hegyesszögű a háromszög!';
+      if (Math.abs(Math.hypot(ax + 4, ay) - Math.hypot(ax - 4, ay)) < 0.05) return 'AB ≈ AC: R nincs jól meghatározva.';
+      return '';
+    };
+    b.create('text', [-5, -1.45, bad], {fontSize: fs, strokeColor: C.red, fixed: true});
+  </script>
+  <figcaption>Az IMO 2004/1. feladata. Mozgasd az $A$ csúcsot! A kék kör a $BMR$, a piros a $CNR$ háromszög körülírt köre. A két kör második közös pontja mindig a $BC$ oldalon, a szögfelező $L$ talppontjában van. Ez a rajzból nyert sejtés, a bizonyítás a fenti tisztázatban olvasható.</figcaption>
+</figure>
+
+<div class="box example" data-title="részcél: tagonkénti becslés (IMO 2001/2)">
+  <p><strong>Feladat.</strong> Bizonyítsuk be, hogy minden $a, b, c$ pozitív valós számra</p>
+  $$\frac{a}{\sqrt{a^2 + 8bc}} + \frac{b}{\sqrt{b^2 + 8ca}} + \frac{c}{\sqrt{c^2 + 8ab}} \ge 1.$$
+  <p><strong>Megértés.</strong> Egyenlőség $a = b = c$ esetén van (mindhárom tag $\frac13$). A kifejezés homogén (nulladfokú): ha $a, b, c$ mindegyikét ugyanazzal a pozitív számmal szorozzuk, nem változik. A négyzetgyökök miatt a szokásos átalakítások (közös nevező, négyzetre emelés) reménytelenek.</p>
+  <p><strong>Visszafelé.</strong> Mi lenne elég? A jobb oldalon álló $1$-et felírhatjuk három olyan tag összegeként, amelyek összege <em>azonosan</em> $1$:</p>
+  $$1 = \frac{a^r}{T} + \frac{b^r}{T} + \frac{c^r}{T}, \qquad T = a^r + b^r + c^r,$$
+  <p>ahol $r$ tetszőleges valós szám.</p>
+  <p>Részcél: találjunk olyan $r$ kitevőt, amelyre minden tag külön is becsülhető:</p>
+  $$\frac{a}{\sqrt{a^2 + 8bc}} \ge \frac{a^r}{a^r + b^r + c^r}. \qquad (*)$$
+  <p>Ebből (és a két ciklikus párjából) összeadással következik az állítás.</p>
+  <p><strong>Hogyan találjuk meg $r$-et?</strong> Ha $(*)$ minden pozitív $a, b, c$-re igaz, akkor a $b = c = 1$ esetben is: a $\varphi(a) = \frac{a}{\sqrt{a^2 + 8}}$ és a $\psi(a) = \frac{a^r}{a^r + 2}$ függvényre $\varphi(a) \ge \psi(a)$ minden $a \gt 0$-ra, és $a = 1$-ben egyenlőség van. A $\varphi - \psi$ különbség tehát $a = 1$-ben minimális ($0$ értékű). Ha a deriváltja itt nem $0$ volna, akkor a differenciahányados előjele $1$ közelében állandó lenne, és $1$ egyik oldalán a különbség negatív volna. Tehát $\varphi'(1) = \psi'(1)$ szükséges. (Felhasználjuk, hogy $(a^r)' = r\,a^{r-1}$ tetszőleges valós $r$-re is igaz; egész $r$-re és $r = \frac12$-re ezt már láttuk. Mivel ez csak felderítés, itt bizonyítás nélkül elfogadjuk.) Deriválva:</p>
+  $$\varphi'(a) = \frac{8}{(a^2 + 8)^{3/2}}, \qquad \psi'(a) = \frac{2r\,a^{r-1}}{(a^r + 2)^2},$$
+  <p>így $\varphi'(1) = \frac{8}{27}$ és $\psi'(1) = \frac{2r}{9}$. Az egyenlőségből $r = \frac43$. Ez még nem bizonyítás, csak a kitevő <em>egyetlen lehetséges</em> értéke. Most már tudjuk, mit kell bizonyítani.</p>
+  <p><strong>Tisztázat.</strong> Legyen $S = a^{4/3} + b^{4/3} + c^{4/3}$. Belátjuk, hogy $S^2 \ge a^{2/3}(a^2 + 8bc)$. A négyzetek különbségét szorzattá alakítva:</p>
+  $$\begin{aligned} &S^2 - \left(a^{4/3}\right)^2 \\ &\quad = \left(b^{4/3} + c^{4/3}\right)\left(2a^{4/3} + b^{4/3} + c^{4/3}\right). \end{aligned}$$
+  <p>A számtani és mértani közép közötti egyenlőtlenség szerint $b^{4/3} + c^{4/3} \ge 2b^{2/3}c^{2/3}$, és négy tagra</p>
+  $$\begin{aligned} 2a^{4/3} + b^{4/3} + c^{4/3} &\ge 4\sqrt[4]{a^{8/3}\, b^{4/3}\, c^{4/3}} \\ &= 4a^{2/3}b^{1/3}c^{1/3}. \end{aligned}$$
+  <p>A kettő szorzata $8a^{2/3}bc$, tehát $S^2 \ge a^{8/3} + 8a^{2/3}bc = a^{2/3}(a^2 + 8bc)$. Ebből</p>
+  $$\frac{a}{\sqrt{a^2 + 8bc}} = \frac{a^{4/3}}{\sqrt{a^{2/3}(a^2 + 8bc)}} \ge \frac{a^{4/3}}{S},$$
+  <p>ami éppen $(*)$ az $r = \frac43$ kitevővel. A másik két tagra ugyanígy (a betűk ciklikus cseréjével) $\frac{b}{\sqrt{b^2 + 8ca}} \ge \frac{b^{4/3}}{S}$ és $\frac{c}{\sqrt{c^2 + 8ab}} \ge \frac{c^{4/3}}{S}$. Összeadva a bal oldal legalább $\frac{S}{S} = 1$. Egyenlőség pontosan akkor van, ha mindhárom A–G becslés éles, azaz $a = b = c$. $\blacksquare$</p>
+  <p><strong>Mire figyeljünk?</strong> A tisztázatban a deriválásos „felderítés” <em>nem</em> szerepel, mert az csak megmutatta, mit kell bizonyítani. A javító számára a $(*)$ egyenlőtlenség és annak bizonyítása a teljes megoldás. Ha a felderítést mégis leírod, jelöld egyértelműen, hogy nem része a bizonyításnak.</p>
+</div>
+
+<h2>Témakör felismerése és módszertár</h2>
+<p>Pólya kérdése, „láttál-e már hasonló feladatot?”, olimpiai szinten azt jelenti: melyik témakörbe tartozik a feladat, és melyek ott az első próbálkozások? Az alábbi táblázat a tananyag 4–7. szintjének eszközeit rendezi a feladatszövegben megjelenő jelek szerint. Nem recept: csak azt jelöli ki, mivel érdemes <em>kezdeni</em>.</p>
+
+<table>
+  <thead><tr><th>Jel a feladatban</th><th>Első próbálkozások</th></tr></thead>
+  <tbody>
+    <tr><td>Egészek, „határozd meg az összes $n$-et”, hatványok, osztója</td><td>kis prímek és modulusok ($3, 4, 7, 8, 9, 16$); szorzattá alakítás; két szomszédos hatvány közé szorítás; végtelen leszállás; <a href="../6/6-szamelmelet-07.html">diofantoszi módszerek</a></td></tr>
+    <tr><td>$a^n \equiv 1$, $n \mid a^n - 1$ típusú feltétel</td><td>a <a href="../7/7-szamelmelet-01.html">rend</a>: a legkisebb prímosztó vizsgálata; Fermat- és Euler-tétel</td></tr>
+    <tr><td>$a^n - b^n$, faktoriális, „hányszor osztható”</td><td>$v_p$, <a href="../7/7-szamelmelet-04.html">LTE</a>, Legendre-formula</td></tr>
+    <tr><td>Függvényegyenlet</td><td>helyettesítés ($0$, $1$, $y = x$, $y = -x$); injektivitás, szürjektivitás, fixpont; a talált függvény <em>ellenőrzése</em>; pontonkénti csapda (lásd lent); <a href="../7/7-algebra-07.html">olimpiai módszerek</a></td></tr>
+    <tr><td>Egyenlőtlenség</td><td>az egyenlőség esetének megkeresése; homogenitás; súlyozott A–G; Cauchy–Schwarz és Engel-alak; helyettesítés (pl. $abc = 1$ esetén $x = \frac1a$); tagonkénti becslés</td></tr>
+    <tr><td>Polinom</td><td>Viète-formulák; $a - b \mid P(a) - P(b)$; a gyökök száma; maradékos osztás</td></tr>
+    <tr><td>Folyamat, lépések, „elérhető-e”, „véget ér-e”</td><td>invariáns (paritás, maradék, színezés, súlyozás); monovariáns, potenciálfüggvény; <a href="../6/6-kombinatorika-04.html">haladó invariánsok</a></td></tr>
+    <tr><td>„Legfeljebb/legalább hány”</td><td>becslés + konstrukció; kettős leszámlálás; skatulya-elv; extremális elv; <a href="../7/7-kombinatorika-09.html">becslés és konstrukció</a></td></tr>
+    <tr><td>Általános $n$-re szóló kombinatorikai állítás</td><td>kis esetek; erős indukció, általánosítás; extremális elem; bijekció</td></tr>
+    <tr><td>Egy körre esnek / érinti</td><td>szögszámolás, húrnégyszög, Reim-tétel; pont hatványa; inverzió (érintő körök esetén)</td></tr>
+    <tr><td>Egy egyenesre esnek / egy ponton mennek át</td><td>Menelaosz és Ceva; hatványvonal és hatványpont; középpontos hasonlóság, Monge-tétel</td></tr>
+    <tr><td>Háromszög nevezetes pontjai, körei</td><td>incentrum–excentrum lemma; Euler-egyenes, Feuerbach-kör; magasságpont tükörképei; nevezetes konfigurációk</td></tr>
+  </tbody>
+</table>
+
+<div class="box note" data-title="a témakör nem mindig az, aminek látszik">
+  <p>Sok olimpiai feladat határterületen van. Egy „számelméleti” sorozatfeladatot egy monovariáns old meg (lásd az IMO 2017/1-et a feladatok között), egy kombinatorikait egy algebrai azonosság. Egy geometriai feladatban pedig gyakran az a kérdés, melyik segédkört vagy segédpontot vegyük fel. Ha a „természetes” eszköz fél óra alatt semmit sem ad, kérdezd meg: mi a feladat <em>szerkezete</em>? Van-e benne folyamat, szélsőérték, szimmetria, egyenlőség eset? A módszertár akkor a legerősebb, ha a jeleket a szerkezetben keresed, nem a felszínen.</p>
+</div>
+
+<h2>A megoldás szerkezete</h2>
+<p>A tisztázat célja, hogy egy idegen, szigorú olvasó <em>ellenőrizni</em> tudja a megoldást anélkül, hogy maga is meg kellene oldania a feladatot. Ehhez világos szerkezet kell. A bevált forma:</p>
+
+<div class="box method" data-title="a pontozásra kész megoldás szerkezete">
+  <ol>
+    <li><strong>Válasz vagy állítás.</strong> Az első mondat a végeredmény: „A megoldások: …”, „A maximum $4$.”, „Bebizonyítjuk, hogy …”.</li>
+    <li><strong>Jelölések és feltevések.</strong> Minden új betűt definiálj. A „feltehetjük, hogy…” mindig indoklással jöjjön („a feladat szimmetrikus $a$-ban és $b$-ben, ezért feltehetjük, hogy $a \le b$”).</li>
+    <li><strong>Lemmák.</strong> Minden kulcsállítás külön kimondva és külön bizonyítva. Így a javító lemmánként ellenőrizhet és pontozhat, és egy hibás lemma nem dönti romba az egész dolgozatot.</li>
+    <li><strong>Fő bizonyítás, számozott esetekkel.</strong> Az esetszétválasztás elején mondd ki, miért teljes („$p = 2$, $p = 5$, vagy $p \notin \{2, 5\}$”), és minden esetet zárj le egy egyértelmű mondattal.</li>
+    <li><strong>Ellenőrzés, konstrukció.</strong> „Határozd meg az összes” feladatnál a talált megoldások behelyettesítése, szélsőérték-feladatnál a példa teljes ellenőrzése.</li>
+    <li><strong>Összegzés.</strong> Egy-két mondat, amely összeköti a részeket: „A szükségesség és az ellenőrzés együtt adja, hogy …”.</li>
+  </ol>
+  <p>Ismert tételre (Fermat, Ceva, LTE, Cauchy–Schwarz…) névvel és pontos feltételekkel hivatkozhatsz. Kevéssé ismert eredményt viszont bizonyítani kell. A „nyilvánvaló”, „könnyen látható”, „hasonlóan” szavak csak akkor maradhatnak, ha a javító fél perc alatt maga is ellenőrizni tudja az állítást. A „hasonlóan” akkor jogos, ha a két eset valóban egy betűcserével átvihető egymásba.</p>
+</div>
+
+<div class="box example" data-title="mintatisztázat lemmákkal és esetekkel (kínai olimpia, 2009)">
+  <p><strong>Feladat.</strong> Határozzuk meg az összes olyan $(p;\,q)$ prímszámpárt, amelyre $pq \mid 5^p + 5^q$!</p>
+  <p><strong>Felderítés (nem része a tisztázatnak).</strong> Kis esetek: $p = 2$-re $2q \mid 25 + 5^q$, és a kis Fermat-tétel szerint $5^q \equiv 5 \pmod q$, így $q \mid 30$. Ebből gyorsan kijön néhány megoldás. A $p = 5$ eset hasonló, és egy váratlan nagy megoldást ad: $q = 313$. A „nagy” prímek esetén a rend és a $2$-hatványok vizsgálata ígéretes. A szerkezet tehát: két speciális eset és egy általános eset, amelyben nincs megoldás.</p>
+  <p><strong>Tisztázat.</strong></p>
+  <p><em>Válasz.</em> A megoldások: $(2;\,3)$, $(3;\,2)$, $(2;\,5)$, $(5;\,2)$, $(5;\,5)$, $(5;\,313)$, $(313;\,5)$.</p>
+  <p><em>Ellenőrzés.</em> $2 \cdot 3 = 6$ osztja $5^2 + 5^3 = 150$-et. $2 \cdot 5 = 10$ osztja $5^2 + 5^5 = 3150$-et. $25$ osztja $2 \cdot 5^5 = 6250$-et. Az $(5;\,313)$ párra $5 \mid 5^5 + 5^{313}$ világos, és a kis Fermat-tétel szerint $5^{313} \equiv 5 \pmod{313}$, így $5^5 + 5^{313} \equiv 3125 + 5 = 3130 = 10 \cdot 313 \equiv 0 \pmod{313}$. Mivel $5$ és $313$ különböző prímek, $5 \cdot 313 \mid 5^5 + 5^{313}$. A fordított sorrendű párok a feltétel szimmetriája miatt szintén jók.</p>
+  <p><em>Szükségesség.</em> A feltétel szimmetrikus $p$-ben és $q$-ban. Három, együtt minden lehetőséget lefedő esetet vizsgálunk: (1) $p = 2$ vagy $q = 2$; (2) $p = 5$ vagy $q = 5$, de egyik sem $2$; (3) $p, q \notin \{2, 5\}$.</p>
+  <p><em>(1) eset.</em> A szimmetria miatt feltehetjük, hogy $p = 2$. Ekkor $q \mid 25 + 5^q$. A kis Fermat-tétel szerint $5^q \equiv 5 \pmod q$, így $q \mid 30$, azaz $q \in \{2, 3, 5\}$. A $q = 2$ nem jó, mert $4 \nmid 50$. A $q = 3$ és a $q = 5$ jó (lásd az ellenőrzést).</p>
+  <p><em>(2) eset.</em> Feltehetjük, hogy $p = 5$, és $q \ne 2$. Ha $q = 5$, a pár jó. Ha $q \ne 5$, akkor $q \mid 5^5 + 5^q \equiv 3125 + 5 = 3130 = 2 \cdot 5 \cdot 313 \pmod q$. Mivel $q \notin \{2, 5\}$, ezért $q = 313$ (ez prím).</p>
+  <p><em>Lemma.</em> Ha $p, q \notin \{2, 5\}$ prímek és $p \mid 5^p + 5^q$, akkor $v_2(p - 1) \gt v_2(q - 1)$.</p>
+  <p><em>A lemma bizonyítása.</em> A kis Fermat-tétel szerint $5^p \equiv 5 \pmod p$, így $p \mid 5 + 5^q = 5\left(5^{q-1} + 1\right)$. Mivel $p \ne 5$, ezért $p \mid 5^{q-1} + 1$. Legyen $d = \operatorname{ord}_p(5)$. Ekkor $5^{2(q-1)} \equiv 1$, tehát $d \mid 2(q - 1)$. Ha $d \mid q - 1$ volna, akkor $5^{q-1} \equiv 1$, és így $p \mid 2$ lenne, ami lehetetlen. Írjuk fel: $d = 2^{\alpha} d'$ és $q - 1 = 2^{\beta} m$, ahol $d'$ és $m$ páratlan. A $d \mid 2^{\beta+1} m$ feltételből $\alpha \le \beta + 1$ és $d' \mid m$. Ha $\alpha \le \beta$ volna, akkor $d \mid q - 1$, ezt pedig kizártuk. Így $\alpha = \beta + 1$, vagyis $v_2(d) = v_2(q - 1) + 1$. Végül $5^{p-1} \equiv 1 \pmod p$ miatt $d \mid p - 1$, tehát $v_2(p - 1) \ge v_2(d) \gt v_2(q - 1)$. $\square$</p>
+  <p><em>(3) eset.</em> $pq \mid 5^p + 5^q$ miatt $p$ is és $q$ is osztója $5^p + 5^q$-nak. A lemma $p$-re $v_2(p - 1) \gt v_2(q - 1)$-et ad, a $p$ és $q$ szerepét felcserélve pedig $v_2(q - 1) \gt v_2(p - 1)$-et. A kettő ellentmond egymásnak, tehát ebben az esetben nincs megoldás.</p>
+  <p><em>Összegzés.</em> Az (1)–(3) eset lefedi az összes prímpárt, és csak a felsorolt párok maradtak meg, amelyekről az ellenőrzés megmutatta, hogy valóban megoldások. $\blacksquare$</p>
+  <p><strong>Miért jó ez a szerkezet?</strong> A javító első ránézésre látja a választ, azt, hogy az esetek teljesek, és hogy a nehéz rész egyetlen lemmában van. Ha a lemma bizonyításában apró hiba volna, az esetek és az ellenőrzés akkor is pontot érnének. Egy egybefüggő, tagolatlan szövegben ugyanez a hiba könnyen az egész dolgozatot gyanússá tenné.</p>
+</div>
+
+<h2>Gyakori pontvesztések</h2>
+<p>A javítók tapasztalata szerint a pontok nagy része nem a nehéz ötleten vész el, hanem a „könnyű” részeken. A leggyakoribb típusok:</p>
+
+<div class="box warn" data-title="hiányzó eset">
+  <p>A kis vagy kivételes értékek: $p = 2$, $n = 1$, $x = 0$, egyenlő változók, elfajuló alakzat (egybeeső pontok, más elrendezésű ábra). Az esetszétválasztás elején mondd ki, miért teljes, és ellenőrizd, hogy minden általános lépés érvényes-e a határesetekre is. Geometriában a „feltehetjük, hogy a pont a szakaszon van” csak bizonyítással vagy irányított szögekkel elfogadható. Az IMO 2004/1 tisztázatában ezért kellett a 2. lemma.</p>
+</div>
+<div class="box warn" data-title="az elégségesség vagy a szükségesség hiánya">
+  <p>„Határozd meg az összes” feladatnál két irányt kell bizonyítani: a felsorolt objektumok megoldások (<em>elégségesség</em>, ellenőrzés), és más nincs (<em>szükségesség</em>). Függvényegyenletnél a leggyakoribb hiba a talált függvény ellenőrzésének elmaradása. Gyakori az is, hogy a dolgozat csak azt mutatja meg, hogy a „szép” megoldások jók, azt nem, hogy nincs más. Ha az egyik irány hiányzik, a dolgozat jellemzően csak kevés pontot ér.</p>
+</div>
+<div class="box warn" data-title="ellenőrizetlen konstrukció">
+  <p>Szélsőérték-feladatnál a példát <em>minden</em> feltételre ellenőrizni kell (különbözőek-e az elemek, pozitívak-e, minden $n$-re működik-e). Létezésbizonyításnál a konstrukció helyessége maga a bizonyítás. A „könnyen ellenőrizhető, hogy jó” mondat helyett írd ki az ellenőrzést.</p>
+</div>
+<div class="box warn" data-title="pontonkénti csapda">
+  <p>Ha minden $x$-re „$f(x) = g(x)$ vagy $f(x) = h(x)$”, abból még <strong>nem</strong> következik, hogy „$f = g$ vagy $f = h$”. Lehet, hogy egyes helyeken az egyik, máshol a másik teljesül. Ezt a vegyes lehetőséget külön ki kell zárni (lásd a következő példát).</p>
+</div>
+<div class="box warn" data-title="ábra, kis esetek vagy „szimmetria” mint bizonyíték">
+  <p>A rajz és a kis esetek a sejtés eszközei, bizonyítéknak nem fogadhatók el. Hasonlóan: a „szimmetria miatt a szélsőérték az $a = b = c$ pontban van” nem bizonyítás. A „feltehetjük, hogy…” csak akkor jogos, ha a feladat valóban szimmetrikus a felcserélt változókban, és ezt meg is mondod.</p>
+</div>
+<div class="box warn" data-title="körkörös érvelés és rejtett feltevés">
+  <p>A bizonyítandó állítás (vagy egy vele egyenértékű) felhasználása, például egy egyenlőtlenség „bizonyítása” úgy, hogy a bizonyítandóból indulunk ki, és igaz állításhoz jutunk. Ha mégis így dolgozol, minden lépésnek megfordíthatónak (ekvivalensnek) kell lennie, és ezt jelezni kell. A rejtett feltevés ugyanilyen veszélyes: például osztás egy olyan mennyiséggel, amely $0$ is lehet.</p>
+</div>
+
+<div class="box example" data-title="a pontonkénti csapda (IMO 2008/4)">
+  <p><strong>Feladat.</strong> Határozzuk meg az összes olyan $f\colon \intoo{0}{\infty} \to \intoo{0}{\infty}$ függvényt, amelyre</p>
+  $$\frac{f(w)^2 + f(x)^2}{f(y^2) + f(z^2)} = \frac{w^2 + x^2}{y^2 + z^2}$$
+  <p>teljesül minden olyan $w, x, y, z$ pozitív valós számra, amelyre $wx = yz$.</p>
+  <p><strong>Megoldás.</strong> <em>Válasz:</em> $f(x) = x$ és $f(x) = \frac1x$.</p>
+  <p><em>1. lépés: $f(1) = 1$.</em> A $w = x = y = z = 1$ helyettesítéssel $\frac{2f(1)^2}{2f(1)} = 1$, azaz $f(1) = 1$.</p>
+  <p><em>2. lépés: minden $t \gt 0$-ra $f(t) \in \left\{t, \frac1t\right\}$.</em> Legyen $w = t$, $x = 1$, $y = z = \sqrt t$ (ekkor $wx = t = yz$). Ekkor</p>
+  $$\frac{f(t)^2 + 1}{2f(t)} = \frac{t^2 + 1}{2t}.$$
+  <p>Átrendezve $t f(t)^2 - (t^2 + 1) f(t) + t = 0$, azaz $\bigl(t f(t) - 1\bigr)\bigl(f(t) - t\bigr) = 0$. Tehát minden $t$-re $f(t) = t$ vagy $f(t) = \frac1t$.</p>
+  <p><em>3. lépés: a vegyes eset kizárása.</em> <strong>Itt áll meg sok dolgozat, pedig a bizonyítás még nincs kész.</strong> Tegyük fel indirekt, hogy van olyan $a$, amelyre $f(a) = a \ne \frac1a$, és olyan $b$, amelyre $f(b) = \frac1b \ne b$. Ekkor $a \ne 1$ és $b \ne 1$. Helyettesítsünk $w = a$, $x = b$, $y = 1$, $z = ab$ értéket (ekkor $wx = yz$):</p>
+  $$\frac{a^2 + b^{-2}}{1 + f(a^2 b^2)} = \frac{a^2 + b^2}{1 + a^2 b^2}.$$
+  <p>A 2. lépés szerint $f(a^2b^2)$ vagy $a^2b^2$, vagy $\frac{1}{a^2b^2}$.</p>
+  <ul>
+    <li>Ha $f(a^2b^2) = a^2b^2$, akkor a nevezők egyenlők, így $a^2 + b^{-2} = a^2 + b^2$, azaz $b^4 = 1$, $b = 1$. Ez ellentmondás.</li>
+    <li>Ha $f(a^2b^2) = \frac{1}{a^2b^2}$, akkor a bal oldal $$\frac{(a^2 b^2 + 1)/b^2}{(a^2b^2 + 1)/(a^2b^2)} = a^2,$$ így $a^2(1 + a^2b^2) = a^2 + b^2$, azaz $a^4 b^2 = b^2$, $a = 1$. Ez is ellentmondás.</li>
+  </ul>
+  <p>Tehát vagy minden $t$-re $f(t) = t$, vagy minden $t$-re $f(t) = \frac1t$. (Ha ugyanis valahol $f(a) = a \ne \frac1a$, akkor nincs olyan $b$, amelyre $f(b) = \frac1b \ne b$, így mindenütt $f(t) = t$. Ha nincs ilyen $a$, akkor minden $t$-re $f(t) = \frac1t$.)</p>
+  <p><em>4. lépés: ellenőrzés.</em> $f(x) = x$ nyilván jó. Ha $f(x) = \frac1x$, akkor $wx = yz$ felhasználásával</p>
+  $$\begin{aligned} \frac{w^{-2} + x^{-2}}{y^{-2} + z^{-2}} &= \frac{(w^2 + x^2)/(w^2x^2)}{(y^2 + z^2)/(y^2z^2)} \\ &= \frac{w^2 + x^2}{y^2 + z^2}. \qquad \blacksquare \end{aligned}$$
+  <p><strong>Mire figyeljünk?</strong> A 3. lépés nélküli dolgozat ugyanazt a választ adja, mint a teljes. A javítót azonban a bizonyítás érdekli, nem a válasz, és a vegyes eset kizárása a feladat egyik lényeges része. Ugyanez a csapda minden olyan helyzetben fenyeget, ahol egy pontonkénti „vagy” születik: $f(x)^2 = x^2$, $\bigl(f(x) - x\bigr)\bigl(f(x) + x\bigr) = 0$ stb.</p>
+</div>
+
+<h2>Önellenőrzés és hiánykeresés</h2>
+<p>A visszatekintés szakaszában a megoldásodat egy szigorú javító szemével olvasod. Ez nem formalitás. A tapasztalt versenyzők a végső tisztázat előtt mindig átnézik a gondolatmenetet, és gyakran találnak benne hiányt.</p>
+
+<div class="box method" data-title="ellenőrzőlista a tisztázat előtt">
+  <ol>
+    <li><strong>Minden feltételt felhasználtam?</strong> Ha egy feltétel kimaradt, vagy fölösleges, vagy hiba van a bizonyításban. Keress ellenpéldát a feltétel nélküli állításra: ebből látszik, hol kellene használni.</li>
+    <li><strong>Teljes az esetszétválasztás?</strong> Kis értékek, egyenlő változók, elfajuló alakzat, a „feltehetjük” mögötti szimmetria.</li>
+    <li><strong>Mindkét irány megvan?</strong> Szükségesség és elégségesség; becslés és konstrukció; „akkor és csak akkor” mindkét fele.</li>
+    <li><strong>Visszahelyettesítettem a választ?</strong> Az eredeti feltételbe, nem egy átalakított alakba.</li>
+    <li><strong>Egyezik a kis esetekkel?</strong> A végső képletnek $n = 1, 2, 3$-ra ki kell adnia azt, amit a kísérletezésnél kézzel kaptam.</li>
+    <li><strong>Van-e rejtett feltevés?</strong> Osztás $0$-val, negatív szám gyöke, egyenlőtlenség szorzása negatív számmal, a pont a „rajzon látható” helyen van.</li>
+    <li><strong>Az indukciónál</strong> a kezdő esetek lefedik-e mindazt, amit a lépés felhasznál? A feltevés pontosan az-e, amit a lépésben használok?</li>
+    <li><strong>Egyenlőtlenségnél</strong> az egyenlőség esete minden lépésben egyszerre teljesülhet-e? Ha nem, a becslés nem éles, és a bizonyítás vagy a válasz hibás.</li>
+  </ol>
+</div>
+
+<div class="box note" data-title="a hiánykeresés technikái">
+  <ul>
+    <li><strong>Teszteld a lépéseket.</strong> Egy általános érvelés minden lépését próbáld ki egy konkrét kis eseten. Ha a lépés ott nem működik, hiba van.</li>
+    <li><strong>Erősítsd meg az állítást.</strong> Ha a bizonyításod egy erősebb, de <em>hamis</em> állítást is bizonyítana, akkor hibás. Például ha a $v_2$-es érved $p = 2$-re is működne, de $p = 2$-re van megoldás, akkor valahol kihasználtad (vagy ki kellett volna használnod), hogy $p$ páratlan.</li>
+    <li><strong>Olvasd fordítva.</strong> Az utolsó lépéstől visszafelé haladva kérdezd meg minden mondatnál: pontosan melyik korábbi állításból következik?</li>
+  </ul>
+</div>
+
+<h2>Időbeosztás versenyen</h2>
+<p>Négy és fél óra három feladatra hosszúnak tűnik, de a tapasztalat szerint gyorsan elfogy. A leggyakoribb időbeosztási hiba az, hogy a versenyző beleragad egyetlen feladatba, és a többire nem marad ideje, vagy a végén nincs ideje leírni, amit kitalált. Egy jól bevált keret:</p>
+
+<figure class="svg">
+  <svg viewBox="0 0 360 318" role="img" aria-label="A négy és fél órás forduló időbeosztása: elolvasás az első 30 percben, fő munka másfél órás ellenőrzőponttal, a következő feladat, végül tisztázás és önellenőrzés az utolsó 40 percben">
+    <g font-size="13" fill="currentColor">
+      <rect x="58" y="20" width="26" height="30" fill="var(--note)" opacity="0.85"/>
+      <rect x="58" y="50" width="26" height="120" fill="var(--def)" opacity="0.85"/>
+      <rect x="58" y="170" width="26" height="80" fill="var(--example)" opacity="0.85"/>
+      <rect x="58" y="250" width="26" height="40" fill="var(--warn)" opacity="0.85"/>
+      <rect x="58" y="20" width="26" height="270" fill="none" stroke="currentColor" stroke-width="1"/>
+      <g text-anchor="end" font-size="12" fill="var(--fg-muted)">
+        <text x="50" y="24">0:00</text>
+        <text x="50" y="54">0:30</text>
+        <text x="50" y="114">1:30</text>
+        <text x="50" y="174">2:30</text>
+        <text x="50" y="204">3:00</text>
+        <text x="50" y="254">3:50</text>
+        <text x="50" y="294">4:30</text>
+      </g>
+      <line x1="52" y1="110" x2="352" y2="110" stroke="var(--fg-muted)" stroke-dasharray="3 3"/>
+      <line x1="52" y1="200" x2="352" y2="200" stroke="var(--fg-muted)" stroke-dasharray="3 3"/>
+      <text x="96" y="32" font-weight="bold">Mindhárom feladat elolvasása</text>
+      <text x="96" y="46" font-size="12">kis esetek, ábrák; kérdés csak most</text>
+      <text x="96" y="72" font-weight="bold">Fő munka</text>
+      <text x="96" y="88" font-size="12">a legígéretesebb feladat(ok)on</text>
+      <text x="96" y="125" font-size="12" fill="var(--fg-muted)">ellenőrzőpont: van haladás?</text>
+      <text x="96" y="140" font-size="12" fill="var(--fg-muted)">ha nincs, válts feladatot</text>
+      <text x="96" y="188" font-weight="bold">A következő feladat</text>
+      <text x="96" y="215" font-size="12" fill="var(--fg-muted)">ellenőrzőpont: mi kerül a tisztázatba?</text>
+      <text x="96" y="232" font-size="12">részeredmények rögzítése</text>
+      <text x="96" y="266" font-weight="bold">Tisztázás, önellenőrzés</text>
+      <text x="96" y="282" font-size="12">ellenőrzőlista; részeredmények leírása</text>
+    </g>
+  </svg>
+  <figcaption>Egy lehetséges keret a $4$ óra $30$ perces fordulóra. Az arányok egyéniek, de a két ellenőrzőpont és az utolsó $40$ perc tisztázásra szánása mindenkinek ajánlott.</figcaption>
+</figure>
+
+<div class="box method" data-title="időbeosztási szabályok">
+  <ul>
+    <li><strong>Az első fél órában mindhárom feladatot olvasd el,</strong> és mindegyikkel foglalkozz néhány percig (kis esetek, ábra). Sokszor egy „nehéznek” számozott feladat neked könnyebb, és a háttérben a többi is érik. Az IMO-n az első $30$ percben írásban kérdést lehet feltenni a feladatok szövegével kapcsolatban, ezért ha valami nem egyértelmű, most kérdezz.</li>
+    <li><strong>A szokásos sorrend</strong> nehézség szerint nő (az 1. és a 4. a legkönnyebb, a 3. és a 6. a legnehezebb), de ez csak átlag. A célod az, hogy a könnyebb feladatot <em>biztosan és hibátlanul</em> megoldd: egy elrontott 1. feladat többet árt, mint egy meg nem oldott 3.</li>
+    <li><strong>Ellenőrzőpontok.</strong> Meghatározott időpontokban (pl. $1$ óra $30$ perckor és $3$ órakor) kérdezd meg magadtól: van-e valódi haladás? Ha negyven perce ugyanazt a gondolatot forgatod eredmény nélkül, válts feladatot vagy módszert.</li>
+    <li><strong>Írj menet közben.</strong> A kész lemmákat, a kis esetek eredményeit és a bizonyított részállításokat azonnal írd le rendesen. Így a végén nem kell mindent egyszerre tisztázni, és a részpontok akkor is meglesznek, ha kifutsz az időből.</li>
+    <li><strong>Az utolsó $30\text{–}40$ perc a tisztázásé.</strong> Egy félkész, de jól leírt részeredmény többet ér, mint egy fejben kész, de le nem írt megoldás.</li>
+  </ul>
+</div>
+
+<h2>Pontozási szempontok</h2>
+<p>Az IMO-n minden feladathoz pontozási útmutató készül, amelyet a koordinátorok a csapatvezetőkkel egyeztetve alkalmaznak. A részletek feladatonként változnak, de néhány minta szinte mindig érvényes:</p>
+
+<table>
+  <thead><tr><th>Pont</th><th>Jellemzően mit jelent</th></tr></thead>
+  <tbody>
+    <tr><td>$7$</td><td>teljes, helyes megoldás; legfeljebb jelentéktelen elírásokkal</td></tr>
+    <tr><td>$5\text{–}6$</td><td>lényegében teljes megoldás egy kisebb hiánnyal (pl. egy könnyen pótolható eset, egy apró számolási hiba)</td></tr>
+    <tr><td>$1\text{–}4$</td><td>a pontozási útmutatóban rögzített részeredmények: kulcslemma bizonyítása, az egyik irány (becslés vagy konstrukció), lényeges részeset</td></tr>
+    <tr><td>$0\text{–}1$</td><td>nincs lényeges haladás; a helyes válasz önmagában, indoklás nélkül általában legfeljebb $1$ pontot ér</td></tr>
+  </tbody>
+</table>
+
+<div class="box method" data-title="mit jelent ez a gyakorlatban?">
+  <ul>
+    <li><strong>A részeredményt is írd le pontosan.</strong> Ha nem jutsz végig, a dolgozatban legyenek benne a bizonyított részállítások lemmaként kimondva és bizonyítva. A „sejtem, hogy…” mondatért általában nem jár pont, a bizonyított lemmáért igen.</li>
+    <li><strong>A különböző megközelítések pontjai jellemzően nem adódnak össze.</strong> Két félkész próbálkozásért a jobbik ér pontot, nem a kettő összege. Ezért jobb egy irányt végigvinni, mint hármat elkezdeni.</li>
+    <li><strong>A hibás állítás pontot vehet el.</strong> Ha a dolgozatban egy hamis lemma szerepel, amelyre a gondolatmenet épül, a ráépülő részek nem érnek pontot. A rossz próbálkozásokat egyértelműen húzd át, vagy jelöld, hogy nem része a megoldásnak.</li>
+    <li><strong>Az olvashatóság érték.</strong> Az IMO-n a dolgozatot a saját nyelveden írod; a csapatvezetőd olvassa el és mutatja be a koordinátoroknak. Ami kétértelmű, azt a koordinátor nem a te javadra fogja értelmezni. Számozott lépések, kimondott lemmák, egyértelmű jelölések.</li>
+    <li><strong>A piszkozatot ne számítsd bele.</strong> A beadott lapokat a javítók átnézhetik, de amit pontozásra szánsz, azt tisztázva, a megoldás részeként írd le.</li>
+  </ul>
+</div>
+
+<h2>Felkészülési terv</h2>
+<p>Az olimpiai szint nem egy-egy trükk ismeretén múlik, hanem azon, hogy a módszerek mennyire állnak készen a fejedben, és hogy mennyire bírod a hosszú, magányos gondolkodást. Egy évre szóló vázlat, amely a tananyag leckéire épít:</p>
+
+<div class="box method" data-title="három szakasz">
+  <ol>
+    <li><strong>Témakörönkénti mélyítés (több hónap).</strong> A 6–7. szint leckéi területenként (algebra, számelmélet, kombinatorika, geometria). Minden lecke után a feladatok önálló megoldása, legalább a felének teljes tisztázata.</li>
+    <li><strong>Vegyes gyakorlás (2–3 hónap).</strong> Feladatsorok, amelyekben nem tudod előre a témakört: korábbi IMO-k és a hosszúlista (ISL) feladatai, nemzeti olimpiák, a KöMaL A- és B-jelű feladatai, OKTV és Kürschák-verseny. Itt tanulod meg a felismerést.</li>
+    <li><strong>Versenyszimuláció (az utolsó hónapok).</strong> Hetente egy-két teljes, $4$ óra $30$ perces próbaforduló három feladattal, utána önjavítás egy pontozási útmutató szerint (vagy egy társ javítása szerint).</li>
+  </ol>
+</div>
+
+<div class="box method" data-title="szokások, amelyek számítanak">
+  <ul>
+    <li><strong>Ne nézd meg túl korán a megoldást.</strong> Egy nehéz feladattal legalább $45\text{–}90$ percig küzdj, mielőtt a megoldáshoz nyúlsz. Ha mégis megnézed, csak egy tippnyit olvass el, és próbálj tovább.</li>
+    <li><strong>Hibanapló.</strong> Minden feladatnál jegyezd fel: hol akadtál el, mi volt a kulcsötlet, melyik típusú hibát követted el (hiányzó eset, elégségesség, ellenőrizetlen konstrukció, számolás). Néhány hónap után látszani fog, mire kell figyelned.</li>
+    <li><strong>Írj tisztázatot akkor is, ha „úgyis tudod”.</strong> A bizonyításírás ugyanúgy gyakorlást igényel, mint a feladatmegoldás. Kérj meg valakit, hogy kegyetlen javítóként olvassa el.</li>
+    <li><strong>Olvass más megoldásokat</strong> is, nem csak a sajátodat ellenőrizd: a második, harmadik megoldás bővíti a módszertárat.</li>
+    <li><strong>Pihenj.</strong> A verseny előtti napokban már nem az új anyag számít, hanem a friss fej.</li>
+  </ul>
+</div>
+
+<h2>Feladatok</h2>
+<p>Ez a gyakorló sor vegyes, főként IMO-feladatokból áll. A feladatok nehézség szerint nőnek, és a témakört nem árulják el. Mindegyiknél próbáld végigcsinálni a teljes folyamatot: kis esetek, sejtés, terv, végrehajtás, visszatekintés, és végül a tisztázat. Ezután vesd össze a megoldásodat a mintamegoldással, és az ellenőrzőlista szerint pontozd!</p>
+
+<div class="exercise" data-difficulty="1" data-tag="ellenpélda">
+  <p>Az alábbi állítások közül melyek igazak minden szóba jövő $n$ egészre? (Több helyes válasz is lehet. A hamisakhoz keress ellenpéldát, az igazakat bizonyítsd!)</p>
+  <ul class="mc">
+    <li>$n^2 + n + 41$ prím minden $n \ge 0$ esetén.</li>
+    <li>$2^{2^n} + 1$ prím minden $n \ge 0$ esetén.</li>
+    <li data-correct>$n^5 - n$ osztható $30$-cal minden egész $n$ esetén.</li>
+    <li>Ha $p$ prím, akkor $2^p - 1$ is prím.</li>
+    <li data-correct>$\binom{2n}{n}$ osztható $(n + 1)$-gyel minden $n \ge 1$ esetén.</li>
+  </ul>
+  <details class="solution">
+    <p><strong>Hamisak.</strong> $n = 40$-re $40^2 + 40 + 41 = 1681 = 41^2$. $n = 5$-re $2^{32} + 1 = 4\,294\,967\,297 = 641 \cdot 6\,700\,417$ (Euler). $p = 11$-re $2^{11} - 1 = 2047 = 23 \cdot 89$. Mindhárom sejtés sok kis esetben igaz, ami jól mutatja, hogy a kis esetek nem bizonyítanak.</p>
+    <p><strong>$n^5 - n$.</strong> A kis Fermat-tétel szerint $n^5 \equiv n \pmod 5$, azaz $5 \mid n^5 - n$. Továbbá $n^5 - n = (n - 1)n(n + 1)(n^2 + 1)$, és három egymást követő egész szorzata osztható $2$-vel és $3$-mal is. Mivel $2$, $3$ és $5$ páronként relatív prím, a $30$ is osztója $n^5 - n$-nek.</p>
+    <p><strong>$\binom{2n}{n}$.</strong> $\binom{2n}{n+1} = \binom{2n}{n} \cdot \frac{n}{n+1}$, ezért</p>
+    $$\begin{aligned} \binom{2n}{n} - \binom{2n}{n+1} &= \binom{2n}{n}\left(1 - \frac{n}{n+1}\right) \\ &= \frac{1}{n+1}\binom{2n}{n}, \end{aligned}$$
+    <p>és a bal oldal két egész különbsége, tehát egész.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="1" data-tag="hiánykeresés">
+  <p>Feladat: határozzuk meg az összes olyan $f\colon \R \to \R$ függvényt, amelyre $f(x) f(y) = xy$ minden valós $x, y$ esetén. Egy versenyző megoldása:</p>
+  <p><em>„Az $y = x$ helyettesítéssel $f(x)^2 = x^2$, tehát $f(x) = x$ vagy $f(x) = -x$. Mindkét függvény megoldás, mert $x \cdot y = xy$ és $(-x)(-y) = xy$.”</em></p>
+  <p>A válasz helyes. Mi hiányzik a bizonyításból? Pótold!</p>
+  <details class="hint"><p>Melyik függvény teljesíti az $f(x)^2 = x^2$ egyenletet, de az eredetit nem? Gondolj az $\abs{x}$ függvényre!</p></details>
+  <details class="solution">
+    <p><strong>A hiány.</strong> A dolgozat a pontonkénti csapdába esett: az $f(x)^2 = x^2$ egyenletből csak az következik, hogy <em>minden egyes</em> $x$-re $f(x) = x$ vagy $f(x) = -x$. Például az $f(x) = \abs{x}$ függvényre $f(x)^2 = x^2$ teljesül, de az eredeti egyenlet nem: $f(1)f(-1) = 1 \ne -1$. A „vegyes” függvényeket tehát ki kell zárni.</p>
+    <p><strong>Pótlás.</strong> Az $x = y = 1$ helyettesítésből $f(1)^2 = 1$, azaz $f(1) = c$, ahol $c \in \{1, -1\}$. Az $y = 1$ helyettesítéssel $c\,f(x) = x$, és mivel $c^2 = 1$, ezért $f(x) = c x$ minden $x$-re. Tehát $f(x) = x$ vagy $f(x) = -x$ (az egész számegyenesen ugyanaz a képlet), és az ellenőrzés a dolgozatban már szerepel.</p>
+    <p><strong>Tanulság.</strong> A teljes megoldás egyetlen sorral hosszabb, de a hiányos változat egy olimpián jelentős pontlevonást kapna, hiszen a feladat lényegét éppen ez a sor adja.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="1" data-tag="klasszikus">
+  <p>Határozd meg az összes olyan $n$ pozitív egészet, amelyre $n \mid 2^n - 1$! (Ha több van, pontosvesszővel válaszd el őket.)</p>
+  <div class="check" data-type="set" data-answer="1"></div>
+  <details class="hint"><p>Ha $n \gt 1$, nézd $n$ legkisebb $p$ prímosztóját és a $2$ rendjét modulo $p$!</p></details>
+  <details class="solution">
+    <p><strong>Válasz:</strong> csak $n = 1$.</p>
+    <p>Az $n = 1$ jó, mert $1 \mid 1$. Tegyük fel, hogy $n \gt 1$ és $n \mid 2^n - 1$. Mivel $2^n - 1$ páratlan, $n$ is páratlan. Legyen $p$ az $n$ legkisebb prímosztója, ekkor $p \ge 3$, és $d = \operatorname{ord}_p(2)$. Mivel $p \mid 2^n - 1$, ezért $d \mid n$. A kis Fermat-tétel miatt $d \mid p - 1$ is. Az $n$ minden prímosztója legalább $p$, a $p - 1$ minden prímosztója pedig kisebb $p$-nél, ezért $\lnko(n;\, p - 1) = 1$. Így $d = 1$, azaz $p \mid 2 - 1 = 1$, ami ellentmondás.</p>
+    <p><strong>Megjegyzés.</strong> A „legkisebb prímosztó + rend” fogás az $n \mid a^n - 1$ típusú feladatok első lépése. A kulcs az, hogy $n$ és $p - 1$ relatív prímek, ez pedig pontosan a „legkisebb” szó miatt igaz.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="javítás és pontozás">
+  <p>Feladat: határozzuk meg az összes olyan $p$ prímet, amelyre $2^p + p^2$ is prím. Egy versenyző dolgozata:</p>
+  <p><em>„Válasz: $p = 3$. Ha $p \ne 3$, akkor $p$ nem osztható $3$-mal, így $p^2 \equiv 1 \pmod 3$. Mivel $p$ páratlan, $2^p \equiv (-1)^p = -1 \pmod 3$. Tehát $2^p + p^2 \equiv 0 \pmod 3$, és mivel $2^p + p^2 \gt 3$, ez a szám nem prím. Így csak $p = 3$ jöhet szóba.”</em></p>
+  <p>Javítsd ki a dolgozatot úgy, mint egy szigorú koordinátor!</p>
+  <ol type="a">
+    <li>Sorold fel a dolgozat hiányait!</li>
+    <li>Hány pontot adnál rá $0$ és $7$ között a lecke pontozási táblázata szerint? Indokold!</li>
+    <li>Írd meg a hiányzó részeket, és add meg a teljes tisztázatot!</li>
+  </ol>
+  <details class="hint"><p>Menj végig az ellenőrzőlistán! Igaz-e <em>minden</em> $p \ne 3$ prímre minden lépés? És bebizonyította-e a dolgozat, hogy a talált $p$ valóban megoldás?</p></details>
+  <details class="solution">
+    <p><strong>a) A hiányok.</strong></p>
+    <ul>
+      <li><em>Hiányzó eset, rejtett feltevés.</em> A „Mivel $p$ páratlan” mondat a $p = 2$ prímre hamis, a dolgozat pedig a „ha $p \ne 3$” esetben $p = 2$-t is el akarja intézni. $p = 2$-re a $2^p \equiv -1$ lépés nem igaz: $2^2 = 4 \equiv 1 \pmod 3$, és $2^2 + 2^2 = 8 \equiv 2 \pmod 3$. A $p = 2$ esetet tehát külön kell megvizsgálni. A válasz itt szerencsére nem változik, mert $8$ nem prím, de ezt a dolgozat sehol sem mondja ki.</li>
+      <li><em>Az elégségesség hiánya.</em> A „csak $p = 3$ jöhet szóba” mondat a szükségességet adja. Azt, hogy $p = 3$ valóban megoldás, a dolgozat nem ellenőrzi.</li>
+    </ul>
+    <p>A dolgozat többi része helyes: $p \ge 5$ prímre $p^2 \equiv 1$, $2^p \equiv -1 \pmod 3$, és a $3$-mal osztható, $3$-nál nagyobb szám valóban összetett.</p>
+    <p><strong>b) Pontozás.</strong> A feladat lényege, a modulo $3$ vizsgálat, hibátlanul szerepel, és mindkét hiány egy-egy sorral pótolható. A táblázat szerint ez a „lényegében teljes megoldás kisebb hiánnyal” sáv, vagyis $5\text{–}6$ pont. Mivel a dolgozat két különböző helyen is hiányos (egy eset és az ellenőrzés), reálisan <strong>$5$ pont</strong> jár. Összehasonlításként: ha a dolgozat a modulo $3$ érv helyett csak néhány kis prímet próbált volna ki ($p = 5, 7, 11$), és ebből „sejtette” volna a választ, az a táblázat szerint $0\text{–}1$ pontot érne.</p>
+    <p><strong>c) A teljes tisztázat.</strong></p>
+    <p><em>Válasz:</em> egyedül $p = 3$.</p>
+    <p><em>Esetek.</em> Minden prím $2$, $3$ vagy legalább $5$, így az alábbi három eset teljes.</p>
+    <ul>
+      <li>$p = 2$: $2^2 + 2^2 = 8$ nem prím.</li>
+      <li>$p = 3$: $2^3 + 3^2 = 17$ prím, tehát $p = 3$ megoldás.</li>
+      <li>$p \ge 5$: ekkor $p$ páratlan és nem osztható $3$-mal. Így $p^2 \equiv 1 \pmod 3$ és $2^p \equiv (-1)^p = -1 \pmod 3$, tehát $3 \mid 2^p + p^2$. Mivel $2^p + p^2 \gt 3$, ez a szám nem prím.</li>
+    </ul>
+    <p><em>Összegzés.</em> A három eset lefedi az összes prímet, és közülük pontosan $p = 3$ ad prímet. $\blacksquare$</p>
+    <p><strong>Tanulság.</strong> Mindkét hiány a „könnyű” részen van, és a dolgozat válasza helyes. A pontvesztés mégis valódi: a javító csak azt fogadhatja el, ami le van írva. A „Ha $p \ne 3$” típusú esetszétválasztásnál mindig nézd meg, hogy az általános érv minden lépése igaz-e a legkisebb értékekre ($p = 2$) is.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="IMO 2005/4">
+  <p>Tekintsük az $a_n = 2^n + 3^n + 6^n - 1$ ($n = 1, 2, 3, \ldots$) sorozatot. Határozd meg az összes olyan pozitív egészet, amely a sorozat minden tagjához relatív prím! (Ha több van, pontosvesszővel válaszd el őket.)</p>
+  <div class="check" data-type="set" data-answer="1"></div>
+  <details class="hint"><p>Kis esetek: $a_1 = 10$, $a_2 = 48$, $a_3 = 250$, $a_4 = 1392$. Sejtés: minden prím oszt valamelyik tagot. Egy $p \ge 5$ prímre melyik $n$-nel érdemes próbálkozni? Gondolj a $\frac12 + \frac13 + \frac16 = 1$ összefüggésre és a kis Fermat-tételre!</p></details>
+  <details class="solution">
+    <p><strong>Válasz:</strong> csak az $1$.</p>
+    <p>Elég megmutatni, hogy minden $p$ prím osztja a sorozat valamelyik tagját. Ekkor ugyanis egy $m \gt 1$ szám bármely prímosztója közös osztó $m$ és valamelyik tag között, az $1$ pedig nyilván minden taghoz relatív prím.</p>
+    <p>$p = 2$: $a_1 = 10$ páros. $p = 3$: $a_2 = 48$ osztható $3$-mal.</p>
+    <p>$p \ge 5$: Ekkor $p \nmid 6$, és $n = p - 2 \ge 3$ jó index. A kis Fermat-tétel szerint $2^{p-1} \equiv 3^{p-1} \equiv 6^{p-1} \equiv 1 \pmod p$, ezért</p>
+    $$\begin{aligned} 6a_{p-2} &= 3 \cdot 2^{p-1} + 2 \cdot 3^{p-1} + 6^{p-1} - 6 \\ &\equiv 3 + 2 + 1 - 6 = 0 \pmod p. \end{aligned}$$
+    <p>Mivel $\lnko(6;\, p) = 1$, ebből $p \mid a_{p-2}$.</p>
+    <p><strong>Hogyan jöhetünk rá?</strong> Ha a $2^n$, $3^n$, $6^n$ helyére „$2^{-1}$, $3^{-1}$, $6^{-1}$” kerülne, az összeg $\frac12 + \frac13 + \frac16 - 1 = 0$ volna. A $-1$-edik hatvány modulo $p$ a $(p - 2)$-edik hatvány. Ezért éppen az $n = p - 2$ indexet érdemes kipróbálni.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="IMO 1995/2">
+  <p>Legyenek $a, b, c$ pozitív valós számok, $abc = 1$. Bizonyítsd be, hogy</p>
+  $$\frac{1}{a^3(b + c)} + \frac{1}{b^3(c + a)} + \frac{1}{c^3(a + b)} \ge \frac32.$$
+  <details class="hint"><p>A nevezőkben álló köbök zavarnak. Milyen helyettesítéssel tűnnek el? Próbáld az $x = \frac1a$, $y = \frac1b$, $z = \frac1c$ új változókat!</p></details>
+  <details class="solution">
+    <p><strong>Helyettesítés.</strong> Legyen $x = \frac1a$, $y = \frac1b$, $z = \frac1c$. Ekkor $xyz = 1$, és</p>
+    $$\begin{aligned} \frac{1}{a^3(b + c)} &= \frac{x^3}{\frac1y + \frac1z} = \frac{x^3 yz}{y + z} \\ &= \frac{x^2 \cdot xyz}{y + z} = \frac{x^2}{y + z}. \end{aligned}$$
+    <p>Hasonlóan a másik két tag $\frac{y^2}{z + x}$ és $\frac{z^2}{x + y}$.</p>
+    <p><strong>Becslés.</strong> A Cauchy–Schwarz-egyenlőtlenség Engel-alakja szerint</p>
+    $$\begin{aligned} &\frac{x^2}{y + z} + \frac{y^2}{z + x} + \frac{z^2}{x + y} \\ &\quad \ge \frac{(x + y + z)^2}{2(x + y + z)} = \frac{x + y + z}{2}. \end{aligned}$$
+    <p>A számtani és mértani közép közötti egyenlőtlenség szerint $x + y + z \ge 3\sqrt[3]{xyz} = 3$, így az összeg legalább $\frac32$.</p>
+    <p><strong>Egyenlőség</strong> pontosan akkor van, ha $x = y = z = 1$, azaz $a = b = c = 1$ (az Engel-alakban az egyenlőség feltétele $\frac{x}{y+z} = \frac{y}{z+x} = \frac{z}{x+y}$, ami $x = y = z$-vel teljesül, az A–G-ben pedig $x = y = z$ kell). $\blacksquare$</p>
+    <p><strong>Tanulság.</strong> A „feltételes” egyenlőtlenségeknél ($abc = 1$) a helyettesítés gyakran átalakítja a feladatot egy jól ismert alakra. Az egyenlőség esetét ($a = b = c = 1$) érdemes előre megkeresni, mert minden lépésnek meg kell őriznie.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="IMO 2010/1">
+  <p>Határozd meg az összes olyan $f\colon \R \to \R$ függvényt, amelyre</p>
+  $$f\bigl(\floor{x}\, y\bigr) = f(x)\, \floor{f(y)}$$
+  <p>minden valós $x, y$ esetén! ($\floor{t}$ a $t$ egészrésze.)</p>
+  <details class="hint"><p>Kezdd az $x = 0$ helyettesítéssel, és válaszd szét az $f(0) \ne 0$ és az $f(0) = 0$ esetet! A második esetben próbáld az $x = y = 1$, majd az $x = \frac12$ és az $x = 2$, $y = \frac12$ helyettesítést.</p></details>
+  <details class="solution">
+    <p><strong>Válasz:</strong> az $f(x) = C$ állandó függvények, ahol $C = 0$ vagy $1 \le C \lt 2$.</p>
+    <p><strong>Ellenőrzés.</strong> Ha $f \equiv C$, akkor az egyenlet $C = C\floor{C}$, ami pontosan akkor teljesül, ha $C = 0$ vagy $\floor{C} = 1$, azaz $1 \le C \lt 2$.</p>
+    <p><strong>Szükségesség.</strong> Az $x = 0$ helyettesítéssel $f(0) = f(0)\floor{f(y)}$ minden $y$-ra.</p>
+    <p><em>1. eset: $f(0) \ne 0$.</em> Ekkor $\floor{f(y)} = 1$ minden $y$-ra. Az $x = 1$ helyettesítéssel $f(y) = f(1)\floor{f(y)} = f(1)$, tehát $f$ állandó, $f \equiv C = f(1)$, és $\floor{C} = 1$.</p>
+    <p><em>2. eset: $f(0) = 0$.</em> Az $x = y = 1$ helyettesítéssel $f(1) = f(1)\floor{f(1)}$, így $f(1) = 0$ vagy $\floor{f(1)} = 1$.</p>
+    <p>Tegyük fel, hogy $\floor{f(1)} = 1$. Az $x = \frac12$ helyettesítéssel ($\floor{\frac12} = 0$) $0 = f(0) = f\!\left(\frac12\right)\floor{f(y)}$ minden $y$-ra. Ha $y = 1$, akkor $f\!\left(\frac12\right) = 0$ adódik. Az $x = 2$, $y = \frac12$ helyettesítéssel $f(1) = f(2)\floor{f\!\left(\frac12\right)} = f(2) \cdot 0 = 0$, ami ellentmond $\floor{f(1)} = 1$-nek.</p>
+    <p>Tehát $f(1) = 0$. Ekkor az $x = 1$ helyettesítéssel $f(y) = f(1)\floor{f(y)} = 0$ minden $y$-ra, azaz $f \equiv 0$.</p>
+    <p><strong>Összegzés.</strong> Mindkét esetben állandó függvényt kaptunk, $C = 0$ vagy $1 \le C \lt 2$ értékkel, és az ellenőrzés szerint ezek mind megoldások. $\blacksquare$</p>
+    <p><strong>Pontozási megjegyzés.</strong> Az a dolgozat, amely csak a $C = 1$ (vagy csak a $C = 0$) megoldást találja meg, hiányos választ ad. A válaszban a teljes $\intco{1}{2}$ intervallumnak szerepelnie kell.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="IMO 2021/1">
+  <p>Legyen $n \ge 100$ egész. Iván az $n, n + 1, \ldots, 2n$ számokat egy-egy kártyára írja, a kártyákat megkeveri, és két kupacba osztja. Bizonyítsd be, hogy valamelyik kupacban van két olyan kártya, amelyeken a számok összege négyzetszám!</p>
+  <details class="hint"><p>Visszafelé: elég három olyan különböző számot találni az $\intcc{n}{2n}$ intervallumban, amelyek közül bármely kettő összege négyzetszám (miért?). Keresd őket úgy, hogy a három páronkénti összeg három szomszédos négyzetszám legyen: $(2k - 1)^2$, $(2k)^2$, $(2k + 1)^2$.</p></details>
+  <details class="solution">
+    <p><strong>Részcél.</strong> Ha találunk három különböző $a \lt b \lt c$ számot $n$ és $2n$ között, amelyek közül bármely kettő összege négyzetszám, készen vagyunk: a skatulya-elv szerint a három kártya közül kettő ugyanabba a kupacba kerül, és azok összege négyzetszám.</p>
+    <p><strong>A hármas keresése.</strong> Követeljük meg, hogy $a + b = (2k - 1)^2$, $a + c = (2k)^2$, $b + c = (2k + 1)^2$ legyen. A három egyenletből</p>
+    $$\begin{gathered} a = 2k^2 - 4k, \quad b = 2k^2 + 1, \\ c = 2k^2 + 4k. \end{gathered}$$
+    <p>(Ellenőrzés: $a + b = 4k^2 - 4k + 1$, $a + c = 4k^2$, $b + c = 4k^2 + 4k + 1$.) Ezek egészek, és $k \ge 3$-ra $a \lt b \lt c$. A feltétel: $a \ge n$ és $c \le 2n$, azaz</p>
+    $$k^2 + 2k \le n \le 2k^2 - 4k.$$
+    <p><strong>Minden $n \ge 100$ lefedése.</strong> Legyen $I_k = \intcc{k^2 + 2k}{2k^2 - 4k}$. $k = 9$-re $I_9 = \intcc{99}{126}$. Az egymás utáni intervallumok egész számok tekintetében hézag nélkül csatlakoznak, ha a következő alsó vége legfeljebb eggyel nagyobb az előző felső végénél:</p>
+    $$\begin{gathered} (k + 1)^2 + 2(k + 1) \le (2k^2 - 4k) + 1 \\ \iff k^2 - 8k - 2 \ge 0, \end{gathered}$$
+    <p>ami $k \ge 9$-re teljesül ($81 - 72 - 2 = 7 \ge 0$, és $k \ge 8$-tól a $k^2 - 8k - 2$ kifejezés $k$-ban nő). Mivel a felső végek a végtelenbe tartanak, az $I_9, I_{10}, \ldots$ intervallumok minden $n \ge 99$ egészet lefednek. Tehát minden $n \ge 100$-hoz van alkalmas $k$, és így alkalmas $a, b, c$. $\blacksquare$</p>
+    <p><strong>Példa.</strong> $n = 100$-ra $k = 9$: $a = 126$, $b = 163$, $c = 198$, és $126 + 163 = 289 = 17^2$, $126 + 198 = 324 = 18^2$, $163 + 198 = 361 = 19^2$.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="IMO 2008/1">
+  <p>Az $ABC$ hegyesszögű háromszög magasságpontja $H$. A $BC$ oldal felezőpontja körüli, $H$-n átmenő kör a $BC$ egyenest $A_1$-ben és $A_2$-ben metszi. Hasonlóan kapjuk a $CA$ egyenesen a $B_1$, $B_2$, az $AB$ egyenesen a $C_1$, $C_2$ pontot. Bizonyítsd be, hogy az $A_1, A_2, B_1, B_2, C_1, C_2$ pontok egy körön vannak!</p>
+  <details class="hint"><p>Sejtés: a kör középpontja a körülírt kör $O$ középpontja. Számold ki $OA_1^2$-et Pitagorasz-tétellel, és vesd össze $C$-nek a $BC$, illetve a $CA$ felezőpontja körüli, $H$-n átmenő két körre vonatkozó hatványával! Mi a $BC$ és a $CA$ felezőpontja körüli két kör hatványvonala?</p></details>
+  <details class="solution">
+    <p>Legyen $F_a$, $F_b$, $F_c$ a $BC$, $CA$, $AB$ oldal felezőpontja, $\omega_a$, $\omega_b$, $\omega_c$ a megfelelő, $H$-n átmenő kör, $O$ és $R$ a körülírt kör középpontja és sugara. Jelölje $p_\omega(P)$ a $P$ pont $\omega$ körre vonatkozó hatványát.</p>
+    <p><strong>1. lemma.</strong> $OA_1^2 = OA_2^2 = R^2 - p_{\omega_a}(C)$, és ugyanígy $OB_1^2 = OB_2^2 = R^2 - p_{\omega_b}(C)$.</p>
+    <p><em>Bizonyítás.</em> $OF_a \perp BC$, és $A_1$ a $BC$ egyenesen van, ezért Pitagorasz tétele szerint $OA_1^2 = OF_a^2 + F_aA_1^2 = OF_a^2 + F_aH^2$. Ugyancsak Pitagorasz szerint $OF_a^2 = OC^2 - F_aC^2 = R^2 - F_aC^2$. Így</p>
+    $$\begin{aligned} OA_1^2 &= R^2 - \bigl(F_aC^2 - F_aH^2\bigr) \\ &= R^2 - p_{\omega_a}(C), \end{aligned}$$
+    <p>és $A_2$-re ugyanez. A $B_1, B_2$ pontokra a számolás ugyanez, $F_b$-vel és $\omega_b$-vel. $\square$</p>
+    <p><strong>2. lemma.</strong> $C$ rajta van $\omega_a$ és $\omega_b$ hatványvonalán, tehát $p_{\omega_a}(C) = p_{\omega_b}(C)$.</p>
+    <p><em>Bizonyítás.</em> A két kör hatványvonala merőleges a középpontokat összekötő $F_aF_b$ egyenesre, és átmegy a közös $H$ ponton (amelynek mindkét körre vonatkozó hatványa $0$). Az $F_aF_b$ középvonal párhuzamos $AB$-vel, így a hatványvonal a $H$-n átmenő, $AB$-re merőleges egyenes, vagyis a $C$-ből induló magasságvonal. Ez átmegy $C$-n. $\square$</p>
+    <p><strong>A tétel.</strong> A két lemmából $OA_1 = OA_2 = OB_1 = OB_2$. Ugyanígy kapjuk, hogy $OB_1 = OB_2 = OC_1 = OC_2$: az 1. lemma számolásában a $CA$ oldalon $C$ helyett $A$ is írható (hiszen $F_bA = F_bC$), így $OB_1^2 = R^2 - p_{\omega_b}(A)$, hasonlóan $OC_1^2 = OC_2^2 = R^2 - p_{\omega_c}(A)$, és $A$ rajta van $\omega_b$ és $\omega_c$ hatványvonalán, az $A$-ból induló magasságvonalon. Tehát mind a hat pont $O$-tól egyenlő távolságra van, azaz egy $O$ középpontú körön. $\blacksquare$</p>
+    <p><strong>Megjegyzés.</strong> A hatványvonal felhasználása elkerüli a konfigurációs problémákat: nem kellett tudnunk, hogy $A_1$, $A_2$ hol van a $BC$ egyenesen. A visszafelé tervezés itt így hangzott: „egy körön vannak” $\Leftarrow$ „egyenlő távolságra vannak $O$-tól” $\Leftarrow$ „$C$ hatványa a két körre egyenlő”.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="IMO 2017/1">
+  <p>Minden $a_0 \gt 1$ egészhez definiáljuk az $a_0, a_1, a_2, \ldots$ sorozatot így: $a_{n+1} = \sqrt{a_n}$, ha $\sqrt{a_n}$ egész, egyébként $a_{n+1} = a_n + 3$. Határozd meg az összes olyan $a_0$ értéket, amelyhez van olyan $A$ szám, hogy végtelen sok $n$-re $a_n = A$! Ellenőrzésképpen: hány ilyen $a_0$ van a $100 \le a_0 \le 200$ tartományban?</p>
+  <div class="check" data-answer="33"></div>
+  <details class="hint"><p>Kis esetek: $a_0 = 2, 3, 4, 5, 6, 7$. Mi történik a $3$-as maradékkal? Melyik maradék mellett lehet egy tag négyzetszám? A $3$-mal osztható esetben mutasd meg, hogy minden $6$-nál nem kisebb tag után előbb-utóbb kisebb tag jön!</p></details>
+  <details class="solution">
+    <p><strong>Válasz:</strong> pontosan a $3$-mal osztható $a_0$ értékek. A $100 \le a_0 \le 200$ tartományban ezek $102, 105, \ldots, 198$, összesen $\frac{198 - 102}{3} + 1 = 33$ darab.</p>
+    <p><strong>Kis esetek.</strong> $a_0 = 3$: $3, 6, 9, 3, 6, 9, \ldots$ – periodikus. $a_0 = 2$: $2, 5, 8, 11, \ldots$ – soha nem négyzetszám, végtelenbe tart. $a_0 = 4$: $4, 2, 5, 8, \ldots$ – ugyanez. $a_0 = 7$: $7, 10, 13, 16, 4, 2, 5, \ldots$. Sejtés: a $3$-as maradék dönt.</p>
+    <p><strong>Segédállítás.</strong> A négyzetszámok $3$-as maradéka $0$ vagy $1$, és egy négyzetszám pontosan akkor osztható $3$-mal, ha a gyöke osztható $3$-mal. A $+3$ lépés nem változtatja a $3$-as maradékot.</p>
+    <p><strong>1. eset: $a_0 \equiv 2 \pmod 3$.</strong> Ekkor egyik tag sem négyzetszám, hiszen mindegyik $2$ maradékot ad. Így $a_n = a_0 + 3n$ szigorúan nő, és minden értéket legfeljebb egyszer vesz fel. Nincs megfelelő $A$.</p>
+    <p><strong>2. eset: $a_0 \equiv 0 \pmod 3$.</strong> A $+3$ lépés és a gyökvonás ($3$-mal osztható négyzetszám gyöke osztható $3$-mal) megőrzi a $3$-mal való oszthatóságot, ezért minden tag pozitív, $3$-mal osztható szám. Megmutatjuk: ha $a_n \ge 6$, akkor egy későbbi tag kisebb $a_n$-nél. Ha $a_n$ négyzetszám, akkor $a_{n+1} = \sqrt{a_n} \lt a_n$. Ha nem, legyen $3m$ a legkisebb olyan $3$-mal osztható szám, amelyre $(3m)^2 \gt a_n$. A sorozat ezután $3$-asával nő, és a $3$-mal osztható számok közül csak a $(3j)^2$ alakúak négyzetszámok. Mivel $(3m)^2 \equiv a_n \pmod 3$, a sorozat pontosan eléri $(3m)^2$-et, az ezt követő tag pedig $3m$. Mivel $(3m - 3)^2 \le a_n$ (vagy $m = 1$), ezért $3m \le \sqrt{a_n} + 3 \lt a_n$, hiszen $a_n \ge 6$-ra $\sqrt{a_n} + 3 \lt a_n$. (Ha $m = 1$, akkor $3m = 3 \lt 6 \le a_n$.) Mivel a tagok pozitív egészek, nem csökkenhetnek a végtelenségig, ezért a sorozat valamikor felveszi a $3$ értéket, onnan pedig $3, 6, 9, 3, 6, 9, \ldots$ ismétlődik. Az $A = 3$ végtelen sokszor szerepel.</p>
+    <p><strong>3. eset: $a_0 \equiv 1 \pmod 3$.</strong> Indirekt tegyük fel, hogy van $A$, amely végtelen sokszor szerepel. Ekkor egyetlen tag sem ad $2$ maradékot, hiszen onnantól az 1. eset szerint a sorozat szigorúan nőne. Egy $1$ maradékú tag után vagy $1$ maradékú tag jön ($+3$ lépés), vagy egy $1$ maradékú négyzetszám gyöke, amely a segédállítás szerint nem osztható $3$-mal. Így $0$ maradékú tag sosem lép fel, és mivel $2$ maradékú sincs, minden tag $1$ maradékú. Ugyanúgy, mint a 2. esetben, ha $a_n \ge 5$, akkor egy későbbi tag kisebb $a_n$-nél. Ha $a_n$ négyzetszám, ez világos. Ha nem, legyen $j$ a legkisebb olyan, $3$-mal nem osztható pozitív egész, amelyre $j^2 \gt a_n$. A sorozat $3$-asával nő, amíg el nem éri az első, $1$ maradékú négyzetszámot, és ez $j^2$. A következő tag $j$, és $j \le \sqrt{a_n} + 2 \lt a_n$ (két egymás utáni egész közül legalább az egyik nem osztható $3$-mal, és $a_n \ge 5$-re $\sqrt{a_n} + 2 \lt a_n$). Így a sorozat végtelen sokszor felvesz $5$-nél kisebb, $1$ maradékú értéket, azaz $1$-et vagy $4$-et. Az $1$ csak $1$ után jöhet ($a + 3 \ge 4$, és $\sqrt{a} = 1$ csak $a = 1$-re), $a_0 \gt 1$ miatt tehát sosem szerepel. A $4$ után viszont $2$ jön, ami $2$ maradékú. Ez ellentmondás.</p>
+    <p><strong>Összegzés.</strong> Megfelelő $A$ pontosan akkor van, ha $3 \mid a_0$. $\blacksquare$</p>
+    <p><strong>Pontozási megjegyzés.</strong> A 2. eset (létezés) és a 3. eset (nemlétezés) külön pontot ér. A leggyakoribb hiányosság a 3. esetben az, hogy a dolgozat csak „látszik a kis eseteken” alapon állítja: a sorozat előbb-utóbb eléri a $2$ maradékot.</p>
+  </details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="IMO 2019/4">
+  <p>Határozd meg az összes olyan $(k;\,n)$ pozitív egészekből álló párt, amelyre</p>
+  $$\begin{aligned} k! = {}&(2^n - 1)(2^n - 2)(2^n - 4) \\ &\cdots (2^n - 2^{n-1}). \end{aligned}$$
+  <p>Hány ilyen pár van?</p>
+  <div class="check" data-answer="2"></div>
+  <details class="hint"><p>Számold ki a jobb oldal $2$-es és $3$-as kitevőjét ($v_2$, $v_3$)! A $2$-es kitevő alsó becslést ad $k$-ra.</p></details>
+  <details class="hint"><p>A $3$-as kitevőhöz az LTE kell: $v_3(4^m - 1) = 1 + v_3(m)$.</p></details>
+  <details class="solution">
+    <p><strong>Válasz:</strong> $(k;\,n) = (1;\,1)$ és $(3;\,2)$, tehát $2$ pár.</p>
+    <p>Jelölje $P_n$ a jobb oldalt. Mivel $2^n - 2^i = 2^i(2^{n-i} - 1)$, ezért</p>
+    $$\begin{aligned} P_n &= 2^{0 + 1 + \cdots + (n-1)} \prod_{j=1}^{n} (2^j - 1) \\ &= 2^{n(n-1)/2} \prod_{j=1}^{n} (2^j - 1). \end{aligned}$$
+    <p><strong>1. lemma: $k \gt \frac{n(n-1)}{2}$.</strong> A szorzat tényezői páratlanok, így $v_2(P_n) = \frac{n(n-1)}2$. A Legendre-formula számjegyösszeges alakja szerint $v_2(k!) = k - s_2(k) \lt k$. Az egyenlőségből $\frac{n(n-1)}2 = v_2(k!) \lt k$. $\square$</p>
+    <p><strong>2. lemma: $v_3(P_n) \lt \frac{3n}{4}$.</strong> Ha $j$ páratlan, $2^j \equiv 2 \pmod 3$, így $3 \nmid 2^j - 1$. Ha $j = 2m$, akkor $2^j - 1 = 4^m - 1$, és mivel $3 \mid 4 - 1$, az LTE szerint $v_3(4^m - 1) = v_3(3) + v_3(m) = 1 + v_3(m)$. Legyen $t = \floor{n/2}$. Ekkor</p>
+    $$v_3(P_n) = \sum_{m=1}^{t} \bigl(1 + v_3(m)\bigr) = t + v_3(t!).$$
+    <p>Ha $t \ge 1$, a Legendre-formula szerint $v_3(t!) = \frac{t - s_3(t)}{2} \lt \frac t2$, így $v_3(P_n) \lt \frac{3t}{2} \le \frac{3n}{4}$. (Ha $t = 0$, azaz $n = 1$, akkor $v_3(P_n) = 0 \lt \frac34$.) $\square$</p>
+    <p><strong>Nagy $n$ kizárása.</strong> Az 1. lemma miatt $k \ge \frac{n(n-1)}{2} + 1$. A $k!$-ban a $3, 6, \ldots$ tényezők miatt $v_3(k!) \ge \floor{k/3} \ge \frac{k - 2}{3} \ge \frac{n^2 - n - 2}{6}$. Ha $n \ge 6$, akkor</p>
+    $$\frac{n^2 - n - 2}{6} \ge \frac{3n}{4} \iff 2n^2 - 11n - 4 \ge 0,$$
+    <p>ami $n = 6$-ra igaz ($72 - 66 - 4 = 2$), és $n \ge 3$-tól a bal oldal $n$-ben nő. Ekkor $v_3(k!) \ge \frac{3n}4 \gt v_3(P_n)$, tehát $k! \ne P_n$.</p>
+    <p><strong>Kis $n$.</strong> $P_1 = 1 = 1!$, ez a $k = 1$. $P_2 = 3 \cdot 2 = 6 = 3!$, ez a $k = 3$. $P_3 = 7 \cdot 6 \cdot 4 = 168$, és $5! = 120 \lt 168 \lt 720 = 6!$. $P_4 = 15 \cdot 14 \cdot 12 \cdot 8 = 20\,160$, és $7! = 5040 \lt 20\,160 \lt 40\,320 = 8!$. $P_5 = 31 \cdot 30 \cdot 28 \cdot 24 \cdot 16 = 9\,999\,360$, és $10! = 3\,628\,800 \lt P_5 \lt 39\,916\,800 = 11!$. Tehát $n = 3, 4, 5$-re nincs megoldás.</p>
+    <p><strong>Összegzés.</strong> A megoldások $(1;\,1)$ és $(3;\,2)$. $\blacksquare$</p>
+    <p><strong>A szerkezetről.</strong> A tipikus „nagy esetek kizárása becsléssel + kis esetek kézzel” szerkezet. A tisztázatban ezért fontos, hogy a becslés pontosan megmondja, mettől érvényes ($n \ge 6$), és hogy a kimaradó eseteket mind ténylegesen végigszámold.</p>
+  </details>
+</div>
+
+<div class="box summary">
+  <ul>
+    <li><strong>Pólya négy szakasza:</strong> megértés, terv, végrehajtás, visszatekintés. Ha a visszatekintés hiányt talál, újra kell tervezni.</li>
+    <li><strong>Feladatelemzés:</strong> a kis esetek a sejtés forrásai, nem bizonyítékok. Ellenpéldát a saját sejtésedre is keress. Kérdezd meg, melyik feltétel miért kell.</li>
+    <li><strong>Visszafelé tervezés:</strong> „mi lenne elég?” A részcélokból lesznek a tisztázat lemmái. A geometriai sejtést a pontos rajz, egy egyenlőtlenség részcélját az egyenlőség esete és az érintési feltétel adhatja.</li>
+    <li><strong>Módszertár:</strong> a feladat szerkezetéből (folyamat, szélsőérték, oszthatóság, egy körre esés) válaszd az első eszközöket.</li>
+    <li><strong>A megoldás szerkezete:</strong> válasz, jelölések, lemmák, számozott és láthatóan teljes esetek, ellenőrzés, összegzés.</li>
+    <li><strong>Gyakori pontvesztések:</strong> hiányzó eset, az elégségesség vagy a szükségesség hiánya, ellenőrizetlen konstrukció, pontonkénti csapda, ábra mint bizonyíték, rejtett feltevés.</li>
+    <li><strong>Időbeosztás:</strong> az első fél óra mindhárom feladaté, ellenőrzőpontokkal haladj, az utolsó $30\text{–}40$ perc a tisztázásé.</li>
+    <li><strong>Pontozás:</strong> a leírt, bizonyított részeredmény pontot ér, a sejtés és a puszta válasz szinte semmit. A különböző megközelítések pontjai nem adódnak össze.</li>
+  </ul>
+</div>
+
+</main>
+</body>
+</html>

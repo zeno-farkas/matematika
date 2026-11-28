@@ -1,0 +1,830 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Egész együtthatós polinomok és irreducibilitás</title>
+<link rel="stylesheet" href="../../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../vendor/jsxgraph/jsxgraph.css">
+<link rel="stylesheet" href="../../assets/css/main.css">
+<script defer src="../../vendor/katex/katex.min.js"></script>
+<script defer src="../../vendor/katex/contrib/auto-render.min.js"></script>
+<script defer src="../../vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../../curriculum/curriculum.js"></script>
+<script defer src="../../assets/js/app.js"></script>
+</head>
+<body data-lesson="7-algebra-06">
+<main class="lesson">
+
+<h1>Egész együtthatós polinomok és irreducibilitás</h1>
+<p class="lead">Az egész számokat prímtényezőkre bontjuk, a polinomokat irreducibilis (tovább nem bontható) tényezőkre. Ebben a leckében megtanuljuk bebizonyítani, hogy egy egész együtthatós polinom nem bontható tovább. Ehhez a Gauss-lemmát, az Eisenstein-kritériumot, a modulo $p$ redukciót és a gyökök nagyságára vonatkozó becsléseket használjuk. Végül Schur tételével megmutatjuk, hogy egy nem konstans polinom értékeinek végtelen sok prímosztója van.</p>
+
+<h2>Miért érdekes?</h2>
+<p>Nézzünk meg néhány kérdést, amelyek első ránézésre nem sokban hasonlítanak egymásra.</p>
+<ol>
+  <li>Az $x^4 + 4$ polinomnak nincs valós gyöke, mégis szorzattá alakítható: a Sophie Germain-azonosság szerint $x^4 + 4 = (x^2 + 2x + 2)(x^2 - 2x + 2)$. Az $x^4 + 1$ valós együtthatókkal szintén felbomlik: $(x^2 + \sqrt2\,x + 1)(x^2 - \sqrt2\,x + 1)$. Felbontható-e <em>racionális</em> együtthatókkal is?</li>
+  <li>Gyöke lehet-e $\sqrt[3]{2}$ egy racionális együtthatós másodfokú egyenletnek?</li>
+  <li><strong>IMO 1993/1.</strong> Bizonyítsuk be, hogy ha $n \ge 2$, akkor az $x^n + 5x^{n-1} + 3$ polinom nem írható fel két nem konstans, egész együtthatós polinom szorzataként.</li>
+  <li>Végtelen sok prím osztja-e az $n^2 + 1$ alakú számokat? Végtelen sok $4k + 1$ alakú prím van-e?</li>
+</ol>
+<p>Mindegyik kérdés mögött ugyanaz a téma áll: hogyan bomlanak szorzattá az egész együtthatós polinomok, és milyen prímek osztják az értékeiket. A lecke végére mind a négyet megválaszoljuk, és felépítjük azt az eszköztárat, amellyel a versenyeken előforduló irreducibilitási feladatok többsége megoldható.</p>
+
+<p>A következő korábbi eredményekre építünk.</p>
+<ul>
+  <li><strong>Maradékos osztás</strong> (<a href="../5/5-algebra-06.html">Polinomok</a>): $A = B\cdot Q + R$, ahol $R = 0$ vagy $\deg R \lt \deg B$. Az eljárás csak a négy alapműveletet használja, ezért ha $A$ és $B$ racionális együtthatós, akkor $Q$ és $R$ is az. Ha $A$ és $B$ egész együtthatós, és $B$ főegyütthatója $1$, akkor $Q$ és $R$ is egész együtthatós. A <em>maradéktétel</em> szerint ha $P(a) = 0$, akkor $P(x) = (x - a)\,Q(x)$.</li>
+  <li><strong>Az algebra alaptétele és a Viète-formulák</strong> (<a href="../6/6-algebra-02.html">Polinomok gyökei és együtthatói</a>): egy $n$-edfokú, $1$ főegyütthatós polinom $x^n + \ldots + a_0 = (x - \beta_1)\cdots(x - \beta_n)$ alakban írható, ahol $\beta_1, \ldots, \beta_n$ a komplex gyökök; ebből $a_0 = (-1)^n\beta_1\cdots\beta_n$. A racionálisgyök-teszt, a többszörös gyök és a derivált kapcsolata is innen való.</li>
+  <li><strong>A kis Fermat-tétel</strong>, valamint az, hogy $p \mid \binom pk$, ha $1 \le k \le p-1$, és hogy az $x^2 \equiv -1 \pmod p$ kongruencia páratlan $p$ prímre pontosan akkor oldható meg, ha $p \equiv 1 \pmod 4$ (<a href="../6/6-szamelmelet-02.html">A kis Fermat-tétel és a Wilson-tétel</a>).</li>
+  <li><strong>Egész értékű polinomok</strong> (<a href="../6/6-algebra-03.html">Polinomok azonossági tétele és interpoláció</a>): $P$ pontosan akkor egész értékű, ha $P(x) = \sum c_k \binom xk$ egész $c_k$ együtthatókkal, és $c_k = \Delta^k P(0)$.</li>
+</ul>
+
+<h2>Irreducibilis polinomok</h2>
+<p>Az egész együtthatós polinomok halmazát $\Z[x]$, a racionális együtthatósakét $\Q[x]$ jelöli. Ha $f, g \in \Q[x]$, akkor azt mondjuk, hogy $g$ <strong>osztója</strong> $f$-nek ($g \mid f$), ha van olyan $h \in \Q[x]$, amelyre $f = g\cdot h$. A nem nulla konstansok minden polinomnak osztói, hiszen $f = c \cdot \frac1c f$. Ezek a polinomok „egységei”, ugyanolyan szerepük van, mint a $\pm1$-nek az egész számok között.</p>
+
+<div class="box def" data-title="irreducibilis polinom $\Q$ felett">
+  <p>Egy legalább elsőfokú $f \in \Q[x]$ polinom <strong>irreducibilis $\Q$ felett</strong> (felbonthatatlan), ha nem írható fel két, legalább elsőfokú, racionális együtthatós polinom szorzataként. Ha felírható így, akkor <strong>reducibilis</strong> (felbontható).</p>
+  <p>Másképp: ha $f = g\cdot h$ és $g, h \in \Q[x]$, akkor $g$ és $h$ közül az egyik konstans. A konstans polinom se nem irreducibilis, se nem reducibilis, ahogy az $1$ se nem prím, se nem összetett.</p>
+</div>
+
+<p>Ha $f = gh$ két legalább elsőfokú tényezővel, akkor $\deg g + \deg h = \deg f$, tehát mindkét tényező foka <em>kisebb</em> $\deg f$-nél. Néhány egyszerű megfigyelés:</p>
+<ul>
+  <li>Minden elsőfokú polinom irreducibilis.</li>
+  <li>Nem nulla számmal szorozva az irreducibilitás nem változik: $f$ és $5f$ egyszerre irreducibilis.</li>
+  <li>Számít, hogy milyen számok felett bontunk. Az $x^2 - 2$ irreducibilis $\Q$ felett, hiszen gyökei, a $\pm\sqrt2$, nem racionálisak. A valós számok felett viszont $x^2 - 2 = (x - \sqrt2)(x + \sqrt2)$. A komplex számok felett az algebra alaptétele szerint csak az elsőfokú polinomok irreducibilisek, a valós számok felett az első- és a negatív diszkriminánsú másodfokúak. $\Q$ felett viszont, mint látni fogjuk, <em>minden</em> fokszámban vannak irreducibilis polinomok.</li>
+</ul>
+
+<div class="box thm" data-title="másod- és harmadfokú polinomok">
+  <p>Egy másod- vagy harmadfokú $f \in \Q[x]$ polinom pontosan akkor irreducibilis $\Q$ felett, ha nincs racionális gyöke.</p>
+</div>
+<div class="box proof">
+  <p>Ha $f$ reducibilis, akkor a tényezők fokszámainak összege $2$ vagy $3$, tehát valamelyik tényező elsőfokú: $ux + v$, ahol $u, v \in \Q$, $u \ne 0$. Ennek gyöke $-\frac vu$, ez racionális, és $f$-nek is gyöke. Megfordítva, ha $r$ racionális gyök, akkor a maradéktétel szerint $f(x) = (x - r)\,q(x)$, ahol $q \in \Q[x]$ legalább elsőfokú, tehát $f$ reducibilis.</p>
+</div>
+
+<div class="box warn">
+  <p>Negyedfoktól kezdve ez <strong>nem igaz</strong>! Az $x^4 + 4$ és az $x^4 + x^2 + 1 = (x^2 + x + 1)(x^2 - x + 1)$ polinomnak nincs racionális (sőt valós) gyöke, mégis felbonthatók, mert két másodfokú tényezőre esnek szét. „Nincs racionális gyöke, tehát irreducibilis” – ez negyedfokú vagy magasabb fokú polinomnál súlyos hiba, és versenydolgozatban a megoldás összeomlását jelenti.</p>
+</div>
+
+<div class="box thm" data-title="felbontás irreducibilis tényezőkre">
+  <p>Minden legalább elsőfokú $f \in \Q[x]$ felírható véges sok, $\Q$ felett irreducibilis polinom szorzataként.</p>
+</div>
+<div class="box proof">
+  <p>Erős indukció a fokszám szerint. Elsőfokú polinom maga irreducibilis. Ha $\deg f = n \ge 2$, és az állítás minden $n$-nél kisebb fokú polinomra igaz, akkor két eset van. Ha $f$ irreducibilis, készen vagyunk. Ha nem, akkor $f = gh$, ahol $1 \le \deg g, \deg h \lt n$. Az indukciós feltevés szerint $g$ és $h$ is irreducibilisek szorzata, így $f$ is az.</p>
+</div>
+
+<h2>Az irreducibilis polinom gyökei</h2>
+<p>Az egész számoknál a felbontás egyértelműsége a prímtulajdonságon múlik: ha $p \mid ab$, akkor $p \mid a$ vagy $p \mid b$. A polinomoknál ennek megfelelője egy meglepően erős állítás: egy irreducibilis polinomot már egyetlen komplex gyöke „meghatároz”.</p>
+
+<div class="box lemma" data-title="egy gyök elárulja az irreducibilis polinomot">
+  <p>Legyen $f \in \Q[x]$ irreducibilis $\Q$ felett, és $\alpha$ egy komplex gyöke. Ekkor bármely $g \in \Q[x]$ polinomra
+  $$g(\alpha) = 0 \iff f \mid g.$$</p>
+</div>
+<div class="box proof">
+  <p>Ha $f \mid g$, azaz $g = fh$, akkor $g(\alpha) = f(\alpha)h(\alpha) = 0$. A másik irányhoz tekintsük az összes olyan nem nulla, racionális együtthatós polinomot, amelynek $\alpha$ gyöke. Ilyen van, például $f$. Válasszunk közülük egy legkisebb fokszámút, legyen ez $m$. Mivel egy nem nulla konstansnak nincs gyöke, $\deg m \ge 1$.</p>
+  <p><em>Állítás: $m$ osztója minden olyan $h \in \Q[x]$ polinomnak, amelyre $h(\alpha) = 0$.</em> A maradékos osztás szerint $h = m\,q + r$, ahol $q, r \in \Q[x]$, és $r = 0$ vagy $\deg r \lt \deg m$. Behelyettesítve $r(\alpha) = h(\alpha) - m(\alpha)q(\alpha) = 0$. Ha $r$ nem a nullapolinom volna, akkor $m$-nél kisebb fokú, nem nulla polinom lenne $\alpha$ gyökkel, ez ellentmond $m$ választásának. Tehát $r = 0$, vagyis $m \mid h$.</p>
+  <p>Alkalmazzuk az állítást $h = f$-re: $f = m\,q$. Mivel $f$ irreducibilis és $\deg m \ge 1$, a $q$ csak konstans lehet: $q = c \ne 0$. Ekkor $m = \frac1c f$. Ha most $g(\alpha) = 0$, akkor az állítás szerint $g = m\,s = f\cdot\frac{s}{c}$, tehát $f \mid g$.</p>
+</div>
+
+<p>A bizonyításban szereplő $m$ polinom (főegyütthatóját $1$-re normálva) az $\alpha$ <strong>minimálpolinomja</strong>: a legkisebb fokú racionális együtthatós polinom, amelynek $\alpha$ gyöke. A lemma szerint ez éppen az az irreducibilis polinom, amelynek $\alpha$ gyöke. A lemmának négy fontos következménye van.</p>
+
+<div class="box cor" data-title="az irreducibilis polinomok tulajdonságai">
+  <p>Legyen $f \in \Q[x]$ irreducibilis, $\deg f = n$, és $\alpha$ egy komplex gyöke.</p>
+  <ol>
+    <li>Az $\alpha$ nem gyöke egyetlen olyan nem nulla, racionális együtthatós polinomnak sem, amelynek foka kisebb $n$-nél.</li>
+    <li>Ha egy másik irreducibilis $g \in \Q[x]$ polinomnak is gyöke $\alpha$, akkor $g = c\cdot f$ valamilyen $c \ne 0$ számmal.</li>
+    <li>$f$-nek nincs többszörös gyöke.</li>
+    <li><strong>Prímtulajdonság:</strong> ha $f \mid gh$, ahol $g, h \in \Q[x]$, akkor $f \mid g$ vagy $f \mid h$.</li>
+  </ol>
+</div>
+<div class="box proof">
+  <p>1. Egy ilyen polinom nem lehet $f$-fel osztható, hiszen egy nem nulla, $f$-fel osztható polinom foka legalább $n$.</p>
+  <p>2. A lemma szerint $f \mid g$, azaz $g = fq$. Mivel $g$ irreducibilis és $\deg f \ge 1$, a $q$ konstans.</p>
+  <p>3. Ha $\alpha$ többszörös gyök volna, akkor $f'(\alpha) = 0$ is teljesülne. Az $f'$ racionális együtthatós, nem nulla (főtagja $n a_n x^{n-1}$, ahol $a_n$ az $f$ főegyütthatója), és foka $n - 1$. Ez ellentmond az 1. pontnak.</p>
+  <p>4. Az algebra alaptétele szerint $f$-nek van egy $\alpha$ komplex gyöke. Mivel $f \mid gh$, ezért $g(\alpha)h(\alpha) = 0$, tehát $g(\alpha) = 0$ vagy $h(\alpha) = 0$. A lemma szerint az első esetben $f \mid g$, a másodikban $f \mid h$.</p>
+</div>
+
+<p>A prímtulajdonságból pontosan úgy következik a felbontás egyértelműsége, ahogyan az egész számoknál a számelmelet alaptétele következett a prímtulajdonságból.</p>
+
+<div class="box thm" data-title="a felbontás egyértelmű">
+  <p>Ha $f = p_1p_2\cdots p_k = q_1q_2\cdots q_l$, ahol minden $p_i$ és $q_j$ irreducibilis $\Q$ felett, akkor $k = l$, és a $q_j$ tényezők alkalmas sorrendben $q_i = c_i\,p_i$ alakúak, ahol $c_i \ne 0$ szám.</p>
+</div>
+<div class="box proof">
+  <p>Indukció $k$ szerint. A prímtulajdonságot többször alkalmazva $p_1 \mid q_1\cdots q_l$-ből az következik, hogy $p_1$ valamelyik $q_j$-nek osztója. Számozzuk át úgy a $q_j$-ket, hogy ez a $q_1$ legyen. Ekkor $q_1 = c_1p_1$, mert $q_1$ irreducibilis. Így $p_1\,(p_2\cdots p_k - c_1q_2\cdots q_l) = 0$. Két nem nulla polinom szorzata nem nulla, hiszen a főegyütthatók szorzata nem nulla. Mivel $p_1 \ne 0$, ezért $p_2\cdots p_k = c_1q_2\cdots q_l$. Itt $l \ge 2$, mert $l = 1$ esetén a jobb oldal a $c_1$ konstans volna, a bal oldal foka viszont legalább $1$ (hiszen $k \ge 2$). A $c_1$ konstanst beolvasztva a $q_2$ tényezőbe, az indukciós feltevés adja az állítást. (Ha $k = 1$, akkor $p_1$ irreducibilis, ezért $l = 1$.)</p>
+</div>
+
+<div class="box example" data-title="$\sqrt[3]{2}$ nem gyöke racionális másodfokú polinomnak">
+  <p>Az $x^3 - 2$ harmadfokú, és a racionálisgyök-teszt szerint csak a $\pm1$, $\pm2$ lehetne racionális gyöke. Egyik sem gyök: $1 - 2$, $-1 - 2$, $8 - 2$, $-8 - 2$ egyike sem nulla. Tehát $x^3 - 2$ irreducibilis, és a következmény 1. pontja szerint $\alpha = \sqrt[3]2$ nem gyöke egyetlen legfeljebb másodfokú, nem nulla racionális együtthatós polinomnak sem.</p>
+  <p>Másképp fogalmazva: ha $a, b, c$ racionális és $a + b\sqrt[3]{2} + c\sqrt[3]{4} = 0$, akkor $a = b = c = 0$. Ezzel megválaszoltuk a bevezető 2. kérdését. Figyeljük meg, hogy ezt közvetlen számolással elég kellemetlen volna igazolni.</p>
+</div>
+
+<h2>Primitív polinomok és a Gauss-lemma</h2>
+<p>Az irreducibilitás definíciója racionális együtthatós tényezőkről szól. Ezekből végtelen sok van, ráadásul törtekkel nehéz oszthatósági érveket használni. Szeretnénk, ha elég volna <em>egész</em> együtthatós tényezőket vizsgálni. Ezt a Gauss-lemma biztosítja. Egy kis példa: $2x^2 + 5x + 2 = \left(\tfrac12x + 1\right)(4x + 2)$ racionális felbontás, de átírható egészre: $(x + 2)(2x + 1)$. Ez mindig megtehető.</p>
+
+<div class="box def" data-title="tartalom, primitív polinom">
+  <p>Egy nem nulla $f \in \Z[x]$ polinom <strong>tartalma</strong> az együtthatóinak legnagyobb közös osztója. Jelölése $c(f)$, és pozitív egész. Az $f$ <strong>primitív</strong>, ha $c(f) = 1$, vagyis nincs olyan prím, amely minden együtthatóját osztja.</p>
+</div>
+
+<p>Minden nem nulla $f \in \Z[x]$ felírható $f = c(f)\cdot f_0$ alakban, ahol $f_0$ primitív. Sőt minden nem nulla $F \in \Q[x]$ felírható $F = r\cdot f_0$ alakban, ahol $r$ pozitív racionális szám és $f_0 \in \Z[x]$ primitív. Szorozzuk meg ugyanis $F$-et az együtthatók nevezőinek egy közös többszörösével, $N$-nel. Ekkor $NF \in \Z[x]$, így $NF = c(NF)\,f_0$, vagyis $F = \frac{c(NF)}{N}f_0$. Például $\frac23x^2 - \frac43 = \frac23\,(x^2 - 2)$.</p>
+
+<div class="box thm" data-title="Gauss-lemma">
+  <p>Két primitív polinom szorzata primitív.</p>
+</div>
+
+<figure class="svg">
+  <svg viewBox="0 0 400 314" role="img" aria-label="A szorzat együtthatóinak táblázata: a b_r c_s tag az egyetlen, amely nem osztható p-vel a megfelelő átlóban">
+    <g font-size="15" fill="currentColor" text-anchor="middle" font-style="italic">
+      <text x="122" y="30">c<tspan font-size="11" dy="4">0</tspan></text>
+      <text x="166" y="30">c<tspan font-size="11" dy="4">1</tspan></text>
+      <text x="210" y="30">c<tspan font-size="11" dy="4">2</tspan></text>
+      <text x="254" y="30">c<tspan font-size="11" dy="4">3</tspan></text>
+      <text x="298" y="30">c<tspan font-size="11" dy="4">4</tspan></text>
+      <text x="80" y="67">b<tspan font-size="11" dy="4">0</tspan></text>
+      <text x="80" y="111">b<tspan font-size="11" dy="4">1</tspan></text>
+      <text x="80" y="155">b<tspan font-size="11" dy="4">2</tspan></text>
+      <text x="80" y="199">b<tspan font-size="11" dy="4">3</tspan></text>
+    </g>
+    <g stroke="var(--fg-muted)" stroke-width="1">
+      <rect x="100" y="40" width="220" height="176" fill="none"/>
+    </g>
+    <g fill="var(--def-soft)">
+      <rect x="100" y="40" width="220" height="44"/>
+    </g>
+    <g fill="var(--note-soft)">
+      <rect x="100" y="84" width="88" height="132"/>
+    </g>
+    <g stroke="var(--fg-muted)" stroke-width="1" fill="none">
+      <line x1="144" y1="40" x2="144" y2="216"/><line x1="188" y1="40" x2="188" y2="216"/>
+      <line x1="232" y1="40" x2="232" y2="216"/><line x1="276" y1="40" x2="276" y2="216"/>
+      <line x1="100" y1="84" x2="320" y2="84"/><line x1="100" y1="128" x2="320" y2="128"/>
+      <line x1="100" y1="172" x2="320" y2="172"/>
+    </g>
+    <g fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-dasharray="6 4">
+      <rect x="236" y="44" width="36" height="36" rx="6"/>
+      <rect x="148" y="132" width="36" height="36" rx="6"/>
+      <rect x="104" y="176" width="36" height="36" rx="6"/>
+    </g>
+    <rect x="192" y="88" width="36" height="36" rx="6" fill="none" stroke="var(--red)" stroke-width="3"/>
+    <text x="210" y="112" font-size="15" text-anchor="middle" fill="var(--red)" font-weight="bold"><tspan font-style="italic">p</tspan> ∤</text>
+    <g font-size="15" fill="var(--fg-muted)" text-anchor="middle">
+      <text x="254" y="66">p |</text><text x="166" y="154">p |</text><text x="122" y="198">p |</text>
+    </g>
+    <rect x="12" y="236" width="18" height="16" fill="var(--def-soft)" stroke="var(--fg-muted)"/>
+    <text x="38" y="250" font-size="17" fill="currentColor">a felső sor: <tspan font-style="italic">p</tspan> | <tspan font-style="italic">b</tspan><tspan font-size="12" dy="3" font-style="italic">i</tspan><tspan dy="-3">, ha </tspan><tspan font-style="italic">i</tspan> &lt; <tspan font-style="italic">r</tspan> = 1</text>
+    <rect x="12" y="262" width="18" height="16" fill="var(--note-soft)" stroke="var(--fg-muted)"/>
+    <text x="38" y="276" font-size="17" fill="currentColor">a bal oszlopok: <tspan font-style="italic">p</tspan> | <tspan font-style="italic">c</tspan><tspan font-size="12" dy="3" font-style="italic">j</tspan><tspan dy="-3">, ha </tspan><tspan font-style="italic">j</tspan> &lt; <tspan font-style="italic">s</tspan> = 2</text>
+    <text x="38" y="302" font-size="17" fill="currentColor">átló: az <tspan font-style="italic">x</tspan><tspan font-size="12" dy="-7" font-style="italic">r+s</tspan><tspan dy="7"> együtthatójának tagjai</tspan></text>
+    <line x1="10" y1="296" x2="32" y2="296" stroke="var(--accent)" stroke-width="2.5" stroke-dasharray="6 4"/>
+  </svg>
+  <figcaption>A $gh$ szorzatban az $x^{r+s}$ együtthatója az átlón álló $b_ic_j$ szorzatok összege ($i + j = r + s$). A $b_rc_s$ tagon kívül mindegyik a színezett részbe esik: vagy $i \lt r$, vagy $j \lt s$. Ezek a tagok oszthatók $p$-vel, egyedül a $b_rc_s$ nem.</figcaption>
+</figure>
+
+<div class="box proof">
+  <p>Legyen $g = \sum b_ix^i$ és $h = \sum c_jx^j$ primitív, és tegyük fel indirekten, hogy egy $p$ prím a $gh$ minden együtthatóját osztja. Mivel $g$ primitív, nem minden $b_i$ osztható $p$-vel. Legyen $r$ a <em>legkisebb</em> olyan index, amelyre $p \nmid b_r$. Ugyanígy legyen $s$ a legkisebb index, amelyre $p \nmid c_s$. A $gh$ szorzatban $x^{r+s}$ együtthatója
+  $$\begin{aligned}
+  d_{r+s} &= \sum_{i + j = r + s} b_ic_j\\
+  &= b_rc_s + \sum_{i \lt r} b_ic_{r+s-i} + \sum_{j \lt s} b_{r+s-j}c_j.
+  \end{aligned}$$
+  (A két összeg együtt az összes $i \ne r$ tagot tartalmazza, hiszen ha $i \gt r$, akkor $j = r + s - i \lt s$.) Az első összegben $p \mid b_i$, a másodikban $p \mid c_j$, tehát
+  $$d_{r+s} \equiv b_rc_s \pmod p.$$
+  Mivel $p$ prím, és egyik tényezőt sem osztja, $p \nmid b_rc_s$. Így $p \nmid d_{r+s}$, ellentmondás.</p>
+</div>
+
+<div class="box cor" data-title="a tartalom szorzódik">
+  <p>Ha $g, h \in \Z[x]$ nem nullák, akkor $c(gh) = c(g)\,c(h)$.</p>
+</div>
+<div class="box proof">
+  <p>$g = c(g)g_0$, $h = c(h)h_0$ primitív $g_0, h_0$-lal, így $gh = c(g)c(h)\cdot g_0h_0$. A lemma szerint $g_0h_0$ primitív, tehát $gh$ együtthatóinak lnko-ja $c(g)c(h)$.</p>
+</div>
+
+<p>Most jön a lemma valódi haszna.</p>
+
+<div class="box thm" data-title="Gauss-lemma, második alak">
+  <p>Ha $f \in \Z[x]$ felírható $f = G\cdot H$ alakban, ahol $G, H \in \Q[x]$, akkor felírható $f = g\cdot h$ alakban is, ahol $g, h \in \Z[x]$, és $g$, illetve $h$ a $G$, illetve $H$ racionális számszorosa. Speciálisan $\deg g = \deg G$ és $\deg h = \deg H$.</p>
+</div>
+<div class="box proof">
+  <p>Írjuk fel $G = r\,g_0$, $H = s\,h_0$ alakban, ahol $r, s$ pozitív racionális számok, $g_0, h_0 \in \Z[x]$ primitívek. Legyen $rs = \frac uv$ tovább nem egyszerűsíthető tört, $v \ge 1$. Ekkor
+  $$v\,f = u\cdot g_0h_0.$$
+  Vegyük mindkét oldal tartalmát. A bal oldalé $v\cdot c(f)$. A jobb oldalé $u$, mert $g_0h_0$ a Gauss-lemma szerint primitív. Tehát $v \cdot c(f) = u$, így $v \mid u$. Mivel $\lnko(u;\,v) = 1$, ezért $v = 1$, és $rs = u$ egész szám. Így $f = (u\,g_0)\cdot h_0$ a kívánt felbontás.</p>
+</div>
+
+<div class="box cor" data-title="elég egész együtthatós tényezőket keresni">
+  <p>Egy legalább elsőfokú $f \in \Z[x]$ pontosan akkor irreducibilis $\Q$ felett, ha nem írható fel két legalább elsőfokú, <em>egész</em> együtthatós polinom szorzataként. Ha $f$ főegyütthatója $1$, akkor a tényezők is választhatók $1$ főegyütthatósnak.</p>
+</div>
+<div class="box proof">
+  <p>Az első állítás a második alakból azonnal következik. Ha $f = gh$, $g, h \in \Z[x]$, akkor $f$ főegyütthatója a $g$ és a $h$ főegyütthatójának szorzata. Ha ez $1$, akkor a két főegyüttható $1$ és $1$, vagy $-1$ és $-1$. Az utóbbi esetben $f = (-g)(-h)$ a jó felbontás.</p>
+</div>
+
+<div class="box note">
+  <p>Versenyfeladatokban gyakran így szerepel a kérdés: „Bizonyítsuk be, hogy $f$ nem írható fel két nem konstans, egész együtthatós polinom szorzataként.” A Gauss-lemma szerint ez ugyanaz, mint a $\Q$ feletti irreducibilitás. Vigyázat: a „$\Z$ feletti” felbontásnál a konstans tényezők is számíthatnak, például $2x + 4 = 2\cdot(x + 2)$. Ez a polinom $\Q$ felett irreducibilis, hiszen elsőfokú. Ha egy feladat így fogalmaz, olvassuk el pontosan, hogy „nem konstans” tényezőkről van-e szó.</p>
+</div>
+
+<p>A Gauss-lemma után már egész együtthatókkal dolgozhatunk: összehasonlíthatjuk az együtthatókat, és oszthatósági érveket használhatunk.</p>
+
+<div class="box example" data-title="$x^4 + x + 1$: együtthatók összehasonlítása">
+  <p><strong>Feladat.</strong> Irreducibilis-e $\Q$ felett az $f(x) = x^4 + x + 1$?</p>
+  <p><strong>Megoldás.</strong> A Gauss-lemma szerint elég $1$ főegyütthatós, egész együtthatós tényezőket keresni. Elsőfokú tényező egész gyököt jelentene, amely osztja a konstans tagot. De $f(1) = 3$ és $f(-1) = 1$, tehát nincs ilyen tényező. Marad a két másodfokú tényező esete:
+  $$\begin{aligned}&x^4 + x + 1\\ &= (x^2 + ax + b)(x^2 + cx + d),\end{aligned}$$
+  ahol $a, b, c, d \in \Z$. Az együtthatókat összehasonlítva: $x^3$-nél $a + c = 0$, $x$-nél $ad + bc = 1$, a konstans tagnál $bd = 1$. Az utóbbiból $b = d = 1$ vagy $b = d = -1$. Mindkét esetben $ad + bc = b(a + c) = 0 \ne 1$. Ellentmondás, tehát $f$ irreducibilis.</p>
+  <p><em>Mire figyeljünk?</em> A Gauss-lemma nélkül az $a, b, c, d$ racionális számok lehetnének, és a $bd = 1$ egyenletnek végtelen sok megoldása volna. Az egész együtthatók tették az esetvizsgálatot végessé.</p>
+</div>
+
+<div class="box method" data-title="értékek egész helyeken">
+  <p>Ha $f = gh$ egész együtthatós tényezőkkel, akkor minden $a$ egészre $f(a) = g(a)\,h(a)$ egész számok szorzata. Ha $f(a)$ „kicsi” (például $\pm1$ vagy prím), akkor $g(a)$ és $h(a)$ csak néhány értéket vehet fel. Ha ez sok helyen így van, akkor $g$ vagy $g \pm h$ túl sok helyen vesz fel előírt értéket, és az azonossági tétel ellentmondásra vezet.</p>
+</div>
+
+<div class="box example" data-title="Schur feladata: $(x - a_1)\cdots(x - a_n) - 1$">
+  <p><strong>Feladat</strong> (I. Schur, klasszikus). Legyenek $a_1, \ldots, a_n$ különböző egészek. Bizonyítsuk be, hogy
+  $$f(x) = (x - a_1)(x - a_2)\cdots(x - a_n) - 1$$
+  irreducibilis $\Q$ felett.</p>
+  <p><strong>Megoldás.</strong> Indirekt tegyük fel, hogy $f = gh$, ahol a Gauss-lemma szerint $g, h \in \Z[x]$ legalább elsőfokúak. Ekkor $\deg g, \deg h \lt n$. Minden $i$-re $g(a_i)\,h(a_i) = f(a_i) = -1$, és mindkét tényező egész. Így $\{g(a_i), h(a_i)\} = \{1, -1\}$, vagyis
+  $$g(a_i) + h(a_i) = 0 \qquad (i = 1, \ldots, n).$$
+  A $g + h$ polinom foka kisebb $n$-nél (vagy $g + h$ a nullapolinom), és $n$ különböző gyöke van. Egy nem nulla polinomnak legfeljebb annyi gyöke van, amennyi a foka, ezért $g + h = 0$, azaz $h = -g$. Ekkor $f = -g^2$, és $f$ főegyütthatója a $g$ főegyütthatója négyzetének ellentettje, tehát negatív. De $f$ főegyütthatója $1$. Ellentmondás.</p>
+  <p><em>Miért jó ez az ötlet?</em> Az együtthatókat nem ismerjük, ezért összehasonlítani sem tudjuk őket. Viszont $n$ helyen tudjuk, mennyi $f$ értéke, és ez a tényezőkre is erős megkötés. Ugyanez a gondolat a feladatsor egy nehezebb változatában is működik (lásd a 14. feladatot).</p>
+</div>
+
+<h2>Az Eisenstein-kritérium</h2>
+<p>Az együtthatók összehasonlítása magasabb fokszámnál reménytelen. Az Eisenstein-kritérium egyetlen prímmel, egy pillantással dönt.</p>
+
+<div class="box thm" data-title="Eisenstein-kritérium">
+  <p>Legyen $f(x) = a_nx^n + a_{n-1}x^{n-1} + \ldots + a_1x + a_0 \in \Z[x]$, $n \ge 1$, és $p$ olyan prím, amelyre
+  $$\begin{gathered}p \nmid a_n,\\ p \mid a_{n-1},\ \ldots,\ p \mid a_1,\ p \mid a_0,\\ p^2 \nmid a_0.\end{gathered}$$
+  Ekkor $f$ irreducibilis $\Q$ felett.</p>
+</div>
+
+<figure class="svg">
+  <svg viewBox="0 0 460 124" role="img" aria-label="Az Eisenstein-feltételek: a főegyütthatót p nem osztja, a többit osztja, a konstans tagot p négyzete nem osztja">
+    <g fill="var(--def-soft)" stroke="var(--def)" stroke-width="1.5">
+      <rect x="14" y="20" width="64" height="40" rx="6" fill="var(--warn-soft)" stroke="var(--warn)"/>
+      <rect x="88" y="20" width="64" height="40" rx="6"/>
+      <rect x="162" y="20" width="64" height="40" rx="6"/>
+      <rect x="310" y="20" width="64" height="40" rx="6"/>
+      <rect x="384" y="20" width="64" height="40" rx="6" fill="var(--thm-soft)" stroke="var(--thm)"/>
+    </g>
+    <g font-size="20" fill="currentColor" text-anchor="middle" font-style="italic">
+      <text x="46" y="47">a<tspan font-size="14" dy="4">n</tspan></text>
+      <text x="120" y="47">a<tspan font-size="14" dy="4">n−1</tspan></text>
+      <text x="194" y="47">a<tspan font-size="14" dy="4">n−2</tspan></text>
+      <text x="342" y="47">a<tspan font-size="14" dy="4">1</tspan></text>
+      <text x="416" y="47">a<tspan font-size="14" dy="4">0</tspan></text>
+    </g>
+    <text x="268" y="46" font-size="20" fill="currentColor" text-anchor="middle">⋯</text>
+    <g font-size="18" fill="currentColor" text-anchor="middle">
+      <text x="46" y="84"><tspan font-style="italic">p</tspan> ∤</text>
+      <text x="120" y="84"><tspan font-style="italic">p</tspan> |</text>
+      <text x="194" y="84"><tspan font-style="italic">p</tspan> |</text>
+      <text x="268" y="84">⋯</text>
+      <text x="342" y="84"><tspan font-style="italic">p</tspan> |</text>
+      <text x="416" y="84"><tspan font-style="italic">p</tspan> |</text>
+      <text x="416" y="112"><tspan font-style="italic">p</tspan>² ∤</text>
+    </g>
+  </svg>
+  <figcaption>Az Eisenstein-feltételek: a főegyütthatót $p$ nem osztja, az összes többi együtthatót osztja, a konstans tagot viszont $p^2$ már nem. Modulo $p$ tehát $f \equiv a_nx^n$.</figcaption>
+</figure>
+
+<div class="box proof">
+  <p>Indirekt tegyük fel, hogy $f$ reducibilis. A Gauss-lemma szerint $f = gh$, ahol
+  $$g = b_kx^k + \ldots + b_0,\quad h = c_mx^m + \ldots + c_0$$
+  egész együtthatós, $k, m \ge 1$ és $k + m = n$.</p>
+  <p><em>A konstans tagok.</em> $a_0 = b_0c_0$ osztható $p$-vel, de $p^2$-tel nem. Ezért $b_0$ és $c_0$ közül pontosan az egyik osztható $p$-vel. Ha mindkettő osztható volna, $p^2 \mid a_0$ lenne. Szimmetria miatt feltehető, hogy $p \mid b_0$ és $p \nmid c_0$.</p>
+  <p><em>Az első „rossz” együttható.</em> Mivel $a_n = b_kc_m$ és $p \nmid a_n$, ezért $p \nmid b_k$. Tehát van olyan index, amelyre $p \nmid b_r$. Legyen $r$ a legkisebb ilyen. Ekkor $1 \le r \le k \le n - 1$. Az $x^r$ együtthatója $f$-ben
+  $$a_r = b_rc_0 + b_{r-1}c_1 + \ldots + b_0c_r$$
+  (ahol $c_j = 0$, ha $j \gt m$). Itt $b_{r-1}, \ldots, b_0$ mind osztható $p$-vel, ezért $a_r \equiv b_rc_0 \pmod p$. Ez nem osztható $p$-vel, hiszen $p \nmid b_r$ és $p \nmid c_0$. Viszont $r \le n - 1$, ezért a feltétel szerint $p \mid a_r$. Ellentmondás.</p>
+</div>
+
+<div class="box example" data-title="$x^n - 2$ minden $n$-re irreducibilis">
+  <p>A $p = 2$ prímmel: a főegyüttható $1$, a közbülső együtthatók $0$-k (ezek oszthatók $2$-vel), a konstans tag $-2$, és $4 \nmid -2$. Az Eisenstein-kritérium szerint $x^n - 2$ minden $n \ge 1$ esetén irreducibilis. Ugyanígy irreducibilis $x^n - p$ bármely $p$ prímre, vagy például $x^n - 12$ (a $p = 3$ prímmel).</p>
+  <p><strong>Következmény.</strong> $\sqrt[n]2$ nem gyöke egyetlen $n$-nél kisebb fokú, nem nulla racionális együtthatós polinomnak sem. Ha tehát $q_0 + q_1\sqrt[n]2 + q_2\sqrt[n]{4} + \ldots + q_{n-1}\sqrt[n]{2^{n-1}} = 0$ racionális $q_i$-kkel, akkor mindegyik $q_i = 0$. Ebből az is látszik, hogy $\Q$ felett <em>minden fokszámban</em> van irreducibilis polinom.</p>
+</div>
+
+<p>Sok polinomra az Eisenstein-kritérium közvetlenül nem alkalmazható, de egy egyszerű helyettesítés után már igen.</p>
+
+<div class="box lemma" data-title="eltolás">
+  <p>Ha $f \in \Q[x]$ és $a \in \Q$, akkor $f(x)$ és $f(x + a)$ egyszerre irreducibilis.</p>
+</div>
+<div class="box proof">
+  <p>Ha $f(x) = g(x)h(x)$, akkor $f(x + a) = g(x + a)\,h(x + a)$. Az $x \mapsto x + a$ helyettesítés nem változtatja meg a fokszámot és a főegyütthatót, és racionális együtthatós polinomot racionális együtthatósba visz. Visszafelé ugyanez működik az $x \mapsto x - a$ helyettesítéssel.</p>
+</div>
+
+<div class="box example" data-title="a $p$-edik körosztási polinom">
+  <p><strong>Feladat.</strong> Legyen $p$ prím. Bizonyítsuk be, hogy
+  $$\Phi_p(x) = x^{p-1} + x^{p-2} + \ldots + x + 1$$
+  irreducibilis $\Q$ felett.</p>
+  <p><strong>Megoldás.</strong> A $\Phi_p$-re közvetlenül nem alkalmazható az Eisenstein-kritérium, hiszen minden együtthatója $1$. A mértani sor összegképlete szerint $\Phi_p(x) = \dfrac{x^p - 1}{x - 1}$, ha $x \ne 1$. Toljuk el: $x$ helyére $x + 1$-et írva, a binomiális tétel szerint
+  $$\begin{aligned}
+  \Phi_p(x + 1) &= \frac{(x+1)^p - 1}{x} = \sum_{k=1}^{p}\binom pk x^{k-1}\\
+  &= x^{p-1} + \binom p{p-1}x^{p-2} + \ldots\\
+  &\qquad + \binom p2x + \binom p1.
+  \end{aligned}$$
+  (A két polinom végtelen sok helyen egyenlő, ezért azonosak.) Itt a főegyüttható $1$. A többi együttható $\binom pk$, ahol $1 \le k \le p - 1$, és ezek mind oszthatók $p$-vel. A konstans tag $\binom p1 = p$, ez nem osztható $p^2$-tel. Az Eisenstein-kritérium szerint $\Phi_p(x+1)$ irreducibilis, így az eltolási lemma szerint $\Phi_p(x)$ is az.</p>
+  <p>Például $p = 5$ esetén $\Phi_5(x + 1) = x^4 + 5x^3 + 10x^2 + 10x + 5$. Mivel $\Phi_p$ gyökei a $p$-edik primitív egységgyökök, a következmény 1. pontja szerint egy ilyen $\varepsilon$ nem gyöke egyetlen $(p-1)$-nél kisebb fokú, nem nulla racionális polinomnak sem. Az $x^p - 1 = (x - 1)\,\Phi_p(x)$ tehát az $x^p - 1$ teljes felbontása $\Q$ felett.</p>
+  <p>Ebből az is következik (amit az <a href="7-algebra-04.html">egységgyökökről szóló leckében</a> előre jeleztünk), hogy ha $c_0 + c_1\varepsilon + \ldots + c_{p-1}\varepsilon^{p-1} = 0$ racionális $c_j$-kkel, akkor a $\sum c_jx^j$ polinom osztható $\Phi_p$-vel (a lemma szerint). A foka legfeljebb $p - 1$, ezért $\Phi_p$ konstansszorosa, és így $c_0 = c_1 = \ldots = c_{p-1}$.</p>
+</div>
+
+<div class="box example" data-title="$x^4 + 1$ irreducibilis">
+  <p>Ezzel a bevezető 1. kérdését is megválaszolhatjuk:
+  $$(x + 1)^4 + 1 = x^4 + 4x^3 + 6x^2 + 4x + 2.$$
+  A $p = 2$ prímmel teljesülnek az Eisenstein-feltételek ($2 \nmid 1$; $2 \mid 4, 6, 4, 2$; $4 \nmid 2$). Tehát $x^4 + 1$ irreducibilis $\Q$ felett: a valós felbontásban szereplő $\sqrt2$ nem kerülhető el.</p>
+</div>
+
+<div class="box note" data-title="fordított Eisenstein">
+  <p>Ha $a_0 \ne 0$, akkor az $f^*(x) = x^nf\!\left(\frac1x\right) = a_0x^n + a_1x^{n-1} + \ldots + a_n$ „fordított” polinom pontosan akkor irreducibilis, ha $f$ az. Valóban, ha $f = gh$, akkor $f^* = g^*h^*$, és $a_0 = g(0)h(0) \ne 0$ miatt a $g^*$, $h^*$ fokszáma ugyanaz, mint $g$-é, $h$-é. Így az Eisenstein-kritérium „fordítva” is működik: ha $p \nmid a_0$, $p \mid a_1, \ldots, a_n$ és $p^2 \nmid a_n$, akkor $f$ irreducibilis.</p>
+</div>
+
+<div class="box warn">
+  <p><strong>Az Eisenstein-kritérium elégséges, de nem szükséges feltétel.</strong> Ha egyetlen prímre sem teljesül, abból semmi sem következik. Az $x^2 + 1$-re egyik prímmel sem alkalmazható, mégis irreducibilis (eltolva: $x^2 + 2x + 2$, ez már Eisenstein-polinom). A $p^2 \nmid a_0$ feltétel sem hagyható el: az $x^2 - 4 = (x - 2)(x + 2)$ polinomnál $2$ osztja a nem fő együtthatókat, csak éppen $4 \mid -4$.</p>
+</div>
+
+<h2>Redukció modulo $p$</h2>
+<p>Az Eisenstein-kritérium bizonyításában valójában modulo $p$ számoltunk az együtthatókkal. Ezt a gondolatot most önálló módszerré tesszük: egy polinom felbontása a modulo $p$ „árnyékán” is látszik.</p>
+
+<div class="box def" data-title="polinomok kongruenciája">
+  <p>Legyen $p$ prím és $f, g \in \Z[x]$. Azt mondjuk, hogy $f \equiv g \pmod p$, ha a megfelelő együtthatóik kongruensek modulo $p$, vagyis $f - g$ minden együtthatója osztható $p$-vel. Egy $f \not\equiv 0$ polinom <strong>modulo $p$ foka</strong> a legnagyobb olyan $i$ index, amelyre $p \nmid a_i$.</p>
+</div>
+
+<p>A számok kongruenciájának szabályai öröklődnek. Ha $f \equiv f_1$ és $g \equiv g_1$, akkor $f + g \equiv f_1 + g_1$ és $fg \equiv f_1g_1 \pmod p$, mert a szorzat együtthatói az együtthatók szorzatainak összegei. Továbbá minden $a$ egészre $f(a) \equiv f_1(a) \pmod p$. Ezt a lépést <strong>redukció modulo $p$</strong> néven emlegetjük: a polinom helyett az együtthatói maradékaival számolunk.</p>
+
+<div class="box lemma" data-title="a modulo $p$ fokok összeadódnak">
+  <p>Ha $g \not\equiv 0$ és $h \not\equiv 0 \pmod p$, akkor $gh \not\equiv 0 \pmod p$, és $gh$ modulo $p$ foka a $g$ és a $h$ modulo $p$ fokának összege.</p>
+</div>
+<div class="box proof">
+  <p>Legyen $g$ modulo $p$ foka $k$, $h$-é $m$. Ha $i \gt k$, akkor $p \mid b_i$, ha $j \gt m$, akkor $p \mid c_j$. A $gh$ szorzatban $x^{k+m}$ együtthatója $b_kc_m + \sum_{i \ne k} b_ic_{k+m-i}$, és minden $i \ne k$ tagban vagy $i \gt k$, vagy $j = k + m - i \gt m$. Így ez az együttható $\equiv b_kc_m \not\equiv 0$. Ha $t \gt k + m$, akkor $x^t$ együtthatójának minden tagjában $i \gt k$ vagy $j \gt m$, tehát ez osztható $p$-vel.</p>
+</div>
+
+<p>Ez a Gauss-lemma „felülről nézve”: ott a legkisebb, itt a legnagyobb nem osztható indexeket vizsgáltuk. A primitív polinom éppen az, amelyik egyetlen $p$-re sem $\equiv 0$. A Gauss-lemma tehát azt mondja, hogy modulo $p$ két nem nulla polinom szorzata nem nulla.</p>
+
+<div class="box def" data-title="modulo $p$ irreducibilis polinom">
+  <p>Legyen $f \in \Z[x]$ legalább elsőfokú, $p$ prím, és $p \nmid a_n$ (a főegyütthatót $p$ nem osztja). Az $f$ <strong>modulo $p$ felbontható</strong>, ha van olyan legalább elsőfokú $g, h \in \Z[x]$, amelyek főegyütthatóját $p$ nem osztja, és $f \equiv gh \pmod p$. Ellenkező esetben $f$ <strong>modulo $p$ irreducibilis</strong>.</p>
+</div>
+<p>Az előző lemma szerint ilyenkor $\deg g + \deg h = \deg f$, hiszen a modulo $p$ fokok itt a valódi fokok.</p>
+
+<div class="box thm" data-title="redukció modulo $p$">
+  <p>Legyen $f \in \Z[x]$, $\deg f = n$, és $p$ olyan prím, amely nem osztja $f$ főegyütthatóját. Ha $f$-nek van $\Q$ felett $k$-adfokú osztója ($1 \le k \le n - 1$), akkor van olyan $g, h \in \Z[x]$, amelyre $\deg g = k$, $\deg h = n - k$, a főegyütthatóikat $p$ nem osztja, és $f \equiv gh \pmod p$.</p>
+  <p>Speciálisan: <strong>ha $f$ modulo $p$ irreducibilis, akkor $\Q$ felett is irreducibilis.</strong></p>
+</div>
+<div class="box proof">
+  <p>A Gauss-lemma második alakja szerint $f = gh$, ahol $g, h \in \Z[x]$, $\deg g = k$, $\deg h = n - k$. A főegyütthatók szorzata $a_n$, és $p \nmid a_n$, ezért $p$ egyik főegyütthatót sem osztja. Az $f = gh$ egyenlőségből persze $f \equiv gh \pmod p$.</p>
+</div>
+
+<p>Modulo $p$ csak véges sok polinom van (az együtthatók $0, 1, \ldots, p-1$ közül valók). Kis $p$ és kis fokszám esetén ezért minden lehetőséget végig lehet nézni. Két eszköz segít.</p>
+
+<div class="box lemma" data-title="gyök modulo $p$ és elsőfokú tényező">
+  <p>Legyen $f \in \Z[x]$, $p \nmid a_n$, $\deg f \ge 2$. Az $f$-nek pontosan akkor van modulo $p$ elsőfokú tényezője (azaz $f \equiv gh \pmod p$, ahol $\deg g = 1$, és $p$ nem osztja $g$ főegyütthatóját), ha van olyan $a$ egész, amelyre $f(a) \equiv 0 \pmod p$. Ha tehát $f(0), f(1), \ldots, f(p-1)$ egyike sem osztható $p$-vel, akkor $f$-nek $\Q$ felett sincs elsőfokú (és $(n-1)$-edfokú) osztója. Másod- és harmadfokú $f$ esetén ez azt jelenti, hogy $f$ modulo $p$ irreducibilis.</p>
+</div>
+<div class="box proof">
+  <p>Ha $f \equiv (ux + v)\,h$ és $p \nmid u$, legyen $w$ az $u$ inverze modulo $p$ (<a href="../6/6-szamelmelet-01.html">moduláris inverz</a>), és $a = -vw$. Ekkor $ua + v \equiv -v + v = 0$, így $f(a) \equiv 0$. Megfordítva, ha $f(a) \equiv 0$, akkor osszuk el $f$-et az $1$ főegyütthatós $x - a$ polinommal: $f = (x - a)\,q + f(a)$, ahol $q \in \Z[x]$ főegyütthatója $a_n$. Ebből $f \equiv (x - a)\,q \pmod p$. Ha $\Q$ felett volna elsőfokú vagy $(n-1)$-edfokú osztó, akkor az $f$-nek a tétel szerint modulo $p$ is volna elsőfokú tényezője.</p>
+</div>
+
+<div class="box lemma" data-title="osztási próba modulo $p$">
+  <p>Legyen $g \in \Z[x]$ legalább elsőfokú, $1$ főegyütthatós, és osszuk el $f \in \Z[x]$-et $g$-vel: $f = gq + r$, ahol $q, r \in \Z[x]$, és $r = 0$ vagy $\deg r \lt \deg g$. Ekkor pontosan akkor létezik olyan $h \in \Z[x]$, hogy $f \equiv gh \pmod p$, ha $r \equiv 0 \pmod p$.</p>
+</div>
+<div class="box proof">
+  <p>Ha $r \equiv 0$, akkor $h = q$ jó. Megfordítva, ha $f \equiv gh$, akkor $g\,(q - h) \equiv -r$. Ha $q - h \not\equiv 0$ volna, a bal oldal modulo $p$ foka a lemma szerint legalább $\deg g$ lenne ($g$ főegyütthatója $1$). A jobb oldal viszont $\equiv 0$, vagy a modulo $p$ foka legfeljebb $\deg r \lt \deg g$. Ez lehetetlen, tehát $q - h \equiv 0$, és így $r \equiv 0$.</p>
+</div>
+
+<div class="box example" data-title="$x^4 + x + 1$ modulo $2$">
+  <p>Az előbb együttható-összehasonlítással láttuk, hogy $x^4 + x + 1$ irreducibilis. Most ugyanezt modulo $2$ igazoljuk.</p>
+  <p>Gyök modulo $2$: $f(0) = 1$, $f(1) = 3$, egyik sem páros. Tehát nincs elsőfokú tényező modulo $2$. Ha $f \equiv gh$ két másodfokú tényezővel, akkor a páratlan főegyütthatók $\equiv 1$, így $g$ és $h$ az
+  $$x^2,\quad x^2 + 1,\quad x^2 + x,\quad x^2 + x + 1$$
+  polinomok valamelyikével kongruens. Az első háromnak van gyöke modulo $2$ (a $0$ vagy az $1$), ekkor pedig $f$-nek is volna. Marad $g \equiv h \equiv x^2 + x + 1$, de
+  $$\begin{aligned}&(x^2 + x + 1)^2\\ &= x^4 + 2x^3 + 3x^2 + 2x + 1\\ &\equiv x^4 + x^2 + 1 \not\equiv x^4 + x + 1.\end{aligned}$$
+  Tehát $f$ modulo $2$ irreducibilis, így $\Q$ felett is az.</p>
+</div>
+
+<p>Néha egyetlen prím nem elég, de több prímet együtt használva a lehetséges fokszám-felbontások mind kizárhatók.</p>
+
+<div class="box example" data-title="fokszám-érv két prímmel">
+  <p><strong>Feladat.</strong> Bizonyítsuk be, hogy $f(x) = x^4 + x^3 + x + 2$ irreducibilis $\Q$ felett.</p>
+  <p><strong>Megoldás.</strong> Egy $\Q$ feletti felbontásban a tényezők foka $1 + 3$ vagy $2 + 2$ lenne. A két esetet két különböző prímmel zárjuk ki. A főegyüttható $1$, ezt egyik prím sem osztja.</p>
+  <p><em>Modulo $3$ nincs gyök:</em> $f(0) = 2$, $f(1) = 5 \equiv 2$, $f(2) = 28 \equiv 1 \pmod 3$. A lemma szerint $f$-nek nincs elsőfokú (és így harmadfokú) osztója $\Q$ felett.</p>
+  <p><em>Modulo $2$ nincs $2 + 2$-es felbontás:</em> ha volna, akkor $f \equiv x^4 + x^3 + x \equiv (x^2 + ax + b)(x^2 + cx + d) \pmod 2$ valamilyen $a, b, c, d \in \{0, 1\}$ számokkal. Az együtthatókat modulo $2$ összehasonlítva:
+  $$\begin{gathered}a + c \equiv 1,\quad b + d + ac \equiv 0,\\ ad + bc \equiv 1,\quad bd \equiv 0.\end{gathered}$$
+  A $bd \equiv 0$ miatt $b$ vagy $d$ páros. A két tényező szerepe szimmetrikus, ezért feltehető, hogy $b = 0$. Ekkor $ad \equiv 1$, így $a = d = 1$, és $a + c \equiv 1$ miatt $c = 0$. De ekkor $b + d + ac = 0 + 1 + 0 = 1 \not\equiv 0$. Ellentmondás.</p>
+  <p>A tétel szerint tehát $f$-nek nincs $2 + 2$-es felbontása $\Q$ felett sem, és így irreducibilis.</p>
+  <p><em>Miért kellett két prím?</em> Modulo $2$ a polinom felbontható: $f \equiv x\,(x^3 + x^2 + 1)$. Modulo $3$ is: $f \equiv (x^2 + 1)(x^2 + x + 2)$. Külön-külön egyik prím sem dönt, de az egyik az $1 + 3$-as, a másik a $2 + 2$-es felbontást zárja ki. Eisenstein-kritérium itt egyik prímmel sem alkalmazható, és racionális gyök sincs.</p>
+</div>
+
+<div class="box warn">
+  <p><strong>Két gyakori hiba a modulo $p$ redukcióban.</strong></p>
+  <ol>
+    <li><em>A főegyütthatót $p$ osztja.</em> Ekkor a fokszám leesik, és a módszer semmit sem mond. Például $f = 2x^2 + 3x + 1 = (2x + 1)(x + 1)$ reducibilis, de $f \equiv x + 1 \pmod 2$ elsőfokú, tehát „irreducibilis”.</li>
+    <li><em>A megfordítás.</em> Abból, hogy $f$ modulo $p$ felbontható, <strong>nem</strong> következik, hogy $\Q$ felett is az. Az $x^4 + 1$ irreducibilis, mégis modulo $2$, $3$ és $5$ is felbontható (ebben a sorrendben):
+    $$\begin{aligned}
+    x^4 + 1 &\equiv (x + 1)^4,\\
+    x^4 + 1 &\equiv (x^2 + x + 2)(x^2 + 2x + 2),\\
+    x^4 + 1 &\equiv (x^2 + 2)(x^2 + 3).
+    \end{aligned}$$
+    Sőt (ezt itt nem bizonyítjuk) az $x^4 + 1$ minden prímre modulo $p$ felbontható. Vannak tehát irreducibilis polinomok, amelyeknek az irreducibilitását a modulo $p$ redukció egyetlen prímmel sem bizonyítja.</li>
+  </ol>
+</div>
+
+<h2>A gyökök nagysága és az irreducibilitás</h2>
+<p>A harmadik eszközcsalád a komplex gyökök abszolút értékét használja. Az alapgondolat: ha $f = gh$, és $g$ főegyütthatója $1$, akkor a Viète-formula szerint $\abs{g(0)}$ a $g$ gyökei abszolút értékének szorzata. A $g$ gyökei egyben $f$ gyökei. Ha tehát tudjuk, hogy $f$ gyökei „nagyok” vagy „kicsik”, akkor $g(0)$ nagyságáról is tudunk valamit.</p>
+
+<div class="box thm" data-title="prím konstans tag és domináns konstans tag">
+  <p>Legyen $f(x) = x^n + a_{n-1}x^{n-1} + \ldots + a_1x + a_0 \in \Z[x]$, $n \ge 2$, és tegyük fel, hogy $\abs{a_0} = p$ prím, valamint
+  $$p \gt 1 + \abs{a_{n-1}} + \ldots + \abs{a_1}.$$
+  Ekkor $f$ irreducibilis $\Q$ felett.</p>
+</div>
+<div class="box proof">
+  <p><em>Minden gyök a komplex egységkörön kívül van.</em> Ha $\abs z \le 1$, akkor a háromszög-egyenlőtlenség szerint
+  $$\begin{aligned}
+  &\abs{z^n + a_{n-1}z^{n-1} + \ldots + a_1z}\\
+  &\le \abs{z}^n + \abs{a_{n-1}}\abs{z}^{n-1} + \ldots\\
+  &\qquad + \abs{a_1}\abs{z}\\
+  &\le 1 + \abs{a_{n-1}} + \ldots + \abs{a_1}\\
+  &\lt p = \abs{a_0},
+  \end{aligned}$$
+  így $f(z) \ne 0$. Tehát $f$ minden gyökére $\abs z \gt 1$.</p>
+  <p><em>Az egyik tényező konstans tagja $\pm1$.</em> Ha $f$ reducibilis volna, akkor a Gauss-lemma szerint $f = gh$, ahol $g, h \in \Z[x]$ főegyütthatója $1$, és mindkettő legalább elsőfokú. Ekkor $g(0)h(0) = a_0 = \pm p$, és $p$ prím, így $g(0)$ és $h(0)$ közül az egyik $\pm1$, mondjuk $\abs{g(0)} = 1$. Legyenek $g$ gyökei $\beta_1, \ldots, \beta_k$ ($k \ge 1$). Ekkor $g(x) = (x - \beta_1)\cdots(x - \beta_k)$, így
+  $$1 = \abs{g(0)} = \abs{\beta_1}\cdots\abs{\beta_k}.$$
+  De minden $\beta_i$ gyöke $f$-nek is, ezért $\abs{\beta_i} \gt 1$, és a szorzat nagyobb $1$-nél. Ellentmondás.</p>
+</div>
+<p>Például $x^4 + 2x^3 - x + 5$ irreducibilis, hiszen $5$ prím és $5 \gt 1 + 2 + 0 + 1 = 4$.</p>
+
+<p>Az IMO 1993/1 feladatában a konstans tag ($3$) nem domináns, sőt egy kivételével minden gyök az egységkörön <em>belül</em> van. A gondolat mégis ugyanaz: a gyökök abszolút értékeinek szorzatát kétféleképpen számoljuk ki. Az alábbi ábrán megnézheted, hol helyezkednek el az $x^n + ax^{n-1} + c$ polinom gyökei.</p>
+
+<figure class="geo" data-bbox="-7.5,8.3,7.5,-2.9" data-axis="true" data-hint="Állítsd a csúszkákat: n a fokszám, a és c az együtthatók. Az IMO 1993/1 esete: a = 5, c = 3.">
+  <script type="text/geo">
+    const sn = b.create('slider', [[-7, 7.6], [-3.6, 7.6], [2, 5, 10]], {name: 'n', snapWidth: 1, precision: 0, withTicks: false, label: {fontSize: 15}});
+    const sa = b.create('slider', [[-7, 6.8], [-3.6, 6.8], [-6, 5, 6]], {name: 'a', snapWidth: 1, precision: 0, withTicks: false, label: {fontSize: 15}});
+    const sc = b.create('slider', [[-7, 6.0], [-3.6, 6.0], [1, 3, 5]], {name: 'c', snapWidth: 1, precision: 0, withTicks: false, label: {fontSize: 15}});
+    b.create('circle', [[0, 0], 1], {strokeColor: C.green, strokeWidth: 2, fixed: true, highlight: false});
+    // Durand–Kerner-iteráció a z^n + a z^(n-1) + c gyökeire
+    const solve = (n, a, c) => {
+      const ev = (re, im) => {
+        let pr = 1, pi = 0;
+        for (let k = 0; k < n - 1; k++) { const t = pr * re - pi * im; pi = pr * im + pi * re; pr = t; }
+        const qr = pr * re - pi * im, qi = pr * im + pi * re;
+        return [qr + a * pr + c, qi + a * pi];
+      };
+      let z = [];
+      for (let k = 0; k < n; k++) { const ang = 2 * Math.PI * k / n + 0.4; const r = 1 + Math.abs(a) * 0.5; z.push([r * Math.cos(ang), r * Math.sin(ang)]); }
+      for (let it = 0; it < 600; it++) {
+        const nz = [];
+        for (let k = 0; k < n; k++) {
+          const [fr, fi] = ev(z[k][0], z[k][1]);
+          let dr = 1, di = 0;
+          for (let j = 0; j < n; j++) { if (j === k) continue; const er = z[k][0] - z[j][0], ei = z[k][1] - z[j][1]; const t = dr * er - di * ei; di = dr * ei + di * er; dr = t; }
+          const den = dr * dr + di * di || 1e-30;
+          nz.push([z[k][0] - (fr * dr + fi * di) / den, z[k][1] - (fi * dr - fr * di) / den]);
+        }
+        z = nz;
+      }
+      return z;
+    };
+    let key = '', roots = [];
+    const R = () => { const n = sn.Value(), a = sa.Value(), c = sc.Value(), k = n + ',' + a + ',' + c; if (k !== key) { key = k; roots = solve(n, a, c); } return roots; };
+    const md = (r) => Math.hypot(r[0], r[1]);
+    for (let i = 0; i < 10; i++) {
+      b.create('point', [() => { const r = R()[i]; return r && md(r) > 1 + 1e-6 ? r[0] : 100; }, () => { const r = R()[i]; return r ? r[1] : 100; }], {name: '', fixed: true, size: 4, color: C.red, highlight: false, showInfobox: false});
+      b.create('point', [() => { const r = R()[i]; return r && md(r) <= 1 + 1e-6 ? r[0] : 100; }, () => { const r = R()[i]; return r ? r[1] : 100; }], {name: '', fixed: true, size: 4, color: C.blue, highlight: false, showInfobox: false});
+    }
+    const term = (a, e) => { if (a === 0) return ''; const s = a > 0 ? ' + ' : ' - '; const m = Math.abs(a) === 1 ? '' : String(Math.abs(a)); return s + m + (e === 1 ? 'x' : 'x^{' + e + '}'); };
+    b.create('text', [0.4, 7.6, () => 'f(x) = x^{' + sn.Value() + '}' + term(sa.Value(), sn.Value() - 1) + ' + ' + sc.Value()], {useKatex: true, fontSize: 15, anchorY: 'middle', fixed: true});
+    b.create('text', [0.4, 6.8, () => { const rs = R(); let o = 0, i = 0; rs.forEach(r => { if (md(r) > 1 + 1e-6) o++; else i++; }); return 'kívül: ' + o + ', belül: ' + i; }], {fontSize: 14, anchorY: 'middle', fixed: true});
+    b.create('text', [0.4, 6.0, () => '|a| > 1 + c: ' + (Math.abs(sa.Value()) > 1 + sc.Value() ? 'igen' : 'nem')], {fontSize: 14, anchorY: 'middle', fixed: true});
+  </script>
+  <figcaption>Az $x^n + ax^{n-1} + c$ polinom komplex gyökei: pirossal az egységkörön (zöld) kívüli, kékkel a belső (vagy a körre eső) gyökök; a jobb felső sarokban ezek száma látható. Ha $\abs a \gt 1 + c$, akkor mindig pontosan egy gyök van kívül, a $-a$ közelében. A többi gyök egy kis, közel $\sqrt[n-1]{c/\abs a}$ sugarú kör mentén helyezkedik el.</figcaption>
+</figure>
+
+<div class="box example" data-title="IMO 1993/1">
+  <p><strong>Feladat.</strong> Legyen $n \ge 2$ és $f(x) = x^n + 5x^{n-1} + 3$. Bizonyítsuk be, hogy $f$ nem írható fel két nem konstans, egész együtthatós polinom szorzataként.</p>
+  <p><strong>Ötlet.</strong> Ha $f = gh$, akkor $g(0)h(0) = 3$, tehát az egyik tényezőnél, mondjuk $g$-nél, $\abs{g(0)} = 1$. Erről a tényezőről a gyökein keresztül szeretnénk mondani valamit. Egy gyökre $f(\beta) = 0$ azt jelenti, hogy $\beta^{n-1}(\beta + 5) = -3$. Ebben két, a $g$ gyökeiből képzett szorzat jelenik meg: a $\prod\abs{\beta_i}$, amit ismerünk ($=1$), és a $\prod\abs{\beta_i + 5}$, ami a $g(-5)$-tel függ össze.</p>
+  <p><strong>Megoldás.</strong> Indirekt tegyük fel, hogy $f = gh$, ahol $g, h \in \Z[x]$ nem konstansok. A főegyütthatók szorzata $1$, ezért (szükség esetén mindkettőt $-1$-gyel szorozva) feltehető, hogy mindkettő főegyütthatója $1$. Mivel $g(0)h(0) = f(0) = 3$, valamelyik tényező konstans tagja $\pm1$. Legyen ez $g$, a foka $k$ ($1 \le k \le n - 1$), és a gyökei $\beta_1, \ldots, \beta_k$. Ekkor $g(x) = \prod_{i=1}^{k}(x - \beta_i)$, és
+  $$\abs{\beta_1\beta_2\cdots\beta_k} = \abs{g(0)} = 1.$$
+  Minden $\beta_i$ gyöke $f$-nek, tehát $\beta_i^{n-1}(\beta_i + 5) = -3$. Ezeket a $k$ egyenlőséget összeszorozva és abszolút értéket véve
+  $$\abs{\beta_1\cdots\beta_k}^{n-1}\cdot\prod_{i=1}^{k}\abs{\beta_i + 5} = 3^k,$$
+  azaz
+  $$\prod_{i=1}^{k}\abs{\beta_i + 5} = 3^k.$$
+  Másrészt $g(-5) = \prod_{i=1}^{k}(-5 - \beta_i) = (-1)^k\prod_{i=1}^{k}(\beta_i + 5)$, tehát $\abs{g(-5)} = 3^k$. De $g(-5)\,h(-5) = f(-5) = (-5)^{n-1}\cdot 0 + 3 = 3$, és $h(-5)$ egész, ezért $g(-5) \mid 3$. Így $3^k \le 3$, vagyis $k = 1$.</p>
+  <p>Ekkor $g$ elsőfokú, $1$ főegyütthatós, tehát $f$-nek van egész gyöke, és ez osztja a $3$-at. Ellenőrizzük a jelölteket:
+  $$\begin{aligned}
+  f(1) &= 9,\qquad f(3) = 8\cdot 3^{n-1} + 3 \gt 0,\\
+  f(-1) &= (-1)^{n-1}\cdot 4 + 3 \in \{7, -1\},\\
+  f(-3) &= 2\cdot(-3)^{n-1} + 3.
+  \end{aligned}$$
+  Az utolsó szám páratlan, tehát nem nulla. Egyik jelölt sem gyök, ellentmondás.</p>
+  <p><em>Hogyan jöhetünk rá?</em> Az ábrán látszik, hogy egy gyök nagy (kb. $-5$), a többi kicsi. Egy tényező, amelyik nem tartalmazza a nagy gyököt, csupa kicsi gyökből állna, és a konstans tagja abszolút értékben kisebb volna $1$-nél. Ez a Perron-féle gondolat (lásd a kitekintést). A „kicsi” gyököket azonban nehéz pontosan becsülni, ezért a megoldás egy egyszerűbb, pontos szorzatazonosságot használt.</p>
+</div>
+
+<details class="more"><summary>Kitekintés: Perron és Cohn kritériuma</summary>
+  <p><strong>Perron tétele (1907).</strong> Legyen $f(x) = x^n + a_{n-1}x^{n-1} + \ldots + a_0 \in \Z[x]$, $a_0 \ne 0$, és
+  $$\abs{a_{n-1}} \gt 1 + \abs{a_{n-2}} + \ldots + \abs{a_1} + \abs{a_0}.$$
+  Ekkor $f$ irreducibilis $\Q$ felett.</p>
+  <p>A bizonyítás két lépésből áll. (1) A feltétel mellett $f$-nek pontosan egy gyöke van az egységkörön kívül, a többi $n - 1$ gyök abszolút értéke kisebb $1$-nél. Ezt a komplex függvénytan Rouché-tételével lehet igazolni, ami túlmegy a tananyagunkon. (2) Ha $f = gh$, akkor az egyik tényező, mondjuk $g$, nem tartalmazza a külső gyököt. Így $g$ minden gyöke az egységkörön belül van, és $0 \lt \abs{g(0)} \lt 1$. De $g(0)$ nem nulla egész szám, ellentmondás. Az IMO 1993/1 polinomja a Perron-feltételt teljesíti ($5 \gt 1 + 3$). A versenymegoldásban azonban az (1) lépést nem szabad bizonyítás nélkül használni, ezért kerestünk elemi utat.</p>
+  <p><strong>Cohn kritériuma.</strong> Ha egy legalább kétjegyű $p$ prím tízes számrendszerbeli alakja $\overline{a_na_{n-1}\ldots a_0}$ ($n \ge 1$), akkor az $a_nx^n + \ldots + a_1x + a_0$ polinom irreducibilis. Például $1009$ prím, így $x^3 + 9$ irreducibilis. (Ezt persze közvetlenül is látjuk.) A bizonyítás itt is a gyökök elhelyezkedésén múlik. Megmutatható, hogy a polinom minden $\beta$ gyökére $\abs{10 - \beta} \gt 1$. Ha tehát $f = gh$ volna, akkor $\abs{g(10)}$ és $\abs{h(10)}$ is nagyobb volna $1$-nél, hiszen mindkettő a főegyüttható és a $\abs{10 - \beta}$ tényezők szorzata. De $g(10)h(10) = f(10) = p$ prím.</p>
+</details>
+
+<h2>Schur tétele: végtelen sok prímosztó</h2>
+<p>Eukleidész bizonyítása szerint végtelen sok prím van: ha $p_1, \ldots, p_k$ az összes prím, akkor $p_1\cdots p_k + 1$ egyikkel sem osztható. Ez valójában egy polinomról szóló érv: a $P(x) = x + 1$ polinom értéke a $Q = p_1\cdots p_k$ helyen. Schur észrevette, hogy a gondolat minden nem konstans polinomra általánosítható.</p>
+
+<div class="box def" data-title="polinom prímosztója">
+  <p>A $p$ prím az $f \in \Z[x]$ polinom <strong>prímosztója</strong>, ha van olyan $n$ egész, amelyre $p \mid f(n)$. Ekkor $p \mid f(n + tp)$ is minden $t$ egészre. Mivel $f$-nek csak véges sok gyöke van (ha $f$ nem a nullapolinom), $n$ választható úgy, hogy pozitív és $f(n) \ne 0$ legyen.</p>
+</div>
+
+<div class="box thm" data-title="Schur tétele (1912)">
+  <p>Minden nem konstans $f \in \Z[x]$ polinomnak végtelen sok prímosztója van.</p>
+</div>
+<div class="box proof">
+  <p>Legyen $f(x) = a_nx^n + \ldots + a_1x + a_0$, $n \ge 1$, $a_n \ne 0$.</p>
+  <p><em>Ha $a_0 = 0$:</em> minden $p$ prímre $f(p) \equiv f(0) = 0 \pmod p$, tehát minden prím prímosztó.</p>
+  <p><em>Ha $a_0 \ne 0$:</em> indirekt tegyük fel, hogy csak véges sok prímosztó van: $p_1, \ldots, p_k$. Legyen $Q = p_1p_2\cdots p_k$ (ha $k = 0$, akkor $Q = 1$). Helyettesítsünk $x$ helyére $a_0Qx$-et:
+  $$\begin{aligned}
+  f(a_0Qx) &= a_0 + \sum_{i=1}^{n} a_i\,a_0^i\,Q^i\,x^i\\
+  &= a_0\Bigl(1 + \sum_{i=1}^{n} a_i\,a_0^{i-1}\,Q^i\,x^i\Bigr)\\
+  &= a_0\,R(x).
+  \end{aligned}$$
+  Itt $R \in \Z[x]$, $R$ foka $n$ (a főegyütthatója $a_na_0^{n-1}Q^n \ne 0$), és $R$ minden nem konstans tagjának együtthatója osztható $Q$-val. Így minden $m$ egészre $R(m) \equiv 1 \pmod Q$.</p>
+  <p>Egy $n$-edfokú polinom a $-1$, $0$, $1$ értékek mindegyikét legfeljebb $n$ helyen veszi fel. Ezért van olyan $m$ pozitív egész, amelyre $R(m) \notin \{-1, 0, 1\}$. Ekkor $R(m)$-nek van egy $q$ prímosztója. Mivel $q \mid a_0R(m) = f(a_0Qm)$, a $q$ prímosztója $f$-nek, tehát $q$ valamelyik $p_j$, és így $q \mid Q$. Viszont $R(m) \equiv 1 \pmod Q$, ezért $R(m) \equiv 1 \pmod q$, de $q \mid R(m)$. Ebből $q \mid 1$, ellentmondás.</p>
+</div>
+
+<div class="box note">
+  <p>Az $f(x) = x + 1$ esetben $a_0 = 1$, $R(x) = 1 + Qx$, és $m = 1$ választással éppen Eukleidész $Q + 1$ száma adódik. A $Q$-val való „felfújás” biztosítja, hogy az új érték $1$-et adjon maradékul minden régi prímmel. Az $a_0$ kiemelése pedig ahhoz kell, hogy a konstans tag $1$ legyen, ne $a_0$. Enélkül az érték $a_0$-val kongruens volna modulo $Q$, és $a_0$ prímosztóiról nem tudnánk semmit mondani.</p>
+</div>
+
+<div class="box example" data-title="végtelen sok $4k + 1$ alakú prím van">
+  <p>Tekintsük az $f(x) = x^2 + 1$ polinomot. Prímosztói: a $2$ (hiszen $2 \mid f(1)$), és azok a páratlan $p$ prímek, amelyekre az $x^2 \equiv -1 \pmod p$ kongruencia megoldható. <a href="../6/6-szamelmelet-02.html">A kis Fermat-tétel és a Wilson-tétel</a> leckében láttuk, hogy ezek pontosan a $p \equiv 1 \pmod 4$ prímek. Schur tétele szerint $f$-nek végtelen sok prímosztója van, a $2$ kivételével mind $4k + 1$ alakú. Így végtelen sok $4k + 1$ alakú prím van. Ezzel megválaszoltuk a bevezető 4. kérdését.</p>
+</div>
+
+<details class="more"><summary>Kitekintés: prímek számtani sorozatokban</summary>
+  <p>Dirichlet tétele szerint ha $\lnko(a;\,m) = 1$, akkor végtelen sok $p \equiv a \pmod m$ prím van. Ennek általános bizonyítása analitikus eszközöket igényel. Az $a = 1$ eset viszont Schur tételével is kijön, ha az $f = \Phi_m$ körosztási polinomot vesszük. Ehhez azt kell megmutatni, hogy $\Phi_m$ minden „nagy” prímosztója $1$-et ad maradékul $m$-mel osztva. Ehhez a maradékok rendjének fogalma kell, ezért ezt egy későbbi számelméleti leckére hagyjuk. Az $m = 3$ esetet a 11. feladatban rend nélkül is megoldjuk.</p>
+</details>
+
+<div class="box warn">
+  <p>Schur tétele nem azt állítja, hogy minden prím osztja $f$ valamelyik értékét. Az $x^2 + 1$ értékeit például a $3$ soha nem osztja. Azt sem állítja, hogy $f$ értékei között végtelen sok prím van. Erről az $x^2 + 1$ esetében sem tudunk semmit, ez híres megoldatlan probléma. Ha egy megoldásban Schur tételére hivatkozunk, a prímosztó definícióját (létezik $n$, amelyre $p \mid f(n)$) pontosan kell használni.</p>
+</div>
+
+<h2>Egész értékű polinomok</h2>
+<p>Egy polinom akkor is minden egész helyen egész értéket vehet fel, ha az együtthatói nem egészek. Ilyen például $\binom x2 = \frac{x(x-1)}{2}$. A <a href="../6/6-algebra-03.html">korábbi leckében</a> láttuk, hogy $P$ pontosan akkor egész értékű, ha
+$$P(x) = \sum_{k=0}^{d} c_k\binom xk,\qquad c_k = \Delta^kP(0) \in \Z.$$
+Most ezt a jellemzést kapcsoljuk össze a lecke témáival.</p>
+
+<div class="box lemma" data-title="a nevező osztója $d!$-nak">
+  <p>Ha $P$ egész értékű, $d$-edfokú polinom, akkor $d!\cdot P \in \Z[x]$.</p>
+</div>
+<div class="box proof">
+  <p>Ha $k \le d$, akkor $d!\binom xk = \frac{d!}{k!}\cdot x(x-1)\cdots(x-k+1)$, és $\frac{d!}{k!}$ egész. Így $d!\,P = \sum c_k\,d!\binom xk$ egész együtthatós polinomok egész együtthatós kombinációja.</p>
+</div>
+<p>A $d!$ nem cserélhető kisebb számra: $\binom xd$ főegyütthatója $\frac1{d!}$. A lemma következménye, hogy <strong>Schur tétele egész értékű polinomokra is igaz</strong>. Ha $P$ nem konstans és egész értékű, akkor $d!P$ prímosztói között végtelen sok $d$-nél nagyobb prím van. Ha egy ilyen $p$ osztja $d!P(n)$-et, akkor $p \nmid d!$ miatt $P(n)$-et is osztja.</p>
+
+<div class="box thm" data-title="az értékek legnagyobb közös osztója">
+  <p>Ha $P = \sum_{k=0}^{d} c_k\binom xk$ egész értékű és nem a nullapolinom, akkor
+  $$\lnko\bigl\{P(n) : n \in \Z\bigr\} = \lnko(c_0;\, c_1;\, \ldots;\, c_d).$$</p>
+</div>
+<div class="box proof">
+  <p>Jelölje $D$ a bal, $E$ a jobb oldalt. Minden $n$ egészre a $\binom nk$ számok egészek, ezért $P(n) = \sum c_k\binom nk$ osztható $E$-vel, így $E \mid D$. Megfordítva, a differenciák képlete szerint
+  $$c_k = \Delta^kP(0) = \sum_{j=0}^{k}(-1)^{k-j}\binom kj P(j),$$
+  ami az értékek egész együtthatós kombinációja, ezért osztható $D$-vel. Így $D \mid E$.</p>
+</div>
+
+<div class="box example" data-title="mi a legnagyobb szám, amely minden $n^4 - n^2$ értéket oszt?">
+  <p>A $P(n) = n^4 - n^2$ értékei $n = 0, 1, 2, 3, 4$ esetén $0, 0, 12, 72, 240$. A differenciatáblázat:</p>
+  <table class="compact">
+    <tr><td>$P$</td><td>$0$</td><td>$0$</td><td>$12$</td><td>$72$</td><td>$240$</td></tr>
+    <tr><td>$\Delta P$</td><td>$0$</td><td>$12$</td><td>$60$</td><td>$168$</td><td></td></tr>
+    <tr><td>$\Delta^2P$</td><td>$12$</td><td>$48$</td><td>$108$</td><td></td><td></td></tr>
+    <tr><td>$\Delta^3P$</td><td>$36$</td><td>$60$</td><td></td><td></td><td></td></tr>
+    <tr><td>$\Delta^4P$</td><td>$24$</td><td></td><td></td><td></td><td></td></tr>
+  </table>
+  <p>Tehát $n^4 - n^2 = 12\binom n2 + 36\binom n3 + 24\binom n4$, és az értékek lnko-ja $\lnko(12;\,36;\,24) = 12$.</p>
+  <p><em>Mire figyeljünk?</em> A szorzat alakból, $n^4 - n^2 = (n-1)\,n\cdot n\,(n+1)$, könnyű volna „négy egymást követő szám szorzatára” gondolni, és $24$-et mondani. De a két középső tényező egyenlő, nem egymást követő: $P(2) = 12$ nem osztható $24$-gyel. A tétel ezt a hibát kizárja, és a választ <em>bizonyítja</em> is: $12$ osztja az összes értéket (a binomiális alak miatt), és nagyobb szám nem lehet (mert $P(2) = 12$).</p>
+</div>
+
+<h2>Hogyan írjuk le?</h2>
+<div class="box method" data-title="irreducibilitási bizonyítás teljes pontért">
+  <ol>
+    <li><strong>Az átmenet $\Q$-ról $\Z$-re.</strong> Mondjuk ki: „A Gauss-lemma szerint, ha $f$ felbontható $\Q$ felett, akkor felbontható két legalább elsőfokú, egész együtthatós polinom szorzatára.” Ha $f$ főegyütthatója $1$, tegyük hozzá, hogy a tényezők is $1$ főegyütthatósnak választhatók. Ez a mondat sok dolgozatból hiányzik, és pontlevonással jár.</li>
+    <li><strong>A fokszámok rögzítése.</strong> Írjuk ki: $f = gh$, $1 \le \deg g \le n - 1$. A „$g$ nem konstans” feltételt a bizonyításban ténylegesen használni kell (Eisensteinnél ez adja, hogy $r \le n - 1$).</li>
+    <li><strong>Eisenstein-kritériumnál</strong> soroljuk fel mindhárom feltételt az adott számokkal. Eltolásnál írjuk fel az eltolt polinomot, és hivatkozzunk arra, hogy az eltolás megőrzi az irreducibilitást.</li>
+    <li><strong>Modulo $p$ érvnél</strong> ellenőrizzük és írjuk le, hogy $p \nmid a_n$. Az értékeket ($f(0), \ldots, f(p-1)$) soroljuk fel. Ha a másodfokú tényezőket zárjuk ki, mutassuk meg, hogy minden lehetőséget végignéztünk.</li>
+    <li><strong>Gyökbecslésnél</strong> mondjuk ki, hogy komplex gyökökkel dolgozunk, hogy a tényező gyökei $f$-nek is gyökei, és hogy a $\abs{g(0)} = \prod\abs{\beta_i}$ azonosság a $1$ főegyütthatós $g$-re a gyöktényezős alakból következik.</li>
+    <li><strong>Schur-típusú érvnél</strong> kezeljük külön a $f(0) = 0$ esetet. Indokoljuk, hogy a választott érték nem $0$ és nem $\pm1$ (különben nincs prímosztója).</li>
+  </ol>
+</div>
+
+<h2>Feladatok</h2>
+
+<div class="exercise" data-difficulty="1">
+  <p>Mely $p$ prímekkel alkalmazható közvetlenül az Eisenstein-kritérium a $3x^4 + 10x^3 - 20x + 30$ polinomra? (Az összes ilyen prímet írd be, pontosvesszővel elválasztva.)</p>
+  <div class="check" data-type="set" data-answer="2;5" data-label="$p\in$"></div>
+  <details class="hint"><p>A $p$ prímnek osztania kell a konstans tagot.</p></details>
+  <details class="solution"><p>A $p$ prím osztja a konstans tagot, tehát $p \in \{2, 3, 5\}$, hiszen $30 = 2\cdot3\cdot5$. Az $x^2$ együtthatója $0$, ezt minden prím osztja.</p>
+  <ul>
+    <li>$p = 2$: $2 \nmid 3$; $2 \mid 10, 0, -20, 30$; $4 \nmid 30$. Jó.</li>
+    <li>$p = 3$: $3 \nmid 10$. Nem jó.</li>
+    <li>$p = 5$: $5 \nmid 3$; $5 \mid 10, 0, -20, 30$; $25 \nmid 30$. Jó.</li>
+  </ul>
+  <p>A válasz: $p = 2$ és $p = 5$. (Bármelyik elég az irreducibilitás bizonyításához.)</p></details>
+</div>
+
+<div class="exercise" data-difficulty="1">
+  <p>Melyik polinom irreducibilis $\Q$ felett? (Több helyes válasz is lehet.)</p>
+  <ul class="mc">
+    <li>$x^4 + 4$</li>
+    <li>$x^4 + x^2 + 1$</li>
+    <li data-correct>$x^3 - 3x + 1$</li>
+    <li>$2x^2 - 8$</li>
+    <li data-correct>$x^5 - 6$</li>
+  </ul>
+  <details class="solution">
+  <ul>
+    <li>$x^4 + 4 = (x^2 + 2x + 2)(x^2 - 2x + 2)$ reducibilis.</li>
+    <li>$x^4 + x^2 + 1 = (x^2 + 1)^2 - x^2 = (x^2 + x + 1)(x^2 - x + 1)$ reducibilis.</li>
+    <li>$x^3 - 3x + 1$ harmadfokú. Racionális gyöke csak $\pm1$ lehetne, de $1 - 3 + 1 = -1$ és $-1 + 3 + 1 = 3$, tehát nincs racionális gyöke, és így irreducibilis.</li>
+    <li>$2x^2 - 8 = 2(x - 2)(x + 2)$ reducibilis (két elsőfokú tényező).</li>
+    <li>$x^5 - 6$ irreducibilis az Eisenstein-kritérium szerint, $p = 2$ vagy $p = 3$ prímmel.</li>
+  </ul></details>
+</div>
+
+<div class="exercise" data-difficulty="1">
+  <p>Bizonyítsd be, hogy az $x^4 + 4x^3 + 6x^2 + 6x + 5$ polinom irreducibilis $\Q$ felett!</p>
+  <details class="hint"><p>Az első három együttható a $(x+1)^4$ kifejtésére emlékeztet. Írj $x$ helyére $x - 1$-et!</p></details>
+  <details class="solution"><p>Legyen $f(x) = x^4 + 4x^3 + 6x^2 + 6x + 5$. Mivel $(x + 1)^4 = x^4 + 4x^3 + 6x^2 + 4x + 1$, ezért
+  $$\begin{aligned}f(x) &= (x + 1)^4 + 2x + 4\\ &= (x+1)^4 + 2(x + 1) + 2.\end{aligned}$$
+  Így $f(x - 1) = x^4 + 2x + 2$. Erre a $p = 2$ prímmel teljesülnek az Eisenstein-feltételek: $2 \nmid 1$; $2 \mid 0, 0, 2, 2$; $4 \nmid 2$. Tehát $f(x - 1)$ irreducibilis, és az eltolási lemma szerint $f(x)$ is az.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="bizonyítás">
+  <p>Bizonyítsd be, hogy minden $n \ge 0$ egészre az $x^{2^n} + 1$ polinom irreducibilis $\Q$ felett!</p>
+  <details class="hint"><p>Tolj el $x \mapsto x + 1$-gyel, és számolj modulo $2$! Igazold indukcióval, hogy $(x + 1)^{2^n} \equiv x^{2^n} + 1 \pmod 2$.</p></details>
+  <details class="solution"><p>$n = 0$ esetén $x + 1$ elsőfokú. Legyen $n \ge 1$ és $N = 2^n$.</p>
+  <p><em>Segédállítás:</em> $(x + 1)^{2^k} \equiv x^{2^k} + 1 \pmod 2$ minden $k \ge 0$ esetén. $k = 0$-ra ez nyilvánvaló. Ha $k$-ra igaz, akkor négyzetre emelve (a kongruencia a szorzással összefér)
+  $$\begin{aligned}
+  (x + 1)^{2^{k+1}} &\equiv \bigl(x^{2^k} + 1\bigr)^2\\
+  &= x^{2^{k+1}} + 2x^{2^k} + 1\\
+  &\equiv x^{2^{k+1}} + 1 \pmod 2.
+  \end{aligned}$$</p>
+  <p>Legyen $g(x) = (x + 1)^N + 1$. A segédállítás szerint $g \equiv x^N + 2 \equiv x^N \pmod 2$, vagyis $g$ főegyütthatója $1$, az összes többi együtthatója páros. A konstans tag $g(0) = 1 + 1 = 2$, ez nem osztható $4$-gyel. Az Eisenstein-kritérium szerint $g$ irreducibilis, így az eltolási lemma szerint $x^N + 1$ is az.</p>
+  <p><em>Megjegyzés.</em> A segédállítás azt is mondja, hogy a $\binom{2^n}{k}$ számok párosak, ha $0 \lt k \lt 2^n$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="bizonyítás">
+  <p>Legyen $f(x) = x^4 - 10x^2 + 1$.</p>
+  <ol type="a">
+    <li>Bizonyítsd be, hogy $f$ irreducibilis $\Q$ felett!</li>
+    <li>Mutasd meg, hogy $f$ modulo $2$, modulo $3$ és modulo $5$ is felbontható!</li>
+    <li>Ellenőrizd, hogy $\sqrt2 + \sqrt3$ gyöke $f$-nek. Mi következik ebből?</li>
+  </ol>
+  <details class="hint"><p>a) A Gauss-lemma után keress $(x^2 + ax + b)(x^2 + cx + d)$ alakú felbontást egész számokkal. b) Modulo $3$ a $-10 \equiv 2$, modulo $5$ a $-10 \equiv 0$.</p></details>
+  <details class="solution"><p><strong>a)</strong> A Gauss-lemma szerint elég $1$ főegyütthatós egész tényezőket keresni. Elsőfokú tényező egész gyököt jelentene, ami csak $\pm1$ lehet, de $f(\pm1) = 1 - 10 + 1 = -8 \ne 0$. Tegyük fel, hogy
+  $$\begin{aligned}&x^4 - 10x^2 + 1\\ &= (x^2 + ax + b)(x^2 + cx + d),\end{aligned}$$
+  ahol $a, b, c, d \in \Z$. Az együtthatók: $a + c = 0$, $b + d + ac = -10$, $ad + bc = 0$, $bd = 1$. A $c = -a$ helyettesítéssel $ad + bc = a(d - b) = 0$.</p>
+  <ul>
+    <li>Ha $a = 0$, akkor $b + d = -10$ és $bd = 1$. De $bd = 1$ miatt $b = d = \pm1$, így $b + d = \pm 2$. Ellentmondás.</li>
+    <li>Ha $d = b$, akkor $b^2 = 1$, $b = \pm1$, és $2b - a^2 = -10$, azaz $a^2 = 10 + 2b \in \{12, 8\}$. Egyik sem négyzetszám. Ellentmondás.</li>
+  </ul>
+  <p>Tehát $f$ irreducibilis.</p>
+  <p><strong>b)</strong> Modulo $2$: $f \equiv x^4 + 1 \equiv (x + 1)^4$, mert $(x+1)^4 = x^4 + 4x^3 + 6x^2 + 4x + 1$. Modulo $3$: $-10 \equiv 2$, így $f \equiv x^4 + 2x^2 + 1 = (x^2 + 1)^2$. Modulo $5$: $-10 \equiv 0$, így $f \equiv x^4 + 1$, és $(x^2 + 2)(x^2 + 3) = x^4 + 5x^2 + 6 \equiv x^4 + 1$. A modulo $p$ redukció tehát ezekkel a prímekkel nem segít. (Valójában ez a polinom minden prímre modulo $p$ felbontható.)</p>
+  <p><strong>c)</strong> Legyen $\alpha = \sqrt2 + \sqrt3$. Ekkor $\alpha^2 = 5 + 2\sqrt6$, így $(\alpha^2 - 5)^2 = 24$, azaz $\alpha^4 - 10\alpha^2 + 1 = 0$. Mivel $f$ irreducibilis és negyedfokú, a következmény 1. pontja szerint $\sqrt2 + \sqrt3$ nem gyöke egyetlen legfeljebb harmadfokú, nem nulla racionális együtthatós polinomnak sem.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="bizonyítás">
+  <p>Bizonyítsd be, hogy az $f(x) = x^5 - 4x^4 + 2x^3 + 3x^2 - 6x + 7$ polinom irreducibilis $\Q$ felett!</p>
+  <details class="hint"><p>Modulo $2$ a polinom $x^5 + x^2 + 1$. Modulo $2$ az egyetlen gyök nélküli másodfokú polinom $x^2 + x + 1$.</p></details>
+  <details class="solution"><p>A főegyüttható $1$, páratlan. Modulo $2$ a páros együtthatók eltűnnek:
+  $$f \equiv x^5 + x^2 + 1 \pmod 2.$$
+  <em>Nincs gyök modulo $2$:</em> $f(0) = 7$ és $f(1) = 1 - 4 + 2 + 3 - 6 + 7 = 3$, mindkettő páratlan. Tehát $f$-nek $\Q$ felett nincs elsőfokú és negyedfokú osztója.</p>
+  <p><em>Nincs $2 + 3$-as felbontás.</em> Ha volna, a redukciós tétel szerint $f \equiv gh \pmod 2$ lenne, ahol $g$ másodfokú, páratlan főegyütthatós. Modulo $2$ a $g$ kongruens az $x^2$, $x^2 + 1$, $x^2 + x$, $x^2 + x + 1$ polinomok valamelyikével. Az első háromnak van gyöke modulo $2$, és ez $f$-nek is gyöke volna. Marad $g \equiv x^2 + x + 1$. Az osztási próba szerint ez pontosan akkor lehetséges, ha $x^5 + x^2 + 1$ maradéka $x^2 + x + 1$-gyel osztva páros együtthatós. De egész együtthatókkal számolva
+  $$\begin{aligned}&x^5 + x^2 + 1\\ &= (x^2 + x + 1)(x^3 - x^2 + 2) - 2x - 1,\end{aligned}$$
+  és a $-2x - 1$ maradék konstans tagja páratlan. (Az $f$ helyett a vele modulo $2$ kongruens $x^5 + x^2 + 1$ polinomot vizsgálhatjuk, hiszen $f \equiv gh \iff x^5 + x^2 + 1 \equiv gh$.)</p>
+  <p>A lehetséges fokszám-felbontásokat ($1 + 4$, $2 + 3$) mind kizártuk, tehát $f$ irreducibilis. Megjegyezzük, hogy az Eisenstein-kritérium itt egyik prímmel sem alkalmazható: a konstans tag $7$, de $7 \nmid -4$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="bizonyítás">
+  <ol type="a">
+    <li>Bizonyítsd be, hogy minden $n \ge 2$ esetén az $x^n + x + 3$ polinom irreducibilis $\Q$ felett!</li>
+    <li>Mutasd meg, hogy az $x^5 + x + 1$ viszont felbontható! Melyik feltétel hiányzik?</li>
+  </ol>
+  <details class="hint"><p>a) Mutasd meg, hogy minden komplex gyökre $\abs z \gt 1$. b) Keress közös gyököt az $x^2 + x + 1$ polinommal (harmadik egységgyökök)!</p></details>
+  <details class="solution"><p><strong>a)</strong> Ha $\abs z \le 1$, akkor $\abs{z^n + z} \le \abs z^n + \abs z \le 2 \lt 3$, így $z^n + z + 3 \ne 0$. Tehát minden gyökre $\abs z \gt 1$. Ha $f = gh$ volna, $1$ főegyütthatós, legalább elsőfokú egész tényezőkkel (Gauss-lemma), akkor $g(0)h(0) = 3$ miatt mondjuk $\abs{g(0)} = 1$. De $\abs{g(0)}$ a $g$ gyökei abszolút értékének szorzata, és ezek a gyökök $f$ gyökei is. A szorzat tehát nagyobb $1$-nél, ellentmondás. (Ez a lecke tételének esete: $3$ prím és $3 \gt 1 + 1$.)</p>
+  <p><strong>b)</strong> Legyen $\omega$ primitív harmadik egységgyök, azaz $\omega^2 + \omega + 1 = 0$ és $\omega^3 = 1$. Ekkor $\omega^5 + \omega + 1 = \omega^2 + \omega + 1 = 0$. Így $x^5 + x + 1$ és az irreducibilis $x^2 + x + 1$ polinomnak van közös gyöke, ezért a lemma szerint $x^2 + x + 1 \mid x^5 + x + 1$. Elvégezve az osztást:
+  $$x^5 + x + 1 = (x^2 + x + 1)(x^3 - x^2 + 1).$$
+  Itt a konstans tag $1$, nem prím. A gyökök abszolút értéke ezért nem korlátozza a tényezőket: $\abs{\omega} = 1$, a gyök az egységkörön van.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Legyen $\beta = \sqrt[3]2 + \sqrt[3]4$. Határozd meg azt a legkisebb fokú, $1$ főegyütthatós, racionális együtthatós $P$ polinomot, amelynek $\beta$ gyöke, és bizonyítsd be, hogy valóban ez a legkisebb fokú! Add meg $P(1)$ értékét!</p>
+  <div class="check" data-answer="-11" data-label="$P(1) =$"></div>
+  <details class="hint"><p>Számold ki $\beta^3$-t az $\alpha = \sqrt[3]2$ jelöléssel, és használd az $\alpha^3 = 2$ összefüggést!</p></details>
+  <details class="solution"><p>Legyen $\alpha = \sqrt[3]2$, ekkor $\beta = \alpha + \alpha^2$ és $\alpha^3 = 2$. A $(u + v)^3 = u^3 + v^3 + 3uv(u + v)$ azonosság szerint
+  $$\begin{aligned}\beta^3 &= \alpha^3 + \alpha^6 + 3\alpha^3(\alpha + \alpha^2)\\ &= 2 + 4 + 6\beta.\end{aligned}$$
+  Tehát $\beta$ gyöke a $P(x) = x^3 - 6x - 6$ polinomnak. Erre a $p = 2$ prímmel teljesül az Eisenstein-kritérium ($2 \nmid 1$; $2 \mid 0, -6, -6$; $4 \nmid -6$), tehát $P$ irreducibilis. A következmény 1. pontja szerint $\beta$ nem gyöke egyetlen legfeljebb másodfokú, nem nulla racionális polinomnak sem. A harmadfokú megoldás is egyértelmű. Ha $P_1$ egy másik $1$ főegyütthatós, harmadfokú racionális polinom $\beta$ gyökkel, akkor $P - P_1$ legfeljebb másodfokú és $\beta$ gyöke, tehát $P - P_1 = 0$.</p>
+  <p>Így $P(1) = 1 - 6 - 6 = -11$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Mi a legnagyobb pozitív egész, amely minden $n$ egészre osztja az $n^7 - n$ számot?</p>
+  <div class="check" data-answer="42"></div>
+  <details class="hint"><p>Számold ki a $P(n) = n^7 - n$ binomiális együtthatóit, vagy keresd meg $P(2)$ és $P(3)$ lnko-ját, és bizonyítsd, hogy az minden értéket oszt!</p></details>
+  <details class="solution"><p><em>Első út (a tétellel).</em> A $P(0), \ldots, P(7)$ értékekből a differenciatáblázat első oszlopa: $c_0 = c_1 = 0$, $c_2 = 126$, $c_3 = 1806$, $c_4 = 8400$, $c_5 = 16\,800$, $c_6 = 15\,120$, $c_7 = 5040$. Itt $126 = 2\cdot3^2\cdot7$, $1806 = 2\cdot3\cdot7\cdot43$, és a többi is osztható $42$-vel ($8400 = 42\cdot200$, $16\,800 = 42\cdot400$, $15\,120 = 42\cdot360$, $5040 = 42\cdot120$). Az lnko $\lnko(126;\,1806) = 42$, hiszen $1806$ nem osztható $9$-cel. Az értékek lnko-ja tehát $42$.</p>
+  <p><em>Második út (Fermat-tétellel).</em> Ha $p$ prím és $p - 1 \mid 6$, azaz $p \in \{2, 3, 7\}$, akkor $p \mid n^7 - n$. Ha $p \mid n$, ez nyilvánvaló. Ha $p = 7$, ez maga a kis Fermat-tétel. Ha $p = 2$ vagy $3$, és $p \nmid n$, akkor $n^{p-1} \equiv 1$, így $n^6 = (n^{p-1})^{6/(p-1)} \equiv 1 \pmod p$. Tehát $42 \mid n^7 - n$. Nagyobb szám nem lehet: $P(2) = 126$, $P(3) = 2184 = 2^3\cdot3\cdot7\cdot13$, és $\lnko(126;\,2184) = 42$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="klasszikus">
+  <p>Legyen $P \in \Z[x]$ primitív, $d$-edfokú polinom ($d \ge 1$).</p>
+  <ol type="a">
+    <li>Bizonyítsd be, hogy ha egy $m$ pozitív egész minden $n$ egészre osztja $P(n)$-et, akkor $m \mid d!$.</li>
+    <li>Mutasd meg, hogy a $d!$ nem cserélhető kisebb számra: van olyan $d$-edfokú primitív $P$, amelynek minden értéke osztható $d!$-sal.</li>
+    <li>Következtesd ki, hogy ha $p \gt d$ prím, akkor van olyan $n$ egész, amelyre $p \nmid P(n)$.</li>
+  </ol>
+  <details class="hint"><p>a) Írd fel $P$-t binomiális alakban, $P = \sum c_k\binom xk$, és szorozd meg $d!$-sal. Mi osztja a $d!\,P$ együtthatóit? Mennyi $c(d!\,P)$?</p></details>
+  <details class="hint"><p>b) Gondolj a $\binom xd$ polinomra!</p></details>
+  <details class="solution"><p><strong>a)</strong> Az egész együtthatós polinom egész értékű, ezért felírható $P = \sum_{k=0}^{d} c_k\binom xk$ alakban egész $c_k$-kkal. Legyen $D$ az értékek legnagyobb közös osztója. A feltétel szerint $m$ minden értéket oszt, ezért $m \mid D$, a lecke tétele szerint pedig $D = \lnko(c_0;\,\ldots;\,c_d)$. Most
+  $$\begin{aligned}&d!\,P(x)\\ &= \sum_{k=0}^{d} c_k\cdot\frac{d!}{k!}\cdot x(x-1)\cdots(x-k+1).\end{aligned}$$
+  Itt $\frac{d!}{k!}$ egész, és az $x(x-1)\cdots(x-k+1)$ szorzat egész együtthatós. A $d!\,P$ minden együtthatója tehát a $c_k$ számok egész együtthatós kombinációja, így osztható $D$-vel. Ezért $D$ osztja a $d!\,P$ tartalmát. Ez viszont $c(d!\,P) = d!\cdot c(P) = d!$, mert $P$ primitív. Így $m \mid D \mid d!$.</p>
+  <p><strong>b)</strong> Legyen $P(x) = x(x-1)\cdots(x-d+1)$. Ez $d$-edfokú, a főegyütthatója $1$, tehát primitív. Mivel $P = d!\binom xd$, és $\binom xd$ egész értékű, minden $n$ egészre $d! \mid P(n)$. (Pozitív $n$-re ez a régi tény, hogy $d$ egymást követő egész szorzata osztható $d!$-sal.)</p>
+  <p><strong>c)</strong> Ha $p$ minden $P(n)$ értéket osztaná, akkor az a) rész szerint $p \mid d!$ volna. De $d!$ minden prímtényezője legfeljebb $d$, és $p \gt d$. Ellentmondás.</p>
+  <p><em>Megjegyzés.</em> A primitivitás nem hagyható el: a $2x$ minden értéke páros, pedig $1! = 1$. A c) rész versenyfeladatokban gyakran hasznos: egy primitív $P$ esetén a $d$-nél nagyobb prímek egyike sem lehet „kötelező” osztó. Kis prímre ez nem igaz: az $x^2 + x$ minden értéke páros.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="bizonyítás">
+  <p>Bizonyítsd be, hogy végtelen sok $3k + 1$ alakú prím van!</p>
+  <details class="hint"><p>Alkalmazd Schur tételét az $x^2 + x + 1$ polinomra! Ha $p \ne 3$ prím és $p \mid n^2 + n + 1$, akkor $p \mid n^3 - 1$. Mi történik, ha $p = 3t + 2$?</p></details>
+  <details class="solution"><p>Legyen $f(x) = x^2 + x + 1$. Az $n^2 + n = n(n + 1)$ páros, ezért $f(n)$ mindig páratlan, a $2$ nem prímosztó. Megmutatjuk, hogy $f$ minden $3$-tól különböző $p$ prímosztójára $p \equiv 1 \pmod 3$.</p>
+  <p>Legyen $p \mid n^2 + n + 1$, $p \ne 3$. Ekkor $p \mid (n - 1)(n^2 + n + 1) = n^3 - 1$, vagyis $n^3 \equiv 1 \pmod p$. Speciálisan $p \nmid n$. Ha $n \equiv 1 \pmod p$ volna, akkor $n^2 + n + 1 \equiv 3$, és így $p \mid 3$, ami kizárt. Tehát $n \not\equiv 1 \pmod p$.</p>
+  <p>Tegyük fel, hogy $p \not\equiv 1 \pmod 3$. Mivel $p \ne 3$, ezért $p = 3t + 2$ valamilyen $t \ge 0$ egésszel. Ekkor $p - 1 = 3t + 1$, és a kis Fermat-tétel szerint
+  $$1 \equiv n^{p-1} = \left(n^3\right)^t\cdot n \equiv n \pmod p.$$
+  Ez ellentmondás. Tehát $p \equiv 1 \pmod 3$.</p>
+  <p>Schur tétele szerint $f$-nek végtelen sok prímosztója van. Ezek közül legfeljebb egy (a $3$) nem $3k + 1$ alakú, így végtelen sok $3k + 1$ alakú prím van.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="Lengyel MO 2003/3">
+  <p>Határozd meg az összes olyan egész együtthatós $P$ polinomot, amelyre $P(n) \mid 2^n - 1$ minden pozitív egész $n$ esetén!</p>
+  <details class="hint"><p>Ha $q$ prím osztja $P(n)$-et, akkor $P(n + q)$-t is. Mit mond a kis Fermat-tétel $2^{n+q}$-ról modulo $q$?</p></details>
+  <details class="solution"><p>A $P = 1$ és a $P = -1$ konstans polinom nyilván megfelel. Megmutatjuk, hogy más nincs. A megoldás a polinomértékek prímosztóiról szóló gondolatmenetek bemelegítő változata: ha a $q$ prím osztja $P(n)$-et, akkor $P(n + q) \equiv P(n) \pmod q$ miatt $P(n + q)$-t is. Ugyanez az észrevétel áll a prímosztó definíciója mögött is.</p>
+  <p>Ha $P$ konstans, $P = c$, akkor $c \mid 2^1 - 1 = 1$, tehát $c = \pm1$. Tegyük fel indirekten, hogy $P$ nem konstans. Ekkor $P$ a $-1$, $0$, $1$ értékeket csak véges sok helyen veszi fel, így van olyan $n$ pozitív egész, amelyre $\abs{P(n)} \gt 1$. Legyen $q$ a $P(n)$ egy prímosztója. Mivel $P(n) \mid 2^n - 1$ és $2^n - 1$ páratlan, ezért $q$ páratlan, és $q \mid 2^n - 1$, azaz $2^n \equiv 1 \pmod q$.</p>
+  <p>Az $(n + q) - n = q$ osztója $P(n + q) - P(n)$-nek, így $P(n + q) \equiv P(n) \equiv 0 \pmod q$. A feltétel szerint $P(n + q) \mid 2^{n+q} - 1$, tehát $q \mid 2^{n+q} - 1$. A kis Fermat-tétel szerint $2^q \equiv 2 \pmod q$, ezért
+  $$2^{n+q} = 2^n\cdot 2^q \equiv 1\cdot 2 = 2 \pmod q.$$
+  Így $q \mid 2 - 1 = 1$, ellentmondás.</p>
+  <p>A megoldások tehát a $P = 1$ és a $P = -1$ konstans polinomok.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="IMO 2008/3">
+  <p>Bizonyítsd be, hogy végtelen sok olyan $n$ pozitív egész van, amelyre $n^2 + 1$-nek van $2n + \sqrt{2n}$-nél nagyobb prímosztója!</p>
+  <details class="hint"><p>Indulj ki egy nagy $p \equiv 1 \pmod 4$ prímből, és válaszd $n$-et úgy, hogy $p \mid n^2 + 1$ és $1 \le n \le \frac{p-1}2$. Legyen $k = p - 2n$. Mutasd meg, hogy $p \mid k^2 + 4$!</p></details>
+  <details class="solution"><p><em>Egy prímhez egy $n$.</em> Legyen $p \equiv 1 \pmod 4$ prím, $p \gt 20$. Van olyan $x$, amelyre $x^2 \equiv -1 \pmod p$. Feltehető, hogy $1 \le x \le p - 1$ (hiszen $p \nmid x$). Az $x$ és a $p - x$ négyzete kongruens, és összegük a páratlan $p$, így egyikük az $\intcc{1}{\frac{p-1}{2}}$ intervallumba esik. Legyen ez $n$. Ekkor $p \mid n^2 + 1$ és $2n \lt p$.</p>
+  <p><em>A becslés.</em> Legyen $k = p - 2n \ge 1$. Ekkor $2n \equiv -k \pmod p$, így $4n^2 \equiv k^2$, és
+  $$0 \equiv 4(n^2 + 1) \equiv k^2 + 4 \pmod p.$$
+  Mivel $k^2 + 4 \gt 0$, ebből $p \le k^2 + 4$. Ha $k \le 4$ volna, akkor $p \le 20$ lenne, ami kizárt. Tehát $k \ge 5$, és
+  $$k^2 \ge p - 4 = 2n + k - 4 \gt 2n,$$
+  azaz $k \gt \sqrt{2n}$. Így $p = 2n + k \gt 2n + \sqrt{2n}$: az $n^2 + 1$-nek $p$ megfelelő prímosztója.</p>
+  <p><em>Végtelen sok $n$.</em> A Schur-tétel példája szerint végtelen sok $p \equiv 1 \pmod 4$ prím van, és mindegyikhez (ha $p \gt 20$) tartozik egy megfelelő $n$, amelyre $p \mid n^2 + 1$. Ha csak véges sok ilyen $n$ volna, akkor ezek $n^2 + 1$ értékeinek összesen csak véges sok prímosztója volna, de végtelen sok $p$-nek kell közöttük lennie. Tehát végtelen sok megfelelő $n$ van.</p>
+  <p><em>Ellenőrzés:</em> $p = 17$ esetén $n = 4$ ($17 \mid 17$), $k = 9$, és $17 \gt 8 + \sqrt8 \approx 10{,}83$. A $p = 13$, $n = 5$ esetén $k = 3$, és $13 \lt 10 + \sqrt{10}$. Ezért kellett a $p \gt 20$ feltétel.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="klasszikus">
+  <p>Legyenek $a_1, \ldots, a_n$ különböző egészek ($n \ge 1$). Bizonyítsd be, hogy
+  $$f(x) = (x - a_1)^2(x - a_2)^2\cdots(x - a_n)^2 + 1$$
+  irreducibilis $\Q$ felett!</p>
+  <details class="hint"><p>Az $f$ minden valós helyen pozitív. Mit jelent ez a tényezőkre? Mennyi $g(a_i)$ és $h(a_i)$?</p></details>
+  <details class="solution"><p>Legyen $A(x) = (x - a_1)\cdots(x - a_n)$, így $f = A^2 + 1$, $\deg f = 2n$. Tegyük fel indirekten, hogy $f = gh$, ahol a Gauss-lemma szerint $g, h \in \Z[x]$ legalább elsőfokú és $1$ főegyütthatós.</p>
+  <p><em>A tényezők pozitívak.</em> $f(x) \ge 1$ minden valós $x$-re, ezért $g$-nek nincs valós gyöke. A Bolzano-tétel szerint egy gyök nélküli folytonos függvény nem vált előjelet. A $g$ főegyütthatója $1$, ezért nagy $x$-re $g(x) \gt 0$, így $g(x) \gt 0$ minden valós $x$-re. Ugyanez igaz $h$-ra.</p>
+  <p><em>Az $a_i$ helyeken.</em> $g(a_i)h(a_i) = f(a_i) = 1$, és mindkét tényező pozitív egész, tehát $g(a_i) = h(a_i) = 1$ minden $i$-re.</p>
+  <p><em>A fokszámok.</em> A $g - 1$ polinomnak $n$ különböző gyöke van ($a_1, \ldots, a_n$). Ha $\deg g \lt n$ volna, akkor $g - 1$ (amely nem nulla, mert $g$ nem konstans) $n$-nél kisebb fokú volna $n$ gyökkel, ez lehetetlen. Tehát $\deg g \ge n$, és ugyanígy $\deg h \ge n$. Mivel $\deg g + \deg h = 2n$, ezért $\deg g = \deg h = n$.</p>
+  <p><em>Az ellentmondás.</em> A $g - 1$ polinom $n$-edfokú, $1$ főegyütthatós, és gyökei $a_1, \ldots, a_n$. Ezért $g - 1 = A$, azaz $g = A + 1$. Ugyanígy $h = A + 1$. Ekkor
+  $$A^2 + 1 = f = (A + 1)^2 = A^2 + 2A + 1,$$
+  amiből $A = 0$. De $A$ nem a nullapolinom. Ellentmondás.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="bizonyítás">
+  <p>Legyen $p$ prím. Bizonyítsd be, hogy az
+  $$F(x) = 1 + x^p + x^{2p} + \ldots + x^{(p-1)p}$$
+  polinom irreducibilis $\Q$ felett! (Ez a $p^2$-edik körosztási polinom, $F(x) = \Phi_p(x^p)$.)</p>
+  <details class="hint"><p>$(x^p - 1)\,F(x) = x^{p^2} - 1$. Írj $x$ helyére $x + 1$-et, és számolj modulo $p$! Használd, hogy $(x + 1)^p \equiv x^p + 1 \pmod p$.</p></details>
+  <details class="solution"><p>A mértani sor összegképlete szerint $(x^p - 1)\,F(x) = x^{p^2} - 1$. Legyen $G(x) = F(x + 1)$. Ez $1$ főegyütthatós, $(p^2 - p)$-edfokú egész együtthatós polinom, és
+  $$\bigl((x + 1)^p - 1\bigr)\,G(x) = (x + 1)^{p^2} - 1.$$
+  <em>Modulo $p$.</em> A binomiális tétel és $p \mid \binom pk$ ($1 \le k \le p-1$) szerint $(x + 1)^p \equiv x^p + 1 \pmod p$. Ezt $p$-edik hatványra emelve (a kongruencia összefér a szorzással), majd még egyszer ugyanezt alkalmazva az $x^p$ változóra:
+  $$\begin{aligned}(x + 1)^{p^2} &\equiv (x^p + 1)^p\\ &\equiv x^{p^2} + 1 \pmod p.\end{aligned}$$
+  Tehát $x^p\cdot G(x) \equiv x^{p^2} \pmod p$. Az $x^p$-vel való szorzás csak eltolja az együtthatókat, így az együtthatókat összehasonlítva $G(x) \equiv x^{p^2 - p} \pmod p$. Vagyis $G$ főegyütthatója $1$, a többi együtthatója osztható $p$-vel.</p>
+  <p><em>A konstans tag.</em> $G(0) = F(1) = p$ (a $p$ darab tag mind $1$), ez nem osztható $p^2$-tel.</p>
+  <p>Az Eisenstein-kritérium szerint $G$ irreducibilis, így az eltolási lemma szerint $F$ is az. (Például $p = 3$ esetén $G(x) = x^6 + 6x^5 + 15x^4 + 21x^3 + 18x^2 + 9x + 3$.)</p></details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="Románia TST 2003">
+  <p>Legyen $f \in \Z[x]$ $1$ főegyütthatós, $\Q$ felett irreducibilis polinom, és tegyük fel, hogy $\abs{f(0)}$ nem négyzetszám. Bizonyítsd be, hogy az $f(x^2)$ polinom is irreducibilis $\Q$ felett!</p>
+  <details class="hint"><p>Ha $f(x^2) = g(x)h(x)$, és $g$ gyökei $\beta_1, \ldots, \beta_k$, akkor vizsgáld a $g(x)\,g(-x)$ polinomot! Ez csak páros kitevőjű tagokat tartalmaz, és a $\beta_i^2$ számok $f$ gyökei.</p></details>
+  <details class="solution"><p>Legyen $\deg f = n \ge 1$ és $F(x) = f(x^2)$, ez $2n$-edfokú, $1$ főegyütthatós. Indirekt tegyük fel, hogy $F$ reducibilis. A Gauss-lemma szerint $F = gh$, ahol $g, h \in \Z[x]$ főegyütthatója $1$, és $k = \deg g \ge 1$, $\deg h = 2n - k \ge 1$.</p>
+  <p><em>Egy segédpolinom.</em> Legyenek $g$ gyökei $\beta_1, \ldots, \beta_k$, ekkor $g(x) = \prod(x - \beta_i)$ és $g(-x) = (-1)^k\prod(x + \beta_i)$, így
+  $$g(x)\,g(-x) = (-1)^k\prod_{i=1}^{k}\bigl(x^2 - \beta_i^2\bigr).$$
+  A bal oldal egész együtthatós, és $x$ helyére $-x$-et írva nem változik, ezért a páratlan kitevőjű tagjainak együtthatója $0$. Így $g(x)g(-x) = (-1)^kG(x^2)$, ahol
+  $$G(y) = \prod_{i=1}^{k}\bigl(y - \beta_i^2\bigr)$$
+  egész együtthatós, $1$ főegyütthatós, $k$-adfokú polinom.</p>
+  <p><em>A fokszámok.</em> A $\beta_1$ gyöke $F$-nek, tehát $f(\beta_1^2) = 0$. A $\beta_1^2$ így közös gyöke az irreducibilis $f$-nek és $G$-nek, ezért a lecke lemmája szerint $f \mid G$. Mivel $G \ne 0$, ebből $k = \deg G \ge n$. Ugyanezt $h$-ra elmondva $\deg h \ge n$. A két fok összege $2n$, tehát $k = n$. Ekkor $G$ és $f$ is $n$-edfokú, $1$ főegyütthatós, és $f \mid G$, így $G = f$.</p>
+  <p><em>Az ellentmondás.</em> Tehát $g(x)\,g(-x) = (-1)^nf(x^2)$. Az $x = 0$ helyen $g(0)^2 = (-1)^nf(0)$, vagyis $\abs{f(0)} = g(0)^2$ négyzetszám. Ez ellentmond a feltételnek.</p>
+  <p><em>Megjegyzés.</em> A feltétel nem hagyható el: $f(x) = x - 4$ irreducibilis, $\abs{f(0)} = 4$, és $f(x^2) = x^2 - 4 = (x - 2)(x + 2)$. Hasonlóan $f(x) = x^2 + 4$ irreducibilis, de $f(x^2) = x^4 + 4$ a Sophie Germain-azonosság szerint felbomlik. A megoldás azt is megmutatta, hogy ha $f(x^2)$ felbomlik, akkor $f(x^2) = \pm g(x)\,g(-x)$ alakú.</p></details>
+</div>
+
+<div class="box summary">
+  <ul>
+    <li>Egy legalább elsőfokú racionális együtthatós polinom <strong>irreducibilis $\Q$ felett</strong>, ha nem bontható két kisebb fokú, racionális együtthatós polinom szorzatára. Másod- és harmadfokúnál ez azt jelenti, hogy nincs racionális gyöke. Magasabb fokszámnál ez nem elég ($x^4 + 4$).</li>
+    <li>Az irreducibilis $f$ bármely gyöke „elárulja” $f$-et: ha $g(\alpha) = 0$, akkor $f \mid g$. Ebből következik a prímtulajdonság, a felbontás egyértelműsége, és az, hogy a gyök nem gyöke kisebb fokú racionális polinomnak.</li>
+    <li><strong>Gauss-lemma:</strong> primitív polinomok szorzata primitív. Ezért ha egy egész együtthatós polinom $\Q$ felett felbontható, akkor ugyanolyan fokú egész együtthatós tényezőkre is.</li>
+    <li><strong>Eisenstein-kritérium:</strong> $p \nmid a_n$, $p \mid a_i$ ($i \lt n$), $p^2 \nmid a_0$ esetén $f$ irreducibilis. Eltolással ($x \mapsto x + 1$) sokszor alkalmazhatóvá válik: $\Phi_p$, $x^4 + 1$, $x^{2^n} + 1$.</li>
+    <li><strong>Redukció modulo $p$:</strong> ha $p \nmid a_n$, akkor a $\Q$ feletti felbontás modulo $p$ is megjelenik, ugyanazokkal a fokszámokkal. Több prímmel a lehetséges fokszám-felbontások egyenként kizárhatók. A megfordítás nem igaz.</li>
+    <li><strong>Gyökbecslés:</strong> ha egy $1$ főegyütthatós tényező konstans tagja $\pm1$, akkor gyökei abszolút értékének szorzata $1$. Ez ellentmondásra vezet, ha a gyökök mind kívül vannak az egységkörön, vagy egy pontos szorzatazonosság mást ad (IMO 1993/1).</li>
+    <li><strong>Schur tétele:</strong> nem konstans egész együtthatós (vagy egész értékű) polinomnak végtelen sok prímosztója van. A bizonyítás Eukleidész ötletét általánosítja: $f(a_0Qx) = a_0R(x)$, ahol $R \equiv 1 \pmod Q$.</li>
+    <li>Egész értékű $d$-edfokú $P$-re $d!P \in \Z[x]$, és az értékek lnko-ja a binomiális együtthatók lnko-ja.</li>
+  </ul>
+</div>
+
+</main>
+</body>
+</html>

@@ -1,0 +1,571 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A kitevőemelési lemma (LTE)</title>
+<link rel="stylesheet" href="../../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../vendor/jsxgraph/jsxgraph.css">
+<link rel="stylesheet" href="../../assets/css/main.css">
+<script defer src="../../vendor/katex/katex.min.js"></script>
+<script defer src="../../vendor/katex/contrib/auto-render.min.js"></script>
+<script defer src="../../vendor/jsxgraph/jsxgraphcore.js"></script>
+<script defer src="../../curriculum/curriculum.js"></script>
+<script defer src="../../assets/js/app.js"></script>
+</head>
+<body data-lesson="7-szamelmelet-04">
+<main class="lesson">
+
+<h1>A kitevőemelési lemma (LTE)</h1>
+<p class="lead">Hányszor osztható $3$-mal a $4^{81} - 1$, és hány nullára végződik a $11^{1000} - 1$? A kitevőemelési lemma (angolul <em>Lifting The Exponent</em>, röviden LTE) egyetlen sorban megmondja, mekkora $p$-hatvány osztja az $a^n - b^n$ és az $a^n + b^n$ alakú számokat. Ebben a leckében pontosan kimondjuk és bebizonyítjuk a lemmát a páratlan prímekre és a $p = 2$ esetre, összekapcsoljuk a renddel, majd a három leggyakoribb olimpiai alkalmazását gyakoroljuk: a pontos kitevő kiszámítását, a „tiszta prímhatvány” egyenleteket és a legkisebb prímosztó módszerét.</p>
+
+<h2>Miért érdekes?</h2>
+<p>Írjuk fel, hányszor osztható $3$-mal a $4^n - 1$ szám, ha $n = 1, 2, \ldots, 12$:</p>
+<table class="compact">
+  <tr><th>$n$</th><td>$1$</td><td>$2$</td><td>$3$</td><td>$4$</td><td>$5$</td><td>$6$</td><td>$7$</td><td>$8$</td><td>$9$</td><td>$10$</td><td>$11$</td><td>$12$</td></tr>
+  <tr><th>$v_3(4^n - 1)$</th><td>$1$</td><td>$1$</td><td>$2$</td><td>$1$</td><td>$1$</td><td>$2$</td><td>$1$</td><td>$1$</td><td>$3$</td><td>$1$</td><td>$1$</td><td>$2$</td></tr>
+  <tr><th>$v_3(n)$</th><td>$0$</td><td>$0$</td><td>$1$</td><td>$0$</td><td>$0$</td><td>$1$</td><td>$0$</td><td>$0$</td><td>$2$</td><td>$0$</td><td>$0$</td><td>$1$</td></tr>
+</table>
+<p>A szabályosság szembeötlő: $v_3(4^n - 1) = 1 + v_3(n)$. Az $1$ éppen $v_3(4 - 1)$, vagyis a kitevő úgy viselkedik, mintha a $4^n - 1$ szám „$3$-as része” csak a $4 - 1$ különbségből és az $n$ kitevőből állna össze. Ha $n$-et $3$-szorosára növeljük, a $3$ kitevője pontosan eggyel nő – innen a név: a kitevőt „emeljük”.</p>
+<p>A jelenség nem véletlen és nem csak a $4$-re és a $3$-ra igaz. Ha ismerjük az okát, akkor az ilyen kérdések, mint „hány nullára végződik $11^{1000} - 1$?” vagy „mely $n$-ekre osztható $2^n + 1$ az $n^2$-tel?” (IMO 1990/3), egy-egy rövid számolásra vagy egy jól irányzott ellentmondásra egyszerűsödnek. A binomiális tétellel persze közvetlenül is boldogulnánk ($11^{1000} = (10 + 1)^{1000}$), de az ilyen kifejtésekben könnyű elveszni. A lemma ezt a munkát egyszer s mindenkorra elvégzi.</p>
+
+<h2>Előkészület: jelölések és az első észrevétel</h2>
+<p>Emlékeztetőül: ha $p$ prím és $N \ne 0$ egész, akkor $v_p(N)$ az a legnagyobb $k$, amelyre $p^k \mid N$. Megállapodás szerint $v_p(0) = +\infty$. A legfontosabb szabályok: $v_p(xy) = v_p(x) + v_p(y)$, továbbá $v_p(x + y) \ge \min\bigl(v_p(x),\, v_p(y)\bigr)$, és itt egyenlőség áll, ha $v_p(x) \ne v_p(y)$. Ha $v_p(N) = k$, azt is mondjuk, hogy $p^k$ <strong>pontosan osztja</strong> $N$-et, jelben $p^k \parallel N$.</p>
+<p>Végig a jól ismert szorzattá alakítást használjuk:
+$$\begin{aligned} a^n - b^n = (a - b)\bigl(&a^{n-1} + a^{n-2}b + \dots\\ &+ ab^{n-2} + b^{n-1}\bigr).\end{aligned}$$
+A második tényezőt röviden $S$-sel jelöljük. Az $a^n - b^n$ kitevője tehát $v_p(a - b) + v_p(S)$, és az egész kérdés az, hogy hányszor osztható $p$-vel az $S$ összeg.</p>
+
+<div class="box lemma" data-title="$p \nmid n$ esete">
+  <p>Legyen $p$ tetszőleges prím (a $2$ is lehet), $a \ne b$ egészek, $p \mid a - b$ és $p \nmid a$. Ha az $n$ pozitív egész nem osztható $p$-vel, akkor
+  $$v_p(a^n - b^n) = v_p(a - b).$$</p>
+</div>
+<div class="box proof">
+  <p>Mivel $b \equiv a \pmod p$, az $S$ összeg minden tagja $a^{n-1-i}b^i \equiv a^{n-1-i}a^i = a^{n-1} \pmod p$. Az $n$ tag összege ezért
+  $$S \equiv n\,a^{n-1} \pmod p.$$
+  A $p$ prím nem osztja sem $n$-et, sem $a$-t, így a prímtulajdonság szerint $n\,a^{n-1}$-et sem. Tehát $p \nmid S$, azaz $v_p(S) = 0$, és $v_p(a^n - b^n) = v_p(a - b) + 0$.</p>
+</div>
+
+<p>A $p \nmid n$ eset tehát semmit sem ad hozzá a kitevőhöz. Minden „emelés” a $p$-vel osztható kitevőkből származik, és a kulcslépés az $n = p$ eset.</p>
+
+<h2>A lemma páratlan prímre</h2>
+<div class="box lemma" data-title="az $n = p$ eset">
+  <p>Legyen $p$ <em>páratlan</em> prím, $a \ne b$ egészek, $p \mid a - b$ és $p \nmid a$. Ekkor
+  $$v_p(a^p - b^p) = v_p(a - b) + 1.$$</p>
+</div>
+<div class="box proof">
+  <p>Írjuk $b$-t $b = a + t$ alakba, ahol $p \mid t$. Az $S = \sum_{i=0}^{p-1} a^{p-1-i}b^i$ összeget modulo $p^2$ vizsgáljuk. A binomiális tétel szerint
+  $$\begin{aligned} b^i = (a + t)^i &= a^i + i\,a^{i-1}t\\ &\quad+ \binom i2 a^{i-2}t^2 + \dots,\end{aligned}$$
+  és a harmadik tagtól kezdve minden tagban szerepel $t^2$, ami osztható $p^2$-tel. Tehát $b^i \equiv a^i + i\,a^{i-1}t \pmod{p^2}$ (az $i = 0$ esetben a második tag egyszerűen $0$). Így
+  $$a^{p-1-i}b^i \equiv a^{p-1} + i\,a^{p-2}t \pmod{p^2},$$
+  és összegezve $i = 0, 1, \ldots, p-1$-re:
+  $$\begin{aligned} S &\equiv p\,a^{p-1} + a^{p-2}t\,(0 + 1 + \dots + (p-1))\\ &= p\,a^{p-1} + \frac{p-1}{2}\cdot p\,t\cdot a^{p-2} \pmod{p^2}. \end{aligned}$$
+  Mivel $p$ páratlan, $\frac{p-1}{2}$ egész szám, és $p \mid t$ miatt a második tag osztható $p \cdot p = p^2$-tel. Ezért
+  $$S \equiv p\,a^{p-1} \pmod{p^2}.$$
+  Itt $p \nmid a$, így $v_p(p\,a^{p-1}) = 1$: az $S$ osztható $p$-vel, de $p^2$-tel nem, vagyis $v_p(S) = 1$. Tehát $v_p(a^p - b^p) = v_p(a - b) + 1$.</p>
+</div>
+
+<div class="box note">
+  <p>A bizonyításban a $p$ páratlanságát egyetlen helyen használtuk: ott, ahol $\frac{p(p-1)}{2}$-ről azt mondtuk, hogy $p$-vel osztható. Ha $p = 2$, akkor $\frac{p(p-1)}{2} = 1$, és a második tag nem tűnik el. Ezért kell a $2$-t külön kezelni.</p>
+</div>
+
+<p>A két segédtételből már összerakható a teljes állítás: a kitevő $p$-hatvány részét egyenként „lépjük meg” az $n = p$ esettel, a maradékot a $p \nmid n$ eset intézi el.</p>
+
+<div class="box thm" data-title="kitevőemelési lemma, páratlan $p$">
+  <p>Legyen $p$ páratlan prím, $a$ és $b$ olyan különböző egészek, hogy
+  $$p \mid a - b, \qquad p \nmid a, \qquad p \nmid b.$$
+  Ekkor minden $n$ pozitív egészre
+  $$v_p(a^n - b^n) = v_p(a - b) + v_p(n).$$</p>
+</div>
+<div class="box proof">
+  <p>(A $p \nmid b$ feltétel a másik kettőből következik: ha $p \mid b$ is teljesülne, akkor $p \mid a - b$ miatt $p \mid a$ lenne. A tételben a szimmetria kedvéért írjuk ki.)</p>
+  <p>Legyen $n = p^k m$, ahol $k = v_p(n)$ és $p \nmid m$. Jelölje $a_j = a^{p^j}$ és $b_j = b^{p^j}$ ($j = 0, 1, \ldots, k$). Mivel $a \equiv b \pmod p$, azért $a_j \equiv b_j \pmod p$ is, és $p \nmid a_j$. Az $n = p$ esetről szóló segédtétel az $(a_j;\, b_j)$ párra:
+  $$\begin{aligned} v_p(a_{j+1} - b_{j+1}) &= v_p(a_j^p - b_j^p)\\ &= v_p(a_j - b_j) + 1.\end{aligned}$$
+  (Itt $a_j \ne b_j$, mert $p^j$ páratlan, és páratlan $N$ kitevőre $a^N = b^N$ csak $a = b$ esetén teljesül.) Indukcióval $v_p(a_k - b_k) = v_p(a - b) + k$. Végül $a^n - b^n = a_k^m - b_k^m$, és a $p \nmid m$ esetről szóló segédtétel az $(a_k;\, b_k)$ párra:
+  $$\begin{aligned} v_p(a^n - b^n) &= v_p(a_k - b_k)\\ &= v_p(a - b) + k\\ &= v_p(a - b) + v_p(n).\end{aligned}$$</p>
+</div>
+
+<p>Így például a bevezető kérdésére is egy sorban felelhetünk: $3 \mid 4 - 1$ és $3 \nmid 4$, tehát $v_3(4^{81} - 1) = v_3(3) + v_3(81) = 1 + 4 = 5$. A $4^{81} - 1$ osztható $3^5$-nel, de $3^6$-nal nem.</p>
+
+<figure class="svg">
+  <svg viewBox="0 0 560 175" role="img" aria-label="Az a^n − b^n szám felbontása tényezőkre, ha n = p^k·m: az a − b tényező v_p(a − b)-szer, az S_1, …, S_k tényezők pontosan egyszer, az utolsó T tényező egyszer sem osztható p-vel.">
+    <g fill="var(--def-soft)" stroke="currentColor" stroke-width="2">
+      <rect x="8" y="34" width="104" height="52" rx="8"/>
+      <rect x="140" y="34" width="72" height="52" rx="8"/>
+      <rect x="240" y="34" width="72" height="52" rx="8"/>
+      <rect x="378" y="34" width="72" height="52" rx="8"/>
+      <rect x="478" y="34" width="74" height="52" rx="8"/>
+    </g>
+    <g font-size="20" fill="currentColor" text-anchor="middle" font-style="italic">
+      <text x="60" y="67">a − b</text>
+      <text x="176" y="67">S<tspan font-size="14" dy="5">1</tspan></text>
+      <text x="276" y="67">S<tspan font-size="14" dy="5">2</tspan></text>
+      <text x="414" y="67">S<tspan font-size="14" dy="5">k</tspan></text>
+      <text x="515" y="67">T</text>
+    </g>
+    <g font-size="22" fill="currentColor" text-anchor="middle">
+      <text x="126" y="67">·</text>
+      <text x="226" y="67">·</text>
+      <text x="345" y="67">· · ·</text>
+      <text x="464" y="67">·</text>
+    </g>
+    <g font-size="15" fill="var(--fg-muted)" text-anchor="middle">
+      <text x="280" y="20">a<tspan font-size="11" dy="-6">n</tspan><tspan dy="6"> − b</tspan><tspan font-size="11" dy="-6">n</tspan><tspan dy="6"> szorzattá bontva, ha n = p</tspan><tspan font-size="11" dy="-6">k</tspan><tspan dy="6">·m, p ∤ m</tspan></text>
+    </g>
+    <g font-size="17" text-anchor="middle">
+      <text x="60" y="116" fill="var(--blue)" font-style="italic">v<tspan font-size="12" dy="4">p</tspan><tspan dy="-4">(a − b)</tspan></text>
+      <text x="176" y="116" fill="var(--red)">+ 1</text>
+      <text x="276" y="116" fill="var(--red)">+ 1</text>
+      <text x="345" y="116" fill="var(--red)">…</text>
+      <text x="414" y="116" fill="var(--red)">+ 1</text>
+      <text x="515" y="116" fill="var(--green)">+ 0</text>
+    </g>
+    <g font-size="16" fill="currentColor" text-anchor="middle">
+      <text x="280" y="156">összesen: v<tspan font-size="12" dy="4">p</tspan><tspan dy="-4">(a − b) + k = v</tspan><tspan font-size="12" dy="4">p</tspan><tspan dy="-4">(a − b) + v</tspan><tspan font-size="12" dy="4">p</tspan><tspan dy="-4">(n)</tspan></text>
+    </g>
+  </svg>
+  <figcaption>A bizonyítás egy képben. Az $S_j = (a^{p^j} - b^{p^j}) / (a^{p^{j-1}} - b^{p^{j-1}})$ tényezők mindegyike az $n = p$ eset szerint <em>pontosan egyszer</em> osztható $p$-vel, az utolsó, $T = (a^n - b^n)/(a^{p^k} - b^{p^k})$ tényező pedig a $p \nmid m$ eset szerint egyszer sem.</figcaption>
+</figure>
+
+<details class="more"><summary>Második bizonyítás: egyetlen binomiális kifejtéssel</summary>
+  <p>Legyen ismét $b = a + t$, $s = v_p(t) \ge 1$, és fejtsük ki:
+  $$b^n - a^n = \sum_{k=1}^{n} \binom nk a^{n-k}t^k.$$
+  A $k = 1$ tag $n\,a^{n-1}t$, a kitevője pontosan $v_p(n) + s$. Megmutatjuk, hogy minden további tag kitevője ennél <em>nagyobb</em>; ekkor a $v_p$ összegszabálya miatt az összeg kitevője is $v_p(n) + s$. (Ha egy tag kitevője szigorúan kisebb az összes többinél, akkor az összegé is ennyi: ez a kéttagú szabály ismételt alkalmazásával adódik.)</p>
+  <p>A $k\binom nk = n\binom{n-1}{k-1}$ azonosság miatt $v_p(k) + v_p\binom nk \ge v_p(n)$, azaz $v_p\binom nk \ge v_p(n) - v_p(k)$. A $k$-adik tag kitevője tehát legalább
+  $$\begin{gathered} v_p(n) - v_p(k) + ks\\ = v_p(n) + s + D_k,\end{gathered}$$
+  ahol $D_k = (k-1)s - v_p(k)$. Elég tehát, hogy $k \ge 2$ esetén $v_p(k) \lt k - 1$. Ez páratlan $p$-re igaz: $p^{v_p(k)} \le k$, és $p \ge 3$ esetén $p^{k-1} \ge 3^{k-1} \gt k$ (indukcióval), így $v_p(k) \lt k - 1$.</p>
+  <p>Ahol a $p = 2$ eset elromlik: $k = 2$-re $v_2(2) = 1 = k - 1$, és ha $s = 1$, akkor a $k = 2$ tag kitevője ugyanannyi lehet, mint a $k = 1$ tagé. Ha viszont $s \ge 2$, vagyis $4 \mid a - b$, akkor $(k-1)s - v_2(k) \ge 2(k-1) - v_2(k) \gt 0$ minden $k \ge 2$-re, és a bizonyítás $p = 2$-re is működik. Ezt az alábbiakban külön is megkapjuk.</p>
+</details>
+
+<div class="box warn" data-title="a feltételek nem díszek">
+  <ul>
+    <li><strong>$p \nmid a$ kell.</strong> $p = 3$, $a = 6$, $b = 3$: $3 \mid a - b$, de $6^3 - 3^3 = 189 = 3^3\cdot 7$, tehát $v_3 = 3$, míg a „képlet” $v_3(3) + v_3(3) = 2$-t adna. Ha $p$ mindkét számot osztja, előbb ki kell emelni: $6^3 - 3^3 = 3^3(2^3 - 1)$.</li>
+    <li><strong>$p \mid a - b$ kell.</strong> $v_3(2^3 - 1) = v_3(7) = 0$, nem pedig $v_3(1) + v_3(3) = 1$. Ha $p \nmid a - b$, a lemma közvetlenül nem alkalmazható; lásd lent a renddel kombinált változatot.</li>
+    <li><strong>$p$ páratlan kell.</strong> $v_2(3^2 - 1) = v_2(8) = 3$, nem pedig $v_2(2) + v_2(2) = 2$.</li>
+  </ul>
+</div>
+
+<div class="box history">
+  <p>Az állítás lényegében már a 19. századi számelméletben ismert volt: Édouard Lucas francia matematikus az $a^n - b^n$ típusú sorozatok prímosztóit vizsgálva leírta, hogyan nő egy prím kitevője, ha az indexet a prímmel szorozzuk. A „kitevőemelési lemma” (<em>Lifting The Exponent Lemma</em>) név és az LTE rövidítés az ezredforduló után, az olimpiai felkészítő irodalomban és az internetes versenyközösségekben terjedt el. Ma a számelméleti olimpiai feladatok egyik legtöbbet idézett eszköze.</p>
+</div>
+
+<h2>Az összeg alakja: $a^n + b^n$</h2>
+<p>Páratlan $n$-re $a^n + b^n = a^n - (-b)^n$, és $p \mid a + b$ éppen azt jelenti, hogy $p \mid a - (-b)$. A tétel tehát azonnal átvihető.</p>
+
+<div class="box cor" data-title="LTE összegre">
+  <p>Legyen $p$ páratlan prím, $a$ és $b$ egészek, $a + b \ne 0$, továbbá
+  $$p \mid a + b, \qquad p \nmid a, \qquad p \nmid b.$$
+  Ekkor minden <em>páratlan</em> $n$ pozitív egészre
+  $$v_p(a^n + b^n) = v_p(a + b) + v_p(n).$$</p>
+</div>
+<div class="box proof">
+  <p>Alkalmazzuk a tételt az $a$ és $-b$ számokra: $p \mid a - (-b)$, $p \nmid a$, $p \nmid -b$. Mivel $n$ páratlan, $(-b)^n = -b^n$, így $v_p(a^n + b^n) = v_p\bigl(a^n - (-b)^n\bigr) = v_p(a + b) + v_p(n)$.</p>
+</div>
+
+<div class="box warn" data-title="páros $n$-nel nincs összeg-LTE">
+  <p>Ha $n$ páros és $p \mid a + b$, akkor $b \equiv -a$ miatt $a^n + b^n \equiv 2a^n \pmod p$, ami $p \nmid 2a$ miatt nem osztható $p$-vel. Például $v_5(2^{10} + 3^{10}) = v_5(60\,073) = 0$, és nem $v_5(5) + v_5(10) = 2$.</p>
+</div>
+
+<h2>A $p = 2$ eset</h2>
+<p>A $2$-es prímnél a „pontosan egyszer osztható” lépés elromlik: $3^2 - 1 = 8$, és itt a $3 + 1 = 4$ tényező <em>kétszer</em> osztható $2$-vel. A jó képletben ezért megjelenik az $a + b$ is.</p>
+
+<div class="box thm" data-title="kitevőemelési lemma, $p = 2$">
+  <p>Legyenek $a$ és $b$ páratlan egészek, $\abs{a} \ne \abs{b}$, és $n$ pozitív egész.</p>
+  <ol>
+    <li>Ha $n$ páratlan, akkor $v_2(a^n - b^n) = v_2(a - b)$.</li>
+    <li>Ha $n$ páros, akkor
+    $$\begin{aligned} v_2(a^n - b^n) = {}&v_2(a - b) + v_2(a + b)\\ &+ v_2(n) - 1.\end{aligned}$$</li>
+    <li>Ha $4 \mid a - b$, akkor minden $n$-re $v_2(a^n - b^n) = v_2(a - b) + v_2(n)$.</li>
+  </ol>
+</div>
+<div class="box proof">
+  <p><strong>1.</strong> Ez a $p \nmid n$ esetről szóló segédtétel $p = 2$-re ($2 \mid a - b$, mert mindkettő páratlan).</p>
+  <p><strong>2.</strong> Legyen $n = 2^k m$, ahol $k \ge 1$ és $m$ páratlan. A négyzetek különbségét ismételten szorzattá alakítva
+  $$\begin{aligned} &a^{2^k} - b^{2^k}\\ &= (a - b)(a + b)(a^2 + b^2)\\ &\quad\cdot(a^4 + b^4)\cdots\bigl(a^{2^{k-1}} + b^{2^{k-1}}\bigr).\end{aligned}$$
+  Az $a + b$ utáni $k - 1$ tényező mindegyike két páratlan négyzetszám összege. Páratlan szám négyzete $4$-gyel osztva $1$ maradékot ad, így ezek a tényezők $\equiv 2 \pmod 4$, vagyis mindegyik kitevője pontosan $1$. Ezért
+  $$\begin{aligned} &v_2\bigl(a^{2^k} - b^{2^k}\bigr)\\ &= v_2(a - b) + v_2(a + b) + (k - 1).\end{aligned}$$
+  Végül $A = a^{2^k}$ és $B = b^{2^k}$ páratlan, $A \ne B$ (hiszen $\abs{a} \ne \abs{b}$), és $m$ páratlan, tehát az 1. rész szerint $v_2(a^n - b^n) = v_2(A^m - B^m) = v_2(A - B)$. Mivel $k = v_2(n)$, kész vagyunk.</p>
+  <p><strong>3.</strong> Ha $4 \mid a - b$, akkor $a + b = (a - b) + 2b \equiv 2 \pmod 4$, így $v_2(a + b) = 1$, és a 2. rész képlete $v_2(a - b) + v_2(n)$ lesz. Páratlan $n$-re ugyanezt adja az 1. rész, hiszen ekkor $v_2(n) = 0$.</p>
+</div>
+
+<div class="box note">
+  <p><strong>Két hasznos megjegyzés.</strong> (a) Páratlan $a, b$ esetén $v_2(a - b)$ és $v_2(a + b)$ közül <em>pontosan az egyik</em> $1$: ha mindkettő legalább $2$ volna, akkor $4 \mid (a - b) + (a + b) = 2a$ lenne, ha pedig mindkettő pontosan $1$, akkor $a - b \equiv a + b \equiv 2 \pmod 4$, és $2a \equiv 0 \pmod 4$ ismét ellentmondás. A páros $n$-re vonatkozó képlet ezért így is írható: $v_2(a^n - b^n) = v_2(a^2 - b^2) + v_2(n) - 1$.<br>
+  (b) Az összeg $p = 2$-re: páratlan $n$-re (és $a + b \ne 0$ esetén) $v_2(a^n + b^n) = v_2(a + b)$ (az 1. rész $-b$-vel), páros $n$-re pedig $a^n + b^n \equiv 1 + 1 = 2 \pmod 4$, tehát $v_2(a^n + b^n) = 1$.</p>
+</div>
+
+<div class="box example" data-title="hány nullára végződik $11^{1000} - 1$?">
+  <p>A végződő nullák száma $\min\bigl(v_2(N),\, v_5(N)\bigr)$, ahol $N = 11^{1000} - 1$.</p>
+  <p><strong>Az $5$ kitevője.</strong> $5 \mid 11 - 1$ és $5 \nmid 11$, tehát
+  $$v_5(N) = v_5(10) + v_5(1000) = 1 + 3 = 4.$$</p>
+  <p><strong>A $2$ kitevője.</strong> $11$ és $1$ páratlan, $1000$ páros, és itt $4 \nmid 11 - 1$, tehát a $p = 2$ eset 2. képletét kell használni:
+  $$\begin{aligned} v_2(N) &= v_2(10) + v_2(12) + v_2(1000) - 1\\ &= 1 + 2 + 3 - 1 = 5.\end{aligned}$$</p>
+  <p><strong>Válasz.</strong> $N$ osztható $10^4$-nel, de $10^5$-nel nem (az $5^5$ hiányzik): pontosan $4$ nullára végződik.</p>
+  <p><strong>Mire figyeljünk?</strong> A $2$-es kitevőnél a naiv $v_2(10) + v_2(1000) = 4$ rossz volna. Itt véletlenül a válasz ugyanaz maradna, de például a $11^{1000} - 1$ szám $2$-hatvány részét kérdező feladatban elveszne a pont.</p>
+</div>
+
+<div class="box example" data-title="a legkisebb kitevő">
+  <p><strong>Feladat.</strong> Melyik a legkisebb $n$ pozitív egész, amelyre $2^{2026} \mid 3^n - 1$?</p>
+  <p><strong>Megoldás.</strong> Ha $n$ páratlan, akkor $v_2(3^n - 1) = v_2(3 - 1) = 1$, ez kevés. Ha $n$ páros, akkor $v_2(3 - 1) = 1$ és $v_2(3 + 1) = 2$ miatt
+  $$v_2(3^n - 1) = 1 + 2 + v_2(n) - 1 = 2 + v_2(n).$$
+  A feltétel tehát $v_2(n) \ge 2024$, azaz $2^{2024} \mid n$. A legkisebb ilyen $n$ a $2^{2024}$.</p>
+  <p><strong>Megjegyzés.</strong> Ugyanez a számolás azt is mutatja, hogy a $3$ rendje modulo $2^k$ ($k \ge 3$) éppen $2^{k-2}$: $3^n \equiv 1 \pmod{2^k}$ akkor és csak akkor, ha $n$ páros és $2 + v_2(n) \ge k$.</p>
+</div>
+
+<h2>Ha $p \nmid a - b$: rend és LTE együtt</h2>
+<p>Sok feladatban a prím nem osztja $a - b$-t, például a $7$ és a $2^n - 1$ esetében. Ilyenkor először azt kell eldönteni, <em>mely</em> $n$-ekre osztható egyáltalán $p$-vel a szám. Erre való a <a href="../6/6-szamelmelet-02.html">kis Fermat-tétel</a> és a <a href="7-szamelmelet-01.html">rend</a>; utána a lemma a pontos kitevőt adja.</p>
+
+<div class="box cor" data-title="rend + LTE">
+  <p>Legyen $p$ páratlan prím, $a$ és $b$ egészek, $p \nmid a$, $p \nmid b$, és legyen $d$ a legkisebb olyan pozitív egész, amelyre $p \mid a^d - b^d$. Ekkor</p>
+  <ul>
+    <li>$p \mid a^n - b^n$ akkor és csak akkor, ha $d \mid n$; továbbá $d \mid p - 1$;</li>
+    <li>ha $d \mid n$ és $a^d \ne b^d$, akkor $v_p(a^n - b^n) = v_p(a^d - b^d) + v_p(n)$.</li>
+  </ul>
+</div>
+<div class="box proof">
+  <p>Legyen $c$ a $b$ inverze modulo $p$, és $g = ac$. Ekkor $a^n \equiv b^n \pmod p$ $\iff$ $(ac)^n \equiv (bc)^n \equiv 1 \pmod p$ $\iff$ $g^n \equiv 1 \pmod p$. Így a $d$ szám éppen $g$ rendje modulo $p$: $d = \operatorname{ord}_p(g)$, és a rend tulajdonságai szerint $g^n \equiv 1 \iff d \mid n$, továbbá $d \mid p - 1$ (a kis Fermat-tétel miatt $g^{p-1} \equiv 1$).</p>
+  <p>Ha $d \mid n$, akkor $a^n - b^n = (a^d)^{n/d} - (b^d)^{n/d}$, ahol $p \mid a^d - b^d$ és $p \nmid a^d$. A tétel szerint $v_p(a^n - b^n) = v_p(a^d - b^d) + v_p(n/d)$. Mivel $d \mid p - 1$, a $p$ nem osztja $d$-t, így $v_p(n/d) = v_p(n)$.</p>
+</div>
+
+<div class="box example" data-title="mikor osztható $2^n + 1$ a $3^k$-nal?">
+  <p><strong>Feladat.</strong> Jellemezzük azokat az $n$ pozitív egészeket, amelyekre $3^k \mid 2^n + 1$ (adott $k \ge 1$ mellett).</p>
+  <p><strong>Megoldás.</strong> Ha $n$ páros, akkor $2^n + 1 \equiv (-1)^n + 1 = 2 \pmod 3$, ez nem is osztható $3$-mal. Ha $n$ páratlan, az összeg-LTE alkalmazható: $3 \mid 2 + 1$, $3 \nmid 2$, $3 \nmid 1$, így
+  $$v_3(2^n + 1) = v_3(3) + v_3(n) = 1 + v_3(n).$$
+  Tehát
+  $$3^k \mid 2^n + 1 \iff n \text{ páratlan és } 3^{k-1} \mid n.$$</p>
+  <p><strong>Ugyanígy a különbség.</strong> $2^n - 1$ páratlan $n$-re $\equiv -2 \equiv 1 \pmod 3$, páros $n$-re pedig $2^n - 1 = 4^{n/2} - 1$, és
+  $$\begin{aligned} v_3(2^n - 1) &= v_3(4 - 1) + v_3(n/2)\\ &= 1 + v_3(n).\end{aligned}$$
+  A renddel kombinált változat (a „rend + LTE” következmény) ugyanezt adja: a $2$ rendje modulo $3$ éppen $d = 2$, és $v_3(2^2 - 1) = 1$.</p>
+  <p><strong>Következmény.</strong> $3^k \mid 2^{3^{k-1}} + 1$ minden $k \ge 1$-re, például $3^3 \mid 2^9 + 1 = 513 = 27 \cdot 19$. Ezt a tényt az IMO 2000/5 megoldásában is használjuk.</p>
+</div>
+
+<div class="box example" data-title="a $7$ kitevője $2^n - 1$-ben">
+  <p>$2^1 = 2$, $2^2 = 4$, $2^3 = 8 \equiv 1 \pmod 7$, tehát $d = 3$ és $v_7(2^3 - 1) = v_7(7) = 1$. A következmény szerint
+  $$v_7(2^n - 1) = \begin{cases} 1 + v_7(n), & \text{ha } 3 \mid n,\\ 0, & \text{ha } 3 \nmid n.\end{cases}$$
+  Például $v_7(2^{147} - 1) = 1 + v_7(147) = 1 + 2 = 3$, mert $147 = 3 \cdot 7^2$.</p>
+</div>
+
+<figure class="geo wide" data-bbox="-1.6,12,25.6,-4.2" data-ratio="1.25" data-keepaspect="false" data-hint="Állítsd be a csúszkákkal a-t, b-t és p-t! A kék oszlop a valódi kitevő, a piros pont az LTE jóslata.">
+  <script type="text/geo">
+    const fx = {fixed: true, highlight: false};
+    const narrow = b.canvasWidth < 480, fs = narrow ? 11 : 14, tf = narrow ? 10 : 12;
+    const NMAX = 24, YMAX = 9, PR = [2, 3, 5, 7, 11];
+    // Keskeny kijelzőn rövidebb tartomány és −/+ gombok a pontos beállításhoz.
+    const SX = narrow ? 8.2 : 9.6, LX = SX + 0.6;
+    const sa = b.create('slider', [[1.2, -1.9], [SX, -1.9], narrow ? [2, 4, 15] : [2, 4, 30]], {name: '', withLabel: false, snapWidth: 1});
+    const sb = b.create('slider', [[1.2, -3.3], [SX, -3.3], narrow ? [-8, 1, 8] : [-15, 1, 15]], {name: '', withLabel: false, snapWidth: 1});
+    const PX = narrow ? [17.4, 22.0] : [14.6, 20.6];
+    const sp = b.create('slider', [[PX[0], -1.9], [PX[1], -1.9], [0, 1, 4]], {name: '', withLabel: false, snapWidth: 1, fillColor: C.orange, strokeColor: C.orange, highline: {strokeColor: C.orange}});
+    const A = () => Math.round(sa.Value()), B = () => Math.round(sb.Value()), Pp = () => PR[Math.round(sp.Value())];
+    const mns = (x) => String(x).replace('-', '−');
+    b.create('text', [LX, -1.9, () => 'a = ' + A()], {...fx, fontSize: fs, anchorY: 'middle'});
+    b.create('text', [LX, -3.3, () => 'b = ' + mns(B())], {...fx, fontSize: fs, anchorY: 'middle'});
+    b.create('text', [PX[1] + 0.6, -1.9, () => 'p = ' + Pp()], {...fx, fontSize: fs, anchorY: 'middle', strokeColor: C.orange});
+    if (narrow) {
+      const step = (sl, lo, hi, dv) => () => { sl.setValue(Math.max(lo, Math.min(hi, Math.round(sl.Value()) + dv))); b.update(); };
+      for (const [sl, y, lo, hi] of [[sa, -1.9, 2, 15], [sb, -3.3, -8, 8]]) {
+        for (const [x, lab, dv] of [[12.3, '−', -1], [14.7, '+', 1]]) {
+          const n = b.create('button', [x, y, lab, step(sl, lo, hi, dv)], {fixed: true, fontSize: 14, anchorY: 'middle'}).rendNodeButton;
+          n.className = 'btn';
+          Object.assign(n.style, {padding: '0 9px', lineHeight: '20px', minWidth: '26px'});
+        }
+      }
+    }
+    const vp = (x, p) => { x = x < 0n ? -x : x; if (x === 0n) return Infinity; let k = 0; while (x % p === 0n) { x /= p; k++; } return k; };
+    const vn = (x, p) => vp(BigInt(x), BigInt(p));
+    let key = '', real = [], pred = [], st = ['', ''];
+    const upd = () => {
+      const a = A(), bb = B(), p = Pp(), k = a + ',' + bb + ',' + p;
+      if (k === key) return;
+      key = k; real = []; pred = [];
+      const ab = BigInt(a), bbb = BigInt(bb), pb = BigInt(p);
+      for (let n = 1; n <= NMAX; n++) real[n] = vp(ab ** BigInt(n) - bbb ** BigInt(n), pb);
+      const pa = a % p === 0, pbq = bb % p === 0;
+      if (a === bb) { st = ['a = b: a különbség 0', '']; return; }
+      if (pa && pbq) { st = ['p | a és p | b: előbb ki kell emelni,', 'a lemma így nem alkalmazható']; return; }
+      if (pa || pbq) { st = ['p pontosan az egyiket osztja:', 'p ∤ aⁿ − bⁿ semmilyen n-re']; for (let n = 1; n <= NMAX; n++) pred[n] = 0; return; }
+      if (p === 2) {
+        for (let n = 1; n <= NMAX; n++) pred[n] = n % 2 ? vn(a - bb, 2) : vn(a - bb, 2) + vn(a + bb, 2) + vn(n, 2) - 1;
+        st = ['a, b páratlan; piros: v₂(a − b), ha n páratlan,', 'és v₂(a − b) + v₂(a + b) + v₂(n) − 1, ha n páros'];
+        return;
+      }
+      let d = 1; while (((ab ** BigInt(d) - bbb ** BigInt(d)) % pb) !== 0n) d++;
+      const base = vp(ab ** BigInt(d) - bbb ** BigInt(d), pb);
+      for (let n = 1; n <= NMAX; n++) pred[n] = n % d ? 0 : base + vn(n, p);
+      st = d === 1 ? ['p | a − b, p ∤ ab: a lemma feltételei teljesülnek', 'piros: vₚ(a − b) + vₚ(n)']
+                   : ['p ∤ a − b; a legkisebb jó kitevő d = ' + d, 'piros: vₚ(aᵈ − bᵈ) + vₚ(n), ha d | n, különben 0'];
+    };
+    const R = (n) => { upd(); const r = real[n]; return r === Infinity ? YMAX : Math.min(r, YMAX); };
+    const Q = (n) => { upd(); const q = pred[n]; return q === undefined ? NaN : Math.min(q, YMAX); };
+    for (let j = 1; j <= YMAX; j++) b.create('segment', [[0.3, j], [NMAX + 0.7, j]], {...fx, strokeColor: C.gray, strokeOpacity: 0.35, strokeWidth: 1});
+    b.create('segment', [[0.3, 0], [NMAX + 0.7, 0]], {...fx, strokeColor: C.fg, strokeWidth: 1.5});
+    for (let j = 0; j <= YMAX; j += 3) b.create('text', [0.1, j, String(j)], {...fx, fontSize: tf, anchorX: 'right', anchorY: 'middle', strokeColor: C.muted});
+    for (let n = 1; n <= NMAX; n++) {
+      if (n === 1 || n % 3 === 0) b.create('text', [n, -0.6, String(n)], {...fx, fontSize: tf, anchorX: 'middle', anchorY: 'middle', strokeColor: C.muted});
+      b.create('segment', [[n, 0], [n, () => R(n)]], {...fx, strokeColor: C.blue, strokeWidth: narrow ? 6 : 12, lineCap: 'butt'});
+      b.create('point', [n, () => Q(n)], {...fx, name: '', size: narrow ? 2.5 : 3.5, color: C.red, showInfobox: false});
+    }
+    b.create('text', [NMAX + 1.1, -0.6, 'n'], {...fx, fontSize: tf, anchorX: 'middle', anchorY: 'middle', strokeColor: C.muted, cssStyle: 'font-style: italic'});
+    b.create('text', [0.4, 11.2, () => { upd(); return st[0]; }], {...fx, fontSize: fs, anchorY: 'middle'});
+    b.create('text', [0.4, 10.1, () => { upd(); return st[1]; }], {...fx, fontSize: fs, anchorY: 'middle', strokeColor: C.red});
+  </script>
+  <figcaption>Az $a^n - b^n$ szám $p$-kitevője $n = 1, \ldots, 24$ esetén (kék oszlopok, $9$-nél levágva) és a lemma jóslata (piros pontok). Próbáld ki: $p = 3$, $a = 4$, $b = 1$ (a bevezető táblázat); $p = 2$, $a = 3$, $b = 1$ (itt a páros $n$-ek „ugranak”); $p = 7$, $a = 2$, $b = 1$ (csak a $3$ többszöröseinél van oszlop); és egy negatív $b$, amellyel páratlan $n$-re az $a^n + |b|^n$ összeget kapod.</figcaption>
+</figure>
+
+<h2>Kidolgozott olimpiai feladatok</h2>
+<p>Az LTE a versenyeken szinte mindig a következő három szerep valamelyikében jelenik meg.</p>
+
+<div class="box method" data-title="az LTE három arca">
+  <ol>
+    <li><strong>Pontos kitevő.</strong> Meg kell határozni, hogy mekkora $p$-hatvány osztja ${a^n \pm b^n}$-et, vagy hogy mely $n$-ekre osztható egy adott $p^k$-val. Ilyenkor közvetlenül alkalmazzuk, a $p = 2$ esetre külön figyelve.</li>
+    <li><strong>Tiszta prímhatvány: méretbecslés.</strong> Ha egy $a^n - b^n$ (vagy $a^n + b^n$) alakú szám <em>egy prím hatványa</em>, akkor az LTE szerint a kitevő csak $v_p(a \pm b) + v_p(n)$ lehet, ami nagyon kicsi. A szám tehát kicsi, a nagysága viszont exponenciálisan nő – ebből becsléssel kevés eset marad.</li>
+    <li><strong>Legkisebb prímosztó + rend + LTE.</strong> Az „$n^k \mid a^n \pm 1$” típusú feladatokban az $n$ legkisebb $q$ prímosztójára a rend osztja $\lnko(2n;\,q - 1)$-et, ami nagyon kicsi; ebből $q$ meghatározható. Utána az LTE megmondja, hányszor szerepelhet $q$ az $n$-ben.</li>
+  </ol>
+</div>
+
+<div class="box example" data-title="bemelegítés: $n \mid 2^n - 1$">
+  <p><strong>Feladat</strong> (klasszikus). Bizonyítsuk be, hogy ha $n \gt 1$, akkor $n \nmid 2^n - 1$.</p>
+  <p><strong>Megoldás.</strong> Tegyük fel, hogy $n \gt 1$ és $n \mid 2^n - 1$. Mivel $2^n - 1$ páratlan, $n$ is az. Legyen $q$ az $n$ legkisebb prímosztója, és $d$ a $2$ rendje modulo $q$. Ekkor $2^n \equiv 1 \pmod q$, tehát $d \mid n$, és a kis Fermat-tétel miatt $d \mid q - 1$. Az $n$ minden prímosztója legalább $q$, a $q - 1$ minden prímosztója pedig kisebb $q$-nál, így $\lnko(n;\,q - 1) = 1$. Ezért $d = 1$, vagyis $q \mid 2^1 - 1 = 1$. Ellentmondás.</p>
+  <p><strong>Tanulság.</strong> Az ötlet lényege, hogy a <em>legkisebb</em> prímosztó választása miatt $\lnko(n;\,q - 1) = 1$: a $q - 1$-be az $n$-ből „semmi sem jut”, így a rend csak $1$ lehet. Ugyanez a lépés a következő feladatokban is előkerül, csak ott $2n$ szerepel, és a rend $2$ is lehet.</p>
+</div>
+
+<div class="box example" data-title="IMO 1990/3">
+  <p><strong>Feladat.</strong> Határozzuk meg az összes olyan $n \gt 1$ egészet, amelyre $\dfrac{2^n + 1}{n^2}$ egész szám.</p>
+  <p>Ezt a feladatot a <a href="7-szamelmelet-01.html">rendről szóló leckében</a> már megoldottuk; ott a $3$ kitevőjéhez külön segédtételt kellett bizonyítani. Most az LTE ezt egy sorban elintézi, és a 3. lépés is másképp, a $2$ rendjével megy.</p>
+  <p><strong>Sejtés.</strong> $n = 3$ jó: $9 \mid 9$. Kis próbálgatás után más nem jön elő. Bizonyítsuk be, hogy csak ez a megoldás.</p>
+  <p><strong>1. lépés: $n$ legkisebb prímosztója a $3$.</strong> $2^n + 1$ páratlan, így $n$ is páratlan. Legyen $q$ az $n$ legkisebb prímosztója, és $d$ a $2$ rendje modulo $q$. Mivel $2^n \equiv -1 \pmod q$, azért $2^{2n} \equiv 1$, tehát $d \mid 2n$; és $d \mid q - 1$. Az előző példa szerint $\lnko(n;\,q - 1) = 1$, így $\lnko(2n;\,q - 1) \mid 2$, és $d \mid 2$. Ekkor $q \mid 2^2 - 1 = 3$, vagyis $q = 3$.</p>
+  <p><strong>2. lépés: a $3$ kitevője.</strong> $n$ páratlan, $3 \mid 2 + 1$, $3 \nmid 2$, így az összeg-LTE szerint
+  $$v_3(2^n + 1) = v_3(3) + v_3(n) = 1 + v_3(n).$$
+  Az $n^2 \mid 2^n + 1$ feltételből $2v_3(n) \le 1 + v_3(n)$, azaz $v_3(n) \le 1$. Tehát $n = 3m$, ahol $3 \nmid m$.</p>
+  <p><strong>3. lépés: nincs más prímosztó.</strong> Tegyük fel, hogy $m \gt 1$, és legyen $r$ az $m$ legkisebb prímosztója. Ekkor $r \ge 5$, és $r$ az $n$ második legkisebb prímosztója. Legyen $e$ a $2$ rendje modulo $r$. Most is $e \mid 2n = 6m$ és $e \mid r - 1$. Az $m$ prímosztói legalább $r$-ek, ezért $\lnko(m;\,r - 1) = 1$, így $e \mid 6$. A lehetőségek:
+  $$\begin{gathered} 2^1 - 1 = 1, \quad 2^2 - 1 = 3,\\ 2^3 - 1 = 7, \quad 2^6 - 1 = 63 = 3^2 \cdot 7.\end{gathered}$$
+  Az $r \ge 5$ prím osztja $2^e - 1$-et, tehát csak $r = 7$ lehet. A $2$ hatványai modulo $7$ azonban $1, 2, 4$ ismétlődnek, egyik sem $\equiv -1$, vagyis $7 \nmid 2^n + 1$, pedig $7 = r \mid n \mid 2^n + 1$. Ellentmondás.</p>
+  <p><strong>Válasz.</strong> Egyedül $n = 3$.</p>
+  <p><strong>Mire figyeljünk?</strong> A 3. lépésben $\lnko(2n;\,r - 1)$ már nem feltétlenül osztója $2$-nek, mert az $n$-ben szereplő $3$ osztója lehet $r - 1$-nek (például $r = 7$ esetén). Az LTE-lépés miatt azonban a $3$ csak egyszer szerepel $n$-ben, így $\lnko(2n;\,r - 1) \mid 6$. Ha $9 \mid n$ is lehetne, a $18$ is szóba jönne, és a $2^{18} - 1$ prímosztóit – köztük a $19$-et, amelyre $2^9 \equiv -1 \pmod{19}$ – is vizsgálni kellene. Az $n \mid 2^n + 1$ feltételnek (négyzet nélkül) valóban megfelel például a $171 = 9 \cdot 19$.</p>
+  <p><strong>Visszatekintés: IMO 1999/4.</strong> A rendről szóló lecke ezen feladatának (az $n^{p-1} \mid (p - 1)^n + 1$ oszthatóság, $n \le 2p$) befejezésében a $(p - 1)^p + 1$ szám binomiális kifejtését is kiváltja az összeg-LTE: $p$ páratlan, $p \mid (p - 1) + 1$, $p \nmid p - 1$, a kitevő páratlan, így
+  $$v_p\bigl((p - 1)^p + 1\bigr) = v_p(p) + v_p(p) = 2.$$
+  Ezért $p^{p-1}$ csak $p - 1 \le 2$, azaz $p = 3$ esetén lehet osztó.</p>
+</div>
+
+<div class="box example" data-title="tiszta prímhatvány: $x^p + y^p = p^z$">
+  <p><strong>Feladat</strong> (klasszikus). Oldjuk meg az $x^p + y^p = p^z$ egyenletet, ahol $p$ prím, $x, y, z$ pozitív egészek.</p>
+  <p><strong>Lecsökkentés.</strong> Ha $p \mid x$, akkor $p \mid p^z - x^p = y^p$, tehát $p \mid y$ is. Ekkor $x = px_1$, $y = py_1$, és $x_1^p + y_1^p = p^{z - p}$, ahol $z - p \ge 1$, mert a bal oldal legalább $2$. Ez újabb megoldás, kisebb számokkal. Elég tehát a $p \nmid x$, $p \nmid y$ megoldásokat megkeresni; a többi ezekből $p$-hatvánnyal szorozva adódik (és minden ilyen szorzás valóban megoldást ad).</p>
+  <p><strong>$p = 2$.</strong> Ekkor $x, y$ páratlan, $x^2 + y^2 \equiv 2 \pmod 4$, tehát $2^z = x^2 + y^2$ csak $z = 1$, $x = y = 1$ lehet. Összes megoldás: $x = y = 2^k$, $z = 2k + 1$ ($k \ge 0$).</p>
+  <p><strong>$p$ páratlan.</strong> A $p$ páratlan, így $x + y \mid x^p + y^p = p^z$, tehát $x + y = p^s$ valamilyen $s \ge 1$-re ($x + y \ge 2$). Az összeg-LTE feltételei teljesülnek ($p \mid x + y$, $p \nmid x$, $p$ páratlan), így
+  $$\begin{aligned} z &= v_p(x^p + y^p)\\ &= v_p(x + y) + v_p(p) = s + 1.\end{aligned}$$
+  Vagyis $x^p + y^p = p^{s+1} = p(x + y)$. <em>Ez a méretbecslés helye:</em> a bal oldal $p$-edfokú, a jobb oldal lineáris. Feltehetjük, hogy $x \ge y$; ekkor $x \ge 2$, mert $x + y \ge p \ge 3$. Így
+  $$\begin{gathered} x^p \lt x^p + y^p = p(x + y) \le 2px,\\ \text{tehát}\quad x^{p-1} \lt 2p.\end{gathered}$$
+  Mivel $x \ge 2$, ebből $2^{p-1} \lt 2p$. De $p \ge 5$ esetén $2^{p-1} \ge 2p$ (ez $p = 5$-re $16 \ge 10$, és a bal oldal kétszereződik, a jobb oldal $p$-vel eggyel nőve csak $2$-vel nő), tehát $p = 3$. Ekkor $x^2 \lt 6$, így $x = 2$, és $x + y = 3^s$ miatt $y = 1$. Valóban: $2^3 + 1^3 = 9 = 3^2$.</p>
+  <p><strong>Válasz.</strong> $p = 2$: $x = y = 2^k$, $z = 2k + 1$. $p = 3$: $\{x, y\} = \{2\cdot 3^k,\ 3^k\}$, $z = 3k + 2$. Más $p$-re nincs megoldás.</p>
+  <p><strong>Mire figyeljünk?</strong> A lecsökkentést nem lehet kihagyni: ha $p \mid x$, az LTE nem alkalmazható. Az eredményt a végén visszafelé is ellenőrizzük ($2^3 \cdot 3^{3k} + 3^{3k} = 3^{3k+2}$).</p>
+</div>
+
+<div class="box example" data-title="IMO 2000/5">
+  <p><strong>Feladat.</strong> Létezik-e olyan $n$ pozitív egész, amelynek pontosan $2000$ különböző prímosztója van, és $n \mid 2^n + 1$?</p>
+  <p><strong>Ötlet.</strong> A $3$-hatványok jók ($3^k \mid 2^{3^k} + 1$ az előző jellemzés szerint), de csak egy prímosztójuk van. Indukcióval építünk: egy jó $n$-ből olyan jó $n'$-t készítünk, amelynek eggyel több prímosztója van. Ehhez egy olyan új prím kell, amely osztja $2^{3n} + 1$-et, de $2^n + 1$-et nem.</p>
+  <p><strong>Állítás.</strong> Ha $n \mid 2^n + 1$, $3 \mid n$, és $n$-nek $k$ különböző prímosztója van, akkor létezik $n'$ ugyanezekkel a tulajdonságokkal és $k + 1$ különböző prímosztóval.</p>
+  <p><strong>1. lépés: $3n \mid 2^{3n} + 1$.</strong> Minden $q$ prímre megmutatjuk, hogy $v_q(3n) \le v_q(2^{3n} + 1)$. A $q = 3$ prímre ($3n$ páratlan, hiszen $n \mid 2^n + 1$ páratlan):
+  $$v_3(2^{3n} + 1) = 1 + v_3(3n) \ge v_3(3n).$$
+  Ha $q \ne 3$, akkor $v_q(3n) = v_q(n) \le v_q(2^n + 1) \le v_q(2^{3n} + 1)$, mert $2^n + 1 \mid 2^{3n} + 1$ (az $x^3 + 1 = (x + 1)(x^2 - x + 1)$ azonosság miatt).</p>
+  <p><strong>2. lépés: új prím.</strong> Legyen $x = 2^n$, ekkor $2^{3n} + 1 = (x + 1)(x^2 - x + 1)$. Mivel
+  $$x^2 - x + 1 = (x + 1)^2 - 3x,$$
+  a két tényező közös osztója osztja $3x$-et; $x + 1$ és $x$ relatív prímek, így a közös osztó osztja a $3$-at. Továbbá $n$ páratlan, ezért $x = 2^n \equiv -1 \pmod 3$; írjuk $x = 3t - 1$ alakba:
+  $$x^2 - x + 1 = 9t^2 - 9t + 3 \equiv 3 \pmod 9.$$
+  Tehát $x^2 - x + 1 = 3M$, ahol $3 \nmid M$, és $M \gt 1$, mert $x \ge 8$ miatt $x^2 - x + 1 \ge 57$. Legyen $p$ az $M$ egy prímosztója. Ekkor $p \ne 3$, és $p \nmid x + 1$ (különben $p$ osztaná a két tényező közös osztóját, ami $1$ vagy $3$). Vagyis $p \nmid 2^n + 1$, és mivel $n \mid 2^n + 1$, azért $p \nmid n$ is. Végül $p$ páratlan, mert $2^{3n} + 1$ páratlan.</p>
+  <p><strong>3. lépés: $n' = 3np$.</strong> A $p$ nem osztja $3n$-et. Mivel $p$ páratlan, $2^{3n} + 1 \mid 2^{3np} + 1$ (az $y + 1 \mid y^p + 1$ osztás miatt). Így $3n \mid 2^{3n} + 1 \mid 2^{n'} + 1$ és $p \mid 2^{3n} + 1 \mid 2^{n'} + 1$, és mivel $\lnko(3n;\,p) = 1$, azért $n' \mid 2^{n'} + 1$. A $3$ osztja $n'$-t, és $n'$ prímosztói az $n$ prímosztói és a $p$: ez $k + 1$ darab.</p>
+  <p><strong>Befejezés.</strong> Az $n = 3$ jó ($3 \mid 9$, egy prímosztó). Az állítást $1999$-szer alkalmazva egy pontosan $2000$ prímosztójú jó $n$-et kapunk. A válasz: <strong>igen</strong>.</p>
+  <p><strong>Ellenőrzés kis esetben.</strong> $n = 3$: $x = 8$, $x^2 - x + 1 = 57 = 3 \cdot 19$, tehát $p = 19$ és $n' = 171$. Valóban $171 \mid 2^{171} + 1$.</p>
+  <p><strong>Hol volt az LTE?</strong> Az 1. lépésben: az LTE egy sorban megadja, hogy a $3$ kitevője eggyel nő, így $3n$ (és nem csak $n$) osztja $2^{3n} + 1$-et. Ugyanezt a 2. lépés $x^2 - x + 1 \equiv 3 \pmod 9$ számolásából is kiolvashatnánk – az LTE éppen ezt a számolást általánosítja.</p>
+</div>
+
+<h2>Gyakori hibák</h2>
+<div class="box warn">
+  <ul>
+    <li><strong>A $p \nmid a$ feltétel elhagyása.</strong> Ha $p$ osztja $a$-t és $b$-t is, előbb ki kell emelni a $p$ megfelelő hatványát (mint az $x^p + y^p = p^z$ példa lecsökkentésében).</li>
+    <li><strong>A páratlan képlet használata $p = 2$-re.</strong> $v_2(3^4 - 1) = v_2(80) = 4$, nem $v_2(2) + v_2(4) = 3$. Páros $n$ esetén a $v_2(a + b) - 1$ tag is kell.</li>
+    <li><strong>Összeg-LTE páros kitevővel.</strong> Páros $n$-re $p \mid a + b$ mellett $p \nmid a^n + b^n$ (páratlan $p$ esetén).</li>
+    <li><strong>$p \nmid a - b$ esetén a képlet erőltetése.</strong> Előbb a renddel azt kell tisztázni, mely $n$-ekre osztható egyáltalán $p$-vel a szám, és csak a $d$-edik hatványokra alkalmazható a lemma.</li>
+    <li><strong>Különböző kitevők.</strong> Az $a^m + b^n$ alakú kifejezésnél ($m \ne n$) az LTE nem alkalmazható közvetlenül. Közös kitevőt kell kialakítani, vagy a két tagot külön kell vizsgálni (lásd az ISL 1991 feladatot a feladatok között).</li>
+    <li><strong>Csak az egyik irány.</strong> Az LTE <em>pontos</em> kitevőt ad. Ha a feladat „pontosan” vagy „legnagyobb” kitevőt kérdez, mindkét irányt ki kell mondani; ha csak oszthatóság kell, elég az egyenlőtlenség.</li>
+  </ul>
+</div>
+
+<h2>A megoldás leírása teljes pontszámért</h2>
+<div class="box method" data-title="így írjuk le">
+  <ol>
+    <li><strong>Mondd ki a lemmát pontosan.</strong> Az LTE az olimpiákon ismert eredménynek számít, és általában bizonyítás nélkül hivatkozni lehet rá, de csak akkor, ha a kimondás feltételekkel együtt hibátlan. Ha bizonytalan vagy, a bizonyítása $5\text{–}6$ sor: a $p \nmid n$ eset és az $n = p$ eset.</li>
+    <li><strong>Minden alkalmazásnál ellenőrizd a feltételeket</strong> egy mondatban: „$p$ páratlan prím, $p \mid a - b$, $p \nmid a$” (összegnél: „és $n$ páratlan”). A javítók pontosan ezt keresik.</li>
+    <li><strong>A $p = 2$ esetet válaszd külön</strong>, és írd ki, melyik képletet használod.</li>
+    <li><strong>A legkisebb prímosztós lépésnél</strong> indokold meg, miért $\lnko(n;\,q - 1) = 1$: „az $n$ minden prímosztója legalább $q$, a $q - 1$ minden prímosztója kisebb $q$-nál”.</li>
+    <li><strong>A méretbecslésnél</strong> az egyenlőtlenséget is bizonyítsd (például indukcióval: $2^{p-1} \ge 2p$, ha $p \ge 5$), ne csak állítsd.</li>
+    <li><strong>Ellenőrizd a kis eseteket</strong> és a megtalált megoldásokat behelyettesítéssel; a triviális eseteket ($n = 1$, $p = 2$) külön kezeld.</li>
+  </ol>
+</div>
+
+<h2>Feladatok</h2>
+
+<div class="exercise" data-difficulty="1">
+  <p>Határozd meg $v_5\bigl(7^{100} - 2^{100}\bigr)$ értékét!</p>
+  <div class="check" data-answer="3"></div>
+  <details class="solution"><p>$5 \mid 7 - 2 = 5$, és $5 \nmid 7$, $5 \nmid 2$, a $5$ páratlan prím, tehát az LTE alkalmazható:
+  $$\begin{aligned} v_5\bigl(7^{100} - 2^{100}\bigr) &= v_5(5) + v_5(100)\\ &= 1 + 2 = 3.\end{aligned}$$</p></details>
+</div>
+
+<div class="exercise" data-difficulty="1">
+  <p>Határozd meg $v_2\bigl(7^{96} - 1\bigr)$ értékét!</p>
+  <div class="check" data-answer="8"></div>
+  <details class="hint"><p>$7$ és $1$ páratlan, $96$ páros. Osztja-e $4$ a $7 - 1$ különbséget?</p></details>
+  <details class="solution"><p>$7 - 1 = 6$, ezt a $4$ nem osztja, ezért a $p = 2$ eset páros $n$-re vonatkozó képletét használjuk:
+  $$\begin{aligned} v_2\bigl(7^{96} - 1\bigr) &= v_2(6) + v_2(8)\\ &\quad+ v_2(96) - 1\\ &= 1 + 3 + 5 - 1 = 8.\end{aligned}$$
+  (Ellenőrzésként: a naiv képlet $v_2(6) + v_2(96) = 6$ volna, ami hibás.)</p></details>
+</div>
+
+<div class="exercise" data-difficulty="1">
+  <p>Az alábbi egyenlőségek mindegyike az LTE „alkalmazása”. Melyek <em>helyesek</em>?</p>
+  <ul class="mc">
+    <li data-correct>$v_3\bigl(4^9 - 1\bigr) = v_3(3) + v_3(9) = 3$</li>
+    <li>$v_2\bigl(3^4 - 1\bigr) = v_2(2) + v_2(4) = 3$</li>
+    <li>$v_3\bigl(6^3 - 3^3\bigr) = v_3(3) + v_3(3) = 2$</li>
+    <li>$v_5\bigl(2^{10} + 3^{10}\bigr) = v_5(5) + v_5(10) = 2$</li>
+    <li data-correct>$v_7\bigl(10^{14} - 3^{14}\bigr) = v_7(7) + v_7(14) = 2$</li>
+  </ul>
+  <details class="solution"><p><strong>Helyes</strong> az első ($3 \mid 4 - 1$, $3 \nmid 4$; valóban $4^9 - 1 = 262\,143 = 27 \cdot 9709$, és $3 \nmid 9709$) és az utolsó ($7 \mid 10 - 3$, $7 \nmid 10$).</p>
+  <p><strong>Hibás</strong> a második: $p = 2$, páros kitevő, a helyes érték $v_2(2) + v_2(4) + v_2(4) - 1 = 4$ (valóban $80 = 16 \cdot 5$). A harmadik: $3 \mid 6$, a lemma nem alkalmazható; $6^3 - 3^3 = 27(8 - 1) = 189$, tehát $v_3 = 3$. A negyedik: összeg páros kitevővel; $2^{10} + 3^{10} \equiv 2\cdot 2^{10} \pmod 5$, ami nem osztható $5$-tel, így $v_5 = 0$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Melyik a legkisebb $n$ pozitív egész, amelyre $3^{10} \mid 2^n + 1$?</p>
+  <div class="check" data-answer="19683"></div>
+  <details class="solution"><p>A kidolgozott jellemzés szerint $3^k \mid 2^n + 1$ pontosan akkor, ha $n$ páratlan és $3^{k-1} \mid n$. (Páros $n$-re $2^n + 1 \equiv 2 \pmod 3$; páratlan $n$-re $v_3(2^n + 1) = 1 + v_3(n)$.) Itt $k = 10$, tehát $3^9 \mid n$ és $n$ páratlan. A legkisebb ilyen $n = 3^9 = 19\,683$, ami páratlan.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2">
+  <p>Határozd meg az összes olyan $n$ pozitív egészet, amelyre $2^n \mid 3^n - 1$. (A számokat pontosvesszővel válaszd el.)</p>
+  <div class="check" data-type="set" data-answer="1;2;4"></div>
+  <details class="solution"><p>Ha $n$ páratlan, akkor $v_2(3^n - 1) = v_2(2) = 1$, és $1 \ge n$ csak $n = 1$-re igaz ($2 \mid 2$).</p>
+  <p>Ha $n$ páros, akkor $v_2(3^n - 1) = v_2(2) + v_2(4) + v_2(n) - 1 = 2 + v_2(n)$. A feltétel: $2 + v_2(n) \ge n$. Mivel $2^{v_2(n)} \le n$, azért $2 + v_2(n) \ge n \ge 2^{v_2(n)}$, és $2 + v \ge 2^v$ csak $v \le 2$ esetén igaz ($v = 3$-ra $5 \lt 8$, és utána a jobb oldal gyorsabban nő). Így $v_2(n) \in \{1, 2\}$ és $n \le 2 + v_2(n) \le 4$: a páros jelöltek $n = 2$ ($v_2 = 1$, $3 \ge 2$ jó) és $n = 4$ ($v_2 = 2$, $4 \ge 4$ jó).</p>
+  <p>Ellenőrzés: $3^2 - 1 = 8$, $3^4 - 1 = 80 = 16\cdot 5$. A válasz: $n \in \{1, 2, 4\}$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="klasszikus">
+  <p>Legyen $p$ prím, és tegyük fel, hogy $2^p + 3^p = a^k$ valamilyen $a$ és $k$ pozitív egészekre. Bizonyítsd be, hogy ekkor szükségképpen $k = 1$.</p>
+  <details class="hint"><p>Melyik prím osztja biztosan $2^p + 3^p$-t, ha $p$ páratlan? Hányszor?</p></details>
+  <details class="solution"><p><strong>$p = 2$:</strong> $2^2 + 3^2 = 13$ prím, ezért $13 = a^k$ csak $k = 1$-gyel lehetséges.</p>
+  <p><strong>$p$ páratlan, $p \ne 5$:</strong> $5 \mid 2 + 3$, $5 \nmid 2$, $5 \nmid 3$, és $p$ páratlan, így az összeg-LTE szerint
+  $$v_5(2^p + 3^p) = v_5(5) + v_5(p) = 1 + 0 = 1.$$
+  Másrészt $v_5(a^k) = k\cdot v_5(a)$. Mivel ez $1$, azért $k = 1$ (és $v_5(a) = 1$).</p>
+  <p><strong>$p = 5$:</strong> $2^5 + 3^5 = 275 = 5^2 \cdot 11$. A $11$ kitevője $1$, így $k \cdot v_{11}(a) = 1$, tehát $k = 1$.</p>
+  <p><strong>Megjegyzés.</strong> A $p = 5$ esetben az LTE $v_5 = 2$-t ad, ezért kellett egy másik prímet keresni. Ez tipikus: a lemma a „kivételes” esetben is pontos választ ad, csak más a következtetés.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="Gersonides, XIV. sz.">
+  <p>Határozd meg az összes olyan $(a;\, b)$ pozitív egész párt, amelyre $\abs{2^a - 3^b} = 1$.</p>
+  <details class="hint"><p>Két eset: $3^b - 2^a = 1$ és $2^a - 3^b = 1$. Mindkét esetben egy tiszta prímhatvány áll az egyik oldalon – mennyi az LTE szerint a kitevője?</p></details>
+  <details class="solution"><p><strong>1. eset: $3^b - 1 = 2^a$.</strong> Ha $b$ páratlan, akkor $v_2(3^b - 1) = v_2(2) = 1$, tehát $a = 1$ és $3^b = 3$, $b = 1$. Ha $b$ páros, akkor
+  $$\begin{aligned} a = v_2(3^b - 1) &= 1 + 2 + v_2(b) - 1\\ &= 2 + v_2(b).\end{aligned}$$
+  Ekkor $3^b - 1 = 2^a = 4 \cdot 2^{v_2(b)} \le 4b$, tehát $3^b \le 4b + 1$. Ez $b = 2$-re igaz ($9 \le 9$), $b \ge 3$-ra hamis ($27 \gt 13$, és $b$ eggyel növelésekor a bal oldal háromszorozódik, a jobb oldal csak $4$-gyel nő). Így $b = 2$, $a = 3$.</p>
+  <p><strong>2. eset: $2^a - 1 = 3^b$.</strong> $3 \mid 2^a - 1$ miatt $a$ páros (páratlan $a$-ra $2^a - 1 \equiv 1 \pmod 3$). Ekkor $2^a - 1 = 4^{a/2} - 1$, és
+  $$\begin{aligned} b &= v_3(4^{a/2} - 1)\\ &= v_3(3) + v_3(a/2)\\ &= 1 + v_3(a).\end{aligned}$$
+  Ezért $2^a - 1 = 3 \cdot 3^{v_3(a)} \le 3a$, azaz $2^a \le 3a + 1$. Ez $a \le 3$ esetén igaz, $a = 4$-re már nem ($16 \gt 13$), és tovább a bal oldal kétszereződik, a jobb oldal $3$-mal nő. A páros $a \le 3$ csak $a = 2$, ekkor $b = 1$.</p>
+  <p><strong>Válasz:</strong> $(a;\, b) \in \{(1;\, 1),\ (2;\, 1),\ (3;\, 2)\}$, azaz $3 - 2 = 1$, $4 - 3 = 1$, $9 - 8 = 1$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="bizonyítás">
+  <p>(a) Legyen $p$ páratlan prím, $p \nmid a$. Bizonyítsd be az LTE segítségével, hogy $a^{(p-1)p^{k-1}} \equiv 1 \pmod{p^k}$ minden $k \ge 1$-re!<br>
+  (b) Bizonyítsd be, hogy ha $a$ páratlan és $k \ge 3$, akkor $a^{2^{k-2}} \equiv 1 \pmod{2^k}$.<br>
+  (c) Legyen $p$ páratlan prím, $a \equiv 1 \pmod p$, de $a \not\equiv 1 \pmod{p^2}$. Bizonyítsd be, hogy az $a$ rendje modulo $p^k$ pontosan $p^{k-1}$. Ennek alapján: mennyi a $6$ rendje modulo $5^6$?<br>
+  (d) Legyen $g$ primitív gyök modulo $p$ (ahol $p$ páratlan prím), és $g^{p-1} \not\equiv 1 \pmod{p^2}$. Bizonyítsd be, hogy ekkor $g$ minden $k \ge 1$ esetén primitív gyök modulo $p^k$.</p>
+  <div class="check" data-answer="3125" data-label="(c) a rend:"></div>
+  <details class="hint"><p>(d): Legyen $d$ a $g$ rendje modulo $p^k$. Miért osztója $d$-nek a $p - 1$? Alkalmazd a (c) részt a $c = g^{p-1}$ számra!</p></details>
+  <details class="solution"><p><strong>(a)</strong> Legyen $c = a^{p-1}$. A kis Fermat-tétel szerint $p \mid c - 1$, és $p \nmid c$. Az LTE szerint
+  $$\begin{aligned} v_p\bigl(c^{p^{k-1}} - 1\bigr) &= v_p(c - 1) + (k - 1)\\ &\ge 1 + (k - 1) = k.\end{aligned}$$
+  (Ha $c = 1$, akkor a bal oldal $+\infty$, az állítás triviális.) Ez az Euler–Fermat-tétel prímhatvány modulusra, hiszen $\varphi(p^k) = (p-1)p^{k-1}$.</p>
+  <p><strong>(b)</strong> Ha $a = \pm 1$, triviális. Különben az $a$ és $1$ páratlan, $2^{k-2}$ páros ($k \ge 3$), így
+  $$\begin{aligned} &v_2\bigl(a^{2^{k-2}} - 1\bigr)\\ &= v_2(a - 1) + v_2(a + 1)\\ &\quad+ (k - 2) - 1.\end{aligned}$$
+  A megjegyzés szerint $v_2(a - 1)$ és $v_2(a + 1)$ közül az egyik $1$, a másik legalább $2$, összegük legalább $3$. Így a kitevő legalább $3 + k - 3 = k$. (Ez <em>erősebb</em> az Euler-tételnél, amely csak $a^{2^{k-1}} \equiv 1$-et adna.)</p>
+  <p><strong>(c)</strong> A feltétel szerint $v_p(a - 1) = 1$, és $p \nmid a$. Az LTE szerint minden $n$-re $v_p(a^n - 1) = 1 + v_p(n)$. Így
+  $$\begin{gathered} a^n \equiv 1 \pmod{p^k}\\ \iff 1 + v_p(n) \ge k \iff p^{k-1} \mid n.\end{gathered}$$
+  A legkisebb ilyen pozitív $n$ a $p^{k-1}$, ez a rend. A $6$-ra: $6 - 1 = 5$, tehát $v_5(6 - 1) = 1$, és a $6$ rendje modulo $5^6$ az $5^5 = 3125$.</p>
+  <p><strong>(d)</strong> Legyen $d = \operatorname{ord}_{p^k}(g)$; ez létezik, mert $p \nmid g$. Az Euler–Fermat-tétel szerint $d \mid \varphi(p^k) = (p - 1)p^{k-1}$; azt kell belátni, hogy $d$ egyenlő ezzel.</p>
+  <p>Mivel $g^d \equiv 1 \pmod{p^k}$, azért modulo $p$ is $g^d \equiv 1$, és mivel $g$ rendje modulo $p$ a $p - 1$, azért $p - 1 \mid d$. Írjuk $d$-t $d = (p - 1)e$ alakba, és legyen $c = g^{p-1}$. A kis Fermat-tétel szerint $c \equiv 1 \pmod p$, a feltétel szerint $c \not\equiv 1 \pmod{p^2}$, tehát a (c) rész szerint $\operatorname{ord}_{p^k}(c) = p^{k-1}$. Másrészt $c^e = g^d \equiv 1 \pmod{p^k}$, így $p^{k-1} \mid e$, és $(p - 1)p^{k-1} \mid d$.</p>
+  <p>A két oszthatóságból $d = (p - 1)p^{k-1} = \varphi(p^k)$: a $g$ primitív gyök modulo $p^k$. (Ez az az állítás, amelynek bizonyítását a <a href="7-szamelmelet-01.html">rendről szóló lecke</a> kitekintése erre a leckére hagyta. Például a $2$ primitív gyök modulo $5$, és $2^4 = 16 \not\equiv 1 \pmod{25}$, tehát a $2$ minden $5^k$ modulusra primitív gyök.)</p></details>
+</div>
+
+<div class="exercise" data-difficulty="2" data-tag="konstrukció">
+  <p>Bizonyítsd be, hogy $n = 19 \cdot 3^k$ esetén $n \mid 2^n + 1$, ha $k \ge 2$, de nem, ha $k \in \{0, 1\}$. Mi a legkisebb ilyen alakú jó $n$?</p>
+  <div class="check" data-answer="171"></div>
+  <details class="hint"><p>Számold ki a $2^9$ maradékát modulo $19$. A $3^k$ résszel az LTE foglalkozik.</p></details>
+  <details class="solution"><p><strong>A $19$-es rész.</strong> $2^9 = 512 = 26\cdot 19 + 18$, tehát $2^9 \equiv -1 \pmod{19}$ és $2^{18} \equiv 1$. A $2$ rendje modulo $19$ osztója $18$-nak, de nem osztója $9$-nek ($2^9 \not\equiv 1$), így $2$, $6$ vagy $18$. Mivel $2^2 = 4$ és $2^6 = 64 \equiv 7 \pmod{19}$, a rend $18$. Ezért
+  $$\begin{aligned} &2^n \equiv -1 \equiv 2^9 \pmod{19}\\ \iff{}& 18 \mid n - 9\\ \iff{}& n \text{ páratlan és } 9 \mid n.\end{aligned}$$
+  Az $n = 19\cdot 3^k$ páratlan, és $9 \mid n \iff k \ge 2$. Tehát $19 \mid 2^n + 1$ pontosan akkor, ha $k \ge 2$; $k \in \{0, 1\}$ esetén $19 \nmid 2^n + 1$, így $n \nmid 2^n + 1$.</p>
+  <p><strong>A $3^k$-os rész.</strong> $n$ páratlan, az összeg-LTE szerint $v_3(2^n + 1) = 1 + v_3(n) = 1 + k \ge k$.</p>
+  <p><strong>Összerakva.</strong> $k \ge 2$ esetén $19 \mid 2^n + 1$ és $3^k \mid 2^n + 1$, ezek relatív prímek, így $n = 19\cdot 3^k \mid 2^n + 1$. A legkisebb jó: $k = 2$, $n = 171$. (Ez éppen az IMO 2000/5 konstrukciójának első lépése.)</p></details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="klasszikus">
+  <p>Bizonyítsd be, hogy az $x^{2009} + y^{2009} = 7^k$ egyenletnek nincs megoldása a pozitív egészek körében!</p>
+  <details class="hint"><p>$2009 = 7^2 \cdot 41$. Kezdd a lecsökkentéssel, majd használd ki, hogy $x + y$ osztója a bal oldalnak.</p></details>
+  <details class="solution"><p><strong>Lecsökkentés.</strong> Tegyük fel, hogy van megoldás, és vegyük azt, amelyben $x + y$ a lehető legkisebb. Ha $7 \mid x$, akkor $7 \mid y^{2009}$, így $7 \mid y$, és $x = 7x_1$, $y = 7y_1$ esetén $x_1^{2009} + y_1^{2009} = 7^{k - 2009}$, ahol a bal oldal legalább $2$, tehát $k - 2009 \ge 1$. Ez kisebb $x + y$ összegű megoldás, ellentmondás. Így $7 \nmid x$ és $7 \nmid y$.</p>
+  <p><strong>LTE.</strong> A $2009$ páratlan, ezért $x + y \mid x^{2009} + y^{2009} = 7^k$, tehát $x + y = 7^s$, $s \ge 1$. Az összeg-LTE feltételei teljesülnek, így
+  $$k = v_7(x + y) + v_7(2009) = s + 2,$$
+  vagyis $x^{2009} + y^{2009} = 49\,(x + y)$.</p>
+  <p><strong>Becslés.</strong> Feltehető $x \ge y$; ekkor $x \ge 4$, mert $x + y \ge 7$. Így
+  $$x^{2009} \lt x^{2009} + y^{2009} = 49(x + y) \le 98x,$$
+  azaz $x^{2008} \lt 98$, ami $x \ge 4$ mellett nyilván hamis ($4^{2008} \gt 4^4 = 256$). Ellentmondás, tehát nincs megoldás.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="ISL 1991">
+  <p>Melyik az a legnagyobb $k$, amelyre $1991^k$ osztja az
+  $$N = 1990^{1991^{1992}} + 1992^{1991^{1990}}$$
+  számot?</p>
+  <div class="check" data-answer="1991"></div>
+  <details class="hint"><p>$1991 = 11 \cdot 181$. A két tag kitevője különböző – írd az első tagot $\bigl(1990^{1991^2}\bigr)^{1991^{1990}}$ alakba!</p></details>
+  <details class="solution"><p>Legyen $m = 1991 = 11 \cdot 181$ (mindkét tényező prím), $M = m^{1990}$ (páratlan) és $X = (m - 1)^{m^2}$. Ekkor $(m-1)^{m^{1992}} = X^{M}$, tehát
+  $$N = X^{M} + (m + 1)^{M}.$$
+  Legyen $p \in \{11, 181\}$. Ekkor $p \mid m$, így $m - 1 \equiv -1$, $m + 1 \equiv 1 \pmod p$.</p>
+  <p><strong>$v_p(X + 1)$.</strong> $X + 1 = (m - 1)^{m^2} + 1^{m^2}$, a kitevő páratlan, $p \mid (m - 1) + 1 = m$, $p \nmid m - 1$. Az összeg-LTE szerint
+  $$\begin{aligned} v_p(X + 1) &= v_p(m) + v_p(m^2)\\ &= 1 + 2 = 3.\end{aligned}$$</p>
+  <p><strong>$v_p(X + m + 1)$.</strong> $X + m + 1 = (X + 1) + m$, ahol $v_p(X + 1) = 3$ és $v_p(m) = 1$ különbözők, így $v_p(X + m + 1) = \min(3, 1) = 1$.</p>
+  <p><strong>$v_p(N)$.</strong> $p \mid X + (m + 1)$, $p \nmid m + 1$, $p \nmid X$, és $M$ páratlan, tehát
+  $$\begin{aligned} v_p(N) &= v_p(X + m + 1) + v_p(M)\\ &= 1 + 1990 = 1991.\end{aligned}$$
+  Mindkét prímre $1991$ a kitevő, így $1991^{1991} \mid N$, de $1991^{1992} \nmid N$. A válasz $k = 1991$.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="klasszikus">
+  <p>Legyen $n \ge 2$ egész, és tegyük fel, hogy a $3^n - 2^n$ szám egy prím pozitív kitevős hatványa. Bizonyítsd be, hogy ekkor $n$ prím.</p>
+  <details class="hint"><p>Ha $n = qm$, ahol $q$ prím és $m \ge 2$, akkor $3^m - 2^m$ osztója $3^n - 2^n$-nek, tehát ugyanannak a prímnek a hatványa. Alkalmazd az LTE-t az $A = 3^m$, $B = 2^m$ párra és a $q$ kitevőre!</p></details>
+  <details class="solution"><p><strong>A prím.</strong> Legyen $3^n - 2^n = p^k$, ahol $p$ prím és $k \ge 1$. A szám páratlan, és $3^n - 2^n \equiv -2^n \not\equiv 0 \pmod 3$, ezért $p \ne 2$ és $p \ne 3$. Tehát $p$ páratlan prím, $p \nmid 2$, $p \nmid 3$.</p>
+  <p><strong>Indirekt feltevés.</strong> Tegyük fel, hogy $n$ összetett: $n = qm$, ahol $q$ prím és $m \ge 2$. Legyen $A = 3^m$ és $B = 2^m$; ekkor $3^n - 2^n = A^q - B^q$, és az $a^q - b^q = (a - b)S$ szorzattá alakítás szerint $A - B \mid p^k$. Mivel $m \ge 2$, azért $A - B = 3^m - 2^m \ge 3^2 - 2^2 = 5$ (az $m$ növelésekor $3^m - 2^m$ nő). Így $A - B = p^j$ valamilyen $j \ge 1$-re, vagyis $p \mid A - B$.</p>
+  <p><strong>LTE.</strong> A feltételek teljesülnek: $p$ páratlan, $p \mid A - B$, $p \nmid A$, $p \nmid B$, $A \ne B$. Ezért
+  $$\begin{aligned} k = v_p(A^q - B^q) &= v_p(A - B) + v_p(q)\\ &= j + v_p(q).\end{aligned}$$
+  Tehát $A^q - B^q = (A - B)\cdot p^{v_p(q)}$, vagyis
+  $$\begin{aligned} S &= A^{q-1} + A^{q-2}B + \dots + B^{q-1}\\ &= p^{v_p(q)}.\end{aligned}$$
+  A jobb oldal $1$, ha $p \ne q$, és $q$, ha $p = q$; mindkét esetben legfeljebb $q$.</p>
+  <p><strong>Méretbecslés.</strong> Az $S$ összegnek $q$ tagja van, mindegyik legalább $1$, az első pedig $A^{q-1} \ge A \ge 9$. Így $S \ge 9 + (q - 1) \gt q$. Ellentmondás, tehát $n$ prím.</p>
+  <p><strong>Megjegyzés.</strong> A megfordítás nem igaz: $3^2 - 2^2 = 5$, $3^3 - 2^3 = 19$ és $3^5 - 2^5 = 211$ prím, de $3^7 - 2^7 = 2059 = 29 \cdot 71$ nem prímhatvány. Ugyanez a gondolatmenet bármely $a \gt b \ge 1$ relatív prím, különböző paritású alapra működik: ekkor $a^n - b^n$ páratlan, így a $p$ prím páratlan, és nem osztja sem $a$-t, sem $b$-t. Például $a = 2$, $b = 1$ esetén: ha $2^n - 1$ prímhatvány (speciálisan, ha prím), akkor $n$ prím.</p></details>
+</div>
+
+<div class="exercise" data-difficulty="3" data-tag="bizonyítás">
+  <p>Bizonyítsd be, hogy minden $k \ge 1$ esetén a $2^{3^k} + 1$ számnak legalább $k$ különböző prímosztója van, és $3^{k+1} \parallel 2^{3^k} + 1$.</p>
+  <details class="hint"><p>Az IMO 2000/5 megoldásának 2. lépése: $x^3 + 1 = (x + 1)(x^2 - x + 1)$, és a két tényező közös osztója osztja a $3$-at.</p></details>
+  <details class="solution"><p><strong>A $3$ kitevője.</strong> $3^k$ páratlan, így az összeg-LTE szerint $v_3\bigl(2^{3^k} + 1\bigr) = v_3(3) + v_3(3^k) = 1 + k$.</p>
+  <p><strong>Prímosztók, indukcióval.</strong> Legyen $A_k = 2^{3^k} + 1$. $k = 1$: $A_1 = 9$, egy prímosztó, ez rendben. Tegyük fel, hogy $A_{k}$-nak legalább $k$ prímosztója van. Legyen $x = 2^{3^k}$; ekkor
+  $$\begin{aligned} A_{k+1} &= x^3 + 1\\ &= (x + 1)(x^2 - x + 1)\\ &= A_k\,(x^2 - x + 1).\end{aligned}$$
+  A két tényező közös osztója osztja $(x + 1)^2 - (x^2 - x + 1) = 3x$-et, és $x + 1$ relatív prím $x$-hez, így osztja a $3$-at. Mivel $x \equiv -1 \pmod 3$, $x = 3t - 1$ esetén $x^2 - x + 1 = 9t^2 - 9t + 3$, ami $3$-mal osztható, $9$-cel nem. Így $x^2 - x + 1 = 3M$, $3 \nmid M$, és $M \gt 1$, mert $x^2 - x + 1 \gt 3$. Az $M$ egy $r$ prímosztója nem osztja $A_k$-t: ha osztaná, a közös osztó $3$-at is osztaná, de $r \ne 3$. Így $A_{k+1}$-nek az $A_k$ prímosztóin kívül van egy újabb, $r$ prímosztója is: legalább $k + 1$ darab.</p>
+  <p>(Példák: $A_1 = 3^2$, $A_2 = 513 = 3^3 \cdot 19$, $A_3 = 2^{27} + 1 = 3^4 \cdot 19 \cdot 87\,211$.)</p></details>
+</div>
+
+<div class="box summary">
+  <ul>
+    <li><strong>LTE páratlan $p$-re:</strong> ha $a \ne b$, $p \mid a - b$ és $p \nmid ab$, akkor $v_p(a^n - b^n) = v_p(a - b) + v_p(n)$.</li>
+    <li><strong>Összegre:</strong> ha $a + b \ne 0$, $p \mid a + b$, $p \nmid ab$ és $n$ <em>páratlan</em>, akkor $v_p(a^n + b^n) = v_p(a + b) + v_p(n)$. Páros $n$-re $p \nmid a^n + b^n$.</li>
+    <li><strong>$p = 2$:</strong> páratlan $a, b$, $\abs{a} \ne \abs{b}$ esetén páratlan $n$-re $v_2(a^n - b^n) = v_2(a - b)$, páros $n$-re $v_2(a - b) + v_2(a + b) + v_2(n) - 1$. Ha $4 \mid a - b$, a „páratlan” képlet minden $n$-re érvényes.</li>
+    <li><strong>Bizonyítás:</strong> $a^n - b^n = (a - b)S$; ha $p \nmid n$, akkor $S \equiv n a^{n-1} \not\equiv 0$; ha $n = p$, a binomiális tétellel $S \equiv p\,a^{p-1} \pmod{p^2}$. A kettőből indukcióval jön a tétel.</li>
+    <li><strong>Ha $p \nmid a - b$:</strong> előbb a renddel: $p \mid a^n - b^n \iff d \mid n$, és ekkor $v_p(a^n - b^n) = v_p(a^d - b^d) + v_p(n)$.</li>
+    <li><strong>Például:</strong> $3^k \mid 2^n + 1 \iff n$ páratlan és $3^{k-1} \mid n$.</li>
+    <li><strong>Alkalmazások:</strong> pontos kitevő; tiszta prímhatvány egyenletek méretbecsléssel ($x^p + y^p = p^z$, $\abs{2^a - 3^b} = 1$, $3^n - 2^n = p^k$); legkisebb prímosztó + rend + LTE (IMO 1990/3, és az IMO 1999/4 befejezése); konstrukció új prímosztókkal (IMO 2000/5).</li>
+    <li><strong>Leírás:</strong> minden alkalmazásnál a feltételek ellenőrzése, a $p = 2$ eset külön, $p \mid a, b$ esetén előbb kiemelés.</li>
+  </ul>
+</div>
+
+</main>
+</body>
+</html>
