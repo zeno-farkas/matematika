@@ -11,13 +11,14 @@ import { resolve, join, basename, dirname } from "node:path";
 import { pathToFileURL } from "node:url";
 
 const args = process.argv.slice(2);
-if (!args.length) { console.error("usage: node tools/shot.mjs <file.html> [--out prefix] [--widths 1280,390] [--full] [--dark] [--open-details] [--no-shots]"); process.exit(2); }
+if (!args.length) { console.error("usage: node tools/shot.mjs <file.html> [--out prefix] [--widths 1280,390] [--full] [--dark] [--open-details] [--no-shots] [--url http://…] [--eval js]"); process.exit(2); }
 const file = resolve(args[0]);
 const opt = (n, d) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : d; };
 const flag = (n) => args.includes(n);
 const outPrefix = opt("--out", join(process.env.SHOT_DIR || tmpdir(), basename(file, ".html")));
 try { mkdirSync(dirname(resolve(outPrefix)), { recursive: true }); } catch {}
 const widths = opt("--widths", "1280,390").split(",").map(Number);
+const navUrl = opt("--url", null), evalJs = opt("--eval", null); // --url: http-címről töltés (a fájlnév csak a kimenet neve); --eval: JS a kész oldalon
 const full = flag("--full"), dark = flag("--dark"), openDetails = flag("--open-details"), noShots = flag("--no-shots");
 const CHROME = process.env.CHROME || "google-chrome";
 
@@ -68,13 +69,19 @@ try {
   for (const w of widths) {
     const mobile = w < 700;
     await send("Emulation.setDeviceMetricsOverride", { width: w, height: mobile ? 844 : 900, deviceScaleFactor: 1, mobile });
-    await send("Page.navigate", { url: pathToFileURL(file).href });
+    await send("Page.navigate", { url: navUrl || pathToFileURL(file).href });
     for (let i = 0; i < 100; i++) {
       const r = await send("Runtime.evaluate", { expression: "document.documentElement.getAttribute('data-ready')", returnByValue: true });
       if (r.result.value === "1") break;
       await sleep(100);
     }
     await sleep(600);
+    if (evalJs) {
+      const r = await send("Runtime.evaluate", { expression: evalJs, awaitPromise: true, returnByValue: true });
+      if (r.exceptionDetails) result.errors.push("eval: " + (r.exceptionDetails.exception?.description || r.exceptionDetails.text));
+      else if (r.result && r.result.value !== undefined) (result.eval = result.eval || []).push(r.result.value);
+      await sleep(500);
+    }
     if (openDetails) await send("Runtime.evaluate", { expression: "document.querySelectorAll('details').forEach(d=>d.open=true)" });
     if (openDetails) await sleep(300);
     const ev = await send("Runtime.evaluate", { returnByValue: true, expression: `(() => ({

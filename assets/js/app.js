@@ -56,6 +56,7 @@
     menu: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>',
     moon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>',
     sun: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
+    sync: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="12" height="9" rx="1.5"/><path d="M1 16h14"/><rect x="16" y="8" width="6" height="12" rx="1.5"/><path d="M18.5 17h1"/></svg>',
     home: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>',
   };
 
@@ -66,6 +67,26 @@
   const href = (l) => ROOT + l.file;
   const isDone = (id) => store.get("done:" + id) === "1";
   const strandColor = (sid) => "var(--s-" + sid + ")";
+
+  /* ---------- haladás átvitele (assets/js/sync.js, igény szerint betöltve) ---------- */
+  const Sync = {
+    loaded: null,
+    loadScript(src) {
+      return new Promise((res, rej) => { const s = el("script", { src }); s.onload = res; s.onerror = () => rej(new Error("nem tölthető be: " + src)); document.head.append(s); });
+    },
+    load() {
+      // a QR-könyvtár nem kötelező: ha nem töltődik be, a párbeszéd QR nélkül (linkkel) működik
+      if (!this.loaded) this.loaded = Promise.all([this.loadScript(ROOT + "assets/js/sync.js"), this.loadScript(ROOT + "vendor/qrcode-generator/qrcode.js").catch(() => null)])
+        .then(() => { window.MatekSync.setup({ root: ROOT, el, isLesson: (id) => lessonById.has(id) }); return window.MatekSync; });
+      return this.loaded;
+    },
+    run(what) {
+      this.load().then((S) => S[what === "open" ? "open" : "importFromHash"]()).catch((e) => {
+        this.loaded = null; reportError("sync: " + e.message);
+        alert("A haladás átvitele most nem tölthető be (nincs internetkapcsolat?). Próbáld újra később.");
+      });
+    },
+  };
 
   /* ---------- keret: felső sáv + oldalsáv ---------- */
   function buildChrome(currentId) {
@@ -93,6 +114,8 @@
       menuBtn,
       el("a", { class: "brand", href: ROOT + "index.html", html: "Matematika<span class=\"sub\"> <span>·</span> alapoktól az olimpiáig</span>" }),
       el("div", { class: "spacer" }),
+      el("button", { class: "icon-btn", type: "button", "aria-label": "Haladás átvitele másik eszközre", title: "Haladás átvitele (telefon ↔ laptop)", html: ICON.sync,
+        onclick: () => Sync.run("open") }),
       el("a", { class: "icon-btn", href: ROOT + "index.html", "aria-label": "Főoldal", title: "Főoldal", html: ICON.home }),
       themeBtn);
     body.prepend(top);
@@ -293,7 +316,7 @@
     let n = 0;
     for (const ex of $$(".exercise", root)) {
       n++;
-      const key = "ex:" + lessonId + ":" + n;
+      const key = "ex:" + lessonId + ":" + (ex.dataset.key || n); // data-key: állandó azonosító (beszúráskor sem csúszik el)
       const d = parseInt(ex.dataset.difficulty || "1", 10);
       const head = el("div", { class: "ex-head" },
         el("span", null, n + ". feladat"),
@@ -572,6 +595,9 @@
     try { buildExercises(main, id || "home"); } catch (e) { reportError("exercises: " + e.message); }
     try { renderMath(main); } catch (e) { reportError("math: " + e.message); }
     try { Geo.init(main); } catch (e) { reportError("geo: " + e.message); }
+    const syncHash = () => { if (/^#haladas=\d/.test(location.hash)) Sync.run("hash"); };
+    syncHash();
+    window.addEventListener("hashchange", syncHash); // ugyanabban a fülben megnyitott link: nincs újratöltés
     document.documentElement.setAttribute("data-ready", "1");
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);

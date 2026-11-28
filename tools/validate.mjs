@@ -105,8 +105,15 @@ function checkLesson(path) {
   // feladatok
   const exs = html.split(/<div class="exercise"/).slice(1);
   if (l && exs.length < 6) W(f, `kevés feladat (${exs.length})`);
+  const seenKeys = new Set();
   exs.forEach((ex, i) => {
     const chunk = ex.split(/<div class="exercise"|<h2/)[0];
+    // állandó azonosító a haladás mentéséhez (localStorage + átviteli kód): pozitív egész, leckén belül egyedi
+    const key = (ex.slice(0, ex.indexOf(">")).match(/data-key="([^"]*)"/) || [])[1];
+    if (!key) E(f, `${i + 1}. feladat: nincs data-key (új feladat: az eddigi legnagyobb + 1)`);
+    else if (!/^[1-9]\d?$/.test(key) || +key > 64) E(f, `${i + 1}. feladat: hibás data-key="${key}" (1–64 közötti egész; a haladás-kód ennyit kezel)`);
+    else if (seenKeys.has(key)) E(f, `${i + 1}. feladat: ismétlődő data-key="${key}"`);
+    else seenKeys.add(key);
     if (!/class="solution"/.test(chunk)) E(f, `${i + 1}. feladat: nincs megoldás (details.solution)`);
     for (const m of chunk.matchAll(/<div class="check"([^>]*)>/g)) {
       const a = (m[1].match(/data-answer="([^"]*)"/) || [])[1];
