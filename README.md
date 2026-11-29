@@ -12,8 +12,8 @@ Egymásra épülő, magyar nyelvű matematika-tananyag hét szinten (alapozótó
 |---|---|
 | `index.html` | főoldal: szintek, szálak, leckelista, haladás |
 | `curriculum/curriculum.js` | a tananyag: szintek, szálak, leckék előfeltételekkel (a sorrend érvényes tanulási sorrend) |
-| `lessons/<szint>/<id>.html` | a leckék |
-| `lessons/_minta/minta.html` | formai minta minden építőelemmel |
+| `leckek/<szint>/<id>.html` | a leckék |
+| `leckek/_minta/minta.html` | formai minta minden építőelemmel |
 | `assets/js/app.js` | oldalmotor: navigáció, dobozok, feladat-ellenőrzés, KaTeX, JSXGraph |
 | `assets/js/sync.js` | haladás átvitele (QR-kód / link / kód), igény szerint töltődik be |
 | `assets/css/main.css` | stílusok (reszponzív, sötét mód) |
@@ -26,7 +26,7 @@ Egymásra épülő, magyar nyelvű matematika-tananyag hét szinten (alapozótó
 
 ```bash
 node tools/validate.mjs
-node tools/shot.mjs lessons/_minta/minta.html --full
+node tools/shot.mjs leckek/_minta/minta.html --full
 ```
 
 ## Licencek

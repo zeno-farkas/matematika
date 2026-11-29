@@ -18,7 +18,7 @@ let plan = JSON.parse(readFileSync(resolve(process.argv[2]), "utf8"));
 if (!Array.isArray(plan)) plan = plan.lessons;
 const lessons = plan.map((l) => ({
   id: l.id, level: l.level, strand: l.strand, title: l.title,
-  file: `lessons/${l.level}/${l.id}.html`,
+  file: `leckek/${l.level}/${l.id}.html`,
   prereqs: l.prereqs || [], introduces: l.introduces || [], summary: l.summary || "",
   outline: l.outline || [], minutes: l.minutes || 45,
   status: old.get(l.id)?.status || "planned",

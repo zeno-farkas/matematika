@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Statikus ellenőrzés: tananyag-szerkezet + leckefájlok.
 //   node tools/validate.mjs                 – minden
-//   node tools/validate.mjs lessons/3/x.html – csak a megadott lecke(k) (+ a tananyag)
+//   node tools/validate.mjs leckek/3/x.html – csak a megadott lecke(k) (+ a tananyag)
 // Kilépési kód: 0 ha nincs hiba, 1 ha van. Figyelmeztetések nem buktatnak.
 import { readFileSync, existsSync, readdirSync, statSync } from "node:fs";
 import { resolve, dirname, join, relative } from "node:path";
@@ -31,7 +31,7 @@ CUR.lessons.forEach((l, i) => {
   if (!levelIds.has(l.level)) E(CF, `${l.id}: ismeretlen szint ${l.level}`);
   if (!strandIds.has(l.strand)) E(CF, `${l.id}: ismeretlen szál ${l.strand}`);
   if (!l.title) E(CF, `${l.id}: nincs cím`);
-  if (l.file !== `lessons/${l.level}/${l.id}.html`) E(CF, `${l.id}: a file mező legyen lessons/${l.level}/${l.id}.html`);
+  if (l.file !== `leckek/${l.level}/${l.id}.html`) E(CF, `${l.id}: a file mező legyen leckek/${l.level}/${l.id}.html`);
   for (const p of l.prereqs || []) {
     if (!seen.has(p)) E(CF, `${l.id}: az előfeltétel (${p}) nem szerepel korábban a listában`);
     else if (seen.get(p).level > l.level) E(CF, `${l.id}: magasabb szintű előfeltétel (${p})`);
@@ -140,7 +140,7 @@ function checkLesson(path) {
 let targets = process.argv.slice(2).map((p) => resolve(p));
 if (!targets.length) {
   const walk = (d) => readdirSync(d).flatMap((x) => { const p = join(d, x); return statSync(p).isDirectory() ? walk(p) : p.endsWith(".html") ? [p] : []; });
-  targets = existsSync(join(ROOT, "lessons")) ? walk(join(ROOT, "lessons")) : [];
+  targets = existsSync(join(ROOT, "leckek")) ? walk(join(ROOT, "leckek")) : [];
 }
 for (const t of targets) checkLesson(t);
 

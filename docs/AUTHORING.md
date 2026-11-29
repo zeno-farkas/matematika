@@ -1,6 +1,6 @@
 # Szerzői útmutató – leckék írása
 
-Ez a dokumentum minden lecke írójára (emberre és AI-ügynökre egyaránt) kötelező. A formai minta: [lessons/_minta/minta.html](../lessons/_minta/minta.html) – ebben minden építőelem szerepel.
+Ez a dokumentum minden lecke írójára (emberre és AI-ügynökre egyaránt) kötelező. A formai minta: [leckek/_minta/minta.html](../leckek/_minta/minta.html) – ebben minden építőelem szerepel.
 
 ## 1. Az alapelv: csak arra építünk, ami már megvolt
 
@@ -16,7 +16,7 @@ A tananyag célja, hogy egy adott szinten álló tanuló **minden** leckét meg�
 
 ## 2. Fájl és keret
 
-- Hely: `lessons/<szint>/<id>.html`, pl. `lessons/3/3-geometria-04.html`. Az `id` a `curriculum.js`-ből jön.
+- Hely: `leckek/<szint>/<id>.html`, pl. `leckek/3/3-geometria-04.html`. Az `id` a `curriculum.js`-ből jön.
 - A fej pontosan a mintáé (relatív útvonalak `../../`-vel), a `<body data-lesson="<id>">` kötelező.
 - Egy `<main class="lesson">`, benne pontosan egy `<h1>` (a lecke címe, egyezzen a tananyagbelivel), utána `<p class="lead">` (1–3 mondat: miről szól a lecke).
 - A szintet, szálat, előfeltételeket, lapozót, „kész” gombot **a motor generálja** – ne írd bele.
@@ -155,8 +155,8 @@ Minden geometria-lecke és a legtöbb függvény-lecke kapjon ábrát; ahol a mo
 ## 8. Ellenőrzés (kötelező, mielőtt késznek jelölöd)
 
 ```bash
-node tools/validate.mjs lessons/3/3-geometria-04.html        # szerkezet, KaTeX, feladatok, linkek
-SHOT_DIR=<saját, leckénkénti scratch-könyvtár> node tools/shot.mjs lessons/3/3-geometria-04.html --full --open-details
+node tools/validate.mjs leckek/3/3-geometria-04.html        # szerkezet, KaTeX, feladatok, linkek
+SHOT_DIR=<saját, leckénkénti scratch-könyvtár> node tools/shot.mjs leckek/3/3-geometria-04.html --full --open-details
                                                              # böngészős futtatás: JS/KaTeX/ábrahibák,
                                                              # túlcsordulás 1280 és 390 px-en, képernyőképek
 ```
