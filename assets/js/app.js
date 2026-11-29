@@ -226,8 +226,14 @@
       succ.forEach((s, k) => { if (k) p.append(", "); p.append(isReady(s) ? el("a", { href: href(s) }, s.title) : s.title); });
       footer.append(p);
     }
+    footer.append(siteCredit());
     main.append(footer);
   }
+
+  /* ---------- licenc-sor: minden lecke és a főoldal alján ---------- */
+  const siteCredit = () => el("p", { class: "site-credit" },
+    "A tananyag közkincs (Public Domain, CC0 1.0): szabadon másolható, átdolgozható és felhasználható. ",
+    el("a", { href: ROOT + "impresszum.html" }, "Impresszum és licenc"));
 
   /* ---------- dobozok ---------- */
   const BOX_LABEL = {
@@ -583,6 +589,7 @@
       }
       host.append(sec);
     }
+    host.after(el("footer", { class: "home-footer" }, siteCredit()));
   }
 
   /* ---------- indítás ---------- */

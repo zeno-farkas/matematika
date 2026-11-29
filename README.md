@@ -11,6 +11,7 @@ Egymásra épülő, magyar nyelvű matematika-tananyag hét szinten (alapozótó
 | Hely | Tartalom |
 |---|---|
 | `index.html` | főoldal: szintek, szálak, leckelista, haladás |
+| `impresszum.html` | impresszum: készítők, licenc |
 | `curriculum/curriculum.js` | a tananyag: szintek, szálak, leckék előfeltételekkel (a sorrend érvényes tanulási sorrend) |
 | `leckek/<szint>/<id>.html` | a leckék |
 | `leckek/_minta/minta.html` | formai minta minden építőelemmel |
@@ -31,4 +32,6 @@ node tools/shot.mjs leckek/_minta/minta.html --full
 
 ## Licencek
 
-KaTeX: MIT. JSXGraph: LGPL / MIT. qrcode-generator (Kazuhiko Arase): MIT (lásd `vendor/*/LICENSE*`).
+A tananyag és a saját kód közkincs (Public Domain, [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/deed.hu)); részletek: `impresszum.html`. Kivételek a beépített külső könyvtárak és a versenyfeladatok kitűzései.
+
+KaTeX: MIT, betűtípusai: SIL OFL 1.1. JSXGraph: LGPL / MIT. qrcode-generator (Kazuhiko Arase): MIT (lásd `vendor/*/LICENSE*`).
