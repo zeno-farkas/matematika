@@ -185,8 +185,7 @@
     const h1 = $("h1", main);
     const meta = el("div", { class: "lesson-meta" },
       el("a", { class: "chip level", href: ROOT + "index.html#szint-" + l.level }, l.level + ". szint · " + (lv ? lv.name : "")),
-      st ? el("span", { class: "chip", style: "--strand:" + strandColor(st.id) }, el("span", { class: "dot" }), st.name) : null,
-      l.minutes ? el("span", { class: "chip" }, "≈ " + l.minutes + " perc") : null);
+      st ? el("span", { class: "chip", style: "--strand:" + strandColor(st.id) }, el("span", { class: "dot" }), st.name) : null);
     if (h1) h1.before(meta); else main.prepend(meta);
 
     // előfeltételek
