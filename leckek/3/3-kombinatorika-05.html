@@ -373,10 +373,28 @@
     };
     const fits = (x, y) => Math.hypot(x, y) <= R - r + 1e-9 &&
       coins.every(([u, v]) => Math.hypot(x - u, y - v) >= 2 * r - 1e-9);
-    const anyFree = () => {
-      for (let x = -R; x <= R; x += 0.08) for (let y = -R; y <= R; y += 0.08) if (fits(x, y)) return true;
-      return false;
+    // Pontos végállás-vizsgálat: ha van még szabad hely, akkor van olyan is, ahol az új érme
+    // két akadályt érint (érmét vagy az asztal szélét), vagy egy akadály mentén bárhol elfér.
+    // Ezért elég ezeket a jelölt pontokat megnézni – rácsos keresés helyett.
+    const freeSpots = () => {
+      const cs = [[0, 0, R - r], ...coins.map(([u, v]) => [u, v, 2 * r])], out = [];
+      const tryPt = (x, y) => { if (fits(x, y)) out.push([x, y]); };
+      for (let i = 0; i < cs.length; i++) {
+        const [x1, y1, r1] = cs[i];
+        for (let k = 0; k < 4; k++) tryPt(x1 + r1 * Math.cos(k * Math.PI / 2 + 0.3), y1 + r1 * Math.sin(k * Math.PI / 2 + 0.3));
+        for (let j = i + 1; j < cs.length; j++) {
+          const [x2, y2, r2] = cs[j], d = Math.hypot(x2 - x1, y2 - y1);
+          if (d < 1e-12) continue;
+          const a = (d * d + r1 * r1 - r2 * r2) / (2 * d), h2 = r1 * r1 - a * a;
+          if (h2 < -1e-9) continue;
+          const h = Math.sqrt(Math.max(0, h2)), ex = (x2 - x1) / d, ey = (y2 - y1) / d;
+          tryPt(x1 + a * ex - h * ey, y1 + a * ey + h * ex);
+          tryPt(x1 + a * ex + h * ey, y1 + a * ey - h * ex);
+        }
+      }
+      return out;
     };
+    const anyFree = () => freeSpots().length > 0;
     const reset = () => {
       if (timer) { clearTimeout(timer); timer = null; }
       for (let j = objs.length - 1; j >= 0; j--) b.removeObject(objs[j]);
@@ -394,8 +412,15 @@
     b.on('down', (e) => {
       if (e.target && e.target.closest && e.target.closest('button')) return;
       if (over || busy) return;
-      const c = b.getUsrCoordsOfMouse(e), x = c[0], y = c[1];
+      const c = b.getUsrCoordsOfMouse(e);
+      let x = c[0], y = c[1];
       if (Math.hypot(x, y) > R + 0.3) return;
+      if (!fits(x, y)) {
+        // Szűk helyre nehéz pontosan kattintani: ha a közelben (0,4 egységen belül) van szabad hely, oda kerül az érme.
+        let best = null, bd = 0.4;
+        for (const [u, v] of freeSpots()) { const dd = Math.hypot(u - x, v - y); if (dd < bd) { bd = dd; best = [u, v]; } }
+        if (best) { x = best[0]; y = best[1]; }
+      }
       if (!fits(x, y)) {
         msg = 'Ide nem tehetsz érmét:';
         msg2 = Math.hypot(x, y) > R - r ? 'lelógna az asztalról.' : 'átfedne egy másik érmét.';

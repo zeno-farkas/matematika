@@ -319,6 +319,7 @@
   <p>A rövid <strong>kismutató</strong> az <strong>órát</strong> mutatja. Lassan jár: egy óra alatt csak a következő számig jut el.</p>
   <p>A hosszú <strong>nagymutató</strong> a <strong>percet</strong> mutatja. Egy óra alatt egyszer körbeér.</p>
   <p>Két nagy szám között $4$ kis vonás van. Ezek $5$ egyforma kis lépésre osztják a távolságot. Minden kis lépés $1$ perc, így két nagy szám között $5$ perc telik el. Ezért amikor a nagymutató egy nagy számon áll, a számot szorozd $5$-tel! A $2$-n: $2 \cdot 5 = 10$ perc. A $6$-on: $6 \cdot 5 = 30$ perc.</p>
+  <p>Egy kivétel van: a $12$. Innen indul a nagymutató köre, ezért ha a $12$-n áll, akkor éppen egész óra van, vagyis $0$ perc. Nem mondunk „$3$ óra $60$ percet”, mert $60$ perc múlva már a következő óra kezdődik.</p>
 </div>
 
 <div class="box note" data-title="Miért pont 5-tel szorzunk?">
@@ -328,7 +329,7 @@
 <div class="box method" data-title="így olvasd le az órát">
   <ol>
     <li><strong>Nézd a kismutatót!</strong> Melyik számon áll, vagy melyik számot hagyta el utoljára? Ez az óra.</li>
-    <li><strong>Nézd a nagymutatót!</strong> Melyik számon áll? Szorozd meg $5$-tel. Ha két szám között van, számold tovább a kis lépéseket (vonásokat): minden lépés $1$ perc. Ez a perc.</li>
+    <li><strong>Nézd a nagymutatót!</strong> Ha a $12$-n áll, pontosan egész óra van ($0$ perc). Ha másik számon áll, szorozd meg a számot $5$-tel. Ha két szám között van, számold tovább a kis lépéseket (vonásokat): minden lépés $1$ perc. Ez a perc.</li>
     <li><strong>Mondd ki:</strong> „$10$ óra $10$ perc.”</li>
   </ol>
 </div>
@@ -355,7 +356,8 @@
 
 <div class="box def" data-title="délelőtt, délután, 24 óra">
   <p>Egy nap $24$ órából áll. A kismutató egy nap alatt <strong>kétszer</strong> megy körbe: egyszer éjféltől délig (<strong>délelőtt</strong>), egyszer déltől éjfélig (<strong>délután</strong>, este). Éjfél után, amíg sötét van, azt is mondjuk: <strong>éjjel</strong>.</p>
-  <p>A digitális óra és a menetrend délután nem kezdi újra a számolást, hanem megy tovább: délután $1$ óra $= 13$ óra, délután $2$ óra $= 14$ óra, este $8$ óra $= 20$ óra. Délután az órához $12$-t adunk: $8 + 12 = 20$.</p>
+  <p>A digitális óra és a menetrend délután nem kezdi újra a számolást, hanem megy tovább: délután $1$ óra $= 13$ óra, délután $2$ óra $= 14$ óra, este $8$ óra $= 20$ óra. Délután $1$ órától este $11$ óráig az órához $12$-t adunk: $8 + 12 = 20$.</p>
+  <p>A <strong>dél</strong> maga $12$ óra, és itt még nem kell hozzáadni semmit: a 12:20 egyszerűen $12$ óra $20$ perc. <strong>Éjfélkor</strong> a digitális óra elölről kezdi a számolást: 0:00. Ezért az éjfél utáni $20$ perc a digitális órán 0:20, pedig a kismutató ilyenkor a $12$-nél jár.</p>
   <p>A digitális óra így írja az időt: <strong>14:30</strong>. A kettőspont előtt az óra, utána a perc áll. Ez tehát $14$ óra $30$ perc, vagyis délután fél $3$.</p>
 </div>
 
@@ -414,10 +416,16 @@
     const H = () => Math.floor(TT / 60), M = () => TT % 60, H12 = () => (H() % 12 === 0 ? 12 : H() % 12);
     const part = () => (H() < 5 ? 'éjjel' : H() < 12 ? 'délelőtt' : H() < 18 ? 'délután' : 'este');
     b.create('text', [0, -5.45, () => '<b>' + H() + ':' + (M() < 10 ? '0' : '') + M() + '</b>'], Object.assign({fontSize: 28, anchorX: 'middle', anchorY: 'middle'}, T0));
-    b.create('text', [0, -6.5, () => part() + ' ' + H12() + ' óra' + (M() ? ' ' + M() + ' perc' : '')], Object.assign({fontSize: fs, anchorX: 'middle', anchorY: 'middle'}, T0));
+    const szoveg = () => {
+      const pm = M() ? ' ' + M() + ' perc' : '';
+      if (H() === 12) return M() ? 'déli 12 óra' + pm : 'dél: 12 óra';
+      if (H() === 0) return M() ? 'éjjel 0 óra' + pm : 'éjfél: 0 óra';
+      return part() + ' ' + H12() + ' óra' + pm;
+    };
+    b.create('text', [0, -6.5, szoveg], Object.assign({fontSize: fs, anchorX: 'middle', anchorY: 'middle'}, T0));
     b.create('text', [0, -7.35, () => {
       const nx = H12() % 12 + 1, m = M();
-      const w = m === 15 ? 'negyed ' + nx : m === 30 ? 'fél ' + nx : m === 45 ? 'háromnegyed ' + nx : m === 0 ? 'pontosan ' + H12() + ' óra' : '';
+      const w = m === 15 ? 'negyed ' + nx : m === 30 ? 'fél ' + nx : m === 45 ? 'háromnegyed ' + nx : m === 0 ? (H() === 12 ? 'dél van' : H() === 0 ? 'éjfél van' : 'pontosan ' + H12() + ' óra') : '';
       return w ? '<b style="color:' + C.green + '">Így is mondjuk: ' + w + '</b>' : '';
     }], Object.assign({fontSize: fs, anchorX: 'middle', anchorY: 'middle'}, T0));
   </script>
@@ -920,7 +928,7 @@
     <li><strong>Tömeg</strong> (milyen nehéz): mérleggel mérjük. $1$ kg $= 100$ dkg, $1$ dkg $= 10$ g, $1$ kg $= 1000$ g, $1$ t $= 1000$ kg.</li>
     <li><strong>Űrtartalom</strong> (mennyi fér bele): $1$ l $= 10$ dl $= 1000$ ml, $1$ dl $= 100$ ml, $1$ hl $= 100$ l.</li>
     <li><strong>Idő:</strong> $1$ perc $= 60$ mp, $1$ óra $= 60$ perc, $1$ nap $= 24$ óra, $1$ hét $= 7$ nap, $1$ év $= 12$ hónap $= 365$ nap (szökőévben $366$).</li>
-    <li><strong>Az óra:</strong> a kismutató az órát, a nagymutató a percet mutatja (a számot szorozd $5$-tel). 3:15 = negyed $4$, 3:30 = fél $4$, 3:45 = háromnegyed $4$.</li>
+    <li><strong>Az óra:</strong> a kismutató az órát, a nagymutató a percet mutatja (a számot szorozd $5$-tel; a $12$-n $0$ perc, vagyis egész óra). 3:15 = negyed $4$, 3:30 = fél $4$, 3:45 = háromnegyed $4$.</li>
     <li><strong>Időtartam:</strong> ugrálj a következő egész óráig, aztán egész órákat, végül a maradék perceket.</li>
     <li><strong>Naptár:</strong> az ökölszabály megmondja, melyik hónap $31$ napos. $7$ nap múlva ugyanaz a nap jön.</li>
     <li><strong>Pénz:</strong> forint (Ft), érmék és bankjegyek. Visszajáró $=$ amennyit adtál $-$ amennyibe került; hozzászámolással is megy.</li>
