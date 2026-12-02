@@ -18,6 +18,8 @@ Egymásra épülő, magyar nyelvű matematika-tananyag hét szinten (alapozótó
 | `assets/js/app.js` | oldalmotor: navigáció, dobozok, feladat-ellenőrzés, KaTeX, JSXGraph |
 | `assets/js/sync.js` | haladás átvitele (QR-kód / link / kód), igény szerint töltődik be |
 | `assets/css/main.css` | stílusok (reszponzív, sötét mód) |
+| `assets/js/tags.js` | a feladatcímkék magyarázatai (buborék) |
+| `assets/icons/` | a logó mint favicon (`favicon.svg`, `favicon.ico`, `apple-touch-icon.png`) |
 | `docs/AUTHORING.md` | szerzői útmutató – leckeírás szabályai |
 | `docs/CURRICULUM.md` | a tananyag tervezési elvei |
 | `tools/validate.mjs` | statikus ellenőrzés (szerkezet, előfeltétel-sorrend, KaTeX, feladatok, linkek) |
