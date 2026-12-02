@@ -59,7 +59,7 @@ A számozást és a címkét („2. tétel”) a motor teszi ki; a `data-title` 
 ```
 
 - `data-key` (KÖTELEZŐ): a feladat állandó azonosítója, ehhez kötődik a tanuló mentett „megoldva” jelölése (localStorage és a haladás-átviteli kód). Leckén belül egyedi egész 1 és 64 között. **Soha ne számozd át:** új feladat (bárhová szúrod be) az eddigi legnagyobb + 1 értéket kapja; törölt feladat kulcsát ne használd újra. A megjelenő sorszám („3. feladat”) ettől függetlenül a helyét követi. A `validate.mjs` ellenőrzi.
-- `data-difficulty`: 1 = gyakorló, 2 = haladó, 3 = kihívás. `data-tag` (opcionális): pl. „bizonyítás”, „szöveges”, „verseny”, „OKTV 2019” stb.
+- `data-difficulty`: 1 = gyakorló, 2 = haladó, 3 = kihívás. `data-tag` (opcionális): pl. „bizonyítás”, „szöveges”, „verseny”, „OKTV 2019” stb. Ha van illő meglévő címke, azt használd. Minden címkéhez kell magyarázat az `assets/js/tags.js`-ben (kulcs: a címke pontos szövege). Ez buborékban jelenik meg, ha az olvasó a címke fölé viszi az egeret, billentyűzettel rálép, vagy megérinti. Sima szöveg legyen, HTML és `$…$` képlet nélkül, 1–2 mondat, és ne árulja el a megoldást. Forrásnál írd ki a verseny nevét és a feladat számát. A `validate.mjs` jelzi, ha egy címkének nincs magyarázata.
 - `.check` – egyetlen szám/kifejezés: `data-answer="12"`, `"5/6"`, `"sqrt(2)"`, `"2*pi"`; alternatívák `|`-vel: `"0.5|1/2"`.
   - Tűrés: `data-tol="1e-3"` (ekkor |eltérés| ≤ tol·max(1,|válasz|), azaz 1 alatti válasznál abszolút!). Alapból relatív 1e-6 (+1e-9) – nagyon kicsi válaszoknál ne adj meg nagy `data-tol`-t, inkább a kitevőt kérdezd. A tanuló írhat tizedesvesszőt, törtet, `sqrt`, `pi`, `^` jelet.
   - Több érték (sorrend nélkül): `data-type="set" data-answer="2;-3"` – a tanuló `;`-vel választja el őket.

@@ -21,6 +21,17 @@ const W = (f, m) => warns.push(`${f}: ${m}`);
 const ctx = { window: {} };
 vm.runInNewContext(readFileSync(join(ROOT, "curriculum/curriculum.js"), "utf8"), ctx);
 const CUR = ctx.window.CURRICULUM;
+
+// ---- címkemagyarázatok (assets/js/tags.js) ----
+const tagCtx = { window: {} };
+const TF = "assets/js/tags.js";
+try { vm.runInNewContext(readFileSync(join(ROOT, TF), "utf8"), tagCtx); } catch (e) { E(TF, `nem tölthető be: ${e.message}`); }
+const TAG_INFO = tagCtx.window.TAG_INFO || {};
+for (const [k, v] of Object.entries(TAG_INFO)) {
+  if (typeof v !== "string" || !v.trim()) E(TF, `üres magyarázat: „${k}”`);
+  else if (/[$<>]/.test(v)) E(TF, `„${k}”: csak sima szöveg lehet ($…$ képlet és HTML nélkül), a buborék úgy jeleníti meg, ahogy van`);
+}
+const usedTags = new Set();
 const levelIds = new Set(CUR.levels.map((l) => l.id));
 const strandIds = new Set(CUR.strands.map((s) => s.id));
 const seen = new Map();
@@ -120,6 +131,12 @@ function checkLesson(path) {
       if (!a) E(f, `${i + 1}. feladat: check data-answer nélkül`);
     }
     if (/<ul class="mc">/.test(chunk) && !/data-correct/.test(chunk)) E(f, `${i + 1}. feladat: mc helyes válasz (data-correct) nélkül`);
+    // minden címkének kell magyarázat (az egérrel fölé menve / érintésre megjelenő buborék) az assets/js/tags.js-ben
+    const tag = (ex.slice(0, ex.indexOf(">")).match(/data-tag="([^"]*)"/) || [])[1];
+    if (tag != null) {
+      usedTags.add(tag);
+      if (!Object.prototype.hasOwnProperty.call(TAG_INFO, tag)) E(f, `${i + 1}. feladat: a(z) „${tag}” címkének nincs magyarázata az assets/js/tags.js-ben`);
+    }
   });
   // ábrakód szintaxisa
   for (const m of html.matchAll(/<script type="text\/geo">([\s\S]*?)<\/script>/g)) {
@@ -143,6 +160,7 @@ if (!targets.length) {
   targets = existsSync(join(ROOT, "leckek")) ? walk(join(ROOT, "leckek")) : [];
 }
 for (const t of targets) checkLesson(t);
+if (!process.argv[2]) for (const k of Object.keys(TAG_INFO)) if (!usedTags.has(k)) W(TF, `olyan címke magyarázata, amelyet egyik lecke sem használ: „${k}”`);
 
 const ready = CUR.lessons.filter((l) => l.status === "ready").length;
 console.log(`Tananyag: ${CUR.lessons.length} lecke (${ready} kész). Ellenőrzött fájlok: ${targets.length}.`);

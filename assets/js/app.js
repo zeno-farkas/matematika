@@ -69,14 +69,14 @@
   const strandColor = (sid) => "var(--s-" + sid + ")";
 
   /* ---------- haladás átvitele (assets/js/sync.js, igény szerint betöltve) ---------- */
+  function loadScript(src) {
+    return new Promise((res, rej) => { const s = el("script", { src }); s.onload = res; s.onerror = () => rej(new Error("nem tölthető be: " + src)); document.head.append(s); });
+  }
   const Sync = {
     loaded: null,
-    loadScript(src) {
-      return new Promise((res, rej) => { const s = el("script", { src }); s.onload = res; s.onerror = () => rej(new Error("nem tölthető be: " + src)); document.head.append(s); });
-    },
     load() {
       // a QR-könyvtár nem kötelező: ha nem töltődik be, a párbeszéd QR nélkül (linkkel) működik
-      if (!this.loaded) this.loaded = Promise.all([this.loadScript(ROOT + "assets/js/sync.js"), this.loadScript(ROOT + "vendor/qrcode-generator/qrcode.js").catch(() => null)])
+      if (!this.loaded) this.loaded = Promise.all([loadScript(ROOT + "assets/js/sync.js"), loadScript(ROOT + "vendor/qrcode-generator/qrcode.js").catch(() => null)])
         .then(() => { window.MatekSync.setup({ root: ROOT, el, isLesson: (id) => lessonById.has(id) }); return window.MatekSync; });
       return this.loaded;
     },
@@ -317,6 +317,78 @@
     return alts.some((a) => closeEnough(v, evaluate(a), spec.tol));
   }
 
+  /* ---------- címkemagyarázatok ----------
+     A feladat címkéje (data-tag) gomb lesz: ha fölé visszük az egeret, billentyűzettel rálépünk, vagy megérintjük,
+     buborékban megjelenik a magyarázata. A szövegek az assets/js/tags.js-ben vannak (window.TAG_INFO, kulcs: a címke
+     pontos szövege); csak olyan oldalon töltődik be, ahol van címke. Magyarázat nélküli címke sima címke marad. */
+  const TagTips = {
+    cur: null,      // a nyitott buborék: { chip, tip, pinned }
+    hovered: false, // az egér a nyitott címke vagy a buborék fölött van
+    timer: 0,
+    init(chips) {
+      if (!chips.length) return;
+      loadScript(ROOT + "assets/js/tags.js").then(() => {
+        const info = window.TAG_INFO || {};
+        chips.forEach((chip, i) => { const t = info[chip.textContent]; if (t) this.attach(chip, t, i + 1); });
+        document.documentElement.setAttribute("data-tags", "ready");
+      }).catch((e) => reportError("címkék: " + e.message));
+      // bezárás: koppintás/kattintás máshová, Esc; görgetéskor és átméretezéskor a buborék követi a címkét
+      document.addEventListener("pointerdown", (e) => {
+        if (this.cur && !this.cur.chip.contains(e.target) && !this.cur.tip.contains(e.target)) this.hide();
+      }, true);
+      document.addEventListener("keydown", (e) => { if (e.key === "Escape" && this.cur) this.hide(); });
+      const follow = () => { if (this.cur) this.place(this.cur.chip, this.cur.tip); };
+      window.addEventListener("scroll", follow, { passive: true, capture: true });
+      window.addEventListener("resize", follow);
+    },
+    attach(span, text, n) {
+      const tip = el("span", { class: "tag-tip", role: "tooltip", id: "tag-tip-" + n, hidden: true }, text);
+      const chip = el("button", { type: "button", class: "ex-tag", "aria-describedby": tip.id }, span.textContent);
+      span.replaceWith(chip);
+      chip.after(tip);
+      const isMouse = (e) => e.pointerType === "mouse";
+      const enter = (e) => { if (!isMouse(e)) return; clearTimeout(this.timer); this.hovered = true; if (!this.cur || this.cur.chip !== chip) this.show(chip, tip, false); };
+      const leave = (e) => {
+        if (!isMouse(e)) return;
+        this.hovered = false;
+        clearTimeout(this.timer); // kis késleltetés, hogy az egér átérhessen a címkéről a buborékra
+        this.timer = setTimeout(() => { if (this.cur && this.cur.chip === chip && !this.cur.pinned && !this.hovered) this.hide(); }, 200);
+      };
+      for (const x of [chip, tip]) { x.addEventListener("pointerenter", enter); x.addEventListener("pointerleave", leave); }
+      // kattintás / koppintás / Enter / szóköz: nyitva rögzíti a buborékot, vagy ha már rögzítve van, bezárja
+      chip.addEventListener("click", () => {
+        if (this.cur && this.cur.chip === chip && this.cur.pinned) this.hide();
+        else this.show(chip, tip, true);
+      });
+      chip.addEventListener("focus", () => { if (chip.matches(":focus-visible")) this.show(chip, tip, false); });
+      chip.addEventListener("blur", () => { if (this.cur && this.cur.chip === chip && !this.hovered) this.hide(); });
+    },
+    show(chip, tip, pinned) {
+      if (this.cur && this.cur.chip !== chip) this.hide();
+      tip.hidden = false;
+      chip.classList.add("open");
+      this.cur = { chip, tip, pinned: pinned || (this.cur ? this.cur.pinned : false) };
+      this.place(chip, tip);
+    },
+    hide() {
+      if (!this.cur) return;
+      this.cur.tip.hidden = true;
+      this.cur.chip.classList.remove("open");
+      this.cur = null; this.hovered = false;
+    },
+    // a címke fölé, ha a felső sáv alatt van hely, különben alá; mindig az ablakon belül
+    place(chip, tip) {
+      const r = chip.getBoundingClientRect(), w = tip.offsetWidth, h = tip.offsetHeight, gap = 10, m = 8;
+      const top0 = (parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--topbar-h")) || 0) + m;
+      const above = r.top - gap - h >= top0;
+      const left = Math.max(m, Math.min(r.left + r.width / 2 - w / 2, document.documentElement.clientWidth - w - m));
+      tip.dataset.side = above ? "above" : "below";
+      tip.style.left = left + "px";
+      tip.style.top = (above ? r.top - gap - h : r.bottom + gap) + "px";
+      tip.style.setProperty("--arrow-x", Math.max(12, Math.min(r.left + r.width / 2 - left, w - 12)) + "px");
+    },
+  };
+
   function buildExercises(root, lessonId) {
     let n = 0;
     for (const ex of $$(".exercise", root)) {
@@ -368,6 +440,7 @@
       }
     }
     for (const dt of $$("details.more", root)) if (!$(":scope > summary", dt)) dt.prepend(el("summary", null, "Részletek"));
+    TagTips.init($$(".exercise > .ex-head > .ex-tag", root));
   }
 
   /* ---------- KaTeX ---------- */
