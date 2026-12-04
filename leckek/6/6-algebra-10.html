@@ -456,6 +456,91 @@ Ebből a két egyenlőségből azonnal adódik a következő két tétel.</p>
   <p>Az egységkör minden pontja $(\cos t;\,\sin t)$ alakú, a $(-1;\,0)$ ponttól különbözők pedig olyan $t$-vel írhatók fel, amelyre $\cos t \ne -1$, azaz $u = \tg\frac t2$ értelmezett. A fenti két irány szerint a pont koordinátái pontosan akkor racionálisak, ha $u$ racionális. A számhármas a $\cos^2 t + \sin^2 t = 1$ összefüggés $(q^2 + p^2)^2$-tel szorzott alakja.</p>
 </div>
 <p>Például $u = \frac12$ a $(3;\,4;\,5)$, $u = \frac23$ az $(5;\,12;\,13)$, $u = \frac14$ a $(15;\,8;\,17)$ hármast adja.</p>
+<figure class="geo small" data-bbox="-1.55,1.6,1.65,-2.7" data-hint="Húzd a P pontot a körön, vagy válassz egy u értéket a gombokkal!">
+  <script type="text/geo">
+    const nofix = {fixed: true, highlight: false};
+    const fs = 14;
+    b.create('arrow', [[-1.45, 0], [1.55, 0]], {strokeColor: C.muted, strokeWidth: 1, ...nofix});
+    b.create('arrow', [[0, -1.2], [0, 1.55]], {strokeColor: C.muted, strokeWidth: 1, ...nofix});
+    b.create('text', [1.5, -0.1, 'x'], {fontSize: fs, strokeColor: C.muted, anchorX: 'right', anchorY: 'top', cssStyle: 'font-style: italic', ...nofix});
+    b.create('text', [0.07, 1.5, 'y'], {fontSize: fs, strokeColor: C.muted, anchorY: 'top', cssStyle: 'font-style: italic', ...nofix});
+    const O = b.create('point', [0, 0], {name: '', size: 2, color: C.gray, ...nofix});
+    const E = b.create('point', [-1, 0], {name: '', size: 3, color: C.fg, ...nofix});
+    const X = b.create('point', [1, 0], {visible: false, fixed: true});
+    const circ = b.create('circle', [O, 1], {strokeColor: C.gray, strokeWidth: 1.5, ...nofix});
+    const P = b.create('glider', [0.6, 0.8, circ], {name: '', size: 5, color: C.blue});
+    b.create('polygon', [O, E, P], {fillColor: C.green, fillOpacity: 0.1, borders: {visible: false}, vertices: {visible: false}, ...nofix});
+    b.create('segment', [O, E], {strokeColor: C.green, strokeWidth: 2.5, ...nofix});
+    b.create('segment', [O, P], {strokeColor: C.green, strokeWidth: 2.5, ...nofix});
+    // az EP egyenes: E-ből indul, túlnyúlik P-n és az y-tengelyen is, de nem lóg a szövegekbe
+    const lam = () => {
+      const dx = P.X() + 1, dy = P.Y();
+      let l = 1.15 * Math.max(1, dx > 1e-9 ? 1 / dx : 1e9);
+      if (dy > 1e-9) l = Math.min(l, 1.55 / dy);
+      if (dy < -1e-9) l = Math.min(l, 1.12 / -dy);
+      return Math.max(l, 1);
+    };
+    b.create('segment', [E, [() => -1 + lam() * (P.X() + 1), () => lam() * P.Y()]], {strokeColor: C.orange, strokeWidth: 2, ...nofix});
+    const u = () => P.Y() / (P.X() + 1);
+    const ok = () => P.X() + 1 > 1e-3;
+    const U = b.create('point', [0, () => u()], {name: '', size: 4, color: C.red, visible: () => ok() && Math.abs(u()) < 1.5 && Math.abs(P.X()) > 0.03, ...nofix});
+    b.create('text', [-0.1, () => u() + (u() >= 0 ? 0.03 : -0.03), '(0; <i>u</i>)'],
+      {fontSize: fs, strokeColor: C.red, anchorX: 'right', anchorY: () => (u() >= 0 ? 'bottom' : 'top'), visible: () => ok() && Math.abs(u()) < 1.5 && Math.abs(P.X()) > 0.2, ...nofix});
+    const ang = {name: '', fillOpacity: 0.2, withLabel: false, ...nofix};
+    b.create('nonreflexangle', [X, O, P], {...ang, radius: 0.22, fillColor: C.blue, strokeColor: C.blue});
+    b.create('nonreflexangle', [O, E, P], {...ang, radius: 0.3, fillColor: C.purple, strokeColor: C.purple});
+    b.create('nonreflexangle', [E, P, O], {...ang, radius: 0.22, fillColor: C.purple, strokeColor: C.purple});
+    // szögfeliratok a szögfelezők mentén
+    const t = () => Math.atan2(P.Y(), P.X());
+    const sg = () => (t() >= 0 ? 1 : -1);
+    const it = (s) => '<i>' + s + '</i>';
+    b.create('text', [() => 0.36 * Math.cos(t() / 2), () => 0.36 * Math.sin(t() / 2), it('t')],
+      {fontSize: fs, strokeColor: C.blue, anchorX: 'middle', anchorY: 'middle', visible: () => Math.abs(t()) > 0.3, ...nofix});
+    b.create('text', [() => -1 + 0.55 * Math.cos(t() / 4), () => 0.55 * Math.sin(t() / 4), it('t') + '/2'],
+      {fontSize: fs, strokeColor: C.purple, anchorX: 'middle', anchorY: 'middle', visible: () => Math.abs(t()) > 0.5, ...nofix});
+    // P-nél: a PE és PO irány szögfelezője
+    const bis = () => {
+      const a1 = Math.atan2(-P.Y(), -1 - P.X()), a2 = Math.atan2(-P.Y(), -P.X());
+      return Math.atan2(Math.sin(a1) + Math.sin(a2), Math.cos(a1) + Math.cos(a2));
+    };
+    const far = () => Math.abs(P.X() + 0.35 * Math.cos(bis()) + 1 - 0.55 * Math.cos(t() / 4)) > 0.26 ||
+      Math.abs(P.Y() + 0.35 * Math.sin(bis()) - 0.55 * Math.sin(t() / 4)) > 0.2;
+    b.create('text', [() => P.X() + 0.35 * Math.cos(bis()), () => P.Y() + 0.35 * Math.sin(bis()), it('t') + '/2'],
+      {fontSize: fs, strokeColor: C.purple, anchorX: 'middle', anchorY: 'middle', visible: () => Math.abs(t()) > 0.5 && Math.abs(t()) < 2.6 && far(), ...nofix});
+    // az OE és az E feliratai a háromszöggel ellentétes oldalra kerülnek
+    b.create('text', [-0.5, () => -sg() * 0.04, '1'], {fontSize: fs, strokeColor: C.green, anchorX: 'middle', anchorY: () => (sg() > 0 ? 'top' : 'bottom'), ...nofix});
+    b.create('text', [() => P.X() / 2 + sg() * 0.09 * P.Y(), () => P.Y() / 2 - sg() * 0.09 * P.X(), '1'],
+      {fontSize: fs, strokeColor: C.green, anchorX: 'middle', anchorY: 'middle', visible: () => Math.abs(t()) > 0.6 && Math.abs(t()) < 2.3, ...nofix});
+    b.create('text', [-1.06, () => -sg() * 0.06, 'E'], {fontSize: fs, strokeColor: C.fg, anchorX: 'right', anchorY: () => (sg() > 0 ? 'top' : 'bottom'), ...nofix});
+    b.create('text', [0.05, () => -sg() * 0.04, 'O'], {fontSize: fs, strokeColor: C.fg, anchorX: 'left', anchorY: () => (sg() > 0 ? 'top' : 'bottom'), ...nofix});
+    // a P felirata a sugár irányától elfordítva, hogy ne essen az EP egyenesre
+    const pa = () => t() + sg() * 0.65;
+    b.create('text', [() => P.X() + 0.15 * Math.cos(pa()), () => P.Y() + 0.15 * Math.sin(pa()), 'P'], {fontSize: fs, strokeColor: C.blue, anchorX: 'middle', anchorY: 'middle', ...nofix});
+    // kiírások
+    const fmt = (v, d) => (Math.abs(v) < 5e-4 ? 0 : v).toFixed(d).replace('.', ',').replace('-', '−');
+    const PRE = [[1, 2, '3/5', '4/5', '(3; 4; 5)'], [2, 3, '5/13', '12/13', '(5; 12; 13)'], [1, 4, '15/17', '8/17', '(15; 8; 17)']];
+    const pre = () => PRE.find((q) => ok() && Math.abs(u() - q[0] / q[1]) < 1e-6);
+    const T = {fontSize: fs, strokeColor: C.fg, anchorX: 'left', anchorY: 'middle', ...nofix};
+    const x0 = -1.5;
+    b.create('text', [x0, -1.32, () => it('t') + ' = ' + fmt(t() * 180 / Math.PI, 1) + '°, ' +
+      (ok() ? it('u') + ' = tg(' + it('t') + '/2) = ' + fmt(u(), 3) : it('u') + ' nem értelmezett')], T);
+    b.create('text', [x0, -1.6, () => {
+      const q = pre();
+      return q ? 'P(' + q[2] + '; ' + q[3] + '), hármas: ' + q[4] : 'P(' + fmt(P.X(), 3) + '; ' + fmt(P.Y(), 3) + ')';
+    }], {...T, strokeColor: C.blue});
+    b.create('text', [x0, -1.88, () => '(1 − ' + it('u') + '²)/(1 + ' + it('u') + '²) = ' +
+      (ok() ? fmt((1 - u() * u()) / (1 + u() * u()), 3) : '–')], T);
+    b.create('text', [x0, -2.16, () => '2' + it('u') + '/(1 + ' + it('u') + '²) = ' +
+      (ok() ? fmt(2 * u() / (1 + u() * u()), 3) : '–')], T);
+    const go = (p, q) => { const v = p / q; P.moveTo([(1 - v * v) / (1 + v * v), 2 * v / (1 + v * v)]); b.update(); };
+    PRE.forEach((q, i) => {
+      const e = b.create('button', [x0 + i * 1.02, -2.5, it('u') + ' = ' + q[0] + '/' + q[1], () => go(q[0], q[1])],
+        {fixed: true, fontSize: fs});
+      if (e.rendNodeButton) e.rendNodeButton.className = 'btn';
+    });
+  </script>
+  <figcaption>Az egységkör $P(\cos t;\,\sin t)$ pontját a rögzített $E(-1;\,0)$ ponttal összekötő egyenes az $y$-tengelyt a $(0;\,u)$ pontban metszi, tehát $u$ az $EP$ egyenes meredeksége. Az $OEP$ háromszög egyenlő szárú ($OE = OP = 1$), két egyenlő alapszöge együtt kiadja a $t$ külső szöget, ezért mindkettő $\frac t2$, és így $u = \tg\frac t2$. A két képlet értéke mindig megegyezik $P$ koordinátáival. Ha $P$ az $E$-hez közeledik, az $EP$ egyenes függőlegeshez tart, $|u|$ minden határon túl nő: a $(-1;\,0)$ ponthoz nem tartozik $u$.</figcaption>
+</figure>
 
 <div class="box example" data-title="racionális függvény szélsőértéke deriválás nélkül">
   <p><strong>Feladat.</strong> Mekkora az
